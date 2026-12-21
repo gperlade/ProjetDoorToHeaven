@@ -74,6 +74,30 @@ Résultat sur ForestTest : 875 cases praticables, 25 obstacles, 195 passages blo
 
 Limites : scan unique au démarrage (un obstacle détruit ne libère pas sa case) ; une seule surface par case ; une rampe est accessible par ses côtés.
 
+### Caméra (`Assets/Scripts/Camera/CameraController.cs`, namespace `DoorToHeaven.CameraSystem`)
+
+Structure : `CameraRig` (pivot = point visé au sol, porte le `CameraController`) → `Main Camera` (enfant, en recul et inclinée).
+On déplace et on tourne le pivot ; la caméra le suit à distance.
+
+| Fonction | Fonctionnement |
+|---|---|
+| Z Q S D | Déplacement relatif à l'orientation de la vue, plus rapide quand on dézoome |
+| Clic molette maintenu | Glissement de la vue (« attraper le sol ») |
+| Molette | Zoom par crans de 2,5 m, de 6 à 28 m (départ 16 m), avec transition douce |
+| A / E | Rotation par paliers de 90° avec transition douce (option `invertRotation` pour inverser) |
+| Inclinaison | 45° de près à 60° de loin, selon le zoom |
+| Limites | Le pivot reste dans la grille (lue dans `GridManager`) |
+| Relief | Le pivot suit en douceur la hauteur de la case survolée (lue dans la grille) |
+| `FocusOn(position)` | Recentrage en douceur, prévu pour la sélection des soldats (étape 5) |
+
+- Temps réel (`Time.unscaledDeltaTime`) : la caméra reste utilisable si le jeu est en pause.
+- Sans `GridManager`, la caméra fonctionne sans limites ni suivi du relief (avertissement dans la Console).
+
+Touches : carte d'actions **Camera** dans `Assets/InputSystem_Actions.inputactions` (actions du projet), lue par son nom via `InputSystem.actions`. Actions : `Move`, `RotateLeft`, `RotateRight`, `Zoom`, `Pan`, `PanDelta`.
+Les touches sont repérées par leur **position physique** : le fichier indique W A S D / Q / E (noms QWERTY), ce qui correspond à Z Q S D / A / E sur un clavier AZERTY.
+
+Limites : pas de collision de la caméra (elle peut traverser un feuillage de très près) ; à l'étape 8, il faudra ignorer la molette quand la souris survole l'interface.
+
 ## Décisions techniques
 
 Validées par le Game Director le 2026-12-21.

@@ -1,0 +1,344 @@
+using DoorToHeaven.Grid;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace DoorToHeaven.CameraSystem
+{
+    /// <summary>
+    /// Caméra tactique libre, placée sur le pivot "CameraRig".
+    ///
+    /// Le pivot est le point visé au sol : c'est lui qui se déplace (ZQSD, clic molette)
+    /// et qui tourne (A / E, par paliers de 90°). La caméra, en enfant, se place en recul
+    /// à une distance réglée par la molette, avec une inclinaison qui dépend du zoom.
+    ///
+    /// Si un GridManager est présent, le pivot reste dans les limites de la grille
+    /// et suit en douceur la hauteur du relief.
+    ///
+    /// Touches : carte d'actions "Camera" du fichier Assets/InputSystem_Actions.inputactions.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class CameraController : MonoBehaviour
+    {
+        private const string LogPrefix = "[CameraController] ";
+        private const string ActionMapName = "Camera";
+        private const float FocusArrivalDistance = 0.01f;
+        private const float ScrollDeadZone = 0.01f;
+
+        [Header("Références")]
+        [Tooltip("Caméra placée en enfant de ce pivot. Si vide, la première caméra enfant est utilisée.")]
+        [SerializeField] private Camera targetCamera;
+        [Tooltip("Grille utilisée pour les limites de la carte et le suivi du relief. Optionnel.")]
+        [SerializeField] private GridManager gridManager;
+
+        [Header("Déplacement")]
+        [Tooltip("Vitesse au clavier, en mètres par seconde, à la distance de zoom de départ. Plus rapide de loin, plus lente de près.")]
+        [SerializeField, Min(0.1f)] private float moveSpeed = 10f;
+        [Tooltip("Sensibilité du glissement au clic molette.")]
+        [SerializeField, Min(0f)] private float panSensitivity = 0.0011f;
+        [Tooltip("Durée approximative d'un recentrage (FocusOn), en secondes.")]
+        [SerializeField, Min(0.01f)] private float focusSmoothTime = 0.3f;
+
+        [Header("Zoom")]
+        [SerializeField, Min(1f)] private float minDistance = 6f;
+        [SerializeField, Min(1f)] private float maxDistance = 28f;
+        [SerializeField, Min(1f)] private float startDistance = 16f;
+        [Tooltip("Distance gagnée ou perdue par cran de molette, en mètres.")]
+        [SerializeField, Min(0.1f)] private float zoomStep = 2.5f;
+        [SerializeField, Min(0.01f)] private float zoomSmoothTime = 0.15f;
+
+        [Header("Inclinaison")]
+        [Tooltip("Inclinaison vers le bas quand la caméra est au plus près.")]
+        [SerializeField, Range(10f, 89f)] private float pitchNear = 45f;
+        [Tooltip("Inclinaison vers le bas quand la caméra est au plus loin.")]
+        [SerializeField, Range(10f, 89f)] private float pitchFar = 60f;
+
+        [Header("Rotation")]
+        [SerializeField, Range(1f, 180f)] private float rotationStep = 90f;
+        [SerializeField, Min(0.01f)] private float rotationSmoothTime = 0.25f;
+        [Tooltip("Inverse le sens de rotation des touches A et E.")]
+        [SerializeField] private bool invertRotation;
+
+        [Header("Relief")]
+        [Tooltip("Durée approximative du suivi de la hauteur du relief, en secondes.")]
+        [SerializeField, Min(0.01f)] private float heightSmoothTime = 0.3f;
+
+        // Actions de la carte "Camera"
+        private InputAction moveAction;
+        private InputAction rotateLeftAction;
+        private InputAction rotateRightAction;
+        private InputAction zoomAction;
+        private InputAction panAction;
+        private InputAction panDeltaAction;
+
+        // État courant (valeurs lissées) et cibles
+        private Vector3 focusPoint;      // position horizontale du pivot (y ignoré)
+        private float currentHeight;
+        private float heightVelocity;
+        private float currentYaw;        // non borné : 450° est valide, le sens de rotation reste ainsi toujours correct
+        private float targetYaw;
+        private float yawVelocity;
+        private float currentDistance;
+        private float targetDistance;
+        private float distanceVelocity;
+        private bool isFocusing;
+        private Vector3 focusTarget;
+        private Vector3 focusVelocity;
+
+        /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
+        public void Configure(Camera cameraToControl, GridManager grid)
+        {
+            targetCamera = cameraToControl;
+            gridManager = grid;
+        }
+
+        /// <summary>
+        /// Recentre la vue en douceur sur une position de la scène (utilisé plus tard à la sélection d'un soldat).
+        /// </summary>
+        public void FocusOn(Vector3 worldPosition)
+        {
+            focusTarget = ClampToGrid(new Vector3(worldPosition.x, 0f, worldPosition.z));
+            focusVelocity = Vector3.zero;
+            isFocusing = true;
+        }
+
+        /// <summary>
+        /// Place immédiatement le pivot et la caméra selon les réglages de départ, sans transition.
+        /// Appelé au démarrage, et par l'outil de construction de scène.
+        /// </summary>
+        public void SnapToStartPose()
+        {
+            if (!ResolveCamera())
+            {
+                return;
+            }
+
+            focusPoint = new Vector3(transform.position.x, 0f, transform.position.z);
+            currentHeight = TryGetGroundHeight(focusPoint, out float groundHeight) ? groundHeight : transform.position.y;
+            currentYaw = targetYaw = Mathf.Round(transform.eulerAngles.y / rotationStep) * rotationStep;
+            currentDistance = targetDistance = Mathf.Clamp(startDistance, minDistance, maxDistance);
+            heightVelocity = yawVelocity = distanceVelocity = 0f;
+            isFocusing = false;
+            ApplyPose();
+        }
+
+        private void Awake()
+        {
+            if (!ResolveCamera() || !ResolveInputActions())
+            {
+                enabled = false;
+                return;
+            }
+
+            if (gridManager == null)
+            {
+                gridManager = FindAnyObjectByType<GridManager>();
+                if (gridManager == null)
+                {
+                    Debug.LogWarning(LogPrefix + "Aucun GridManager trouvé : la caméra n'aura ni limites ni suivi du relief.", this);
+                }
+            }
+
+            SnapToStartPose();
+        }
+
+        private void OnEnable()
+        {
+            // La carte fait partie des actions du projet, partagées : on l'active ici,
+            // mais on ne la désactive pas en quittant, pour ne pas gêner d'autres scripts.
+            moveAction?.actionMap.Enable();
+        }
+
+        private void LateUpdate()
+        {
+            // Temps réel : la caméra reste utilisable même si le jeu est en pause (Time.timeScale = 0).
+            float deltaTime = Time.unscaledDeltaTime;
+
+            ReadRotationInput();
+            ReadZoomInput();
+            ReadMovementInput(deltaTime);
+            UpdateFocus(deltaTime);
+
+            focusPoint = ClampToGrid(focusPoint);
+
+            if (TryGetGroundHeight(focusPoint, out float groundHeight))
+            {
+                currentHeight = Mathf.SmoothDamp(currentHeight, groundHeight, ref heightVelocity, heightSmoothTime, Mathf.Infinity, deltaTime);
+            }
+            currentYaw = Mathf.SmoothDamp(currentYaw, targetYaw, ref yawVelocity, rotationSmoothTime, Mathf.Infinity, deltaTime);
+            currentDistance = Mathf.SmoothDamp(currentDistance, targetDistance, ref distanceVelocity, zoomSmoothTime, Mathf.Infinity, deltaTime);
+
+            ApplyPose();
+        }
+
+        // ------------------------------------------------------------------
+        // Lecture des touches
+        // ------------------------------------------------------------------
+
+        private void ReadRotationInput()
+        {
+            // A tourne la vue vers la gauche, E vers la droite (sauf si invertRotation).
+            float direction = invertRotation ? -1f : 1f;
+            if (rotateLeftAction.WasPressedThisFrame())
+            {
+                targetYaw -= rotationStep * direction;
+            }
+            if (rotateRightAction.WasPressedThisFrame())
+            {
+                targetYaw += rotationStep * direction;
+            }
+        }
+
+        private void ReadZoomInput()
+        {
+            // Seul le sens de la molette compte : un cran = un pas de zoom, quelle que soit la souris.
+            float scroll = zoomAction.ReadValue<float>();
+            if (Mathf.Abs(scroll) > ScrollDeadZone)
+            {
+                targetDistance = Mathf.Clamp(targetDistance - Mathf.Sign(scroll) * zoomStep, minDistance, maxDistance);
+            }
+        }
+
+        private void ReadMovementInput(float deltaTime)
+        {
+            Quaternion yawRotation = Quaternion.Euler(0f, currentYaw, 0f);
+            float zoomFactor = currentDistance / Mathf.Max(startDistance, 0.01f);
+
+            Vector2 keyboard = moveAction.ReadValue<Vector2>();
+            if (keyboard.sqrMagnitude > 0f)
+            {
+                Vector3 direction = yawRotation * new Vector3(keyboard.x, 0f, keyboard.y);
+                focusPoint += direction * (moveSpeed * zoomFactor * deltaTime);
+                isFocusing = false;
+            }
+
+            if (panAction.IsPressed())
+            {
+                // On "attrape" le sol : il suit la souris, donc le pivot part dans le sens opposé.
+                Vector2 mouseDelta = panDeltaAction.ReadValue<Vector2>();
+                if (mouseDelta.sqrMagnitude > 0f)
+                {
+                    Vector3 direction = yawRotation * new Vector3(-mouseDelta.x, 0f, -mouseDelta.y);
+                    focusPoint += direction * (panSensitivity * currentDistance);
+                    isFocusing = false;
+                }
+            }
+        }
+
+        private void UpdateFocus(float deltaTime)
+        {
+            if (!isFocusing)
+            {
+                return;
+            }
+
+            focusPoint = Vector3.SmoothDamp(focusPoint, focusTarget, ref focusVelocity, focusSmoothTime, Mathf.Infinity, deltaTime);
+            if ((focusPoint - focusTarget).sqrMagnitude < FocusArrivalDistance * FocusArrivalDistance)
+            {
+                focusPoint = focusTarget;
+                isFocusing = false;
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Placement
+        // ------------------------------------------------------------------
+
+        /// <summary>Applique l'état courant au pivot et à la caméra.</summary>
+        private void ApplyPose()
+        {
+            transform.SetPositionAndRotation(
+                new Vector3(focusPoint.x, currentHeight, focusPoint.z),
+                Quaternion.Euler(0f, currentYaw, 0f));
+
+            // De près, vue plus rasante (immersive) ; de loin, vue plus plongeante (lisibilité tactique).
+            float zoomRatio = Mathf.InverseLerp(minDistance, maxDistance, currentDistance);
+            Quaternion pitchRotation = Quaternion.Euler(Mathf.Lerp(pitchNear, pitchFar, zoomRatio), 0f, 0f);
+
+            Transform cameraTransform = targetCamera.transform;
+            cameraTransform.localRotation = pitchRotation;
+            cameraTransform.localPosition = pitchRotation * new Vector3(0f, 0f, -currentDistance);
+        }
+
+        /// <summary>Garde un point à l'intérieur de la grille (si une grille est disponible).</summary>
+        private Vector3 ClampToGrid(Vector3 point)
+        {
+            TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
+            if (grid == null)
+            {
+                return point;
+            }
+
+            point.x = Mathf.Clamp(point.x, grid.Origin.x, grid.Origin.x + grid.Width * grid.CellSize);
+            point.z = Mathf.Clamp(point.z, grid.Origin.z, grid.Origin.z + grid.Depth * grid.CellSize);
+            return point;
+        }
+
+        /// <summary>Hauteur de la surface de la case sous le point, lue dans la grille.</summary>
+        private bool TryGetGroundHeight(Vector3 point, out float height)
+        {
+            height = 0f;
+            TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
+            if (grid == null)
+            {
+                return false;
+            }
+
+            // Un point exactement sur le bord nord ou est tombe juste hors de la grille : on le ramène dedans.
+            GridPosition position = grid.WorldToGrid(point);
+            position = new GridPosition(Mathf.Clamp(position.X, 0, grid.Width - 1), Mathf.Clamp(position.Z, 0, grid.Depth - 1));
+
+            if (!grid.TryGetCell(position, out GridCell cell) || !cell.HasGround)
+            {
+                return false;
+            }
+
+            height = cell.SurfaceHeight;
+            return true;
+        }
+
+        // ------------------------------------------------------------------
+        // Initialisation
+        // ------------------------------------------------------------------
+
+        private bool ResolveCamera()
+        {
+            if (targetCamera == null)
+            {
+                targetCamera = GetComponentInChildren<Camera>();
+            }
+
+            if (targetCamera == null)
+            {
+                Debug.LogError(LogPrefix + "Aucune caméra trouvée en enfant de " + name + ".", this);
+                return false;
+            }
+            return true;
+        }
+
+        private bool ResolveInputActions()
+        {
+            InputActionAsset actions = InputSystem.actions;
+            InputActionMap map = actions != null ? actions.FindActionMap(ActionMapName) : null;
+            if (map == null)
+            {
+                Debug.LogError(LogPrefix + $"Carte d'actions \"{ActionMapName}\" introuvable dans les actions du projet "
+                    + "(Edit > Project Settings > Input System Package).", this);
+                return false;
+            }
+
+            moveAction = map.FindAction("Move", true);
+            rotateLeftAction = map.FindAction("RotateLeft", true);
+            rotateRightAction = map.FindAction("RotateRight", true);
+            zoomAction = map.FindAction("Zoom", true);
+            panAction = map.FindAction("Pan", true);
+            panDeltaAction = map.FindAction("PanDelta", true);
+            return true;
+        }
+
+        private void OnValidate()
+        {
+            maxDistance = Mathf.Max(maxDistance, minDistance);
+            startDistance = Mathf.Clamp(startDistance, minDistance, maxDistance);
+        }
+    }
+}

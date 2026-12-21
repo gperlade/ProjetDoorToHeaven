@@ -5,8 +5,8 @@
 | # | Fonctionnalité | État |
 |---|---|---|
 | 1 | Terrain de jeu 3D | Fait : carte ForestTest, relief en blocs construit depuis un plan texte |
-| 2 | Grille tactique invisible | Fait : scan, règle de marche, contrôle visuel (à valider dans Unity) |
-| 3 | Caméra libre | À faire |
+| 2 | Grille tactique invisible | Fait : scan, règle de marche, contrôle visuel |
+| 3 | Caméra libre | Fait : déplacement, zoom, rotation par paliers, limites, suivi du relief |
 | 4 | Obstacles et bâtiments | Fait : arbres et rochers (pas de bâtiments sur les cartes forêt) |
 | 5 | Sélection des soldats | À faire |
 | 6 | Déplacements tactiques | À faire |
@@ -30,3 +30,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-21 | Initialisation du projet Unity, CLAUDE.md, arborescence et documentation |
 | 2026-12-21 | Scène CombatTest : relief en blocs, rampes, arbres et rochers depuis le plan ForestTest |
 | 2026-12-21 | Grille tactique : scan de la scène, règle de marche, affichage de contrôle |
+| 2026-12-21 | Caméra libre : CameraController et carte de touches « Camera » |

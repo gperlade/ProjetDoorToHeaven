@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using DoorToHeaven.CameraSystem;
 using DoorToHeaven.Grid;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using Random = System.Random;
 
 namespace DoorToHeaven.EditorTools
@@ -48,9 +50,9 @@ namespace DoorToHeaven.EditorTools
         // Orientation aléatoire des obstacles (la graine fixe donne toujours le même résultat)
         private const int RandomSeed = 1234;
 
-        // Caméra
-        private const float CameraPitch = 50f;
-        private const float CameraDistance = 18f;
+        // Touches de la caméra (carte d'actions "Camera")
+        private const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
+        private const string CameraActionMapName = "Camera";
 
         [MenuItem("Door to Heaven/Build Combat Test Scene")]
         public static void Build()
@@ -78,6 +80,7 @@ namespace DoorToHeaven.EditorTools
         {
             // Le plan est lu et vérifié en premier : s'il contient une erreur, rien n'est créé.
             MapLayout layout = MapLayout.Parse(File.ReadAllLines(MapPath), MapPath);
+            CheckCameraInputActions();
 
             int groundLayer = EnsureLayer(GroundLayerName);
             int obstacleLayer = EnsureLayer(ObstacleLayerName);
@@ -113,8 +116,11 @@ namespace DoorToHeaven.EditorTools
             GameObject rockPrefab = GetOrCreateRockPrefab(obstacleLayer, rockMaterial);
             PlaceObstacles(layout, treePrefab, rockPrefab);
 
-            CreateCameraRig(layout);
             GridManager gridManager = CreateGrid(layout, groundLayer, obstacleLayer);
+            // Scan de contrôle : affiche dans la Console le bilan de la grille, et permet
+            // de placer la caméra de départ à la hauteur du relief.
+            gridManager.Scan();
+            CreateCameraRig(layout, gridManager);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -124,9 +130,17 @@ namespace DoorToHeaven.EditorTools
 
             AddSceneToBuildSettings(ScenePath);
             AssetDatabase.SaveAssets();
+        }
 
-            // Scan de contrôle : affiche dans la Console le bilan de la grille de la scène construite.
-            gridManager.Scan();
+        /// <summary>Vérifie, avant de construire quoi que ce soit, que les touches de la caméra existent.</summary>
+        private static void CheckCameraInputActions()
+        {
+            var actions = AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath);
+            if (actions == null || actions.FindActionMap(CameraActionMapName) == null)
+            {
+                throw new InvalidOperationException(
+                    $"Carte d'actions \"{CameraActionMapName}\" introuvable dans {InputActionsPath}.");
+            }
         }
 
         private struct ReliefMaterials
@@ -559,10 +573,10 @@ namespace DoorToHeaven.EditorTools
         // ------------------------------------------------------------------
 
         /// <summary>
-        /// Place la caméra existante sous un pivot "CameraRig" au centre de la carte.
-        /// Le script CameraController sera ajouté à l'étape 3.
+        /// Place la caméra existante sous un pivot "CameraRig" au centre de la carte,
+        /// ajoute le CameraController relié à la grille, et applique la position de départ.
         /// </summary>
-        private static void CreateCameraRig(MapLayout layout)
+        private static void CreateCameraRig(MapLayout layout, GridManager gridManager)
         {
             GameObject mainCamera = GameObject.Find("Main Camera");
             if (mainCamera == null)
@@ -572,10 +586,11 @@ namespace DoorToHeaven.EditorTools
 
             var rig = new GameObject("CameraRig");
             rig.transform.position = new Vector3(layout.Width / 2f, 0f, layout.Depth / 2f);
-
             mainCamera.transform.SetParent(rig.transform, false);
-            mainCamera.transform.localRotation = Quaternion.Euler(CameraPitch, 0f, 0f);
-            mainCamera.transform.localPosition = mainCamera.transform.localRotation * new Vector3(0f, 0f, -CameraDistance);
+
+            var controller = rig.AddComponent<CameraController>();
+            controller.Configure(mainCamera.GetComponent<Camera>(), gridManager);
+            controller.SnapToStartPose();
         }
 
         // ------------------------------------------------------------------

@@ -18,6 +18,7 @@
 # Visual Studio generated files
 *.csproj
 *.sln
+*.slnx
 *.suo
 *.user
 *.userprefs

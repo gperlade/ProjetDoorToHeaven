@@ -1,0 +1,276 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace DoorToHeaven.EditorTools
+{
+    /// <summary>Sens de la montée d'une rampe. None = la case n'est pas une rampe.</summary>
+    public enum RampDirection
+    {
+        None,
+        North,
+        East,
+        South,
+        West
+    }
+
+    /// <summary>
+    /// Plan d'une carte, lu depuis un fichier texte (voir Assets/Data/Maps/ForestTest.txt).
+    ///
+    /// Coordonnées : x va de l'ouest (0) vers l'est, z va du sud (0) vers le nord.
+    /// Dans le fichier, la première ligne est le nord : elle correspond donc au z le plus grand.
+    /// </summary>
+    public sealed class MapLayout
+    {
+        public const int MaxLevel = 3;
+        public const char TreeSymbol = 'T';
+        public const char RockSymbol = 'R';
+        public const char EmptySymbol = '.';
+
+        private const string HeightsSection = "[HEIGHTS]";
+        private const string ObjectsSection = "[OBJECTS]";
+
+        // Pour une rampe, le niveau stocké est celui du bas de la rampe.
+        private readonly int[,] levels;
+        private readonly RampDirection[,] ramps;
+        private readonly char[,] objects;
+
+        public int Width { get; }
+        public int Depth { get; }
+
+        private MapLayout(int width, int depth)
+        {
+            Width = width;
+            Depth = depth;
+            levels = new int[width, depth];
+            ramps = new RampDirection[width, depth];
+            objects = new char[width, depth];
+        }
+
+        /// <summary>Niveau de la case. Pour une rampe : le niveau du bas.</summary>
+        public int GetLevel(int x, int z) => levels[x, z];
+
+        public RampDirection GetRamp(int x, int z) => ramps[x, z];
+
+        /// <summary>Objet posé sur la case : 'T', 'R' ou '.'.</summary>
+        public char GetObject(int x, int z) => objects[x, z];
+
+        /// <summary>Décalage (dx, dz) d'une case vers le haut de la rampe.</summary>
+        public static (int dx, int dz) GetRampOffset(RampDirection direction)
+        {
+            switch (direction)
+            {
+                case RampDirection.North: return (0, 1);
+                case RampDirection.East: return (1, 0);
+                case RampDirection.South: return (0, -1);
+                case RampDirection.West: return (-1, 0);
+                default: return (0, 0);
+            }
+        }
+
+        /// <summary>
+        /// Lit et vérifie un plan. En cas de problème, lève une FormatException
+        /// qui liste toutes les erreurs trouvées, avec leur numéro de ligne.
+        /// </summary>
+        public static MapLayout Parse(string[] fileLines, string sourceName)
+        {
+            var heightRows = new List<(int lineNumber, string text)>();
+            var objectRows = new List<(int lineNumber, string text)>();
+            List<(int, string)> currentSection = null;
+            var errors = new List<string>();
+
+            for (int i = 0; i < fileLines.Length; i++)
+            {
+                string line = fileLines[i].Trim();
+                int lineNumber = i + 1;
+
+                if (line.Length == 0 || line.StartsWith("#"))
+                {
+                    continue;
+                }
+
+                if (line == HeightsSection)
+                {
+                    currentSection = heightRows;
+                }
+                else if (line == ObjectsSection)
+                {
+                    currentSection = objectRows;
+                }
+                else if (currentSection == null)
+                {
+                    errors.Add($"ligne {lineNumber} : texte avant la section {HeightsSection}");
+                }
+                else
+                {
+                    currentSection.Add((lineNumber, line));
+                }
+            }
+
+            if (heightRows.Count == 0)
+            {
+                errors.Add($"section {HeightsSection} absente ou vide");
+                throw BuildException(sourceName, errors);
+            }
+
+            int width = heightRows[0].text.Length;
+            int depth = heightRows.Count;
+            CheckRowSizes(heightRows, width, HeightsSection, errors);
+
+            if (objectRows.Count != depth)
+            {
+                errors.Add($"la section {ObjectsSection} a {objectRows.Count} lignes au lieu de {depth}");
+            }
+            CheckRowSizes(objectRows, width, ObjectsSection, errors);
+
+            if (errors.Count > 0)
+            {
+                throw BuildException(sourceName, errors);
+            }
+
+            var layout = new MapLayout(width, depth);
+            layout.ReadHeights(heightRows, errors);
+            if (errors.Count == 0)
+            {
+                layout.ResolveRampLevels(heightRows, errors);
+            }
+            layout.ReadObjects(objectRows, errors);
+
+            if (errors.Count > 0)
+            {
+                throw BuildException(sourceName, errors);
+            }
+            return layout;
+        }
+
+        private static void CheckRowSizes(List<(int lineNumber, string text)> rows, int width, string section, List<string> errors)
+        {
+            foreach (var row in rows)
+            {
+                if (row.text.Length != width)
+                {
+                    errors.Add($"ligne {row.lineNumber} ({section}) : {row.text.Length} caractères au lieu de {width}");
+                }
+            }
+        }
+
+        // Ligne du fichier -> coordonnée z (la première ligne est le nord).
+        private int RowToZ(int rowIndex) => Depth - 1 - rowIndex;
+
+        private void ReadHeights(List<(int lineNumber, string text)> rows, List<string> errors)
+        {
+            for (int row = 0; row < Depth; row++)
+            {
+                int z = RowToZ(row);
+                for (int x = 0; x < Width; x++)
+                {
+                    char symbol = rows[row].text[x];
+                    RampDirection ramp = SymbolToRamp(symbol);
+
+                    if (ramp != RampDirection.None)
+                    {
+                        ramps[x, z] = ramp;
+                    }
+                    else if (symbol >= '0' && symbol <= '0' + MaxLevel)
+                    {
+                        levels[x, z] = symbol - '0';
+                    }
+                    else
+                    {
+                        errors.Add($"ligne {rows[row].lineNumber}, colonne {x + 1} : symbole de hauteur inconnu '{symbol}'");
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Vérifie chaque rampe : la case derrière elle (niveau N) et la case devant elle (niveau N+1)
+        /// doivent exister et ne pas être des rampes. La rampe prend le niveau N comme base.
+        /// </summary>
+        private void ResolveRampLevels(List<(int lineNumber, string text)> rows, List<string> errors)
+        {
+            for (int z = 0; z < Depth; z++)
+            {
+                for (int x = 0; x < Width; x++)
+                {
+                    RampDirection ramp = ramps[x, z];
+                    if (ramp == RampDirection.None)
+                    {
+                        continue;
+                    }
+
+                    var (dx, dz) = GetRampOffset(ramp);
+                    int lowX = x - dx, lowZ = z - dz;
+                    int highX = x + dx, highZ = z + dz;
+                    string location = $"ligne {rows[Depth - 1 - z].lineNumber}, colonne {x + 1}";
+
+                    if (!IsInside(lowX, lowZ) || !IsInside(highX, highZ))
+                    {
+                        errors.Add($"{location} : la rampe touche le bord de la carte");
+                        continue;
+                    }
+                    if (ramps[lowX, lowZ] != RampDirection.None || ramps[highX, highZ] != RampDirection.None)
+                    {
+                        errors.Add($"{location} : une rampe ne peut pas être collée à une autre rampe dans son sens de montée");
+                        continue;
+                    }
+                    if (levels[highX, highZ] != levels[lowX, lowZ] + 1)
+                    {
+                        errors.Add($"{location} : la rampe doit relier un niveau N à N+1 (trouvé {levels[lowX, lowZ]} -> {levels[highX, highZ]})");
+                        continue;
+                    }
+
+                    levels[x, z] = levels[lowX, lowZ];
+                }
+            }
+        }
+
+        private void ReadObjects(List<(int lineNumber, string text)> rows, List<string> errors)
+        {
+            int rowCount = Math.Min(rows.Count, Depth);
+            for (int row = 0; row < rowCount; row++)
+            {
+                int z = RowToZ(row);
+                for (int x = 0; x < Width && x < rows[row].text.Length; x++)
+                {
+                    char symbol = rows[row].text[x];
+                    if (symbol != EmptySymbol && symbol != TreeSymbol && symbol != RockSymbol)
+                    {
+                        errors.Add($"ligne {rows[row].lineNumber}, colonne {x + 1} : symbole d'objet inconnu '{symbol}'");
+                        continue;
+                    }
+                    if (symbol != EmptySymbol && ramps[x, z] != RampDirection.None)
+                    {
+                        errors.Add($"ligne {rows[row].lineNumber}, colonne {x + 1} : un objet ne peut pas être posé sur une rampe");
+                    }
+                    objects[x, z] = symbol;
+                }
+            }
+        }
+
+        private bool IsInside(int x, int z) => x >= 0 && x < Width && z >= 0 && z < Depth;
+
+        private static RampDirection SymbolToRamp(char symbol)
+        {
+            switch (symbol)
+            {
+                case '^': return RampDirection.North;
+                case '>': return RampDirection.East;
+                case 'v': return RampDirection.South;
+                case '<': return RampDirection.West;
+                default: return RampDirection.None;
+            }
+        }
+
+        private static FormatException BuildException(string sourceName, List<string> errors)
+        {
+            var message = new StringBuilder();
+            message.AppendLine($"Plan de carte invalide : {sourceName}");
+            foreach (string error in errors)
+            {
+                message.AppendLine(" - " + error);
+            }
+            return new FormatException(message.ToString());
+        }
+    }
+}

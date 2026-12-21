@@ -1,0 +1,590 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using Random = System.Random;
+
+namespace DoorToHeaven.EditorTools
+{
+    /// <summary>
+    /// Outil d'éditeur qui construit la scène de test CombatTest à partir du plan
+    /// Assets/Data/Maps/ForestTest.txt : sol plat, blocs de relief, rampes, arbres, rochers et caméra.
+    ///
+    /// Utilisation :
+    /// - dans Unity : menu "Door to Heaven > Build Combat Test Scene" ;
+    /// - sans fenêtre : Unity.exe -batchmode -quit -projectPath . -executeMethod
+    ///   DoorToHeaven.EditorTools.CombatTestSceneBuilder.Build
+    ///
+    /// Par sécurité, l'outil refuse de s'exécuter si la scène existe déjà :
+    /// il n'écrase jamais une scène. Les matériaux, maillages et prefabs déjà présents
+    /// sont réutilisés, pas remplacés.
+    /// </summary>
+    public static class CombatTestSceneBuilder
+    {
+        private const string LogPrefix = "[CombatTestSceneBuilder] ";
+
+        // Emplacements des fichiers
+        private const string MapPath = "Assets/Data/Maps/ForestTest.txt";
+        private const string SampleScenePath = "Assets/Scenes/SampleScene.unity";
+        private const string ScenePath = "Assets/Scenes/CombatTest/CombatTest.unity";
+        private const string TerrainDataPath = "Assets/Scenes/CombatTest/CombatTest_TerrainData.asset";
+        private const string ForestArtFolder = "Assets/Art/Environments/Forest";
+        private const string MaterialsFolder = "Assets/Materials";
+        private const string EnvironmentPrefabsFolder = "Assets/Prefabs/Environment";
+
+        // Calques utilisés par la grille tactique
+        private const string GroundLayerName = "Ground";
+        private const string ObstacleLayerName = "Obstacle";
+        private const int FirstUserLayerIndex = 6;
+
+        // Relief : un niveau = 1 m
+        private const float LevelHeight = 1f;
+        private const float GrassThickness = 0.04f;
+        private const int TerrainHeightmapResolution = 33;
+
+        // Orientation aléatoire des obstacles (la graine fixe donne toujours le même résultat)
+        private const int RandomSeed = 1234;
+
+        // Caméra
+        private const float CameraPitch = 50f;
+        private const float CameraDistance = 18f;
+
+        [MenuItem("Door to Heaven/Build Combat Test Scene")]
+        public static void Build()
+        {
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null)
+            {
+                Debug.LogError(LogPrefix + "La scène " + ScenePath + " existe déjà. Rien n'a été modifié.");
+                ExitIfBatchMode(1);
+                return;
+            }
+
+            try
+            {
+                BuildScene();
+                Debug.Log(LogPrefix + "Scène créée : " + ScenePath);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+                ExitIfBatchMode(1);
+            }
+        }
+
+        private static void BuildScene()
+        {
+            // Le plan est lu et vérifié en premier : s'il contient une erreur, rien n'est créé.
+            MapLayout layout = MapLayout.Parse(File.ReadAllLines(MapPath), MapPath);
+
+            int groundLayer = EnsureLayer(GroundLayerName);
+            int obstacleLayer = EnsureLayer(ObstacleLayerName);
+
+            EnsureFolder(ForestArtFolder);
+            EnsureFolder(EnvironmentPrefabsFolder);
+
+            Shader litShader = FindShaderOrThrow("Universal Render Pipeline/Lit");
+            var materials = new ReliefMaterials
+            {
+                Cliff = GetOrCreateMaterial("M_Cliff", litShader, new Color(0.42f, 0.38f, 0.33f)),
+                Grass = GetOrCreateMaterial("M_Grass", litShader, new Color(0.24f, 0.34f, 0.15f)),
+                Ramp = GetOrCreateMaterial("M_Ramp", litShader, new Color(0.40f, 0.33f, 0.24f))
+            };
+            Material trunkMaterial = GetOrCreateMaterial("M_TreeTrunk", litShader, new Color(0.30f, 0.20f, 0.12f));
+            Material foliageMaterial = GetOrCreateMaterial("M_TreeFoliage", litShader, new Color(0.13f, 0.32f, 0.12f));
+            Material rockMaterial = GetOrCreateMaterial("M_Rock", litShader, new Color(0.45f, 0.45f, 0.43f));
+            Mesh rampMesh = GetOrCreateRampMesh();
+
+            // La nouvelle scène part d'une copie de SampleScene,
+            // pour garder la lumière et le post-traitement déjà réglés.
+            if (!AssetDatabase.CopyAsset(SampleScenePath, ScenePath))
+            {
+                throw new InvalidOperationException("Impossible de copier " + SampleScenePath);
+            }
+
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+
+            CreateFlatTerrain(layout, groundLayer);
+            BuildRelief(layout, groundLayer, materials, rampMesh);
+
+            GameObject treePrefab = GetOrCreateTreePrefab(obstacleLayer, trunkMaterial, foliageMaterial);
+            GameObject rockPrefab = GetOrCreateRockPrefab(obstacleLayer, rockMaterial);
+            PlaceObstacles(layout, treePrefab, rockPrefab);
+
+            CreateCameraRig(layout);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+            {
+                throw new InvalidOperationException("Impossible d'enregistrer la scène.");
+            }
+
+            AddSceneToBuildSettings(ScenePath);
+            AssetDatabase.SaveAssets();
+        }
+
+        private struct ReliefMaterials
+        {
+            public Material Cliff;
+            public Material Grass;
+            public Material Ramp;
+        }
+
+        // ------------------------------------------------------------------
+        // Calques et dossiers
+        // ------------------------------------------------------------------
+
+        /// <summary>Retourne l'index du calque, en le créant s'il n'existe pas.</summary>
+        private static int EnsureLayer(string layerName)
+        {
+            var tagManager = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
+            SerializedProperty layers = tagManager.FindProperty("layers");
+
+            for (int i = 0; i < layers.arraySize; i++)
+            {
+                if (layers.GetArrayElementAtIndex(i).stringValue == layerName)
+                {
+                    return i;
+                }
+            }
+
+            for (int i = FirstUserLayerIndex; i < layers.arraySize; i++)
+            {
+                SerializedProperty layer = layers.GetArrayElementAtIndex(i);
+                if (string.IsNullOrEmpty(layer.stringValue))
+                {
+                    layer.stringValue = layerName;
+                    tagManager.ApplyModifiedPropertiesWithoutUndo();
+                    return i;
+                }
+            }
+
+            throw new InvalidOperationException("Aucun calque libre pour créer " + layerName);
+        }
+
+        /// <summary>Crée un dossier et ses parents s'ils n'existent pas (ex. "Assets/A/B").</summary>
+        private static void EnsureFolder(string folderPath)
+        {
+            string[] parts = folderPath.Split('/');
+            string current = parts[0];
+            for (int i = 1; i < parts.Length; i++)
+            {
+                string next = current + "/" + parts[i];
+                if (!AssetDatabase.IsValidFolder(next))
+                {
+                    AssetDatabase.CreateFolder(current, parts[i]);
+                }
+                current = next;
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Matériaux et maillages
+        // ------------------------------------------------------------------
+
+        private static Shader FindShaderOrThrow(string shaderName)
+        {
+            Shader shader = Shader.Find(shaderName);
+            if (shader == null)
+            {
+                throw new InvalidOperationException("Shader introuvable : " + shaderName);
+            }
+            return shader;
+        }
+
+        private static Material GetOrCreateMaterial(string materialName, Shader shader, Color baseColor)
+        {
+            string path = MaterialsFolder + "/" + materialName + ".mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material != null)
+            {
+                return material;
+            }
+
+            material = new Material(shader);
+            material.SetColor("_BaseColor", baseColor);
+            AssetDatabase.CreateAsset(material, path);
+            return material;
+        }
+
+        /// <summary>
+        /// Maillage d'une rampe : un coin (prisme) de 1 × 1 × 1 m.
+        /// Sa base est centrée sur l'origine et il monte vers +z (le nord avant rotation).
+        /// </summary>
+        private static Mesh GetOrCreateRampMesh()
+        {
+            string path = ForestArtFolder + "/Mesh_Ramp.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (mesh != null)
+            {
+                return mesh;
+            }
+
+            var a = new Vector3(-0.5f, 0f, -0.5f); // bas, avant gauche
+            var b = new Vector3(0.5f, 0f, -0.5f);  // bas, avant droit
+            var c = new Vector3(0.5f, 0f, 0.5f);   // bas, arrière droit
+            var d = new Vector3(-0.5f, 0f, 0.5f);  // bas, arrière gauche
+            var e = new Vector3(-0.5f, 1f, 0.5f);  // haut, arrière gauche
+            var f = new Vector3(0.5f, 1f, 0.5f);   // haut, arrière droit
+
+            // Chaque face a ses propres sommets, pour des arêtes nettes.
+            // Les triangles sont donnés dans le sens horaire vu de l'extérieur (convention Unity).
+            var vertices = new[]
+            {
+                a, e, f, b,   // pente
+                c, f, e, d,   // face arrière (verticale)
+                a, b, c, d,   // dessous
+                a, d, e,      // côté gauche
+                b, f, c       // côté droit
+            };
+            var triangles = new[]
+            {
+                0, 1, 2, 0, 2, 3,
+                4, 5, 6, 4, 6, 7,
+                8, 9, 10, 8, 10, 11,
+                12, 13, 14,
+                15, 16, 17
+            };
+
+            mesh = new Mesh { name = "Mesh_Ramp", vertices = vertices, triangles = triangles };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            AssetDatabase.CreateAsset(mesh, path);
+            return mesh;
+        }
+
+        // ------------------------------------------------------------------
+        // Terrain plat (niveau 0)
+        // ------------------------------------------------------------------
+
+        private static void CreateFlatTerrain(MapLayout layout, int groundLayer)
+        {
+            var terrainData = new TerrainData();
+            // La résolution doit être définie avant la taille : la changer réinitialise la taille.
+            terrainData.heightmapResolution = TerrainHeightmapResolution;
+            terrainData.size = new Vector3(layout.Width, LevelHeight, layout.Depth);
+            // Le TerrainData doit être enregistré avant de recevoir ses couches de texture,
+            // sinon Unity n'enregistre pas la répartition des couches (alpha map).
+            AssetDatabase.CreateAsset(terrainData, TerrainDataPath);
+            terrainData.terrainLayers = new[] { GetOrCreateForestGroundLayer() };
+            EditorUtility.SetDirty(terrainData);
+
+            GameObject terrainObject = Terrain.CreateTerrainGameObject(terrainData);
+            terrainObject.name = "Terrain";
+            terrainObject.layer = groundLayer;
+            terrainObject.transform.position = Vector3.zero;
+            terrainObject.GetComponent<Terrain>().materialTemplate = GetOrCreateTerrainMaterial();
+        }
+
+        private static TerrainLayer GetOrCreateForestGroundLayer()
+        {
+            string layerPath = ForestArtFolder + "/TL_ForestGround.terrainlayer";
+            var terrainLayer = AssetDatabase.LoadAssetAtPath<TerrainLayer>(layerPath);
+            if (terrainLayer != null)
+            {
+                return terrainLayer;
+            }
+
+            // Texture unie provisoire, en attendant une vraie texture de sol.
+            string texturePath = ForestArtFolder + "/T_ForestGround.asset";
+            var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+            if (texture == null)
+            {
+                const int textureSize = 4;
+                texture = new Texture2D(textureSize, textureSize, TextureFormat.RGBA32, false);
+                var pixels = new Color[textureSize * textureSize];
+                var groundColor = new Color(0.27f, 0.33f, 0.17f);
+                for (int i = 0; i < pixels.Length; i++)
+                {
+                    pixels[i] = groundColor;
+                }
+                texture.SetPixels(pixels);
+                texture.Apply();
+                AssetDatabase.CreateAsset(texture, texturePath);
+            }
+
+            terrainLayer = new TerrainLayer
+            {
+                diffuseTexture = texture,
+                tileSize = new Vector2(2f, 2f)
+            };
+            AssetDatabase.CreateAsset(terrainLayer, layerPath);
+            return terrainLayer;
+        }
+
+        private static Material GetOrCreateTerrainMaterial()
+        {
+            string path = MaterialsFolder + "/M_Terrain.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material != null)
+            {
+                return material;
+            }
+
+            material = new Material(FindShaderOrThrow("Universal Render Pipeline/Terrain/Lit"));
+            AssetDatabase.CreateAsset(material, path);
+            return material;
+        }
+
+        // ------------------------------------------------------------------
+        // Relief : blocs et rampes
+        // ------------------------------------------------------------------
+
+        private static void BuildRelief(MapLayout layout, int groundLayer, ReliefMaterials materials, Mesh rampMesh)
+        {
+            Transform relief = new GameObject("Relief").transform;
+            Transform blocks = new GameObject("Blocks").transform;
+            Transform ramps = new GameObject("Ramps").transform;
+            blocks.SetParent(relief, false);
+            ramps.SetParent(relief, false);
+
+            for (int z = 0; z < layout.Depth; z++)
+            {
+                for (int x = 0; x < layout.Width; x++)
+                {
+                    int level = layout.GetLevel(x, z);
+                    RampDirection ramp = layout.GetRamp(x, z);
+
+                    if (level > 0)
+                    {
+                        CreateBlockColumn(x, z, level, ramp == RampDirection.None, blocks, groundLayer, materials);
+                    }
+                    if (ramp != RampDirection.None)
+                    {
+                        CreateRamp(x, z, level, ramp, ramps, groundLayer, materials.Ramp, rampMesh);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Colonne de roche qui monte du sol jusqu'au niveau de la case.
+        /// Une fine couche d'herbe (sans collider) est posée dessus, sauf sous une rampe.
+        /// </summary>
+        private static void CreateBlockColumn(int x, int z, int level, bool withGrass, Transform parent, int groundLayer, ReliefMaterials materials)
+        {
+            float height = level * LevelHeight;
+            Vector3 cellCenter = CellCenter(x, z);
+
+            GameObject column = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            column.name = $"Block_{x}_{z}";
+            column.layer = groundLayer;
+            column.transform.SetParent(parent, false);
+            column.transform.position = cellCenter + new Vector3(0f, height / 2f, 0f);
+            column.transform.localScale = new Vector3(1f, height, 1f);
+            column.GetComponent<Renderer>().sharedMaterial = materials.Cliff;
+
+            if (!withGrass)
+            {
+                return;
+            }
+
+            GameObject grass = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            grass.name = "Grass";
+            grass.layer = groundLayer;
+            grass.transform.SetParent(column.transform, true);
+            grass.transform.position = cellCenter + new Vector3(0f, height + GrassThickness / 2f, 0f);
+            grass.transform.localScale = new Vector3(1f, GrassThickness / height, 1f);
+            grass.GetComponent<Renderer>().sharedMaterial = materials.Grass;
+            UnityEngine.Object.DestroyImmediate(grass.GetComponent<Collider>());
+        }
+
+        private static void CreateRamp(int x, int z, int baseLevel, RampDirection direction, Transform parent, int groundLayer, Material material, Mesh rampMesh)
+        {
+            var ramp = new GameObject($"Ramp_{x}_{z}") { layer = groundLayer };
+            ramp.transform.SetParent(parent, false);
+            ramp.transform.SetPositionAndRotation(
+                CellCenter(x, z) + new Vector3(0f, baseLevel * LevelHeight, 0f),
+                Quaternion.Euler(0f, RampYaw(direction), 0f));
+            ramp.transform.localScale = new Vector3(1f, LevelHeight, 1f);
+
+            ramp.AddComponent<MeshFilter>().sharedMesh = rampMesh;
+            ramp.AddComponent<MeshRenderer>().sharedMaterial = material;
+            ramp.AddComponent<MeshCollider>().sharedMesh = rampMesh;
+        }
+
+        /// <summary>Rotation à appliquer au maillage de rampe (qui monte vers le nord) selon sa direction.</summary>
+        private static float RampYaw(RampDirection direction)
+        {
+            switch (direction)
+            {
+                case RampDirection.East: return 90f;
+                case RampDirection.South: return 180f;
+                case RampDirection.West: return 270f;
+                default: return 0f;
+            }
+        }
+
+        private static Vector3 CellCenter(int x, int z) => new Vector3(x + 0.5f, 0f, z + 0.5f);
+
+        // ------------------------------------------------------------------
+        // Obstacles
+        // ------------------------------------------------------------------
+
+        private static GameObject GetOrCreateTreePrefab(int obstacleLayer, Material trunkMaterial, Material foliageMaterial)
+        {
+            string path = EnvironmentPrefabsFolder + "/Tree_Placeholder.prefab";
+            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (existing != null)
+            {
+                return existing;
+            }
+
+            var root = new GameObject("Tree_Placeholder");
+
+            // Le tronc garde son collider : c'est lui que la grille détecte.
+            GameObject trunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            trunk.name = "Trunk";
+            trunk.transform.SetParent(root.transform, false);
+            trunk.transform.localPosition = new Vector3(0f, 1.5f, 0f);
+            trunk.transform.localScale = new Vector3(0.35f, 1.5f, 0.35f);
+            trunk.GetComponent<Renderer>().sharedMaterial = trunkMaterial;
+
+            // Le feuillage n'a pas de collider, pour ne pas gêner les clics de souris plus tard.
+            GameObject foliage = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            foliage.name = "Foliage";
+            foliage.transform.SetParent(root.transform, false);
+            foliage.transform.localPosition = new Vector3(0f, 3.6f, 0f);
+            foliage.transform.localScale = new Vector3(1.8f, 2.2f, 1.8f);
+            foliage.GetComponent<Renderer>().sharedMaterial = foliageMaterial;
+            UnityEngine.Object.DestroyImmediate(foliage.GetComponent<Collider>());
+
+            return SaveAsPrefab(root, path, obstacleLayer);
+        }
+
+        private static GameObject GetOrCreateRockPrefab(int obstacleLayer, Material rockMaterial)
+        {
+            string path = EnvironmentPrefabsFolder + "/Rock_Placeholder.prefab";
+            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (existing != null)
+            {
+                return existing;
+            }
+
+            var root = new GameObject("Rock_Placeholder");
+
+            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            body.name = "Body";
+            body.transform.SetParent(root.transform, false);
+            body.transform.localPosition = new Vector3(0f, 0.2f, 0f); // en partie enfoncé dans le sol
+            body.transform.localScale = new Vector3(0.85f, 0.55f, 0.75f);
+            body.GetComponent<Renderer>().sharedMaterial = rockMaterial;
+
+            return SaveAsPrefab(root, path, obstacleLayer);
+        }
+
+        private static GameObject SaveAsPrefab(GameObject root, string path, int layer)
+        {
+            foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+            {
+                child.gameObject.layer = layer;
+            }
+
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+            UnityEngine.Object.DestroyImmediate(root);
+            if (prefab == null)
+            {
+                throw new InvalidOperationException("Impossible de créer le prefab " + path);
+            }
+            return prefab;
+        }
+
+        /// <summary>Place les arbres et les rochers du plan, au centre de leur case et au niveau de celle-ci.</summary>
+        private static void PlaceObstacles(MapLayout layout, GameObject treePrefab, GameObject rockPrefab)
+        {
+            Transform parent = new GameObject("Obstacles").transform;
+            var random = new Random(RandomSeed);
+            int treeCount = 0;
+            int rockCount = 0;
+
+            for (int z = 0; z < layout.Depth; z++)
+            {
+                for (int x = 0; x < layout.Width; x++)
+                {
+                    char symbol = layout.GetObject(x, z);
+                    GameObject prefab;
+                    string name;
+                    int maxYaw;
+
+                    if (symbol == MapLayout.TreeSymbol)
+                    {
+                        prefab = treePrefab;
+                        name = "Tree_" + (++treeCount).ToString("00");
+                        maxYaw = 180;
+                    }
+                    else if (symbol == MapLayout.RockSymbol)
+                    {
+                        prefab = rockPrefab;
+                        name = "Rock_" + (++rockCount).ToString("00");
+                        maxYaw = 15; // petite rotation : le rocher reste dans sa case
+                    }
+                    else
+                    {
+                        continue;
+                    }
+
+                    Vector3 position = CellCenter(x, z) + new Vector3(0f, layout.GetLevel(x, z) * LevelHeight, 0f);
+                    var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                    instance.name = name;
+                    instance.transform.SetParent(parent, false);
+                    instance.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, random.Next(-maxYaw, maxYaw + 1), 0f));
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Caméra
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// Place la caméra existante sous un pivot "CameraRig" au centre de la carte.
+        /// Le script CameraController sera ajouté à l'étape 3.
+        /// </summary>
+        private static void CreateCameraRig(MapLayout layout)
+        {
+            GameObject mainCamera = GameObject.Find("Main Camera");
+            if (mainCamera == null)
+            {
+                throw new InvalidOperationException("Objet 'Main Camera' introuvable dans la scène.");
+            }
+
+            var rig = new GameObject("CameraRig");
+            rig.transform.position = new Vector3(layout.Width / 2f, 0f, layout.Depth / 2f);
+
+            mainCamera.transform.SetParent(rig.transform, false);
+            mainCamera.transform.localRotation = Quaternion.Euler(CameraPitch, 0f, 0f);
+            mainCamera.transform.localPosition = mainCamera.transform.localRotation * new Vector3(0f, 0f, -CameraDistance);
+        }
+
+        // ------------------------------------------------------------------
+        // Build settings
+        // ------------------------------------------------------------------
+
+        private static void AddSceneToBuildSettings(string scenePath)
+        {
+            // Une scène régénérée reçoit un nouvel identifiant (GUID) : l'entrée existante
+            // est donc remplacée à sa place, pour ne pas garder l'identifiant de l'ancienne scène.
+            var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            var entry = new EditorBuildSettingsScene(scenePath, true);
+            int existingIndex = scenes.FindIndex(buildScene => buildScene.path == scenePath);
+            if (existingIndex >= 0)
+            {
+                scenes[existingIndex] = entry;
+            }
+            else
+            {
+                scenes.Add(entry);
+            }
+            EditorBuildSettings.scenes = scenes.ToArray();
+        }
+
+        private static void ExitIfBatchMode(int exitCode)
+        {
+            if (Application.isBatchMode)
+            {
+                EditorApplication.Exit(exitCode);
+            }
+        }
+    }
+}

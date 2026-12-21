@@ -31,17 +31,25 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 - Cases carrées de 1 m × 1 m.
 - Carte de 30 × 30 cases.
 - Grille invisible en jeu. Seules les cases utiles (cases accessibles, par exemple) sont affichées.
-- La grille suit le relief : chaque case prend la hauteur du sol.
-- Une case est accessible si la pente est douce, et bloquée si elle est trop raide (seuil réglable dans Unity).
-- Le relief n'apporte aucun bonus pour l'instant (ni hauteur, ni couverture).
+- Chaque case a un **niveau de hauteur** : 0 (sol) à 3. Un niveau mesure 1 m.
+- **Règle de marche** : on passe d'une case à sa voisine si leur écart de hauteur est de 0,6 m ou moins (sol plat ou rampe). Au-delà, c'est une falaise : le passage est bloqué, mais les deux cases restent occupables.
+- Une seule surface praticable par case : on ne passe pas sous un plateau.
+- Le relief n'apporte aucun bonus pour l'instant (ni hauteur, ni couverture). Le terrain est conçu pour les couvertures, qui seront ajoutées avec la phase combat.
 
 ## Environnement
 
-- Terrain plat avec un peu de relief.
+- Relief en **blocs**, comme XCOM : plateaux aux bords nets et falaises verticales.
+- Un bloc de 1 m de haut servira de demi-couverture, un bloc de 2 m ou plus de couverture complète.
+- On change de niveau uniquement par des **rampes** d'une case, qui montent d'un niveau. Grimper et sauter : plus tard.
 - Types d'environnement : forêt et désert.
 - Pas de bâtiments sur les cartes forêt et désert.
-- Obstacles : arbres et rochers, qui bloquent leur case.
-- **Prototype : une seule carte, la forêt.**
+- Obstacles : arbres et rochers, qui bloquent leur case (au sol comme sur les plateaux).
+
+## Carte du prototype : ForestTest
+
+- Plan dans `Assets/Data/Maps/ForestTest.txt`.
+- Départ de l'escouade : coin sud-ouest.
+- Crête ouest (1 à 2 m), plateau central avec piton rocheux (point clé), forteresse nord-est à trois étages (future position ennemie), deux bosquets et une dizaine de blocs isolés servant d'abris.
 
 ## Personnages
 

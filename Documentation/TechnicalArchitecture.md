@@ -118,6 +118,45 @@ Touches : carte d'actions **Tactical** (`Select` = clic gauche, `NextUnit` = Tab
 
 Limites : pas de surbrillance au survol ; soldats sans orientation ; les clics sur l'interface devront être ignorés à l'étape 8.
 
+### Déplacements et cases accessibles (étapes 6 et 7)
+
+Recherche de chemin (`Assets/Scripts/Grid/`, logique pure, testée) :
+
+| Script | Rôle |
+|---|---|
+| `GridPathfinder` | Parcours en largeur (BFS) depuis la case du soldat, jusqu'à `portée × actions` pas. Un pas suit la règle de marche (`CanMoveBetween`) et ne peut ni traverser ni atteindre une case occupée. Files et listes réutilisées : pas d'allocation inutile |
+| `ReachableArea` | Résultat réutilisable : distance de chaque case, `IsReachable`, `GetActionCost` (1 = bleu jusqu'à la portée, 2 = jaune jusqu'au double), `TryGetPath` (départ et arrivée inclus, dans une liste fournie) |
+
+Déplacement et affichage (`Assets/Scripts/Units/`) :
+
+| Script | Placé sur | Rôle |
+|---|---|---|
+| `UnitMovement` | Chaque soldat | Portée (7 cases par action) et vitesse (4 m/s). Glisse de centre de case en centre de case (les rampes sont montées naturellement). À l'ordre, réserve la case d'arrivée et libère la case de départ. Événements `MovementStarted` / `MovementFinished` |
+| `UnitMoveController` | `Squad` | Calcule la zone du soldat sélectionné (à la sélection et à la fin d'un déplacement), suit la case sous la souris, prépare l'aperçu, et au clic droit lance le déplacement. Aucun ordre pendant qu'un soldat bouge. Événements `AreaChanged` / `PreviewChanged` |
+| `MovementRangeView` | `MovementRange` | Un seul maillage pour toutes les cases, en deux parties : bleu (1 action) et jaune (2 actions), semi-transparentes. Reconstruit seulement quand la zone change |
+| `PathPreview` | `PathPreview` | Ligne du trajet (LineRenderer) et anneau blanc sur la case visée |
+
+Case sous la souris : rayon depuis la caméra sur le calque Ground ; le point touché est repoussé de 1 cm à l'intérieur de la surface, pour qu'un clic sur le flanc d'une falaise désigne le plateau et non la case du pied.
+
+Touches : `MoveOrder` (clic droit) dans la carte **Tactical**.
+
+**Provisoire jusqu'à l'étape 8** : la zone est toujours calculée pour 2 actions (`actionsForRange` sur `UnitMoveController`) et un déplacement ne consomme rien. À l'étape 8, ce nombre viendra des points d'action restants.
+
+Limites : entre deux chemins de même longueur, le BFS n'est pas toujours le plus « naturel » (escalier plutôt que ligne droite) ; le carré coloré d'une rampe est plat, à mi-hauteur ; la caméra ne suit pas le soldat pendant son déplacement ; le soldat ne s'oriente pas.
+
+### Assemblies et tests automatiques
+
+- `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (référence : `Unity.InputSystem`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.
+- Les outils d'éditeur (`Assets/Editor/`) restent dans l'assembly d'éditeur par défaut, qui voit automatiquement DoorToHeaven.
+- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit sur de petites grilles construites à la main.
+- Paquet `com.unity.test-framework` 1.9.0 (version fournie avec Unity 6000.7.1f1).
+
+Lancer les tests :
+- dans Unity : *Window > General > Test Runner*, onglet **EditMode**, **Run All** ;
+- sans fenêtre (Unity fermé) :
+  `"C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults results.xml`
+  (ajouter `-testFilter NomDuTest` pour un seul test).
+
 ## Décisions techniques
 
 Validées par le Game Director le 2026-12-21.
@@ -133,4 +172,4 @@ Validées par le Game Director le 2026-12-21.
 
 ## Décisions techniques à prendre
 
-- Installation du Test Framework pour les tests automatiques : reportée à l'étape 6 (recherche de chemin). Elle demandera de regrouper les scripts dans une Assembly Definition.
+- Aucune pour l'instant. (Test Framework et Assembly Definitions : installés à l'étape 6, voir « Assemblies et tests automatiques ».)

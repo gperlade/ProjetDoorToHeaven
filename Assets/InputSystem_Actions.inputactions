@@ -1193,6 +1193,15 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": true
+                },
+                {
+                    "name": "MoveOrder",
+                    "type": "Button",
+                    "id": "18deb5ac-2e22-4df1-bfd1-737ce10df24c",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -1226,6 +1235,17 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "PointerPosition",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c7825e62-c32d-4ade-92a1-ca868bc9ea67",
+                    "path": "<Mouse>/rightButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "MoveOrder",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

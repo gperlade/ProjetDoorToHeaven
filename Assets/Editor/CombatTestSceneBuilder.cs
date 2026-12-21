@@ -74,6 +74,12 @@ namespace DoorToHeaven.EditorTools
         private const int RingSegments = 48;
         private static readonly Color RingColor = new Color(0.35f, 1.2f, 1.5f); // cyan, au-delà de 1 pour briller
 
+        // Déplacements : zone accessible (semi-transparente) et aperçu du trajet
+        private static readonly Color OneActionColor = new Color(0.20f, 0.55f, 1.00f, 0.35f);  // bleu
+        private static readonly Color TwoActionsColor = new Color(1.00f, 0.80f, 0.15f, 0.35f); // jaune
+        private static readonly Color PathColor = new Color(1f, 1f, 1f);
+        private const float PathLineWidth = 0.08f;
+
         [MenuItem("Door to Heaven/Build Combat Test Scene")]
         public static void Build()
         {
@@ -151,6 +157,11 @@ namespace DoorToHeaven.EditorTools
             UnitSelectionController selection = CreateSquad(layout, gridManager, soldierPrefab, mainCamera, unitLayer);
 
             CreateSelectionRing(selection);
+
+            var moveController = selection.gameObject.AddComponent<UnitMoveController>();
+            moveController.Configure(gridManager, mainCamera, 1 << groundLayer);
+            CreateMovementRangeView(moveController);
+            CreatePathPreview(moveController);
             cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection);
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -638,6 +649,15 @@ namespace DoorToHeaven.EditorTools
             var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             if (existing != null)
             {
+                // Un prefab créé avant l'étape 6 n'a pas encore le composant de déplacement : on l'ajoute.
+                if (existing.GetComponent<UnitMovement>() == null)
+                {
+                    GameObject contents = PrefabUtility.LoadPrefabContents(path);
+                    contents.AddComponent<UnitMovement>();
+                    PrefabUtility.SaveAsPrefabAsset(contents, path);
+                    PrefabUtility.UnloadPrefabContents(contents);
+                    existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                }
                 return existing;
             }
 
@@ -652,6 +672,7 @@ namespace DoorToHeaven.EditorTools
             body.GetComponent<Renderer>().sharedMaterial = soldierMaterial;
 
             root.AddComponent<Unit>();
+            root.AddComponent<UnitMovement>();
             return SaveAsPrefab(root, path, unitLayer);
         }
 
@@ -705,6 +726,81 @@ namespace DoorToHeaven.EditorTools
             ringRenderer.receiveShadows = false;
 
             ring.AddComponent<SelectionIndicator>().Configure(selection);
+        }
+
+        /// <summary>Objet qui affiche la zone accessible : bleu (1 action) et jaune (2 actions).</summary>
+        private static void CreateMovementRangeView(UnitMoveController moveController)
+        {
+            var range = new GameObject("MovementRange");
+            range.AddComponent<MeshFilter>();
+
+            var rangeRenderer = range.AddComponent<MeshRenderer>();
+            rangeRenderer.sharedMaterials = new[]
+            {
+                GetOrCreateTransparentUnlitMaterial("M_MoveRange_OneAction", OneActionColor),
+                GetOrCreateTransparentUnlitMaterial("M_MoveRange_TwoActions", TwoActionsColor)
+            };
+            rangeRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            rangeRenderer.receiveShadows = false;
+
+            range.AddComponent<MovementRangeView>().Configure(moveController);
+        }
+
+        /// <summary>Objet qui affiche l'aperçu du trajet : une ligne et un repère sur la case visée.</summary>
+        private static void CreatePathPreview(UnitMoveController moveController)
+        {
+            Material pathMaterial = GetOrCreateMaterial("M_PathPreview", FindShaderOrThrow("Universal Render Pipeline/Unlit"), PathColor);
+
+            var preview = new GameObject("PathPreview");
+            var line = preview.AddComponent<LineRenderer>();
+            line.sharedMaterial = pathMaterial;
+            line.useWorldSpace = true;
+            line.widthMultiplier = PathLineWidth;
+            line.numCornerVertices = 2;
+            line.numCapVertices = 2;
+            line.positionCount = 0;
+            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            line.receiveShadows = false;
+
+            // Le repère réutilise l'anneau du cercle de sélection, en blanc.
+            var marker = new GameObject("DestinationMarker");
+            marker.transform.SetParent(preview.transform, false);
+            marker.AddComponent<MeshFilter>().sharedMesh = GetOrCreateRingMesh();
+            var markerRenderer = marker.AddComponent<MeshRenderer>();
+            markerRenderer.sharedMaterial = pathMaterial;
+            markerRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            markerRenderer.receiveShadows = false;
+
+            preview.AddComponent<PathPreview>().Configure(moveController, line, marker.transform);
+        }
+
+        /// <summary>
+        /// Matériau URP Unlit semi-transparent. Les réglages ci-dessous sont ceux qu'applique
+        /// l'Inspector quand on choisit "Surface Type : Transparent" et "Blending Mode : Alpha".
+        /// </summary>
+        private static Material GetOrCreateTransparentUnlitMaterial(string materialName, Color color)
+        {
+            string path = MaterialsFolder + "/" + materialName + ".mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material != null)
+            {
+                return material;
+            }
+
+            material = new Material(FindShaderOrThrow("Universal Render Pipeline/Unlit"));
+            material.SetColor("_BaseColor", color);
+            material.SetFloat("_Surface", 1f); // transparent
+            material.SetFloat("_Blend", 0f);   // alpha
+            material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_SrcBlendAlpha", (float)UnityEngine.Rendering.BlendMode.One);
+            material.SetFloat("_DstBlendAlpha", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_ZWrite", 0f);
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            AssetDatabase.CreateAsset(material, path);
+            return material;
         }
 
         /// <summary>Maillage d'un anneau plat, centré sur l'origine, face visible vers le haut.</summary>

@@ -87,7 +87,9 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
   - **jaune** pour les cases atteignables avec 2 points (distance de base × 2).
 - Aperçu du trajet : au survol d'une case, une ligne montre le chemin avant de valider.
 - Validation : clic droit sur la case de destination.
-- Animation : glissement fluide de case en case, à une vitesse réglable.
+- Animation : glissement fluide de case en case, à une vitesse réglable (4 m/s par défaut).
+- Pendant le déplacement d'un soldat, aucun autre ordre de déplacement n'est accepté.
+- Prototype : jusqu'à l'étape 8 (points d'action), un déplacement ne consomme rien et la zone affichée couvre toujours 2 actions.
 
 ## Actions possibles (prototype)
 

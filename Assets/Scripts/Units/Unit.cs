@@ -30,6 +30,30 @@ namespace DoorToHeaven.Units
         public GridPosition GridPosition { get; private set; }
         public bool IsPlacedOnGrid { get; private set; }
 
+        /// <summary>Grille sur laquelle le soldat est placé (null s'il n'est pas placé).</summary>
+        public TacticalGrid Grid => IsPlacedOnGrid && gridManager != null ? gridManager.Grid : null;
+
+        /// <summary>
+        /// Transfère l'occupation du soldat vers une autre case : la nouvelle case est réservée,
+        /// l'ancienne libérée. Ne déplace pas le modèle 3D (c'est le rôle de UnitMovement).
+        /// Retourne false, sans rien changer, si la case n'est pas disponible.
+        /// </summary>
+        public bool MoveOccupancyTo(GridPosition destination)
+        {
+            TacticalGrid grid = Grid;
+            if (grid == null || !grid.SetOccupant(destination, this))
+            {
+                return false;
+            }
+
+            if (destination != GridPosition)
+            {
+                grid.ClearOccupant(GridPosition, this);
+                GridPosition = destination;
+            }
+            return true;
+        }
+
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(string unitName, Color unitColor, GridManager grid)
         {

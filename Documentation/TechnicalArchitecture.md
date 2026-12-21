@@ -38,9 +38,18 @@
 
 Chaque système sera décrit ici une fois son architecture validée par le Game Director.
 
+## Décisions techniques
+
+Validées par le Game Director le 2026-12-21.
+
+| Sujet | Décision | Raison |
+|---|---|---|
+| Recherche de chemin | Algorithme propre à la grille : parcours en largeur (BFS), sans NavMesh | Sans diagonale et avec des cases de même coût, il donne le chemin exact case par case. Le même calcul fournit la zone à 1 point (bleue) et la zone à 2 points (jaune) |
+| Caméra | Script maison, sans Cinemachine | Besoins simples (déplacement, zoom, rotation par paliers de 90°, limites de carte) et aucune dépendance. Cinemachine pourra servir plus tard pour les plans cinématiques |
+| Interface | uGUI (`com.unity.ugui`, déjà installé) | Système d'interface classique de Unity, bien documenté pour un débutant |
+| Rechargement du code au lancement du mode Play | Réactivé (Edit > Project Settings > Editor > Enter Play Mode Settings) | Le lancement est un peu plus lent, mais les variables `static` sont remises à zéro à chaque test, ce qui évite des bugs déroutants |
+| Profil de rendu Mobile | Conservé pour l'instant, retrait prévu plus tard | Aucun impact sur le prototype, qui utilise le profil PC |
+
 ## Décisions techniques à prendre
 
-- Caméra : Cinemachine ou script maison.
-- Recherche de chemin : A* sur la grille ou NavMesh de Unity.
-- Rechargement du code au lancement du mode Play (option actuellement désactivée).
 - Installation du Test Framework pour les tests automatiques.

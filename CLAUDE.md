@@ -26,7 +26,7 @@ Genre :
 Jeu tactique 3D au tour par tour, inspiré de XCOM.
 
 Univers :
-Science-fiction original, à construire progressivement.
+univers de science-fiction  "Stargate", à construire progressivement.
 
 Direction artistique :
 Réaliste, immersive et cinématographique.
@@ -43,7 +43,7 @@ pour remporter les affrontements.
 
 Le jeu doit être conçu pour évoluer vers une expérience complète
 avec gestion d'escouade, progression, équipement, missions
-et narration.
+et narration. Il ne sera pas commercialisé.
 
 ## 3. ENVIRONNEMENT TECHNIQUE
 

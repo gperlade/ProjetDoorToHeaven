@@ -1,0 +1,117 @@
+using DoorToHeaven.Grid;
+using UnityEngine;
+
+namespace DoorToHeaven.Units
+{
+    /// <summary>
+    /// Un soldat de l'escouade.
+    /// Au démarrage, il se pose au centre de la case située sous lui (à la hauteur du relief)
+    /// et s'inscrit comme occupant de cette case dans la grille tactique.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class Unit : MonoBehaviour, IGridOccupant
+    {
+        private const string LogPrefix = "[Unit] ";
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+
+        [SerializeField] private string displayName = "Soldat";
+        [SerializeField] private Color color = Color.white;
+        [Tooltip("Rendu coloré du soldat. Si vide, le premier rendu enfant est utilisé.")]
+        [SerializeField] private Renderer bodyRenderer;
+        [Tooltip("Grille sur laquelle le soldat se place. Si vide, la grille de la scène est recherchée.")]
+        [SerializeField] private GridManager gridManager;
+
+        private MaterialPropertyBlock propertyBlock;
+
+        public string DisplayName => displayName;
+        public string OccupantName => displayName;
+
+        /// <summary>Case occupée par le soldat (valide seulement si IsPlacedOnGrid).</summary>
+        public GridPosition GridPosition { get; private set; }
+        public bool IsPlacedOnGrid { get; private set; }
+
+        /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
+        public void Configure(string unitName, Color unitColor, GridManager grid)
+        {
+            displayName = unitName;
+            color = unitColor;
+            gridManager = grid;
+            ApplyColor();
+        }
+
+        private void Awake()
+        {
+            ApplyColor();
+        }
+
+        private void Start()
+        {
+            // Start est appelé après tous les Awake : la grille (scannée dans GridManager.Awake) est prête.
+            PlaceOnGrid();
+        }
+
+        private void OnDestroy()
+        {
+            if (IsPlacedOnGrid && gridManager != null && gridManager.Grid != null)
+            {
+                gridManager.Grid.ClearOccupant(GridPosition, this);
+            }
+        }
+
+        private void PlaceOnGrid()
+        {
+            if (gridManager == null)
+            {
+                gridManager = FindAnyObjectByType<GridManager>();
+            }
+
+            TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
+            if (grid == null)
+            {
+                Debug.LogError(LogPrefix + displayName + " : aucune grille disponible, le soldat n'est pas placé.", this);
+                return;
+            }
+
+            GridPosition position = grid.WorldToGrid(transform.position);
+            if (!grid.SetOccupant(position, this))
+            {
+                string reason = !grid.IsInside(position) ? "hors de la grille"
+                    : grid.IsOccupied(position) ? "déjà occupée par " + grid.GetCell(position).Occupant.OccupantName
+                    : "non praticable";
+                Debug.LogError(LogPrefix + $"{displayName} : la case {position} est {reason}.", this);
+                return;
+            }
+
+            GridPosition = position;
+            IsPlacedOnGrid = true;
+            transform.position = grid.GridToWorld(position);
+        }
+
+        /// <summary>
+        /// Applique la couleur sans créer de copie du matériau
+        /// (un MaterialPropertyBlock modifie seulement ce rendu-ci).
+        /// </summary>
+        private void ApplyColor()
+        {
+            if (bodyRenderer == null)
+            {
+                bodyRenderer = GetComponentInChildren<Renderer>();
+            }
+            if (bodyRenderer == null)
+            {
+                return;
+            }
+
+            propertyBlock ??= new MaterialPropertyBlock();
+            bodyRenderer.GetPropertyBlock(propertyBlock);
+            propertyBlock.SetColor(BaseColorId, color);
+            bodyRenderer.SetPropertyBlock(propertyBlock);
+        }
+
+        // Appelé par Unity quand une valeur change dans l'Inspector : la couleur est visible sans lancer le jeu.
+        private void OnValidate()
+        {
+            ApplyColor();
+        }
+    }
+}

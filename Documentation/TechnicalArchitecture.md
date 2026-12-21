@@ -45,12 +45,12 @@ Chaque système sera décrit ici une fois son architecture validée par le Game 
 Une carte est décrite par un fichier texte dans `Assets/Data/Maps/`, en deux sections de même taille (une ligne = une rangée de cases, la première ligne = le nord) :
 
 - `[HEIGHTS]` : `0` à `3` = niveau de la case (1 m par niveau) ; `>` `<` `^` `v` = rampe, la flèche indique le sens de la montée (est, ouest, nord, sud). Une rampe relie un niveau N, derrière elle, au niveau N+1, devant elle.
-- `[OBJECTS]` : `T` = arbre, `R` = rocher, `.` = rien. Pas d'objet sur une rampe.
+- `[OBJECTS]` : `T` = arbre, `R` = rocher, `.` = rien, `1` à `9` = position de départ du soldat n° 1, 2… (chaque numéro une seule fois ; ordre de la touche Tab). Pas d'objet ni de soldat sur une rampe.
 - Les lignes commençant par `#` sont des commentaires.
 
 L'outil `Assets/Editor/CombatTestSceneBuilder.cs` (menu *Door to Heaven > Build Combat Test Scene*, ou Unity en mode batch) lit et vérifie le plan, puis construit la scène : sol plat (terrain Unity), colonnes de blocs, rampes et obstacles. Il refuse d'écraser une scène existante.
 
-Calques utilisés par la grille : **Ground** (sol, blocs, rampes) et **Obstacle** (arbres, rochers).
+Calques : **Ground** (sol, blocs, rampes), **Obstacle** (arbres, rochers) et **Unit** (soldats, pour le clic de sélection).
 
 ### Grille tactique (`Assets/Scripts/Grid/`, namespace `DoorToHeaven.Grid`)
 
@@ -97,6 +97,26 @@ Touches : carte d'actions **Camera** dans `Assets/InputSystem_Actions.inputactio
 Les touches sont repérées par leur **position physique** : le fichier indique W A S D / Q / E (noms QWERTY), ce qui correspond à Z Q S D / A / E sur un clavier AZERTY.
 
 Limites : pas de collision de la caméra (elle peut traverser un feuillage de très près) ; à l'étape 8, il faudra ignorer la molette quand la souris survole l'interface.
+
+### Occupation des cases
+
+La grille ne connaît pas les soldats : elle définit le contrat `IGridOccupant` (« je peux occuper une case »), que `Unit` respecte.
+`GridCell.Occupant` indique qui occupe la case ; `TacticalGrid.SetOccupant` refuse une case hors grille, non praticable ou déjà prise ; `ClearOccupant` ne libère la case que pour son propre occupant.
+
+### Soldats et sélection (`Assets/Scripts/Units/`, namespace `DoorToHeaven.Units`)
+
+| Script | Placé sur | Rôle |
+|---|---|---|
+| `Unit` | Chaque soldat | Nom, couleur (appliquée sans copie de matériau). Au `Start`, se pose au centre de sa case à la hauteur du relief et s'inscrit comme occupant |
+| `UnitSelectionController` | `Squad` (parent des soldats) | Clic gauche (rayon sur le calque Unit) et Tab. Garde le soldat sélectionné et déclenche l'événement `SelectionChanged` |
+| `SelectionIndicator` | `SelectionRing` | Anneau cyan au sol sous le soldat sélectionné : suit le soldat et pulse |
+| `Camera/SelectionCameraFocus` | `CameraRig` | Écoute `SelectionChanged` et appelle `CameraController.FocusOn` |
+
+Principe : le contrôleur annonce la sélection par un événement ; l'affichage (anneau, caméra, plus tard l'interface) l'écoute. Le contrôleur ne connaît pas ces scripts.
+
+Touches : carte d'actions **Tactical** (`Select` = clic gauche, `NextUnit` = Tab, `PointerPosition` = position de la souris). Elle accueillera aussi le déplacement (clic droit) et la fin de tour (Entrée).
+
+Limites : pas de surbrillance au survol ; soldats sans orientation ; les clics sur l'interface devront être ignorés à l'étape 8.
 
 ## Décisions techniques
 

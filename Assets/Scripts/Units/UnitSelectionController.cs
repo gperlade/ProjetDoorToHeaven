@@ -1,0 +1,159 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace DoorToHeaven.Units
+{
+    /// <summary>
+    /// Gère le soldat sélectionné. Placé sur l'objet "Squad", parent des soldats.
+    /// - Clic gauche sur un soldat : il est sélectionné.
+    /// - Tab : soldat suivant, dans l'ordre des enfants de Squad.
+    /// - Clic dans le vide : la sélection est gardée.
+    ///
+    /// À chaque sélection, l'événement SelectionChanged prévient les scripts qui l'écoutent
+    /// (cercle de sélection, caméra…). Ce script ne connaît pas ces scripts.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class UnitSelectionController : MonoBehaviour
+    {
+        private const string LogPrefix = "[UnitSelectionController] ";
+        private const string ActionMapName = "Tactical";
+
+        [Tooltip("Caméra utilisée pour savoir ce qui se trouve sous la souris. Si vide, la caméra principale.")]
+        [SerializeField] private Camera pointerCamera;
+        [Tooltip("Calques des soldats cliquables.")]
+        [SerializeField] private LayerMask unitLayers;
+        [SerializeField, Min(1f)] private float maxClickDistance = 200f;
+        [SerializeField] private bool selectFirstUnitOnStart = true;
+
+        private readonly List<Unit> units = new List<Unit>();
+        private InputAction selectAction;
+        private InputAction nextUnitAction;
+        private InputAction pointerPositionAction;
+
+        /// <summary>
+        /// Prévient qu'un soldat vient d'être sélectionné. Aussi déclenché quand on resélectionne
+        /// le même soldat, pour que la caméra se recentre sur lui.
+        /// </summary>
+        public event Action<Unit> SelectionChanged;
+
+        public Unit SelectedUnit { get; private set; }
+        public IReadOnlyList<Unit> Units => units;
+
+        /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
+        public void Configure(Camera cameraForPointer, LayerMask clickableUnitLayers)
+        {
+            pointerCamera = cameraForPointer;
+            unitLayers = clickableUnitLayers;
+        }
+
+        /// <summary>Sélectionne un soldat de l'escouade.</summary>
+        public void Select(Unit unit)
+        {
+            if (unit == null || !units.Contains(unit))
+            {
+                return;
+            }
+
+            SelectedUnit = unit;
+            SelectionChanged?.Invoke(unit);
+        }
+
+        /// <summary>Sélectionne le soldat suivant (le premier si aucun n'est sélectionné).</summary>
+        public void SelectNext()
+        {
+            if (units.Count == 0)
+            {
+                return;
+            }
+
+            int currentIndex = SelectedUnit != null ? units.IndexOf(SelectedUnit) : -1;
+            Select(units[(currentIndex + 1) % units.Count]);
+        }
+
+        private void Awake()
+        {
+            GetComponentsInChildren(false, units);
+            if (units.Count == 0)
+            {
+                Debug.LogWarning(LogPrefix + "Aucun soldat (composant Unit) en enfant de " + name + ".", this);
+            }
+
+            if (pointerCamera == null)
+            {
+                pointerCamera = Camera.main;
+            }
+
+            if (!ResolveInputActions())
+            {
+                enabled = false;
+            }
+        }
+
+        private void OnEnable()
+        {
+            // Carte partagée (actions du projet) : activée ici, jamais désactivée par ce script.
+            selectAction?.actionMap.Enable();
+        }
+
+        private void Start()
+        {
+            if (selectFirstUnitOnStart && units.Count > 0)
+            {
+                Select(units[0]);
+            }
+        }
+
+        private void Update()
+        {
+            if (nextUnitAction.WasPressedThisFrame())
+            {
+                SelectNext();
+            }
+
+            if (selectAction.WasPressedThisFrame())
+            {
+                TrySelectUnderPointer();
+            }
+        }
+
+        /// <summary>Lance un rayon depuis la caméra à travers la souris ; s'il touche un soldat, il est sélectionné.</summary>
+        private void TrySelectUnderPointer()
+        {
+            if (pointerCamera == null)
+            {
+                return;
+            }
+
+            Ray ray = pointerCamera.ScreenPointToRay(pointerPositionAction.ReadValue<Vector2>());
+            if (!Physics.Raycast(ray, out RaycastHit hit, maxClickDistance, unitLayers, QueryTriggerInteraction.Ignore))
+            {
+                return; // clic dans le vide : la sélection est gardée
+            }
+
+            // Le collider est sur un enfant du soldat : on remonte jusqu'au composant Unit.
+            Unit clickedUnit = hit.collider.GetComponentInParent<Unit>();
+            if (clickedUnit != null)
+            {
+                Select(clickedUnit);
+            }
+        }
+
+        private bool ResolveInputActions()
+        {
+            InputActionAsset actions = InputSystem.actions;
+            InputActionMap map = actions != null ? actions.FindActionMap(ActionMapName) : null;
+            if (map == null)
+            {
+                Debug.LogError(LogPrefix + $"Carte d'actions \"{ActionMapName}\" introuvable dans les actions du projet.", this);
+                return false;
+            }
+
+            selectAction = map.FindAction("Select", true);
+            nextUnitAction = map.FindAction("NextUnit", true);
+            pointerPositionAction = map.FindAction("PointerPosition", true);
+            return true;
+        }
+    }
+}

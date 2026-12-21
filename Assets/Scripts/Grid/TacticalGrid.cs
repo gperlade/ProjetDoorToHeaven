@@ -73,6 +73,44 @@ namespace DoorToHeaven.Grid
             cells[cell.Position.X, cell.Position.Z] = cell;
         }
 
+        public bool IsOccupied(GridPosition position)
+        {
+            return TryGetCell(position, out GridCell cell) && cell.IsOccupied;
+        }
+
+        /// <summary>
+        /// Place un occupant sur une case. Retourne false (sans rien changer) si la case est hors de la grille,
+        /// non praticable, ou déjà occupée par quelqu'un d'autre.
+        /// </summary>
+        public bool SetOccupant(GridPosition position, IGridOccupant occupant)
+        {
+            if (occupant == null) throw new ArgumentNullException(nameof(occupant));
+
+            if (!TryGetCell(position, out GridCell cell) || !cell.IsWalkable)
+            {
+                return false;
+            }
+            if (cell.IsOccupied && cell.Occupant != occupant)
+            {
+                return false;
+            }
+
+            cell.Occupant = occupant;
+            return true;
+        }
+
+        /// <summary>
+        /// Libère une case, seulement si elle est bien occupée par cet occupant
+        /// (évite de libérer par erreur la case de quelqu'un d'autre).
+        /// </summary>
+        public void ClearOccupant(GridPosition position, IGridOccupant occupant)
+        {
+            if (TryGetCell(position, out GridCell cell) && cell.Occupant == occupant)
+            {
+                cell.Occupant = null;
+            }
+        }
+
         /// <summary>
         /// Règle de marche : peut-on passer directement de la case A à la case B ?
         /// Il faut que A et B soient voisines (pas en diagonale), praticables toutes les deux,

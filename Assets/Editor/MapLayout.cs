@@ -14,6 +14,21 @@ namespace DoorToHeaven.EditorTools
         West
     }
 
+    /// <summary>Position de départ d'un soldat dans le plan.</summary>
+    public readonly struct SoldierStart
+    {
+        public int Number { get; }
+        public int X { get; }
+        public int Z { get; }
+
+        public SoldierStart(int number, int x, int z)
+        {
+            Number = number;
+            X = x;
+            Z = z;
+        }
+    }
+
     /// <summary>
     /// Plan d'une carte, lu depuis un fichier texte (voir Assets/Data/Maps/ForestTest.txt).
     ///
@@ -34,6 +49,7 @@ namespace DoorToHeaven.EditorTools
         private readonly int[,] levels;
         private readonly RampDirection[,] ramps;
         private readonly char[,] objects;
+        private readonly List<SoldierStart> soldierStarts = new List<SoldierStart>();
 
         public int Width { get; }
         public int Depth { get; }
@@ -54,6 +70,9 @@ namespace DoorToHeaven.EditorTools
 
         /// <summary>Objet posé sur la case : 'T', 'R' ou '.'.</summary>
         public char GetObject(int x, int z) => objects[x, z];
+
+        /// <summary>Positions de départ des soldats (chiffres 1 à 9 du plan), triées par numéro.</summary>
+        public IReadOnlyList<SoldierStart> SoldierStarts => soldierStarts;
 
         /// <summary>Décalage (dx, dz) d'une case vers le haut de la rampe.</summary>
         public static (int dx, int dz) GetRampOffset(RampDirection direction)
@@ -234,18 +253,39 @@ namespace DoorToHeaven.EditorTools
                 for (int x = 0; x < Width && x < rows[row].text.Length; x++)
                 {
                     char symbol = rows[row].text[x];
-                    if (symbol != EmptySymbol && symbol != TreeSymbol && symbol != RockSymbol)
+                    string location = $"ligne {rows[row].lineNumber}, colonne {x + 1}";
+                    bool isSoldier = symbol >= '1' && symbol <= '9';
+
+                    if (symbol != EmptySymbol && symbol != TreeSymbol && symbol != RockSymbol && !isSoldier)
                     {
-                        errors.Add($"ligne {rows[row].lineNumber}, colonne {x + 1} : symbole d'objet inconnu '{symbol}'");
+                        errors.Add($"{location} : symbole d'objet inconnu '{symbol}'");
                         continue;
                     }
                     if (symbol != EmptySymbol && ramps[x, z] != RampDirection.None)
                     {
-                        errors.Add($"ligne {rows[row].lineNumber}, colonne {x + 1} : un objet ne peut pas être posé sur une rampe");
+                        errors.Add($"{location} : un objet ou un soldat ne peut pas être posé sur une rampe");
                     }
+
+                    if (isSoldier)
+                    {
+                        int number = symbol - '0';
+                        if (soldierStarts.Exists(start => start.Number == number))
+                        {
+                            errors.Add($"{location} : le soldat n° {number} est placé plusieurs fois");
+                        }
+                        else
+                        {
+                            soldierStarts.Add(new SoldierStart(number, x, z));
+                        }
+                        objects[x, z] = EmptySymbol; // un soldat n'est pas un obstacle
+                        continue;
+                    }
+
                     objects[x, z] = symbol;
                 }
             }
+
+            soldierStarts.Sort((a, b) => a.Number.CompareTo(b.Number));
         }
 
         private bool IsInside(int x, int z) => x >= 0 && x < Width && z >= 0 && z < Depth;

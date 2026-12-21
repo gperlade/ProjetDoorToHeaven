@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using DoorToHeaven.CameraSystem;
 using DoorToHeaven.Grid;
+using DoorToHeaven.Units;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -36,10 +37,13 @@ namespace DoorToHeaven.EditorTools
         private const string ForestArtFolder = "Assets/Art/Environments/Forest";
         private const string MaterialsFolder = "Assets/Materials";
         private const string EnvironmentPrefabsFolder = "Assets/Prefabs/Environment";
+        private const string UnitPrefabsFolder = "Assets/Prefabs/Units";
+        private const string EffectsArtFolder = "Assets/Art/Effects";
 
-        // Calques utilisés par la grille tactique
+        // Calques utilisés par la grille tactique et la sélection
         private const string GroundLayerName = "Ground";
         private const string ObstacleLayerName = "Obstacle";
+        private const string UnitLayerName = "Unit";
         private const int FirstUserLayerIndex = 6;
 
         // Relief : un niveau = 1 m
@@ -50,9 +54,25 @@ namespace DoorToHeaven.EditorTools
         // Orientation aléatoire des obstacles (la graine fixe donne toujours le même résultat)
         private const int RandomSeed = 1234;
 
-        // Touches de la caméra (carte d'actions "Camera")
+        // Cartes d'actions nécessaires aux scripts de la scène
         private const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
-        private const string CameraActionMapName = "Camera";
+        private static readonly string[] RequiredActionMaps = { "Camera", "Tactical" };
+
+        // Soldats : noms et couleurs provisoires, dans l'ordre des numéros du plan (1, 2, 3, 4)
+        private static readonly string[] SoldierNames = { "Alpha", "Bravo", "Charlie", "Delta" };
+        private static readonly Color[] SoldierColors =
+        {
+            new Color(0.20f, 0.45f, 0.95f), // bleu
+            new Color(0.25f, 0.75f, 0.30f), // vert
+            new Color(0.95f, 0.55f, 0.15f), // orange
+            new Color(0.60f, 0.30f, 0.85f)  // violet
+        };
+
+        // Cercle de sélection (anneau au sol)
+        private const float RingInnerRadius = 0.38f;
+        private const float RingOuterRadius = 0.48f;
+        private const int RingSegments = 48;
+        private static readonly Color RingColor = new Color(0.35f, 1.2f, 1.5f); // cyan, au-delà de 1 pour briller
 
         [MenuItem("Door to Heaven/Build Combat Test Scene")]
         public static void Build()
@@ -80,13 +100,16 @@ namespace DoorToHeaven.EditorTools
         {
             // Le plan est lu et vérifié en premier : s'il contient une erreur, rien n'est créé.
             MapLayout layout = MapLayout.Parse(File.ReadAllLines(MapPath), MapPath);
-            CheckCameraInputActions();
+            CheckInputActionMaps();
 
             int groundLayer = EnsureLayer(GroundLayerName);
             int obstacleLayer = EnsureLayer(ObstacleLayerName);
+            int unitLayer = EnsureLayer(UnitLayerName);
 
             EnsureFolder(ForestArtFolder);
             EnsureFolder(EnvironmentPrefabsFolder);
+            EnsureFolder(UnitPrefabsFolder);
+            EnsureFolder(EffectsArtFolder);
 
             Shader litShader = FindShaderOrThrow("Universal Render Pipeline/Lit");
             var materials = new ReliefMaterials
@@ -120,7 +143,15 @@ namespace DoorToHeaven.EditorTools
             // Scan de contrôle : affiche dans la Console le bilan de la grille, et permet
             // de placer la caméra de départ à la hauteur du relief.
             gridManager.Scan();
-            CreateCameraRig(layout, gridManager);
+            CameraController cameraController = CreateCameraRig(layout, gridManager);
+            Camera mainCamera = cameraController.GetComponentInChildren<Camera>();
+
+            Material soldierMaterial = GetOrCreateMaterial("M_Soldier", litShader, Color.white);
+            GameObject soldierPrefab = GetOrCreateSoldierPrefab(unitLayer, soldierMaterial);
+            UnitSelectionController selection = CreateSquad(layout, gridManager, soldierPrefab, mainCamera, unitLayer);
+
+            CreateSelectionRing(selection);
+            cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -132,14 +163,16 @@ namespace DoorToHeaven.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        /// <summary>Vérifie, avant de construire quoi que ce soit, que les touches de la caméra existent.</summary>
-        private static void CheckCameraInputActions()
+        /// <summary>Vérifie, avant de construire quoi que ce soit, que les cartes de touches nécessaires existent.</summary>
+        private static void CheckInputActionMaps()
         {
             var actions = AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath);
-            if (actions == null || actions.FindActionMap(CameraActionMapName) == null)
+            foreach (string mapName in RequiredActionMaps)
             {
-                throw new InvalidOperationException(
-                    $"Carte d'actions \"{CameraActionMapName}\" introuvable dans {InputActionsPath}.");
+                if (actions == null || actions.FindActionMap(mapName) == null)
+                {
+                    throw new InvalidOperationException($"Carte d'actions \"{mapName}\" introuvable dans {InputActionsPath}.");
+                }
             }
         }
 
@@ -576,7 +609,7 @@ namespace DoorToHeaven.EditorTools
         /// Place la caméra existante sous un pivot "CameraRig" au centre de la carte,
         /// ajoute le CameraController relié à la grille, et applique la position de départ.
         /// </summary>
-        private static void CreateCameraRig(MapLayout layout, GridManager gridManager)
+        private static CameraController CreateCameraRig(MapLayout layout, GridManager gridManager)
         {
             GameObject mainCamera = GameObject.Find("Main Camera");
             if (mainCamera == null)
@@ -591,6 +624,131 @@ namespace DoorToHeaven.EditorTools
             var controller = rig.AddComponent<CameraController>();
             controller.Configure(mainCamera.GetComponent<Camera>(), gridManager);
             controller.SnapToStartPose();
+            return controller;
+        }
+
+        // ------------------------------------------------------------------
+        // Escouade et sélection
+        // ------------------------------------------------------------------
+
+        /// <summary>Prefab provisoire d'un soldat : capsule de 1,80 m posée au sol, avec le composant Unit.</summary>
+        private static GameObject GetOrCreateSoldierPrefab(int unitLayer, Material soldierMaterial)
+        {
+            string path = UnitPrefabsFolder + "/Soldier_Placeholder.prefab";
+            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (existing != null)
+            {
+                return existing;
+            }
+
+            var root = new GameObject("Soldier_Placeholder");
+
+            // La capsule Unity fait 2 m de haut et 1 m de large : réduite à 1,80 m × 0,6 m.
+            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            body.name = "Body";
+            body.transform.SetParent(root.transform, false);
+            body.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+            body.transform.localScale = new Vector3(0.6f, 0.9f, 0.6f);
+            body.GetComponent<Renderer>().sharedMaterial = soldierMaterial;
+
+            root.AddComponent<Unit>();
+            return SaveAsPrefab(root, path, unitLayer);
+        }
+
+        /// <summary>
+        /// Crée l'objet "Squad" (contrôleur de sélection) et un soldat par numéro du plan.
+        /// Les soldats sont ajoutés dans l'ordre des numéros : c'est l'ordre de la touche Tab.
+        /// </summary>
+        private static UnitSelectionController CreateSquad(MapLayout layout, GridManager gridManager, GameObject soldierPrefab, Camera mainCamera, int unitLayer)
+        {
+            if (layout.SoldierStarts.Count == 0)
+            {
+                throw new InvalidOperationException("Le plan ne contient aucun soldat (chiffres 1 à 9 dans [OBJECTS]).");
+            }
+
+            var squad = new GameObject("Squad");
+            var selection = squad.AddComponent<UnitSelectionController>();
+            selection.Configure(mainCamera, 1 << unitLayer);
+
+            TacticalGrid grid = gridManager.Grid;
+            for (int i = 0; i < layout.SoldierStarts.Count; i++)
+            {
+                SoldierStart start = layout.SoldierStarts[i];
+                var position = new GridPosition(start.X, start.Z);
+                if (!grid.GetCell(position).IsWalkable)
+                {
+                    throw new InvalidOperationException($"Le soldat n° {start.Number} est sur une case non praticable {position}.");
+                }
+
+                var soldier = (GameObject)PrefabUtility.InstantiatePrefab(soldierPrefab);
+                soldier.name = "Soldier_" + start.Number;
+                soldier.transform.SetParent(squad.transform, false);
+                soldier.transform.position = grid.GridToWorld(position);
+
+                string soldierName = i < SoldierNames.Length ? SoldierNames[i] : "Soldat " + start.Number;
+                Color soldierColor = SoldierColors[i % SoldierColors.Length];
+                soldier.GetComponent<Unit>().Configure(soldierName, soldierColor, gridManager);
+            }
+
+            return selection;
+        }
+
+        /// <summary>Anneau lumineux posé au sol sous le soldat sélectionné (piloté par SelectionIndicator).</summary>
+        private static void CreateSelectionRing(UnitSelectionController selection)
+        {
+            var ring = new GameObject("SelectionRing");
+            ring.AddComponent<MeshFilter>().sharedMesh = GetOrCreateRingMesh();
+
+            var ringRenderer = ring.AddComponent<MeshRenderer>();
+            ringRenderer.sharedMaterial = GetOrCreateMaterial("M_SelectionRing", FindShaderOrThrow("Universal Render Pipeline/Unlit"), RingColor);
+            ringRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            ringRenderer.receiveShadows = false;
+
+            ring.AddComponent<SelectionIndicator>().Configure(selection);
+        }
+
+        /// <summary>Maillage d'un anneau plat, centré sur l'origine, face visible vers le haut.</summary>
+        private static Mesh GetOrCreateRingMesh()
+        {
+            string path = EffectsArtFolder + "/Mesh_SelectionRing.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (mesh != null)
+            {
+                return mesh;
+            }
+
+            var vertices = new Vector3[RingSegments * 2];
+            var normals = new Vector3[RingSegments * 2];
+            var triangles = new int[RingSegments * 6];
+
+            for (int i = 0; i < RingSegments; i++)
+            {
+                float angle = i * 2f * Mathf.PI / RingSegments;
+                var direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                vertices[i * 2] = direction * RingOuterRadius;
+                vertices[i * 2 + 1] = direction * RingInnerRadius;
+                normals[i * 2] = Vector3.up;
+                normals[i * 2 + 1] = Vector3.up;
+
+                int outer = i * 2;
+                int inner = i * 2 + 1;
+                int nextOuter = ((i + 1) % RingSegments) * 2;
+                int nextInner = nextOuter + 1;
+
+                // Deux triangles par segment, dans le sens horaire vu du dessus (face vers le haut).
+                int t = i * 6;
+                triangles[t] = outer;
+                triangles[t + 1] = inner;
+                triangles[t + 2] = nextOuter;
+                triangles[t + 3] = inner;
+                triangles[t + 4] = nextInner;
+                triangles[t + 5] = nextOuter;
+            }
+
+            mesh = new Mesh { name = "Mesh_SelectionRing", vertices = vertices, normals = normals, triangles = triangles };
+            mesh.RecalculateBounds();
+            AssetDatabase.CreateAsset(mesh, path);
+            return mesh;
         }
 
         // ------------------------------------------------------------------

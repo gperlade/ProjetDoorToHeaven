@@ -55,11 +55,17 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 
 - Escouade de 4 soldats.
 - Apparence : capsules de couleur, en attendant les modèles.
+- Noms et couleurs provisoires : **Alpha** (bleu), **Bravo** (vert), **Charlie** (orange), **Delta** (violet).
+- Positions de départ définies dans le plan de carte (chiffres 1 à 4). Dans ForestTest : coin sud-ouest, en carré espacé.
+- Un soldat occupe sa case : deux soldats ne peuvent pas être sur la même case.
 
 ## Sélection
 
-- Clic gauche sur un soldat, ou **Tab** pour passer au soldat suivant.
-- Le soldat sélectionné est signalé par un cercle lumineux au sol.
+- Clic gauche sur un soldat, ou **Tab** pour passer au soldat suivant (ordre 1 → 2 → 3 → 4).
+- Clic dans le vide : la sélection est gardée.
+- Au lancement, le soldat 1 est sélectionné.
+- Le soldat sélectionné est signalé par un cercle lumineux cyan au sol, qui pulse doucement.
+- La caméra se recentre sur le soldat sélectionné.
 - Un soldat sans point d'action peut être sélectionné. Il ne peut plus agir, sauf pour les compétences ou actions qui ne coûtent pas de point d'action.
 
 ## Tour de jeu

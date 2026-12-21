@@ -16,8 +16,13 @@ namespace DoorToHeaven.Grid
         /// <summary>Vrai si un arbre, un rocher ou un autre obstacle occupe la case.</summary>
         public bool HasObstacle { get; }
 
-        /// <summary>Un personnage peut-il se tenir sur cette case ?</summary>
+        /// <summary>Le terrain permet-il de se tenir sur cette case ? (sans tenir compte des occupants)</summary>
         public bool IsWalkable => HasGround && !HasObstacle;
+
+        /// <summary>Ce qui occupe la case (un soldat, par exemple), ou null si elle est libre.</summary>
+        public IGridOccupant Occupant { get; internal set; }
+
+        public bool IsOccupied => Occupant != null;
 
         public GridCell(GridPosition position, bool hasGround, float surfaceHeight, bool hasObstacle)
         {

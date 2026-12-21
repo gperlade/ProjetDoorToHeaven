@@ -296,35 +296,7 @@ namespace DoorToHeaven.Combat
         /// <summary>Remplit visibleTargets avec les ennemis en vie, à portée et en ligne de vue du tireur.</summary>
         private void FindVisibleTargets(float rangeInCells)
         {
-            visibleTargets.Clear();
-            TacticalGrid grid = gridManager.Grid;
-            Vector3 shooterFeet = grid.GridToWorld(Shooter.GridPosition);
-            float maxDistance = rangeInCells * grid.CellSize;
-
-            foreach (Unit enemy in enemies)
-            {
-                if (enemy == null || !enemy.isActiveAndEnabled || !enemy.IsPlacedOnGrid)
-                {
-                    continue;
-                }
-                if (enemy.TryGetComponent(out Health health) && health.IsDead)
-                {
-                    continue;
-                }
-
-                Vector3 targetFeet = grid.GridToWorld(enemy.GridPosition);
-                Vector3 flatOffset = targetFeet - shooterFeet;
-                flatOffset.y = 0f;
-                if (flatOffset.sqrMagnitude > maxDistance * maxDistance)
-                {
-                    continue;
-                }
-
-                if (LineOfSight.HasLineOfSight(shooterFeet, targetFeet, sightBlockingLayers))
-                {
-                    visibleTargets.Add(enemy);
-                }
-            }
+            TargetFinder.FindVisibleTargets(gridManager.Grid, Shooter, enemies, rangeInCells, sightBlockingLayers, visibleTargets);
         }
 
         private bool IsAnySquadMemberMoving()

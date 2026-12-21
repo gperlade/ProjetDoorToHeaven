@@ -111,6 +111,31 @@ namespace DoorToHeaven.Units
         {
             // Carte partagée (actions du projet) : activée ici, jamais désactivée par ce script.
             selectAction?.actionMap.Enable();
+
+            foreach (Unit unit in units)
+            {
+                unit.Eliminated += OnUnitEliminated;
+            }
+        }
+
+        private void OnDisable()
+        {
+            foreach (Unit unit in units)
+            {
+                if (unit != null)
+                {
+                    unit.Eliminated -= OnUnitEliminated;
+                }
+            }
+        }
+
+        /// <summary>Si le soldat sélectionné est éliminé, la sélection passe au soldat suivant encore en jeu.</summary>
+        private void OnUnitEliminated(Unit unit)
+        {
+            if (unit == SelectedUnit)
+            {
+                SelectNext();
+            }
         }
 
         private void Start()

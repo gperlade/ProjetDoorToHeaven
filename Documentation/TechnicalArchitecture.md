@@ -228,13 +228,35 @@ Déroulement d'un tir : `TargetingController.ShotConfirmed` → `ShotController`
 
 Autres changements : `ActionPoints.SpendAll` / `UnitActionPoints.SpendAll` (prévus pour de futures actions qui terminent le tour ; plus utilisés par le tir) ; `TurnPhase.MissionOver` et `TurnManager.EndMission()` ; `UnitSelectionController` saute les soldats éliminés (clic et Tab).
 
-Limites : les ennemis ne tirent pas encore (pas d'IA), la défaite ne peut donc pas encore arriver en jeu ; pas de son ni d'animation de tir ; la liste des personnages de la mission est lue une fois au démarrage.
+Limites : (les ennemis ne tiraient pas en 9c : levé par la livraison 10a) ; pas de son ni d'animation de tir ; la liste des personnages de la mission est lue une fois au démarrage.
+
+### IA ennemie — livraison 10a : alerte collective et riposte sur place
+
+Scripts dans `Assets/Scripts/AI/` (namespace `DoorToHeaven.AI`), sur l'objet « EnemyForces » :
+
+| Script | Rôle |
+|---|---|
+| `EnemyAwareness` | Alerte collective, définitive. Vérifie après chaque déplacement de soldat (`UnitMovement.MovementFinished`) et au début de la phase ennemie si un garde voit un soldat (`TargetFinder`, 20 cases) ; écoute aussi `ShotController.ShotResolved` (garde pris pour cible). Message dans la console seulement. Expose les listes `Enemies` et `Soldiers` (lues au démarrage) |
+| `EnemyTurnController` | Implémente `Core/IEnemyPhaseRunner` et s'inscrit auprès du `TurnManager`. Coroutine : pas d'alerte → attente d'1 s ; sinon chaque garde en jeu joue à son tour (caméra recentrée, pause 0,6 s, puis tirs tant qu'il a des points et une cible, pause 1,2 s après chaque tir). Rend la main avec `TurnManager.CompleteEnemyPhase()`. S'arrête dès que la phase n'est plus `Enemy` (mission terminée) |
+| `EnemyDecisionMaker` | Logique pure, testée. `ChooseTarget` : meilleure chance de toucher, puis moins de points de vie, puis la première |
+
+Changements dans le code existant :
+
+- `Core/TurnManager` : `SetEnemyPhaseRunner` / `ClearEnemyPhaseRunner` ; avec une IA inscrite, `EndTurn` lui donne la main et le minuteur d'1 s n'est plus utilisé ; `CompleteEnemyPhase` devient public.
+- `Combat/ShotController.Fire(ShotPrediction)` : tir commun au joueur (mode visée) et aux gardes ; trait, texte flottant, dégâts et élimination fonctionnent donc aussi pour les gardes.
+- `Combat/TargetFinder` : « qui voit qui » (en jeu, à portée, ligne de vue), partagé par `TargetingController` et l'IA.
+- `Units/Unit.Eliminated` (événement) ; `UnitSelectionController` passe au soldat suivant si le soldat sélectionné est éliminé.
+- `Camera/SelectionCameraFocus` recentre aussi la caméra sur le soldat sélectionné au début de chaque tour du joueur.
+- `Combatant.Configure(arme, précision)`, `WeaponData.Configure(...)`.
+- Prefab du garde : `UnitActionPoints` (2 points, rechargés comme ceux des soldats), précision 65, arme `Assets/Data/Weapons/Weapon_GuardRifle.asset` (1 à 3, portée 20).
+
+Limites : les gardes ne se déplacent pas encore (livraison 10b) ; pas d'annonce du tir à l'écran (10c) ; le joueur peut toujours déplacer la caméra ou changer de soldat pendant le tour ennemi.
 
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.
 - Les outils d'éditeur (`Assets/Editor/`) restent dans l'assembly d'éditeur par défaut, qui voit automatiquement DoorToHeaven.
-- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 16 tests), points de vie (`HealthTests`, 5 tests), couverture et chance de toucher (`CoverAndHitChanceTests`, 14 tests), résolution des tirs et fin de mission (`ShotResolutionTests`, 8 tests). Total : 56 tests.
+- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 16 tests), points de vie (`HealthTests`, 5 tests), couverture et chance de toucher (`CoverAndHitChanceTests`, 14 tests), résolution des tirs et fin de mission (`ShotResolutionTests`, 8 tests), IA ennemie (`EnemyAiTests`, 8 tests : choix de la cible, phase ennemie déroulée par l'IA, élimination). Total : 64 tests.
 - Paquet `com.unity.test-framework` 1.9.0 (version fournie avec Unity 6000.7.1f1).
 
 Lancer les tests :

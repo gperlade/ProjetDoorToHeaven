@@ -1,3 +1,4 @@
+using System;
 using DoorToHeaven.Grid;
 using UnityEngine;
 
@@ -36,6 +37,9 @@ namespace DoorToHeaven.Units
         /// <summary>Vrai une fois le personnage éliminé (retiré du jeu) : il ne peut plus être sélectionné ni visé.</summary>
         public bool IsEliminated { get; private set; }
 
+        /// <summary>Prévient que le personnage vient d'être éliminé (ex. la sélection passe au soldat suivant).</summary>
+        public event Action<Unit> Eliminated;
+
         /// <summary>Grille sur laquelle le soldat est placé (null s'il n'est pas placé).</summary>
         public TacticalGrid Grid => IsPlacedOnGrid && gridManager != null ? gridManager.Grid : null;
 
@@ -66,15 +70,20 @@ namespace DoorToHeaven.Units
         /// </summary>
         public void MarkEliminated()
         {
-            IsEliminated = true;
-            if (!IsPlacedOnGrid)
+            if (IsEliminated)
             {
                 return;
             }
 
-            TacticalGrid grid = Grid;
-            grid?.ClearOccupant(GridPosition, this);
-            IsPlacedOnGrid = false;
+            IsEliminated = true;
+            if (IsPlacedOnGrid)
+            {
+                TacticalGrid grid = Grid;
+                grid?.ClearOccupant(GridPosition, this);
+                IsPlacedOnGrid = false;
+            }
+
+            Eliminated?.Invoke(this);
         }
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>

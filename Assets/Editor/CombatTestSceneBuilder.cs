@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using DoorToHeaven.AI;
 using DoorToHeaven.CameraSystem;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
@@ -47,6 +48,7 @@ namespace DoorToHeaven.EditorTools
         private const string UnitPrefabsFolder = "Assets/Prefabs/Units";
         private const string WeaponsDataFolder = "Assets/Data/Weapons";
         private const string StandardRiflePath = WeaponsDataFolder + "/Weapon_StandardRifle.asset";
+        private const string GuardRiflePath = WeaponsDataFolder + "/Weapon_GuardRifle.asset";
         private const string EffectsArtFolder = "Assets/Art/Effects";
 
         // Calques utilisés par la grille tactique et la sélection
@@ -79,6 +81,10 @@ namespace DoorToHeaven.EditorTools
 
         // Ennemis : nom provisoire suivi de la lettre du plan (Garde A, Garde B…), couleur rouge
         private const string EnemyNamePrefix = "Garde";
+
+        // Précision de base (GameDesign) : soldats 70, gardes 65.
+        private const int SoldierAim = 70;
+        private const int GuardAim = 65;
         private static readonly Color EnemyColor = new Color(0.80f, 0.12f, 0.10f);
 
         // Cercle de sélection (anneau au sol)
@@ -191,7 +197,7 @@ namespace DoorToHeaven.EditorTools
             Material healthBarMaterial = GetOrCreateMaterial("M_HealthBar", FindShaderOrThrow("Universal Render Pipeline/Unlit"), Color.white);
             WeaponData rifle = GetOrCreateStandardRifle();
             GameObject soldierPrefab = GetOrCreateSoldierPrefab(unitLayer, characterMaterial, healthBarMaterial, rifle);
-            GameObject enemyPrefab = GetOrCreateEnemyPrefab(unitLayer, characterMaterial, healthBarMaterial, rifle);
+            GameObject enemyPrefab = GetOrCreateEnemyPrefab(unitLayer, characterMaterial, healthBarMaterial, GetOrCreateGuardRifle());
             TurnManager turnManager = new GameObject("TurnManager").AddComponent<TurnManager>();
             UnitSelectionController selection = CreateSquad(layout, gridManager, soldierPrefab, mainCamera, unitLayer);
             CreateEnemies(layout, gridManager, enemyPrefab);
@@ -219,7 +225,13 @@ namespace DoorToHeaven.EditorTools
             var mission = new GameObject("Mission").AddComponent<MissionController>();
             mission.Configure(turnManager);
 
-            cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection);
+            // Intelligence artificielle des gardes : alerte collective et déroulé du tour ennemi.
+            LayerMask sightBlockers = (1 << groundLayer) | (1 << obstacleLayer);
+            var enemyForces = new GameObject("EnemyForces");
+            enemyForces.AddComponent<EnemyAwareness>().Configure(gridManager, shots, sightBlockers);
+            enemyForces.AddComponent<EnemyTurnController>().Configure(turnManager, shots, gridManager, cameraController, sightBlockers);
+
+            cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection, turnManager);
             CreateHud(turnManager, selection, targeting, shots, mission);
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -714,7 +726,7 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<UnitActionPoints>(root);
                     EnsureComponent<Health>(root);
                     EnsureComponent<HealthBar>(root).Configure(healthBarMaterial);
-                    EnsureComponent<Combatant>(root).Configure(weapon);
+                    EnsureComponent<Combatant>(root).Configure(weapon, SoldierAim);
                     EnsureComponent<EliminationHandler>(root);
                 },
                 existing => existing.GetComponent<UnitMovement>() != null && existing.GetComponent<UnitActionPoints>() != null
@@ -722,20 +734,40 @@ namespace DoorToHeaven.EditorTools
                     && existing.GetComponent<EliminationHandler>() != null && HasWeapon(existing));
         }
 
-        /// <summary>Prefab provisoire d'un ennemi : même capsule, avec points de vie et arme, sans déplacement ni points d'action.</summary>
+        /// <summary>
+        /// Prefab provisoire d'un garde : même capsule, avec points de vie, 2 points d'action, fusil de garde
+        /// et précision propre (GameDesign). Pas encore de déplacement (livraison 10b).
+        /// </summary>
         private static GameObject GetOrCreateEnemyPrefab(int unitLayer, Material bodyMaterial, Material healthBarMaterial, WeaponData weapon)
         {
             return GetOrCreateCharacterPrefab(UnitPrefabsFolder + "/Enemy_Placeholder.prefab", unitLayer, bodyMaterial,
                 root =>
                 {
                     EnsureComponent<Unit>(root);
+                    EnsureComponent<UnitActionPoints>(root);
                     EnsureComponent<Health>(root);
                     EnsureComponent<HealthBar>(root).Configure(healthBarMaterial);
-                    EnsureComponent<Combatant>(root).Configure(weapon);
+                    EnsureComponent<Combatant>(root).Configure(weapon, GuardAim);
                     EnsureComponent<EliminationHandler>(root);
                 },
                 existing => existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
-                    && existing.GetComponent<EliminationHandler>() != null && HasWeapon(existing));
+                    && existing.GetComponent<EliminationHandler>() != null && existing.GetComponent<UnitActionPoints>() != null
+                    && existing.TryGetComponent(out Combatant combatant) && combatant.Weapon == weapon && combatant.Aim == GuardAim);
+        }
+
+        /// <summary>Fichier de données du fusil de garde (dégâts 1 à 3, portée 20 cases), créé s'il n'existe pas.</summary>
+        private static WeaponData GetOrCreateGuardRifle()
+        {
+            var weapon = AssetDatabase.LoadAssetAtPath<WeaponData>(GuardRiflePath);
+            if (weapon != null)
+            {
+                return weapon;
+            }
+
+            weapon = ScriptableObject.CreateInstance<WeaponData>();
+            weapon.Configure("Fusil de garde", 1, 3, 20f);
+            AssetDatabase.CreateAsset(weapon, GuardRiflePath);
+            return weapon;
         }
 
         private static bool HasWeapon(GameObject character)

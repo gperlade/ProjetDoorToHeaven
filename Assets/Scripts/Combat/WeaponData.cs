@@ -22,6 +22,15 @@ namespace DoorToHeaven.Combat
         public int MaxDamage => maxDamage;
         public float Range => range;
 
+        /// <summary>Réglages appliqués par les outils d'éditeur (création automatique des fichiers d'armes).</summary>
+        public void Configure(string weaponName, int minimumDamage, int maximumDamage, float rangeInCells)
+        {
+            displayName = weaponName;
+            minDamage = Mathf.Max(0, minimumDamage);
+            maxDamage = Mathf.Max(minDamage, maximumDamage);
+            range = Mathf.Max(1f, rangeInCells);
+        }
+
         private void OnValidate()
         {
             maxDamage = Mathf.Max(maxDamage, minDamage);

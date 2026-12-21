@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 7374484380708261048}
   - component: {fileID: 219024515917547711}
   - component: {fileID: 1757281047796265261}
+  - component: {fileID: 6899346094012496296}
   m_Layer: 8
   m_Name: Enemy_Placeholder
   m_TagString: Untagged
@@ -99,8 +100,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef5993269f5a1134d861a93537aa94be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.Combatant
-  aim: 70
-  weapon: {fileID: 11400000, guid: a35e6fe4ad3153743b69456950bf7c27, type: 2}
+  aim: 65
+  weapon: {fileID: 11400000, guid: 1fc502ad4378e3c459cb583cb654abf5, type: 2}
 --- !u!114 &1757281047796265261
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -115,6 +116,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.EliminationHandler
   fallDuration: 0.4
   lingerDuration: 1.2
+--- !u!114 &6899346094012496296
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3592646521629041530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68226abacfe0cda469bf5ea7cfc08f7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.UnitActionPoints
+  maxPoints: 2
+  turnManager: {fileID: 0}
 --- !u!1 &7048981012894555199
 GameObject:
   m_ObjectHideFlags: 0

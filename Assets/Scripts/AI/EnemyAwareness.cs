@@ -1,0 +1,171 @@
+using System;
+using System.Collections.Generic;
+using DoorToHeaven.Combat;
+using DoorToHeaven.Grid;
+using DoorToHeaven.Units;
+using UnityEngine;
+
+namespace DoorToHeaven.AI
+{
+    /// <summary>
+    /// Alerte collective des gardes, placée sur l'objet "EnemyForces".
+    /// Au départ les gardes attendent. Le groupe entier passe en alerte, définitivement, dès que :
+    /// - un garde voit un soldat (vérifié après chaque déplacement de soldat et au début de la phase ennemie) ;
+    /// - un garde est pris pour cible (tir d'un soldat sur lui).
+    /// Pas d'affichage dans le jeu (GameDesign) : seulement un message dans la console.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class EnemyAwareness : MonoBehaviour
+    {
+        private const string LogPrefix = "[EnemyAwareness] ";
+
+        [Tooltip("Grille de la scène. Si vide, elle est recherchée.")]
+        [SerializeField] private GridManager gridManager;
+        [Tooltip("Contrôleur des tirs (pour savoir quand un garde est pris pour cible). Si vide, il est recherché.")]
+        [SerializeField] private ShotController shots;
+        [Tooltip("Calques qui arrêtent la vue (relief et obstacles).")]
+        [SerializeField] private LayerMask sightBlockingLayers;
+        [Tooltip("Distance maximale à laquelle un garde repère un soldat, en cases.")]
+        [SerializeField, Min(1f)] private float visionRangeInCells = 20f;
+
+        private readonly List<Unit> enemies = new List<Unit>();
+        private readonly List<Unit> soldiers = new List<Unit>();
+        private readonly List<UnitMovement> soldierMovements = new List<UnitMovement>();
+
+        /// <summary>Prévient que le groupe de gardes vient de passer en alerte.</summary>
+        public event Action Alerted;
+
+        public bool IsAlerted { get; private set; }
+
+        /// <summary>Gardes de la scène (lus au démarrage, y compris ceux éliminés depuis).</summary>
+        public IReadOnlyList<Unit> Enemies => enemies;
+
+        /// <summary>Soldats de la scène (lus au démarrage, y compris ceux éliminés depuis).</summary>
+        public IReadOnlyList<Unit> Soldiers => soldiers;
+
+        /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
+        public void Configure(GridManager grid, ShotController shotController, LayerMask sightBlockers)
+        {
+            gridManager = grid;
+            shots = shotController;
+            sightBlockingLayers = sightBlockers;
+        }
+
+        /// <summary>
+        /// Vérifie si un garde voit un soldat ; si oui, le groupe passe en alerte.
+        /// Retourne true si le groupe est en alerte (déjà, ou à la suite de cette vérification).
+        /// </summary>
+        public bool CheckForVisibleSoldiers()
+        {
+            if (IsAlerted)
+            {
+                return true;
+            }
+            TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
+            if (grid == null)
+            {
+                return false;
+            }
+
+            for (int e = 0; e < enemies.Count; e++)
+            {
+                Unit enemy = enemies[e];
+                if (!TargetFinder.IsInPlay(enemy))
+                {
+                    continue;
+                }
+                for (int s = 0; s < soldiers.Count; s++)
+                {
+                    Unit soldier = soldiers[s];
+                    if (TargetFinder.IsInPlay(soldier) && TargetFinder.CanSee(grid, enemy, soldier, visionRangeInCells, sightBlockingLayers))
+                    {
+                        Alert($"{enemy.DisplayName} a repéré {soldier.DisplayName}");
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        private void Awake()
+        {
+            if (gridManager == null)
+            {
+                gridManager = FindAnyObjectByType<GridManager>();
+            }
+            if (shots == null)
+            {
+                shots = FindAnyObjectByType<ShotController>();
+            }
+        }
+
+        private void Start()
+        {
+            foreach (Unit unit in FindObjectsByType<Unit>())
+            {
+                if (unit.Team == UnitTeam.Enemy)
+                {
+                    enemies.Add(unit);
+                }
+                else
+                {
+                    soldiers.Add(unit);
+                    if (unit.TryGetComponent(out UnitMovement movement))
+                    {
+                        soldierMovements.Add(movement);
+                        movement.MovementFinished += OnSoldierMovementFinished;
+                    }
+                }
+            }
+
+            if (shots != null)
+            {
+                shots.ShotResolved += OnShotResolved;
+            }
+            else
+            {
+                Debug.LogWarning(LogPrefix + "Aucun ShotController : un tir sur un garde ne déclenchera pas l'alerte.", this);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            foreach (UnitMovement movement in soldierMovements)
+            {
+                if (movement != null)
+                {
+                    movement.MovementFinished -= OnSoldierMovementFinished;
+                }
+            }
+            if (shots != null)
+            {
+                shots.ShotResolved -= OnShotResolved;
+            }
+        }
+
+        private void OnSoldierMovementFinished(UnitMovement movement)
+        {
+            CheckForVisibleSoldiers();
+        }
+
+        private void OnShotResolved(Unit shooter, Unit target, ShotResult result)
+        {
+            if (!IsAlerted && target != null && target.Team == UnitTeam.Enemy)
+            {
+                Alert($"{target.DisplayName} est pris pour cible par {shooter.DisplayName}");
+            }
+        }
+
+        private void Alert(string reason)
+        {
+            if (IsAlerted)
+            {
+                return;
+            }
+
+            IsAlerted = true;
+            Debug.Log(LogPrefix + reason + " : tous les gardes sont en alerte.", this);
+            Alerted?.Invoke();
+        }
+    }
+}

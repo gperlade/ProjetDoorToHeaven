@@ -5,8 +5,10 @@ using UnityEngine;
 namespace DoorToHeaven.Combat
 {
     /// <summary>
-    /// Exécute les tirs confirmés en mode visée, placé sur "Squad" à côté de TargetingController.
-    /// Pour chaque tir : le tireur dépense tous ses points, le tir est résolu (touché ou raté, dégâts),
+    /// Exécute les tirs, placé sur "Squad" à côté de TargetingController.
+    /// Tirs du joueur : confirmés en mode visée (TargetingController.ShotConfirmed).
+    /// Tirs des ennemis : demandés par l'intelligence artificielle avec Fire().
+    /// Pour chaque tir : le tireur dépense 1 point d'action, le tir est résolu (touché ou raté, dégâts),
     /// les dégâts sont appliqués à la cible, puis ShotResolved prévient les affichages (trait, texte flottant).
     /// </summary>
     [DisallowMultipleComponent]
@@ -30,6 +32,41 @@ namespace DoorToHeaven.Combat
             random = source ?? new SystemRandomSource();
         }
 
+        /// <summary>
+        /// Exécute un tir préparé (prévision calculée juste avant : tireur, cible, chance, dégâts).
+        /// Retourne false, sans rien faire, si le tir est impossible (prévision incomplète, plus de point d'action).
+        /// </summary>
+        public bool Fire(ShotPrediction prediction)
+        {
+            Unit shooter = prediction != null ? prediction.Shooter : null;
+            Unit target = prediction != null ? prediction.Target : null;
+            if (shooter == null || target == null)
+            {
+                return false;
+            }
+
+            // Le tir coûte 1 point d'action. Sans point, le tir est refusé par sécurité
+            // (le mode visée et l'intelligence artificielle vérifient déjà qu'il en reste un).
+            if (shooter.TryGetComponent(out UnitActionPoints points) && !points.TrySpend(ShotActionCost))
+            {
+                Debug.LogWarning(LogPrefix + $"{shooter.DisplayName} n'a plus de point d'action : tir annulé.", this);
+                return false;
+            }
+
+            random ??= new SystemRandomSource();
+            ShotResult result = ShotResolver.Resolve(prediction.HitChance, prediction.MinDamage, prediction.MaxDamage, random);
+            Debug.Log(LogPrefix + $"{shooter.DisplayName} tire sur {target.DisplayName} : tirage {result.Roll} pour {prediction.HitChance} % → "
+                + (result.IsHit ? $"touché, {result.Damage} dégâts." : "raté."), this);
+
+            if (result.IsHit && target.TryGetComponent(out Health health))
+            {
+                health.TakeDamage(result.Damage);
+            }
+
+            ShotResolved?.Invoke(shooter, target, result);
+            return true;
+        }
+
         private void Awake()
         {
             targeting = GetComponent<TargetingController>();
@@ -48,31 +85,7 @@ namespace DoorToHeaven.Combat
 
         private void OnShotConfirmed(ShotPrediction prediction)
         {
-            Unit shooter = prediction.Shooter;
-            Unit target = prediction.Target;
-            if (shooter == null || target == null)
-            {
-                return;
-            }
-
-            // Le tir coûte 1 point d'action. Le mode visée n'est accessible qu'avec au moins 1 point
-            // (TargetingController.CanStartAiming) : sans point, le tir est refusé par sécurité.
-            if (shooter.TryGetComponent(out UnitActionPoints points) && !points.TrySpend(ShotActionCost))
-            {
-                Debug.LogWarning(LogPrefix + $"{shooter.DisplayName} n'a plus de point d'action : tir annulé.", this);
-                return;
-            }
-
-            ShotResult result = ShotResolver.Resolve(prediction.HitChance, prediction.MinDamage, prediction.MaxDamage, random);
-            Debug.Log(LogPrefix + $"{shooter.DisplayName} tire sur {target.DisplayName} : tirage {result.Roll} pour {prediction.HitChance} % → "
-                + (result.IsHit ? $"touché, {result.Damage} dégâts." : "raté."), this);
-
-            if (result.IsHit && target.TryGetComponent(out Health health))
-            {
-                health.TakeDamage(result.Damage);
-            }
-
-            ShotResolved?.Invoke(shooter, target, result);
+            Fire(prediction);
         }
     }
 }

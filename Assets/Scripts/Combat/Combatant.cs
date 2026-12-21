@@ -17,9 +17,10 @@ namespace DoorToHeaven.Combat
         public WeaponData Weapon => weapon;
 
         /// <summary>Réglage appliqué par les outils d'éditeur (construction automatique des prefabs).</summary>
-        public void Configure(WeaponData weaponData)
+        public void Configure(WeaponData weaponData, int baseAim)
         {
             weapon = weaponData;
+            aim = Mathf.Clamp(baseAim, 0, 100);
         }
     }
 }

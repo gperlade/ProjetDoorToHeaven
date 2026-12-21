@@ -26,8 +26,9 @@ namespace DoorToHeaven.Core
     /// Gère les tours de jeu. Placé sur l'objet "TurnManager" de la scène.
     /// Déroulé : tour du joueur → EndTurn() → phase ennemie → tour suivant du joueur (numéro + 1).
     ///
-    /// Pour l'instant la phase ennemie est vide : elle dure enemyPhaseDuration secondes
-    /// (le temps d'afficher « Tour ennemi »). L'intelligence artificielle s'y branchera plus tard.
+    /// La phase ennemie est déroulée par l'intelligence artificielle (IEnemyPhaseRunner), qui rend la main
+    /// avec CompleteEnemyPhase(). Sans intelligence artificielle dans la scène, la phase est vide et dure
+    /// enemyPhaseDuration secondes (le temps d'afficher « Tour ennemi »).
     ///
     /// Ce script ne connaît ni les soldats ni l'interface : ce sont eux qui l'écoutent.
     /// </summary>
@@ -36,11 +37,12 @@ namespace DoorToHeaven.Core
     {
         private const string LogPrefix = "[TurnManager] ";
 
-        [Tooltip("Durée de la phase ennemie (vide pour l'instant), en secondes.")]
+        [Tooltip("Durée de la phase ennemie quand aucune intelligence artificielle n'est présente, en secondes.")]
         [SerializeField, Min(0f)] private float enemyPhaseDuration = 1f;
 
         private readonly List<ITurnEndBlocker> blockers = new List<ITurnEndBlocker>();
         private float enemyPhaseTimeLeft;
+        private IEnemyPhaseRunner enemyPhaseRunner;
 
         /// <summary>Prévient qu'un nouveau tour du joueur commence (le paramètre est son numéro).</summary>
         public event Action<int> TurnStarted;
@@ -87,7 +89,26 @@ namespace DoorToHeaven.Core
             enemyPhaseTimeLeft = enemyPhaseDuration;
             Debug.Log(LogPrefix + "Tour " + TurnNumber + " : phase ennemie.", this);
             PhaseChanged?.Invoke(Phase);
+            enemyPhaseRunner?.BeginEnemyPhase();
             return true;
+        }
+
+        /// <summary>
+        /// Inscrit le système qui déroule la phase ennemie (null pour revenir à la phase vide minutée).
+        /// Appelé par l'intelligence artificielle ennemie à son activation.
+        /// </summary>
+        public void SetEnemyPhaseRunner(IEnemyPhaseRunner runner)
+        {
+            enemyPhaseRunner = runner;
+        }
+
+        /// <summary>Retire le système qui déroule la phase ennemie, seulement si c'est bien celui inscrit.</summary>
+        public void ClearEnemyPhaseRunner(IEnemyPhaseRunner runner)
+        {
+            if (enemyPhaseRunner == runner)
+            {
+                enemyPhaseRunner = null;
+            }
         }
 
         /// <summary>
@@ -122,7 +143,8 @@ namespace DoorToHeaven.Core
 
         private void Update()
         {
-            if (Phase != TurnPhase.Enemy)
+            // Avec une intelligence artificielle, c'est elle qui termine la phase ennemie.
+            if (Phase != TurnPhase.Enemy || enemyPhaseRunner != null)
             {
                 return;
             }
@@ -134,8 +156,11 @@ namespace DoorToHeaven.Core
             }
         }
 
-        /// <summary>Termine la phase ennemie et commence le tour suivant du joueur. Interne : utilisé par Update et par les tests.</summary>
-        internal void CompleteEnemyPhase()
+        /// <summary>
+        /// Termine la phase ennemie et commence le tour suivant du joueur.
+        /// Appelé par l'intelligence artificielle quand tous les ennemis ont joué (sans effet hors de la phase ennemie).
+        /// </summary>
+        public void CompleteEnemyPhase()
         {
             if (Phase != TurnPhase.Enemy)
             {

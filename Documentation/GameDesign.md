@@ -110,7 +110,7 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 
 - Un seul type pour le prototype : « Garde » (nom provisoire), modèle provisoire en capsule rouge.
 - 4 ennemis placés dans la forteresse nord-est de ForestTest, positions indiquées dans le plan texte par les lettres `a` à `d`.
-- Mêmes caractéristiques que les soldats pour l'instant (points de vie, arme, précision).
+- Mêmes points de vie que les soldats ; précision et arme propres aux gardes (voir « Intelligence artificielle ennemie »).
 
 ### Points de vie et dégâts
 
@@ -171,7 +171,56 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 
 ### Plus tard
 
-- Riposte et déplacements des ennemis (intelligence artificielle), vigilance, grenades, compétences, rechargement, coups critiques, armes multiples, brouillard de guerre, décor destructible.
+- Vigilance (tir de réaction), grenades, compétences, rechargement, coups critiques, armes multiples, brouillard de guerre, décor destructible.
+
+## Intelligence artificielle ennemie (validé le 2026-12-21)
+
+Ces règles remplacent, pour les gardes, le périmètre « ennemis immobiles, qui ne ripostent pas » de la première version du combat.
+
+### Réveil et alerte
+
+- Au départ, les gardes attendent, immobiles, et ne jouent pas.
+- Ils passent en alerte dès qu'un soldat entre dans la ligne de vue d'un garde (jusqu'à 20 cases), ou qu'un garde est pris pour cible.
+- L'alerte est collective : les 4 gardes sont alertés en même temps, et ils le restent jusqu'à la fin de la mission.
+- Pas d'affichage de l'alerte dans le jeu (seulement un message dans la console).
+
+### Caractéristiques des gardes
+
+- 2 points d'action, mêmes coûts que les soldats : déplacement bleu 1 point, sprint jaune 2 points, tir 1 point.
+- Un garde peut donc tirer 2 fois par tour.
+- Précision 65 (soldats : 70).
+- Arme « Fusil de garde » : 1 à 3 dégâts par tir réussi, portée 20 cases. Les armes des soldats ne changent pas (3 à 5).
+- Règles de tir identiques à celles du joueur : ligne de vue, portée, couverture (−20 / −40), bonus de hauteur, chance de toucher bornée entre 5 et 95 %.
+
+### Comportement : d'abord se mettre à couvert, ensuite tirer
+
+- « À couvert » : au moins une couverture partielle face à chaque soldat qui voit le garde (même règle que pour les tirs du joueur : côté qui fait face au tireur, cône de 120°). Si aucune case ne protège de tous, la case qui protège du plus grand nombre de soldats est la meilleure.
+- Garde déjà à couvert et soldat en vue : il tire 2 fois.
+- Garde à découvert, et case couverte atteignable avec 1 point (zone bleue) : il s'y déplace, puis tire avec son second point. Choix de la case, dans l'ordre : d'où il peut tirer, couverture totale plutôt que partielle, meilleure chance de toucher.
+- Garde à découvert, et aucune case couverte atteignable avec 1 point : il sprinte (2 points) vers une case couverte de la zone jaune et ne tire pas ce tour-ci. Si aucune case couverte n'est atteignable même en sprintant, il reste sur place et tire 2 fois.
+- Garde à couvert mais aucun soldat en vue : il avance vers les soldats et termine si possible sur une case couverte. Il peut quitter la forteresse.
+- Choix de la cible, à chaque tir (recalculé pour le second tir) : la meilleure chance de toucher ; à égalité, le soldat qui a le moins de points de vie.
+- Entre deux choix presque aussi bons, un peu de hasard pour ne pas être trop prévisible.
+- Pas de repli quand un garde est blessé, pour l'instant.
+
+### Déroulé du tour ennemi
+
+- Les gardes alertés jouent l'un après l'autre ; la caméra se centre sur celui qui agit, avec une courte pause (environ 0,5 s) entre les actions.
+- Chaque tir est annoncé (ex. « Garde A tire sur Bravo (55 %) »), puis affiché comme ceux du joueur : trait lumineux, « −N » ou « Raté ».
+- Pas d'accélération du tour ennemi pour l'instant.
+
+### Conséquences pour le joueur
+
+- Un soldat à 0 point de vie est éliminé comme un garde (chute, disparition, case libérée, plus sélectionnable). S'il était sélectionné, le soldat suivant encore en vie est sélectionné.
+- Défaite quand les 4 soldats sont éliminés : écran « DÉFAITE » et bouton « Recommencer ».
+
+### Livraisons
+
+| # | Contenu |
+|---|---|
+| 10a | Alerte collective et riposte sur place : 2 tirs par garde sans déplacement, fusil de garde, caméra qui suit, mort des soldats, défaite possible |
+| 10b | Couvert puis tir : déplacements, règles de couverture, avancée vers les soldats |
+| 10c | Finitions : annonce des tirs, réglages d'équilibrage dans un fichier de données, documentation |
 
 ## Interface
 

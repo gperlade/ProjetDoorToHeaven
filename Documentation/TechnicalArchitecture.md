@@ -200,7 +200,7 @@ Logique de combat (`Assets/Scripts/Combat/`) :
 | `WeaponData` | ScriptableObject : nom, dégâts min/max, portée en cases. Fichier `Assets/Data/Weapons/Weapon_StandardRifle.asset` (3 à 5, portée 20). Menu *Create > Door to Heaven > Weapon* |
 | `Combatant` | Sur chaque personnage : précision (70) et arme |
 | `ShotPrediction` | Prévision d'un tir : tireur, cible, chance de toucher, détail, couverture, dégâts possibles |
-| `TargetingController` | Sur `Squad`. Mode visée : cibles = ennemis en vie, à portée (distance entre centres de cases) et en ligne de vue. Clic sur une cible = choix ; reclic ou Entrée = tir confirmé (`ShotConfirmed`, résolu en 9c) ; Échap, clic droit ou touche 1 = annulation. Annulé aussi au changement de soldat ou de phase. `CanStartAiming` : tour du joueur, au moins 1 point, une arme, personne en mouvement |
+| `TargetingController` | Sur `Squad`. Mode visée : cibles = ennemis en vie, à portée (distance entre centres de cases) et en ligne de vue. Clic sur une cible = choix ; reclic ou Entrée = tir confirmé (`ShotConfirmed`, résolu par `ShotController`) ; Échap, clic droit ou touche 1 = annulation. Annulé aussi au changement de soldat ou de phase. `CanStartAiming` : tour du joueur, au moins 1 point, une arme, personne en mouvement |
 
 Mode tactique : `Units/TacticalModeState` (sur `Squad`) vaut `Move` ou `Aim`. `UnitMoveController` n'affiche sa zone qu'en mode `Move` ; `TacticalHud` ne termine le tour (Entrée ou bouton) qu'en mode `Move`. `ChangedThisFrame` évite qu'une même touche serve deux fois dans l'image où le mode change (Entrée qui confirme puis terminerait le tour, clic droit qui annule puis déplacerait).
 
@@ -208,13 +208,33 @@ Affichage (`Assets/Scripts/UI/`) : `TargetMarkersView` (cercles rouges sous les 
 
 Touches ajoutées à la carte **Tactical** : `AimMode` (1 et 1 du pavé numérique), `Cancel` (Échap), `Confirm` (Entrée et Entrée du pavé numérique).
 
-Limites : la ligne de vue n'est pas testée automatiquement (elle dépend de la physique de la scène) ; la liste des ennemis est lue une fois au démarrage ; la confirmation du tir n'a pas encore d'effet (livraison 9c).
+Limites : la ligne de vue n'est pas testée automatiquement (elle dépend de la physique de la scène) ; la liste des ennemis est lue une fois au démarrage.
+
+### Combat — livraison 9c : tir, élimination, fin de mission
+
+Déroulement d'un tir : `TargetingController.ShotConfirmed` → `ShotController` (points d'action du tireur remis à 0, tirage, dégâts) → `Health.TakeDamage` → si la cible meurt, `Health.Died` est écouté par `EliminationHandler` (sur le personnage) et `MissionController` (fin de mission) → `ShotController.ShotResolved` est écouté par l'affichage (trait, texte flottant).
+
+| Script | Rôle |
+|---|---|
+| `Combat/RandomSource` | `IRandomSource` (tirage d'un entier) et `SystemRandomSource` (vrai hasard, graine possible). Permet de remplacer le hasard par des valeurs choisies dans les tests |
+| `Combat/ShotResolver` | Logique pure, testée. Tirage de 0 à 99, touché si inférieur à la chance de toucher (70 % = 70 tirages sur 100, sans correction cachée), dégâts entre min et max compris. Renvoie un `ShotResult` (touché, dégâts, tirage) |
+| `Combat/ShotController` | Sur `Squad`. Résout le tir confirmé, l'écrit dans la console et annonce `ShotResolved(tireur, cible, résultat)` |
+| `Combat/EliminationHandler` | Sur chaque personnage (prefabs). À la mort : `Unit.MarkEliminated()` (case libérée, plus sélectionnable ni visable), colliders désactivés, chute en 0,4 s puis disparition après 1,2 s |
+| `Combat/MissionRules` | Logique pure, testée. `InProgress`, `Victory` (plus aucun ennemi), `Defeat` (plus aucun soldat, prioritaire) |
+| `Combat/MissionController` | Objet « Mission ». Compte les personnages en vie de chaque camp (lus au démarrage). Dès que la mission est décidée : `TurnManager.EndMission()` (phase `MissionOver`, plus de fin de tour), puis `MissionEnded` après 1,5 s pour laisser voir la chute |
+| `UI/ShotTracer` | Trait lumineux (LineRenderer, matériau `M_ShotTracer`) de l'arme du tireur jusqu'à la cible, ou à côté si raté ; 0,3 s |
+| `UI/FloatingTextView` | Sur le Canvas. « −N » (rouge) ou « Raté » (gris) au-dessus de la cible, qui monte et s'efface en 1,4 s. Textes copiés depuis un modèle désactivé et réutilisés |
+| `UI/MissionResultView` | Sur le Canvas. Voile sombre, « VICTOIRE » ou « DÉFAITE », raison et nombre de tours, bouton « RECOMMENCER » qui recharge la scène (elle doit être dans la liste de build) |
+
+Autres changements : `ActionPoints.SpendAll` / `UnitActionPoints.SpendAll` ; `TurnPhase.MissionOver` et `TurnManager.EndMission()` ; `UnitSelectionController` saute les soldats éliminés (clic et Tab).
+
+Limites : les ennemis ne tirent pas encore (pas d'IA), la défaite ne peut donc pas encore arriver en jeu ; pas de son ni d'animation de tir ; la liste des personnages de la mission est lue une fois au démarrage.
 
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.
 - Les outils d'éditeur (`Assets/Editor/`) restent dans l'assembly d'éditeur par défaut, qui voit automatiquement DoorToHeaven.
-- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 14 tests), points de vie (`HealthTests`, 5 tests), couverture et chance de toucher (`CoverAndHitChanceTests`, 14 tests).
+- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 16 tests), points de vie (`HealthTests`, 5 tests), couverture et chance de toucher (`CoverAndHitChanceTests`, 14 tests), résolution des tirs et fin de mission (`ShotResolutionTests`, 8 tests). Total : 56 tests.
 - Paquet `com.unity.test-framework` 1.9.0 (version fournie avec Unity 6000.7.1f1).
 
 Lancer les tests :

@@ -106,6 +106,11 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color AimButtonColor = new Color(0.42f, 0.14f, 0.10f, 0.95f);
         private static readonly Color HitChanceTextColor = new Color(1.00f, 0.85f, 0.30f);
         private static readonly Color HintTextColor = new Color(0.70f, 0.72f, 0.75f);
+        private static readonly Color MissionResultOverlayColor = new Color(0f, 0f, 0f, 0.70f);
+
+        // Trait lumineux des tirs (couleur au-delà de 1 pour briller)
+        private static readonly Color ShotTracerColor = new Color(2.2f, 1.6f, 0.6f);
+        private const float ShotTracerWidth = 0.05f;
 
         [MenuItem("Door to Heaven/Build Combat Test Scene")]
         public static void Build()
@@ -206,8 +211,16 @@ namespace DoorToHeaven.EditorTools
             targeting.Configure(gridManager, turnManager, mainCamera, 1 << unitLayer, (1 << groundLayer) | (1 << obstacleLayer));
             CreateTargetMarkers(targeting);
 
+            // Tir : le tir confirmé est résolu (tirage, dégâts), puis affiché par le trait lumineux.
+            var shots = selection.gameObject.AddComponent<ShotController>();
+            CreateShotTracer(shots);
+
+            // Mission : surveille les éliminations et déclare la victoire ou la défaite.
+            var mission = new GameObject("Mission").AddComponent<MissionController>();
+            mission.Configure(turnManager);
+
             cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection);
-            CreateHud(turnManager, selection, targeting);
+            CreateHud(turnManager, selection, targeting, shots, mission);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -702,10 +715,11 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<Health>(root);
                     EnsureComponent<HealthBar>(root).Configure(healthBarMaterial);
                     EnsureComponent<Combatant>(root).Configure(weapon);
+                    EnsureComponent<EliminationHandler>(root);
                 },
                 existing => existing.GetComponent<UnitMovement>() != null && existing.GetComponent<UnitActionPoints>() != null
                     && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
-                    && HasWeapon(existing));
+                    && existing.GetComponent<EliminationHandler>() != null && HasWeapon(existing));
         }
 
         /// <summary>Prefab provisoire d'un ennemi : même capsule, avec points de vie et arme, sans déplacement ni points d'action.</summary>
@@ -718,9 +732,10 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<Health>(root);
                     EnsureComponent<HealthBar>(root).Configure(healthBarMaterial);
                     EnsureComponent<Combatant>(root).Configure(weapon);
+                    EnsureComponent<EliminationHandler>(root);
                 },
                 existing => existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
-                    && HasWeapon(existing));
+                    && existing.GetComponent<EliminationHandler>() != null && HasWeapon(existing));
         }
 
         private static bool HasWeapon(GameObject character)
@@ -941,6 +956,23 @@ namespace DoorToHeaven.EditorTools
             markers.AddComponent<TargetMarkersView>().Configure(targeting, template);
         }
 
+        /// <summary>Objet qui affiche le trait lumineux d'un tir (LineRenderer, invisible entre deux tirs).</summary>
+        private static void CreateShotTracer(ShotController shots)
+        {
+            var tracer = new GameObject("ShotTracer");
+            var line = tracer.AddComponent<LineRenderer>();
+            line.sharedMaterial = GetOrCreateMaterial("M_ShotTracer", FindShaderOrThrow("Universal Render Pipeline/Unlit"), ShotTracerColor);
+            line.useWorldSpace = true;
+            line.widthMultiplier = ShotTracerWidth;
+            line.numCapVertices = 2;
+            line.positionCount = 2;
+            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            line.receiveShadows = false;
+            line.enabled = false;
+
+            tracer.AddComponent<ShotTracer>().Configure(shots);
+        }
+
         /// <summary>
         /// Matériau URP Unlit semi-transparent. Les réglages ci-dessous sont ceux qu'applique
         /// l'Inspector quand on choisit "Surface Type : Transparent" et "Blending Mode : Alpha".
@@ -1023,7 +1055,8 @@ namespace DoorToHeaven.EditorTools
         /// numéro du tour en haut, soldat sélectionné en bas à gauche, boutons "Tirer" et "Fin de tour" en bas à droite,
         /// panneau de visée en bas au centre.
         /// </summary>
-        private static void CreateHud(TurnManager turnManager, UnitSelectionController selection, TargetingController targeting)
+        private static void CreateHud(TurnManager turnManager, UnitSelectionController selection, TargetingController targeting,
+            ShotController shots, MissionController mission)
         {
             // Le projet n'utilise que le nouvel Input System : il faut son module d'interface,
             // pas le StandaloneInputModule classique (qui provoquerait des erreurs).
@@ -1094,8 +1127,33 @@ namespace DoorToHeaven.EditorTools
             StretchInParent(aimHint.rectTransform, new Vector2(22f, 8f), new Vector2(-22f, -(panelHeight - 40f)));
             aimPanel.gameObject.SetActive(false);
 
+            // Textes flottants des tirs (« −4 », « Raté ») : modèle désactivé, copié à chaque tir.
+            Text floatingTemplate = CreateUiText("FloatingTextTemplate", root, uiLayer, font, 40, FontStyle.Bold, TextAnchor.MiddleCenter, string.Empty);
+            floatingTemplate.rectTransform.sizeDelta = new Vector2(200f, 60f);
+            var outline = floatingTemplate.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.85f);
+            outline.effectDistance = new Vector2(2f, -2f);
+            floatingTemplate.gameObject.SetActive(false);
+
+            // Écran de fin de mission : voile sombre sur tout l'écran (il bloque les clics vers le jeu), caché au départ.
+            // Créé en dernier pour s'afficher par-dessus le reste de l'interface.
+            var resultPanel = new GameObject("MissionResultPanel", typeof(RectTransform)) { layer = uiLayer };
+            var resultRect = (RectTransform)resultPanel.transform;
+            resultRect.SetParent(root, false);
+            StretchInParent(resultRect, Vector2.zero, Vector2.zero);
+            resultPanel.AddComponent<Image>().color = MissionResultOverlayColor;
+            Text resultTitle = CreateUiText("TitleLabel", resultRect, uiLayer, font, 110, FontStyle.Bold, TextAnchor.MiddleCenter, "VICTOIRE");
+            resultTitle.rectTransform.anchoredPosition = new Vector2(0f, 120f);
+            Text resultSubtitle = CreateUiText("SubtitleLabel", resultRect, uiLayer, font, 34, FontStyle.Normal, TextAnchor.MiddleCenter, string.Empty);
+            resultSubtitle.rectTransform.anchoredPosition = new Vector2(0f, 10f);
+            Button restartButton = CreateUiButton("RestartButton", resultRect, uiLayer, font, new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -110f), new Vector2(360f, 90f), EndTurnButtonColor, "RECOMMENCER", out _);
+            resultPanel.SetActive(false);
+
             canvasObject.AddComponent<TacticalHud>().Configure(turnManager, selection, turnText, unitNameText, actionPointsText, endTurnButton, enemyBanner.gameObject);
             canvasObject.AddComponent<TargetingHud>().Configure(targeting, aimPanel.gameObject, aimTitle, hitChance, aimDetails, aimHint, aimButton, aimButtonText);
+            canvasObject.AddComponent<FloatingTextView>().Configure(shots, floatingTemplate);
+            canvasObject.AddComponent<MissionResultView>().Configure(mission, turnManager, resultPanel, resultTitle, resultSubtitle, restartButton);
         }
 
         /// <summary>Bouton : panneau coloré cliquable avec un texte centré (texte enrichi accepté, ex. &lt;size=20&gt;).</summary>

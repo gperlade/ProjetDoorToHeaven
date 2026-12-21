@@ -86,6 +86,16 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
+        public void SpendAll_EmptiesPoints_AndSignalsChangeOnlyOnce()
+        {
+            var points = new ActionPoints(2);
+
+            Assert.IsTrue(points.SpendAll(), "Vider des points restants doit signaler un changement.");
+            Assert.AreEqual(0, points.Current);
+            Assert.IsFalse(points.SpendAll(), "Déjà à zéro : aucun changement.");
+        }
+
+        [Test]
         public void NegativeMaximum_IsRejected()
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => new ActionPoints(-1));
@@ -155,6 +165,22 @@ namespace DoorToHeaven.Tests
             Assert.IsFalse(turns.CanEndTurn);
             Assert.IsFalse(turns.EndTurn());
             Assert.AreEqual(TurnPhase.Enemy, turns.Phase);
+        }
+
+        [Test]
+        public void EndMission_StopsTurns()
+        {
+            TurnManager turns = CreateTurnManager();
+            int phaseChanges = 0;
+            turns.PhaseChanged += _ => phaseChanges++;
+
+            turns.EndMission();
+            turns.EndMission(); // second appel : ignoré
+
+            Assert.AreEqual(TurnPhase.MissionOver, turns.Phase);
+            Assert.AreEqual(1, phaseChanges, "La fin de mission ne doit être annoncée qu'une fois.");
+            Assert.IsFalse(turns.CanEndTurn);
+            Assert.IsFalse(turns.EndTurn(), "Plus de fin de tour une fois la mission terminée.");
         }
 
         [Test]

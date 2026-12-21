@@ -33,6 +33,9 @@ namespace DoorToHeaven.Units
         public GridPosition GridPosition { get; private set; }
         public bool IsPlacedOnGrid { get; private set; }
 
+        /// <summary>Vrai une fois le personnage éliminé (retiré du jeu) : il ne peut plus être sélectionné ni visé.</summary>
+        public bool IsEliminated { get; private set; }
+
         /// <summary>Grille sur laquelle le soldat est placé (null s'il n'est pas placé).</summary>
         public TacticalGrid Grid => IsPlacedOnGrid && gridManager != null ? gridManager.Grid : null;
 
@@ -55,6 +58,23 @@ namespace DoorToHeaven.Units
                 GridPosition = destination;
             }
             return true;
+        }
+
+        /// <summary>
+        /// Marque le personnage comme éliminé : il est retiré de la grille (sa case est libérée)
+        /// et ne peut plus être sélectionné ni visé.
+        /// </summary>
+        public void MarkEliminated()
+        {
+            IsEliminated = true;
+            if (!IsPlacedOnGrid)
+            {
+                return;
+            }
+
+            TacticalGrid grid = Grid;
+            grid?.ClearOccupant(GridPosition, this);
+            IsPlacedOnGrid = false;
         }
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>

@@ -43,6 +43,18 @@ namespace DoorToHeaven.Units
             return true;
         }
 
+        /// <summary>Dépense tous les points restants (ex. un tir termine les actions). Retourne true si la valeur a changé.</summary>
+        public bool SpendAll()
+        {
+            if (Current == 0)
+            {
+                return false;
+            }
+
+            Current = 0;
+            return true;
+        }
+
         /// <summary>Remet les points au maximum. Retourne true si la valeur a changé.</summary>
         public bool Refill()
         {

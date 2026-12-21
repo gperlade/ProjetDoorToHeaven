@@ -16,7 +16,10 @@ namespace DoorToHeaven.Core
     public enum TurnPhase
     {
         Player,
-        Enemy
+        Enemy,
+
+        /// <summary>Mission terminée (victoire ou défaite) : plus personne ne joue.</summary>
+        MissionOver
     }
 
     /// <summary>
@@ -85,6 +88,22 @@ namespace DoorToHeaven.Core
             Debug.Log(LogPrefix + "Tour " + TurnNumber + " : phase ennemie.", this);
             PhaseChanged?.Invoke(Phase);
             return true;
+        }
+
+        /// <summary>
+        /// Arrête définitivement les tours (victoire ou défaite) : plus aucun camp ne joue,
+        /// la fin de tour devient impossible. Appelé par la gestion de la mission.
+        /// </summary>
+        public void EndMission()
+        {
+            if (Phase == TurnPhase.MissionOver)
+            {
+                return;
+            }
+
+            Phase = TurnPhase.MissionOver;
+            Debug.Log(LogPrefix + "Mission terminée au tour " + TurnNumber + ".", this);
+            PhaseChanged?.Invoke(Phase);
         }
 
         /// <summary>Inscrit un système qui peut bloquer la fin du tour.</summary>

@@ -46,6 +46,15 @@ namespace DoorToHeaven.Units
             return true;
         }
 
+        /// <summary>Dépense tous les points restants (le tir termine les actions du soldat).</summary>
+        public void SpendAll()
+        {
+            if (Points.SpendAll())
+            {
+                Changed?.Invoke(this);
+            }
+        }
+
         /// <summary>Remet les points au maximum.</summary>
         public void Refill()
         {

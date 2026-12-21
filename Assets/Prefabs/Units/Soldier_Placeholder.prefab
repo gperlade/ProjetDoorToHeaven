@@ -129,6 +129,7 @@ GameObject:
   - component: {fileID: 5701902972640198821}
   - component: {fileID: 3240026610423580537}
   - component: {fileID: 5501045105312674480}
+  - component: {fileID: 2325633727601200905}
   m_Layer: 8
   m_Name: Soldier_Placeholder
   m_TagString: Untagged
@@ -244,3 +245,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.Combatant
   aim: 70
   weapon: {fileID: 11400000, guid: a35e6fe4ad3153743b69456950bf7c27, type: 2}
+--- !u!114 &2325633727601200905
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9122787676374325776}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ab0cc546020bd648a698a8b9e6a537c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.EliminationHandler
+  fallDuration: 0.4
+  lingerDuration: 1.2

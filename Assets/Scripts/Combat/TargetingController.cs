@@ -58,7 +58,7 @@ namespace DoorToHeaven.Combat
         /// <summary>Prévient que la cible choisie a changé (Prediction est à jour).</summary>
         public event Action TargetChanged;
 
-        /// <summary>Prévient qu'un tir est confirmé. Le tir sera résolu à la livraison 9c.</summary>
+        /// <summary>Prévient qu'un tir est confirmé. Il est résolu par ShotController (tirage, dégâts).</summary>
         public event Action<ShotPrediction> ShotConfirmed;
 
         public bool IsAiming { get; private set; }

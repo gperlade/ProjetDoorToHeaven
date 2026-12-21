@@ -52,7 +52,7 @@ namespace DoorToHeaven.Units
         /// <summary>Sélectionne un soldat de l'escouade.</summary>
         public void Select(Unit unit)
         {
-            if (unit == null || !units.Contains(unit))
+            if (unit == null || !units.Contains(unit) || !IsSelectable(unit))
             {
                 return;
             }
@@ -61,7 +61,7 @@ namespace DoorToHeaven.Units
             SelectionChanged?.Invoke(unit);
         }
 
-        /// <summary>Sélectionne le soldat suivant (le premier si aucun n'est sélectionné).</summary>
+        /// <summary>Sélectionne le soldat suivant encore en jeu (le premier si aucun n'est sélectionné).</summary>
         public void SelectNext()
         {
             if (units.Count == 0)
@@ -70,7 +70,22 @@ namespace DoorToHeaven.Units
             }
 
             int currentIndex = SelectedUnit != null ? units.IndexOf(SelectedUnit) : -1;
-            Select(units[(currentIndex + 1) % units.Count]);
+            // On parcourt l'escouade au plus une fois, en sautant les soldats éliminés.
+            for (int step = 1; step <= units.Count; step++)
+            {
+                Unit candidate = units[(currentIndex + step) % units.Count];
+                if (IsSelectable(candidate))
+                {
+                    Select(candidate);
+                    return;
+                }
+            }
+        }
+
+        /// <summary>Un soldat éliminé (ou désactivé) ne peut plus être sélectionné.</summary>
+        private static bool IsSelectable(Unit unit)
+        {
+            return unit != null && unit.isActiveAndEnabled && !unit.IsEliminated;
         }
 
         private void Awake()

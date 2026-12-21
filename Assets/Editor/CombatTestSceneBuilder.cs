@@ -2,19 +2,25 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using DoorToHeaven.CameraSystem;
+using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
+using DoorToHeaven.UI;
 using DoorToHeaven.Units;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
 using Random = System.Random;
 
 namespace DoorToHeaven.EditorTools
 {
     /// <summary>
     /// Outil d'éditeur qui construit la scène de test CombatTest à partir du plan
-    /// Assets/Data/Maps/ForestTest.txt : sol plat, blocs de relief, rampes, arbres, rochers et caméra.
+    /// Assets/Data/Maps/ForestTest.txt : sol plat, blocs de relief, rampes, arbres, rochers, caméra,
+    /// escouade, gestion des tours et interface.
     ///
     /// Utilisation :
     /// - dans Unity : menu "Door to Heaven > Build Combat Test Scene" ;
@@ -79,6 +85,14 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color TwoActionsColor = new Color(1.00f, 0.80f, 0.15f, 0.35f); // jaune
         private static readonly Color PathColor = new Color(1f, 1f, 1f);
         private const float PathLineWidth = 0.08f;
+
+        // Interface : résolution de référence (elle s'adapte aux autres tailles d'écran), marges et couleurs
+        private static readonly Vector2 HudReferenceResolution = new Vector2(1920f, 1080f);
+        private const float HudMargin = 24f;
+        private const string BuiltinFontName = "LegacyRuntime.ttf";
+        private static readonly Color HudPanelColor = new Color(0f, 0f, 0f, 0.55f);
+        private static readonly Color HudTextColor = new Color(0.92f, 0.94f, 0.96f);
+        private static readonly Color EndTurnButtonColor = new Color(0.12f, 0.30f, 0.42f, 0.95f);
 
         [MenuItem("Door to Heaven/Build Combat Test Scene")]
         public static void Build()
@@ -154,15 +168,17 @@ namespace DoorToHeaven.EditorTools
 
             Material soldierMaterial = GetOrCreateMaterial("M_Soldier", litShader, Color.white);
             GameObject soldierPrefab = GetOrCreateSoldierPrefab(unitLayer, soldierMaterial);
+            TurnManager turnManager = new GameObject("TurnManager").AddComponent<TurnManager>();
             UnitSelectionController selection = CreateSquad(layout, gridManager, soldierPrefab, mainCamera, unitLayer);
 
             CreateSelectionRing(selection);
 
             var moveController = selection.gameObject.AddComponent<UnitMoveController>();
-            moveController.Configure(gridManager, mainCamera, 1 << groundLayer);
+            moveController.Configure(gridManager, turnManager, mainCamera, 1 << groundLayer);
             CreateMovementRangeView(moveController);
             CreatePathPreview(moveController);
             cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection);
+            CreateHud(turnManager, selection);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -649,11 +665,18 @@ namespace DoorToHeaven.EditorTools
             var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             if (existing != null)
             {
-                // Un prefab créé avant l'étape 6 n'a pas encore le composant de déplacement : on l'ajoute.
-                if (existing.GetComponent<UnitMovement>() == null)
+                // Un prefab créé lors d'une étape précédente peut ne pas avoir tous les composants : on les ajoute.
+                if (existing.GetComponent<UnitMovement>() == null || existing.GetComponent<UnitActionPoints>() == null)
                 {
                     GameObject contents = PrefabUtility.LoadPrefabContents(path);
-                    contents.AddComponent<UnitMovement>();
+                    if (contents.GetComponent<UnitMovement>() == null)
+                    {
+                        contents.AddComponent<UnitMovement>();
+                    }
+                    if (contents.GetComponent<UnitActionPoints>() == null)
+                    {
+                        contents.AddComponent<UnitActionPoints>();
+                    }
                     PrefabUtility.SaveAsPrefabAsset(contents, path);
                     PrefabUtility.UnloadPrefabContents(contents);
                     existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -673,6 +696,7 @@ namespace DoorToHeaven.EditorTools
 
             root.AddComponent<Unit>();
             root.AddComponent<UnitMovement>();
+            root.AddComponent<UnitActionPoints>();
             return SaveAsPrefab(root, path, unitLayer);
         }
 
@@ -845,6 +869,120 @@ namespace DoorToHeaven.EditorTools
             mesh.RecalculateBounds();
             AssetDatabase.CreateAsset(mesh, path);
             return mesh;
+        }
+
+        // ------------------------------------------------------------------
+        // Interface (HUD)
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// Crée l'EventSystem (indispensable pour que les boutons réagissent) et le Canvas "TacticalHud" :
+        /// numéro du tour en haut, soldat sélectionné en bas à gauche, bouton "Fin de tour" en bas à droite.
+        /// </summary>
+        private static void CreateHud(TurnManager turnManager, UnitSelectionController selection)
+        {
+            // Le projet n'utilise que le nouvel Input System : il faut son module d'interface,
+            // pas le StandaloneInputModule classique (qui provoquerait des erreurs).
+            new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+
+            Font font = Resources.GetBuiltinResource<Font>(BuiltinFontName);
+            if (font == null)
+            {
+                throw new InvalidOperationException("Police intégrée introuvable : " + BuiltinFontName);
+            }
+            int uiLayer = LayerMask.NameToLayer("UI");
+
+            var canvasObject = new GameObject("TacticalHud", typeof(RectTransform)) { layer = uiLayer };
+            var canvas = canvasObject.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvasObject.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = HudReferenceResolution;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
+            canvasObject.AddComponent<GraphicRaycaster>();
+            Transform root = canvasObject.transform;
+
+            // Haut, au centre : numéro du tour
+            RectTransform turnPanel = CreateUiPanel("TurnPanel", root, uiLayer, new Vector2(0.5f, 1f),
+                new Vector2(0f, -HudMargin), new Vector2(260f, 64f), HudPanelColor);
+            Text turnText = CreateUiText("TurnLabel", turnPanel, uiLayer, font, 36, FontStyle.Bold, TextAnchor.MiddleCenter, "TOUR 1");
+            StretchInParent(turnText.rectTransform, Vector2.zero, Vector2.zero);
+
+            // Bas, à gauche : soldat sélectionné
+            RectTransform unitPanel = CreateUiPanel("UnitPanel", root, uiLayer, new Vector2(0f, 0f),
+                new Vector2(HudMargin, HudMargin), new Vector2(440f, 116f), HudPanelColor);
+            Text unitNameText = CreateUiText("UnitNameLabel", unitPanel, uiLayer, font, 32, FontStyle.Bold, TextAnchor.LowerLeft, "—");
+            StretchInParent(unitNameText.rectTransform, new Vector2(22f, 58f), new Vector2(-22f, -10f));
+            Text actionPointsText = CreateUiText("ActionPointsLabel", unitPanel, uiLayer, font, 26, FontStyle.Normal, TextAnchor.UpperLeft, "Points d'action : —");
+            StretchInParent(actionPointsText.rectTransform, new Vector2(22f, 10f), new Vector2(-22f, -62f));
+
+            // Bas, à droite : bouton "Fin de tour"
+            RectTransform buttonRect = CreateUiPanel("EndTurnButton", root, uiLayer, new Vector2(1f, 0f),
+                new Vector2(-HudMargin, HudMargin), new Vector2(300f, 96f), EndTurnButtonColor);
+            var button = buttonRect.gameObject.AddComponent<Button>();
+            button.targetGraphic = buttonRect.GetComponent<Image>();
+            ColorBlock colors = button.colors;
+            colors.highlightedColor = new Color(1.25f, 1.25f, 1.25f); // teinte multipliée : plus clair au survol
+            colors.pressedColor = new Color(0.75f, 0.75f, 0.75f);
+            colors.disabledColor = new Color(0.45f, 0.45f, 0.45f, 0.6f);
+            button.colors = colors;
+            // Pas de navigation au clavier entre éléments : la touche Entrée est gérée par l'action EndTurn.
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+
+            Text buttonText = CreateUiText("Label", buttonRect, uiLayer, font, 30, FontStyle.Bold, TextAnchor.MiddleCenter,
+                "FIN DE TOUR\n<size=20>(Entrée)</size>");
+            StretchInParent(buttonText.rectTransform, Vector2.zero, Vector2.zero);
+
+            canvasObject.AddComponent<TacticalHud>().Configure(turnManager, selection, turnText, unitNameText, actionPointsText, button);
+        }
+
+        /// <summary>
+        /// Panneau rectangulaire de couleur unie. L'ancre et le pivot sont au même coin (ou bord) de l'écran :
+        /// la position est alors simplement le décalage depuis ce coin.
+        /// </summary>
+        private static RectTransform CreateUiPanel(string objectName, Transform parent, int layer, Vector2 anchor, Vector2 position, Vector2 size, Color color)
+        {
+            var panel = new GameObject(objectName, typeof(RectTransform)) { layer = layer };
+            var rect = (RectTransform)panel.transform;
+            rect.SetParent(parent, false);
+            rect.anchorMin = anchor;
+            rect.anchorMax = anchor;
+            rect.pivot = anchor;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+
+            panel.AddComponent<Image>().color = color; // l'image capte aussi les clics : ils ne traversent pas vers le jeu
+            return rect;
+        }
+
+        private static Text CreateUiText(string objectName, Transform parent, int layer, Font font, int fontSize, FontStyle style, TextAnchor alignment, string content)
+        {
+            var textObject = new GameObject(objectName, typeof(RectTransform)) { layer = layer };
+            textObject.transform.SetParent(parent, false);
+
+            var text = textObject.AddComponent<Text>();
+            text.font = font;
+            text.fontSize = fontSize;
+            text.fontStyle = style;
+            text.alignment = alignment;
+            text.color = HudTextColor;
+            text.supportRichText = true;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.raycastTarget = false; // le panneau parent capte déjà les clics
+            text.text = content;
+            return text;
+        }
+
+        /// <summary>Étire l'élément sur tout son parent, avec des marges (offsetMin : gauche/bas, offsetMax : droite/haut).</summary>
+        private static void StretchInParent(RectTransform rect, Vector2 offsetMin, Vector2 offsetMax)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.offsetMin = offsetMin;
+            rect.offsetMax = offsetMax;
         }
 
         // ------------------------------------------------------------------

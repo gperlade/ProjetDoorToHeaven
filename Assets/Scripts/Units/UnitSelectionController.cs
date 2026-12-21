@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DoorToHeaven.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -112,7 +113,8 @@ namespace DoorToHeaven.Units
                 SelectNext();
             }
 
-            if (selectAction.WasPressedThisFrame())
+            // Un clic sur l'interface (ex. bouton "Fin de tour") ne doit pas sélectionner le soldat situé "derrière".
+            if (selectAction.WasPressedThisFrame() && !UiPointerGuard.IsPointerOverUi())
             {
                 TrySelectUnderPointer();
             }

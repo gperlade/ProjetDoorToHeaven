@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -8,18 +9,24 @@ namespace DoorToHeaven.Units
 {
     /// <summary>
     /// Chef d'orchestre des déplacements, placé sur "Squad" à côté de UnitSelectionController.
-    /// - Calcule la zone accessible du soldat sélectionné (GridPathfinder).
+    /// - Calcule la zone accessible du soldat sélectionné selon ses points d'action restants
+    ///   (2 points : bleu et jaune ; 1 point : bleu seulement ; 0 point : aucune zone).
     /// - Suit la case sous la souris et prépare l'aperçu du trajet.
-    /// - Au clic droit sur une case accessible, ordonne le déplacement (UnitMovement).
+    /// - Au clic droit sur une case accessible, ordonne le déplacement (UnitMovement)
+    ///   puis dépense les points correspondants (1 pour le bleu, 2 pour le jaune).
+    /// - Empêche la fin du tour tant qu'un soldat se déplace.
     ///
     /// Les affichages (MovementRangeView, PathPreview) écoutent AreaChanged et PreviewChanged.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(UnitSelectionController))]
-    public sealed class UnitMoveController : MonoBehaviour
+    public sealed class UnitMoveController : MonoBehaviour, ITurnEndBlocker
     {
         private const string LogPrefix = "[UnitMoveController] ";
         private const string ActionMapName = "Tactical";
+
+        // Nombre maximal d'actions de déplacement dans un tour (zone bleue + zone jaune).
+        private const int MaxMovementActions = 2;
 
         // Le point touché par la souris est repoussé de cette distance à l'intérieur de la surface :
         // sur le flanc d'une falaise, on désigne ainsi le bloc touché et non la case voisine.
@@ -27,18 +34,19 @@ namespace DoorToHeaven.Units
 
         [Tooltip("Grille de la scène. Si vide, elle est recherchée.")]
         [SerializeField] private GridManager gridManager;
+        [Tooltip("Gestionnaire des tours. Si vide, il est recherché.")]
+        [SerializeField] private TurnManager turnManager;
         [Tooltip("Caméra utilisée pour savoir quelle case est sous la souris. Si vide, la caméra principale.")]
         [SerializeField] private Camera pointerCamera;
         [Tooltip("Calques du sol (terrain, blocs, rampes) visés par la souris.")]
         [SerializeField] private LayerMask groundLayers;
         [SerializeField, Min(1f)] private float maxPointerDistance = 200f;
-        [Tooltip("Nombre d'actions de déplacement affichées. Provisoire : remplacé par les points d'action à l'étape 8.")]
-        [SerializeField, Range(1, 2)] private int actionsForRange = 2;
 
         private readonly GridPathfinder pathfinder = new GridPathfinder();
         private readonly ReachableArea area = new ReachableArea();
         private readonly List<GridPosition> previewPath = new List<GridPosition>();
         private readonly List<UnitMovement> movements = new List<UnitMovement>();
+        private readonly List<UnitActionPoints> actionPoints = new List<UnitActionPoints>();
 
         private UnitSelectionController selection;
         private InputAction pointerPositionAction;
@@ -62,10 +70,29 @@ namespace DoorToHeaven.Units
 
         public TacticalGrid Grid => gridManager != null ? gridManager.Grid : null;
 
+        /// <summary>Vrai pendant qu'un soldat de l'escouade se déplace.</summary>
+        public bool IsAnyUnitMoving
+        {
+            get
+            {
+                for (int i = 0; i < movements.Count; i++)
+                {
+                    if (movements[i] != null && movements[i].IsMoving)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
+
+        bool ITurnEndBlocker.IsBlockingTurnEnd => IsAnyUnitMoving;
+
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(GridManager grid, Camera cameraForPointer, LayerMask ground)
+        public void Configure(GridManager grid, TurnManager turns, Camera cameraForPointer, LayerMask ground)
         {
             gridManager = grid;
+            turnManager = turns;
             pointerCamera = cameraForPointer;
             groundLayers = ground;
         }
@@ -77,6 +104,10 @@ namespace DoorToHeaven.Units
             if (gridManager == null)
             {
                 gridManager = FindAnyObjectByType<GridManager>();
+            }
+            if (turnManager == null)
+            {
+                turnManager = FindAnyObjectByType<TurnManager>();
             }
             if (pointerCamera == null)
             {
@@ -93,11 +124,19 @@ namespace DoorToHeaven.Units
         {
             pointerPositionAction?.actionMap.Enable();
             selection.SelectionChanged += OnSelectionChanged;
+            if (turnManager != null)
+            {
+                turnManager.RegisterBlocker(this);
+            }
         }
 
         private void OnDisable()
         {
             selection.SelectionChanged -= OnSelectionChanged;
+            if (turnManager != null)
+            {
+                turnManager.UnregisterBlocker(this);
+            }
         }
 
         private void Start()
@@ -109,6 +148,11 @@ namespace DoorToHeaven.Units
                 {
                     movements.Add(movement);
                     movement.MovementFinished += OnMovementFinished;
+                }
+                if (unit.TryGetComponent(out UnitActionPoints points))
+                {
+                    actionPoints.Add(points);
+                    points.Changed += OnActionPointsChanged;
                 }
             }
             areaDirty = true;
@@ -123,11 +167,18 @@ namespace DoorToHeaven.Units
                     movement.MovementFinished -= OnMovementFinished;
                 }
             }
+            foreach (UnitActionPoints points in actionPoints)
+            {
+                if (points != null)
+                {
+                    points.Changed -= OnActionPointsChanged;
+                }
+            }
         }
 
         private void Update()
         {
-            if (areaDirty && !IsAnyUnitMoving())
+            if (areaDirty && !IsAnyUnitMoving)
             {
                 RefreshArea();
             }
@@ -139,7 +190,8 @@ namespace DoorToHeaven.Units
 
             UpdateHoveredCell();
 
-            if (moveOrderAction.WasPressedThisFrame())
+            // Un clic droit sur l'interface ne doit pas déplacer le soldat situé "derrière".
+            if (moveOrderAction.WasPressedThisFrame() && !UiPointerGuard.IsPointerOverUi())
             {
                 TryOrderMove();
             }
@@ -155,14 +207,23 @@ namespace DoorToHeaven.Units
             areaDirty = true;
         }
 
-        /// <summary>Recalcule la zone accessible du soldat sélectionné.</summary>
+        private void OnActionPointsChanged(UnitActionPoints points)
+        {
+            // Seuls les points du soldat sélectionné changent la zone affichée.
+            if (points.Unit == selection.SelectedUnit)
+            {
+                areaDirty = true;
+            }
+        }
+
+        /// <summary>Recalcule la zone accessible du soldat sélectionné, selon ses points restants.</summary>
         private void RefreshArea()
         {
             Unit unit = selection.SelectedUnit;
             TacticalGrid grid = Grid;
 
             // Le soldat se place sur la grille dans son Start : on réessaiera à l'image suivante.
-            if (unit == null || grid == null || !unit.IsPlacedOnGrid || !unit.TryGetComponent(out UnitMovement movement))
+            if (unit == null || grid == null || !unit.IsPlacedOnGrid)
             {
                 if (unit == null)
                 {
@@ -172,12 +233,30 @@ namespace DoorToHeaven.Units
                 return;
             }
 
-            pathfinder.ComputeReachableArea(grid, unit.GridPosition, movement.MovementRange, actionsForRange, area);
-            hasArea = true;
             areaDirty = false;
+
+            int movementActions = GetAvailableMovementActions(unit);
+            if (movementActions <= 0 || !unit.TryGetComponent(out UnitMovement movement))
+            {
+                HideArea(); // plus de points : le soldat reste sélectionnable, mais ne peut plus bouger
+                return;
+            }
+
+            pathfinder.ComputeReachableArea(grid, unit.GridPosition, movement.MovementRange, movementActions, area);
+            hasArea = true;
             hasHoveredCell = false;
             ClearPreview();
             AreaChanged?.Invoke();
+        }
+
+        /// <summary>Nombre d'actions de déplacement possibles : les points restants, au plus 2.</summary>
+        private static int GetAvailableMovementActions(Unit unit)
+        {
+            if (!unit.TryGetComponent(out UnitActionPoints points))
+            {
+                return 0;
+            }
+            return Mathf.Min(points.Current, MaxMovementActions);
         }
 
         private void HideArea()
@@ -196,7 +275,8 @@ namespace DoorToHeaven.Units
         /// <summary>Met à jour l'aperçu quand la souris passe sur une autre case.</summary>
         private void UpdateHoveredCell()
         {
-            bool hasCell = TryGetCellUnderPointer(out GridPosition cell);
+            // Souris sur l'interface : pas d'aperçu de trajet.
+            bool hasCell = TryGetCellUnderPointer(out GridPosition cell) && !UiPointerGuard.IsPointerOverUi();
             if (hasCell == hasHoveredCell && (!hasCell || cell == hoveredCell))
             {
                 return; // même case qu'à l'image précédente : rien à recalculer
@@ -218,13 +298,25 @@ namespace DoorToHeaven.Units
         private void TryOrderMove()
         {
             Unit unit = selection.SelectedUnit;
-            if (unit == null || previewPath.Count < 2 || IsAnyUnitMoving() || !unit.TryGetComponent(out UnitMovement movement))
+            if (unit == null || previewPath.Count < 2 || IsAnyUnitMoving
+                || !unit.TryGetComponent(out UnitMovement movement)
+                || !unit.TryGetComponent(out UnitActionPoints points))
             {
                 return;
             }
 
+            // Coût : 1 point pour une case bleue, 2 points pour une case jaune.
+            int cost = area.GetActionCost(previewPath[previewPath.Count - 1]);
+            if (!points.CanSpend(cost))
+            {
+                return;
+            }
+
+            // Les points ne sont dépensés que si le déplacement a bien commencé.
             if (movement.StartMove(previewPath))
             {
+                points.TrySpend(cost);
+
                 // La zone et l'aperçu disparaissent pendant le trajet ; ils reviennent à l'arrivée.
                 HideArea();
                 areaDirty = true;
@@ -260,18 +352,6 @@ namespace DoorToHeaven.Units
 
             cell = grid.WorldToGrid(hit.point - hit.normal * SurfacePushDistance);
             return grid.IsInside(cell);
-        }
-
-        private bool IsAnyUnitMoving()
-        {
-            for (int i = 0; i < movements.Count; i++)
-            {
-                if (movements[i] != null && movements[i].IsMoving)
-                {
-                    return true;
-                }
-            }
-            return false;
         }
 
         private bool ResolveInputActions()

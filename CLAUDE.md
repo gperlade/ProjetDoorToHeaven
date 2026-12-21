@@ -173,3 +173,8 @@ LA caméra est pilotée pour les déplacement par zqsd, ou clic molette et la mo
 Uniquement Windows. 
 Pas de gestion à la manette.
 2 points d'actions par personnage.
+
+## 12. Vérifications automatiques (Unity fermé)
+
+- Tests : `"C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults results.xml` (ajouter `-testFilter NomDuTest` pour un seul test). Dans Unity : Window > General > Test Runner, onglet EditMode.
+- Compilation et scène de test : `Unity.exe -batchmode -quit -projectPath . -executeMethod DoorToHeaven.EditorTools.CombatTestSceneBuilder.Build`. L'outil refuse d'écraser une scène existante.

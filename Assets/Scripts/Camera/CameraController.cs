@@ -1,3 +1,4 @@
+using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -81,6 +82,7 @@ namespace DoorToHeaven.CameraSystem
         private float targetDistance;
         private float distanceVelocity;
         private bool isFocusing;
+        private bool isPanning;          // glissement au clic molette, commencé hors de l'interface
         private Vector3 focusTarget;
         private Vector3 focusVelocity;
 
@@ -191,8 +193,9 @@ namespace DoorToHeaven.CameraSystem
         private void ReadZoomInput()
         {
             // Seul le sens de la molette compte : un cran = un pas de zoom, quelle que soit la souris.
+            // Molette au-dessus de l'interface : pas de zoom.
             float scroll = zoomAction.ReadValue<float>();
-            if (Mathf.Abs(scroll) > ScrollDeadZone)
+            if (Mathf.Abs(scroll) > ScrollDeadZone && !UiPointerGuard.IsPointerOverUi())
             {
                 targetDistance = Mathf.Clamp(targetDistance - Mathf.Sign(scroll) * zoomStep, minDistance, maxDistance);
             }
@@ -211,7 +214,17 @@ namespace DoorToHeaven.CameraSystem
                 isFocusing = false;
             }
 
-            if (panAction.IsPressed())
+            // Le glissement ne commence que si le clic molette a lieu hors de l'interface.
+            if (panAction.WasPressedThisFrame())
+            {
+                isPanning = !UiPointerGuard.IsPointerOverUi();
+            }
+            if (!panAction.IsPressed())
+            {
+                isPanning = false;
+            }
+
+            if (isPanning)
             {
                 // On "attrape" le sol : il suit la souris, donc le pivot part dans le sens opposé.
                 Vector2 mouseDelta = panDeltaAction.ReadValue<Vector2>();

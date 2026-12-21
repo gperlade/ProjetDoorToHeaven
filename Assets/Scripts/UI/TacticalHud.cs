@@ -1,0 +1,199 @@
+using DoorToHeaven.Core;
+using DoorToHeaven.Units;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace DoorToHeaven.UI
+{
+    /// <summary>
+    /// Interface du combat, placée sur le Canvas "TacticalHud".
+    /// - Haut, au centre : numéro du tour.
+    /// - Bas, à gauche : nom du soldat sélectionné (dans sa couleur) et ses points d'action.
+    /// - Bas, à droite : bouton "Fin de tour", aussi déclenché par la touche Entrée.
+    ///
+    /// Les textes ne sont mis à jour que lorsque quelque chose change (sélection, points, tour),
+    /// pas à chaque image. Le bouton est grisé tant que la fin du tour est impossible (soldat en mouvement).
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class TacticalHud : MonoBehaviour
+    {
+        private const string LogPrefix = "[TacticalHud] ";
+        private const string ActionMapName = "Tactical";
+
+        [Header("Systèmes de jeu")]
+        [Tooltip("Gestionnaire des tours. Si vide, celui de la scène est recherché.")]
+        [SerializeField] private TurnManager turnManager;
+        [Tooltip("Sélection des soldats. Si vide, celle de la scène est recherchée.")]
+        [SerializeField] private UnitSelectionController selection;
+
+        [Header("Éléments de l'interface")]
+        [SerializeField] private Text turnLabel;
+        [SerializeField] private Text unitNameLabel;
+        [SerializeField] private Text actionPointsLabel;
+        [SerializeField] private Button endTurnButton;
+
+        private InputAction endTurnAction;
+        private UnitActionPoints watchedPoints;
+
+        /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
+        public void Configure(TurnManager turns, UnitSelectionController unitSelection,
+            Text turnText, Text unitNameText, Text actionPointsText, Button endTurn)
+        {
+            turnManager = turns;
+            selection = unitSelection;
+            turnLabel = turnText;
+            unitNameLabel = unitNameText;
+            actionPointsLabel = actionPointsText;
+            endTurnButton = endTurn;
+        }
+
+        private void Awake()
+        {
+            if (turnManager == null)
+            {
+                turnManager = FindAnyObjectByType<TurnManager>();
+            }
+            if (selection == null)
+            {
+                selection = FindAnyObjectByType<UnitSelectionController>();
+            }
+
+            if (turnManager == null || selection == null)
+            {
+                Debug.LogError(LogPrefix + "TurnManager ou UnitSelectionController introuvable : l'interface est désactivée.", this);
+                enabled = false;
+                return;
+            }
+
+            ResolveInputActions();
+        }
+
+        private void OnEnable()
+        {
+            endTurnAction?.actionMap.Enable();
+            turnManager.TurnStarted += OnTurnStarted;
+            selection.SelectionChanged += OnSelectionChanged;
+            if (endTurnButton != null)
+            {
+                endTurnButton.onClick.AddListener(OnEndTurnButtonClicked);
+            }
+
+            RefreshTurn();
+            OnSelectionChanged(selection.SelectedUnit);
+        }
+
+        private void OnDisable()
+        {
+            turnManager.TurnStarted -= OnTurnStarted;
+            selection.SelectionChanged -= OnSelectionChanged;
+            if (endTurnButton != null)
+            {
+                endTurnButton.onClick.RemoveListener(OnEndTurnButtonClicked);
+            }
+            WatchActionPoints(null);
+        }
+
+        private void Update()
+        {
+            if (endTurnAction != null && endTurnAction.WasPressedThisFrame())
+            {
+                turnManager.EndTurn();
+            }
+
+            // Simple lecture d'un booléen : le bouton n'est modifié que si son état doit changer.
+            bool canEndTurn = turnManager.CanEndTurn;
+            if (endTurnButton != null && endTurnButton.interactable != canEndTurn)
+            {
+                endTurnButton.interactable = canEndTurn;
+            }
+        }
+
+        private void OnEndTurnButtonClicked()
+        {
+            turnManager.EndTurn();
+
+            // Après un clic, Unity garde le bouton "sélectionné" : la touche Entrée le déclencherait
+            // alors une seconde fois (en plus de l'action EndTurn). On le désélectionne donc.
+            if (EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+            }
+        }
+
+        private void OnTurnStarted(int turnNumber)
+        {
+            RefreshTurn();
+        }
+
+        private void OnSelectionChanged(Unit unit)
+        {
+            WatchActionPoints(unit != null ? unit.GetComponent<UnitActionPoints>() : null);
+
+            if (unitNameLabel != null)
+            {
+                unitNameLabel.text = unit != null ? unit.DisplayName.ToUpperInvariant() : "—";
+                Color nameColor = unit != null ? unit.Color : Color.white;
+                nameColor.a = 1f;
+                unitNameLabel.color = nameColor;
+            }
+            RefreshActionPoints();
+        }
+
+        private void OnActionPointsChanged(UnitActionPoints points)
+        {
+            RefreshActionPoints();
+        }
+
+        /// <summary>Écoute les points du soldat sélectionné (et plus ceux du précédent).</summary>
+        private void WatchActionPoints(UnitActionPoints points)
+        {
+            if (watchedPoints == points)
+            {
+                return;
+            }
+            if (watchedPoints != null)
+            {
+                watchedPoints.Changed -= OnActionPointsChanged;
+            }
+
+            watchedPoints = points;
+            if (watchedPoints != null)
+            {
+                watchedPoints.Changed += OnActionPointsChanged;
+            }
+        }
+
+        private void RefreshTurn()
+        {
+            if (turnLabel != null)
+            {
+                turnLabel.text = "TOUR " + turnManager.TurnNumber;
+            }
+        }
+
+        private void RefreshActionPoints()
+        {
+            if (actionPointsLabel == null)
+            {
+                return;
+            }
+
+            actionPointsLabel.text = watchedPoints != null
+                ? "Points d'action : " + watchedPoints.Current + "/" + watchedPoints.Max
+                : "Points d'action : —";
+        }
+
+        private void ResolveInputActions()
+        {
+            InputActionAsset actions = InputSystem.actions;
+            InputActionMap map = actions != null ? actions.FindActionMap(ActionMapName) : null;
+            endTurnAction = map?.FindAction("EndTurn");
+            if (endTurnAction == null)
+            {
+                Debug.LogWarning(LogPrefix + $"Action \"{ActionMapName}/EndTurn\" introuvable : la touche Entrée ne terminera pas le tour.", this);
+            }
+        }
+    }
+}

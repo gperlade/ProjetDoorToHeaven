@@ -96,7 +96,9 @@ On déplace et on tourne le pivot ; la caméra le suit à distance.
 Touches : carte d'actions **Camera** dans `Assets/InputSystem_Actions.inputactions` (actions du projet), lue par son nom via `InputSystem.actions`. Actions : `Move`, `RotateLeft`, `RotateRight`, `Zoom`, `Pan`, `PanDelta`.
 Les touches sont repérées par leur **position physique** : le fichier indique W A S D / Q / E (noms QWERTY), ce qui correspond à Z Q S D / A / E sur un clavier AZERTY.
 
-Limites : pas de collision de la caméra (elle peut traverser un feuillage de très près) ; à l'étape 8, il faudra ignorer la molette quand la souris survole l'interface.
+La molette et le début du glissement au clic molette sont ignorés quand la souris survole l'interface (`UiPointerGuard`).
+
+Limites : pas de collision de la caméra (elle peut traverser un feuillage de très près).
 
 ### Occupation des cases
 
@@ -109,14 +111,16 @@ La grille ne connaît pas les soldats : elle définit le contrat `IGridOccupant`
 |---|---|---|
 | `Unit` | Chaque soldat | Nom, couleur (appliquée sans copie de matériau). Au `Start`, se pose au centre de sa case à la hauteur du relief et s'inscrit comme occupant |
 | `UnitSelectionController` | `Squad` (parent des soldats) | Clic gauche (rayon sur le calque Unit) et Tab. Garde le soldat sélectionné et déclenche l'événement `SelectionChanged` |
-| `SelectionIndicator` | `SelectionRing` | Anneau cyan au sol sous le soldat sélectionné : suit le soldat et pulse |
+| `SelectionIndicator` | `SelectionRing` | Anneau cyan au sol sous le soldat sélectionné : suit le soldat et pulse. Gris quand le soldat n'a plus de point d'action (couleur passée par un `MaterialPropertyBlock`, le matériau n'est pas modifié) |
 | `Camera/SelectionCameraFocus` | `CameraRig` | Écoute `SelectionChanged` et appelle `CameraController.FocusOn` |
 
 Principe : le contrôleur annonce la sélection par un événement ; l'affichage (anneau, caméra, plus tard l'interface) l'écoute. Le contrôleur ne connaît pas ces scripts.
 
-Touches : carte d'actions **Tactical** (`Select` = clic gauche, `NextUnit` = Tab, `PointerPosition` = position de la souris). Elle accueillera aussi le déplacement (clic droit) et la fin de tour (Entrée).
+Touches : carte d'actions **Tactical** (`Select` = clic gauche, `NextUnit` = Tab, `PointerPosition` = position de la souris, `MoveOrder` = clic droit, `EndTurn` = Entrée et Entrée du pavé numérique).
 
-Limites : pas de surbrillance au survol ; soldats sans orientation ; les clics sur l'interface devront être ignorés à l'étape 8.
+Un clic gauche sur l'interface ne sélectionne pas le soldat situé derrière (`UiPointerGuard`).
+
+Limites : pas de surbrillance au survol ; soldats sans orientation.
 
 ### Déplacements et cases accessibles (étapes 6 et 7)
 
@@ -140,15 +144,32 @@ Case sous la souris : rayon depuis la caméra sur le calque Ground ; le point to
 
 Touches : `MoveOrder` (clic droit) dans la carte **Tactical**.
 
-**Provisoire jusqu'à l'étape 8** : la zone est toujours calculée pour 2 actions (`actionsForRange` sur `UnitMoveController`) et un déplacement ne consomme rien. À l'étape 8, ce nombre viendra des points d'action restants.
+Depuis l'étape 8, la zone dépend des points d'action restants du soldat sélectionné (voir ci-dessous) ; l'aperçu et le clic droit sont ignorés quand la souris survole l'interface.
 
 Limites : entre deux chemins de même longueur, le BFS n'est pas toujours le plus « naturel » (escalier plutôt que ligne droite) ; le carré coloré d'une rampe est plat, à mi-hauteur ; la caméra ne suit pas le soldat pendant son déplacement ; le soldat ne s'oriente pas.
 
+### Points d'action, tours et interface (étape 8)
+
+| Script | Placé sur | Rôle |
+|---|---|---|
+| `Units/ActionPoints` | — (logique pure, testée) | Maximum, points restants, `CanSpend`, `TrySpend` (jamais sous 0), `Refill` |
+| `Units/UnitActionPoints` | Chaque soldat (dans le prefab) | Contient un `ActionPoints` (maximum réglable, 2 par défaut). Se recharge à chaque `TurnStarted`. Événement `Changed` |
+| `Core/TurnManager` | `TurnManager` | Numéro du tour (à partir de 1), `EndTurn()`, événement `TurnStarted`. Ne connaît ni les soldats ni l'interface |
+| `Core/ITurnEndBlocker` | — (contrat) | « Je peux bloquer la fin du tour ». `UnitMoveController` le respecte : fin de tour refusée pendant un déplacement |
+| `Core/UiPointerGuard` | — (utilitaire) | « La souris est-elle sur l'interface ? » (`EventSystem.IsPointerOverGameObject`), consulté par la sélection, le déplacement et la caméra |
+| `UI/TacticalHud` | Canvas `TacticalHud` | Affiche le tour, le nom (dans sa couleur) et les points du soldat sélectionné ; bouton « Fin de tour » et touche Entrée (action `EndTurn`). Textes mis à jour seulement sur événement ; bouton grisé si `CanEndTurn` est faux |
+
+Déplacement : nombre d'actions de la zone = points restants, au plus 2. Au clic droit, `UnitMoveController` vérifie `CanSpend(coût)`, lance le déplacement, puis dépense le coût (1 = bleu, 2 = jaune).
+
+Interface (uGUI) : texte `Text` classique avec la police intégrée `LegacyRuntime.ttf` (TextMeshPro plus tard) ; `CanvasScaler` en 1920 × 1080, compromis largeur/hauteur 0,5. L'`EventSystem` utilise `InputSystemUIInputModule` (le module classique ne fonctionne pas avec le nouvel Input System seul). Après un clic, le bouton est désélectionné : sinon la touche Entrée (« Submit » de l'interface) le déclencherait une seconde fois.
+
+Limites : pas de tour ennemi ; style de l'interface provisoire ; pas d'indicateur de points au-dessus des soldats.
+
 ### Assemblies et tests automatiques
 
-- `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (référence : `Unity.InputSystem`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.
+- `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.
 - Les outils d'éditeur (`Assets/Editor/`) restent dans l'assembly d'éditeur par défaut, qui voit automatiquement DoorToHeaven.
-- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit sur de petites grilles construites à la main.
+- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 12 tests).
 - Paquet `com.unity.test-framework` 1.9.0 (version fournie avec Unity 6000.7.1f1).
 
 Lancer les tests :

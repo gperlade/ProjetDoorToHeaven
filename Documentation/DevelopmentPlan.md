@@ -11,7 +11,7 @@
 | 5 | Sélection des soldats | Fait : 4 soldats, occupation des cases, clic et Tab, cercle lumineux, recentrage caméra |
 | 6 | Déplacements tactiques | Fait : recherche de chemin (BFS), clic droit, glissement case par case ; déplacements gratuits jusqu'à l'étape 8 |
 | 7 | Visualisation des cases accessibles | Fait : zones bleue et jaune, aperçu du trajet au survol |
-| 8 | Points d'action | À faire |
+| 8 | Points d'action | Fait : 2 points par soldat, coût des déplacements, tours et rechargement, interface (tour, soldat, points, bouton « Fin de tour ») |
 
 ## Étapes ultérieures
 
@@ -33,3 +33,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-21 | Caméra libre : CameraController et carte de touches « Camera » |
 | 2026-12-21 | Sélection des soldats : escouade de 4, occupation des cases, carte de touches « Tactical » |
 | 2026-12-21 | Déplacements et cases accessibles : recherche de chemin, aperçu, glissement ; Test Framework et 13 tests automatiques |
+| 2026-12-21 | Points d'action et tours : TurnManager, points par soldat, première interface (uGUI) ; 25 tests automatiques |

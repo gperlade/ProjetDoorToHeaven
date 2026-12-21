@@ -24,6 +24,7 @@ namespace DoorToHeaven.Units
         private MaterialPropertyBlock propertyBlock;
 
         public string DisplayName => displayName;
+        public Color Color => color;
         public string OccupantName => displayName;
 
         /// <summary>Case occupée par le soldat (valide seulement si IsPlacedOnGrid).</summary>

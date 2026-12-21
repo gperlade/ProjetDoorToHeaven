@@ -64,7 +64,7 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 - Clic gauche sur un soldat, ou **Tab** pour passer au soldat suivant (ordre 1 → 2 → 3 → 4).
 - Clic dans le vide : la sélection est gardée.
 - Au lancement, le soldat 1 est sélectionné.
-- Le soldat sélectionné est signalé par un cercle lumineux cyan au sol, qui pulse doucement.
+- Le soldat sélectionné est signalé par un cercle lumineux cyan au sol, qui pulse doucement. Le cercle devient gris quand le soldat n'a plus de point d'action.
 - La caméra se recentre sur le soldat sélectionné.
 - Un soldat sans point d'action peut être sélectionné. Il ne peut plus agir, sauf pour les compétences ou actions qui ne coûtent pas de point d'action.
 
@@ -74,6 +74,7 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 - Fin de tour : bouton « Fin de tour » ou touche **Entrée**.
 - Pas de fin de tour automatique.
 - Nouveau tour : comme il n'y a pas encore d'ennemis, les points d'action se rechargent et le compteur de tours avance.
+- La fin de tour est refusée pendant qu'un soldat se déplace (le bouton est grisé).
 
 ## Déplacements
 
@@ -89,7 +90,9 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 - Validation : clic droit sur la case de destination.
 - Animation : glissement fluide de case en case, à une vitesse réglable (4 m/s par défaut).
 - Pendant le déplacement d'un soldat, aucun autre ordre de déplacement n'est accepté.
-- Prototype : jusqu'à l'étape 8 (points d'action), un déplacement ne consomme rien et la zone affichée couvre toujours 2 actions.
+- Coût : une case bleue coûte 1 point, une case jaune coûte 2 points (sprint).
+- Zone affichée selon les points restants : 2 points = bleu et jaune ; 1 point = bleu seulement ; 0 point = aucune zone.
+- Les points ne sont dépensés que si le déplacement a bien commencé.
 
 ## Actions possibles (prototype)
 
@@ -98,6 +101,10 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 ## Interface
 
 - Informations affichées : nom du soldat sélectionné, ses points d'action restants, numéro du tour, bouton « Fin de tour ».
+- Disposition : « TOUR N » en haut au centre ; nom du soldat (dans sa couleur) et « Points d'action : X/2 » en bas à gauche ; bouton « FIN DE TOUR (Entrée) » en bas à droite.
+- L'interface s'adapte à la taille de l'écran (référence 1920 × 1080).
+- Un clic ou un coup de molette sur l'interface n'agit pas sur le jeu situé derrière.
+- Prototype : police par défaut de Unity et panneaux unis semi-transparents ; un style soigné viendra plus tard.
 - Langue : français.
 
 ## À définir

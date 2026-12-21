@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using DoorToHeaven.Grid;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -113,6 +114,7 @@ namespace DoorToHeaven.EditorTools
             PlaceObstacles(layout, treePrefab, rockPrefab);
 
             CreateCameraRig(layout);
+            GridManager gridManager = CreateGrid(layout, groundLayer, obstacleLayer);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -122,6 +124,9 @@ namespace DoorToHeaven.EditorTools
 
             AddSceneToBuildSettings(ScenePath);
             AssetDatabase.SaveAssets();
+
+            // Scan de contrôle : affiche dans la Console le bilan de la grille de la scène construite.
+            gridManager.Scan();
         }
 
         private struct ReliefMaterials
@@ -534,6 +539,22 @@ namespace DoorToHeaven.EditorTools
         }
 
         // ------------------------------------------------------------------
+        // Grille tactique
+        // ------------------------------------------------------------------
+
+        /// <summary>Ajoute l'objet "Grid" (scan de la grille et affichage de contrôle), réglé à la taille du plan.</summary>
+        private static GridManager CreateGrid(MapLayout layout, int groundLayer, int obstacleLayer)
+        {
+            var gridObject = new GameObject("Grid");
+            gridObject.transform.position = Vector3.zero;
+
+            var gridManager = gridObject.AddComponent<GridManager>();
+            gridManager.Configure(layout.Width, layout.Depth, 1f, Vector3.zero, 1 << groundLayer, 1 << obstacleLayer);
+            gridObject.AddComponent<GridDebugVisualizer>();
+            return gridManager;
+        }
+
+        // ------------------------------------------------------------------
         // Caméra
         // ------------------------------------------------------------------
 
@@ -563,19 +584,23 @@ namespace DoorToHeaven.EditorTools
 
         private static void AddSceneToBuildSettings(string scenePath)
         {
-            // Une scène régénérée reçoit un nouvel identifiant (GUID) : l'entrée existante
-            // est donc remplacée à sa place, pour ne pas garder l'identifiant de l'ancienne scène.
+            // Une scène régénérée reçoit un nouvel identifiant (GUID). Unity ne détecte pas le changement
+            // si on remplace l'entrée par une autre au même chemin : on la retire d'abord, puis on
+            // la rajoute à sa place avec son identifiant explicite.
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            var entry = new EditorBuildSettingsScene(scenePath, true);
-            int existingIndex = scenes.FindIndex(buildScene => buildScene.path == scenePath);
-            if (existingIndex >= 0)
+            int index = scenes.FindIndex(buildScene => buildScene.path == scenePath);
+            if (index >= 0)
             {
-                scenes[existingIndex] = entry;
+                scenes.RemoveAt(index);
+                EditorBuildSettings.scenes = scenes.ToArray();
             }
             else
             {
-                scenes.Add(entry);
+                index = scenes.Count;
             }
+
+            var sceneGuid = new GUID(AssetDatabase.AssetPathToGUID(scenePath));
+            scenes.Insert(index, new EditorBuildSettingsScene(sceneGuid, true));
             EditorBuildSettings.scenes = scenes.ToArray();
         }
 

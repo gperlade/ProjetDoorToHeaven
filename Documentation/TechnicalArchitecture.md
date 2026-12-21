@@ -52,11 +52,27 @@ L'outil `Assets/Editor/CombatTestSceneBuilder.cs` (menu *Door to Heaven > Build 
 
 Calques utilisés par la grille : **Ground** (sol, blocs, rampes) et **Obstacle** (arbres, rochers).
 
-### Grille tactique (étape 2, à venir)
+### Grille tactique (`Assets/Scripts/Grid/`, namespace `DoorToHeaven.Grid`)
 
-- Une case = 1 m × 1 m. La grille lit la hauteur de chaque case en lançant un rayon vers le sol.
-- Règle de marche : passage autorisé entre deux cases voisines si l'écart de hauteur est de 0,6 m ou moins. Ce sont les **passages** qui sont bloqués par une falaise, pas les cases.
-- Une case occupée par un obstacle (calque Obstacle) est bloquée.
+Coordonnées identiques au plan de carte : x de l'ouest vers l'est, z du sud vers le nord, case (0, 0) au coin sud-ouest.
+
+| Script | Rôle |
+|---|---|
+| `GridPosition` | Adresse d'une case (x, z) et les 4 directions (pas de diagonale) |
+| `GridCell` | Une case : hauteur de surface, présence de sol, présence d'obstacle, `IsWalkable` |
+| `TacticalGrid` | Logique pure, sans dépendance à la scène : cases, règle de marche (`CanMoveBetween`), voisines atteignables (`GetReachableNeighbors`, sans allocation), conversions grille ↔ monde |
+| `GridManager` | Composant de scène. Au démarrage (`Awake`), scanne la scène et construit la `TacticalGrid`, exposée par la propriété `Grid`. Menu contextuel « Scanner maintenant » hors du mode Play |
+| `GridDebugVisualizer` | Gizmos dans la vue Scene : vert = praticable, rouge = obstacle, orange = passage bloqué (falaise) |
+
+Scan, pour chaque case :
+1. Un rayon descend au centre de la case et touche les calques sol (Ground). Le point touché donne la hauteur : 0 m au sol, 1 m par niveau, mi-hauteur sur une rampe.
+2. Une boîte de 0,8 × 1,8 × 0,8 m posée sur la surface détecte les calques obstacles (Obstacle).
+
+Règle de marche : passage autorisé entre deux cases voisines praticables si l'écart de hauteur est de 0,6 m ou moins. Ce sont les **passages** qui sont bloqués par une falaise, pas les cases.
+
+Résultat sur ForestTest : 875 cases praticables, 25 obstacles, 195 passages bloqués par une falaise (vérifié par calcul indépendant à partir du plan).
+
+Limites : scan unique au démarrage (un obstacle détruit ne libère pas sa case) ; une seule surface par case ; une rampe est accessible par ses côtés.
 
 ## Décisions techniques
 
@@ -73,4 +89,4 @@ Validées par le Game Director le 2026-12-21.
 
 ## Décisions techniques à prendre
 
-- Installation du Test Framework pour les tests automatiques.
+- Installation du Test Framework pour les tests automatiques : reportée à l'étape 6 (recherche de chemin). Elle demandera de regrouper les scripts dans une Assembly Definition.

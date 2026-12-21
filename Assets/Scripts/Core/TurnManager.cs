@@ -12,11 +12,19 @@ namespace DoorToHeaven.Core
         bool IsBlockingTurnEnd { get; }
     }
 
+    /// <summary>Camp qui joue en ce moment.</summary>
+    public enum TurnPhase
+    {
+        Player,
+        Enemy
+    }
+
     /// <summary>
     /// Gère les tours de jeu. Placé sur l'objet "TurnManager" de la scène.
-    /// - Le premier tour porte le numéro 1.
-    /// - EndTurn() passe au tour suivant et annonce TurnStarted : les soldats rechargent leurs points.
-    /// - Pas de tour ennemi pour l'instant : le joueur rejoue aussitôt.
+    /// Déroulé : tour du joueur → EndTurn() → phase ennemie → tour suivant du joueur (numéro + 1).
+    ///
+    /// Pour l'instant la phase ennemie est vide : elle dure enemyPhaseDuration secondes
+    /// (le temps d'afficher « Tour ennemi »). L'intelligence artificielle s'y branchera plus tard.
     ///
     /// Ce script ne connaît ni les soldats ni l'interface : ce sont eux qui l'écoutent.
     /// </summary>
@@ -25,19 +33,34 @@ namespace DoorToHeaven.Core
     {
         private const string LogPrefix = "[TurnManager] ";
 
-        private readonly List<ITurnEndBlocker> blockers = new List<ITurnEndBlocker>();
+        [Tooltip("Durée de la phase ennemie (vide pour l'instant), en secondes.")]
+        [SerializeField, Min(0f)] private float enemyPhaseDuration = 1f;
 
-        /// <summary>Prévient qu'un nouveau tour commence (le paramètre est son numéro).</summary>
+        private readonly List<ITurnEndBlocker> blockers = new List<ITurnEndBlocker>();
+        private float enemyPhaseTimeLeft;
+
+        /// <summary>Prévient qu'un nouveau tour du joueur commence (le paramètre est son numéro).</summary>
         public event Action<int> TurnStarted;
+
+        /// <summary>Prévient que le camp qui joue a changé (joueur ou ennemi).</summary>
+        public event Action<TurnPhase> PhaseChanged;
 
         /// <summary>Numéro du tour en cours (à partir de 1).</summary>
         public int TurnNumber { get; private set; } = 1;
 
-        /// <summary>Faux tant qu'un système bloque la fin du tour (ex. un soldat en mouvement).</summary>
+        public TurnPhase Phase { get; private set; } = TurnPhase.Player;
+
+        public bool IsPlayerTurn => Phase == TurnPhase.Player;
+
+        /// <summary>Faux pendant la phase ennemie, ou tant qu'un système bloque la fin du tour (ex. un soldat en mouvement).</summary>
         public bool CanEndTurn
         {
             get
             {
+                if (!IsPlayerTurn)
+                {
+                    return false;
+                }
                 for (int i = 0; i < blockers.Count; i++)
                 {
                     if (blockers[i].IsBlockingTurnEnd)
@@ -49,7 +72,7 @@ namespace DoorToHeaven.Core
             }
         }
 
-        /// <summary>Termine le tour en cours et commence le suivant. Retourne false si c'est impossible pour l'instant.</summary>
+        /// <summary>Termine le tour du joueur et lance la phase ennemie. Retourne false si c'est impossible pour l'instant.</summary>
         public bool EndTurn()
         {
             if (!CanEndTurn)
@@ -57,9 +80,10 @@ namespace DoorToHeaven.Core
                 return false;
             }
 
-            TurnNumber++;
-            Debug.Log(LogPrefix + "Début du tour " + TurnNumber + ".", this);
-            TurnStarted?.Invoke(TurnNumber);
+            Phase = TurnPhase.Enemy;
+            enemyPhaseTimeLeft = enemyPhaseDuration;
+            Debug.Log(LogPrefix + "Tour " + TurnNumber + " : phase ennemie.", this);
+            PhaseChanged?.Invoke(Phase);
             return true;
         }
 
@@ -75,6 +99,35 @@ namespace DoorToHeaven.Core
         public void UnregisterBlocker(ITurnEndBlocker blocker)
         {
             blockers.Remove(blocker);
+        }
+
+        private void Update()
+        {
+            if (Phase != TurnPhase.Enemy)
+            {
+                return;
+            }
+
+            enemyPhaseTimeLeft -= Time.deltaTime;
+            if (enemyPhaseTimeLeft <= 0f)
+            {
+                CompleteEnemyPhase();
+            }
+        }
+
+        /// <summary>Termine la phase ennemie et commence le tour suivant du joueur. Interne : utilisé par Update et par les tests.</summary>
+        internal void CompleteEnemyPhase()
+        {
+            if (Phase != TurnPhase.Enemy)
+            {
+                return;
+            }
+
+            Phase = TurnPhase.Player;
+            TurnNumber++;
+            Debug.Log(LogPrefix + "Début du tour " + TurnNumber + ".", this);
+            PhaseChanged?.Invoke(Phase);
+            TurnStarted?.Invoke(TurnNumber);
         }
     }
 }

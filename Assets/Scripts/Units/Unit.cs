@@ -4,7 +4,7 @@ using UnityEngine;
 namespace DoorToHeaven.Units
 {
     /// <summary>
-    /// Un soldat de l'escouade.
+    /// Un personnage sur la grille : soldat de l'escouade ou ennemi (voir Team).
     /// Au démarrage, il se pose au centre de la case située sous lui (à la hauteur du relief)
     /// et s'inscrit comme occupant de cette case dans la grille tactique.
     /// </summary>
@@ -16,6 +16,7 @@ namespace DoorToHeaven.Units
 
         [SerializeField] private string displayName = "Soldat";
         [SerializeField] private Color color = Color.white;
+        [SerializeField] private UnitTeam team = UnitTeam.Player;
         [Tooltip("Rendu coloré du soldat. Si vide, le premier rendu enfant est utilisé.")]
         [SerializeField] private Renderer bodyRenderer;
         [Tooltip("Grille sur laquelle le soldat se place. Si vide, la grille de la scène est recherchée.")]
@@ -25,6 +26,7 @@ namespace DoorToHeaven.Units
 
         public string DisplayName => displayName;
         public Color Color => color;
+        public UnitTeam Team => team;
         public string OccupantName => displayName;
 
         /// <summary>Case occupée par le soldat (valide seulement si IsPlacedOnGrid).</summary>
@@ -56,8 +58,9 @@ namespace DoorToHeaven.Units
         }
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(string unitName, Color unitColor, GridManager grid)
+        public void Configure(string unitName, Color unitColor, GridManager grid, UnitTeam unitTeam = UnitTeam.Player)
         {
+            team = unitTeam;
             displayName = unitName;
             color = unitColor;
             gridManager = grid;

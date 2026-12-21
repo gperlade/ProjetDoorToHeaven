@@ -13,11 +13,18 @@
 | 7 | Visualisation des cases accessibles | Fait : zones bleue et jaune, aperçu du trajet au survol |
 | 8 | Points d'action | Fait : 2 points par soldat, coût des déplacements, tours et rechargement, interface (tour, soldat, points, bouton « Fin de tour ») |
 
+## Phase 2 — Combat (règles dans GameDesign.md, section « Combat »)
+
+| # | Livraison | État |
+|---|---|---|
+| 9a | Ennemis et tours : 4 gardes dans la forteresse, points de vie, barres de vie, tour ennemi vide | Fait |
+| 9b | Visée : ligne de vue, couverture, chance de toucher, mode visée et panneau | À faire |
+| 9c | Tir et fin de mission : tir, dégâts, retours visuels, élimination, victoire, Recommencer | À faire |
+
 ## Étapes ultérieures
 
 Elles ne seront pas commencées sans validation du Game Director :
 
-- Combat.
 - Couverture avancée.
 - Intelligence artificielle.
 - Progression.
@@ -34,3 +41,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-21 | Sélection des soldats : escouade de 4, occupation des cases, carte de touches « Tactical » |
 | 2026-12-21 | Déplacements et cases accessibles : recherche de chemin, aperçu, glissement ; Test Framework et 13 tests automatiques |
 | 2026-12-21 | Points d'action et tours : TurnManager, points par soldat, première interface (uGUI) ; 25 tests automatiques |
+| 2026-12-21 | Combat 9a : ennemis (lettres du plan), points de vie, barres de vie, phase ennemie ; 32 tests automatiques |

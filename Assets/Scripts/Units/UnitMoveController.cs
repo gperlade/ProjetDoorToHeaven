@@ -15,6 +15,7 @@ namespace DoorToHeaven.Units
     /// - Au clic droit sur une case accessible, ordonne le déplacement (UnitMovement)
     ///   puis dépense les points correspondants (1 pour le bleu, 2 pour le jaune).
     /// - Empêche la fin du tour tant qu'un soldat se déplace.
+    /// - Ne montre aucune zone et n'accepte aucun ordre pendant la phase ennemie.
     ///
     /// Les affichages (MovementRangeView, PathPreview) écoutent AreaChanged et PreviewChanged.
     /// </summary>
@@ -127,6 +128,7 @@ namespace DoorToHeaven.Units
             if (turnManager != null)
             {
                 turnManager.RegisterBlocker(this);
+                turnManager.PhaseChanged += OnPhaseChanged;
             }
         }
 
@@ -136,6 +138,7 @@ namespace DoorToHeaven.Units
             if (turnManager != null)
             {
                 turnManager.UnregisterBlocker(this);
+                turnManager.PhaseChanged -= OnPhaseChanged;
             }
         }
 
@@ -202,6 +205,11 @@ namespace DoorToHeaven.Units
             areaDirty = true;
         }
 
+        private void OnPhaseChanged(TurnPhase phase)
+        {
+            areaDirty = true;
+        }
+
         private void OnMovementFinished(UnitMovement movement)
         {
             areaDirty = true;
@@ -235,7 +243,8 @@ namespace DoorToHeaven.Units
 
             areaDirty = false;
 
-            int movementActions = GetAvailableMovementActions(unit);
+            // Pendant la phase ennemie, le joueur ne donne pas d'ordre : pas de zone.
+            int movementActions = turnManager != null && !turnManager.IsPlayerTurn ? 0 : GetAvailableMovementActions(unit);
             if (movementActions <= 0 || !unit.TryGetComponent(out UnitMovement movement))
             {
                 HideArea(); // plus de points : le soldat reste sélectionnable, mais ne peut plus bouger

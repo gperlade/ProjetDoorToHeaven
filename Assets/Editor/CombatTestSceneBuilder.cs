@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using DoorToHeaven.CameraSystem;
+using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
 using DoorToHeaven.UI;
@@ -74,6 +75,10 @@ namespace DoorToHeaven.EditorTools
             new Color(0.60f, 0.30f, 0.85f)  // violet
         };
 
+        // Ennemis : nom provisoire suivi de la lettre du plan (Garde A, Garde B…), couleur rouge
+        private const string EnemyNamePrefix = "Garde";
+        private static readonly Color EnemyColor = new Color(0.80f, 0.12f, 0.10f);
+
         // Cercle de sélection (anneau au sol)
         private const float RingInnerRadius = 0.38f;
         private const float RingOuterRadius = 0.48f;
@@ -93,6 +98,7 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color HudPanelColor = new Color(0f, 0f, 0f, 0.55f);
         private static readonly Color HudTextColor = new Color(0.92f, 0.94f, 0.96f);
         private static readonly Color EndTurnButtonColor = new Color(0.12f, 0.30f, 0.42f, 0.95f);
+        private static readonly Color EnemyBannerColor = new Color(0.45f, 0.05f, 0.04f, 0.80f);
 
         [MenuItem("Door to Heaven/Build Combat Test Scene")]
         public static void Build()
@@ -166,10 +172,14 @@ namespace DoorToHeaven.EditorTools
             CameraController cameraController = CreateCameraRig(layout, gridManager);
             Camera mainCamera = cameraController.GetComponentInChildren<Camera>();
 
-            Material soldierMaterial = GetOrCreateMaterial("M_Soldier", litShader, Color.white);
-            GameObject soldierPrefab = GetOrCreateSoldierPrefab(unitLayer, soldierMaterial);
+            // Soldats et ennemis partagent le matériau blanc : leur couleur est appliquée par Unit.
+            Material characterMaterial = GetOrCreateMaterial("M_Soldier", litShader, Color.white);
+            Material healthBarMaterial = GetOrCreateMaterial("M_HealthBar", FindShaderOrThrow("Universal Render Pipeline/Unlit"), Color.white);
+            GameObject soldierPrefab = GetOrCreateSoldierPrefab(unitLayer, characterMaterial, healthBarMaterial);
+            GameObject enemyPrefab = GetOrCreateEnemyPrefab(unitLayer, characterMaterial, healthBarMaterial);
             TurnManager turnManager = new GameObject("TurnManager").AddComponent<TurnManager>();
             UnitSelectionController selection = CreateSquad(layout, gridManager, soldierPrefab, mainCamera, unitLayer);
+            CreateEnemies(layout, gridManager, enemyPrefab);
 
             CreateSelectionRing(selection);
 
@@ -658,25 +668,52 @@ namespace DoorToHeaven.EditorTools
         // Escouade et sélection
         // ------------------------------------------------------------------
 
-        /// <summary>Prefab provisoire d'un soldat : capsule de 1,80 m posée au sol, avec le composant Unit.</summary>
-        private static GameObject GetOrCreateSoldierPrefab(int unitLayer, Material soldierMaterial)
+        /// <summary>
+        /// Prefab provisoire d'un soldat : capsule de 1,80 m, avec déplacement, points d'action et points de vie.
+        /// Un prefab créé lors d'une étape précédente est complété avec les composants qui lui manquent.
+        /// </summary>
+        private static GameObject GetOrCreateSoldierPrefab(int unitLayer, Material soldierMaterial, Material healthBarMaterial)
         {
-            string path = UnitPrefabsFolder + "/Soldier_Placeholder.prefab";
+            return GetOrCreateCharacterPrefab(UnitPrefabsFolder + "/Soldier_Placeholder.prefab", unitLayer, soldierMaterial,
+                root =>
+                {
+                    EnsureComponent<Unit>(root);
+                    EnsureComponent<UnitMovement>(root);
+                    EnsureComponent<UnitActionPoints>(root);
+                    EnsureComponent<Health>(root);
+                    EnsureComponent<HealthBar>(root).Configure(healthBarMaterial);
+                },
+                existing => existing.GetComponent<UnitMovement>() != null && existing.GetComponent<UnitActionPoints>() != null
+                    && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null);
+        }
+
+        /// <summary>Prefab provisoire d'un ennemi : même capsule, avec points de vie, sans déplacement ni points d'action.</summary>
+        private static GameObject GetOrCreateEnemyPrefab(int unitLayer, Material bodyMaterial, Material healthBarMaterial)
+        {
+            return GetOrCreateCharacterPrefab(UnitPrefabsFolder + "/Enemy_Placeholder.prefab", unitLayer, bodyMaterial,
+                root =>
+                {
+                    EnsureComponent<Unit>(root);
+                    EnsureComponent<Health>(root);
+                    EnsureComponent<HealthBar>(root).Configure(healthBarMaterial);
+                },
+                existing => existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null);
+        }
+
+        /// <summary>
+        /// Crée un prefab de personnage (capsule de 1,80 m × 0,6 m posée au sol), ou complète un prefab existant
+        /// auquel il manque des composants (isComplete = false). addComponents ajoute les composants manquants.
+        /// </summary>
+        private static GameObject GetOrCreateCharacterPrefab(string path, int unitLayer, Material bodyMaterial,
+            Action<GameObject> addComponents, Func<GameObject, bool> isComplete)
+        {
             var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             if (existing != null)
             {
-                // Un prefab créé lors d'une étape précédente peut ne pas avoir tous les composants : on les ajoute.
-                if (existing.GetComponent<UnitMovement>() == null || existing.GetComponent<UnitActionPoints>() == null)
+                if (!isComplete(existing))
                 {
                     GameObject contents = PrefabUtility.LoadPrefabContents(path);
-                    if (contents.GetComponent<UnitMovement>() == null)
-                    {
-                        contents.AddComponent<UnitMovement>();
-                    }
-                    if (contents.GetComponent<UnitActionPoints>() == null)
-                    {
-                        contents.AddComponent<UnitActionPoints>();
-                    }
+                    addComponents(contents);
                     PrefabUtility.SaveAsPrefabAsset(contents, path);
                     PrefabUtility.UnloadPrefabContents(contents);
                     existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -684,7 +721,7 @@ namespace DoorToHeaven.EditorTools
                 return existing;
             }
 
-            var root = new GameObject("Soldier_Placeholder");
+            var root = new GameObject(Path.GetFileNameWithoutExtension(path));
 
             // La capsule Unity fait 2 m de haut et 1 m de large : réduite à 1,80 m × 0,6 m.
             GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
@@ -692,12 +729,15 @@ namespace DoorToHeaven.EditorTools
             body.transform.SetParent(root.transform, false);
             body.transform.localPosition = new Vector3(0f, 0.9f, 0f);
             body.transform.localScale = new Vector3(0.6f, 0.9f, 0.6f);
-            body.GetComponent<Renderer>().sharedMaterial = soldierMaterial;
+            body.GetComponent<Renderer>().sharedMaterial = bodyMaterial;
 
-            root.AddComponent<Unit>();
-            root.AddComponent<UnitMovement>();
-            root.AddComponent<UnitActionPoints>();
+            addComponents(root);
             return SaveAsPrefab(root, path, unitLayer);
+        }
+
+        private static T EnsureComponent<T>(GameObject target) where T : Component
+        {
+            return target.TryGetComponent(out T component) ? component : target.AddComponent<T>();
         }
 
         /// <summary>
@@ -736,6 +776,29 @@ namespace DoorToHeaven.EditorTools
             }
 
             return selection;
+        }
+
+        /// <summary>Crée l'objet "Enemies" et un garde par lettre du plan (a, b, c…).</summary>
+        private static void CreateEnemies(MapLayout layout, GridManager gridManager, GameObject enemyPrefab)
+        {
+            var enemies = new GameObject("Enemies");
+            TacticalGrid grid = gridManager.Grid;
+
+            foreach (EnemyStart start in layout.EnemyStarts)
+            {
+                var position = new GridPosition(start.X, start.Z);
+                if (!grid.GetCell(position).IsWalkable)
+                {
+                    throw new InvalidOperationException($"L'ennemi '{start.Letter}' est sur une case non praticable {position}.");
+                }
+
+                var enemy = (GameObject)PrefabUtility.InstantiatePrefab(enemyPrefab);
+                string letter = char.ToUpperInvariant(start.Letter).ToString();
+                enemy.name = "Enemy_" + letter;
+                enemy.transform.SetParent(enemies.transform, false);
+                enemy.transform.position = grid.GridToWorld(position);
+                enemy.GetComponent<Unit>().Configure(EnemyNamePrefix + " " + letter, EnemyColor, gridManager, UnitTeam.Enemy);
+            }
         }
 
         /// <summary>Anneau lumineux posé au sol sous le soldat sélectionné (piloté par SelectionIndicator).</summary>
@@ -917,6 +980,14 @@ namespace DoorToHeaven.EditorTools
             Text actionPointsText = CreateUiText("ActionPointsLabel", unitPanel, uiLayer, font, 26, FontStyle.Normal, TextAnchor.UpperLeft, "Points d'action : —");
             StretchInParent(actionPointsText.rectTransform, new Vector2(22f, 10f), new Vector2(-22f, -62f));
 
+            // Centre, sous le numéro du tour : bandeau "TOUR ENNEMI", caché hors de la phase ennemie
+            RectTransform enemyBanner = CreateUiPanel("EnemyPhaseBanner", root, uiLayer, new Vector2(0.5f, 1f),
+                new Vector2(0f, -HudMargin - 64f - 40f), new Vector2(560f, 84f), EnemyBannerColor);
+            enemyBanner.GetComponent<Image>().raycastTarget = false; // simple message : il ne bloque pas les clics
+            Text enemyBannerText = CreateUiText("Label", enemyBanner, uiLayer, font, 44, FontStyle.Bold, TextAnchor.MiddleCenter, "TOUR ENNEMI");
+            StretchInParent(enemyBannerText.rectTransform, Vector2.zero, Vector2.zero);
+            enemyBanner.gameObject.SetActive(false);
+
             // Bas, à droite : bouton "Fin de tour"
             RectTransform buttonRect = CreateUiPanel("EndTurnButton", root, uiLayer, new Vector2(1f, 0f),
                 new Vector2(-HudMargin, HudMargin), new Vector2(300f, 96f), EndTurnButtonColor);
@@ -934,7 +1005,7 @@ namespace DoorToHeaven.EditorTools
                 "FIN DE TOUR\n<size=20>(Entrée)</size>");
             StretchInParent(buttonText.rectTransform, Vector2.zero, Vector2.zero);
 
-            canvasObject.AddComponent<TacticalHud>().Configure(turnManager, selection, turnText, unitNameText, actionPointsText, button);
+            canvasObject.AddComponent<TacticalHud>().Configure(turnManager, selection, turnText, unitNameText, actionPointsText, button, enemyBanner.gameObject);
         }
 
         /// <summary>

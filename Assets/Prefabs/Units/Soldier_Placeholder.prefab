@@ -126,6 +126,8 @@ GameObject:
   - component: {fileID: 7187325432792682203}
   - component: {fileID: 6270331241926452995}
   - component: {fileID: 5277541731023346445}
+  - component: {fileID: 5701902972640198821}
+  - component: {fileID: 3240026610423580537}
   m_Layer: 8
   m_Name: Soldier_Placeholder
   m_TagString: Untagged
@@ -163,6 +165,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DoorToHeaven.Units.Unit
   displayName: Soldat
   color: {r: 1, g: 1, b: 1, a: 1}
+  team: 0
   bodyRenderer: {fileID: 7472899948151300864}
   gridManager: {fileID: 0}
 --- !u!114 &6270331241926452995
@@ -193,3 +196,36 @@ MonoBehaviour:
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.UnitActionPoints
   maxPoints: 2
   turnManager: {fileID: 0}
+--- !u!114 &5701902972640198821
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9122787676374325776}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 656687469de52d9488431f83b347f88d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.Health
+  maxHealth: 5
+--- !u!114 &3240026610423580537
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9122787676374325776}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5c4c3cb81ea61442a62f2afb5096e0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.UI.HealthBar
+  segmentMaterial: {fileID: 2100000, guid: 22e791661dd803a4783726361c900306, type: 2}
+  height: 2.25
+  width: 0.8
+  segmentHeight: 0.09
+  segmentGap: 0.03
+  playerColor: {r: 0.3, g: 0.9, b: 0.45, a: 1}
+  enemyColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  emptyColor: {r: 0.12, g: 0.12, b: 0.12, a: 1}

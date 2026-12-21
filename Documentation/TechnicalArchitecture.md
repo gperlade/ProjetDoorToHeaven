@@ -165,11 +165,26 @@ Interface (uGUI) : texte `Text` classique avec la police intégrée `LegacyRunti
 
 Limites : pas de tour ennemi ; style de l'interface provisoire ; pas d'indicateur de points au-dessus des soldats.
 
+### Combat — livraison 9a : ennemis, points de vie, tour ennemi
+
+| Script | Placé sur | Rôle |
+|---|---|---|
+| `Units/UnitTeam` et `Unit.Team` | Chaque personnage | Camp : `Player` ou `Enemy`. Les gardes sont des `Unit` (ils occupent leur case), sans déplacement ni points d'action |
+| `Combat/HitPoints` | — (logique pure, testée) | Points de vie : `ApplyDamage` (jamais sous 0, renvoie les dégâts réellement subis), `IsDead` |
+| `Combat/Health` | Chaque personnage | 5 points de vie par défaut. `TakeDamage`, événements `Damaged` et `Died` |
+| `UI/HealthBar` | Chaque personnage | Un segment par point de vie (vert pour les soldats, rouge pour les ennemis), toujours face à la caméra, mis à jour sur `Damaged`. Matériau `M_HealthBar` (URP Unlit), couleur par `MaterialPropertyBlock` |
+| `Core/TurnManager` | `TurnManager` | Phases `Player` puis `Enemy`. `EndTurn()` lance la phase ennemie (vide, 1 s, réglable), puis le tour suivant du joueur commence (`TurnStarted`, numéro + 1). Événement `PhaseChanged`. `CanEndTurn` est faux pendant la phase ennemie |
+
+- `UnitMoveController` ne montre aucune zone et n'accepte aucun ordre pendant la phase ennemie.
+- `TacticalHud` affiche le bandeau « TOUR ENNEMI » pendant la phase ennemie.
+- Plan de carte : lettres `a` à `z` dans `[OBJECTS]` = départ d'un ennemi (« Garde A », « Garde B »…). Prefab `Assets/Prefabs/Units/Enemy_Placeholder` (même capsule que le soldat, teintée en rouge par `Unit`).
+- L'outil de construction complète automatiquement un prefab existant auquel il manque des composants (`GetOrCreateCharacterPrefab`).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.
 - Les outils d'éditeur (`Assets/Editor/`) restent dans l'assembly d'éditeur par défaut, qui voit automatiquement DoorToHeaven.
-- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 12 tests).
+- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 14 tests), points de vie (`HealthTests`, 5 tests).
 - Paquet `com.unity.test-framework` 1.9.0 (version fournie avec Unity 6000.7.1f1).
 
 Lancer les tests :

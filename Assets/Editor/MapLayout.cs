@@ -29,6 +29,21 @@ namespace DoorToHeaven.EditorTools
         }
     }
 
+    /// <summary>Position de départ d'un ennemi dans le plan (lettre minuscule a, b, c…).</summary>
+    public readonly struct EnemyStart
+    {
+        public char Letter { get; }
+        public int X { get; }
+        public int Z { get; }
+
+        public EnemyStart(char letter, int x, int z)
+        {
+            Letter = letter;
+            X = x;
+            Z = z;
+        }
+    }
+
     /// <summary>
     /// Plan d'une carte, lu depuis un fichier texte (voir Assets/Data/Maps/ForestTest.txt).
     ///
@@ -50,6 +65,7 @@ namespace DoorToHeaven.EditorTools
         private readonly RampDirection[,] ramps;
         private readonly char[,] objects;
         private readonly List<SoldierStart> soldierStarts = new List<SoldierStart>();
+        private readonly List<EnemyStart> enemyStarts = new List<EnemyStart>();
 
         public int Width { get; }
         public int Depth { get; }
@@ -73,6 +89,9 @@ namespace DoorToHeaven.EditorTools
 
         /// <summary>Positions de départ des soldats (chiffres 1 à 9 du plan), triées par numéro.</summary>
         public IReadOnlyList<SoldierStart> SoldierStarts => soldierStarts;
+
+        /// <summary>Positions de départ des ennemis (lettres a à z du plan), triées par lettre.</summary>
+        public IReadOnlyList<EnemyStart> EnemyStarts => enemyStarts;
 
         /// <summary>Décalage (dx, dz) d'une case vers le haut de la rampe.</summary>
         public static (int dx, int dz) GetRampOffset(RampDirection direction)
@@ -255,15 +274,30 @@ namespace DoorToHeaven.EditorTools
                     char symbol = rows[row].text[x];
                     string location = $"ligne {rows[row].lineNumber}, colonne {x + 1}";
                     bool isSoldier = symbol >= '1' && symbol <= '9';
+                    bool isEnemy = symbol >= 'a' && symbol <= 'z';
 
-                    if (symbol != EmptySymbol && symbol != TreeSymbol && symbol != RockSymbol && !isSoldier)
+                    if (symbol != EmptySymbol && symbol != TreeSymbol && symbol != RockSymbol && !isSoldier && !isEnemy)
                     {
                         errors.Add($"{location} : symbole d'objet inconnu '{symbol}'");
                         continue;
                     }
                     if (symbol != EmptySymbol && ramps[x, z] != RampDirection.None)
                     {
-                        errors.Add($"{location} : un objet ou un soldat ne peut pas être posé sur une rampe");
+                        errors.Add($"{location} : un objet, un soldat ou un ennemi ne peut pas être posé sur une rampe");
+                    }
+
+                    if (isEnemy)
+                    {
+                        if (enemyStarts.Exists(start => start.Letter == symbol))
+                        {
+                            errors.Add($"{location} : l'ennemi '{symbol}' est placé plusieurs fois");
+                        }
+                        else
+                        {
+                            enemyStarts.Add(new EnemyStart(symbol, x, z));
+                        }
+                        objects[x, z] = EmptySymbol; // un ennemi n'est pas un obstacle
+                        continue;
                     }
 
                     if (isSoldier)
@@ -286,6 +320,7 @@ namespace DoorToHeaven.EditorTools
             }
 
             soldierStarts.Sort((a, b) => a.Number.CompareTo(b.Number));
+            enemyStarts.Sort((a, b) => a.Letter.CompareTo(b.Letter));
         }
 
         private bool IsInside(int x, int z) => x >= 0 && x < Width && z >= 0 && z < Depth;

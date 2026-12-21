@@ -94,9 +94,82 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 - Zone affichée selon les points restants : 2 points = bleu et jaune ; 1 point = bleu seulement ; 0 point = aucune zone.
 - Les points ne sont dépensés que si le déplacement a bien commencé.
 
-## Actions possibles (prototype)
+## Actions possibles
 
-- Le déplacement seulement. Pas d'attente, de tir ni de vigilance.
+- Se déplacer et tirer. Pas encore d'attente, de vigilance, de grenade ni de compétence.
+
+## Combat (validé le 2026-12-21)
+
+### Périmètre de la première version
+
+- Ennemis immobiles, qui ne ripostent pas : leur comportement viendra avec l'intelligence artificielle.
+- Tir avec chance de toucher et dégâts, points de vie, élimination, couverture simple, victoire et défaite.
+- Tour ennemi présent mais vide : après « Fin de tour », le message « Tour ennemi » s'affiche environ une seconde, puis la main revient au joueur.
+
+### Ennemis
+
+- Un seul type pour le prototype : « Garde » (nom provisoire), modèle provisoire en capsule rouge.
+- 4 ennemis placés dans la forteresse nord-est de ForestTest, positions indiquées dans le plan texte par les lettres `a` à `d`.
+- Mêmes caractéristiques que les soldats pour l'instant (points de vie, arme, précision).
+
+### Points de vie et dégâts
+
+- 5 points de vie par personnage.
+- Dégâts du fusil : aléatoires, de 3 à 5 (2 tirs pour éliminer une cible en général).
+- Pas de coup critique pour l'instant.
+- À 0 point de vie, le personnage est éliminé immédiatement et libère sa case.
+
+### Tir
+
+- Le tir termine les actions du soldat : possible avec 1 ou 2 points restants, il remet les points à 0. On peut se déplacer puis tirer, pas l'inverse.
+- Chance de toucher, affichée avant de tirer :
+
+| Élément | Effet |
+|---|---|
+| Précision de base du tireur | 70 % |
+| Cible derrière une couverture partielle | −20 % |
+| Cible derrière une couverture totale | −40 % |
+| Tireur plus haut que la cible (au moins 1 niveau) | +10 % |
+| Limites | entre 5 % et 95 % |
+
+- Le pourcentage affiché est honnête : tirage aléatoire pur, sans correction cachée.
+- Portée maximale : 20 cases, sans pénalité de distance.
+- Une seule arme : le fusil standard, décrit par un fichier de données (dossier `Assets/Data/Weapons/`).
+- Munitions illimitées, pas de rechargement.
+
+### Ligne de vue et couverture
+
+- On ne peut viser qu'un ennemi en ligne de vue : un rayon depuis les yeux du tireur doit l'atteindre sans être arrêté par le relief ou un arbre.
+- Pas de brouillard de guerre : les ennemis sont toujours visibles.
+- Couverture simple et directionnelle : un obstacle adjacent à la cible et situé entre elle et le tireur la protège.
+  - Couverture partielle : rocher, ou bloc d'un niveau plus haut que la cible.
+  - Couverture totale : arbre, ou bloc de 2 niveaux ou plus au-dessus de la cible.
+  - Un tireur qui contourne l'obstacle (prise de flanc) annule la protection.
+- Pas d'affichage de la couverture pendant l'aperçu des déplacements (prévu avec les couvertures avancées).
+
+### Déroulé du tir
+
+1. Touche **1** ou bouton « Tirer » : mode visée. La zone de déplacement disparaît, les ennemis visibles sont mis en évidence.
+2. Clic sur un ennemi : il devient la cible. Un panneau affiche la chance de toucher, les dégâts possibles et le détail des bonus et malus.
+3. Clic gauche sur la cible ou **Entrée** : tir. **Échap** ou **clic droit** : annulation.
+- En mode visée, Entrée confirme le tir et ne termine pas le tour.
+
+### Retours visuels
+
+- Trait lumineux du tireur vers la cible (à côté en cas d'échec).
+- Texte flottant : « −4 » ou « Raté ».
+- Barre de vie au-dessus de chaque personnage.
+- Pas de caméra cinématique ni de son pour l'instant.
+
+### Fin de mission
+
+- Victoire : tous les ennemis sont éliminés.
+- Défaite : tous les soldats sont éliminés (impossible tant que les ennemis ne ripostent pas, mais la règle existe).
+- Un message s'affiche avec un bouton « Recommencer ».
+
+### Plus tard
+
+- Riposte et déplacements des ennemis (intelligence artificielle), vigilance, grenades, compétences, rechargement, coups critiques, armes multiples, brouillard de guerre, décor destructible.
 
 ## Interface
 
@@ -110,4 +183,4 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 ## À définir
 
 - Univers et narration.
-- Combat, couvertures, ennemis, progression, base : étapes ultérieures.
+- Couvertures avancées, intelligence artificielle, progression, base : étapes ultérieures.

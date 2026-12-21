@@ -12,6 +12,7 @@ namespace DoorToHeaven.UI
     /// - Haut, au centre : numéro du tour.
     /// - Bas, à gauche : nom du soldat sélectionné (dans sa couleur) et ses points d'action.
     /// - Bas, à droite : bouton "Fin de tour", aussi déclenché par la touche Entrée.
+    /// - Centre, en haut : bandeau "TOUR ENNEMI", visible seulement pendant la phase ennemie.
     ///
     /// Les textes ne sont mis à jour que lorsque quelque chose change (sélection, points, tour),
     /// pas à chaque image. Le bouton est grisé tant que la fin du tour est impossible (soldat en mouvement).
@@ -33,13 +34,14 @@ namespace DoorToHeaven.UI
         [SerializeField] private Text unitNameLabel;
         [SerializeField] private Text actionPointsLabel;
         [SerializeField] private Button endTurnButton;
+        [SerializeField] private GameObject enemyPhaseBanner;
 
         private InputAction endTurnAction;
         private UnitActionPoints watchedPoints;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(TurnManager turns, UnitSelectionController unitSelection,
-            Text turnText, Text unitNameText, Text actionPointsText, Button endTurn)
+            Text turnText, Text unitNameText, Text actionPointsText, Button endTurn, GameObject enemyBanner)
         {
             turnManager = turns;
             selection = unitSelection;
@@ -47,6 +49,7 @@ namespace DoorToHeaven.UI
             unitNameLabel = unitNameText;
             actionPointsLabel = actionPointsText;
             endTurnButton = endTurn;
+            enemyPhaseBanner = enemyBanner;
         }
 
         private void Awake()
@@ -74,6 +77,7 @@ namespace DoorToHeaven.UI
         {
             endTurnAction?.actionMap.Enable();
             turnManager.TurnStarted += OnTurnStarted;
+            turnManager.PhaseChanged += OnPhaseChanged;
             selection.SelectionChanged += OnSelectionChanged;
             if (endTurnButton != null)
             {
@@ -81,12 +85,14 @@ namespace DoorToHeaven.UI
             }
 
             RefreshTurn();
+            OnPhaseChanged(turnManager.Phase);
             OnSelectionChanged(selection.SelectedUnit);
         }
 
         private void OnDisable()
         {
             turnManager.TurnStarted -= OnTurnStarted;
+            turnManager.PhaseChanged -= OnPhaseChanged;
             selection.SelectionChanged -= OnSelectionChanged;
             if (endTurnButton != null)
             {
@@ -119,6 +125,14 @@ namespace DoorToHeaven.UI
             if (EventSystem.current != null)
             {
                 EventSystem.current.SetSelectedGameObject(null);
+            }
+        }
+
+        private void OnPhaseChanged(TurnPhase phase)
+        {
+            if (enemyPhaseBanner != null)
+            {
+                enemyPhaseBanner.SetActive(phase == TurnPhase.Enemy);
             }
         }
 

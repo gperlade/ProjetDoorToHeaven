@@ -124,15 +124,47 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
-        public void EndTurn_IncrementsTurnAndAnnouncesIt()
+        public void EndTurn_StartsEnemyPhase_ThenNextPlayerTurn()
         {
             TurnManager turns = CreateTurnManager();
             int announcedTurn = 0;
+            TurnPhase lastPhase = TurnPhase.Player;
             turns.TurnStarted += number => announcedTurn = number;
+            turns.PhaseChanged += phase => lastPhase = phase;
 
             Assert.IsTrue(turns.EndTurn());
+            Assert.AreEqual(TurnPhase.Enemy, turns.Phase);
+            Assert.AreEqual(TurnPhase.Enemy, lastPhase);
+            Assert.IsFalse(turns.IsPlayerTurn);
+            Assert.AreEqual(1, turns.TurnNumber, "Le numéro change au début du tour suivant du joueur.");
+            Assert.AreEqual(0, announcedTurn);
+
+            turns.CompleteEnemyPhase();
+            Assert.AreEqual(TurnPhase.Player, turns.Phase);
+            Assert.AreEqual(TurnPhase.Player, lastPhase);
             Assert.AreEqual(2, turns.TurnNumber);
             Assert.AreEqual(2, announcedTurn);
+        }
+
+        [Test]
+        public void EndTurn_IsRefusedDuringEnemyPhase()
+        {
+            TurnManager turns = CreateTurnManager();
+            turns.EndTurn();
+
+            Assert.IsFalse(turns.CanEndTurn);
+            Assert.IsFalse(turns.EndTurn());
+            Assert.AreEqual(TurnPhase.Enemy, turns.Phase);
+        }
+
+        [Test]
+        public void CompleteEnemyPhase_OutsideEnemyPhase_DoesNothing()
+        {
+            TurnManager turns = CreateTurnManager();
+            turns.CompleteEnemyPhase();
+
+            Assert.AreEqual(1, turns.TurnNumber);
+            Assert.AreEqual(TurnPhase.Player, turns.Phase);
         }
 
         [Test]
@@ -151,7 +183,7 @@ namespace DoorToHeaven.Tests
 
             blocker.IsBlockingTurnEnd = false;
             Assert.IsTrue(turns.EndTurn(), "Une fois le blocage levé, le tour peut finir.");
-            Assert.AreEqual(2, turns.TurnNumber);
+            Assert.AreEqual(TurnPhase.Enemy, turns.Phase);
         }
 
         [Test]

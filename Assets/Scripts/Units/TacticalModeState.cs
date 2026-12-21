@@ -1,0 +1,48 @@
+using System;
+using UnityEngine;
+
+namespace DoorToHeaven.Units
+{
+    /// <summary>Ce que les clics du joueur commandent en ce moment.</summary>
+    public enum TacticalMode
+    {
+        /// <summary>Mode normal : zone de déplacement, clic droit pour se déplacer, Entrée pour finir le tour.</summary>
+        Move,
+
+        /// <summary>Mode visée : choix d'une cible, Entrée pour tirer, Échap ou clic droit pour annuler.</summary>
+        Aim
+    }
+
+    /// <summary>
+    /// Mode tactique en cours, placé sur "Squad". Les scripts qui réagissent aux touches le consultent
+    /// au lieu de se connaître entre eux : le déplacement n'agit qu'en mode Move, la visée qu'en mode Aim.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class TacticalModeState : MonoBehaviour
+    {
+        private int lastChangeFrame = -1;
+
+        /// <summary>Prévient que le mode a changé.</summary>
+        public event Action<TacticalMode> ModeChanged;
+
+        public TacticalMode Current { get; private set; } = TacticalMode.Move;
+
+        /// <summary>
+        /// Vrai si le mode a changé pendant l'image en cours. Une même touche (Entrée, clic droit) peut servir
+        /// dans les deux modes : un script qui la lit après le changement doit l'ignorer pour ne pas agir deux fois.
+        /// </summary>
+        public bool ChangedThisFrame => lastChangeFrame == Time.frameCount;
+
+        public void SetMode(TacticalMode mode)
+        {
+            if (mode == Current)
+            {
+                return;
+            }
+
+            Current = mode;
+            lastChangeFrame = Time.frameCount;
+            ModeChanged?.Invoke(mode);
+        }
+    }
+}

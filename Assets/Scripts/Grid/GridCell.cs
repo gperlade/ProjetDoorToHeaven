@@ -16,6 +16,9 @@ namespace DoorToHeaven.Grid
         /// <summary>Vrai si un arbre, un rocher ou un autre obstacle occupe la case.</summary>
         public bool HasObstacle { get; }
 
+        /// <summary>Couverture offerte par l'obstacle de la case (None s'il n'y a pas d'obstacle).</summary>
+        public CoverLevel ObstacleCover { get; }
+
         /// <summary>Le terrain permet-il de se tenir sur cette case ? (sans tenir compte des occupants)</summary>
         public bool IsWalkable => HasGround && !HasObstacle;
 
@@ -24,12 +27,16 @@ namespace DoorToHeaven.Grid
 
         public bool IsOccupied => Occupant != null;
 
-        public GridCell(GridPosition position, bool hasGround, float surfaceHeight, bool hasObstacle)
+        /// <param name="obstacleCover">
+        /// Couverture de l'obstacle. Si elle n'est pas précisée, un obstacle offre une couverture totale.
+        /// </param>
+        public GridCell(GridPosition position, bool hasGround, float surfaceHeight, bool hasObstacle, CoverLevel? obstacleCover = null)
         {
             Position = position;
             HasGround = hasGround;
             SurfaceHeight = surfaceHeight;
             HasObstacle = hasObstacle;
+            ObstacleCover = hasObstacle ? obstacleCover ?? CoverLevel.Full : CoverLevel.None;
         }
     }
 }

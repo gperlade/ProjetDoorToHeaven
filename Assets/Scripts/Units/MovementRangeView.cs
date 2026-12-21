@@ -19,7 +19,7 @@ namespace DoorToHeaven.Units
         [Tooltip("Contrôleur de déplacement à écouter. Si vide, celui de la scène est recherché.")]
         [SerializeField] private UnitMoveController moveController;
         [Tooltip("Hauteur des cases colorées au-dessus de la surface.")]
-        [SerializeField, Min(0f)] private float heightOffset = 0.04f;
+        [SerializeField, Min(0f)] private float heightOffset = GroundOverlay.AreaHeight;
         [Tooltip("Taille d'une case colorée, en proportion de la case (laisse un fin espace entre les cases).")]
         [SerializeField, Range(0.5f, 1f)] private float cellDrawRatio = 0.92f;
 

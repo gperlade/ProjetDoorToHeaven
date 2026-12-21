@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 6174717988813741748}
   - component: {fileID: 1068155966621584140}
   - component: {fileID: 7374484380708261048}
+  - component: {fileID: 219024515917547711}
   m_Layer: 8
   m_Name: Enemy_Placeholder
   m_TagString: Untagged
@@ -85,6 +86,20 @@ MonoBehaviour:
   playerColor: {r: 0.3, g: 0.9, b: 0.45, a: 1}
   enemyColor: {r: 1, g: 0.25, b: 0.2, a: 1}
   emptyColor: {r: 0.12, g: 0.12, b: 0.12, a: 1}
+--- !u!114 &219024515917547711
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3592646521629041530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef5993269f5a1134d861a93537aa94be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.Combatant
+  aim: 70
+  weapon: {fileID: 11400000, guid: a35e6fe4ad3153743b69456950bf7c27, type: 2}
 --- !u!1 &7048981012894555199
 GameObject:
   m_ObjectHideFlags: 0

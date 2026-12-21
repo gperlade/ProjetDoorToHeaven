@@ -37,6 +37,7 @@ namespace DoorToHeaven.UI
         [SerializeField] private GameObject enemyPhaseBanner;
 
         private InputAction endTurnAction;
+        private TacticalModeState modeState;
         private UnitActionPoints watchedPoints;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
@@ -70,6 +71,8 @@ namespace DoorToHeaven.UI
                 return;
             }
 
+            // Mode tactique, sur le même objet que la sélection ("Squad"). Optionnel : sans lui, toujours en mode déplacement.
+            modeState = selection.GetComponent<TacticalModeState>();
             ResolveInputActions();
         }
 
@@ -103,13 +106,16 @@ namespace DoorToHeaven.UI
 
         private void Update()
         {
-            if (endTurnAction != null && endTurnAction.WasPressedThisFrame())
+            // En mode visée, Entrée confirme le tir : elle ne termine pas le tour.
+            // Si le mode vient de changer (tir confirmé à l'instant), la touche a déjà servi.
+            bool inMoveMode = modeState == null || (modeState.Current == TacticalMode.Move && !modeState.ChangedThisFrame);
+            if (inMoveMode && endTurnAction != null && endTurnAction.WasPressedThisFrame())
             {
                 turnManager.EndTurn();
             }
 
             // Simple lecture d'un booléen : le bouton n'est modifié que si son état doit changer.
-            bool canEndTurn = turnManager.CanEndTurn;
+            bool canEndTurn = turnManager.CanEndTurn && (modeState == null || modeState.Current == TacticalMode.Move);
             if (endTurnButton != null && endTurnButton.interactable != canEndTurn)
             {
                 endTurnButton.interactable = canEndTurn;

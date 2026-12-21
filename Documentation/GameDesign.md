@@ -153,6 +153,8 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 2. Clic sur un ennemi : il devient la cible. Un panneau affiche la chance de toucher, les dégâts possibles et le détail des bonus et malus.
 3. Clic gauche sur la cible ou **Entrée** : tir. **Échap** ou **clic droit** : annulation.
 - En mode visée, Entrée confirme le tir et ne termine pas le tour.
+- Appuyer de nouveau sur 1, ou changer de soldat (Tab, clic), annule aussi la visée. Le bouton « Tirer » devient « Annuler » en mode visée.
+- Seuls les ennemis en vue et à portée peuvent être choisis ; ils sont marqués d'un cercle rouge, plus grand sous la cible choisie.
 
 ### Retours visuels
 

@@ -39,6 +39,9 @@ namespace DoorToHeaven.Grid
         [Tooltip("Hauteur de la boîte de détection des obstacles, en mètres.")]
         [SerializeField, Min(0.1f)] private float obstacleCheckHeight = 1.8f;
 
+        // Colliders trouvés dans une case pendant le scan (tableau réutilisé : pas d'allocation par case).
+        private readonly Collider[] obstacleBuffer = new Collider[8];
+
         /// <summary>La grille construite par le dernier scan. Null tant qu'aucun scan n'a eu lieu.</summary>
         public TacticalGrid Grid { get; private set; }
 
@@ -83,6 +86,8 @@ namespace DoorToHeaven.Grid
             int walkableCount = 0;
             int obstacleCount = 0;
             int noGroundCount = 0;
+            int partialCoverCount = 0;
+            int fullCoverCount = 0;
 
             for (int z = 0; z < depth; z++)
             {
@@ -96,26 +101,51 @@ namespace DoorToHeaven.Grid
                     float surfaceHeight = hasGround ? hit.point.y : origin.y;
 
                     bool hasObstacle = false;
+                    CoverLevel obstacleCover = CoverLevel.None;
                     if (hasGround)
                     {
                         Vector3 boxCenter = new Vector3(flatCenter.x, surfaceHeight + ObstacleCheckLift + obstacleCheckHeight / 2f, flatCenter.z);
-                        hasObstacle = Physics.CheckBox(boxCenter, obstacleHalfExtents, Quaternion.identity, obstacleLayers, QueryTriggerInteraction.Ignore);
+                        int hitCount = Physics.OverlapBoxNonAlloc(boxCenter, obstacleHalfExtents, obstacleBuffer, Quaternion.identity, obstacleLayers, QueryTriggerInteraction.Ignore);
+                        hasObstacle = hitCount > 0;
+                        obstacleCover = GetBestCover(hitCount);
                     }
 
-                    var cell = new GridCell(position, hasGround, surfaceHeight, hasObstacle);
+                    var cell = new GridCell(position, hasGround, surfaceHeight, hasObstacle, obstacleCover);
                     grid.SetCell(cell);
 
                     if (!hasGround) noGroundCount++;
                     else if (hasObstacle) obstacleCount++;
                     else walkableCount++;
+
+                    if (obstacleCover == CoverLevel.Partial) partialCoverCount++;
+                    else if (obstacleCover == CoverLevel.Full) fullCoverCount++;
                 }
             }
 
             Grid = grid;
 
             Debug.Log(LogPrefix + $"Grille {width} × {depth} : {walkableCount} cases praticables, "
-                + $"{obstacleCount} bloquées par un obstacle, {noGroundCount} sans sol, "
-                + $"{CountBlockedPassages(grid)} passages bloqués par une falaise.", this);
+                + $"{obstacleCount} bloquées par un obstacle ({partialCoverCount} couvertures partielles, {fullCoverCount} totales), "
+                + $"{noGroundCount} sans sol, {CountBlockedPassages(grid)} passages bloqués par une falaise.", this);
+        }
+
+        /// <summary>
+        /// Meilleure couverture parmi les obstacles trouvés dans la case (lue dans leur CoverProvider).
+        /// Un obstacle sans CoverProvider compte comme une couverture totale.
+        /// </summary>
+        private CoverLevel GetBestCover(int hitCount)
+        {
+            CoverLevel best = CoverLevel.None;
+            for (int i = 0; i < hitCount && best != CoverLevel.Full; i++)
+            {
+                CoverProvider provider = obstacleBuffer[i].GetComponentInParent<CoverProvider>();
+                CoverLevel cover = provider != null ? provider.Cover : CoverLevel.Full;
+                if (cover > best)
+                {
+                    best = cover;
+                }
+            }
+            return best;
         }
 
         /// <summary>

@@ -1,0 +1,92 @@
+using System.Collections.Generic;
+using DoorToHeaven.Grid;
+using UnityEngine;
+
+namespace DoorToHeaven.Combat
+{
+    /// <summary>
+    /// Calcule la couverture d'une cible face à un tireur (logique pure, testée).
+    ///
+    /// Règles (GameDesign, section « Combat ») :
+    /// - seuls les 4 côtés de la case de la cible comptent (pas de diagonale) ;
+    /// - un côté protège s'il contient un obstacle (couverture lue dans la grille) ou un bloc plus haut
+    ///   que la case de la cible : 1 niveau de plus = partielle, 2 niveaux ou plus = totale ;
+    /// - un côté ne protège que si le tireur se trouve en face de lui, dans un cône de 120°
+    ///   (60° de part et d'autre) : en dehors, le tireur a pris la cible de flanc ;
+    /// - si plusieurs côtés protègent, la meilleure couverture compte.
+    /// </summary>
+    public static class CoverEvaluator
+    {
+        /// <summary>Hauteur minimale (en mètres) d'un bloc voisin, au-dessus de la cible, pour une couverture partielle.</summary>
+        public const float PartialReliefHeight = 0.75f;
+
+        /// <summary>Hauteur minimale d'un bloc voisin, au-dessus de la cible, pour une couverture totale.</summary>
+        public const float FullReliefHeight = 1.75f;
+
+        // Demi-angle du cône de protection : 60°. Un côté protège si l'angle entre sa direction
+        // et la direction du tireur est au plus de 60°, soit : avancée × √3 ≥ écart latéral.
+        private static readonly float ConeRatio = Mathf.Sqrt(3f);
+
+        /// <summary>Couverture de la case cible face à un tireur placé sur la case shooter.</summary>
+        public static CoverLevel GetCover(TacticalGrid grid, GridPosition target, GridPosition shooter)
+        {
+            if (grid == null || !grid.TryGetCell(target, out GridCell targetCell))
+            {
+                return CoverLevel.None;
+            }
+
+            int toShooterX = shooter.X - target.X;
+            int toShooterZ = shooter.Z - target.Z;
+            CoverLevel best = CoverLevel.None;
+
+            IReadOnlyList<GridPosition> directions = GridPosition.CardinalDirections;
+            for (int i = 0; i < directions.Count; i++)
+            {
+                GridPosition direction = directions[i];
+                GridPosition side = target + direction;
+                if (side == shooter || !IsFacing(direction, toShooterX, toShooterZ))
+                {
+                    continue;
+                }
+
+                CoverLevel sideCover = GetSideCover(grid, targetCell, side);
+                if (sideCover > best)
+                {
+                    best = sideCover;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>Couverture qu'offre la case voisine "side" à la case cible, quelle que soit la position du tireur.</summary>
+        public static CoverLevel GetSideCover(TacticalGrid grid, GridCell targetCell, GridPosition side)
+        {
+            if (!grid.TryGetCell(side, out GridCell sideCell) || !sideCell.HasGround)
+            {
+                return CoverLevel.None;
+            }
+
+            CoverLevel reliefCover = CoverLevel.None;
+            float heightAbove = sideCell.SurfaceHeight - targetCell.SurfaceHeight;
+            if (heightAbove >= FullReliefHeight)
+            {
+                reliefCover = CoverLevel.Full;
+            }
+            else if (heightAbove >= PartialReliefHeight)
+            {
+                reliefCover = CoverLevel.Partial;
+            }
+
+            return sideCell.ObstacleCover > reliefCover ? sideCell.ObstacleCover : reliefCover;
+        }
+
+        /// <summary>Vrai si le tireur se trouve dans le cône de 120° qui fait face à ce côté de la cible.</summary>
+        private static bool IsFacing(GridPosition direction, int toShooterX, int toShooterZ)
+        {
+            // Avancée du tireur dans la direction du côté, et écart sur le côté.
+            int forward = toShooterX * direction.X + toShooterZ * direction.Z;
+            int lateral = Mathf.Abs(toShooterX * direction.Z - toShooterZ * direction.X);
+            return forward > 0 && forward * ConeRatio >= lateral;
+        }
+    }
+}

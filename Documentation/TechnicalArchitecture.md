@@ -180,11 +180,41 @@ Limites : pas de tour ennemi ; style de l'interface provisoire ; pas d'indicateu
 - Plan de carte : lettres `a` à `z` dans `[OBJECTS]` = départ d'un ennemi (« Garde A », « Garde B »…). Prefab `Assets/Prefabs/Units/Enemy_Placeholder` (même capsule que le soldat, teintée en rouge par `Unit`).
 - L'outil de construction complète automatiquement un prefab existant auquel il manque des composants (`GetOrCreateCharacterPrefab`).
 
+### Combat — livraison 9b : couverture, ligne de vue, visée
+
+Données de couverture (`Assets/Scripts/Grid/`) :
+
+| Script | Rôle |
+|---|---|
+| `CoverLevel` | `None`, `Partial`, `Full` (l'ordre permet de comparer : la meilleure couverture est la plus grande) |
+| `CoverProvider` | Sur les prefabs d'obstacles : arbre = `Full`, rocher = `Partial`. Un obstacle sans ce composant compte comme `Full` |
+| `GridCell.ObstacleCover` | Couverture de l'obstacle de la case, lue pendant le scan (`Physics.OverlapBoxNonAlloc`, tableau réutilisé). Le bilan du scan affiche le nombre de couvertures partielles et totales (ForestTest : 7 et 18) |
+
+Logique de combat (`Assets/Scripts/Combat/`) :
+
+| Script | Rôle |
+|---|---|
+| `CoverEvaluator` | Logique pure, testée. Pour chacun des 4 côtés de la cible : obstacle (couverture lue dans la grille) ou bloc plus haut que la cible (≥ 0,75 m = partielle, ≥ 1,75 m = totale). Un côté ne compte que si le tireur est dans le cône de 120° qui lui fait face (avancée × √3 ≥ écart latéral), et pas s'il se tient lui-même sur cette case. La meilleure couverture l'emporte |
+| `HitChanceCalculator` | Logique pure, testée. Précision, −20 / −40 selon la couverture, +10 si le tireur est au moins 0,75 m plus haut, borné entre 5 et 95. Remplit la liste de `HitModifier` (libellé + valeur) pour le panneau |
+| `LineOfSight` | Jusqu'à 9 rayons (`Physics.Linecast`) entre 3 points aux yeux du tireur (1,6 m ; centre, ±0,4 m) et 3 points sur la cible (1,0 m ; centre, ±0,4 m), sur les calques Ground et Obstacle. Visible si un rayon passe |
+| `WeaponData` | ScriptableObject : nom, dégâts min/max, portée en cases. Fichier `Assets/Data/Weapons/Weapon_StandardRifle.asset` (3 à 5, portée 20). Menu *Create > Door to Heaven > Weapon* |
+| `Combatant` | Sur chaque personnage : précision (70) et arme |
+| `ShotPrediction` | Prévision d'un tir : tireur, cible, chance de toucher, détail, couverture, dégâts possibles |
+| `TargetingController` | Sur `Squad`. Mode visée : cibles = ennemis en vie, à portée (distance entre centres de cases) et en ligne de vue. Clic sur une cible = choix ; reclic ou Entrée = tir confirmé (`ShotConfirmed`, résolu en 9c) ; Échap, clic droit ou touche 1 = annulation. Annulé aussi au changement de soldat ou de phase. `CanStartAiming` : tour du joueur, au moins 1 point, une arme, personne en mouvement |
+
+Mode tactique : `Units/TacticalModeState` (sur `Squad`) vaut `Move` ou `Aim`. `UnitMoveController` n'affiche sa zone qu'en mode `Move` ; `TacticalHud` ne termine le tour (Entrée ou bouton) qu'en mode `Move`. `ChangedThisFrame` évite qu'une même touche serve deux fois dans l'image où le mode change (Entrée qui confirme puis terminerait le tour, clic droit qui annule puis déplacerait).
+
+Affichage (`Assets/Scripts/UI/`) : `TargetMarkersView` (cercles rouges sous les cibles, copiés depuis un modèle désactivé ; la cible choisie est agrandie et pulse) et `TargetingHud` (bouton « TIRER (1) », qui devient « ANNULER (Échap) » en mode visée, et panneau de visée en bas au centre).
+
+Touches ajoutées à la carte **Tactical** : `AimMode` (1 et 1 du pavé numérique), `Cancel` (Échap), `Confirm` (Entrée et Entrée du pavé numérique).
+
+Limites : la ligne de vue n'est pas testée automatiquement (elle dépend de la physique de la scène) ; la liste des ennemis est lue une fois au démarrage ; la confirmation du tir n'a pas encore d'effet (livraison 9c).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.
 - Les outils d'éditeur (`Assets/Editor/`) restent dans l'assembly d'éditeur par défaut, qui voit automatiquement DoorToHeaven.
-- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 14 tests), points de vie (`HealthTests`, 5 tests).
+- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 14 tests), points de vie (`HealthTests`, 5 tests), couverture et chance de toucher (`CoverAndHitChanceTests`, 14 tests).
 - Paquet `com.unity.test-framework` 1.9.0 (version fournie avec Unity 6000.7.1f1).
 
 Lancer les tests :

@@ -15,7 +15,7 @@ namespace DoorToHeaven.Units
     /// - Au clic droit sur une case accessible, ordonne le déplacement (UnitMovement)
     ///   puis dépense les points correspondants (1 pour le bleu, 2 pour le jaune).
     /// - Empêche la fin du tour tant qu'un soldat se déplace.
-    /// - Ne montre aucune zone et n'accepte aucun ordre pendant la phase ennemie.
+    /// - Ne montre aucune zone et n'accepte aucun ordre pendant la phase ennemie, ni en mode visée.
     ///
     /// Les affichages (MovementRangeView, PathPreview) écoutent AreaChanged et PreviewChanged.
     /// </summary>
@@ -50,6 +50,7 @@ namespace DoorToHeaven.Units
         private readonly List<UnitActionPoints> actionPoints = new List<UnitActionPoints>();
 
         private UnitSelectionController selection;
+        private TacticalModeState modeState;
         private InputAction pointerPositionAction;
         private InputAction moveOrderAction;
         private bool hasArea;
@@ -101,6 +102,7 @@ namespace DoorToHeaven.Units
         private void Awake()
         {
             selection = GetComponent<UnitSelectionController>();
+            modeState = GetComponent<TacticalModeState>(); // optionnel : sans lui, toujours en mode déplacement
 
             if (gridManager == null)
             {
@@ -125,6 +127,10 @@ namespace DoorToHeaven.Units
         {
             pointerPositionAction?.actionMap.Enable();
             selection.SelectionChanged += OnSelectionChanged;
+            if (modeState != null)
+            {
+                modeState.ModeChanged += OnModeChanged;
+            }
             if (turnManager != null)
             {
                 turnManager.RegisterBlocker(this);
@@ -135,6 +141,10 @@ namespace DoorToHeaven.Units
         private void OnDisable()
         {
             selection.SelectionChanged -= OnSelectionChanged;
+            if (modeState != null)
+            {
+                modeState.ModeChanged -= OnModeChanged;
+            }
             if (turnManager != null)
             {
                 turnManager.UnregisterBlocker(this);
@@ -194,13 +204,20 @@ namespace DoorToHeaven.Units
             UpdateHoveredCell();
 
             // Un clic droit sur l'interface ne doit pas déplacer le soldat situé "derrière".
-            if (moveOrderAction.WasPressedThisFrame() && !UiPointerGuard.IsPointerOverUi())
+            // Si le mode vient de changer (ex. clic droit qui annule la visée), ce clic a déjà servi.
+            bool modeJustChanged = modeState != null && modeState.ChangedThisFrame;
+            if (moveOrderAction.WasPressedThisFrame() && !modeJustChanged && !UiPointerGuard.IsPointerOverUi())
             {
                 TryOrderMove();
             }
         }
 
         private void OnSelectionChanged(Unit unit)
+        {
+            areaDirty = true;
+        }
+
+        private void OnModeChanged(TacticalMode mode)
         {
             areaDirty = true;
         }
@@ -243,8 +260,10 @@ namespace DoorToHeaven.Units
 
             areaDirty = false;
 
-            // Pendant la phase ennemie, le joueur ne donne pas d'ordre : pas de zone.
-            int movementActions = turnManager != null && !turnManager.IsPlayerTurn ? 0 : GetAvailableMovementActions(unit);
+            // Pendant la phase ennemie ou en mode visée, pas de zone de déplacement.
+            bool canGiveOrders = (turnManager == null || turnManager.IsPlayerTurn)
+                && (modeState == null || modeState.Current == TacticalMode.Move);
+            int movementActions = canGiveOrders ? GetAvailableMovementActions(unit) : 0;
             if (movementActions <= 0 || !unit.TryGetComponent(out UnitMovement movement))
             {
                 HideArea(); // plus de points : le soldat reste sélectionnable, mais ne peut plus bouger

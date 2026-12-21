@@ -18,7 +18,7 @@
 | # | Livraison | État |
 |---|---|---|
 | 9a | Ennemis et tours : 4 gardes dans la forteresse, points de vie, barres de vie, tour ennemi vide | Fait |
-| 9b | Visée : ligne de vue, couverture, chance de toucher, mode visée et panneau | À faire |
+| 9b | Visée : ligne de vue, couverture, chance de toucher, mode visée et panneau | Fait |
 | 9c | Tir et fin de mission : tir, dégâts, retours visuels, élimination, victoire, Recommencer | À faire |
 
 ## Étapes ultérieures
@@ -42,3 +42,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-21 | Déplacements et cases accessibles : recherche de chemin, aperçu, glissement ; Test Framework et 13 tests automatiques |
 | 2026-12-21 | Points d'action et tours : TurnManager, points par soldat, première interface (uGUI) ; 25 tests automatiques |
 | 2026-12-21 | Combat 9a : ennemis (lettres du plan), points de vie, barres de vie, phase ennemie ; 32 tests automatiques |
+| 2026-12-21 | Combat 9b : couverture dans la grille, ligne de vue, chance de toucher, mode visée et panneau ; 46 tests automatiques |

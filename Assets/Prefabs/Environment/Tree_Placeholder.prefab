@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6985751706103688674}
+  - component: {fileID: 3564638407598118566}
   m_Layer: 7
   m_Name: Tree_Placeholder
   m_TagString: Untagged
@@ -33,6 +34,19 @@ Transform:
   - {fileID: 1318118748985401023}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3564638407598118566
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1989988992130890848}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aac8b79b23879d44b99c07a4dc09887f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Grid.CoverProvider
+  cover: 2
 --- !u!1 &4219304442309420556
 GameObject:
   m_ObjectHideFlags: 0

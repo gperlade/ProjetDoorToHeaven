@@ -45,6 +45,8 @@ namespace DoorToHeaven.EditorTools
         private const string MaterialsFolder = "Assets/Materials";
         private const string EnvironmentPrefabsFolder = "Assets/Prefabs/Environment";
         private const string UnitPrefabsFolder = "Assets/Prefabs/Units";
+        private const string WeaponsDataFolder = "Assets/Data/Weapons";
+        private const string StandardRiflePath = WeaponsDataFolder + "/Weapon_StandardRifle.asset";
         private const string EffectsArtFolder = "Assets/Art/Effects";
 
         // Calques utilisés par la grille tactique et la sélection
@@ -55,7 +57,7 @@ namespace DoorToHeaven.EditorTools
 
         // Relief : un niveau = 1 m
         private const float LevelHeight = 1f;
-        private const float GrassThickness = 0.04f;
+        private const float GrassThickness = GroundOverlay.DecorationThickness; // les affichages au sol se placent au-dessus
         private const int TerrainHeightmapResolution = 33;
 
         // Orientation aléatoire des obstacles (la graine fixe donne toujours le même résultat)
@@ -84,6 +86,8 @@ namespace DoorToHeaven.EditorTools
         private const float RingOuterRadius = 0.48f;
         private const int RingSegments = 48;
         private static readonly Color RingColor = new Color(0.35f, 1.2f, 1.5f); // cyan, au-delà de 1 pour briller
+        private static readonly Color TargetMarkerColor = new Color(1.6f, 0.22f, 0.15f); // rouge lumineux
+        private const float TargetMarkerScale = 1.3f;
 
         // Déplacements : zone accessible (semi-transparente) et aperçu du trajet
         private static readonly Color OneActionColor = new Color(0.20f, 0.55f, 1.00f, 0.35f);  // bleu
@@ -99,6 +103,9 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color HudTextColor = new Color(0.92f, 0.94f, 0.96f);
         private static readonly Color EndTurnButtonColor = new Color(0.12f, 0.30f, 0.42f, 0.95f);
         private static readonly Color EnemyBannerColor = new Color(0.45f, 0.05f, 0.04f, 0.80f);
+        private static readonly Color AimButtonColor = new Color(0.42f, 0.14f, 0.10f, 0.95f);
+        private static readonly Color HitChanceTextColor = new Color(1.00f, 0.85f, 0.30f);
+        private static readonly Color HintTextColor = new Color(0.70f, 0.72f, 0.75f);
 
         [MenuItem("Door to Heaven/Build Combat Test Scene")]
         public static void Build()
@@ -136,6 +143,7 @@ namespace DoorToHeaven.EditorTools
             EnsureFolder(EnvironmentPrefabsFolder);
             EnsureFolder(UnitPrefabsFolder);
             EnsureFolder(EffectsArtFolder);
+            EnsureFolder(WeaponsDataFolder);
 
             Shader litShader = FindShaderOrThrow("Universal Render Pipeline/Lit");
             var materials = new ReliefMaterials
@@ -161,8 +169,9 @@ namespace DoorToHeaven.EditorTools
             CreateFlatTerrain(layout, groundLayer);
             BuildRelief(layout, groundLayer, materials, rampMesh);
 
-            GameObject treePrefab = GetOrCreateTreePrefab(obstacleLayer, trunkMaterial, foliageMaterial);
-            GameObject rockPrefab = GetOrCreateRockPrefab(obstacleLayer, rockMaterial);
+            // Couvertures (GameDesign) : arbre = totale, rocher = partielle. Le scan de la grille les lit.
+            GameObject treePrefab = EnsureObstacleCover(GetOrCreateTreePrefab(obstacleLayer, trunkMaterial, foliageMaterial), CoverLevel.Full);
+            GameObject rockPrefab = EnsureObstacleCover(GetOrCreateRockPrefab(obstacleLayer, rockMaterial), CoverLevel.Partial);
             PlaceObstacles(layout, treePrefab, rockPrefab);
 
             GridManager gridManager = CreateGrid(layout, groundLayer, obstacleLayer);
@@ -175,20 +184,30 @@ namespace DoorToHeaven.EditorTools
             // Soldats et ennemis partagent le matériau blanc : leur couleur est appliquée par Unit.
             Material characterMaterial = GetOrCreateMaterial("M_Soldier", litShader, Color.white);
             Material healthBarMaterial = GetOrCreateMaterial("M_HealthBar", FindShaderOrThrow("Universal Render Pipeline/Unlit"), Color.white);
-            GameObject soldierPrefab = GetOrCreateSoldierPrefab(unitLayer, characterMaterial, healthBarMaterial);
-            GameObject enemyPrefab = GetOrCreateEnemyPrefab(unitLayer, characterMaterial, healthBarMaterial);
+            WeaponData rifle = GetOrCreateStandardRifle();
+            GameObject soldierPrefab = GetOrCreateSoldierPrefab(unitLayer, characterMaterial, healthBarMaterial, rifle);
+            GameObject enemyPrefab = GetOrCreateEnemyPrefab(unitLayer, characterMaterial, healthBarMaterial, rifle);
             TurnManager turnManager = new GameObject("TurnManager").AddComponent<TurnManager>();
             UnitSelectionController selection = CreateSquad(layout, gridManager, soldierPrefab, mainCamera, unitLayer);
             CreateEnemies(layout, gridManager, enemyPrefab);
 
             CreateSelectionRing(selection);
 
+            // Mode tactique (déplacement ou visée), partagé par les contrôleurs de "Squad".
+            selection.gameObject.AddComponent<TacticalModeState>();
+
             var moveController = selection.gameObject.AddComponent<UnitMoveController>();
             moveController.Configure(gridManager, turnManager, mainCamera, 1 << groundLayer);
             CreateMovementRangeView(moveController);
             CreatePathPreview(moveController);
+
+            // Visée : clic sur les personnages (calque Unit) ; la vue est arrêtée par le relief et les obstacles.
+            var targeting = selection.gameObject.AddComponent<TargetingController>();
+            targeting.Configure(gridManager, turnManager, mainCamera, 1 << unitLayer, (1 << groundLayer) | (1 << obstacleLayer));
+            CreateTargetMarkers(targeting);
+
             cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection);
-            CreateHud(turnManager, selection);
+            CreateHud(turnManager, selection, targeting);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -672,7 +691,7 @@ namespace DoorToHeaven.EditorTools
         /// Prefab provisoire d'un soldat : capsule de 1,80 m, avec déplacement, points d'action et points de vie.
         /// Un prefab créé lors d'une étape précédente est complété avec les composants qui lui manquent.
         /// </summary>
-        private static GameObject GetOrCreateSoldierPrefab(int unitLayer, Material soldierMaterial, Material healthBarMaterial)
+        private static GameObject GetOrCreateSoldierPrefab(int unitLayer, Material soldierMaterial, Material healthBarMaterial, WeaponData weapon)
         {
             return GetOrCreateCharacterPrefab(UnitPrefabsFolder + "/Soldier_Placeholder.prefab", unitLayer, soldierMaterial,
                 root =>
@@ -682,13 +701,15 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<UnitActionPoints>(root);
                     EnsureComponent<Health>(root);
                     EnsureComponent<HealthBar>(root).Configure(healthBarMaterial);
+                    EnsureComponent<Combatant>(root).Configure(weapon);
                 },
                 existing => existing.GetComponent<UnitMovement>() != null && existing.GetComponent<UnitActionPoints>() != null
-                    && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null);
+                    && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
+                    && HasWeapon(existing));
         }
 
-        /// <summary>Prefab provisoire d'un ennemi : même capsule, avec points de vie, sans déplacement ni points d'action.</summary>
-        private static GameObject GetOrCreateEnemyPrefab(int unitLayer, Material bodyMaterial, Material healthBarMaterial)
+        /// <summary>Prefab provisoire d'un ennemi : même capsule, avec points de vie et arme, sans déplacement ni points d'action.</summary>
+        private static GameObject GetOrCreateEnemyPrefab(int unitLayer, Material bodyMaterial, Material healthBarMaterial, WeaponData weapon)
         {
             return GetOrCreateCharacterPrefab(UnitPrefabsFolder + "/Enemy_Placeholder.prefab", unitLayer, bodyMaterial,
                 root =>
@@ -696,8 +717,45 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<Unit>(root);
                     EnsureComponent<Health>(root);
                     EnsureComponent<HealthBar>(root).Configure(healthBarMaterial);
+                    EnsureComponent<Combatant>(root).Configure(weapon);
                 },
-                existing => existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null);
+                existing => existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
+                    && HasWeapon(existing));
+        }
+
+        private static bool HasWeapon(GameObject character)
+        {
+            return character.TryGetComponent(out Combatant combatant) && combatant.Weapon != null;
+        }
+
+        /// <summary>Fichier de données du fusil standard (dégâts 3 à 5, portée 20 cases), créé s'il n'existe pas.</summary>
+        private static WeaponData GetOrCreateStandardRifle()
+        {
+            var weapon = AssetDatabase.LoadAssetAtPath<WeaponData>(StandardRiflePath);
+            if (weapon != null)
+            {
+                return weapon;
+            }
+
+            weapon = ScriptableObject.CreateInstance<WeaponData>(); // valeurs par défaut de WeaponData : fusil standard
+            AssetDatabase.CreateAsset(weapon, StandardRiflePath);
+            return weapon;
+        }
+
+        /// <summary>Ajoute ou règle la couverture (CoverProvider) d'un prefab d'obstacle, et retourne le prefab à jour.</summary>
+        private static GameObject EnsureObstacleCover(GameObject prefab, CoverLevel cover)
+        {
+            if (prefab.TryGetComponent(out CoverProvider provider) && provider.Cover == cover)
+            {
+                return prefab;
+            }
+
+            string path = AssetDatabase.GetAssetPath(prefab);
+            GameObject contents = PrefabUtility.LoadPrefabContents(path);
+            EnsureComponent<CoverProvider>(contents).Configure(cover);
+            PrefabUtility.SaveAsPrefabAsset(contents, path);
+            PrefabUtility.UnloadPrefabContents(contents);
+            return AssetDatabase.LoadAssetAtPath<GameObject>(path);
         }
 
         /// <summary>
@@ -862,6 +920,28 @@ namespace DoorToHeaven.EditorTools
         }
 
         /// <summary>
+        /// Objet qui affiche un cercle rouge sous chaque ennemi qu'on peut viser.
+        /// Le modèle de cercle (réutilisant l'anneau du cercle de sélection) est un enfant désactivé, copié à la demande.
+        /// </summary>
+        private static void CreateTargetMarkers(TargetingController targeting)
+        {
+            var markers = new GameObject("TargetMarkers");
+
+            var template = new GameObject("TargetMarkerTemplate");
+            template.transform.SetParent(markers.transform, false);
+            template.AddComponent<MeshFilter>().sharedMesh = GetOrCreateRingMesh();
+            var templateRenderer = template.AddComponent<MeshRenderer>();
+            templateRenderer.sharedMaterial = GetOrCreateMaterial("M_TargetMarker", FindShaderOrThrow("Universal Render Pipeline/Unlit"), TargetMarkerColor);
+            templateRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            templateRenderer.receiveShadows = false;
+            // Plus grand que le cercle de sélection (rayon 0,49 à 0,62 m au lieu de 0,38 à 0,48 m) : bien visible de loin.
+            template.transform.localScale = new Vector3(TargetMarkerScale, 1f, TargetMarkerScale);
+            template.SetActive(false);
+
+            markers.AddComponent<TargetMarkersView>().Configure(targeting, template);
+        }
+
+        /// <summary>
         /// Matériau URP Unlit semi-transparent. Les réglages ci-dessous sont ceux qu'applique
         /// l'Inspector quand on choisit "Surface Type : Transparent" et "Blending Mode : Alpha".
         /// </summary>
@@ -940,9 +1020,10 @@ namespace DoorToHeaven.EditorTools
 
         /// <summary>
         /// Crée l'EventSystem (indispensable pour que les boutons réagissent) et le Canvas "TacticalHud" :
-        /// numéro du tour en haut, soldat sélectionné en bas à gauche, bouton "Fin de tour" en bas à droite.
+        /// numéro du tour en haut, soldat sélectionné en bas à gauche, boutons "Tirer" et "Fin de tour" en bas à droite,
+        /// panneau de visée en bas au centre.
         /// </summary>
-        private static void CreateHud(TurnManager turnManager, UnitSelectionController selection)
+        private static void CreateHud(TurnManager turnManager, UnitSelectionController selection, TargetingController targeting)
         {
             // Le projet n'utilise que le nouvel Input System : il faut son module d'interface,
             // pas le StandaloneInputModule classique (qui provoquerait des erreurs).
@@ -988,24 +1069,53 @@ namespace DoorToHeaven.EditorTools
             StretchInParent(enemyBannerText.rectTransform, Vector2.zero, Vector2.zero);
             enemyBanner.gameObject.SetActive(false);
 
-            // Bas, à droite : bouton "Fin de tour"
-            RectTransform buttonRect = CreateUiPanel("EndTurnButton", root, uiLayer, new Vector2(1f, 0f),
-                new Vector2(-HudMargin, HudMargin), new Vector2(300f, 96f), EndTurnButtonColor);
-            var button = buttonRect.gameObject.AddComponent<Button>();
-            button.targetGraphic = buttonRect.GetComponent<Image>();
+            // Bas, à droite : bouton "Fin de tour", et juste au-dessus le bouton "Tirer"
+            const float endTurnButtonHeight = 96f;
+            Button endTurnButton = CreateUiButton("EndTurnButton", root, uiLayer, font, new Vector2(1f, 0f),
+                new Vector2(-HudMargin, HudMargin), new Vector2(300f, endTurnButtonHeight), EndTurnButtonColor,
+                "FIN DE TOUR\n<size=20>(Entrée)</size>", out _);
+            Button aimButton = CreateUiButton("AimButton", root, uiLayer, font, new Vector2(1f, 0f),
+                new Vector2(-HudMargin, HudMargin + endTurnButtonHeight + 16f), new Vector2(300f, 80f), AimButtonColor,
+                "TIRER\n<size=20>(1)</size>", out Text aimButtonText);
+
+            // Bas, au centre : panneau de visée, caché hors du mode visée
+            const float panelHeight = 250f;
+            RectTransform aimPanel = CreateUiPanel("TargetingPanel", root, uiLayer, new Vector2(0.5f, 0f),
+                new Vector2(0f, HudMargin), new Vector2(580f, panelHeight), HudPanelColor);
+            Text aimTitle = CreateUiText("TitleLabel", aimPanel, uiLayer, font, 30, FontStyle.Bold, TextAnchor.UpperLeft, "VISÉE");
+            StretchInParent(aimTitle.rectTransform, new Vector2(22f, panelHeight - 56f), new Vector2(-170f, -14f));
+            Text hitChance = CreateUiText("HitChanceLabel", aimPanel, uiLayer, font, 54, FontStyle.Bold, TextAnchor.UpperRight, string.Empty);
+            hitChance.color = HitChanceTextColor;
+            StretchInParent(hitChance.rectTransform, new Vector2(380f, panelHeight - 76f), new Vector2(-22f, -8f));
+            Text aimDetails = CreateUiText("DetailsLabel", aimPanel, uiLayer, font, 24, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            StretchInParent(aimDetails.rectTransform, new Vector2(22f, 46f), new Vector2(-22f, -66f));
+            Text aimHint = CreateUiText("HintLabel", aimPanel, uiLayer, font, 19, FontStyle.Normal, TextAnchor.MiddleLeft, string.Empty);
+            aimHint.color = HintTextColor;
+            StretchInParent(aimHint.rectTransform, new Vector2(22f, 8f), new Vector2(-22f, -(panelHeight - 40f)));
+            aimPanel.gameObject.SetActive(false);
+
+            canvasObject.AddComponent<TacticalHud>().Configure(turnManager, selection, turnText, unitNameText, actionPointsText, endTurnButton, enemyBanner.gameObject);
+            canvasObject.AddComponent<TargetingHud>().Configure(targeting, aimPanel.gameObject, aimTitle, hitChance, aimDetails, aimHint, aimButton, aimButtonText);
+        }
+
+        /// <summary>Bouton : panneau coloré cliquable avec un texte centré (texte enrichi accepté, ex. &lt;size=20&gt;).</summary>
+        private static Button CreateUiButton(string objectName, Transform parent, int layer, Font font, Vector2 anchor, Vector2 position,
+            Vector2 size, Color color, string label, out Text labelText)
+        {
+            RectTransform rect = CreateUiPanel(objectName, parent, layer, anchor, position, size, color);
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = rect.GetComponent<Image>();
             ColorBlock colors = button.colors;
             colors.highlightedColor = new Color(1.25f, 1.25f, 1.25f); // teinte multipliée : plus clair au survol
             colors.pressedColor = new Color(0.75f, 0.75f, 0.75f);
             colors.disabledColor = new Color(0.45f, 0.45f, 0.45f, 0.6f);
             button.colors = colors;
-            // Pas de navigation au clavier entre éléments : la touche Entrée est gérée par l'action EndTurn.
+            // Pas de navigation au clavier entre éléments : les touches sont gérées par les actions du jeu.
             button.navigation = new Navigation { mode = Navigation.Mode.None };
 
-            Text buttonText = CreateUiText("Label", buttonRect, uiLayer, font, 30, FontStyle.Bold, TextAnchor.MiddleCenter,
-                "FIN DE TOUR\n<size=20>(Entrée)</size>");
-            StretchInParent(buttonText.rectTransform, Vector2.zero, Vector2.zero);
-
-            canvasObject.AddComponent<TacticalHud>().Configure(turnManager, selection, turnText, unitNameText, actionPointsText, button, enemyBanner.gameObject);
+            labelText = CreateUiText("Label", rect, layer, font, 30, FontStyle.Bold, TextAnchor.MiddleCenter, label);
+            StretchInParent(labelText.rectTransform, Vector2.zero, Vector2.zero);
+            return button;
         }
 
         /// <summary>

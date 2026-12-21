@@ -1,3 +1,4 @@
+using DoorToHeaven.Grid;
 using UnityEngine;
 
 namespace DoorToHeaven.Units
@@ -19,7 +20,7 @@ namespace DoorToHeaven.Units
         [Tooltip("Couleur du cercle quand le soldat n'a plus de points d'action.")]
         [SerializeField] private Color exhaustedColor = new Color(0.45f, 0.45f, 0.45f);
         [Tooltip("Hauteur au-dessus du sol, pour que le cercle ne soit pas caché par la surface.")]
-        [SerializeField, Min(0f)] private float heightOffset = 0.03f;
+        [SerializeField, Min(0f)] private float heightOffset = GroundOverlay.MarkerHeight;
         [Tooltip("Pulsations par seconde (multipliées par 2π).")]
         [SerializeField, Min(0f)] private float pulseSpeed = 3f;
         [Tooltip("Amplitude de la pulsation, en proportion de la taille du cercle.")]

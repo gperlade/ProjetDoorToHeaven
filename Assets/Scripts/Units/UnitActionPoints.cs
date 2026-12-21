@@ -46,7 +46,7 @@ namespace DoorToHeaven.Units
             return true;
         }
 
-        /// <summary>Dépense tous les points restants (le tir termine les actions du soldat).</summary>
+        /// <summary>Dépense tous les points restants (pour une action qui termine le tour du soldat).</summary>
         public void SpendAll()
         {
             if (Points.SpendAll())

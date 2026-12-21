@@ -121,7 +121,7 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 
 ### Tir
 
-- Le tir termine les actions du soldat : possible avec 1 ou 2 points restants, il remet les points à 0. On peut se déplacer puis tirer, pas l'inverse.
+- Un tir coûte 1 point d'action sur 2 (modifié le 2026-12-21 : il ne termine plus les actions du soldat). On peut donc tirer 2 fois, se déplacer puis tirer, ou tirer puis se déplacer.
 - Chance de toucher, affichée avant de tirer :
 
 | Élément | Effet |

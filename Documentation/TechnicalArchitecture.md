@@ -212,13 +212,13 @@ Limites : la ligne de vue n'est pas testée automatiquement (elle dépend de la 
 
 ### Combat — livraison 9c : tir, élimination, fin de mission
 
-Déroulement d'un tir : `TargetingController.ShotConfirmed` → `ShotController` (points d'action du tireur remis à 0, tirage, dégâts) → `Health.TakeDamage` → si la cible meurt, `Health.Died` est écouté par `EliminationHandler` (sur le personnage) et `MissionController` (fin de mission) → `ShotController.ShotResolved` est écouté par l'affichage (trait, texte flottant).
+Déroulement d'un tir : `TargetingController.ShotConfirmed` → `ShotController` (1 point d'action dépensé, tirage, dégâts) → `Health.TakeDamage` → si la cible meurt, `Health.Died` est écouté par `EliminationHandler` (sur le personnage) et `MissionController` (fin de mission) → `ShotController.ShotResolved` est écouté par l'affichage (trait, texte flottant).
 
 | Script | Rôle |
 |---|---|
 | `Combat/RandomSource` | `IRandomSource` (tirage d'un entier) et `SystemRandomSource` (vrai hasard, graine possible). Permet de remplacer le hasard par des valeurs choisies dans les tests |
 | `Combat/ShotResolver` | Logique pure, testée. Tirage de 0 à 99, touché si inférieur à la chance de toucher (70 % = 70 tirages sur 100, sans correction cachée), dégâts entre min et max compris. Renvoie un `ShotResult` (touché, dégâts, tirage) |
-| `Combat/ShotController` | Sur `Squad`. Résout le tir confirmé, l'écrit dans la console et annonce `ShotResolved(tireur, cible, résultat)` |
+| `Combat/ShotController` | Sur `Squad`. Retire 1 point d'action au tireur (`ShotActionCost`, 2 tirs possibles par tour), résout le tir confirmé, l'écrit dans la console et annonce `ShotResolved(tireur, cible, résultat)` |
 | `Combat/EliminationHandler` | Sur chaque personnage (prefabs). À la mort : `Unit.MarkEliminated()` (case libérée, plus sélectionnable ni visable), colliders désactivés, chute en 0,4 s puis disparition après 1,2 s |
 | `Combat/MissionRules` | Logique pure, testée. `InProgress`, `Victory` (plus aucun ennemi), `Defeat` (plus aucun soldat, prioritaire) |
 | `Combat/MissionController` | Objet « Mission ». Compte les personnages en vie de chaque camp (lus au démarrage). Dès que la mission est décidée : `TurnManager.EndMission()` (phase `MissionOver`, plus de fin de tour), puis `MissionEnded` après 1,5 s pour laisser voir la chute |
@@ -226,7 +226,7 @@ Déroulement d'un tir : `TargetingController.ShotConfirmed` → `ShotController`
 | `UI/FloatingTextView` | Sur le Canvas. « −N » (rouge) ou « Raté » (gris) au-dessus de la cible, qui monte et s'efface en 1,4 s. Textes copiés depuis un modèle désactivé et réutilisés |
 | `UI/MissionResultView` | Sur le Canvas. Voile sombre, « VICTOIRE » ou « DÉFAITE », raison et nombre de tours, bouton « RECOMMENCER » qui recharge la scène (elle doit être dans la liste de build) |
 
-Autres changements : `ActionPoints.SpendAll` / `UnitActionPoints.SpendAll` ; `TurnPhase.MissionOver` et `TurnManager.EndMission()` ; `UnitSelectionController` saute les soldats éliminés (clic et Tab).
+Autres changements : `ActionPoints.SpendAll` / `UnitActionPoints.SpendAll` (prévus pour de futures actions qui terminent le tour ; plus utilisés par le tir) ; `TurnPhase.MissionOver` et `TurnManager.EndMission()` ; `UnitSelectionController` saute les soldats éliminés (clic et Tab).
 
 Limites : les ennemis ne tirent pas encore (pas d'IA), la défaite ne peut donc pas encore arriver en jeu ; pas de son ni d'animation de tir ; la liste des personnages de la mission est lue une fois au démarrage.
 

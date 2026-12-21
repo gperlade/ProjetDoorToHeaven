@@ -15,6 +15,9 @@ namespace DoorToHeaven.Combat
     {
         private const string LogPrefix = "[ShotController] ";
 
+        /// <summary>Coût d'un tir en points d'action (GameDesign) : 1 sur 2, soit jusqu'à 2 tirs par tour.</summary>
+        public const int ShotActionCost = 1;
+
         private TargetingController targeting;
         private IRandomSource random;
 
@@ -52,10 +55,12 @@ namespace DoorToHeaven.Combat
                 return;
             }
 
-            // Le tir termine les actions du soldat (GameDesign) : il remet ses points à 0.
-            if (shooter.TryGetComponent(out UnitActionPoints points))
+            // Le tir coûte 1 point d'action. Le mode visée n'est accessible qu'avec au moins 1 point
+            // (TargetingController.CanStartAiming) : sans point, le tir est refusé par sécurité.
+            if (shooter.TryGetComponent(out UnitActionPoints points) && !points.TrySpend(ShotActionCost))
             {
-                points.SpendAll();
+                Debug.LogWarning(LogPrefix + $"{shooter.DisplayName} n'a plus de point d'action : tir annulé.", this);
+                return;
             }
 
             ShotResult result = ShotResolver.Resolve(prediction.HitChance, prediction.MinDamage, prediction.MaxDamage, random);

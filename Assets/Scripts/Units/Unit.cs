@@ -128,6 +128,15 @@ namespace DoorToHeaven.Units
             Eliminated?.Invoke(this);
         }
 
+        /// <summary>Change le nom affiché (campagne : le soldat de la base envoyé à cette position de départ).</summary>
+        public void SetDisplayName(string unitName)
+        {
+            if (!string.IsNullOrEmpty(unitName))
+            {
+                displayName = unitName;
+            }
+        }
+
         /// <summary>Outils d'éditeur : active ou coupe la teinte du corps (coupée pour les modèles 3D réalistes).</summary>
         public void SetBodyTint(bool enabled)
         {

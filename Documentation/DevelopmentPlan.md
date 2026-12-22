@@ -76,6 +76,49 @@
 | 24 | Réaction à l'alerte : déplacement gratuit vers une couverture (4 cases) qui interrompt le tour du joueur, annonce « ENNEMIS REPÉRÉS », tirs de vigilance (règles dans GameDesign.md, section « Intelligence artificielle ennemie ») | Fait |
 | 25 | Rendu des personnages : modèles 3D réalistes (Mixamo) pour les soldats et les gardes, animations (attente, marche, course, tir, accroupi à couvert, blessure, mort) (règles dans GameDesign.md, section « Rendu des personnages ») | Fait |
 
+## Phase 8 — Base, campagne et départ en mission (demandé le 2026-12-22, à valider étape par étape)
+
+Vision du Game Director : comme dans XCOM, une gestion de la base entre les missions.
+- Base souterraine vue en 3D isométrique, sur plusieurs étages : 3 étages pour commencer.
+- Construction de nouvelles salles et agrandissement de la base.
+- Salles de départ : caserne (logement des soldats), armurerie, infirmerie, salle de la porte, générateur, salle de commandement.
+- Recrutement de soldats, limité par la place disponible (lits de la caserne).
+- Argent et budget : le financement dépend des résultats des missions.
+- Départ en mission : le joueur compose une adresse de porte, choisit les membres de l'équipe et gère leur équipement.
+- Pour l'instant, une mission lance la scène CombatTest. Plus tard, les cartes seront générées de façon procédurale.
+- Plus tard : envoi d'une sonde à travers la porte avant la mission.
+
+Inspiration (recherches du 2026-12-22, base de la série dans la montagne de Cheyenne) :
+- Base très profonde (28 sous-niveaux dans la série). Administration en haut, production d'énergie à des niveaux intermédiaires.
+- Au niveau le plus bas : la salle de la porte (embarquement), avec la salle de contrôle qui la surplombe.
+- Juste au-dessus : la salle de briefing et le bureau du commandant.
+- Pour le jeu : une base originale qui reprend cet esprit (porte au fond, commandement à côté de la porte, base qui s'agrandit en profondeur), sans copier les plans de la série.
+
+Porte des étoiles (recherches du 2026-12-22) :
+- 39 symboles sur l'anneau, inspirés de constellations.
+- Une adresse de 7 symboles : les 6 premiers désignent la destination, le 7e est le point d'origine (propre à la planète de départ).
+- Les icônes des symboles seront dessinées pour le jeu (icônes originales inspirées des constellations). La liste exacte des 39 constellations sera établie au moment de l'étape 32.
+
+Étapes proposées (ordre recommandé, chacune validée avant d'être commencée) :
+
+| # | Livraison | État |
+|---|---|---|
+| 26 | Socle de la campagne : données de campagne conservées entre les scènes (argent, soldats, salles, date), scène « Base » minimale, aller-retour Base → mission CombatTest → Base avec le résultat (victoire, défaite, soldats perdus), sauvegarde à décider | Fait (écran provisoire de la base) |
+| 27 | Vue de la base : scène 3D isométrique, 3 étages en grille de salles, caméra isométrique (rotation, zoom, changement d'étage), les 6 salles de départ, fiche d'une salle au clic | À valider |
+| 28 | Construction : creuser et construire de nouvelles salles (coût, durée, emplacement, accès), énergie fournie par le générateur, agrandissement de la base | À valider |
+| 29 | Budget : argent, financement périodique selon les résultats des missions, dépenses (construction, recrutement, entretien), écran de bilan | À valider |
+| 30 | Recrutement : capacité de la caserne, recrutement de soldats (coût, classe, nom), liste des soldats de la base | À valider |
+| 31 | Préparation de l'équipe : choix des soldats qui partent (nombre maximum), équipement depuis l'armurerie (armes, armures, grenades), soldats blessés indisponibles | À valider |
+| 32 | Composer une adresse : écran de la porte avec les 39 symboles, adresses connues ou découvertes, choix de la mission, lancement vers la scène de combat | À valider |
+| 33 | Retour de mission : bilan, blessés envoyés à l'infirmerie (durée de soins), soldats perdus, effets sur le financement | À valider |
+
+Questions de game design à trancher au fil des étapes :
+- Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
+- La sauvegarde : une partie sauvegardée, plusieurs emplacements ?
+- L'énergie : une ressource limitante (générateur) ou décorative au début ?
+- Les missions : proposées par la base (liste de planètes) ou trouvées en composant librement une adresse ?
+- La défaite : ce qui se passe si le financement tombe à zéro ou si une mission échoue.
+
 ## Étapes ultérieures
 
 Elles ne seront pas commencées sans validation du Game Director :
@@ -85,6 +128,9 @@ Elles ne seront pas commencées sans validation du Game Director :
 - Campagne : gestion des soldats (noms, choix de ceux qui partent en mission).
 - Progression : compétences à débloquer (dont le Tir de précision : +20 % pour toucher, +2 dégâts, repos de 2 tours).
 - Gestion de la base.
+- Base et campagne : détaillées en Phase 8 (demandé le 2026-12-22).
+- Sonde envoyée à travers la porte avant une mission (repérage de la carte, des ennemis ou de l'environnement ; demandé le 2026-12-22).
+- Cartes de mission générées de façon procédurale (en remplacement de la scène CombatTest ; demandé le 2026-12-22).
 
 
 ## Historique
@@ -127,3 +173,5 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-22 | Armures : fichiers d'armure (Soldat et Jaffa 1 point, gardes 2), 3 dégâts classiques par point, lance Jaffa et grenades destructrices, critique qui ignore l'armure, « Absorbé », barre bleue, gardes qui visent le moins protégé ; 181 tests automatiques |
 | 2026-12-22 | Réaction à l'alerte : groupe alerté pendant le tour du joueur qui court à couvert (4 cases, gratuit), annonce et caméra sur les gardes visibles, vigilance déclenchée, réactions en chaîne ; 185 tests automatiques |
 | 2026-12-22 | Rendu des personnages : modèles Mixamo humanoïdes pour soldats et gardes, Animator commun, marche ou course selon le coût, accroupi face à la couverture, tir orienté vers la cible, blessure et mort animées ; 188 tests automatiques |
+| 2026-12-22 | Planification de la Phase 8 : base isométrique à 3 étages, salles, construction, budget, recrutement, préparation de l'équipe, composition d'adresse, retour de mission |
+| 2026-12-22 | Socle de la campagne : menu principal (Continuer, Nouvelle partie, Charger, Quitter), 3 emplacements de sauvegarde automatique, écran provisoire de la base (date, budget, soldats, rapport), 6 soldats de départ, mission CombatTest avec les soldats de la base, mort définitive, retour à la base ; 194 tests automatiques |

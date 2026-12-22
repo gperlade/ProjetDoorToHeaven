@@ -1,0 +1,67 @@
+using System.Collections.Generic;
+
+namespace DoorToHeaven.Campaign
+{
+    /// <summary>
+    /// Partie en cours, gardée en mémoire pendant les changements de scène (menu → base → mission → base).
+    /// Classe statique : ses valeurs ne sont pas effacées quand Unity charge une autre scène.
+    /// Hors campagne (scène de combat lancée directement dans l'éditeur), Current est null : rien ne change pour le combat.
+    /// </summary>
+    public static class CampaignSession
+    {
+        private static readonly List<int> pendingSquad = new List<int>();
+
+        /// <summary>Partie en cours (null hors campagne).</summary>
+        public static CampaignState Current { get; private set; }
+
+        /// <summary>Emplacement de sauvegarde de la partie (0 : partie d'essai, jamais sauvegardée).</summary>
+        public static int ActiveSlot { get; private set; }
+
+        /// <summary>Vrai entre le départ en mission et le retour à la base.</summary>
+        public static bool IsMissionInProgress { get; private set; }
+
+        /// <summary>Soldats envoyés dans la mission en cours (identifiants, dans l'ordre des positions de départ).</summary>
+        public static IReadOnlyList<int> PendingSquad => pendingSquad;
+
+        public static bool HasCampaign => Current != null;
+
+        /// <summary>Démarre (nouvelle partie) ou reprend (chargement) une campagne.</summary>
+        public static void Begin(CampaignState state, int slot)
+        {
+            Current = state;
+            ActiveSlot = slot;
+            IsMissionInProgress = false;
+            pendingSquad.Clear();
+        }
+
+        /// <summary>Quitte la campagne (retour au menu principal).</summary>
+        public static void End()
+        {
+            Current = null;
+            ActiveSlot = 0;
+            IsMissionInProgress = false;
+            pendingSquad.Clear();
+        }
+
+        /// <summary>Départ en mission avec ces soldats.</summary>
+        public static void BeginMission(IEnumerable<int> squad)
+        {
+            pendingSquad.Clear();
+            pendingSquad.AddRange(squad);
+            IsMissionInProgress = Current != null && pendingSquad.Count > 0;
+        }
+
+        /// <summary>Fin de mission : applique le bilan à la partie. Retourne false hors campagne ou si la mission est déjà terminée.</summary>
+        public static bool CompleteMission(MissionReport report, int durationDays)
+        {
+            if (!IsMissionInProgress || Current == null)
+            {
+                return false;
+            }
+            CampaignRules.ApplyMissionResult(Current, report, durationDays);
+            IsMissionInProgress = false;
+            pendingSquad.Clear();
+            return true;
+        }
+    }
+}

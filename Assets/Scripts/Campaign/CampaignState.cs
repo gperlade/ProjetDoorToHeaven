@@ -1,0 +1,108 @@
+using System;
+using System.Collections.Generic;
+
+namespace DoorToHeaven.Campaign
+{
+    /// <summary>État d'un soldat de la base.</summary>
+    public enum SoldierStatus
+    {
+        /// <summary>Disponible pour partir en mission.</summary>
+        Active = 0,
+        /// <summary>Mort au combat : la mort est définitive (GameDesign, « Base et campagne »).</summary>
+        Dead = 1
+    }
+
+    /// <summary>
+    /// Un soldat de la campagne, tel qu'il est sauvegardé. La classe est désignée par le nom de son fichier
+    /// de données (ex. « Class_Soldat ») : CampaignSettings retrouve le fichier correspondant.
+    /// </summary>
+    [Serializable]
+    public sealed class SoldierRecord
+    {
+        public int id;
+        public string name;
+        public string classId;
+        public SoldierStatus status;
+        public int missions;
+
+        public bool IsAlive => status != SoldierStatus.Dead;
+    }
+
+    /// <summary>
+    /// Toutes les données d'une campagne, sauvegardées dans un fichier (CampaignSaveSystem).
+    /// Classe C# simple (pas un composant Unity) : elle survit aux changements de scène dans CampaignSession.
+    /// Les champs sont publics pour JsonUtility ; ils ne sont modifiés que par CampaignRules.
+    /// </summary>
+    [Serializable]
+    public sealed class CampaignState
+    {
+        /// <summary>Version du format de sauvegarde (pour adapter les anciennes sauvegardes plus tard).</summary>
+        public int version = 1;
+
+        /// <summary>Date de départ de la campagne (jour 0).</summary>
+        public int startYear;
+        public int startMonth;
+        public int startDay;
+
+        /// <summary>Jours écoulés depuis le début de la campagne.</summary>
+        public int day;
+
+        /// <summary>Budget disponible, en dollars.</summary>
+        public long budget;
+
+        public int nextSoldierId = 1;
+        public int missionsWon;
+        public int missionsLost;
+        public List<SoldierRecord> soldiers = new List<SoldierRecord>();
+
+        /// <summary>Bilan de la dernière mission (vide avant la première).</summary>
+        public MissionReport lastMission;
+
+        /// <summary>Moment de la dernière sauvegarde (heure réelle, en ticks UTC) : sert à « Continuer ».</summary>
+        public long savedAtUtcTicks;
+
+        /// <summary>Date du jour dans la campagne.</summary>
+        public DateTime CurrentDate => new DateTime(startYear, startMonth, startDay).AddDays(day);
+
+        public int LivingSoldierCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (SoldierRecord soldier in soldiers)
+                {
+                    if (soldier.IsAlive)
+                    {
+                        count++;
+                    }
+                }
+                return count;
+            }
+        }
+
+        public SoldierRecord FindSoldier(int id)
+        {
+            foreach (SoldierRecord soldier in soldiers)
+            {
+                if (soldier.id == id)
+                {
+                    return soldier;
+                }
+            }
+            return null;
+        }
+    }
+
+    /// <summary>Résultat d'une mission, rapporté de la scène de combat vers la base.</summary>
+    [Serializable]
+    public sealed class MissionReport
+    {
+        public bool victory;
+        public int turns;
+        public List<int> sentSoldierIds = new List<int>();
+        public List<int> deadSoldierIds = new List<int>();
+
+        /// <summary>Vrai si ce bilan décrit une vraie mission (JsonUtility recrée un objet vide sinon).</summary>
+        public bool IsValid => sentSoldierIds != null && sentSoldierIds.Count > 0;
+    }
+}

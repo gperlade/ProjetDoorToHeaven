@@ -521,6 +521,20 @@ Une compétence active et une passive par classe. Chaque compétence active a so
 - À la mort, l'animation de mort est jouée, puis le corps disparaît.
 - Taille des modèles : ramenés à 1,80 m (cases de 1 m).
 
+## Base et campagne (validé le 2026-12-22)
+
+Vision d'ensemble et étapes : DevelopmentPlan.md, Phase 8.
+
+- Temps : des jours qui passent, avec un calendrier (comme XCOM). Départ le 1 janvier 2027. Une mission dure 1 jour pour l'instant ; la construction, les soins et le financement compteront en jours.
+- Sauvegarde : 3 emplacements. La partie est sauvegardée automatiquement dans son emplacement (nouvelle partie, fin de mission). La fin de mission est sauvegardée tout de suite : quitter le jeu ne permet pas d'annuler les pertes.
+- Menu principal au démarrage : Continuer (dernière partie sauvegardée), Nouvelle partie (choix de l'emplacement ; écraser une partie demande un second clic), Charger, Quitter.
+- Soldats de départ : 6 soldats, un de chaque classe plus un Soldat (Assaut éclair) et un Scientifique : Alpha (Soldat), Bravo (Scientifique), Charlie (Jaffa), Delta (Archéologue), Echo (Soldat), Foxtrot (Scientifique).
+- Mort définitive : un soldat éliminé en mission disparaît de la campagne (affiché « Mort au combat » dans la liste).
+- Monnaie : dollars (« Budget : 1 000 000 $ » au départ).
+- Écran provisoire de la base (en attendant la vue 3D isométrique) : date, budget, liste des soldats, rapport de la dernière mission, équipe de la prochaine mission, bouton « LANCER LA MISSION », retour au menu principal.
+- Mission : pour l'instant la scène CombatTest, avec les 4 premiers soldats vivants (le choix de l'équipe viendra à l'étape 31). En fin de mission, « RETOUR À LA BASE » remplace « RECOMMENCER ».
+- Les survivants reviennent en pleine forme jusqu'à l'infirmerie (étape 33).
+
 ## Interface
 
 - Informations affichées : nom du soldat sélectionné, ses points d'action restants, numéro du tour, bouton « Fin de tour ».

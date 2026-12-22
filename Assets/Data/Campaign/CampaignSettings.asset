@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df4822a7822406c48a9faa1cb3a4cea5, type: 3}
+  m_Name: CampaignSettings
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.CampaignSettings
+  startingBudget: 1000000
+  startYear: 2027
+  startMonth: 1
+  startDay: 1
+  startingSoldiers:
+  - name: Alpha
+    soldierClass: {fileID: 11400000, guid: 21e4afcc5b70bf740bafcbbee687f381, type: 2}
+  - name: Bravo
+    soldierClass: {fileID: 11400000, guid: 860ea5c8f6be59a49a6cadc3b585f56d, type: 2}
+  - name: Charlie
+    soldierClass: {fileID: 11400000, guid: 65067aeafe279344f8beaa393afca30c, type: 2}
+  - name: Delta
+    soldierClass: {fileID: 11400000, guid: dcf1ca1b65440d84bb9d781d44b1cdae, type: 2}
+  - name: Echo
+    soldierClass: {fileID: 11400000, guid: 21e4afcc5b70bf740bafcbbee687f381, type: 2}
+  - name: Foxtrot
+    soldierClass: {fileID: 11400000, guid: 860ea5c8f6be59a49a6cadc3b585f56d, type: 2}
+  classes:
+  - {fileID: 11400000, guid: 21e4afcc5b70bf740bafcbbee687f381, type: 2}
+  - {fileID: 11400000, guid: 860ea5c8f6be59a49a6cadc3b585f56d, type: 2}
+  - {fileID: 11400000, guid: 65067aeafe279344f8beaa393afca30c, type: 2}
+  - {fileID: 11400000, guid: dcf1ca1b65440d84bb9d781d44b1cdae, type: 2}
+  missionDurationDays: 1
+  missionSquadSize: 4
+  mainMenuScene: MainMenu
+  baseScene: Base
+  missionScene: CombatTest
+  saveSlotCount: 3

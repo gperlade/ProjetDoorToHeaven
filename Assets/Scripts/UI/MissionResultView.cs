@@ -1,3 +1,4 @@
+using DoorToHeaven.Campaign;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
 using UnityEngine;
@@ -9,6 +10,7 @@ namespace DoorToHeaven.UI
     /// <summary>
     /// Écran de fin de mission, placé sur le Canvas de l'interface : « VICTOIRE » ou « DÉFAITE »,
     /// le nombre de tours, et un bouton « Recommencer » qui recharge la scène.
+    /// En campagne, « Retour à la base » remplace « Recommencer » (les pertes sont définitives).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class MissionResultView : MonoBehaviour
@@ -23,12 +25,19 @@ namespace DoorToHeaven.UI
         [SerializeField] private Text titleLabel;
         [SerializeField] private Text subtitleLabel;
         [SerializeField] private Button restartButton;
+        [Tooltip("Bouton « Retour à la base », affiché seulement en campagne.")]
+        [SerializeField] private Button returnToBaseButton;
+        [Tooltip("Lien avec la campagne. Si vide, il est recherché.")]
+        [SerializeField] private CampaignMissionBridge campaignBridge;
         [SerializeField] private Color victoryColor = new Color(0.45f, 0.95f, 0.55f);
         [SerializeField] private Color defeatColor = new Color(1f, 0.35f, 0.3f);
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(MissionController missionController, TurnManager turns, GameObject panelRoot, Text title, Text subtitle, Button restart)
+        public void Configure(MissionController missionController, TurnManager turns, GameObject panelRoot, Text title, Text subtitle, Button restart,
+            Button returnToBase = null, CampaignMissionBridge bridge = null)
         {
+            returnToBaseButton = returnToBase;
+            campaignBridge = bridge;
             mission = missionController;
             turnManager = turns;
             panel = panelRoot;
@@ -47,6 +56,10 @@ namespace DoorToHeaven.UI
             {
                 turnManager = FindAnyObjectByType<TurnManager>();
             }
+            if (campaignBridge == null)
+            {
+                campaignBridge = FindAnyObjectByType<CampaignMissionBridge>();
+            }
             if (panel != null)
             {
                 panel.SetActive(false);
@@ -63,6 +76,10 @@ namespace DoorToHeaven.UI
             {
                 restartButton.onClick.AddListener(Restart);
             }
+            if (returnToBaseButton != null)
+            {
+                returnToBaseButton.onClick.AddListener(ReturnToBase);
+            }
         }
 
         private void OnDisable()
@@ -74,6 +91,10 @@ namespace DoorToHeaven.UI
             if (restartButton != null)
             {
                 restartButton.onClick.RemoveListener(Restart);
+            }
+            if (returnToBaseButton != null)
+            {
+                returnToBaseButton.onClick.RemoveListener(ReturnToBase);
             }
         }
 
@@ -92,9 +113,26 @@ namespace DoorToHeaven.UI
                 string reason = victory ? "Tous les gardes ont été éliminés" : "Toute l'escouade a été éliminée";
                 subtitleLabel.text = turns > 0 ? $"{reason}, en {turns} tour{(turns > 1 ? "s" : "")}." : reason + ".";
             }
+            bool campaign = campaignBridge != null && campaignBridge.IsCampaignMission;
+            if (restartButton != null)
+            {
+                restartButton.gameObject.SetActive(!campaign);
+            }
+            if (returnToBaseButton != null)
+            {
+                returnToBaseButton.gameObject.SetActive(campaign);
+            }
             if (panel != null)
             {
                 panel.SetActive(true);
+            }
+        }
+
+        private void ReturnToBase()
+        {
+            if (campaignBridge != null)
+            {
+                campaignBridge.ReturnToBase();
             }
         }
 

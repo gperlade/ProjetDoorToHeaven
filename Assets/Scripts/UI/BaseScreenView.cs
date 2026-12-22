@@ -1,0 +1,180 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using DoorToHeaven.Campaign;
+using DoorToHeaven.Units;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace DoorToHeaven.UI
+{
+    /// <summary>
+    /// Écran provisoire de la base (scène Base), en attendant la vue 3D isométrique (étape 27) :
+    /// date, budget, liste des soldats, bilan de la dernière mission, bouton de départ en mission et retour au menu.
+    /// La partie est sauvegardée automatiquement (nouvelle partie, fin de mission) : il n'y a pas de bouton « Sauvegarder ».
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class BaseScreenView : MonoBehaviour
+    {
+        private const string LogPrefix = "[BaseScreenView] ";
+        private const string DeadColor = "#8A8A8A";
+        private const string SquadColor = "#7FD7FF";
+
+        [SerializeField] private CampaignSettings settings;
+        [SerializeField] private Text dateLabel;
+        [SerializeField] private Text budgetLabel;
+        [SerializeField] private Text soldiersLabel;
+        [SerializeField] private Text reportLabel;
+        [SerializeField] private Text squadLabel;
+        [SerializeField] private Text saveLabel;
+        [SerializeField] private Button launchButton;
+        [SerializeField] private Button menuButton;
+
+        private readonly List<int> nextSquad = new List<int>();
+
+        /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
+        public void Configure(CampaignSettings campaignSettings, Text date, Text budget, Text soldiers, Text report, Text squad, Text save,
+            Button launch, Button menu)
+        {
+            settings = campaignSettings;
+            dateLabel = date;
+            budgetLabel = budget;
+            soldiersLabel = soldiers;
+            reportLabel = report;
+            squadLabel = squad;
+            saveLabel = save;
+            launchButton = launch;
+            menuButton = menu;
+        }
+
+        /// <summary>
+        /// Liste des soldats, un par ligne : « Alpha — Soldat — 2 missions ». Les morts sont grisés,
+        /// les soldats de la prochaine équipe sont en bleu.
+        /// </summary>
+        public static string FormatSoldierList(CampaignState state, Func<string, string> className, ICollection<int> squad)
+        {
+            if (state == null || state.soldiers.Count == 0)
+            {
+                return "Aucun soldat.";
+            }
+
+            var builder = new StringBuilder();
+            foreach (SoldierRecord soldier in state.soldiers)
+            {
+                string classLabel = className != null ? className(soldier.classId) : soldier.classId;
+                string line = soldier.IsAlive
+                    ? $"{soldier.name} — {classLabel} — {soldier.missions} mission{(soldier.missions > 1 ? "s" : string.Empty)}"
+                    : $"{soldier.name} — {classLabel} — Mort au combat";
+                string color = !soldier.IsAlive ? DeadColor : squad != null && squad.Contains(soldier.id) ? SquadColor : null;
+                if (builder.Length > 0)
+                {
+                    builder.Append('\n');
+                }
+                builder.Append(color != null ? $"<color={color}>{line}</color>" : line);
+            }
+            return builder.ToString();
+        }
+
+        /// <summary>« Équipe : Alpha, Bravo, Charlie, Delta » ou un message si plus aucun soldat ne peut partir.</summary>
+        public static string FormatSquad(CampaignState state, IReadOnlyList<int> squad)
+        {
+            if (squad == null || squad.Count == 0)
+            {
+                return "Aucun soldat disponible : impossible de partir en mission.";
+            }
+
+            var builder = new StringBuilder("Équipe : ");
+            for (int i = 0; i < squad.Count; i++)
+            {
+                SoldierRecord soldier = state.FindSoldier(squad[i]);
+                builder.Append(i > 0 ? ", " : string.Empty).Append(soldier != null ? soldier.name : "?");
+            }
+            return builder.ToString();
+        }
+
+        private void Awake()
+        {
+            if (settings == null)
+            {
+                Debug.LogError(LogPrefix + "Réglages de campagne manquants.", this);
+                enabled = false;
+                return;
+            }
+
+            // Scène lancée directement dans l'éditeur : partie d'essai, jamais sauvegardée.
+            if (!CampaignSession.HasCampaign)
+            {
+                Debug.LogWarning(LogPrefix + "Aucune partie chargée : partie d'essai non sauvegardée (lancez le jeu depuis la scène MainMenu).", this);
+                CampaignSession.Begin(CampaignRules.CreateNew(settings), 0);
+            }
+        }
+
+        private void OnEnable()
+        {
+            launchButton?.onClick.AddListener(LaunchMission);
+            menuButton?.onClick.AddListener(BackToMenu);
+        }
+
+        private void OnDisable()
+        {
+            launchButton?.onClick.RemoveListener(LaunchMission);
+            menuButton?.onClick.RemoveListener(BackToMenu);
+        }
+
+        private void Start()
+        {
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            CampaignState state = CampaignSession.Current;
+            nextSquad.Clear();
+            nextSquad.AddRange(CampaignRules.ChooseMissionSquad(state, settings.MissionSquadSize));
+
+            SetText(dateLabel, CampaignRules.FormatDate(state.CurrentDate));
+            SetText(budgetLabel, "Budget : " + CampaignRules.FormatBudget(state.budget));
+            SetText(soldiersLabel, FormatSoldierList(state, GetClassName, nextSquad));
+            SetText(reportLabel, "Dernière mission : " + CampaignRules.FormatMissionReport(state, state.lastMission));
+            SetText(squadLabel, FormatSquad(state, nextSquad));
+            SetText(saveLabel, CampaignSession.ActiveSlot > 0
+                ? $"Sauvegarde automatique : emplacement {CampaignSession.ActiveSlot}"
+                : "Partie d'essai : non sauvegardée");
+            if (launchButton != null)
+            {
+                launchButton.interactable = nextSquad.Count > 0;
+            }
+        }
+
+        private string GetClassName(string classId)
+        {
+            SoldierClassData classData = settings.FindClass(classId);
+            return classData != null ? classData.DisplayName : classId;
+        }
+
+        private void LaunchMission()
+        {
+            if (nextSquad.Count == 0)
+            {
+                return;
+            }
+            CampaignSession.BeginMission(nextSquad);
+            SceneManager.LoadScene(settings.MissionScene);
+        }
+
+        private void BackToMenu()
+        {
+            CampaignSession.End();
+            SceneManager.LoadScene(settings.MainMenuScene);
+        }
+
+        private static void SetText(Text label, string value)
+        {
+            if (label != null)
+            {
+                label.text = value;
+            }
+        }
+    }
+}

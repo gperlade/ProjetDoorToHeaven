@@ -1,0 +1,144 @@
+using System.Collections.Generic;
+using DoorToHeaven.Combat;
+using DoorToHeaven.Core;
+using DoorToHeaven.Units;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace DoorToHeaven.Campaign
+{
+    /// <summary>
+    /// Lien entre la campagne et la scène de combat, placé sur l'objet "Campaign" de la scène.
+    /// Au chargement (avant tous les autres scripts) : les soldats de la scène prennent le nom et la classe
+    /// des soldats envoyés en mission ; les positions de départ en trop sont retirées.
+    /// À la fin de la mission : le bilan (victoire, morts) est appliqué à la campagne et sauvegardé tout de suite,
+    /// puis ReturnToBase charge la scène de la base.
+    /// Hors campagne (scène lancée directement dans l'éditeur), il ne fait rien.
+    /// </summary>
+    [DefaultExecutionOrder(-1000)] // avant UnitSelectionController, UnitClass et MissionController
+    [DisallowMultipleComponent]
+    public sealed class CampaignMissionBridge : MonoBehaviour
+    {
+        private const string LogPrefix = "[CampaignMissionBridge] ";
+
+        [SerializeField] private CampaignSettings settings;
+        [Tooltip("Objet parent des soldats (\"Squad\"), dans l'ordre des positions de départ.")]
+        [SerializeField] private Transform squadRoot;
+        [SerializeField] private MissionController mission;
+        [SerializeField] private TurnManager turnManager;
+
+        /// <summary>Soldat de la campagne joué par chaque personnage de la scène.</summary>
+        private readonly Dictionary<Unit, int> soldierIds = new Dictionary<Unit, int>();
+        private readonly List<int> sentIds = new List<int>();
+
+        /// <summary>Vrai si cette mission fait partie d'une campagne (l'écran de fin propose alors le retour à la base).</summary>
+        public bool IsCampaignMission { get; private set; }
+
+        /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
+        public void Configure(CampaignSettings campaignSettings, Transform squad, MissionController missionController, TurnManager turns)
+        {
+            settings = campaignSettings;
+            squadRoot = squad;
+            mission = missionController;
+            turnManager = turns;
+        }
+
+        private void Awake()
+        {
+            IsCampaignMission = CampaignSession.IsMissionInProgress && settings != null && squadRoot != null;
+            if (!IsCampaignMission)
+            {
+                return;
+            }
+
+            // Les personnages sont désactivés AVANT leur propre Awake : les autres systèmes ne les voient jamais.
+            var units = new List<Unit>();
+            squadRoot.GetComponentsInChildren(true, units);
+            IReadOnlyList<int> squad = CampaignSession.PendingSquad;
+            for (int i = 0; i < units.Count; i++)
+            {
+                SoldierRecord record = i < squad.Count ? CampaignSession.Current.FindSoldier(squad[i]) : null;
+                if (record == null)
+                {
+                    units[i].gameObject.SetActive(false);
+                    continue;
+                }
+
+                units[i].SetDisplayName(record.name);
+                SoldierClassData classData = settings.FindClass(record.classId);
+                if (classData != null && units[i].TryGetComponent(out UnitClass unitClass))
+                {
+                    unitClass.Configure(classData);
+                }
+                else if (classData == null)
+                {
+                    Debug.LogWarning(LogPrefix + $"Classe « {record.classId} » inconnue pour {record.name} : la classe de la scène est gardée.", this);
+                }
+                soldierIds[units[i]] = record.id;
+                sentIds.Add(record.id);
+            }
+            Debug.Log(LogPrefix + $"Mission de campagne : {sentIds.Count} soldats envoyés.", this);
+        }
+
+        private void OnEnable()
+        {
+            if (mission != null)
+            {
+                mission.MissionEnded += OnMissionEnded;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (mission != null)
+            {
+                mission.MissionEnded -= OnMissionEnded;
+            }
+        }
+
+        /// <summary>Retour à la base (bouton de l'écran de fin de mission).</summary>
+        public void ReturnToBase()
+        {
+            if (settings == null)
+            {
+                return;
+            }
+            SceneManager.LoadScene(settings.BaseScene);
+        }
+
+        private void OnMissionEnded(MissionOutcome outcome)
+        {
+            if (!IsCampaignMission)
+            {
+                return;
+            }
+
+            var report = new MissionReport
+            {
+                victory = outcome == MissionOutcome.Victory,
+                turns = turnManager != null ? turnManager.TurnNumber : 0
+            };
+            report.sentSoldierIds.AddRange(sentIds);
+            foreach (KeyValuePair<Unit, int> pair in soldierIds)
+            {
+                if (pair.Key == null || pair.Key.IsEliminated)
+                {
+                    report.deadSoldierIds.Add(pair.Value);
+                }
+            }
+
+            if (!CampaignSession.CompleteMission(report, settings.MissionDurationDays))
+            {
+                return;
+            }
+
+            // Sauvegarde immédiate : quitter le jeu maintenant ne permet pas d'annuler les pertes.
+            int slot = CampaignSession.ActiveSlot;
+            if (slot > 0)
+            {
+                CampaignSaveSystem.CreateDefault(settings.SaveSlotCount).Save(slot, CampaignSession.Current);
+            }
+            Debug.Log(LogPrefix + CampaignRules.FormatMissionReport(CampaignSession.Current, report), this);
+        }
+    }
+}

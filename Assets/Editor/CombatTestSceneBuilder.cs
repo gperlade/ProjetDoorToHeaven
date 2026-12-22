@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using DoorToHeaven.AI;
+using DoorToHeaven.Campaign;
 using DoorToHeaven.CameraSystem;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
@@ -41,7 +42,7 @@ namespace DoorToHeaven.EditorTools
         private const string LogPrefix = "[CombatTestSceneBuilder] ";
 
         // Emplacements des fichiers
-        private const string MapPath = "Assets/Data/Maps/ForestTest.txt";
+        internal const string MapPath = "Assets/Data/Maps/ForestTest.txt";
         private const string SampleScenePath = "Assets/Scenes/SampleScene.unity";
         private const string ScenePath = "Assets/Scenes/CombatTest/CombatTest.unity";
         private const string TerrainDataPath = "Assets/Scenes/CombatTest/CombatTest_TerrainData.asset";
@@ -135,20 +136,20 @@ namespace DoorToHeaven.EditorTools
         private const float PathLineWidth = 0.08f;
 
         // Interface : résolution de référence (elle s'adapte aux autres tailles d'écran), marges et couleurs
-        private static readonly Vector2 HudReferenceResolution = new Vector2(1920f, 1080f);
+        internal static readonly Vector2 HudReferenceResolution = new Vector2(1920f, 1080f);
         private const float HudMargin = 24f;
         private const int ActionButtonFontSize = 22; // texte réduit : les 5 actions tiennent sur une ligne
-        private const string BuiltinFontName = "LegacyRuntime.ttf";
-        private static readonly Color HudPanelColor = new Color(0f, 0f, 0f, 0.55f);
-        private static readonly Color HudTextColor = new Color(0.92f, 0.94f, 0.96f);
-        private static readonly Color EndTurnButtonColor = new Color(0.12f, 0.30f, 0.42f, 0.95f);
+        internal const string BuiltinFontName = "LegacyRuntime.ttf";
+        internal static readonly Color HudPanelColor = new Color(0f, 0f, 0f, 0.55f);
+        internal static readonly Color HudTextColor = new Color(0.92f, 0.94f, 0.96f);
+        internal static readonly Color EndTurnButtonColor = new Color(0.12f, 0.30f, 0.42f, 0.95f);
         private static readonly Color EnemyBannerColor = new Color(0.45f, 0.05f, 0.04f, 0.80f);
         private static readonly Color AimButtonColor = new Color(0.42f, 0.14f, 0.10f, 0.95f);
         private static readonly Color OverwatchButtonColor = new Color(0.10f, 0.32f, 0.20f, 0.95f);
         private static readonly Color HunkerButtonColor = new Color(0.20f, 0.27f, 0.36f, 0.95f);
         private static readonly Color ReloadButtonColor = new Color(0.34f, 0.28f, 0.14f, 0.95f);
         private static readonly Color HitChanceTextColor = new Color(1.00f, 0.85f, 0.30f);
-        private static readonly Color HintTextColor = new Color(0.70f, 0.72f, 0.75f);
+        internal static readonly Color HintTextColor = new Color(0.70f, 0.72f, 0.75f);
         private static readonly Color MissionResultOverlayColor = new Color(0f, 0f, 0f, 0.70f);
         private static readonly Color DetailsVeilColor = new Color(0f, 0f, 0f, 0.55f);       // voile de la fenêtre de détail (F1)
         private static readonly Color DetailsWindowColor = new Color(0.06f, 0.08f, 0.11f, 0.96f); // fond de la fenêtre de détail
@@ -342,6 +343,10 @@ namespace DoorToHeaven.EditorTools
             // Mission : surveille les éliminations et déclare la victoire ou la défaite.
             var mission = new GameObject("Mission").AddComponent<MissionController>();
             mission.Configure(turnManager);
+
+            // Campagne : les soldats envoyés depuis la base remplacent ceux de la scène ; le bilan revient à la base.
+            CampaignSettings campaignSettings = CampaignScenesBuilder.GetOrCreateSettings(soldierClasses, layout.SoldierStarts.Count);
+            new GameObject("Campaign").AddComponent<CampaignMissionBridge>().Configure(campaignSettings, selection.transform, mission, turnManager);
 
             // Intelligence artificielle des gardes : alerte collective et déroulé du tour ennemi.
             LayerMask sightBlockers = (1 << groundLayer) | (1 << obstacleLayer);
@@ -2037,6 +2042,10 @@ namespace DoorToHeaven.EditorTools
             resultSubtitle.rectTransform.anchoredPosition = new Vector2(0f, 10f);
             Button restartButton = CreateUiButton("RestartButton", resultRect, uiLayer, font, new Vector2(0.5f, 0.5f),
                 new Vector2(0f, -110f), new Vector2(360f, 90f), EndTurnButtonColor, "RECOMMENCER", out _);
+            // En campagne, ce bouton remplace « Recommencer » (même place).
+            Button returnToBaseButton = CreateUiButton("ReturnToBaseButton", resultRect, uiLayer, font, new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -110f), new Vector2(420f, 90f), EndTurnButtonColor, "RETOUR À LA BASE", out _);
+            returnToBaseButton.gameObject.SetActive(false);
             resultPanel.SetActive(false);
 
             canvasObject.AddComponent<TacticalHud>().Configure(turnManager, selection, turnText, unitNameText, actionPointsText, endTurnButton, enemyBanner.gameObject, ammoText);
@@ -2074,7 +2083,7 @@ namespace DoorToHeaven.EditorTools
             speedTitle.rectTransform.anchoredPosition = new Vector2(-HudMargin - speedButtons.Length * (speedButtonSize + speedButtonSpacing) - 4f, -HudMargin);
             speedTitle.rectTransform.sizeDelta = new Vector2(140f, 52f);
             canvasObject.AddComponent<GameSpeedHud>().Configure(gameSpeed, speedButtons, SpeedButtonColor, SpeedButtonSelectedColor);
-            canvasObject.AddComponent<MissionResultView>().Configure(mission, turnManager, resultPanel, resultTitle, resultSubtitle, restartButton);
+            canvasObject.AddComponent<MissionResultView>().Configure(mission, turnManager, resultPanel, resultTitle, resultSubtitle, restartButton, returnToBaseButton);
             canvasObject.AddComponent<EnemyActionAnnouncer>().Configure(enemyTurn, turnManager, announcePanel.gameObject, announceText, reactionFire,
                 enemyTurn.GetComponent<EnemyAlertReaction>());
             canvasObject.AddComponent<InterruptionBlocker>().Configure(enemyTurn.GetComponent<EnemyAlertReaction>(), interruptionBlocker);
@@ -2264,7 +2273,7 @@ namespace DoorToHeaven.EditorTools
             return rect;
         }
 
-        private static Button CreateUiButton(string objectName, Transform parent, int layer, Font font, Vector2 anchor, Vector2 position,
+        internal static Button CreateUiButton(string objectName, Transform parent, int layer, Font font, Vector2 anchor, Vector2 position,
             Vector2 size, Color color, string label, out Text labelText, int fontSize = 30)
         {
             RectTransform rect = CreateUiPanel(objectName, parent, layer, anchor, position, size, color);
@@ -2287,7 +2296,7 @@ namespace DoorToHeaven.EditorTools
         /// Panneau rectangulaire de couleur unie. L'ancre et le pivot sont au même coin (ou bord) de l'écran :
         /// la position est alors simplement le décalage depuis ce coin.
         /// </summary>
-        private static RectTransform CreateUiPanel(string objectName, Transform parent, int layer, Vector2 anchor, Vector2 position, Vector2 size, Color color)
+        internal static RectTransform CreateUiPanel(string objectName, Transform parent, int layer, Vector2 anchor, Vector2 position, Vector2 size, Color color)
         {
             var panel = new GameObject(objectName, typeof(RectTransform)) { layer = layer };
             var rect = (RectTransform)panel.transform;
@@ -2302,7 +2311,7 @@ namespace DoorToHeaven.EditorTools
             return rect;
         }
 
-        private static Text CreateUiText(string objectName, Transform parent, int layer, Font font, int fontSize, FontStyle style, TextAnchor alignment, string content)
+        internal static Text CreateUiText(string objectName, Transform parent, int layer, Font font, int fontSize, FontStyle style, TextAnchor alignment, string content)
         {
             var textObject = new GameObject(objectName, typeof(RectTransform)) { layer = layer };
             textObject.transform.SetParent(parent, false);
@@ -2322,7 +2331,7 @@ namespace DoorToHeaven.EditorTools
         }
 
         /// <summary>Étire l'élément sur tout son parent, avec des marges (offsetMin : gauche/bas, offsetMax : droite/haut).</summary>
-        private static void StretchInParent(RectTransform rect, Vector2 offsetMin, Vector2 offsetMax)
+        internal static void StretchInParent(RectTransform rect, Vector2 offsetMin, Vector2 offsetMax)
         {
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
@@ -2335,7 +2344,7 @@ namespace DoorToHeaven.EditorTools
         // Build settings
         // ------------------------------------------------------------------
 
-        private static void AddSceneToBuildSettings(string scenePath)
+        internal static void AddSceneToBuildSettings(string scenePath)
         {
             // Une scène régénérée reçoit un nouvel identifiant (GUID). Unity ne détecte pas le changement
             // si on remplace l'entrée par une autre au même chemin : on la retire d'abord, puis on

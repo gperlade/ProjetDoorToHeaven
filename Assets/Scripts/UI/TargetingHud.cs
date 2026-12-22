@@ -9,15 +9,15 @@ namespace DoorToHeaven.UI
 {
     /// <summary>
     /// Interface de la visée, placée sur le Canvas "TacticalHud" :
-    /// - bouton "TIRER (1)" au-dessus du bouton "Fin de tour" (il devient "ANNULER (Échap)" en mode visée) ;
+    /// - bouton "TIRER (1)", 1er de la ligne d'actions en bas au centre (il devient "ANNULER (Échap)" en mode visée) ;
     /// - panneau de visée en bas au centre : cible, chance de toucher, détail des bonus et malus, dégâts, critique.
     /// Les textes ne sont mis à jour que lorsque la visée change.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class TargetingHud : MonoBehaviour
     {
-        private const string AimButtonLabel = "TIRER\n<size=20>(1)</size>";
-        private const string CancelButtonLabel = "ANNULER\n<size=20>(Échap)</size>";
+        private const string AimButtonLabel = "TIRER\n<size=16>(1)</size>";
+        private const string CancelButtonLabel = "ANNULER\n<size=16>(Échap)</size>";
 
         [Tooltip("Contrôleur de visée. Si vide, celui de la scène est recherché.")]
         [SerializeField] private TargetingController targeting;

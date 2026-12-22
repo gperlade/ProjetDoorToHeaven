@@ -8,15 +8,15 @@ namespace DoorToHeaven.UI
 {
     /// <summary>
     /// Interface de la vigilance, placée sur le Canvas "TacticalHud" :
-    /// - bouton "VIGILANCE (2)" au-dessus du bouton "TIRER" (il devient "ANNULER (Échap)" pendant le choix) ;
+    /// - bouton "VIGILANCE (2)" dans la ligne d'actions en bas au centre (2e) (il devient "ANNULER (Échap)" pendant le choix) ;
     /// - panneau d'aide en bas au centre pendant le choix : consignes et nombre de gardes surveillés.
     /// Les textes ne sont mis à jour que lorsque le choix change.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class OverwatchHud : MonoBehaviour
     {
-        private const string OverwatchButtonLabel = "VIGILANCE\n<size=20>(2)</size>";
-        private const string CancelButtonLabel = "ANNULER\n<size=20>(Échap)</size>";
+        private const string OverwatchButtonLabel = "VIGILANCE\n<size=16>(2)</size>";
+        private const string CancelButtonLabel = "ANNULER\n<size=16>(Échap)</size>";
 
         [Tooltip("Contrôleur de vigilance. Si vide, celui de la scène est recherché.")]
         [SerializeField] private OverwatchController overwatch;

@@ -17,7 +17,7 @@ namespace DoorToHeaven.UI
     [DisallowMultipleComponent]
     public sealed class GrenadeHud : MonoBehaviour
     {
-        private const string CancelButtonLabel = "ANNULER\n<size=20>(Échap)</size>";
+        private const string CancelButtonLabel = "ANNULER\n<size=16>(Échap)</size>";
         private const string WarningColor = "#FF8A70";
 
         [Tooltip("Visée de la grenade. Si vide, celle de la scène est recherchée.")]
@@ -53,7 +53,7 @@ namespace DoorToHeaven.UI
         /// <summary>Texte du bouton hors visée : « GRENADE (5) ×1 » (public pour les tests).</summary>
         public static string FormatButtonLabel(int remainingGrenades)
         {
-            return "GRENADE ×" + Mathf.Max(0, remainingGrenades) + "\n<size=20>(5)</size>";
+            return "GRENADE ×" + Mathf.Max(0, remainingGrenades) + "\n<size=16>(5)</size>";
         }
 
         private void Awake()

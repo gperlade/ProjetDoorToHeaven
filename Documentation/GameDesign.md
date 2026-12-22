@@ -239,7 +239,7 @@ Un soldat en vigilance tire automatiquement sur un garde qui se déplace dans la
 ### Activation
 
 - Il faut au moins 1 point d'action. La vigilance dépense tous les points restants et termine le tour du soldat.
-- Touche **2**, ou bouton « VIGILANCE (2) » au-dessus du bouton « TIRER ».
+- Touche **2**, ou bouton « VIGILANCE (2) » dans la ligne d'actions.
 - Le joueur choisit la direction surveillée : un cône partant du soldat (voir « Zone surveillée »).
 - Une fois activée, la vigilance ne peut pas être annulée.
 - Elle dure jusqu'au premier tir de réaction, ou au plus tard jusqu'au début du tour suivant du joueur.
@@ -292,7 +292,7 @@ Un soldat en vigilance tire automatiquement sur un garde qui se déplace dans la
 
 ### Se mettre à l'abri
 
-- Touche **3**, ou bouton « ABRI (3) » au-dessus du bouton « VIGILANCE ».
+- Touche **3**, ou bouton « ABRI (3) » dans la ligne d'actions.
 - Il faut au moins 1 point d'action et au moins une couverture sur un des 4 côtés de la case. L'action dépense tous les points restants.
 - Jusqu'au début du tour suivant du joueur, la couverture du soldat compte un cran de plus : partielle (−20 %) devient −40 %, totale (−40 %) devient −60 %.
 - Le bonus ne s'applique que si le soldat est couvert face au tireur : un garde qui le prend de flanc ne subit aucun malus.
@@ -302,6 +302,7 @@ Un soldat en vigilance tire automatiquement sur un garde qui se déplace dans la
 ### Aperçu tactique (au survol d'une case de déplacement)
 
 - Boucliers sur les côtés protégés de la case survolée : demi-bouclier = couverture partielle, bouclier plein = totale.
+- Hors aperçu de déplacement, les boucliers restent affichés sur la case du soldat sélectionné (sauf pendant qu'il se déplace) : le joueur vérifie qu'il est bien à couvert.
 
 ### Présentation
 
@@ -332,7 +333,7 @@ Réglage : le malus de l'abri (20 par défaut) se modifie dans `Assets/Data/Sold
 ### Grenades
 
 - 1 grenade par soldat et par mission, 1 par garde.
-- Touche **5** ou bouton « GRENADE ×1 (5) » (nombre de grenades restantes), au-dessus de « RECHARGER » : coûte 1 point d'action.
+- Touche **5** ou bouton « GRENADE ×1 (5) » (nombre de grenades restantes), dans la ligne d'actions : coûte 1 point d'action.
 - Portée : 10 cases, sur une case visible par le lanceur (pas de lancer par-dessus un mur).
 - Explosion en carré de 3 × 3 cases autour du point d'impact, quel que soit le niveau des cases.
 - 3 dégâts fixes à chaque personnage dans la zone : la grenade touche toujours et ignore la couverture.
@@ -364,7 +365,8 @@ Réglage : le malus de l'abri (20 par défaut) se modifie dans `Assets/Data/Sold
 ## Interface
 
 - Informations affichées : nom du soldat sélectionné, ses points d'action restants, numéro du tour, bouton « Fin de tour ».
-- Disposition : « TOUR N » en haut au centre ; nom du soldat (dans sa couleur) et « Points d'action : X/2 » en bas à gauche ; bouton « FIN DE TOUR (Entrée) » en bas à droite.
+- Disposition : « TOUR N » en haut au centre ; nom du soldat (dans sa couleur), « Points d'action : X/2 » et « Munitions : X/4 » en bas à gauche ; bouton « FIN DE TOUR (Entrée) » en bas à droite.
+- Actions : une ligne de 5 boutons en bas au centre, dans l'ordre de leurs touches : TIRER (1), VIGILANCE (2), ABRI (3), RECHARGER (4), GRENADE (5). Texte réduit en attendant des icônes (validé le 2026-12-22). Les panneaux d'aide (visée, vigilance, grenade) s'affichent juste au-dessus.
 - L'interface s'adapte à la taille de l'écran (référence 1920 × 1080).
 - Un clic ou un coup de molette sur l'interface n'agit pas sur le jeu situé derrière.
 - Prototype : police par défaut de Unity et panneaux unis semi-transparents ; un style soigné viendra plus tard.

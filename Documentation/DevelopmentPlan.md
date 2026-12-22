@@ -82,3 +82,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-22 | Arsenal 13a : chargeur de 4 tirs, recharger (touche 4, 1 point), ligne Munitions, gardes qui rechargent ; 109 tests automatiques |
 | 2026-12-22 | Arsenal 13b : grenade du joueur (touche 5), zone 3 × 3, tir ami, rochers détruits, trajectoire et explosion, alerte des gardes ; 117 tests automatiques |
 | 2026-12-22 | Arsenal 13c : grenades des gardes (2 soldats, ou 1 difficile à toucher ; jamais sur un garde), annonce et caméra, réglages ; 120 tests automatiques |
+| 2026-12-22 | Interface : actions en ligne en bas au centre (texte réduit), boucliers de couverture affichés sur la case du soldat sélectionné ; 120 tests automatiques |

@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace DoorToHeaven.UI
 {
     /// <summary>
-    /// Bouton "ABRI (3)", placé sur le Canvas "TacticalHud", au-dessus du bouton "VIGILANCE".
+    /// Bouton "ABRI (3)", placé sur le Canvas "TacticalHud", dans la ligne d'actions en bas au centre (3e).
     /// Il est grisé quand le soldat sélectionné ne peut pas se mettre à l'abri (pas de point, pas de couverture…).
     /// </summary>
     [DisallowMultipleComponent]

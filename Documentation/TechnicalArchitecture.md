@@ -297,7 +297,7 @@ Changements :
 | `Combat/OverwatchController` | Sur `Squad`. Touche 2 / bouton : mode `TacticalMode.Overwatch`, le cône suit le point du sol visé par la souris ; `WatchedEnemies` recalculé quand la direction change de plus de 0,5°. Clic gauche : `SpendAll()` puis `Activate`. Échap, clic droit ou touche 2 : abandon. Annulé au changement de soldat ou de phase |
 | `Combat/ReactionFireController` | Sur `Squad`. Abonné à `UnitMovement.CellReached` des gardes ; pendant la phase ennemie, si un soldat en vigilance surveille la case atteinte : `Pause()` du garde, tirs de réaction l'un après l'autre (`ShotPrediction.ComputeAt` sur la case atteinte, malus, `ShotController.Fire(prediction, false)` sans coût), puis `Resume()` ou `Interrupt()` si le garde est éliminé  Avant chaque tir de garde, `EnemyTurnController` attend `ReactBeforeShot(garde)` : même règle sur la case du garde, qui ne tire pas s'il est éliminé |
 | `UI/OverwatchConeView` | Éventails au sol (maillage calculé case par case : un carré par case dont le centre est dans le cône, posé sur sa surface + `GroundOverlay.AreaHeight`, comme la zone de déplacement ; une première version en anneaux passait sous les plateaux). Aperçu vif pendant le choix (`M_OverwatchCone`), éventail pâle pour chaque soldat en vigilance (`M_OverwatchConeActive`). Recalculé seulement quand la direction ou l'état change |
-| `UI/OverwatchHud` | Sur le Canvas. Bouton « VIGILANCE (2) » au-dessus de « TIRER » (« ANNULER (Échap) » pendant le choix) et panneau d'aide en bas au centre (consignes, nombre de gardes visibles dans la zone) |
+| `UI/OverwatchHud` | Sur le Canvas. Bouton « VIGILANCE (2) » (2e de la ligne d'actions) (« ANNULER (Échap) » pendant le choix) et panneau d'aide en bas au centre (consignes, nombre de gardes visibles dans la zone) |
 
 Changements :
 
@@ -332,7 +332,7 @@ Changements :
 |---|---|
 | `Combat/UnitHunker` | Sur chaque soldat. État « à l'abri » (`IsActive`, événement `Changed`), `Activate()`, `End()`. Se termine au début du tour du joueur (`TurnStarted`) ou à l'élimination |
 | `Combat/HunkerController` | Sur `Squad`. Touche 3 (action `HunkerDown`) ou bouton : si `CanHunker` (tour du joueur, mode déplacement, au moins 1 point, une couverture sur un côté de la case, personne en mouvement), `SpendAll()` puis `Activate()`. Action immédiate, sans mode tactique |
-| `UI/HunkerHud` | Bouton « ABRI (3) » au-dessus de « VIGILANCE », grisé si `CanHunker` est faux |
+| `UI/HunkerHud` | Bouton « ABRI (3) » (3e de la ligne d'actions), grisé si `CanHunker` est faux |
 
 Changements :
 
@@ -367,7 +367,7 @@ Changements :
 |---|---|
 | `Combat/UnitAmmo` | Sur chaque soldat et chaque garde. Munitions du chargeur (`Current`, `Max` = `WeaponData.MagazineSize`), `TrySpend()`, `Reload()`, événement `Changed`. Chargeur plein au départ. `UnitAmmo.HasAmmo(unit)` : vrai s'il reste une munition, ou si le personnage n'a pas de `UnitAmmo` (munitions illimitées) |
 | `Combat/ReloadController` | Sur `Squad`. Touche 4 (action `Reload`) ou bouton : si `CanReload` (tour du joueur, mode déplacement, au moins 1 point, chargeur pas plein, personne en mouvement), dépense 1 point (`ReloadActionCost`) et recharge |
-| `UI/ReloadHud` | Bouton « RECHARGER (4) » au-dessus de « ABRI », grisé si `CanReload` est faux |
+| `UI/ReloadHud` | Bouton « RECHARGER (4) » (4e de la ligne d'actions), grisé si `CanReload` est faux |
 
 Changements :
 
@@ -390,7 +390,7 @@ Changements :
 | `Grid/DestructibleCover` | Sur le prefab du rocher : l'explosion peut le détruire (désactivé tout de suite, puis détruit) |
 | `UI/GrenadeTargetView` | Carrés de la zone posés sur le sol de chaque case (`M_GrenadeBlast` orange, `M_GrenadeBlast_Invalid` gris), croix (`Mesh_GrenadeCoverMarker`) au-dessus des rochers détruits |
 | `UI/GrenadeEffectView` | Grenade en vol (arc en parabole) puis éclair qui grossit et s'efface (`M_GrenadeProjectile`, `M_GrenadeFlash`) |
-| `UI/GrenadeHud` | Bouton « GRENADE ×1 (5) » au-dessus de « RECHARGER » (« ANNULER » pendant la visée) et panneau d'aide (touchés, tir ami, rochers détruits, raison d'un refus) |
+| `UI/GrenadeHud` | Bouton « GRENADE ×1 (5) » (5e de la ligne d'actions) (« ANNULER » pendant la visée) et panneau d'aide (touchés, tir ami, rochers détruits, raison d'un refus) |
 
 Changements :
 
@@ -408,6 +408,12 @@ Changements :
 - `EnemyBehaviorData` : section « Grenade », `GrenadeMinSoldiers` (2) et `GrenadeLowHitChance` (40).
 - `EnemyActionAnnouncer` : « Garde A lance une grenade (2 soldats visés) » (`FormatGrenade`).
 - `CombatTestSceneBuilder` : le `GrenadeThrower` de `Squad` est donné à `EnemyTurnController`.
+
+### Interface — ligne d'actions et couverture du soldat sélectionné
+
+- `CombatTestSceneBuilder` : les 5 boutons d'action (160 × 64, texte 22, `ActionButtonFontSize`) sont alignés en bas au centre (`ActionSlotX`), dans l'ordre des touches 1 à 5 ; « FIN DE TOUR » reste en bas à droite ; les panneaux de visée, de vigilance et de grenade sont placés juste au-dessus de la ligne. `CreateUiButton` reçoit une taille de texte facultative.
+- `TargetingHud`, `OverwatchHud`, `GrenadeHud` : la touche sous le nom du bouton est écrite en taille 16.
+- `CoverPreviewView` : case montrée = destination de l'aperçu de déplacement, sinon case du soldat sélectionné (en jeu, immobile). Comparaison de cases à chaque image (`LateUpdate`), boucliers replacés seulement si la case change, ou si une case de la grille est relue (`GridManager.CellChanged`).
 
 ### Assemblies et tests automatiques
 

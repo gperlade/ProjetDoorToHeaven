@@ -122,6 +122,7 @@ namespace DoorToHeaven.EditorTools
         // Interface : résolution de référence (elle s'adapte aux autres tailles d'écran), marges et couleurs
         private static readonly Vector2 HudReferenceResolution = new Vector2(1920f, 1080f);
         private const float HudMargin = 24f;
+        private const int ActionButtonFontSize = 22; // texte réduit : les 5 actions tiennent sur une ligne
         private const string BuiltinFontName = "LegacyRuntime.ttf";
         private static readonly Color HudPanelColor = new Color(0f, 0f, 0f, 0.55f);
         private static readonly Color HudTextColor = new Color(0.92f, 0.94f, 0.96f);
@@ -236,7 +237,7 @@ namespace DoorToHeaven.EditorTools
             moveController.Configure(gridManager, turnManager, mainCamera, 1 << groundLayer);
             CreateMovementRangeView(moveController);
             CreatePathPreview(moveController);
-            CreateCoverPreview(moveController);
+            CreateCoverPreview(moveController, selection);
 
             // Visée : clic sur les personnages (calque Unit) ; la vue est arrêtée par le relief et les obstacles.
             var targeting = selection.gameObject.AddComponent<TargetingController>();
@@ -1220,14 +1221,14 @@ namespace DoorToHeaven.EditorTools
             markers.AddComponent<OverwatchMarkersView>().Configure(template);
         }
 
-        /// <summary>Aperçu de couverture au survol d'une case de déplacement : boucliers sur les côtés protégés de la case.</summary>
-        private static void CreateCoverPreview(UnitMoveController moveController)
+        /// <summary>Boucliers de couverture : case survolée pendant l'aperçu d'un déplacement, sinon case du soldat sélectionné.</summary>
+        private static void CreateCoverPreview(UnitMoveController moveController, UnitSelectionController selection)
         {
             var shields = new GameObject("CoverPreview");
             Material shieldMaterial = GetOrCreateDoubleSidedUnlitMaterial("M_CoverShield", CoverShieldColor);
             Mesh fullShield = GetOrCreateShieldMesh(false);
             GameObject shieldTemplate = CreateMeshTemplate("CoverShieldTemplate", shields.transform, fullShield, shieldMaterial);
-            shields.AddComponent<CoverPreviewView>().Configure(moveController, shieldTemplate, fullShield, GetOrCreateShieldMesh(true));
+            shields.AddComponent<CoverPreviewView>().Configure(moveController, shieldTemplate, fullShield, GetOrCreateShieldMesh(true), selection);
         }
 
         /// <summary>Modèle désactivé (maillage + matériau, sans ombre), enfant de parent, copié à la demande par un affichage.</summary>
@@ -1509,31 +1510,38 @@ namespace DoorToHeaven.EditorTools
             StretchInParent(announceText.rectTransform, Vector2.zero, Vector2.zero);
             announcePanel.gameObject.SetActive(false);
 
-            // Bas, à droite : bouton "Fin de tour", au-dessus le bouton "Tirer", puis le bouton "Vigilance", puis "Abri", puis "Recharger", puis "Grenade"
+            // Bas, à droite : bouton "Fin de tour"
             const float endTurnButtonHeight = 96f;
             Button endTurnButton = CreateUiButton("EndTurnButton", root, uiLayer, font, new Vector2(1f, 0f),
                 new Vector2(-HudMargin, HudMargin), new Vector2(300f, endTurnButtonHeight), EndTurnButtonColor,
                 "FIN DE TOUR\n<size=20>(Entrée)</size>", out _);
-            Button aimButton = CreateUiButton("AimButton", root, uiLayer, font, new Vector2(1f, 0f),
-                new Vector2(-HudMargin, HudMargin + endTurnButtonHeight + 16f), new Vector2(300f, 80f), AimButtonColor,
-                "TIRER\n<size=20>(1)</size>", out Text aimButtonText);
-            Button overwatchButton = CreateUiButton("OverwatchButton", root, uiLayer, font, new Vector2(1f, 0f),
-                new Vector2(-HudMargin, HudMargin + endTurnButtonHeight + 16f + 80f + 12f), new Vector2(300f, 80f), OverwatchButtonColor,
-                "VIGILANCE\n<size=20>(2)</size>", out Text overwatchButtonText);
-            Button hunkerButton = CreateUiButton("HunkerButton", root, uiLayer, font, new Vector2(1f, 0f),
-                new Vector2(-HudMargin, HudMargin + endTurnButtonHeight + 16f + (80f + 12f) * 2f), new Vector2(300f, 80f), HunkerButtonColor,
-                "ABRI\n<size=20>(3)</size>", out _);
-            Button reloadButton = CreateUiButton("ReloadButton", root, uiLayer, font, new Vector2(1f, 0f),
-                new Vector2(-HudMargin, HudMargin + endTurnButtonHeight + 16f + (80f + 12f) * 3f), new Vector2(300f, 80f), ReloadButtonColor,
-                "RECHARGER\n<size=20>(4)</size>", out _);
-            Button grenadeButton = CreateUiButton("GrenadeButton", root, uiLayer, font, new Vector2(1f, 0f),
-                new Vector2(-HudMargin, HudMargin + endTurnButtonHeight + 16f + (80f + 12f) * 4f), new Vector2(300f, 80f), GrenadeButtonColor,
-                GrenadeHud.FormatButtonLabel(1), out Text grenadeButtonText);
+            // Bas, au centre : les actions en ligne, dans l'ordre de leurs touches (1 à 5). Texte réduit en attendant des icônes.
+            const float actionButtonWidth = 160f;
+            const float actionButtonHeight = 64f;
+            const float actionButtonSpacing = 10f;
+            Vector2 actionSize = new Vector2(actionButtonWidth, actionButtonHeight);
+            Button aimButton = CreateUiButton("AimButton", root, uiLayer, font, new Vector2(0.5f, 0f),
+                new Vector2(ActionSlotX(0, actionButtonWidth, actionButtonSpacing), HudMargin), actionSize, AimButtonColor,
+                "TIRER\n<size=16>(1)</size>", out Text aimButtonText, ActionButtonFontSize);
+            Button overwatchButton = CreateUiButton("OverwatchButton", root, uiLayer, font, new Vector2(0.5f, 0f),
+                new Vector2(ActionSlotX(1, actionButtonWidth, actionButtonSpacing), HudMargin), actionSize, OverwatchButtonColor,
+                "VIGILANCE\n<size=16>(2)</size>", out Text overwatchButtonText, ActionButtonFontSize);
+            Button hunkerButton = CreateUiButton("HunkerButton", root, uiLayer, font, new Vector2(0.5f, 0f),
+                new Vector2(ActionSlotX(2, actionButtonWidth, actionButtonSpacing), HudMargin), actionSize, HunkerButtonColor,
+                "ABRI\n<size=16>(3)</size>", out _, ActionButtonFontSize);
+            Button reloadButton = CreateUiButton("ReloadButton", root, uiLayer, font, new Vector2(0.5f, 0f),
+                new Vector2(ActionSlotX(3, actionButtonWidth, actionButtonSpacing), HudMargin), actionSize, ReloadButtonColor,
+                "RECHARGER\n<size=16>(4)</size>", out _, ActionButtonFontSize);
+            Button grenadeButton = CreateUiButton("GrenadeButton", root, uiLayer, font, new Vector2(0.5f, 0f),
+                new Vector2(ActionSlotX(4, actionButtonWidth, actionButtonSpacing), HudMargin), actionSize, GrenadeButtonColor,
+                GrenadeHud.FormatButtonLabel(1), out Text grenadeButtonText, ActionButtonFontSize);
+            // Les panneaux d'aide (visée, vigilance, grenade) s'affichent juste au-dessus de la ligne d'actions.
+            const float helpPanelBottom = HudMargin + actionButtonHeight + 12f;
 
             // Bas, au centre : panneau de visée, caché hors du mode visée
             const float panelHeight = 300f; // assez haut pour le détail complet (abri, flanc, critique)
             RectTransform aimPanel = CreateUiPanel("TargetingPanel", root, uiLayer, new Vector2(0.5f, 0f),
-                new Vector2(0f, HudMargin), new Vector2(580f, panelHeight), HudPanelColor);
+                new Vector2(0f, helpPanelBottom), new Vector2(580f, panelHeight), HudPanelColor);
             Text aimTitle = CreateUiText("TitleLabel", aimPanel, uiLayer, font, 30, FontStyle.Bold, TextAnchor.UpperLeft, "VISÉE");
             StretchInParent(aimTitle.rectTransform, new Vector2(22f, panelHeight - 56f), new Vector2(-170f, -14f));
             Text hitChance = CreateUiText("HitChanceLabel", aimPanel, uiLayer, font, 54, FontStyle.Bold, TextAnchor.UpperRight, string.Empty);
@@ -1549,7 +1557,7 @@ namespace DoorToHeaven.EditorTools
             // Bas, au centre (même place que le panneau de visée) : aide pendant le choix de la vigilance
             const float overwatchPanelHeight = 190f;
             RectTransform overwatchPanel = CreateUiPanel("OverwatchPanel", root, uiLayer, new Vector2(0.5f, 0f),
-                new Vector2(0f, HudMargin), new Vector2(580f, overwatchPanelHeight), HudPanelColor);
+                new Vector2(0f, helpPanelBottom), new Vector2(580f, overwatchPanelHeight), HudPanelColor);
             Text overwatchTitle = CreateUiText("TitleLabel", overwatchPanel, uiLayer, font, 30, FontStyle.Bold, TextAnchor.UpperLeft, "VIGILANCE");
             StretchInParent(overwatchTitle.rectTransform, new Vector2(22f, overwatchPanelHeight - 56f), new Vector2(-22f, -14f));
             Text overwatchDetails = CreateUiText("DetailsLabel", overwatchPanel, uiLayer, font, 24, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
@@ -1562,7 +1570,7 @@ namespace DoorToHeaven.EditorTools
             // Bas, au centre (même place) : aide pendant la visée de la grenade
             const float grenadePanelHeight = 210f;
             RectTransform grenadePanel = CreateUiPanel("GrenadePanel", root, uiLayer, new Vector2(0.5f, 0f),
-                new Vector2(0f, HudMargin), new Vector2(580f, grenadePanelHeight), HudPanelColor);
+                new Vector2(0f, helpPanelBottom), new Vector2(580f, grenadePanelHeight), HudPanelColor);
             Text grenadeTitle = CreateUiText("TitleLabel", grenadePanel, uiLayer, font, 30, FontStyle.Bold, TextAnchor.UpperLeft, "GRENADE");
             StretchInParent(grenadeTitle.rectTransform, new Vector2(22f, grenadePanelHeight - 56f), new Vector2(-22f, -14f));
             Text grenadeDetails = CreateUiText("DetailsLabel", grenadePanel, uiLayer, font, 24, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
@@ -1609,8 +1617,15 @@ namespace DoorToHeaven.EditorTools
         }
 
         /// <summary>Bouton : panneau coloré cliquable avec un texte centré (texte enrichi accepté, ex. &lt;size=20&gt;).</summary>
+        /// <summary>Position horizontale (depuis le centre de l'écran) de la case « slot » de la ligne de 5 actions.</summary>
+        private static float ActionSlotX(int slot, float width, float spacing)
+        {
+            const int slotCount = 5;
+            return (slot - (slotCount - 1) / 2f) * (width + spacing);
+        }
+
         private static Button CreateUiButton(string objectName, Transform parent, int layer, Font font, Vector2 anchor, Vector2 position,
-            Vector2 size, Color color, string label, out Text labelText)
+            Vector2 size, Color color, string label, out Text labelText, int fontSize = 30)
         {
             RectTransform rect = CreateUiPanel(objectName, parent, layer, anchor, position, size, color);
             var button = rect.gameObject.AddComponent<Button>();
@@ -1623,7 +1638,7 @@ namespace DoorToHeaven.EditorTools
             // Pas de navigation au clavier entre éléments : les touches sont gérées par les actions du jeu.
             button.navigation = new Navigation { mode = Navigation.Mode.None };
 
-            labelText = CreateUiText("Label", rect, layer, font, 30, FontStyle.Bold, TextAnchor.MiddleCenter, label);
+            labelText = CreateUiText("Label", rect, layer, font, fontSize, FontStyle.Bold, TextAnchor.MiddleCenter, label);
             StretchInParent(labelText.rectTransform, Vector2.zero, Vector2.zero);
             return button;
         }

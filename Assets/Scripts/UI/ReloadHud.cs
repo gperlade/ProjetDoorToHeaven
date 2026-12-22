@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace DoorToHeaven.UI
 {
     /// <summary>
-    /// Bouton "RECHARGER (4)", placé sur le Canvas "TacticalHud", au-dessus du bouton "ABRI".
+    /// Bouton "RECHARGER (4)", placé sur le Canvas "TacticalHud", dans la ligne d'actions en bas au centre (4e).
     /// Il est grisé quand le soldat sélectionné ne peut pas recharger (chargeur plein, plus de point…).
     /// </summary>
     [DisallowMultipleComponent]

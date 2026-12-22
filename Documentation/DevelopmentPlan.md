@@ -66,7 +66,7 @@
 | 15 | Vitesse du jeu : boutons ×1, ×2, ×4 (règles dans GameDesign.md, section « Vitesse du jeu ») | Fait |
 | 16 | Prévisualisation des lignes de vue pendant les déplacements (règles dans GameDesign.md, section « Prévisualisation des lignes de vue ») | Fait |
 | 17a | Brouillard de guerre : vision partagée, gardes cachés hors de vue (règles dans GameDesign.md, section « Brouillard de guerre ») | Fait |
-| 17b | Brouillard de guerre : sol assombri hors de vue, silhouettes à la dernière position connue | À faire |
+| 17b | Brouillard de guerre : sol assombri hors de vue, silhouettes à la dernière position connue | Fait |
 
 ## Étapes ultérieures
 
@@ -114,3 +114,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-22 | Classes 14c : passifs Discipline, Gadgets, Symbiote, Observateur ; fenêtre de détail F1 (passif) ; personnage sous suppression qui ne peut plus se déplacer ; réglages de l'animation de suppression ; 152 tests automatiques |
 | 2026-12-22 | Prévisualisation des lignes de vue : traits blancs de la case survolée vers les gardes visibles et à portée, pour tous les déplacements ; 154 tests automatiques |
 | 2026-12-22 | Brouillard de guerre 17a : vision partagée à 20 cases, gardes cachés au départ, garde qui se trahit en tirant, tour ennemi caché, aperçus et marqueurs filtrés ; 158 tests automatiques |
+| 2026-12-22 | Brouillard de guerre 17b : voile sombre sur les cases non vues, silhouettes grises à la dernière position connue ; 160 tests automatiques |

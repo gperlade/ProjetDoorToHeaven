@@ -37,5 +37,53 @@ namespace DoorToHeaven.Vision
             }
             return false;
         }
+
+        /// <summary>Index d'une case dans un tableau de cases vues (seenCells) : x + z × largeur.</summary>
+        public static int GetCellIndex(TacticalGrid grid, GridPosition cell)
+        {
+            return cell.X + cell.Z * grid.Width;
+        }
+
+        /// <summary>
+        /// Remplit seenCells (taille Width × Depth, index GetCellIndex) : vrai pour chaque case avec un sol qu'au moins
+        /// un observateur voit (un personnage qui s'y tiendrait serait vu). Seules les cases à portée sont testées.
+        /// Retourne true si le résultat diffère du contenu précédent du tableau.
+        /// </summary>
+        public static bool ComputeSeenCells(TacticalGrid grid, IReadOnlyList<GridPosition> observerCells, float rangeInCells,
+            LayerMask sightBlockingLayers, bool[] seenCells, bool[] scratch)
+        {
+            System.Array.Clear(scratch, 0, scratch.Length);
+            int reach = Mathf.CeilToInt(rangeInCells);
+            for (int o = 0; o < observerCells.Count; o++)
+            {
+                GridPosition observer = observerCells[o];
+                int minX = Mathf.Max(0, observer.X - reach), maxX = Mathf.Min(grid.Width - 1, observer.X + reach);
+                int minZ = Mathf.Max(0, observer.Z - reach), maxZ = Mathf.Min(grid.Depth - 1, observer.Z + reach);
+                for (int z = minZ; z <= maxZ; z++)
+                {
+                    for (int x = minX; x <= maxX; x++)
+                    {
+                        var cell = new GridPosition(x, z);
+                        int index = GetCellIndex(grid, cell);
+                        if (scratch[index] || !grid.TryGetCell(cell, out GridCell gridCell) || !gridCell.HasGround)
+                        {
+                            continue; // déjà vue par un autre soldat, ou sans sol
+                        }
+                        scratch[index] = TargetFinder.CanSeeFrom(grid, observer, cell, rangeInCells, sightBlockingLayers);
+                    }
+                }
+            }
+
+            bool changed = false;
+            for (int i = 0; i < seenCells.Length; i++)
+            {
+                if (seenCells[i] != scratch[i])
+                {
+                    seenCells[i] = scratch[i];
+                    changed = true;
+                }
+            }
+            return changed;
+        }
     }
 }

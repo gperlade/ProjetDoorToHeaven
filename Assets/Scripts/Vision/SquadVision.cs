@@ -32,9 +32,29 @@ namespace DoorToHeaven.Vision
         private readonly List<Unit> allUnits = new List<Unit>();
         private readonly List<GridPosition> soldierCells = new List<GridPosition>();
         private bool initialized;
+        private bool[] seenCells = new bool[0];
+        private bool[] seenScratch = new bool[0];
 
         /// <summary>Prévient que la liste des gardes vus a changé.</summary>
         public event Action VisionChanged;
+
+        /// <summary>Prévient que les cases vues par l'escouade ont changé (sol assombri, silhouettes).</summary>
+        public event Action SeenCellsChanged;
+
+        /// <summary>Grille de la scène (null si absente).</summary>
+        public TacticalGrid Grid => gridManager != null ? gridManager.Grid : null;
+
+        /// <summary>Vrai si au moins un soldat voit cette case (un personnage qui s'y tiendrait serait montré).</summary>
+        public bool IsCellSeen(GridPosition cell)
+        {
+            TacticalGrid grid = Grid;
+            if (grid == null || !grid.IsInside(cell))
+            {
+                return false;
+            }
+            int index = VisionRules.GetCellIndex(grid, cell);
+            return index < seenCells.Length && seenCells[index];
+        }
 
         public float VisionRangeInCells => visionRangeInCells;
 
@@ -60,8 +80,17 @@ namespace DoorToHeaven.Vision
             }
         }
 
-        /// <summary>Recalcule tout de suite ce que voit l'escouade.</summary>
+        /// <summary>Recalcule tout de suite ce que voit l'escouade (cases vues et gardes montrés).</summary>
         public void Refresh()
+        {
+            Refresh(true);
+        }
+
+        /// <summary>
+        /// recomputeCells : faux quand seul un garde a bougé (les cases vues ne dépendent que des soldats et du terrain) ;
+        /// il suffit alors de relire la case de chaque garde.
+        /// </summary>
+        private void Refresh(bool recomputeCells)
         {
             TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
             if (grid == null)
@@ -78,6 +107,18 @@ namespace DoorToHeaven.Vision
                 }
             }
 
+            int cellCount = grid.Width * grid.Depth;
+            if (seenCells.Length != cellCount)
+            {
+                seenCells = new bool[cellCount];
+                seenScratch = new bool[cellCount];
+                recomputeCells = true;
+            }
+            if (recomputeCells && VisionRules.ComputeSeenCells(grid, soldierCells, visionRangeInCells, sightBlockingLayers, seenCells, seenScratch))
+            {
+                SeenCellsChanged?.Invoke();
+            }
+
             bool changed = false;
             for (int i = 0; i < enemies.Count; i++)
             {
@@ -91,7 +132,7 @@ namespace DoorToHeaven.Vision
                 {
                     continue; // éliminé : il garde son état (sa chute reste visible s'il était vu)
                 }
-                bool seen = VisionRules.IsCellSeenByAny(grid, soldierCells, VisionRules.GetVisionCell(grid, enemy), visionRangeInCells, sightBlockingLayers);
+                bool seen = IsCellSeen(VisionRules.GetVisionCell(grid, enemy)); // même règle que pour un garde : ligne de vue, 20 cases
                 if (seen != visibility.IsVisible)
                 {
                     visibility.SetVisible(seen);
@@ -184,22 +225,28 @@ namespace DoorToHeaven.Vision
             {
                 initialized = true;
                 Refresh();
+                VisionChanged?.Invoke(); // toujours après le premier calcul : les gardes vus dès le départ sont connus
             }
         }
 
         private void OnCellReached(UnitMovement movement, GridPosition cell)
         {
-            Refresh();
+            Refresh(IsSoldier(movement));
         }
 
         private void OnMovementFinished(UnitMovement movement)
         {
-            Refresh();
+            Refresh(IsSoldier(movement));
+        }
+
+        private static bool IsSoldier(Component unitComponent)
+        {
+            return unitComponent != null && unitComponent.TryGetComponent(out Unit unit) && unit.Team != UnitTeam.Enemy;
         }
 
         private void OnUnitEliminated(Unit unit)
         {
-            Refresh();
+            Refresh(unit != null && unit.Team != UnitTeam.Enemy);
         }
 
         private void OnGridCellChanged(GridPosition cell)

@@ -48,6 +48,41 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
+        public void SeenCells_RangeAndChanges()
+        {
+            TacticalGrid grid = BuildFlatGrid();
+            var seen = new bool[grid.Width * grid.Depth];
+            var scratch = new bool[seen.Length];
+            var squad = new List<GridPosition> { new GridPosition(0, 1) };
+
+            Assert.IsTrue(VisionRules.ComputeSeenCells(grid, squad, 20f, 0, seen, scratch), "Premier calcul : changement.");
+            Assert.IsTrue(seen[VisionRules.GetCellIndex(grid, new GridPosition(20, 1))], "20 cases comprises.");
+            Assert.IsFalse(seen[VisionRules.GetCellIndex(grid, new GridPosition(21, 1))], "Au-delà : brouillard.");
+            Assert.IsFalse(VisionRules.ComputeSeenCells(grid, squad, 20f, 0, seen, scratch), "Même situation : aucun changement.");
+
+            squad[0] = new GridPosition(9, 1);
+            Assert.IsTrue(VisionRules.ComputeSeenCells(grid, squad, 20f, 0, seen, scratch));
+            Assert.IsTrue(seen[VisionRules.GetCellIndex(grid, new GridPosition(29, 1))]);
+
+            squad.Clear();
+            VisionRules.ComputeSeenCells(grid, squad, 20f, 0, seen, scratch);
+            Assert.IsFalse(seen[VisionRules.GetCellIndex(grid, new GridPosition(9, 1))], "Plus aucun soldat : tout est dans le brouillard.");
+        }
+
+        [Test]
+        public void SeenCells_CellWithoutGroundIsNeverSeen()
+        {
+            TacticalGrid grid = BuildFlatGrid();
+            grid.SetCell(new GridCell(new GridPosition(3, 1), false, 0f, false, CoverLevel.None));
+            var seen = new bool[grid.Width * grid.Depth];
+
+            VisionRules.ComputeSeenCells(grid, new List<GridPosition> { new GridPosition(0, 1) }, 20f, 0, seen, new bool[seen.Length]);
+
+            Assert.IsFalse(seen[VisionRules.GetCellIndex(grid, new GridPosition(3, 1))], "Pas de sol : pas de voile non plus (rien à afficher).");
+            Assert.IsTrue(seen[VisionRules.GetCellIndex(grid, new GridPosition(4, 1))]);
+        }
+
+        [Test]
         public void VisionRange_Is20Cells()
         {
             Assert.AreEqual(20f, VisionRules.DefaultVisionRangeInCells);

@@ -153,6 +153,8 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color ShotTracerColor = new Color(2.2f, 1.6f, 0.6f);
         private const float ShotTracerWidth = 0.05f;
         private static readonly Color SightLineColor = new Color(1.3f, 1.3f, 1.3f); // blanc légèrement lumineux
+        private static readonly Color FogColor = new Color(0.02f, 0.03f, 0.05f, 0.5f);   // voile sombre : cases non vues
+        private static readonly Color GhostColor = new Color(0.65f, 0.67f, 0.72f, 0.35f); // silhouette grise translucide
         private const float SightLineWidth = 0.025f;
         private static readonly Color SuppressionBoltColor = new Color(2.4f, 0.9f, 0.25f); // orange vif (tir de la lance Jaffa)
 
@@ -302,7 +304,9 @@ namespace DoorToHeaven.EditorTools
             passiveEffects.Configure(turnManager);
 
             // Brouillard de guerre : les gardes ne sont montrés que si un soldat les voit (20 cases, ligne de vue).
-            selection.gameObject.AddComponent<SquadVision>().Configure(gridManager, (1 << groundLayer) | (1 << obstacleLayer));
+            var squadVision = selection.gameObject.AddComponent<SquadVision>();
+            squadVision.Configure(gridManager, (1 << groundLayer) | (1 << obstacleLayer));
+            CreateFogOfWarViews(squadVision);
 
             // Tirs de réaction des soldats en vigilance, pendant le déplacement des gardes.
             var reactionFire = selection.gameObject.AddComponent<ReactionFireController>();
@@ -1445,6 +1449,35 @@ namespace DoorToHeaven.EditorTools
             Mesh fullShield = GetOrCreateShieldMesh(false);
             GameObject shieldTemplate = CreateMeshTemplate("CoverShieldTemplate", shields.transform, fullShield, shieldMaterial);
             shields.AddComponent<CoverPreviewView>().Configure(moveController, shieldTemplate, fullShield, GetOrCreateShieldMesh(true), selection);
+        }
+
+        /// <summary>Brouillard de guerre : voile sombre sur les cases non vues et silhouettes grises des gardes sortis de la vue.</summary>
+        private static void CreateFogOfWarViews(SquadVision squadVision)
+        {
+            var fog = new GameObject("FogOfWar");
+            fog.AddComponent<MeshFilter>();
+            var fogRenderer = fog.AddComponent<MeshRenderer>();
+            fogRenderer.sharedMaterial = GetOrCreateTransparentUnlitMaterial("M_FogOfWar", FogColor);
+            fogRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            fogRenderer.receiveShadows = false;
+            fog.AddComponent<FogOverlayView>().Configure(squadVision);
+
+            // Silhouette : même capsule que le corps des personnages (1,80 m × 0,6 m), sans collider (on ne clique pas dessus).
+            var ghosts = new GameObject("EnemyGhosts");
+            var template = new GameObject("GhostTemplate");
+            template.transform.SetParent(ghosts.transform, false);
+            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            body.name = "Body";
+            UnityEngine.Object.DestroyImmediate(body.GetComponent<Collider>());
+            body.transform.SetParent(template.transform, false);
+            body.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+            body.transform.localScale = new Vector3(0.6f, 0.9f, 0.6f);
+            var bodyRenderer = body.GetComponent<MeshRenderer>();
+            bodyRenderer.sharedMaterial = GetOrCreateTransparentUnlitMaterial("M_EnemyGhost", GhostColor);
+            bodyRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            bodyRenderer.receiveShadows = false;
+            template.SetActive(false);
+            ghosts.AddComponent<EnemyGhostView>().Configure(squadVision, template);
         }
 
         /// <summary>Traits blancs entre la case de destination survolée et les gardes visibles depuis cette case.</summary>

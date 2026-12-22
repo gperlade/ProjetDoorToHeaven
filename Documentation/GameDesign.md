@@ -458,7 +458,8 @@ Une compétence active et une passive par classe. Chaque compétence active a so
 - Tour ennemi : un garde caché agit sans être montré (pas de caméra, pas d'annonce, pas de pause). Un garde qui tire ou lance une grenade **se trahit** : il apparaît, puis redevient caché au prochain recalcul où personne ne le voit (décidé par le développeur, à valider).
 - Aperçu des lignes de vue : traits seulement vers les gardes déjà repérés.
 - Grenades : le lancer reste possible vers une case non vue, les dégâts s'appliquent aux gardes cachés, mais rien ne les signale (ni cercle, ni nom, ni « −N »).
-- Plus tard (17b) : cases non vues assombries au sol, silhouette grise à la dernière position connue d'un garde sorti du champ de vision.
+- Sol (17b) : chaque case qu'aucun soldat ne voit est couverte d'un voile sombre, mis à jour à chaque case franchie par un soldat, à chaque élimination de soldat et quand un rocher est détruit. Une case est « vue » si un garde qui s'y tiendrait serait montré (même règle).
+- Silhouettes (17b) : quand un garde déjà vu sort du champ de vision, une silhouette grise translucide reste à sa dernière position connue. Elle disparaît quand le garde réapparaît, quand un soldat revoit cette case (le garde n'y est plus) ou quand le garde est éliminé. Pas de silhouette au départ de la mission.
 
 | # | Contenu |
 |---|---|

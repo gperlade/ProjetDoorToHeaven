@@ -13,6 +13,9 @@
 #             D = case de la zone de déploiement (les positions de départ 1 à 9 en font aussi partie).
 #             Pendant le déploiement, le joueur peut placer ses soldats sur ces cases.
 #
+# [GROUPS]  : groupes d'ennemis, une ligne par groupe : « 1 : a b » (numéro, deux-points, lettres).
+#             Un groupe passe en alerte ensemble. Un ennemi absent de cette section forme un groupe à lui seul.
+#
 # Départ de l'escouade : coin sud-ouest.
 
 [HEIGHTS]
@@ -78,3 +81,9 @@ D3DD4.............T.......T...
 DDDDD........R................
 D1DD2.........................
 DDDDD.........................
+
+[GROUPS]
+# Nord de la forteresse
+1 : a b
+# Plus au sud
+2 : c d

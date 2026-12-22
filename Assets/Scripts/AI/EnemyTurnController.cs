@@ -68,6 +68,8 @@ namespace DoorToHeaven.AI
 
         // Listes réutilisées d'une action à l'autre (pas d'allocation pendant le tour).
         private readonly List<Unit> visibleSoldiers = new List<Unit>();
+        // Dernières cases connues des soldats pour le groupe du garde qui joue (GameDesign : un groupe ne sait pas tout).
+        private readonly List<GridPosition> knownSoldierCells = new List<GridPosition>();
         private readonly List<ShotPrediction> predictions = new List<ShotPrediction>();
         private readonly List<TargetOption> targetOptions = new List<TargetOption>();
         private readonly List<CellOption> cellOptions = new List<CellOption>();
@@ -179,7 +181,7 @@ namespace DoorToHeaven.AI
                 {
                     yield break; // mission terminée pendant le tour
                 }
-                if (TargetFinder.IsInPlay(enemies[i]))
+                if (TargetFinder.IsInPlay(enemies[i]) && awareness.IsEnemyAlerted(enemies[i])) // un groupe au repos ne joue pas
                 {
                     yield return PlayEnemy(enemies[i]);
                 }
@@ -220,6 +222,10 @@ namespace DoorToHeaven.AI
                 {
                     yield break;
                 }
+
+                // Ce que le groupe sait des soldats, à jour avant chaque décision.
+                awareness.UpdateKnowledge();
+                awareness.GetKnownSoldierCells(enemy, knownSoldierCells);
 
                 CellOption here = EvaluateCell(grid, combatant, enemy.GridPosition, 0);
                 EnemyActionKind action = EnemyDecisionMaker.DecideNextAction(points.Current, CountVisibleTargets(grid, enemy, combatant),
@@ -501,9 +507,22 @@ namespace DoorToHeaven.AI
             int uncovered = 0;
             bool fullAgainstAll = true;
             int bestHitChance = -1;
+            // Soldat « le plus proche » : parmi les dernières cases connues du groupe (et non la vraie position des soldats).
             float nearestDistance = float.MaxValue;
             bool hasNearest = false;
             GridPosition nearestSoldier = default;
+            for (int k = 0; k < knownSoldierCells.Count; k++)
+            {
+                Vector3 knownOffset = grid.GridToWorld(knownSoldierCells[k]) - cellFeet;
+                knownOffset.y = 0f;
+                float knownDistance = knownOffset.magnitude;
+                if (knownDistance < nearestDistance)
+                {
+                    nearestDistance = knownDistance;
+                    nearestSoldier = knownSoldierCells[k];
+                    hasNearest = true;
+                }
+            }
 
             IReadOnlyList<Unit> soldiers = awareness.Soldiers;
             for (int i = 0; i < soldiers.Count; i++)
@@ -518,12 +537,6 @@ namespace DoorToHeaven.AI
                 Vector3 flatOffset = soldierFeet - cellFeet;
                 flatOffset.y = 0f;
                 float distance = flatOffset.magnitude;
-                if (distance < nearestDistance)
-                {
-                    nearestDistance = distance;
-                    nearestSoldier = soldier.GridPosition;
-                    hasNearest = true;
-                }
 
                 // Le soldat verrait-il le garde sur cette case ? Si oui, la case est-elle couverte face à lui ?
                 if (distance <= threatRange && LineOfSight.HasLineOfSight(soldierFeet, cellFeet, sightBlockingLayers))

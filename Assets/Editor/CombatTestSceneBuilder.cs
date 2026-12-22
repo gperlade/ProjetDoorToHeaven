@@ -1336,6 +1336,8 @@ namespace DoorToHeaven.EditorTools
                 enemy.transform.SetParent(enemies.transform, false);
                 enemy.transform.position = grid.GridToWorld(position);
                 enemy.GetComponent<Unit>().Configure(EnemyNamePrefix + " " + letter, EnemyColor, gridManager, UnitTeam.Enemy);
+                // Groupe du plan (section [GROUPS]) : les membres passent en alerte ensemble.
+                enemy.AddComponent<EnemyGroupMember>().Configure(layout.GetEnemyGroup(start.Letter));
             }
         }
 

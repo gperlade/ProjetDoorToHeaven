@@ -8,11 +8,12 @@ using UnityEngine;
 namespace DoorToHeaven.AI
 {
     /// <summary>
-    /// Alerte collective des gardes, placée sur l'objet "EnemyForces".
-    /// Au départ les gardes attendent. Le groupe entier passe en alerte, définitivement, dès que :
-    /// - un garde voit un soldat (vérifié après chaque déplacement de soldat et au début de la phase ennemie) ;
-    /// - un garde est pris pour cible (tir d'un soldat sur lui).
-    /// Pas d'affichage dans le jeu (GameDesign) : seulement un message dans la console.
+    /// Alerte des gardes par groupe, placée sur l'objet "EnemyForces" (GameDesign, « Intelligence artificielle ennemie »).
+    /// Au départ les gardes attendent. Un groupe passe en alerte, définitivement, dès que :
+    /// - un de ses membres voit un soldat (vérifié après chaque déplacement de soldat et au début de la phase ennemie) ;
+    /// - un de ses membres est pris pour cible (tir, tir de suppression, grenade qui le touche).
+    /// Les autres groupes ne sont pas prévenus. Pas d'affichage dans le jeu : seulement un message dans la console.
+    /// Chaque groupe alerté retient la dernière case où il a vu chaque soldat (EnemyGroupMemory).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class EnemyAwareness : MonoBehaviour
@@ -28,16 +29,36 @@ namespace DoorToHeaven.AI
         [SerializeField] private LayerMask sightBlockingLayers;
         [Tooltip("Réglages des gardes (distance de repérage). Si vide, valeurs par défaut.")]
         [SerializeField] private EnemyBehaviorData behavior;
-        [Tooltip("Lanceur de grenades (une explosion alerte tous les gardes). Si vide, il est recherché.")]
+        [Tooltip("Lanceur de grenades (une grenade qui touche un garde alerte son groupe). Si vide, il est recherché.")]
         [SerializeField] private GrenadeThrower grenades;
+
+        /// <summary>État d'un groupe : ses membres, son alerte et ce qu'il sait des soldats.</summary>
+        private sealed class GroupState
+        {
+            public readonly int Id;
+            public readonly List<Unit> Members = new List<Unit>();
+            public readonly EnemyGroupMemory Memory = new EnemyGroupMemory();
+            public bool IsAlerted;
+
+            public GroupState(int id)
+            {
+                Id = id;
+            }
+        }
 
         private readonly List<Unit> enemies = new List<Unit>();
         private readonly List<Unit> soldiers = new List<Unit>();
         private readonly List<UnitMovement> soldierMovements = new List<UnitMovement>();
+        private readonly List<GroupState> groups = new List<GroupState>();
+        private readonly Dictionary<Unit, GroupState> groupOfEnemy = new Dictionary<Unit, GroupState>();
 
-        /// <summary>Prévient que le groupe de gardes vient de passer en alerte.</summary>
+        /// <summary>Prévient qu'au moins un groupe vient de passer en alerte.</summary>
         public event Action Alerted;
 
+        /// <summary>Prévient qu'un groupe vient de passer en alerte (paramètre : son numéro).</summary>
+        public event Action<int> GroupAlerted;
+
+        /// <summary>Vrai si au moins un groupe est en alerte.</summary>
         public bool IsAlerted { get; private set; }
 
         /// <summary>Gardes de la scène (lus au démarrage, y compris ceux éliminés depuis).</summary>
@@ -58,37 +79,131 @@ namespace DoorToHeaven.AI
             behavior = behaviorData;
         }
 
+        /// <summary>Vrai si le groupe de ce garde est en alerte (seuls les gardes alertés jouent).</summary>
+        public bool IsEnemyAlerted(Unit enemy)
+        {
+            return enemy != null && groupOfEnemy.TryGetValue(enemy, out GroupState group) && group.IsAlerted;
+        }
+
+        /// <summary>Numéro du groupe de ce garde (-1 s'il est inconnu).</summary>
+        public int GetGroupId(Unit enemy)
+        {
+            return enemy != null && groupOfEnemy.TryGetValue(enemy, out GroupState group) ? group.Id : -1;
+        }
+
         /// <summary>
-        /// Vérifie si un garde voit un soldat ; si oui, le groupe passe en alerte.
-        /// Retourne true si le groupe est en alerte (déjà, ou à la suite de cette vérification).
+        /// Vérifie si un garde d'un groupe au repos voit un soldat ; si oui, son groupe passe en alerte.
+        /// Retourne true si au moins un groupe est en alerte (déjà, ou à la suite de cette vérification).
         /// </summary>
         public bool CheckForVisibleSoldiers()
         {
-            if (IsAlerted)
-            {
-                return true;
-            }
             TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
             if (grid == null)
             {
-                return false;
+                return IsAlerted;
             }
 
-            for (int e = 0; e < enemies.Count; e++)
+            for (int g = 0; g < groups.Count; g++)
             {
-                Unit enemy = enemies[e];
-                if (!TargetFinder.IsInPlay(enemy))
+                GroupState group = groups[g];
+                if (group.IsAlerted)
+                {
+                    continue;
+                }
+                if (TryFindSpottedSoldier(grid, group, out Unit spotter, out Unit soldier))
+                {
+                    AlertGroup(group, $"{spotter.DisplayName} a repéré {soldier.DisplayName}");
+                }
+            }
+            return IsAlerted;
+        }
+
+        /// <summary>
+        /// Met à jour ce que chaque groupe alerté sait des soldats : un soldat vu par un membre est retenu sur sa case ;
+        /// une case retenue qu'un membre revoit sans le soldat est oubliée ; un soldat éliminé est oublié.
+        /// </summary>
+        public void UpdateKnowledge()
+        {
+            TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
+            if (grid == null)
+            {
+                return;
+            }
+
+            for (int g = 0; g < groups.Count; g++)
+            {
+                GroupState group = groups[g];
+                if (!group.IsAlerted)
                 {
                     continue;
                 }
                 for (int s = 0; s < soldiers.Count; s++)
                 {
                     Unit soldier = soldiers[s];
-                    if (TargetFinder.IsInPlay(soldier) && TargetFinder.CanSee(grid, enemy, soldier, VisionRangeInCells, sightBlockingLayers))
+                    if (!TargetFinder.IsInPlay(soldier))
                     {
-                        Alert($"{enemy.DisplayName} a repéré {soldier.DisplayName}");
+                        group.Memory.Forget(soldier);
+                    }
+                    else if (IsSeenByGroup(grid, group, soldier))
+                    {
+                        group.Memory.Remember(soldier, soldier.GridPosition);
+                    }
+                    else if (group.Memory.TryGetLastKnownCell(soldier, out GridPosition lastCell) && IsCellSeenByGroup(grid, group, lastCell))
+                    {
+                        group.Memory.Forget(soldier); // la case est revue et le soldat n'y est plus
+                    }
+                }
+            }
+        }
+
+        /// <summary>Remplit results (vidée d'abord) avec les dernières cases connues des soldats, pour le groupe de ce garde.</summary>
+        public void GetKnownSoldierCells(Unit enemy, List<GridPosition> results)
+        {
+            results.Clear();
+            if (enemy != null && groupOfEnemy.TryGetValue(enemy, out GroupState group))
+            {
+                group.Memory.CopyKnownCells(results);
+            }
+        }
+
+        private bool TryFindSpottedSoldier(TacticalGrid grid, GroupState group, out Unit spotter, out Unit spotted)
+        {
+            for (int m = 0; m < group.Members.Count; m++)
+            {
+                Unit member = group.Members[m];
+                if (!TargetFinder.IsInPlay(member))
+                {
+                    continue;
+                }
+                for (int s = 0; s < soldiers.Count; s++)
+                {
+                    if (TargetFinder.IsInPlay(soldiers[s]) && TargetFinder.CanSee(grid, member, soldiers[s], VisionRangeInCells, sightBlockingLayers))
+                    {
+                        spotter = member;
+                        spotted = soldiers[s];
                         return true;
                     }
+                }
+            }
+            spotter = null;
+            spotted = null;
+            return false;
+        }
+
+        private bool IsSeenByGroup(TacticalGrid grid, GroupState group, Unit soldier)
+        {
+            return IsCellSeenByGroup(grid, group, soldier.GridPosition);
+        }
+
+        private bool IsCellSeenByGroup(TacticalGrid grid, GroupState group, GridPosition cell)
+        {
+            for (int m = 0; m < group.Members.Count; m++)
+            {
+                Unit member = group.Members[m];
+                if (TargetFinder.IsInPlay(member)
+                    && TargetFinder.CanSeeFrom(grid, member.GridPosition, cell, VisionRangeInCells, sightBlockingLayers))
+                {
+                    return true;
                 }
             }
             return false;
@@ -117,6 +232,7 @@ namespace DoorToHeaven.AI
                 if (unit.Team == UnitTeam.Enemy)
                 {
                     enemies.Add(unit);
+                    AddToGroup(unit);
                     if (unit.TryGetComponent(out UnitSuppression suppression))
                     {
                         suppression.Changed += OnEnemySuppressed;
@@ -132,19 +248,36 @@ namespace DoorToHeaven.AI
                     }
                 }
             }
+            // Ordre stable (par nom) : les messages et le déroulé ne dépendent pas de l'ordre des objets dans la scène.
+            enemies.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            groups.Sort((a, b) => a.Id.CompareTo(b.Id));
 
             if (shots != null)
             {
                 shots.ShotResolved += OnShotResolved;
             }
-            if (grenades != null)
-            {
-                grenades.Exploded += OnGrenadeExploded;
-            }
             else
             {
                 Debug.LogWarning(LogPrefix + "Aucun ShotController : un tir sur un garde ne déclenchera pas l'alerte.", this);
             }
+            if (grenades != null)
+            {
+                grenades.Exploded += OnGrenadeExploded;
+            }
+        }
+
+        /// <summary>Range le garde dans son groupe (EnemyGroupMember) ; sans ce composant, il forme un groupe à lui seul.</summary>
+        private void AddToGroup(Unit enemy)
+        {
+            int id = enemy.TryGetComponent(out EnemyGroupMember member) ? member.GroupId : -1 - enemies.Count;
+            GroupState group = groups.Find(existing => existing.Id == id);
+            if (group == null)
+            {
+                group = new GroupState(id);
+                groups.Add(group);
+            }
+            group.Members.Add(enemy);
+            groupOfEnemy[enemy] = group;
         }
 
         private void OnDestroy()
@@ -180,39 +313,59 @@ namespace DoorToHeaven.AI
 
         private void OnShotResolved(Unit shooter, Unit target, ShotResult result)
         {
-            if (!IsAlerted && target != null && target.Team == UnitTeam.Enemy)
+            if (target != null && target.Team == UnitTeam.Enemy)
             {
-                Alert($"{target.DisplayName} est pris pour cible par {shooter.DisplayName}");
+                AlertGroupOf(target, $"{target.DisplayName} est pris pour cible par {shooter.DisplayName}");
             }
         }
 
-        // Un garde mis sous suppression (Tir de suppression du Jaffa) est pris pour cible : tous les gardes sont alertés.
+        // Un garde mis sous suppression (Tir de suppression du Jaffa) est pris pour cible : son groupe est alerté.
         private void OnEnemySuppressed(UnitSuppression suppression)
         {
-            if (!IsAlerted && suppression.IsActive)
+            if (suppression.IsActive)
             {
-                Alert($"{suppression.Unit.DisplayName} est mis sous suppression");
+                AlertGroupOf(suppression.Unit, $"{suppression.Unit.DisplayName} est mis sous suppression");
             }
         }
 
-        // GameDesign, « Arsenal » : toute explosion alerte tous les gardes (le bruit).
+        // Une grenade alerte le groupe de chaque garde touché (2026-12-22 : plus d'alerte générale au bruit).
         private void OnGrenadeExploded(GrenadeExplosion explosion)
         {
-            if (!IsAlerted)
+            for (int i = 0; i < explosion.Victims.Count; i++)
             {
-                Alert($"Explosion d'une grenade en {explosion.Center}");
+                Unit victim = explosion.Victims[i];
+                if (victim != null && victim.Team == UnitTeam.Enemy)
+                {
+                    AlertGroupOf(victim, $"{victim.DisplayName} est touché par une grenade");
+                }
             }
         }
 
-        private void Alert(string reason)
+        private void AlertGroupOf(Unit enemy, string reason)
         {
-            if (IsAlerted)
+            if (enemy != null && groupOfEnemy.TryGetValue(enemy, out GroupState group))
+            {
+                AlertGroup(group, reason);
+            }
+        }
+
+        private void AlertGroup(GroupState group, string reason)
+        {
+            if (group.IsAlerted)
             {
                 return;
             }
 
+            group.IsAlerted = true;
             IsAlerted = true;
-            Debug.Log(LogPrefix + reason + " : tous les gardes sont en alerte.", this);
+            var names = new System.Text.StringBuilder();
+            for (int i = 0; i < group.Members.Count; i++)
+            {
+                names.Append(i > 0 ? ", " : string.Empty).Append(group.Members[i].DisplayName);
+            }
+            Debug.Log(LogPrefix + reason + $" : le groupe {group.Id} ({names}) est en alerte.", this);
+            UpdateKnowledge(); // ce que le groupe voit au moment de l'alerte
+            GroupAlerted?.Invoke(group.Id);
             Alerted?.Invoke();
         }
     }

@@ -61,6 +61,7 @@ namespace DoorToHeaven.EditorTools
 
         private const string HeightsSection = "[HEIGHTS]";
         private const string ObjectsSection = "[OBJECTS]";
+        private const string GroupsSection = "[GROUPS]";
 
         // Pour une rampe, le niveau stocké est celui du bas de la rampe.
         private readonly int[,] levels;
@@ -69,6 +70,7 @@ namespace DoorToHeaven.EditorTools
         private readonly List<SoldierStart> soldierStarts = new List<SoldierStart>();
         private readonly List<EnemyStart> enemyStarts = new List<EnemyStart>();
         private readonly List<Vector2Int> deploymentCells = new List<Vector2Int>();
+        private readonly Dictionary<char, int> enemyGroups = new Dictionary<char, int>();
 
         public int Width { get; }
         public int Depth { get; }
@@ -99,6 +101,15 @@ namespace DoorToHeaven.EditorTools
         /// <summary>Cases de la zone de déploiement (symboles D et positions de départ des soldats), en (x, z).</summary>
         public IReadOnlyList<Vector2Int> DeploymentCells => deploymentCells;
 
+        /// <summary>
+        /// Groupe d'un ennemi (section [GROUPS] du plan). Un ennemi absent de la section forme un groupe à lui seul
+        /// (numéro 1000 + rang de sa lettre, pour ne jamais rencontrer un numéro du plan).
+        /// </summary>
+        public int GetEnemyGroup(char letter)
+        {
+            return enemyGroups.TryGetValue(letter, out int group) ? group : 1000 + (letter - 'a');
+        }
+
         /// <summary>Décalage (dx, dz) d'une case vers le haut de la rampe.</summary>
         public static (int dx, int dz) GetRampOffset(RampDirection direction)
         {
@@ -120,6 +131,7 @@ namespace DoorToHeaven.EditorTools
         {
             var heightRows = new List<(int lineNumber, string text)>();
             var objectRows = new List<(int lineNumber, string text)>();
+            var groupRows = new List<(int lineNumber, string text)>();
             List<(int, string)> currentSection = null;
             var errors = new List<string>();
 
@@ -141,6 +153,10 @@ namespace DoorToHeaven.EditorTools
                 {
                     currentSection = objectRows;
                 }
+                else if (line == GroupsSection)
+                {
+                    currentSection = groupRows;
+                }
                 else if (currentSection == null)
                 {
                     errors.Add($"ligne {lineNumber} : texte avant la section {HeightsSection}");
@@ -161,6 +177,7 @@ namespace DoorToHeaven.EditorTools
             int depth = heightRows.Count;
             CheckRowSizes(heightRows, width, HeightsSection, errors);
 
+            // La section [GROUPS] n'est pas une grille : elle n'est pas comptée avec les autres.
             if (objectRows.Count != depth)
             {
                 errors.Add($"la section {ObjectsSection} a {objectRows.Count} lignes au lieu de {depth}");
@@ -179,12 +196,50 @@ namespace DoorToHeaven.EditorTools
                 layout.ResolveRampLevels(heightRows, errors);
             }
             layout.ReadObjects(objectRows, errors);
+            layout.ReadGroups(groupRows, errors);
 
             if (errors.Count > 0)
             {
                 throw BuildException(sourceName, errors);
             }
             return layout;
+        }
+
+        /// <summary>Section [GROUPS] : une ligne par groupe, « 1 : a b » (numéro, deux-points, lettres séparées par des espaces).</summary>
+        private void ReadGroups(List<(int lineNumber, string text)> rows, List<string> errors)
+        {
+            foreach (var row in rows)
+            {
+                string location = $"ligne {row.lineNumber} ({GroupsSection})";
+                string[] parts = row.text.Split(':');
+                if (parts.Length != 2 || !int.TryParse(parts[0].Trim(), out int group) || group < 1 || group >= 1000)
+                {
+                    errors.Add($"{location} : format attendu « 1 : a b » (numéro de 1 à 999)");
+                    continue;
+                }
+
+                string[] letters = parts[1].Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                if (letters.Length == 0)
+                {
+                    errors.Add($"{location} : le groupe {group} n'a aucun ennemi");
+                }
+                foreach (string entry in letters)
+                {
+                    char letter = entry[0];
+                    if (entry.Length != 1 || !enemyStarts.Exists(start => start.Letter == letter))
+                    {
+                        errors.Add($"{location} : '{entry}' n'est pas un ennemi du plan");
+                    }
+                    else if (enemyGroups.ContainsKey(letter))
+                    {
+                        errors.Add($"{location} : l'ennemi '{letter}' est déjà dans un groupe");
+                    }
+                    else
+                    {
+                        enemyGroups.Add(letter, group);
+                    }
+                }
+            }
         }
 
         private static void CheckRowSizes(List<(int lineNumber, string text)> rows, int width, string section, List<string> errors)

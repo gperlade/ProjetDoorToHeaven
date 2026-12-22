@@ -69,12 +69,13 @@
 | 17b | Brouillard de guerre : sol assombri hors de vue, silhouettes à la dernière position connue | Fait |
 | 18 | Phase de déploiement : placement des soldats dans la zone de la carte avant le tour 1 (règles dans GameDesign.md, section « Phase de déploiement ») | Fait |
 | 19 | Liste des personnages en haut à gauche (règles dans GameDesign.md, section « Interface ») | Fait |
+| 20 | Groupes d'ennemis : alerte par groupe, dernière position connue des soldats (règles dans GameDesign.md, section « Intelligence artificielle ennemie ») | Fait |
 
 ## Étapes ultérieures
 
 Elles ne seront pas commencées sans validation du Game Director :
 
-- déplacement ennemi lorsque le groupe de garde est en alerte. Les ennemis forment un groupe il peut y avoir plusieurs groupes d'ennemis par carte.
+- Comportements différents selon les groupes d'ennemis (par exemple patrouille, garde d'un poste, renforts) : à définir (demandé le 2026-12-22).
 - Ciblage rapide : raccourci pour cibler les ennemis directement depuis des icônes au-dessus des boutons d'actions, avec leurs chances de toucher (demandé le 2026-12-22).
 - Fenêtre de détail du personnage (F1) : à travailler (caractéristiques, arme, compétences, état ; pour l'instant elle n'affiche que le passif).
 - Types d'ennemis : d'autres adversaires que le « Garde » (décidé le 2026-12-22 : à traiter plus tard).
@@ -118,3 +119,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-22 | Brouillard de guerre 17b : voile sombre sur les cases non vues, silhouettes grises à la dernière position connue ; 160 tests automatiques |
 | 2026-12-22 | Phase de déploiement : zone D dans le plan (5 × 5 pour ForestTest), placement et échange des soldats, bouton COMMENCER LA MISSION, aucun garde révélé pendant le déploiement ; 162 tests automatiques |
 | 2026-12-22 | Liste des personnages : vignettes en haut à gauche (initiale en attendant les portraits), sélection au clic, soldats éliminés grisés ; 164 tests automatiques |
+| 2026-12-22 | Groupes d'ennemis : section [GROUPS] du plan (ForestTest : a-b et c-d), alerte par groupe, grenade qui alerte seulement les groupes touchés, avancée vers la dernière position connue ; 167 tests automatiques |

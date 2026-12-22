@@ -180,8 +180,9 @@ Ces règles remplacent, pour les gardes, le périmètre « ennemis immobiles, qu
 ### Réveil et alerte
 
 - Au départ, les gardes attendent, immobiles, et ne jouent pas.
-- Ils passent en alerte dès qu'un soldat entre dans la ligne de vue d'un garde (jusqu'à 20 cases), ou qu'un garde est pris pour cible.
-- L'alerte est collective : les 4 gardes sont alertés en même temps, et ils le restent jusqu'à la fin de la mission.
+- Les gardes forment des **groupes**, définis dans le plan de la carte (section `[GROUPS]`, par exemple `1 : a b`) ; un garde absent de la section forme un groupe à lui seul. ForestTest : groupe 1 = a et b (nord de la forteresse), groupe 2 = c et d (plus au sud). (Modifié le 2026-12-22, remplace l'alerte collective des 4 gardes.)
+- Un groupe passe en alerte dès qu'un de ses membres voit un soldat (jusqu'à 20 cases), ou qu'un de ses membres est pris pour cible (tir, tir de suppression, grenade qui le touche). Les autres groupes ne sont pas prévenus et restent au repos, immobiles.
+- Un groupe alerté le reste jusqu'à la fin de la mission. Seuls les gardes des groupes alertés jouent.
 - Pas d'affichage de l'alerte dans le jeu (seulement un message dans la console).
 
 ### Caractéristiques des gardes
@@ -198,7 +199,7 @@ Ces règles remplacent, pour les gardes, le périmètre « ennemis immobiles, qu
 - Garde déjà à couvert et soldat en vue : il tire 2 fois.
 - Garde à découvert, et case couverte atteignable avec 1 point (zone bleue) : il s'y déplace, puis tire avec son second point. Choix de la case, dans l'ordre : d'où il peut tirer, couverture totale plutôt que partielle, meilleure chance de toucher.
 - Garde à découvert, et aucune case couverte atteignable avec 1 point : il sprinte (2 points) vers une case couverte de la zone jaune et ne tire pas ce tour-ci. Si aucune case couverte n'est atteignable même en sprintant, il reste sur place et tire 2 fois.
-- Garde à couvert mais aucun soldat en vue : il avance vers les soldats et termine si possible sur une case couverte. Il peut quitter la forteresse.
+- Garde à couvert mais aucun soldat en vue : il avance vers la **dernière position connue** d'un soldat (vue par un membre de son groupe) et termine si possible sur une case couverte. Il peut quitter la forteresse. Une position revue par le groupe sans le soldat est oubliée ; sans aucune position connue, il reste à son poste. (Modifié le 2026-12-22 : auparavant il connaissait toujours la position des soldats.)
 - Choix de la cible, à chaque tir (recalculé pour le second tir) : la meilleure chance de toucher ; à égalité, le soldat qui a le moins de points de vie.
 - Entre deux choix presque aussi bons, un peu de hasard pour ne pas être trop prévisible.
 - Pas de repli quand un garde est blessé, pour l'instant.
@@ -339,7 +340,7 @@ Réglage : le malus de l'abri (20 par défaut) se modifie dans `Assets/Data/Sold
 - 3 dégâts fixes à chaque personnage dans la zone : la grenade touche toujours et ignore la couverture.
 - Tir ami : les soldats pris dans la zone sont blessés aussi.
 - Destruction : les rochers (couvertures partielles) de la zone sont détruits ; les arbres et le relief résistent.
-- Une explosion alerte tous les gardes.
+- Une grenade alerte le groupe de chaque garde qu'elle touche (modifié le 2026-12-22 : plus d'alerte générale au bruit).
 - Visée : la zone d'explosion suit la souris, les personnages qui seront touchés et les rochers qui seront détruits sont signalés ; clic gauche pour lancer, clic droit ou Échap pour annuler.
 - Affichage de la visée : carrés orange sur les 9 cases (gris si le lancer est impossible, avec la raison : « Hors de portée », « Case non visible »), cercles rouges sous les personnages touchés, croix rouge au-dessus des rochers détruits ; panneau « GRENADE » avec la liste des touchés (tir ami en orange).
 - Lancer : petite grenade en arc, puis éclair orange et textes « −3 » au-dessus des personnages touchés.

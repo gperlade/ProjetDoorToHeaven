@@ -11,8 +11,10 @@ namespace DoorToHeaven.Combat
     /// <summary>Résultat d'une explosion, transmis aux affichages (texte flottant, effet) et à l'alerte des gardes.</summary>
     public sealed class GrenadeExplosion
     {
-        public GrenadeExplosion(Unit thrower, GridPosition center, Vector3 worldCenter, int damage, List<Unit> victims, int destroyedCovers)
+        public GrenadeExplosion(Unit thrower, GridPosition center, Vector3 worldCenter, int damage, List<Unit> victims, int destroyedCovers,
+            List<int> healthDamages = null)
         {
+            HealthDamages = healthDamages;
             Thrower = thrower;
             Center = center;
             WorldCenter = worldCenter;
@@ -33,6 +35,15 @@ namespace DoorToHeaven.Combat
 
         /// <summary>Nombre de rochers détruits.</summary>
         public int DestroyedCovers { get; }
+
+        /// <summary>Dégâts reçus par les points de vie de chaque victime (même ordre que Victims), après l'armure.</summary>
+        public IReadOnlyList<int> HealthDamages { get; }
+
+        /// <summary>Dégâts reçus par les points de vie de la victime n° index (Damage si le détail manque).</summary>
+        public int GetHealthDamage(int index)
+        {
+            return HealthDamages != null && index >= 0 && index < HealthDamages.Count ? HealthDamages[index] : Damage;
+        }
     }
 
     /// <summary>
@@ -207,17 +218,16 @@ namespace DoorToHeaven.Combat
             // 2. Dégâts : tout personnage de la zone, soldats compris (tir ami), sans tenir compte de la couverture.
             var victims = new List<Unit>();
             CollectVictims(target, data.BlastRadius, victims);
+            // L'armure encaisse d'abord ; une grenade est destructrice d'armure (1 dégât absorbé = 1 point détruit).
+            var healthDamages = new List<int>(victims.Count);
             for (int i = 0; i < victims.Count; i++)
             {
-                if (victims[i].TryGetComponent(out Health health))
-                {
-                    health.TakeDamage(data.Damage);
-                }
+                healthDamages.Add(DamageRules.ApplyDamage(victims[i], data.Damage, true, false).HealthDamage);
             }
 
             Debug.Log(LogPrefix + $"Explosion en {target} : {victims.Count} personnage(s) touché(s) ({data.Damage} dégâts), "
                 + $"{covers.Count} rocher(s) détruit(s).", this);
-            Exploded?.Invoke(new GrenadeExplosion(thrower, target, impact, data.Damage, victims, covers.Count));
+            Exploded?.Invoke(new GrenadeExplosion(thrower, target, impact, data.Damage, victims, covers.Count, healthDamages));
         }
 
         private void Awake()

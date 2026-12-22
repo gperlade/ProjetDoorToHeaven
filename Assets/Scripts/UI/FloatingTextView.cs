@@ -42,6 +42,8 @@ namespace DoorToHeaven.UI
         [SerializeField, Min(0.1f)] private float duration = 1.4f;
         [SerializeField] private Color damageColor = new Color(1f, 0.35f, 0.25f);
         [SerializeField] private Color missColor = new Color(0.85f, 0.85f, 0.85f);
+        [Tooltip("Couleur de « Absorbé » : l'armure a arrêté tous les dégâts.")]
+        [SerializeField] private Color absorbedColor = new Color(0.45f, 0.75f, 1f);
         [Tooltip("Couleur d'un coup critique.")]
         [SerializeField] private Color criticalColor = new Color(1f, 0.62f, 0.12f);
         [SerializeField] private Color skillColor = new Color(0.45f, 1f, 0.55f);
@@ -125,10 +127,27 @@ namespace DoorToHeaven.UI
             }
         }
 
+        /// <summary>Texte d'un tir (public pour les tests) : « Raté », « −3 », « CRITIQUE −6 » ou « Absorbé ».</summary>
+        public static string FormatShotText(ShotResult result)
+        {
+            if (!result.IsHit)
+            {
+                return "Raté";
+            }
+            string damage = FormatDamageText(result.HealthDamage, result.Damage);
+            return result.IsCritical ? "CRITIQUE " + damage : damage;
+        }
+
+        /// <summary>Dégâts reçus par les points de vie : « −3 », ou « Absorbé » si l'armure a tout arrêté (public pour les tests).</summary>
+        public static string FormatDamageText(int healthDamage, int totalDamage)
+        {
+            return healthDamage <= 0 && totalDamage > 0 ? "Absorbé" : "\u2212" + healthDamage;
+        }
+
         private void OnShotResolved(Unit shooter, Unit target, ShotResult result)
         {
-            string text = result.IsCritical ? "CRITIQUE −" + result.Damage : result.IsHit ? "−" + result.Damage : "Raté";
-            Show(text, target.transform.position, result.IsCritical ? criticalColor : result.IsHit ? damageColor : missColor);
+            Show(FormatShotText(result), target.transform.position,
+                result.IsCritical ? criticalColor : result.IsFullyAbsorbed ? absorbedColor : result.IsHit ? damageColor : missColor);
         }
 
         private void OnGrenadeExploded(GrenadeExplosion explosion)
@@ -138,7 +157,8 @@ namespace DoorToHeaven.UI
                 Unit victim = explosion.Victims[i];
                 if (victim != null && UnitVisibility.IsVisibleToPlayer(victim)) // brouillard de guerre : rien au-dessus d'un garde caché
                 {
-                    Show("−" + explosion.Damage, victim.transform.position, damageColor);
+                    int healthDamage = explosion.GetHealthDamage(i);
+                    Show(FormatDamageText(healthDamage, explosion.Damage), victim.transform.position, healthDamage > 0 ? damageColor : absorbedColor);
                 }
             }
         }

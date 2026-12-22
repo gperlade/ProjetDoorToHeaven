@@ -56,6 +56,7 @@ namespace DoorToHeaven.EditorTools
         private const string JaffaStaffPath = WeaponsDataFolder + "/Weapon_JaffaStaff.asset";
         private const string SidearmPath = WeaponsDataFolder + "/Weapon_Sidearm.asset";
         private const string GrenadePath = WeaponsDataFolder + "/Grenade.asset";
+        private const string ArmorsDataFolder = "Assets/Data/Armors";
         private const string ClassesDataFolder = "Assets/Data/Classes";
         private const string SkillsDataFolder = "Assets/Data/Skills";
         private const string EnemiesDataFolder = "Assets/Data/Enemies";
@@ -209,6 +210,7 @@ namespace DoorToHeaven.EditorTools
             EnsureFolder(SoldiersDataFolder);
             EnsureFolder(ClassesDataFolder);
             EnsureFolder(SkillsDataFolder);
+            EnsureFolder(ArmorsDataFolder);
 
             Shader litShader = FindShaderOrThrow("Universal Render Pipeline/Lit");
             var materials = new ReliefMaterials
@@ -253,8 +255,10 @@ namespace DoorToHeaven.EditorTools
             WeaponData rifle = GetOrCreateStandardRifle();
             GrenadeData grenadeData = GetOrCreateGrenade();
             GameObject soldierPrefab = GetOrCreateSoldierPrefab(unitLayer, characterMaterial, healthBarMaterial, rifle, GetOrCreateHunkerSettings(), grenadeData);
+            // Armures (GameDesign, « Armures ») : 2 points pour les gardes ; 1 point pour le Soldat et le Jaffa (classes).
+            ArmorData guardArmor = GetOrCreateArmor("Armor_Guard", "Armure de garde", 2, "Armure lourde des gardes.");
             SoldierClassData[] soldierClasses = GetOrCreateSoldierClasses(rifle);
-            GameObject enemyPrefab = GetOrCreateEnemyPrefab(unitLayer, characterMaterial, healthBarMaterial, GetOrCreateGuardRifle(), grenadeData);
+            GameObject enemyPrefab = GetOrCreateEnemyPrefab(unitLayer, characterMaterial, healthBarMaterial, GetOrCreateGuardRifle(), grenadeData, guardArmor);
             TurnManager turnManager = new GameObject("TurnManager").AddComponent<TurnManager>();
             turnManager.SetStartsWithDeployment(layout.DeploymentCells.Count > 0); // zone D dans le plan : la mission commence par le déploiement
             UnitSelectionController selection = CreateSquad(layout, gridManager, soldierPrefab, soldierClasses, mainCamera, unitLayer);
@@ -849,10 +853,13 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<UnitGrenades>(root).Configure(grenade);
                     EnsureComponent<UnitClass>(root);
                     EnsureComponent<UnitSkills>(root);
+                    EnsureComponent<UnitArmor>(root); // armure donnée par la classe
+                    EnsureComponent<ArmorBar>(root).Configure(healthBarMaterial);
                 },
                 existing => existing.GetComponent<UnitMovement>() != null && existing.GetComponent<UnitActionPoints>() != null
                     && existing.GetComponent<UnitClass>() != null
                     && existing.GetComponent<UnitSkills>() != null
+                    && existing.GetComponent<UnitArmor>() != null && existing.GetComponent<ArmorBar>() != null
                     && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
                     && existing.GetComponent<EliminationHandler>() != null
                     && existing.GetComponent<UnitOverwatch>() != null
@@ -867,7 +874,7 @@ namespace DoorToHeaven.EditorTools
         /// et précision propre (GameDesign).
         /// </summary>
         private static GameObject GetOrCreateEnemyPrefab(int unitLayer, Material bodyMaterial, Material healthBarMaterial, WeaponData weapon,
-            GrenadeData grenade)
+            GrenadeData grenade, ArmorData armor)
         {
             return GetOrCreateCharacterPrefab(UnitPrefabsFolder + "/Enemy_Placeholder.prefab", unitLayer, bodyMaterial,
                 root =>
@@ -883,11 +890,14 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<UnitGrenades>(root).Configure(grenade);
                     EnsureComponent<UnitSuppression>(root);
                     EnsureComponent<UnitVisibility>(root);
+                    EnsureComponent<UnitArmor>(root).Configure(armor);
+                    EnsureComponent<ArmorBar>(root).Configure(healthBarMaterial);
                 },
                 existing => existing.GetComponent<UnitMovement>() != null && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
                     && existing.GetComponent<EliminationHandler>() != null && existing.GetComponent<UnitActionPoints>() != null
                     && existing.GetComponent<UnitSuppression>() != null
                     && existing.GetComponent<UnitVisibility>() != null
+                    && existing.TryGetComponent(out UnitArmor unitArmor) && unitArmor.Data == armor && existing.GetComponent<ArmorBar>() != null
                     && existing.GetComponent<UnitAmmo>() != null
                     && existing.TryGetComponent(out UnitGrenades grenades) && grenades.Grenade == grenade
                     && existing.TryGetComponent(out Combatant combatant) && combatant.Weapon == weapon && combatant.Aim == GuardAim);
@@ -989,7 +999,7 @@ namespace DoorToHeaven.EditorTools
         /// pas. Un fichier existant est gardé tel quel (ses réglages ont peut-être été modifiés à la main).
         /// </summary>
         private static WeaponData GetOrCreateClassWeapon(string path, string weaponName, int minDamage, int maxDamage, float range,
-            int magazine, int criticalChance, bool infiniteAmmo, int aimModifier, int closeRangeBonus, float closeRangeCells)
+            int magazine, int criticalChance, bool infiniteAmmo, int aimModifier, int closeRangeBonus, float closeRangeCells, bool destroysArmor = false)
         {
             var weapon = AssetDatabase.LoadAssetAtPath<WeaponData>(path);
             if (weapon != null)
@@ -1000,6 +1010,7 @@ namespace DoorToHeaven.EditorTools
             weapon = ScriptableObject.CreateInstance<WeaponData>();
             weapon.Configure(weaponName, minDamage, maxDamage, range);
             weapon.ConfigureTraits(magazine, criticalChance, infiniteAmmo, aimModifier, closeRangeBonus, closeRangeCells);
+            weapon.SetDestroysArmor(destroysArmor);
             AssetDatabase.CreateAsset(weapon, path);
             return weapon;
         }
@@ -1029,7 +1040,7 @@ namespace DoorToHeaven.EditorTools
             WeaponData assaultRifle = GetOrCreateClassWeapon(AssaultRiflePath, "Fusil d'assaut", 3, 5, 20f,
                 magazine: 4, criticalChance: 20, infiniteAmmo: false, aimModifier: 0, closeRangeBonus: 0, closeRangeCells: 6f);
             WeaponData jaffaStaff = GetOrCreateClassWeapon(JaffaStaffPath, "Lance Jaffa", 4, 6, 15f,
-                magazine: 1, criticalChance: 10, infiniteAmmo: true, aimModifier: -10, closeRangeBonus: 0, closeRangeCells: 6f);
+                magazine: 1, criticalChance: 10, infiniteAmmo: true, aimModifier: -10, closeRangeBonus: 0, closeRangeCells: 6f, destroysArmor: true);
             WeaponData sidearm = GetOrCreateClassWeapon(SidearmPath, "Arme de poing", 2, 3, 12f,
                 magazine: 6, criticalChance: 10, infiniteAmmo: false, aimModifier: 0, closeRangeBonus: 10, closeRangeCells: 6f);
 
@@ -1043,6 +1054,10 @@ namespace DoorToHeaven.EditorTools
             SkillData coordination = GetOrCreateSkill("Skill_Coordination", "Coordination", SkillKind.Coordination, cost: 0, cooldown: 3,
                 uses: 0, power: 1, range: 5f, "Un allié en vue, à 5 cases ou moins, regagne 1 point d'action.");
 
+            // Armure de départ des classes qui en portent une (1 point) ; plus tard, l'équipement choisi avant la mission.
+            ArmorData tacticalVest = GetOrCreateArmor("Armor_TacticalVest", "Gilet tactique", 1, "Gilet de protection du Soldat.");
+            ArmorData jaffaArmor = GetOrCreateArmor("Armor_Jaffa", "Armure Jaffa", 1, "Armure de métal du Jaffa.");
+
             // Passifs validés (livraison 14c).
             PassiveData discipline = GetOrCreatePassive("Passive_Discipline", "Discipline", PassiveKind.Discipline, 0f,
                 "Son tir de réaction en vigilance n'a pas le malus de −15 %.");
@@ -1054,9 +1069,9 @@ namespace DoorToHeaven.EditorTools
 
             return new[]
             {
-                EnsurePassive(EnsureActiveSkill(GetOrCreateSoldierClass("Class_Soldat", "Soldat", 5, assaultRifle), assault), discipline),
+                EnsureArmor(EnsurePassive(EnsureActiveSkill(GetOrCreateSoldierClass("Class_Soldat", "Soldat", 5, assaultRifle), assault), discipline), tacticalVest),
                 EnsurePassive(EnsureActiveSkill(GetOrCreateSoldierClass("Class_Scientifique", "Scientifique", 5, standardRifle), heal), gadgets),
-                EnsurePassive(EnsureActiveSkill(GetOrCreateSoldierClass("Class_Jaffa", "Jaffa", 7, jaffaStaff), suppression), symbiote),
+                EnsureArmor(EnsurePassive(EnsureActiveSkill(GetOrCreateSoldierClass("Class_Jaffa", "Jaffa", 7, jaffaStaff), suppression), symbiote), jaffaArmor),
                 EnsurePassive(EnsureActiveSkill(GetOrCreateSoldierClass("Class_Archeologue", "Archéologue", 5, sidearm), coordination), observer)
             };
         }
@@ -1111,6 +1126,33 @@ namespace DoorToHeaven.EditorTools
             if (soldierClass.Passive == null)
             {
                 soldierClass.SetPassive(passive);
+                EditorUtility.SetDirty(soldierClass);
+            }
+            return soldierClass;
+        }
+
+        /// <summary>Fichier d'une armure, créé avec les valeurs validées s'il n'existe pas (un fichier existant est gardé).</summary>
+        private static ArmorData GetOrCreateArmor(string fileName, string armorName, int points, string description)
+        {
+            string path = ArmorsDataFolder + "/" + fileName + ".asset";
+            var armor = AssetDatabase.LoadAssetAtPath<ArmorData>(path);
+            if (armor != null)
+            {
+                return armor;
+            }
+
+            armor = ScriptableObject.CreateInstance<ArmorData>();
+            armor.Configure(armorName, points, description);
+            AssetDatabase.CreateAsset(armor, path);
+            return armor;
+        }
+
+        /// <summary>Donne son armure de départ à une classe qui n'en a pas encore (une armure déjà choisie est gardée).</summary>
+        private static SoldierClassData EnsureArmor(SoldierClassData soldierClass, ArmorData armor)
+        {
+            if (soldierClass.Armor == null)
+            {
+                soldierClass.SetArmor(armor);
                 EditorUtility.SetDirty(soldierClass);
             }
             return soldierClass;

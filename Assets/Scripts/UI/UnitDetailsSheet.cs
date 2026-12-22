@@ -38,6 +38,12 @@ namespace DoorToHeaven.UI
         public int Health;
         public int MaxHealth;
 
+        public bool HasArmor;
+        public int Armor;
+        public int MaxArmor;
+        public int ArmorWear;
+        public string ArmorName;
+
         public bool HasActionPoints;
         public int ActionPoints;
         public int MaxActionPoints;
@@ -95,9 +101,9 @@ namespace DoorToHeaven.UI
         /// <summary>Remet la fiche à zéro (réutilisée d'une ouverture à l'autre, sans allocation).</summary>
         public void Clear()
         {
-            UnitName = ClassName = null;
-            IsEnemy = HasHealth = HasActionPoints = HasAmmo = InfiniteAmmo = HasAim = HasClass = false;
-            Health = MaxHealth = ActionPoints = MaxActionPoints = Ammo = Magazine = BaseAim = MovementRange = 0;
+            UnitName = ClassName = ArmorName = null;
+            IsEnemy = HasHealth = HasArmor = HasActionPoints = HasAmmo = InfiniteAmmo = HasAim = HasClass = false;
+            Health = MaxHealth = Armor = MaxArmor = ArmorWear = ActionPoints = MaxActionPoints = Ammo = Magazine = BaseAim = MovementRange = 0;
             Grenades = -1;
             Grenade = null;
             AimBonuses.Clear();
@@ -137,6 +143,14 @@ namespace DoorToHeaven.UI
                 HasHealth = true;
                 Health = health.Current;
                 MaxHealth = health.Max;
+            }
+            if (unit.TryGetComponent(out UnitArmor armor) && armor.HasArmor)
+            {
+                HasArmor = true;
+                Armor = armor.Current;
+                MaxArmor = armor.Max;
+                ArmorWear = armor.Wear;
+                ArmorName = armor.Data != null ? armor.Data.DisplayName : null;
             }
             if (unit.TryGetComponent(out UnitActionPoints points))
             {

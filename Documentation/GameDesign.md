@@ -399,7 +399,18 @@ Quatre classes inspirées de l'univers Stargate, une par soldat :
 | Arme de poing | 2 à 3 | 12 | 6 | +10 % pour toucher à 6 cases ou moins |
 
 - Critique : 10 % (+2 dégâts) sauf mention contraire. Les gardes gardent leur fusil.
-- Un effet de la lance Jaffa sur les armures viendra avec les armures et protections (plus tard).
+- La lance Jaffa est **destructrice d'armure** (voir « Armures »).
+
+### Armures (validé le 2026-12-22)
+
+- Points d'armure en plus des points de vie : l'armure encaisse les dégâts en premier, tant qu'il lui reste des points. Détruite, elle ne protège plus jusqu'à la fin de la mission.
+- Porteurs pour l'instant : le Soldat (Gilet tactique) et le Jaffa (Armure Jaffa), 1 point chacun ; tous les gardes, 2 points (Armure de garde). Plus tard, n'importe quel soldat selon l'équipement choisi avant la mission. Chaque armure a son fichier de réglages (Assets/Data/Armors) : nom, points, description.
+- **Armes classiques** (fusils, arme de poing) : l'armure absorbe tous les dégâts jusqu'à sa destruction, mais s'use lentement : 3 dégâts absorbés détruisent 1 point d'armure (l'usure se cumule d'un tir à l'autre). Une armure de 2 points absorbe donc 6 dégâts classiques. Exemple : un tir de 4 sur un garde intact est absorbé ; l'armure passe à 1 point (usure 1/3) ; le tir suivant de 4 finit l'armure (2 dégâts) et retire 2 points de vie.
+- **Armes destructrices** (lance Jaffa, grenades) : chaque dégât absorbé détruit 1 point d'armure. Exemple : 4 dégâts sur une armure de 2 = 2 points d'armure et 2 points de vie.
+- **Coup critique** : il ignore l'armure (tous les dégâts aux points de vie, l'armure n'est pas abîmée).
+- Un tir entièrement arrêté affiche « Absorbé » (en bleu) ; sinon le texte flottant indique les points de vie perdus.
+- Affichage : barre d'armure bleue juste au-dessus de la barre de vie, un segment par point ; le dernier point restant se vide d'un tiers par dégât d'usure, un point détruit laisse un segment gris foncé. Ligne « Armure » dans la fenêtre de détail (F1) et mention « destructrice d'armure » sur l'arme.
+- Les gardes visent, à chance de toucher égale, le soldat qui a le moins d'armure (puis le moins de points de vie).
 
 ### Compétences
 

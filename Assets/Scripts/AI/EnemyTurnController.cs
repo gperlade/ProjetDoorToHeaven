@@ -694,7 +694,7 @@ namespace DoorToHeaven.AI
                 Unit soldier = visibleSoldiers[i];
                 predictions[i].Compute(grid, enemy, combatant, soldier);
                 int health = soldier.TryGetComponent(out Health soldierHealth) ? soldierHealth.Current : 0;
-                targetOptions.Add(new TargetOption(predictions[i].HitChance, health));
+                targetOptions.Add(new TargetOption(predictions[i].HitChance, health, UnitArmor.GetCurrent(soldier)));
             }
 
             int choice = EnemyDecisionMaker.ChooseTarget(targetOptions);

@@ -74,9 +74,16 @@ namespace DoorToHeaven.Combat
             Debug.Log(LogPrefix + $"{shooter.DisplayName} tire sur {target.DisplayName} : tirage {result.Roll} pour {prediction.HitChance} % → "
                 + (result.IsHit ? $"touché{(result.IsCritical ? " (CRITIQUE)" : string.Empty)}, {result.Damage} dégâts." : "raté."), this);
 
-            if (result.IsHit && target.TryGetComponent(out Health health))
+            if (result.IsHit)
             {
-                health.TakeDamage(result.Damage);
+                // L'armure encaisse d'abord (destructrice selon l'arme) ; un coup critique l'ignore.
+                bool destroysArmor = shooter.TryGetComponent(out Combatant shooterCombat) && shooterCombat.Weapon != null && shooterCombat.Weapon.DestroysArmor;
+                ArmorHit armorHit = DamageRules.ApplyDamage(target, result.Damage, destroysArmor, result.IsCritical);
+                result = result.WithArmorAbsorbed(armorHit.Absorbed);
+                if (armorHit.Absorbed > 0)
+                {
+                    Debug.Log(LogPrefix + $"Armure de {target.DisplayName} : {armorHit.Absorbed} dégât(s) arrêté(s), {armorHit.ArmorAfter} point(s) restant(s).", this);
+                }
             }
 
             ShotResolved?.Invoke(shooter, target, result);

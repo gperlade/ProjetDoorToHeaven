@@ -7,10 +7,11 @@ namespace DoorToHeaven.AI
     /// <summary>Une cible possible pour un garde, réduite à ce qui compte pour la décision.</summary>
     public readonly struct TargetOption
     {
-        public TargetOption(int hitChance, int currentHealth)
+        public TargetOption(int hitChance, int currentHealth, int currentArmor = 0)
         {
             HitChance = hitChance;
             CurrentHealth = currentHealth;
+            CurrentArmor = currentArmor;
         }
 
         /// <summary>Chance de toucher cette cible, en pourcentage.</summary>
@@ -18,6 +19,9 @@ namespace DoorToHeaven.AI
 
         /// <summary>Points de vie restants de la cible.</summary>
         public int CurrentHealth { get; }
+
+        /// <summary>Points d'armure restants de la cible.</summary>
+        public int CurrentArmor { get; }
     }
 
     /// <summary>
@@ -298,7 +302,7 @@ namespace DoorToHeaven.AI
         }
 
         /// <summary>
-        /// Choisit la cible : la meilleure chance de toucher ; à égalité, celle qui a le moins de points de vie ;
+        /// Choisit la cible : la meilleure chance de toucher ; à égalité, celle qui a le moins d'armure, puis le moins de points de vie ;
         /// à égalité parfaite, la première de la liste. Retourne l'indice, ou -1 si la liste est vide.
         /// </summary>
         public static int ChooseTarget(IReadOnlyList<TargetOption> options)
@@ -319,6 +323,10 @@ namespace DoorToHeaven.AI
             if (candidate.HitChance != current.HitChance)
             {
                 return candidate.HitChance > current.HitChance;
+            }
+            if (candidate.CurrentArmor != current.CurrentArmor)
+            {
+                return candidate.CurrentArmor < current.CurrentArmor;
             }
             return candidate.CurrentHealth < current.CurrentHealth;
         }

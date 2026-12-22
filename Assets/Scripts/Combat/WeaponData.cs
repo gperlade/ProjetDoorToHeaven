@@ -30,6 +30,8 @@ namespace DoorToHeaven.Combat
         [SerializeField, Range(0, 50)] private int closeRangeBonus;
         [Tooltip("Distance maximale, en cases, pour le bonus à courte portée.")]
         [SerializeField, Min(0f)] private float closeRangeCells = 6f;
+        [Tooltip("Arme destructrice d'armure (lance Jaffa) : chaque dégât absorbé détruit 1 point d'armure, au lieu de 1 pour 3 dégâts.")]
+        [SerializeField] private bool destroysArmor;
 
         public string DisplayName => displayName;
         public int MinDamage => minDamage;
@@ -42,6 +44,7 @@ namespace DoorToHeaven.Combat
         public int AimModifier => aimModifier;
         public int CloseRangeBonus => closeRangeBonus;
         public float CloseRangeCells => closeRangeCells;
+        public bool DestroysArmor => destroysArmor;
 
         /// <summary>Bonus pour toucher selon la distance (en cases) : CloseRangeBonus jusqu'à CloseRangeCells, 0 au-delà.</summary>
         public int GetCloseRangeBonus(float distanceInCells)
@@ -67,6 +70,12 @@ namespace DoorToHeaven.Combat
             aimModifier = Mathf.Clamp(aimBonus, -50, 50);
             closeRangeBonus = Mathf.Clamp(closeBonus, 0, 50);
             closeRangeCells = Mathf.Max(0f, closeCells);
+        }
+
+        /// <summary>Arme destructrice d'armure ou non (appliqué par les outils d'éditeur et les tests).</summary>
+        public void SetDestroysArmor(bool destroys)
+        {
+            destroysArmor = destroys;
         }
 
         private void OnValidate()

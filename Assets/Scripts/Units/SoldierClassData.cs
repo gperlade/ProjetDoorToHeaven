@@ -22,12 +22,15 @@ namespace DoorToHeaven.Units
         [SerializeField] private SkillData activeSkill;
         [Tooltip("Compétence passive de la classe (fichier de données dans Assets/Data/Skills/).")]
         [SerializeField] private PassiveData passive;
+        [Tooltip("Armure de départ de la classe (fichier de données dans Assets/Data/Armors/). Vide : aucune armure. Plus tard : l'équipement choisi avant la mission.")]
+        [SerializeField] private ArmorData armor;
 
         public string DisplayName => displayName;
         public int MaxHealth => maxHealth;
         public WeaponData Weapon => weapon;
         public SkillData ActiveSkill => activeSkill;
         public PassiveData Passive => passive;
+        public ArmorData Armor => armor;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (création automatique des classes).</summary>
         public void Configure(string className, int health, WeaponData classWeapon)
@@ -41,6 +44,12 @@ namespace DoorToHeaven.Units
         public void SetActiveSkill(SkillData skill)
         {
             activeSkill = skill;
+        }
+
+        /// <summary>Armure de départ appliquée par les outils d'éditeur (null : aucune).</summary>
+        public void SetArmor(ArmorData armorData)
+        {
+            armor = armorData;
         }
 
         /// <summary>Compétence passive appliquée par les outils d'éditeur.</summary>

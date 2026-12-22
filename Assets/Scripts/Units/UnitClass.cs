@@ -28,7 +28,7 @@ namespace DoorToHeaven.Units
             Apply();
         }
 
-        /// <summary>Applique les points de vie et l'arme de la classe aux composants du soldat.</summary>
+        /// <summary>Applique les points de vie, l'arme et l'armure de la classe aux composants du soldat.</summary>
         public void Apply()
         {
             if (classData == null)
@@ -42,6 +42,10 @@ namespace DoorToHeaven.Units
             if (classData.Weapon != null && TryGetComponent(out Combatant combatant))
             {
                 combatant.SetWeapon(classData.Weapon);
+            }
+            if (TryGetComponent(out UnitArmor armor))
+            {
+                armor.Configure(classData.Armor);
             }
         }
 

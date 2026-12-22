@@ -20,6 +20,8 @@ GameObject:
   - component: {fileID: 5314184357796725285}
   - component: {fileID: 5608857786887604714}
   - component: {fileID: 6127817781775346731}
+  - component: {fileID: 8629335674832725973}
+  - component: {fileID: 7041952013762166258}
   m_Layer: 8
   m_Name: Enemy_Placeholder
   m_TagString: Untagged
@@ -58,6 +60,7 @@ MonoBehaviour:
   displayName: Soldat
   color: {r: 1, g: 1, b: 1, a: 1}
   team: 0
+  portrait: {fileID: 0}
   bodyRenderer: {fileID: 5699925467889686035}
   gridManager: {fileID: 0}
 --- !u!114 &1068155966621584140
@@ -199,6 +202,38 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ac10c51aa4a84044b9d53c85c5d37cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Vision.UnitVisibility
+--- !u!114 &8629335674832725973
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3592646521629041530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d53236bfb5b4fb4d975fe5dd040cee7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.UnitArmor
+  armor: {fileID: 11400000, guid: 07f7c3cf3f8379447ba1aedfc531b35f, type: 2}
+--- !u!114 &7041952013762166258
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3592646521629041530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d906551716fa09418af6a541edaed8f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.UI.ArmorBar
+  segmentMaterial: {fileID: 2100000, guid: 22e791661dd803a4783726361c900306, type: 2}
+  height: 2.38
+  width: 0.8
+  segmentHeight: 0.07
+  segmentGap: 0.03
+  armorColor: {r: 0.35, g: 0.65, b: 1, a: 1}
+  emptyColor: {r: 0.1, g: 0.12, b: 0.16, a: 1}
 --- !u!1 &7048981012894555199
 GameObject:
   m_ObjectHideFlags: 0

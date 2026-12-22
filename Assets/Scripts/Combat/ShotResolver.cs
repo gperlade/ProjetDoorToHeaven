@@ -5,12 +5,19 @@ namespace DoorToHeaven.Combat
     /// <summary>Résultat d'un tir.</summary>
     public readonly struct ShotResult
     {
-        public ShotResult(bool isHit, int damage, int roll, bool isCritical = false)
+        public ShotResult(bool isHit, int damage, int roll, bool isCritical = false, int armorAbsorbed = 0)
         {
             IsHit = isHit;
             Damage = damage;
             Roll = roll;
             IsCritical = isHit && isCritical;
+            ArmorAbsorbed = isHit ? System.Math.Max(0, System.Math.Min(armorAbsorbed, damage)) : 0;
+        }
+
+        /// <summary>Même tir, avec les dégâts arrêtés par l'armure de la cible (connus une fois les dégâts appliqués).</summary>
+        public ShotResult WithArmorAbsorbed(int absorbed)
+        {
+            return new ShotResult(IsHit, Damage, Roll, IsCritical, absorbed);
         }
 
         public bool IsHit { get; }
@@ -23,6 +30,15 @@ namespace DoorToHeaven.Combat
 
         /// <summary>Vrai si le tir réussi est un coup critique (dégâts augmentés).</summary>
         public bool IsCritical { get; }
+
+        /// <summary>Dégâts arrêtés par l'armure de la cible (0 sans armure, ou pour un coup critique qui l'ignore).</summary>
+        public int ArmorAbsorbed { get; }
+
+        /// <summary>Dégâts reçus par les points de vie : les dégâts moins ce que l'armure a arrêté.</summary>
+        public int HealthDamage => Damage - ArmorAbsorbed;
+
+        /// <summary>Vrai si le tir a touché mais que l'armure a tout arrêté (« Absorbé »).</summary>
+        public bool IsFullyAbsorbed => IsHit && Damage > 0 && HealthDamage == 0;
     }
 
     /// <summary>

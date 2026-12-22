@@ -75,6 +75,21 @@ namespace DoorToHeaven.UI
             return text.ToString();
         }
 
+        /// <summary>Armure : « 2 / 2 », « 1 / 2, usure 1/3 » ou « détruite (0 / 2) ».</summary>
+        public static string FormatArmor(int current, int max, int wear)
+        {
+            if (current <= 0)
+            {
+                return "détruite (0 / " + max + ")";
+            }
+            string text = current + " / " + max;
+            if (wear > 0)
+            {
+                text += ", usure " + wear + "/" + ArmorRules.ClassicDamagePerArmorPoint;
+            }
+            return text;
+        }
+
         /// <summary>Colonne de gauche : état puis caractéristiques.</summary>
         public static string FormatLeftColumn(UnitDetailsSheet sheet)
         {
@@ -83,6 +98,15 @@ namespace DoorToHeaven.UI
             if (sheet.HasHealth)
             {
                 text.Append("Points de vie : ").Append(sheet.Health).Append(" / ").Append(sheet.MaxHealth).Append('\n');
+            }
+            if (sheet.HasArmor)
+            {
+                text.Append("Armure : ").Append(FormatArmor(sheet.Armor, sheet.MaxArmor, sheet.ArmorWear));
+                if (!string.IsNullOrEmpty(sheet.ArmorName))
+                {
+                    text.Append(" (").Append(sheet.ArmorName).Append(')');
+                }
+                text.Append('\n');
             }
             if (sheet.HasActionPoints)
             {
@@ -202,6 +226,10 @@ namespace DoorToHeaven.UI
             if (weapon.AimModifier != 0)
             {
                 text.Append(" · visée ").Append(FormatSigned(weapon.AimModifier));
+            }
+            if (weapon.DestroysArmor)
+            {
+                text.Append(" · destructrice d'armure");
             }
             if (weapon.CloseRangeBonus != 0)
             {

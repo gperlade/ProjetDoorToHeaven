@@ -55,6 +55,17 @@ namespace DoorToHeaven.Units
             }
         }
 
+        /// <summary>Rend des points (compétence Coordination), sans dépasser le maximum. Retourne les points rendus.</summary>
+        public int Restore(int amount)
+        {
+            int restored = Points.Restore(amount);
+            if (restored > 0)
+            {
+                Changed?.Invoke(this);
+            }
+            return restored;
+        }
+
         /// <summary>Remet les points au maximum.</summary>
         public void Refill()
         {

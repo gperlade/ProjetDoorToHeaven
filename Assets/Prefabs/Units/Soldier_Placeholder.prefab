@@ -135,6 +135,7 @@ GameObject:
   - component: {fileID: 7463054713026699435}
   - component: {fileID: 490857788736273408}
   - component: {fileID: 5165020172170972384}
+  - component: {fileID: 6362876413688859996}
   m_Layer: 8
   m_Name: Soldier_Placeholder
   m_TagString: Untagged
@@ -329,3 +330,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.UnitClass
   classData: {fileID: 0}
+--- !u!114 &6362876413688859996
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9122787676374325776}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d92478f919e3274a8bef80513b67d94, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Skills.UnitSkills

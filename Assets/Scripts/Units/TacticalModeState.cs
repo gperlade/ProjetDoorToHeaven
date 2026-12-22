@@ -16,7 +16,13 @@ namespace DoorToHeaven.Units
         Overwatch,
 
         /// <summary>Visée de la grenade : la zone d'explosion suit la souris, clic gauche pour lancer, Échap ou clic droit pour annuler.</summary>
-        Grenade
+        Grenade,
+
+        /// <summary>Assaut éclair : zone bleue seulement, clic droit pour se déplacer (puis tir), Échap pour annuler.</summary>
+        AssaultMove,
+
+        /// <summary>Choix d'un allié pour une compétence (Soins, Coordination) : clic gauche sur un allié entouré en vert.</summary>
+        SkillTarget
     }
 
     /// <summary>

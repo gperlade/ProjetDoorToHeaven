@@ -59,12 +59,14 @@ namespace DoorToHeaven.UI
         private void OnEnable()
         {
             health.Damaged += OnDamaged;
+            health.Healed += OnDamaged;
             Refresh();
         }
 
         private void OnDisable()
         {
             health.Damaged -= OnDamaged;
+            health.Healed -= OnDamaged;
         }
 
         private void LateUpdate()

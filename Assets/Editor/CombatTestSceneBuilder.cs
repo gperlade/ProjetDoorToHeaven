@@ -6,6 +6,7 @@ using DoorToHeaven.CameraSystem;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
+using DoorToHeaven.Skills;
 using DoorToHeaven.UI;
 using DoorToHeaven.Units;
 using UnityEditor;
@@ -54,6 +55,7 @@ namespace DoorToHeaven.EditorTools
         private const string SidearmPath = WeaponsDataFolder + "/Weapon_Sidearm.asset";
         private const string GrenadePath = WeaponsDataFolder + "/Grenade.asset";
         private const string ClassesDataFolder = "Assets/Data/Classes";
+        private const string SkillsDataFolder = "Assets/Data/Skills";
         private const string EnemiesDataFolder = "Assets/Data/Enemies";
         private const string SoldiersDataFolder = "Assets/Data/Soldiers";
         private const string OverwatchSettingsPath = SoldiersDataFolder + "/OverwatchSettings.asset";
@@ -104,6 +106,9 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color RingColor = new Color(0.35f, 1.2f, 1.5f); // cyan, au-delà de 1 pour briller
         private static readonly Color TargetMarkerColor = new Color(1.6f, 0.22f, 0.15f); // rouge lumineux
         private static readonly Color OverwatchMarkerColor = new Color(0.45f, 1.9f, 0.75f); // vert lumineux, au-delà de 1 pour briller
+        private static readonly Color SuppressionMarkerColor = new Color(1.9f, 0.85f, 0.2f); // orange lumineux
+        private static readonly Color SkillTargetMarkerColor = new Color(0.3f, 1.8f, 0.5f); // vert lumineux
+        private static readonly Color SkillButtonColor = new Color(0.12f, 0.32f, 0.30f, 0.95f);
         private static readonly Color CoverShieldColor = new Color(0.55f, 0.95f, 1.6f);   // bleu clair lumineux
         private static readonly Color GrenadeBlastColor = new Color(1f, 0.45f, 0.1f, 0.42f);          // orange translucide : lancer possible
         private static readonly Color GrenadeBlastInvalidColor = new Color(0.6f, 0.6f, 0.6f, 0.28f);  // gris : lancer impossible
@@ -143,6 +148,7 @@ namespace DoorToHeaven.EditorTools
         // Trait lumineux des tirs (couleur au-delà de 1 pour briller)
         private static readonly Color ShotTracerColor = new Color(2.2f, 1.6f, 0.6f);
         private const float ShotTracerWidth = 0.05f;
+        private static readonly Color SuppressionBoltColor = new Color(2.4f, 0.9f, 0.25f); // orange vif (tir de la lance Jaffa)
 
         [MenuItem("Door to Heaven/Build Combat Test Scene")]
         public static void Build()
@@ -184,6 +190,7 @@ namespace DoorToHeaven.EditorTools
             EnsureFolder(EnemiesDataFolder);
             EnsureFolder(SoldiersDataFolder);
             EnsureFolder(ClassesDataFolder);
+            EnsureFolder(SkillsDataFolder);
 
             Shader litShader = FindShaderOrThrow("Universal Render Pipeline/Lit");
             var materials = new ReliefMaterials
@@ -275,6 +282,14 @@ namespace DoorToHeaven.EditorTools
             var reload = selection.gameObject.AddComponent<ReloadController>();
             reload.Configure(turnManager);
 
+            // Compétences actives des classes (touche 6) : cercles verts sous les alliés possibles, losange orange
+            // au-dessus des gardes sous suppression.
+            var skills = selection.gameObject.AddComponent<SkillController>();
+            skills.Configure(gridManager, turnManager, moveController, mainCamera, 1 << unitLayer, (1 << groundLayer) | (1 << obstacleLayer));
+            CreateSkillTargetMarkers(skills);
+            CreateSuppressionMarkers();
+            CreateSuppressionFireView();
+
             // Tirs de réaction des soldats en vigilance, pendant le déplacement des gardes.
             var reactionFire = selection.gameObject.AddComponent<ReactionFireController>();
             reactionFire.Configure(gridManager, turnManager, shots, (1 << groundLayer) | (1 << obstacleLayer), cameraController, overwatchSettings);
@@ -292,7 +307,8 @@ namespace DoorToHeaven.EditorTools
             enemyTurn.Configure(turnManager, shots, gridManager, cameraController, sightBlockers, guardBehavior, reactionFire, grenadeThrower);
 
             cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection, turnManager);
-            CreateHud(turnManager, selection, targeting, overwatch, hunker, reload, grenade, grenadeThrower, shots, mission, enemyTurn, reactionFire);
+            CreateHud(turnManager, selection, targeting, overwatch, hunker, reload, grenade, grenadeThrower, shots, mission, enemyTurn, reactionFire,
+                skills);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -794,9 +810,11 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<UnitAmmo>(root);
                     EnsureComponent<UnitGrenades>(root).Configure(grenade);
                     EnsureComponent<UnitClass>(root);
+                    EnsureComponent<UnitSkills>(root);
                 },
                 existing => existing.GetComponent<UnitMovement>() != null && existing.GetComponent<UnitActionPoints>() != null
                     && existing.GetComponent<UnitClass>() != null
+                    && existing.GetComponent<UnitSkills>() != null
                     && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
                     && existing.GetComponent<EliminationHandler>() != null
                     && existing.GetComponent<UnitOverwatch>() != null
@@ -825,9 +843,11 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<EliminationHandler>(root);
                     EnsureComponent<UnitAmmo>(root);
                     EnsureComponent<UnitGrenades>(root).Configure(grenade);
+                    EnsureComponent<UnitSuppression>(root);
                 },
                 existing => existing.GetComponent<UnitMovement>() != null && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
                     && existing.GetComponent<EliminationHandler>() != null && existing.GetComponent<UnitActionPoints>() != null
+                    && existing.GetComponent<UnitSuppression>() != null
                     && existing.GetComponent<UnitAmmo>() != null
                     && existing.TryGetComponent(out UnitGrenades grenades) && grenades.Grenade == grenade
                     && existing.TryGetComponent(out Combatant combatant) && combatant.Weapon == weapon && combatant.Aim == GuardAim);
@@ -959,13 +979,51 @@ namespace DoorToHeaven.EditorTools
             WeaponData sidearm = GetOrCreateClassWeapon(SidearmPath, "Arme de poing", 2, 3, 12f,
                 magazine: 6, criticalChance: 10, infiniteAmmo: false, aimModifier: 0, closeRangeBonus: 10, closeRangeCells: 6f);
 
+            // Compétences actives validées (GameDesign, « Classes et compétences »).
+            SkillData assault = GetOrCreateSkill("Skill_AssaultMove", "Assaut éclair", SkillKind.AssaultMove, cost: 1, cooldown: 2,
+                uses: 0, power: 0, range: 0f, "Se déplacer dans la zone bleue puis tirer, le tout pour 1 point.");
+            SkillData heal = GetOrCreateSkill("Skill_Heal", "Soins", SkillKind.Heal, cost: 1, cooldown: 0,
+                uses: 2, power: 3, range: 0f, "Rend 3 points de vie à un soldat voisin ou à soi-même (2 fois par mission).");
+            SkillData suppression = GetOrCreateSkill("Skill_Suppression", "Tir de suppression", SkillKind.Suppression, cost: 1, cooldown: 1,
+                uses: 0, power: 30, range: 0f, "La cible a −30 % pour toucher jusqu'à la fin de son prochain tour, sans dégâts.");
+            SkillData coordination = GetOrCreateSkill("Skill_Coordination", "Coordination", SkillKind.Coordination, cost: 0, cooldown: 3,
+                uses: 0, power: 1, range: 5f, "Un allié en vue, à 5 cases ou moins, regagne 1 point d'action.");
+
             return new[]
             {
-                GetOrCreateSoldierClass("Class_Soldat", "Soldat", 5, assaultRifle),
-                GetOrCreateSoldierClass("Class_Scientifique", "Scientifique", 5, standardRifle),
-                GetOrCreateSoldierClass("Class_Jaffa", "Jaffa", 7, jaffaStaff),
-                GetOrCreateSoldierClass("Class_Archeologue", "Archéologue", 5, sidearm)
+                EnsureActiveSkill(GetOrCreateSoldierClass("Class_Soldat", "Soldat", 5, assaultRifle), assault),
+                EnsureActiveSkill(GetOrCreateSoldierClass("Class_Scientifique", "Scientifique", 5, standardRifle), heal),
+                EnsureActiveSkill(GetOrCreateSoldierClass("Class_Jaffa", "Jaffa", 7, jaffaStaff), suppression),
+                EnsureActiveSkill(GetOrCreateSoldierClass("Class_Archeologue", "Archéologue", 5, sidearm), coordination)
             };
+        }
+
+        /// <summary>Fichier d'une compétence active, créé avec les valeurs validées s'il n'existe pas (un fichier existant est gardé).</summary>
+        private static SkillData GetOrCreateSkill(string fileName, string skillName, SkillKind kind, int cost, int cooldown, int uses,
+            int power, float range, string description)
+        {
+            string path = SkillsDataFolder + "/" + fileName + ".asset";
+            var skill = AssetDatabase.LoadAssetAtPath<SkillData>(path);
+            if (skill != null)
+            {
+                return skill;
+            }
+
+            skill = ScriptableObject.CreateInstance<SkillData>();
+            skill.Configure(skillName, kind, cost, cooldown, uses, power, range, description);
+            AssetDatabase.CreateAsset(skill, path);
+            return skill;
+        }
+
+        /// <summary>Donne sa compétence active à une classe qui n'en a pas encore (une compétence déjà choisie est gardée).</summary>
+        private static SoldierClassData EnsureActiveSkill(SoldierClassData soldierClass, SkillData skill)
+        {
+            if (soldierClass.ActiveSkill == null)
+            {
+                soldierClass.SetActiveSkill(skill);
+                EditorUtility.SetDirty(soldierClass);
+            }
+            return soldierClass;
         }
 
         /// <summary>Ajoute DestructibleCover à un prefab d'obstacle (rocher) s'il ne l'a pas, et retourne le prefab à jour.</summary>
@@ -1294,6 +1352,25 @@ namespace DoorToHeaven.EditorTools
             markers.AddComponent<OverwatchMarkersView>().Configure(template);
         }
 
+        /// <summary>Cercles verts sous les alliés qu'on peut choisir pour une compétence (Soins, Coordination).</summary>
+        private static void CreateSkillTargetMarkers(SkillController skills)
+        {
+            var markers = new GameObject("SkillTargetMarkers");
+            Material material = GetOrCreateMaterial("M_SkillTargetMarker", FindShaderOrThrow("Universal Render Pipeline/Unlit"), SkillTargetMarkerColor);
+            GameObject template = CreateMeshTemplate("SkillTargetMarkerTemplate", markers.transform, GetOrCreateRingMesh(), material);
+            template.transform.localScale = new Vector3(TargetMarkerScale, 1f, TargetMarkerScale);
+            markers.AddComponent<SkillTargetMarkersView>().Configure(skills, template);
+        }
+
+        /// <summary>Losange orange au-dessus de chaque garde sous suppression (même forme que la vigilance).</summary>
+        private static void CreateSuppressionMarkers()
+        {
+            var markers = new GameObject("SuppressionMarkers");
+            Material material = GetOrCreateMaterial("M_SuppressionMarker", FindShaderOrThrow("Universal Render Pipeline/Unlit"), SuppressionMarkerColor);
+            GameObject template = CreateMeshTemplate("SuppressionMarkerTemplate", markers.transform, GetOrCreateDiamondMesh(), material);
+            markers.AddComponent<SuppressionMarkersView>().Configure(template);
+        }
+
         /// <summary>Boucliers de couverture : case survolée pendant l'aperçu d'un déplacement, sinon case du soldat sélectionné.</summary>
         private static void CreateCoverPreview(UnitMoveController moveController, UnitSelectionController selection)
         {
@@ -1344,6 +1421,24 @@ namespace DoorToHeaven.EditorTools
             line.enabled = false;
 
             tracer.AddComponent<ShotTracer>().Configure(shots);
+        }
+
+        /// <summary>Animation du tir de suppression : traits orange répétés vers le garde, sans dégâts.</summary>
+        private static void CreateSuppressionFireView()
+        {
+            var view = new GameObject("SuppressionFire");
+            var template = new GameObject("SuppressionBoltTemplate");
+            template.transform.SetParent(view.transform, false);
+            var line = template.AddComponent<LineRenderer>();
+            line.sharedMaterial = GetOrCreateMaterial("M_SuppressionBolt", FindShaderOrThrow("Universal Render Pipeline/Unlit"), SuppressionBoltColor);
+            line.useWorldSpace = true;
+            line.widthMultiplier = ShotTracerWidth * 1.4f;
+            line.numCapVertices = 2;
+            line.positionCount = 2;
+            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            line.receiveShadows = false;
+            template.SetActive(false);
+            view.AddComponent<SuppressionFireView>().Configure(line);
         }
 
         /// <summary>Matériau URP Unlit opaque, visible des deux côtés (boucliers, icônes plates).</summary>
@@ -1527,7 +1622,7 @@ namespace DoorToHeaven.EditorTools
         /// </summary>
         private static void CreateHud(TurnManager turnManager, UnitSelectionController selection, TargetingController targeting,
             OverwatchController overwatch, HunkerController hunker, ReloadController reload, GrenadeController grenade, GrenadeThrower grenadeThrower,
-            ShotController shots, MissionController mission, EnemyTurnController enemyTurn, ReactionFireController reactionFire)
+            ShotController shots, MissionController mission, EnemyTurnController enemyTurn, ReactionFireController reactionFire, SkillController skills)
         {
             // Le projet n'utilise que le nouvel Input System : il faut son module d'interface,
             // pas le StandaloneInputModule classique (qui provoquerait des erreurs).
@@ -1610,6 +1705,10 @@ namespace DoorToHeaven.EditorTools
             Button grenadeButton = CreateUiButton("GrenadeButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
                 Vector2.zero, actionSize, GrenadeButtonColor,
                 GrenadeHud.FormatButtonLabel(1), out Text grenadeButtonText, ActionButtonFontSize);
+            // Compétence de la classe (touche 6), à la fin de la ligne : plus large, son nom est plus long.
+            Button skillButton = CreateUiButton("SkillButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
+                Vector2.zero, new Vector2(240f, actionButtonHeight), SkillButtonColor,
+                SkillHud.FormatButtonLabel("Compétence", -1, 0), out Text skillButtonText, ActionButtonFontSize - 2);
             // Les panneaux d'aide (visée, vigilance, grenade) s'affichent juste au-dessus de la ligne d'actions.
             const float helpPanelBottom = HudMargin + actionButtonHeight + 12f;
 
@@ -1655,6 +1754,20 @@ namespace DoorToHeaven.EditorTools
             StretchInParent(grenadeHint.rectTransform, new Vector2(22f, 8f), new Vector2(-22f, -(grenadePanelHeight - 40f)));
             grenadePanel.gameObject.SetActive(false);
 
+            // Bas, au centre (même place) : aide pendant l'Assaut éclair et le choix d'un allié
+            const float skillPanelHeight = 250f;
+            RectTransform skillPanel = CreateUiPanel("SkillPanel", root, uiLayer, new Vector2(0.5f, 0f),
+                new Vector2(0f, helpPanelBottom), new Vector2(620f, skillPanelHeight), HudPanelColor);
+            Text skillTitle = CreateUiText("TitleLabel", skillPanel, uiLayer, font, 30, FontStyle.Bold, TextAnchor.UpperLeft, "COMPÉTENCE");
+            StretchInParent(skillTitle.rectTransform, new Vector2(22f, skillPanelHeight - 56f), new Vector2(-22f, -14f));
+            Text skillDetails = CreateUiText("DetailsLabel", skillPanel, uiLayer, font, 22, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            skillDetails.horizontalOverflow = HorizontalWrapMode.Wrap;
+            StretchInParent(skillDetails.rectTransform, new Vector2(22f, 46f), new Vector2(-22f, -66f));
+            Text skillHint = CreateUiText("HintLabel", skillPanel, uiLayer, font, 19, FontStyle.Normal, TextAnchor.MiddleLeft, string.Empty);
+            skillHint.color = HintTextColor;
+            StretchInParent(skillHint.rectTransform, new Vector2(22f, 8f), new Vector2(-22f, -(skillPanelHeight - 40f)));
+            skillPanel.gameObject.SetActive(false);
+
             // Textes flottants des tirs (« −4 », « Raté ») : modèle désactivé, copié à chaque tir.
             Text floatingTemplate = CreateUiText("FloatingTextTemplate", root, uiLayer, font, 40, FontStyle.Bold, TextAnchor.MiddleCenter, string.Empty);
             floatingTemplate.rectTransform.sizeDelta = new Vector2(200f, 60f);
@@ -1686,7 +1799,8 @@ namespace DoorToHeaven.EditorTools
                 grenadeButton, grenadeButtonText);
             canvasObject.AddComponent<OverwatchHud>().Configure(overwatch, overwatchPanel.gameObject, overwatchTitle, overwatchDetails, overwatchHint,
                 overwatchButton, overwatchButtonText);
-            canvasObject.AddComponent<FloatingTextView>().Configure(shots, floatingTemplate, grenadeThrower);
+            canvasObject.AddComponent<FloatingTextView>().Configure(shots, floatingTemplate, grenadeThrower, skills);
+            canvasObject.AddComponent<SkillHud>().Configure(skills, skillPanel.gameObject, skillTitle, skillDetails, skillHint, skillButton, skillButtonText);
             canvasObject.AddComponent<MissionResultView>().Configure(mission, turnManager, resultPanel, resultTitle, resultSubtitle, restartButton);
             canvasObject.AddComponent<EnemyActionAnnouncer>().Configure(enemyTurn, turnManager, announcePanel.gameObject, announceText, reactionFire);
         }

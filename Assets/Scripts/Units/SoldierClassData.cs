@@ -1,4 +1,5 @@
 using DoorToHeaven.Combat;
+using DoorToHeaven.Skills;
 using UnityEngine;
 
 namespace DoorToHeaven.Units
@@ -17,10 +18,13 @@ namespace DoorToHeaven.Units
         [SerializeField, Min(1)] private int maxHealth = 5;
         [Tooltip("Arme de la classe (fichier de données dans Assets/Data/Weapons/).")]
         [SerializeField] private WeaponData weapon;
+        [Tooltip("Compétence active de la classe (fichier de données dans Assets/Data/Skills/), touche 6.")]
+        [SerializeField] private SkillData activeSkill;
 
         public string DisplayName => displayName;
         public int MaxHealth => maxHealth;
         public WeaponData Weapon => weapon;
+        public SkillData ActiveSkill => activeSkill;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (création automatique des classes).</summary>
         public void Configure(string className, int health, WeaponData classWeapon)
@@ -28,6 +32,12 @@ namespace DoorToHeaven.Units
             displayName = className;
             maxHealth = Mathf.Max(1, health);
             weapon = classWeapon;
+        }
+
+        /// <summary>Compétence active appliquée par les outils d'éditeur.</summary>
+        public void SetActiveSkill(SkillData skill)
+        {
+            activeSkill = skill;
         }
     }
 }

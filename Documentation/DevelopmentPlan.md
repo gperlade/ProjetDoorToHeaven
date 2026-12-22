@@ -56,7 +56,7 @@
 | # | Livraison | État |
 |---|---|---|
 | 14a | Classes, armes, points de vie, affichage de la classe dans le panneau du soldat | Fait |
-| 14b | Compétences actives (boutons propres à chaque classe, repos en tours, Soins limités à 2) | À faire |
+| 14b | Compétences actives (boutons propres à chaque classe, repos en tours, Soins limités à 2) | Fait |
 | 14c | Compétences passives, réglages, finitions | À faire |
 
 ## Étapes ultérieures
@@ -97,3 +97,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-22 | Arsenal 13c : grenades des gardes (2 soldats, ou 1 difficile à toucher ; jamais sur un garde), annonce et caméra, réglages ; 120 tests automatiques |
 | 2026-12-22 | Interface : actions en ligne en bas au centre (texte réduit), boucliers de couverture affichés sur la case du soldat sélectionné ; 120 tests automatiques |
 | 2026-12-22 | Classes 14a : Soldat, Scientifique, Jaffa, Archéologue ; armes de classe (fusil d'assaut, fusil standard 2–4, lance Jaffa à munitions infinies, arme de poing), Charlie 7 PV, classe affichée dans le panneau ; 127 tests automatiques |
+| 2026-12-22 | Classes 14b : compétences actives (touche 6) — Assaut éclair, Soins ×2, Tir de suppression (IA qui reste à couvert), Coordination gratuite à 5 cases ; repos en tours, cercles verts, losange de suppression ; 140 tests automatiques |

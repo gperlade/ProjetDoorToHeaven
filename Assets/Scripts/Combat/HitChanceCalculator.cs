@@ -46,6 +46,7 @@ namespace DoorToHeaven.Combat
         public const string HunkerLabel = "À l'abri";
         public const string CloseRangeLabel = "Courte portée";
         public const string WeaponLabel = "Arme";
+        public const string SuppressedLabel = "Sous suppression";
 
         /// <summary>
         /// Retourne la chance de toucher, en pourcentage.
@@ -62,9 +63,10 @@ namespace DoorToHeaven.Combat
         /// <param name="weaponAimModifier">Bonus ou malus de précision propre à l'arme (lance Jaffa : −10).</param>
         /// <param name="weaponLabel">Nom affiché pour le modificateur de l'arme (son nom, par exemple « Lance Jaffa »).</param>
         /// <param name="closeRangeBonus">Bonus de courte portée de l'arme (arme de poing : +10 à 6 cases ou moins), 0 sinon.</param>
+        /// <param name="suppressionPenalty">Malus du tireur sous suppression (Tir de suppression du Jaffa), 0 sinon.</param>
         public static int Calculate(int aim, CoverLevel targetCover, float heightAboveTarget, List<HitModifier> modifiers = null,
             int reactionPenalty = 0, int targetHunkerBonus = 0, int weaponAimModifier = 0, string weaponLabel = null,
-            int closeRangeBonus = 0)
+            int closeRangeBonus = 0, int suppressionPenalty = 0)
         {
             modifiers?.Clear();
             int chance = aim;
@@ -103,6 +105,12 @@ namespace DoorToHeaven.Combat
             {
                 chance += HeightBonus;
                 modifiers?.Add(new HitModifier(HeightLabel, HeightBonus));
+            }
+
+            if (suppressionPenalty > 0)
+            {
+                chance -= suppressionPenalty;
+                modifiers?.Add(new HitModifier(SuppressedLabel, -suppressionPenalty));
             }
 
             if (reactionPenalty > 0)

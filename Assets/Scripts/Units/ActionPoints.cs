@@ -55,6 +55,19 @@ namespace DoorToHeaven.Units
             return true;
         }
 
+        /// <summary>Rend des points, sans dépasser le maximum. Retourne le nombre de points réellement rendus.</summary>
+        public int Restore(int amount)
+        {
+            if (amount <= 0)
+            {
+                return 0;
+            }
+
+            int restored = Math.Min(amount, Max - Current);
+            Current += restored;
+            return restored;
+        }
+
         /// <summary>Remet les points au maximum. Retourne true si la valeur a changé.</summary>
         public bool Refill()
         {

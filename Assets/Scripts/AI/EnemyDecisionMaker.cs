@@ -211,6 +211,16 @@ namespace DoorToHeaven.AI
         }
 
         /// <summary>
+        /// Suppression (GameDesign, « Classes et compétences ») : un garde sous suppression préfère se mettre à couvert
+        /// plutôt que tirer. S'il vient de rejoindre une couverture ce tour-ci, il ne tire pas (ni grenade) et termine son tour.
+        /// Déjà à couvert, ou sans couverture atteignable, il tire normalement (avec le malus).
+        /// </summary>
+        public static EnemyActionKind HoldFireIfSuppressed(EnemyActionKind action, bool isSuppressed, bool tookCoverThisTurn)
+        {
+            return action == EnemyActionKind.Shoot && isSuppressed && tookCoverThisTurn ? EnemyActionKind.EndTurn : action;
+        }
+
+        /// <summary>
         /// Rechargement (GameDesign, « Arsenal ») : un garde qui voudrait tirer avec un chargeur vide recharge à la place.
         /// Les autres actions ne changent pas.
         /// </summary>

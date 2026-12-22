@@ -61,7 +61,13 @@ namespace DoorToHeaven.Combat
         /// <summary>Prévient qu'un tir est confirmé. Il est résolu par ShotController (tirage, dégâts).</summary>
         public event Action<ShotPrediction> ShotConfirmed;
 
+        /// <summary>Prévient qu'un tir de suppression est confirmé (tireur, cible). L'effet est appliqué par SkillController.</summary>
+        public event Action<Unit, Unit> SuppressionConfirmed;
+
         public bool IsAiming { get; private set; }
+
+        /// <summary>Raison de la visée en cours (tir normal, tir de l'Assaut éclair, tir de suppression).</summary>
+        public AimPurpose Purpose { get; private set; } = AimPurpose.Shot;
         public Unit Shooter { get; private set; }
         public Unit CurrentTarget { get; private set; }
 
@@ -107,11 +113,33 @@ namespace DoorToHeaven.Combat
         /// <summary>Passe en mode visée avec le soldat sélectionné. Retourne false si c'est impossible.</summary>
         public bool TryStartAiming()
         {
-            if (!CanStartAiming || gridManager == null || gridManager.Grid == null)
+            return CanStartAiming && StartAiming(AimPurpose.Shot);
+        }
+
+        /// <summary>
+        /// Ouvre la visée pour une compétence (tir de l'Assaut éclair, tir de suppression) avec le soldat sélectionné.
+        /// Les points d'action ne sont pas vérifiés ici : c'est la compétence qui les compte.
+        /// </summary>
+        public bool TryStartSkillAiming(AimPurpose purpose)
+        {
+            Unit unit = selection != null ? selection.SelectedUnit : null;
+            bool possible = !IsAiming && purpose != AimPurpose.Shot
+                && (turnManager == null || turnManager.IsPlayerTurn)
+                && unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid
+                && unit.TryGetComponent(out Combatant combatant) && combatant.Weapon != null
+                && UnitAmmo.HasAmmo(unit)
+                && !IsAnySquadMemberMoving();
+            return possible && StartAiming(purpose);
+        }
+
+        private bool StartAiming(AimPurpose purpose)
+        {
+            if (gridManager == null || gridManager.Grid == null)
             {
                 return false;
             }
 
+            Purpose = purpose;
             Shooter = selection.SelectedUnit;
             Combatant combatant = Shooter.GetComponent<Combatant>();
             WeaponRange = combatant.Weapon.Range;
@@ -202,7 +230,9 @@ namespace DoorToHeaven.Combat
 
             bool pointerOverUi = UiPointerGuard.IsPointerOverUi();
 
-            if (cancelAction.WasPressedThisFrame() || aimModeAction.WasPressedThisFrame()
+            // La touche 1 n'annule que la visée d'un tir normal ; celle d'une compétence s'annule avec la touche 6 (SkillController).
+            bool aimKeyCancels = aimModeAction.WasPressedThisFrame() && Purpose == AimPurpose.Shot;
+            if (cancelAction.WasPressedThisFrame() || aimKeyCancels
                 || (moveOrderAction.WasPressedThisFrame() && !pointerOverUi))
             {
                 StopAiming();
@@ -275,9 +305,17 @@ namespace DoorToHeaven.Combat
                 return;
             }
 
-            Debug.Log(LogPrefix + $"Tir confirmé : {Shooter.DisplayName} sur {CurrentTarget.DisplayName} "
-                + $"({prediction.HitChance} %, dégâts {prediction.MinDamage} à {prediction.MaxDamage}).", this);
-            ShotConfirmed?.Invoke(prediction);
+            if (Purpose == AimPurpose.Suppression)
+            {
+                Debug.Log(LogPrefix + $"Tir de suppression confirmé : {Shooter.DisplayName} sur {CurrentTarget.DisplayName}.", this);
+                SuppressionConfirmed?.Invoke(Shooter, CurrentTarget);
+            }
+            else
+            {
+                Debug.Log(LogPrefix + $"Tir confirmé : {Shooter.DisplayName} sur {CurrentTarget.DisplayName} "
+                    + $"({prediction.HitChance} %, dégâts {prediction.MinDamage} à {prediction.MaxDamage}).", this);
+                ShotConfirmed?.Invoke(prediction);
+            }
             StopAiming();
         }
 
@@ -295,6 +333,7 @@ namespace DoorToHeaven.Combat
             visibleTargets.Clear();
             modeState.SetMode(TacticalMode.Move);
             AimEnded?.Invoke();
+            Purpose = AimPurpose.Shot;
         }
 
         /// <summary>Remplit visibleTargets avec les ennemis en vie, à portée et en ligne de vue du tireur.</summary>

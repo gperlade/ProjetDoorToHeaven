@@ -117,6 +117,10 @@ namespace DoorToHeaven.AI
                 if (unit.Team == UnitTeam.Enemy)
                 {
                     enemies.Add(unit);
+                    if (unit.TryGetComponent(out UnitSuppression suppression))
+                    {
+                        suppression.Changed += OnEnemySuppressed;
+                    }
                 }
                 else
                 {
@@ -145,6 +149,13 @@ namespace DoorToHeaven.AI
 
         private void OnDestroy()
         {
+            foreach (Unit enemy in enemies)
+            {
+                if (enemy != null && enemy.TryGetComponent(out UnitSuppression suppression))
+                {
+                    suppression.Changed -= OnEnemySuppressed;
+                }
+            }
             foreach (UnitMovement movement in soldierMovements)
             {
                 if (movement != null)
@@ -172,6 +183,15 @@ namespace DoorToHeaven.AI
             if (!IsAlerted && target != null && target.Team == UnitTeam.Enemy)
             {
                 Alert($"{target.DisplayName} est pris pour cible par {shooter.DisplayName}");
+            }
+        }
+
+        // Un garde mis sous suppression (Tir de suppression du Jaffa) est pris pour cible : tous les gardes sont alertés.
+        private void OnEnemySuppressed(UnitSuppression suppression)
+        {
+            if (!IsAlerted && suppression.IsActive)
+            {
+                Alert($"{suppression.Unit.DisplayName} est mis sous suppression");
             }
         }
 

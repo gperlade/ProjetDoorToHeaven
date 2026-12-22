@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 3705920912409211518}
   - component: {fileID: 1549568081743924078}
   - component: {fileID: 5314184357796725285}
+  - component: {fileID: 5608857786887604714}
   m_Layer: 8
   m_Name: Enemy_Placeholder
   m_TagString: Untagged
@@ -172,6 +173,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.UnitGrenades
   grenade: {fileID: 11400000, guid: 8dbd918cb8af7ad4fbee142fc4f44093, type: 2}
+--- !u!114 &5608857786887604714
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3592646521629041530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0519b59686684ea439b905551aca81e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.UnitSuppression
+  turnManager: {fileID: 0}
 --- !u!1 &7048981012894555199
 GameObject:
   m_ObjectHideFlags: 0

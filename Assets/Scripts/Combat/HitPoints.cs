@@ -24,6 +24,26 @@ namespace DoorToHeaven.Combat
         public bool IsDead => Current <= 0;
 
         /// <summary>
+        /// Rend des points de vie, sans dépasser le maximum. Retourne les points réellement rendus
+        /// (0 si le personnage est éliminé ou déjà à son maximum).
+        /// </summary>
+        public int ApplyHealing(int amount)
+        {
+            if (amount < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(amount), "Les soins ne peuvent pas être négatifs.");
+            }
+            if (IsDead)
+            {
+                return 0;
+            }
+
+            int healed = Math.Min(amount, Max - Current);
+            Current += healed;
+            return healed;
+        }
+
+        /// <summary>
         /// Retire des points de vie. Retourne les dégâts réellement subis
         /// (jamais plus que les points restants ; 0 si le personnage est déjà éliminé).
         /// </summary>

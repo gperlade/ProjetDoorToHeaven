@@ -209,6 +209,7 @@ namespace DoorToHeaven.AI
 
             bool hasActed = false;
             bool coverAlreadySought = false;
+            bool tookCover = false;
             // Garde-fou : un tour compte au plus quelques actions (2 points). Évite toute boucle sans fin.
             for (int step = 0; step < 4; step++)
             {
@@ -257,6 +258,13 @@ namespace DoorToHeaven.AI
                     {
                         action = EnemyActionKind.EndTurn; // il ne peut pas se rapprocher : il attend
                     }
+                }
+
+                // Sous suppression, après s'être mis à couvert, il ne tire plus ce tour-ci (GameDesign, « Classes et compétences »).
+                action = EnemyDecisionMaker.HoldFireIfSuppressed(action, UnitSuppression.GetPenalty(enemy) > 0, tookCover);
+                if (action == EnemyActionKind.EndTurn && tookCover && UnitSuppression.GetPenalty(enemy) > 0)
+                {
+                    Debug.Log(LogPrefix + $"{enemy.DisplayName} est sous suppression : il reste à couvert sans tirer.", enemy);
                 }
 
                 // Grenade (GameDesign, « Arsenal ») : au lieu de tirer, s'il touche assez de soldats et aucun garde.
@@ -363,6 +371,10 @@ namespace DoorToHeaven.AI
                     if (!lastMoveSucceeded)
                     {
                         break;
+                    }
+                    if (action == EnemyActionKind.SeekCover)
+                    {
+                        tookCover = true;
                     }
                     yield return new WaitForSeconds(behavior.DelayAfterMove);
                 }

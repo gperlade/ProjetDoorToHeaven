@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using DoorToHeaven.Combat;
+using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
 using UnityEngine;
 using UnityEngine.UI;
@@ -26,6 +27,8 @@ namespace DoorToHeaven.UI
         [SerializeField] private ShotController shots;
         [Tooltip("Lanceur de grenades à écouter (facultatif). Si vide, il est recherché.")]
         [SerializeField] private GrenadeThrower grenades;
+        [Tooltip("Compétences actives à écouter (facultatif). Si vide, elles sont recherchées.")]
+        [SerializeField] private SkillController skills;
         [Tooltip("Modèle de texte (objet désactivé, enfant du Canvas).")]
         [SerializeField] private Text template;
         [Tooltip("Hauteur de départ au-dessus des pieds de la cible, en mètres.")]
@@ -38,14 +41,16 @@ namespace DoorToHeaven.UI
         [SerializeField] private Color missColor = new Color(0.85f, 0.85f, 0.85f);
         [Tooltip("Couleur d'un coup critique.")]
         [SerializeField] private Color criticalColor = new Color(1f, 0.62f, 0.12f);
+        [SerializeField] private Color skillColor = new Color(0.45f, 1f, 0.55f);
 
         private readonly List<Entry> active = new List<Entry>();
         private readonly Stack<Text> pool = new Stack<Text>();
         private Camera mainCamera;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(ShotController shotController, Text textTemplate, GrenadeThrower grenadeThrower = null)
+        public void Configure(ShotController shotController, Text textTemplate, GrenadeThrower grenadeThrower = null, SkillController skillController = null)
         {
+            skills = skillController;
             shots = shotController;
             grenades = grenadeThrower;
             template = textTemplate;
@@ -60,6 +65,10 @@ namespace DoorToHeaven.UI
             if (grenades == null)
             {
                 grenades = FindAnyObjectByType<GrenadeThrower>();
+            }
+            if (skills == null)
+            {
+                skills = FindAnyObjectByType<SkillController>();
             }
             if (template != null)
             {
@@ -77,6 +86,10 @@ namespace DoorToHeaven.UI
             {
                 grenades.Exploded += OnGrenadeExploded;
             }
+            if (skills != null)
+            {
+                skills.SkillUsed += OnSkillUsed;
+            }
         }
 
         private void OnDisable()
@@ -88,6 +101,10 @@ namespace DoorToHeaven.UI
             if (grenades != null)
             {
                 grenades.Exploded -= OnGrenadeExploded;
+            }
+            if (skills != null)
+            {
+                skills.SkillUsed -= OnSkillUsed;
             }
         }
 
@@ -106,6 +123,32 @@ namespace DoorToHeaven.UI
                 {
                     Show("−" + explosion.Damage, victim.transform.position, damageColor);
                 }
+            }
+        }
+
+        /// <summary>Effet d'une compétence au-dessus de la cible : « +3 PV », « +1 PA », « SUPPRESSION ».</summary>
+        private void OnSkillUsed(Unit user, Unit target, SkillData skill, int effect)
+        {
+            string text = FormatSkillEffect(skill, effect);
+            if (target != null && !string.IsNullOrEmpty(text))
+            {
+                Show(text, target.transform.position, skillColor);
+            }
+        }
+
+        /// <summary>Texte flottant d'une compétence (public pour les tests) ; vide si rien à afficher.</summary>
+        public static string FormatSkillEffect(SkillData skill, int effect)
+        {
+            if (skill == null)
+            {
+                return string.Empty;
+            }
+            switch (skill.Kind)
+            {
+                case SkillKind.Heal: return "+" + effect + " PV";
+                case SkillKind.Coordination: return "+" + effect + " PA";
+                case SkillKind.Suppression: return "SUPPRESSION";
+                default: return string.Empty;
             }
         }
 

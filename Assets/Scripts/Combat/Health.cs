@@ -22,6 +22,9 @@ namespace DoorToHeaven.Combat
         /// <summary>Prévient qu'un personnage vient d'être éliminé.</summary>
         public event Action<Health> Died;
 
+        /// <summary>Prévient qu'un personnage a été soigné (le deuxième paramètre est le nombre de points rendus).</summary>
+        public event Action<Health, int> Healed;
+
         public int Max => Points.Max;
         public int Current => Points.Current;
         public bool IsDead => Points.IsDead;
@@ -41,6 +44,25 @@ namespace DoorToHeaven.Combat
             }
             maxHealth = Mathf.Max(1, value);
             hitPoints = new HitPoints(maxHealth);
+        }
+
+        /// <summary>Vrai si le personnage est en vie et a perdu au moins 1 point de vie.</summary>
+        public bool IsWounded => !IsDead && Current < Max;
+
+        /// <summary>Rend des points de vie, sans dépasser le maximum. Retourne les points réellement rendus.</summary>
+        public int Heal(int amount)
+        {
+            if (amount <= 0)
+            {
+                return 0;
+            }
+
+            int healed = Points.ApplyHealing(amount);
+            if (healed > 0)
+            {
+                Healed?.Invoke(this, healed);
+            }
+            return healed;
         }
 
         /// <summary>Inflige des dégâts. Sans effet sur un personnage déjà éliminé.</summary>

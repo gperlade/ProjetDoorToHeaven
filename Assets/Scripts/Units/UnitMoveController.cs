@@ -64,6 +64,18 @@ namespace DoorToHeaven.Units
         /// <summary>Prévient que l'aperçu du trajet a changé (PreviewPath vide = pas d'aperçu).</summary>
         public event Action PreviewChanged;
 
+        /// <summary>
+        /// Prévient qu'un déplacement d'Assaut éclair vient de commencer (mode AssaultMove) : il ne coûte aucun point ici,
+        /// la compétence (SkillController) paie son coût et ouvre la visée à l'arrivée.
+        /// </summary>
+        public event Action<Unit> AssaultMoveStarted;
+
+        /// <summary>
+        /// Prévient qu'un déplacement de compétence vient de commencer (mode SkillTarget, par exemple se rapprocher d'un blessé
+        /// avant les Soins) : il coûte 1 point comme un déplacement normal.
+        /// </summary>
+        public event Action<Unit> SkillMoveStarted;
+
         /// <summary>Zone accessible du soldat sélectionné, ou null si elle n'est pas affichée.</summary>
         public ReachableArea CurrentArea => hasArea ? area : null;
 
@@ -71,6 +83,23 @@ namespace DoorToHeaven.Units
         public IReadOnlyList<GridPosition> PreviewPath => previewPath;
 
         public TacticalGrid Grid => gridManager != null ? gridManager.Grid : null;
+
+        /// <summary>Vrai en mode Assaut éclair : zone bleue seulement, déplacement payé par la compétence.</summary>
+        private bool IsAssaultMove => modeState != null && modeState.Current == TacticalMode.AssaultMove;
+
+        // Déplacement permis pendant le choix d'un allié (Soins) : zone bleue seulement, réglé par la compétence.
+        private bool skillMoveAllowed;
+        private bool IsSkillMove => skillMoveAllowed && modeState != null && modeState.Current == TacticalMode.SkillTarget;
+
+        /// <summary>Autorise (ou non) un déplacement dans la zone bleue pendant le choix d'un allié (Soins).</summary>
+        public void SetSkillMoveAllowed(bool allowed)
+        {
+            if (skillMoveAllowed != allowed)
+            {
+                skillMoveAllowed = allowed;
+                areaDirty = true;
+            }
+        }
 
         /// <summary>Vrai pendant qu'un soldat de l'escouade se déplace.</summary>
         public bool IsAnyUnitMoving
@@ -261,9 +290,10 @@ namespace DoorToHeaven.Units
             areaDirty = false;
 
             // Pendant la phase ennemie ou en mode visée, pas de zone de déplacement.
+            // Assaut éclair : zone bleue seulement (une action de déplacement).
             bool canGiveOrders = (turnManager == null || turnManager.IsPlayerTurn)
-                && (modeState == null || modeState.Current == TacticalMode.Move);
-            int movementActions = canGiveOrders ? GetAvailableMovementActions(unit) : 0;
+                && (modeState == null || modeState.Current == TacticalMode.Move || IsAssaultMove || IsSkillMove);
+            int movementActions = canGiveOrders ? (IsAssaultMove || IsSkillMove ? 1 : GetAvailableMovementActions(unit)) : 0;
             if (movementActions <= 0 || !unit.TryGetComponent(out UnitMovement movement))
             {
                 HideArea(); // plus de points : le soldat reste sélectionnable, mais ne peut plus bouger
@@ -333,9 +363,11 @@ namespace DoorToHeaven.Units
                 return;
             }
 
-            // Coût : 1 point pour une case bleue, 2 points pour une case jaune.
+            // Coût : 1 point pour une case bleue, 2 points pour une case jaune (Assaut éclair : payé par la compétence).
+            bool assault = IsAssaultMove;
+            bool skillMove = IsSkillMove;
             int cost = area.GetActionCost(previewPath[previewPath.Count - 1]);
-            if (!points.CanSpend(cost))
+            if (!assault && !points.CanSpend(cost))
             {
                 return;
             }
@@ -343,7 +375,18 @@ namespace DoorToHeaven.Units
             // Les points ne sont dépensés que si le déplacement a bien commencé.
             if (movement.StartMove(previewPath))
             {
-                points.TrySpend(cost);
+                if (assault)
+                {
+                    AssaultMoveStarted?.Invoke(unit);
+                }
+                else
+                {
+                    points.TrySpend(cost);
+                    if (skillMove)
+                    {
+                        SkillMoveStarted?.Invoke(unit);
+                    }
+                }
 
                 // La zone et l'aperçu disparaissent pendant le trajet ; ils reviennent à l'arrivée.
                 HideArea();

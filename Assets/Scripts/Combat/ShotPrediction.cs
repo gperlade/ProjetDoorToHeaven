@@ -68,7 +68,7 @@ namespace DoorToHeaven.Combat
             }
 
             HitChance = HitChanceCalculator.Calculate(shooterCombat.Aim, TargetCover, heightAboveTarget, modifiers, reactionPenalty,
-                hunkerBonus, weaponAimModifier, weapon != null ? weapon.DisplayName : null, closeRangeBonus);
+                hunkerBonus, weaponAimModifier, weapon != null ? weapon.DisplayName : null, closeRangeBonus, UnitSuppression.GetPenalty(shooter));
 
             MinDamage = weapon != null ? weapon.MinDamage : 0;
             MaxDamage = weapon != null ? weapon.MaxDamage : 0;

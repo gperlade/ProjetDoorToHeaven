@@ -84,9 +84,15 @@ namespace DoorToHeaven.Units
         }
 
         /// <summary>Un soldat éliminé (ou désactivé) ne peut plus être sélectionné.</summary>
-        // Aussi vrai pendant l'image où le lancer vient d'être validé (le mode est déjà revenu au déplacement).
+        // Aussi vrai pendant l'image où le lancer (ou la compétence) vient d'être validé : le mode est déjà revenu au déplacement.
         private bool IsChoosingGrenadeTarget => modeState != null
-            && (modeState.Current == TacticalMode.Grenade || (modeState.ChangedThisFrame && modeState.Previous == TacticalMode.Grenade));
+            && (IsClickTargetMode(modeState.Current) || (modeState.ChangedThisFrame && IsClickTargetMode(modeState.Previous)));
+
+        /// <summary>Modes où le clic gauche désigne une cible (case de la grenade, allié d'une compétence) au lieu de sélectionner.</summary>
+        private static bool IsClickTargetMode(TacticalMode mode)
+        {
+            return mode == TacticalMode.Grenade || mode == TacticalMode.SkillTarget;
+        }
 
         private static bool IsSelectable(Unit unit)
         {

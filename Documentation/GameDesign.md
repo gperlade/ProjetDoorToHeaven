@@ -399,10 +399,21 @@ Une compétence active et une passive par classe. Chaque compétence active a so
 | Soldat | **Assaut éclair** : se déplacer puis tirer, 1 point, repos de 2 tours | **Discipline** : son tir de réaction en vigilance n'a pas le malus de −15 % |
 | Scientifique | **Soins** : +3 points de vie à un soldat voisin ou à lui-même (sans dépasser le maximum), 1 point, 2 fois par mission | **Gadgets** : 2 grenades au lieu d'1 |
 | Jaffa | **Tir de suppression** : la cible a −30 % pour toucher jusqu'à la fin de son tour suivant, sans dégâts, 1 point, repos d'1 tour | **Symbiote** : récupère 1 point de vie au début de chaque tour (sans dépasser le maximum) |
-| Archéologue | **Coordination** : un allié en vue à 8 cases ou moins regagne 1 point d'action, repos de 3 tours | **Observateur** : son cône de vigilance est de 120° au lieu de 90° |
+| Archéologue | **Coordination** : un allié en vue à 5 cases ou moins regagne 1 point d'action, gratuite, repos de 3 tours | **Observateur** : son cône de vigilance est de 120° au lieu de 90° |
 
 - Temps de repos : nombre de tours du joueur pendant lesquels la compétence est indisponible après usage. Seuls les Soins sont limités en nombre (2 par mission).
 - Le Tir de précision (+20 % pour toucher, +2 dégâts, repos de 2 tours) est mis de côté pour la progression.
+
+### Compétences actives : règles détaillées (validé le 2026-12-22)
+
+- Touche **6** et bouton à la fin de la ligne d'actions, avec le nom de la compétence du soldat sélectionné (« SOINS ×2 (6) ») ; pendant le repos : « REPOS 2 », bouton grisé. Les futures compétences prendront les touches 7, 8…
+- Repos : compétence utilisée au tour 3 avec un repos de 2 tours, indisponible aux tours 4 et 5, de nouveau disponible au tour 6.
+- **Assaut éclair** : la zone bleue s'affiche (toutes ses cases) ; clic droit pour se déplacer. Le point et le repos sont dépensés au départ. À l'arrivée, la visée s'ouvre pour un tir sans coût supplémentaire ; on peut y renoncer (Échap), et s'il n'y a aucun ennemi en vue, le tir est perdu. Avant le déplacement, Échap ou la touche 6 annulent sans rien dépenser.
+- **Tir de suppression** : même choix de cible qu'un tir (ligne de vue, portée de la lance Jaffa) ; pas de jet ni de dégâts, l'effet s'applique toujours. Le garde touché a −30 % sur ses tirs jusqu'à la fin de son prochain tour (losange orange au-dessus de lui, ligne « Sous suppression » dans le détail). Tant que l'effet dure, le Jaffa tire à intervalle régulier un trait orange qui passe juste à côté du garde : simple animation, sans jet ni dégâts (ajouté le 2026-12-22). Les grenades ne sont pas concernées. L'IA en tient compte : un garde sous suppression qui vient de se mettre à couvert ne tire pas ce tour-ci ; déjà à couvert, ou sans couverture atteignable, il tire avec le malus. Mettre un garde sous suppression alerte les gardes.
+- **Coordination** : gratuite (seulement le repos de 3 tours). Allié autre que l'Archéologue, en vue, à **5 cases** ou moins, à qui il manque au moins 1 point (le maximum de 2 n'est jamais dépassé), ni en vigilance ni à l'abri. Cercle vert sous les alliés possibles, clic gauche pour choisir.
+- **Soins** : soldat blessé sur la case du Scientifique ou l'une des 8 cases autour (diagonales comprises) ; un soldat à pleine santé ne peut pas être choisi. Cercle vert, clic gauche pour choisir. Avec ses 2 points, le Scientifique peut d'abord se déplacer dans la zone bleue (clic droit) pour s'approcher d'un blessé, puis soigner : 2 points au total, un seul déplacement (modifié le 2026-12-22).
+- Retours : « +3 PV », « +1 PA » ou « SUPPRESSION » au-dessus de la cible.
+- Pendant la visée d'une compétence (Tir de suppression, tir de l'Assaut éclair), seul le bouton de la compétence devient « ANNULER » (touche 6) ; le bouton TIRER reste « TIRER (1) », grisé, et la touche 1 n'annule pas.
 
 ### Livraisons
 
@@ -416,7 +427,7 @@ Une compétence active et une passive par classe. Chaque compétence active a so
 
 - Informations affichées : nom du soldat sélectionné, ses points d'action restants, numéro du tour, bouton « Fin de tour ».
 - Disposition : « TOUR N » en haut au centre ; nom du soldat (dans sa couleur), « Points d'action : X/2 » et « Munitions : X/4 » en bas à gauche ; bouton « FIN DE TOUR (Entrée) » en bas à droite.
-- Actions : une ligne de 5 boutons en bas au centre, dans l'ordre de leurs touches : TIRER (1), VIGILANCE (2), ABRI (3), RECHARGER (4), GRENADE (5). Texte réduit en attendant des icônes (validé le 2026-12-22). Les panneaux d'aide (visée, vigilance, grenade) s'affichent juste au-dessus.
+- Actions : une ligne de boutons en bas au centre, dans l'ordre de leurs touches : TIRER (1), VIGILANCE (2), ABRI (3), RECHARGER (4), GRENADE (5), puis la compétence de la classe (6). Un bouton indisponible pour le soldat (RECHARGER avec la lance Jaffa) est caché sans laisser de trou. Texte réduit en attendant des icônes (validé le 2026-12-22). Les panneaux d'aide (visée, vigilance, grenade) s'affichent juste au-dessus.
 - L'interface s'adapte à la taille de l'écran (référence 1920 × 1080).
 - Un clic ou un coup de molette sur l'interface n'agit pas sur le jeu situé derrière.
 - Prototype : police par défaut de Unity et panneaux unis semi-transparents ; un style soigné viendra plus tard.

@@ -15,3 +15,4 @@ MonoBehaviour:
   displayName: Soldat
   maxHealth: 5
   weapon: {fileID: 11400000, guid: f4f098581ad837b4d953c0d81998f6bc, type: 2}
+  activeSkill: {fileID: 11400000, guid: 1fdc7e94f680b2140b187fbd57ddfd2f, type: 2}

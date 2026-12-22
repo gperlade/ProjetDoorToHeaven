@@ -1,6 +1,8 @@
 using System.Text;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Grid;
+using DoorToHeaven.Skills;
+using DoorToHeaven.Units;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -88,16 +90,20 @@ namespace DoorToHeaven.UI
         private void Update()
         {
             // Simple lecture d'un booléen : le bouton n'est modifié que si son état doit changer.
-            bool interactable = targeting.IsAiming || targeting.CanStartAiming;
+            // Pendant la visée d'une compétence (suppression, Assaut éclair), c'est le bouton de la compétence qui annule.
+            bool interactable = IsAimingShot || targeting.CanStartAiming;
             if (aimButton != null && aimButton.interactable != interactable)
             {
                 aimButton.interactable = interactable;
             }
         }
 
+        /// <summary>Vrai pendant la visée d'un tir normal (touche 1) : seul cas où le bouton TIRER devient ANNULER.</summary>
+        private bool IsAimingShot => targeting.IsAiming && targeting.Purpose == AimPurpose.Shot;
+
         private void OnAimButtonClicked()
         {
-            if (targeting.IsAiming)
+            if (IsAimingShot)
             {
                 targeting.CancelAiming();
             }
@@ -117,7 +123,7 @@ namespace DoorToHeaven.UI
         {
             if (aimButtonText != null)
             {
-                aimButtonText.text = targeting.IsAiming ? CancelButtonLabel : AimButtonLabel;
+                aimButtonText.text = IsAimingShot ? CancelButtonLabel : AimButtonLabel;
             }
 
             if (panel != null)
@@ -132,14 +138,19 @@ namespace DoorToHeaven.UI
             ShotPrediction prediction = targeting.Prediction;
             builder.Clear();
 
+            AimPurpose purpose = targeting.Purpose;
             if (prediction == null)
             {
-                SetText(titleLabel, "VISÉE");
+                SetText(titleLabel, FormatAimTitle(purpose));
                 SetText(hitChanceLabel, string.Empty);
                 int count = targeting.VisibleTargets.Count;
                 if (count == 0)
                 {
                     builder.Append("Aucun ennemi en vue.\n(portée : ").Append(Mathf.RoundToInt(targeting.WeaponRange)).Append(" cases)");
+                    if (purpose == AimPurpose.AssaultShot)
+                    {
+                        builder.Append("\nLe tir de l'Assaut éclair est perdu.");
+                    }
                 }
                 else
                 {
@@ -148,6 +159,12 @@ namespace DoorToHeaven.UI
                 }
                 SetText(detailsLabel, builder.ToString());
                 SetText(hintLabel, "Échap ou clic droit : annuler");
+                return;
+            }
+
+            if (purpose == AimPurpose.Suppression)
+            {
+                ShowSuppressionDetails(prediction);
                 return;
             }
 
@@ -179,7 +196,41 @@ namespace DoorToHeaven.UI
                     .Append(prediction.CriticalBonusDamage).Append(" dégâts)");
             }
             SetText(detailsLabel, builder.ToString());
-            SetText(hintLabel, "Clic sur la cible ou Entrée : tirer   ·   Échap ou clic droit : annuler");
+            SetText(hintLabel, purpose == AimPurpose.AssaultShot
+                ? "Tir déjà payé par l'Assaut éclair   ·   Clic sur la cible ou Entrée : tirer   ·   Échap : renoncer"
+                : "Clic sur la cible ou Entrée : tirer   ·   Échap ou clic droit : annuler");
+        }
+
+        /// <summary>Titre du panneau avant le choix d'une cible (public pour les tests).</summary>
+        public static string FormatAimTitle(AimPurpose purpose)
+        {
+            switch (purpose)
+            {
+                case AimPurpose.AssaultShot: return "ASSAUT ÉCLAIR — TIR";
+                case AimPurpose.Suppression: return "TIR DE SUPPRESSION";
+                default: return "VISÉE";
+            }
+        }
+
+        /// <summary>Tir de suppression : pas de jet ni de dégâts, seulement l'effet sur la cible.</summary>
+        private void ShowSuppressionDetails(ShotPrediction prediction)
+        {
+            Unit shooter = prediction.Shooter;
+            SkillData skill = shooter != null && shooter.TryGetComponent(out UnitSkills skills) ? skills.Skill : null;
+            int penalty = skill != null ? skill.Power : 0;
+
+            SetText(titleLabel, prediction.Target.DisplayName.ToUpperInvariant());
+            SetText(hitChanceLabel, "−" + penalty + " %");
+            builder.Append("Tir de suppression : ses tirs ont −").Append(penalty)
+                .Append(" % pour toucher jusqu'à la fin de son prochain tour.\n")
+                .Append("Effet assuré, sans dégâts.");
+            if (skill != null)
+            {
+                builder.Append("\nCoût : ").Append(skill.ActionPointCost).Append(skill.ActionPointCost > 1 ? " points" : " point")
+                    .Append("   ·   Repos : ").Append(skill.CooldownTurns).Append(skill.CooldownTurns > 1 ? " tours" : " tour");
+            }
+            SetText(detailsLabel, builder.ToString());
+            SetText(hintLabel, "Clic sur la cible ou Entrée : appliquer   ·   Échap ou clic droit : annuler");
         }
 
         private static void SetText(Text label, string value)

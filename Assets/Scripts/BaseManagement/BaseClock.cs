@@ -8,7 +8,7 @@ namespace DoorToHeaven.BaseManagement
     /// <summary>
     /// Horloge de la base (validé le 2026-12-22, comme dans XCOM) : le temps passe heure par heure pendant qu'on est à la base,
     /// et les chantiers avancent. Vitesses : pause, ×1 (1 heure par seconde), ×6, ×24 (1 jour par seconde).
-    /// Le temps se met en pause tout seul quand un chantier se termine, pour que le joueur le remarque.
+    /// Le temps se met en pause tout seul quand un chantier se termine ou qu'une recrue arrive, pour que le joueur le remarque.
     /// Le 1er de chaque mois, le bilan mensuel est fait (CampaignFunding) : le temps se met en pause et reste arrêté
     /// tant que le bilan n'a pas été lu, ou si la campagne est perdue.
     /// La partie est sauvegardée à chaque chantier terminé, à chaque bilan et quand le jeu est quitté.
@@ -27,10 +27,11 @@ namespace DoorToHeaven.BaseManagement
         [SerializeField] private CampaignSettings settings;
         [Tooltip("Vitesse au lancement de la scène (index dans HoursPerSecond : 0 pause, 1 ×1, 2 ×6, 3 ×24).")]
         [SerializeField, Range(0, 3)] private int startingSpeed = 1;
-        [Tooltip("Mettre le temps en pause quand un chantier se termine.")]
+        [Tooltip("Mettre le temps en pause quand un chantier se termine ou qu'une recrue arrive.")]
         [SerializeField] private bool pauseOnCompletion = true;
 
         private readonly List<BaseProject> completedBuffer = new List<BaseProject>();
+        private readonly List<SoldierRecord> arrivedBuffer = new List<SoldierRecord>();
         private float pendingHours;
 
         /// <summary>Vitesse choisie (index dans HoursPerSecond).</summary>
@@ -42,6 +43,9 @@ namespace DoorToHeaven.BaseManagement
 
         /// <summary>Prévient que des chantiers viennent de se terminer (la liste n'est valable que pendant l'appel).</summary>
         public event Action<IReadOnlyList<BaseProject>> ProjectsCompleted;
+
+        /// <summary>Prévient que des recrues viennent d'arriver à la base (la liste n'est valable que pendant l'appel).</summary>
+        public event Action<IReadOnlyList<SoldierRecord>> RecruitsArrived;
 
         /// <summary>Prévient qu'un bilan mensuel attend d'être lu (CampaignState.pendingReports).</summary>
         public event Action FundingReportReady;
@@ -99,12 +103,13 @@ namespace DoorToHeaven.BaseManagement
             }
             pendingHours -= hours;
 
-            // Heure par heure : on s'arrête à la première heure où un chantier se termine ou un bilan tombe.
+            // Heure par heure : on s'arrête à la première heure où un chantier se termine, une recrue arrive ou un bilan tombe.
             completedBuffer.Clear();
+            arrivedBuffer.Clear();
             FundingRules funding = settings != null ? settings.FundingRules : null;
-            for (int i = 0; i < hours && completedBuffer.Count == 0 && !IsBlocked(state); i++)
+            for (int i = 0; i < hours && completedBuffer.Count == 0 && arrivedBuffer.Count == 0 && !IsBlocked(state); i++)
             {
-                CampaignRules.AdvanceHours(state, 1, completedBuffer, funding);
+                CampaignRules.AdvanceHours(state, 1, completedBuffer, funding, arrivedBuffer);
             }
             TimeAdvanced?.Invoke();
 
@@ -115,7 +120,7 @@ namespace DoorToHeaven.BaseManagement
                 FundingReportReady?.Invoke();
             }
 
-            if (completedBuffer.Count == 0)
+            if (completedBuffer.Count == 0 && arrivedBuffer.Count == 0)
             {
                 return;
             }
@@ -124,7 +129,14 @@ namespace DoorToHeaven.BaseManagement
                 Pause();
             }
             Save();
-            ProjectsCompleted?.Invoke(completedBuffer);
+            if (completedBuffer.Count > 0)
+            {
+                ProjectsCompleted?.Invoke(completedBuffer);
+            }
+            if (arrivedBuffer.Count > 0)
+            {
+                RecruitsArrived?.Invoke(arrivedBuffer);
+            }
         }
 
         private void OnApplicationQuit()

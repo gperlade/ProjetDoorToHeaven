@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using DoorToHeaven.BaseManagement;
+using DoorToHeaven.Units;
 
 namespace DoorToHeaven.Campaign
 {
@@ -38,16 +39,24 @@ namespace DoorToHeaven.Campaign
             return state;
         }
 
-        /// <summary>Nouvelle campagne à partir du fichier de réglages.</summary>
-        public static CampaignState CreateNew(CampaignSettings settings)
+        /// <summary>
+        /// Nouvelle campagne à partir du fichier de réglages. Les soldats de départ ont la classe des réglages,
+        /// mais un nom et une nationalité tirés au hasard, comme des recrues (validé le 2026-12-22).
+        /// </summary>
+        public static CampaignState CreateNew(CampaignSettings settings, Random random = null)
         {
-            var soldiers = new List<(string, string)>();
+            CampaignState state = CreateNew(settings.StartingBudget, settings.StartYear, settings.StartMonth, settings.StartDay, null);
+            random ??= new Random();
+            var taken = new HashSet<string>();
             foreach (CampaignSettings.StartingSoldier soldier in settings.StartingSoldiers)
             {
-                soldiers.Add((soldier.name, CampaignSettings.GetClassId(soldier.soldierClass)));
+                SoldierOrigin origin = soldier.soldierClass != null ? soldier.soldierClass.Origin : SoldierOrigin.Earth;
+                SoldierIdentity identity = SoldierNames.Generate(random, taken, origin);
+                taken.Add(identity.Name);
+                AddSoldier(state, identity.Name, CampaignSettings.GetClassId(soldier.soldierClass), identity.Nationality, identity.FormerGod);
             }
-            CampaignState state = CreateNew(settings.StartingBudget, settings.StartYear, settings.StartMonth, settings.StartDay, soldiers);
             CampaignFunding.EnsureFunding(state, settings.FundingRules);
+            CampaignRecruitment.EnsureCandidates(state, settings.RecruitmentRules);
             return state;
         }
 
@@ -85,8 +94,10 @@ namespace DoorToHeaven.Campaign
         /// Fait passer le temps (heures) : la date avance, les chantiers progressent, les démolitions terminées sont remboursées.
         /// Les chantiers terminés sont ajoutés à completed (peut être null).
         /// Avec les règles du budget (funding), les bilans des mois écoulés sont faits (CampaignFunding.ProcessMonths).
+        /// Les recrues en route avancent ; celles qui arrivent sont ajoutées à arrived (peut être null).
         /// </summary>
-        public static void AdvanceHours(CampaignState state, int hours, List<BaseProject> completed, FundingRules funding = null)
+        public static void AdvanceHours(CampaignState state, int hours, List<BaseProject> completed, FundingRules funding = null,
+            List<SoldierRecord> arrived = null)
         {
             if (state == null || hours <= 0)
             {
@@ -95,19 +106,22 @@ namespace DoorToHeaven.Campaign
             EnsureBaseLayout(state);
             // Les démolitions terminées rapportent leur remboursement.
             state.budget += BaseConstruction.Progress(state.facility, hours, completed);
+            CampaignRecruitment.Progress(state, hours, arrived);
             int totalHours = state.hour + hours;
             state.day += totalHours / BaseConstruction.HoursPerDay;
             state.hour = totalHours % BaseConstruction.HoursPerDay;
             CampaignFunding.ProcessMonths(state, funding);
         }
 
-        public static SoldierRecord AddSoldier(CampaignState state, string name, string classId)
+        public static SoldierRecord AddSoldier(CampaignState state, string name, string classId, string nationality = "", string formerGod = "")
         {
             var soldier = new SoldierRecord
             {
                 id = state.nextSoldierId++,
                 name = name,
                 classId = classId,
+                nationality = nationality ?? string.Empty,
+                formerGod = formerGod ?? string.Empty,
                 status = SoldierStatus.Active
             };
             state.soldiers.Add(soldier);
@@ -156,6 +170,7 @@ namespace DoorToHeaven.Campaign
                 if (report.deadSoldierIds.Contains(id))
                 {
                     soldier.status = SoldierStatus.Dead;
+                    soldier.deathDay = state.day + 1;
                 }
                 else
                 {

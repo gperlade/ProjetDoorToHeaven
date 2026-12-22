@@ -4,6 +4,15 @@ using UnityEngine;
 
 namespace DoorToHeaven.Units
 {
+    /// <summary>Origine des soldats d'une classe : elle décide de la forme de leur nom et de leur nationalité.</summary>
+    public enum SoldierOrigin
+    {
+        /// <summary>Humain de la Terre : prénom, nom et nationalité tirés au hasard.</summary>
+        Earth = 0,
+        /// <summary>Jaffa : un seul nom, de forme jaffa ; nationalité « Jaffa ».</summary>
+        Jaffa = 1
+    }
+
     /// <summary>
     /// Classe d'un soldat (GameDesign, section « Classes et compétences »), enregistrée dans un fichier de données
     /// (Assets/Data/Classes/). Modifiable dans l'Inspector. Les compétences s'y ajouteront.
@@ -24,6 +33,8 @@ namespace DoorToHeaven.Units
         [SerializeField] private PassiveData passive;
         [Tooltip("Armure de départ de la classe (fichier de données dans Assets/Data/Armors/). Vide : aucune armure. Plus tard : l'équipement choisi avant la mission.")]
         [SerializeField] private ArmorData armor;
+        [Tooltip("Origine des soldats de cette classe : forme du nom et nationalité tirés au hasard.")]
+        [SerializeField] private SoldierOrigin origin = SoldierOrigin.Earth;
 
         public string DisplayName => displayName;
         public int MaxHealth => maxHealth;
@@ -31,6 +42,13 @@ namespace DoorToHeaven.Units
         public SkillData ActiveSkill => activeSkill;
         public PassiveData Passive => passive;
         public ArmorData Armor => armor;
+        public SoldierOrigin Origin => origin;
+
+        /// <summary>Origine appliquée par les outils d'éditeur.</summary>
+        public void SetOrigin(SoldierOrigin soldierOrigin)
+        {
+            origin = soldierOrigin;
+        }
 
         /// <summary>Réglages appliqués par les outils d'éditeur (création automatique des classes).</summary>
         public void Configure(string className, int health, WeaponData classWeapon)

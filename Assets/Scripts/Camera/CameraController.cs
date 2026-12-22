@@ -205,9 +205,14 @@ namespace DoorToHeaven.CameraSystem
             // Temps réel : la caméra reste utilisable même si le jeu est en pause (Time.timeScale = 0).
             float deltaTime = Time.unscaledDeltaTime;
 
-            ReadRotationInput();
+            // Pendant la saisie d'un texte, les touches (ZQSD, A/E) servent à écrire.
+            bool typing = UiPointerGuard.IsTyping();
+            if (!typing)
+            {
+                ReadRotationInput();
+            }
             ReadZoomInput();
-            ReadMovementInput(deltaTime);
+            ReadMovementInput(deltaTime, typing);
             // Les recentrages (sur un garde, un soldat) suivent la vitesse du jeu, jamais plus lents que le temps réel.
             UpdateFocus(deltaTime * Mathf.Max(1f, Time.timeScale));
 
@@ -252,12 +257,12 @@ namespace DoorToHeaven.CameraSystem
             }
         }
 
-        private void ReadMovementInput(float deltaTime)
+        private void ReadMovementInput(float deltaTime, bool ignoreKeyboard)
         {
             Quaternion yawRotation = Quaternion.Euler(0f, currentYaw, 0f);
             float zoomFactor = currentDistance / Mathf.Max(startDistance, 0.01f);
 
-            Vector2 keyboard = moveAction.ReadValue<Vector2>();
+            Vector2 keyboard = ignoreKeyboard ? Vector2.zero : moveAction.ReadValue<Vector2>();
             if (keyboard.sqrMagnitude > 0f)
             {
                 Vector3 direction = yawRotation * new Vector3(keyboard.x, 0f, keyboard.y);

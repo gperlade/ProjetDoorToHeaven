@@ -528,7 +528,7 @@ Vision d'ensemble et étapes : DevelopmentPlan.md, Phase 8.
 - Temps : des jours qui passent, avec un calendrier (comme XCOM). Départ le 1 janvier 2027. Une mission dure 1 jour pour l'instant ; la construction, les soins et le financement compteront en jours.
 - Sauvegarde : 3 emplacements. La partie est sauvegardée automatiquement dans son emplacement (nouvelle partie, fin de mission). La fin de mission est sauvegardée tout de suite : quitter le jeu ne permet pas d'annuler les pertes.
 - Menu principal au démarrage : Continuer (dernière partie sauvegardée), Nouvelle partie (choix de l'emplacement ; écraser une partie demande un second clic), Charger, Quitter.
-- Soldats de départ : 6 soldats, un de chaque classe plus un Soldat (Assaut éclair) et un Scientifique : Alpha (Soldat), Bravo (Scientifique), Charlie (Jaffa), Delta (Archéologue), Echo (Soldat), Foxtrot (Scientifique).
+- Soldats de départ : 6 soldats, un de chaque classe plus un Soldat (Assaut éclair) et un Scientifique : Alpha (Soldat), Bravo (Scientifique), Charlie (Jaffa), Delta (Archéologue), Echo (Soldat), Foxtrot (Scientifique). Depuis l'étape 30 (validé le 2026-12-22), ces noms ne servent plus : à chaque nouvelle partie, les soldats de départ gardent leur classe mais reçoivent un nom et une nationalité au hasard, comme des recrues.
 - Mort définitive : un soldat éliminé en mission disparaît de la campagne (affiché « Mort au combat » dans la liste).
 - Monnaie : dollars (« Budget : 1 000 000 $ » au départ).
 - (Remplacé par la vue de la base, voir ci-dessous.) - Écran provisoire de la base (en attendant la vue 3D isométrique) : date, budget, liste des soldats, rapport de la dernière mission, équipe de la prochaine mission, bouton « LANCER LA MISSION », retour au menu principal.
@@ -596,6 +596,16 @@ Vision d'ensemble et étapes : DevelopmentPlan.md, Phase 8.
 | Bilans négatifs d'affilée avant la fin | 2 |
 
 Au départ : 360 000 $ − 130 000 $ d'entretien − 30 000 $ de solde = **+200 000 $ par mois**.
+
+### Personnel et recrutement (validé le 2026-12-22)
+
+- Bouton **PERSONNEL** en bas de l'écran de la base, à côté de CONSTRUIRE. Il ouvre une fenêtre à deux onglets ; le temps est en pause tant qu'elle est ouverte. Les soldats ne sont plus affichés directement sur l'écran de la base.
+- Onglet **SOLDATS** : lits occupés et solde mensuelle ; un soldat par ligne (nom, classe, missions) avec **RENOMMER** (nom de 20 caractères au plus) et **RENVOYER** (après validation : le soldat quitte définitivement la base, son lit est libéré et sa solde n'est plus payée) ; les recrues **en route** avec leur temps d'arrivée ; le **MÉMORIAL** des soldats morts au combat (nom, classe, missions, date de la mort).
+- Onglet **RECRUTEMENT** : une liste de **4 candidats renouvelée le 1er de chaque mois**. Chaque candidat a un nom (prénom et nom de plusieurs nationalités, tirés au hasard) et une classe imposée : Soldat, Archéologue ou Scientifique. Le **Jaffa ne se recrute pas** : il s'obtiendra plus tard par des missions ou des événements.
+- Recruter coûte **25 000 $** (prix unique) et le candidat quitte la liste. La recrue arrive à la base **3 jours plus tard**. Elle apparaît dans la liste des chantiers (« Recrue : nom — 2 j 5 h ») et le temps se met en pause à son arrivée. Son lit est réservé dès le recrutement ; sa solde n'est payée qu'une fois arrivée.
+- On ne peut pas recruter sans **lit libre** dans les casernes actives (soldats et recrues en route comptent), ni sans budget suffisant : le bouton RECRUTER est grisé et la raison est affichée. Si une caserne est désactivée, les soldats en trop restent à la base.
+- **Noms et nationalités** (validé le 2026-12-22) : chaque soldat a une nationalité, pour l'instant tirée au hasard parmi 13 pays (France, États-Unis, Japon, Nigeria, Italie, Brésil, Allemagne, Inde, Mexique, Suède, Turquie, Ghana, Égypte). Le prénom et le nom sont tirés dans les noms de ce pays (« Yuki Watanabe (Japon) »). Un Jaffa a un seul nom de forme jaffa, inventé pour le jeu, et pas de nationalité : à la place, le nom du dieu qu'il servait avant de rejoindre les forces de la Terre, tiré au hasard parmi des divinités égyptiennes qui ne sont pas des personnages de la série (« Kor'val (ancien serviteur de Sobek) »). Cela vaut pour les candidats et pour les soldats de départ. Les soldats des sauvegardes plus anciennes gardent leur nom et reçoivent une nationalité (ou un dieu, pour un Jaffa) au hasard. La nationalité ou le dieu s'affiche entre parenthèses après le nom dans la fenêtre PERSONNEL ; ils n'ont pas d'effet en jeu.
+- Valeurs modifiables dans `CampaignSettings.asset` (rubrique Recrutement) : prix, délai d'arrivée, nombre de candidats, classes recrutables. L'origine d'une classe (Terre ou Jaffa) se règle dans sa fiche (`Assets/Data/Classes`).
 
 ## Interface
 

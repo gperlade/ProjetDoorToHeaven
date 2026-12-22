@@ -88,10 +88,7 @@ namespace DoorToHeaven.Tests
             CampaignState state = NewCampaign();
             state.soldiers[1].status = SoldierStatus.Dead;
             var squad = new List<int> { state.soldiers[0].id };
-            string list = BaseScreenView.FormatSoldierList(state, id => id.Replace("Class_", string.Empty), squad);
-            StringAssert.Contains("Alpha — Soldat — 0 mission</color>", list);
-            StringAssert.Contains("Bravo — Scientifique — Mort au combat", list);
-            StringAssert.Contains("\nCharlie — Jaffa — 0 mission\n", list);
+            // La liste des soldats est maintenant dans la fenêtre PERSONNEL (RecruitmentTests).
             Assert.AreEqual("Équipe : Alpha", BaseScreenView.FormatSquad(state, squad));
             StringAssert.StartsWith("Aucun soldat disponible", BaseScreenView.FormatSquad(state, new List<int>()));
         }

@@ -1,4 +1,6 @@
+using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace DoorToHeaven.Core
 {
@@ -16,6 +18,17 @@ namespace DoorToHeaven.Core
         {
             EventSystem eventSystem = EventSystem.current;
             return eventSystem != null && eventSystem.IsPointerOverGameObject();
+        }
+
+        /// <summary>
+        /// Vrai pendant la saisie d'un texte (champ de texte actif, ex. renommer un soldat) :
+        /// les touches du clavier servent alors à écrire, pas à piloter la caméra.
+        /// </summary>
+        public static bool IsTyping()
+        {
+            EventSystem eventSystem = EventSystem.current;
+            GameObject selected = eventSystem != null ? eventSystem.currentSelectedGameObject : null;
+            return selected != null && selected.TryGetComponent(out InputField field) && field.isFocused;
         }
     }
 }

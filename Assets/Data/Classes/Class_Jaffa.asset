@@ -18,3 +18,4 @@ MonoBehaviour:
   activeSkill: {fileID: 11400000, guid: 375a4cc0a3ce1e4409823db680c6711b, type: 2}
   passive: {fileID: 11400000, guid: 7536f6f7bc4b0a14db5c6b77da44697d, type: 2}
   armor: {fileID: 11400000, guid: c1a8957485573a649b4831a8ccce07c4, type: 2}
+  origin: 1

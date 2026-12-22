@@ -10,7 +10,7 @@ namespace DoorToHeaven.UI
 {
     /// <summary>
     /// Liste des chantiers en cours (nom, étage, temps restant), mise à jour quand le temps passe,
-    /// et message quand un chantier se termine (le temps est alors en pause).
+    /// recrues en route (étape 30), et message quand un chantier se termine ou qu'une recrue arrive (le temps est alors en pause).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ProjectsHud : MonoBehaviour
@@ -22,10 +22,13 @@ namespace DoorToHeaven.UI
         [SerializeField] private BaseView baseView;
         [SerializeField] private Text projectsLabel;
         [SerializeField] private Text messageLabel;
+        [SerializeField] private PersonnelHud personnel;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(BaseClock baseClock, BaseConstructionController constructionController, BaseView view, Text projects, Text message)
+        public void Configure(BaseClock baseClock, BaseConstructionController constructionController, BaseView view, Text projects, Text message,
+            PersonnelHud personnelHud)
         {
+            personnel = personnelHud;
             clock = baseClock;
             construction = constructionController;
             baseView = view;
@@ -57,11 +60,32 @@ namespace DoorToHeaven.UI
             return builder.ToString();
         }
 
+        /// <summary>Une recrue en route par ligne : « Recrue : Lucas Moreau — 2 j 5 h » (vide s'il n'y en a pas).</summary>
+        public static string FormatIncomingRecruits(IReadOnlyList<IncomingRecruit> recruits)
+        {
+            if (recruits == null || recruits.Count == 0)
+            {
+                return string.Empty;
+            }
+            var builder = new StringBuilder();
+            foreach (IncomingRecruit recruit in recruits)
+            {
+                builder.Append(builder.Length > 0 ? "\n" : string.Empty);
+                builder.Append($"Recrue : {recruit.name} — {BaseConstruction.FormatDuration(Math.Max(1, recruit.hoursRemaining))}");
+            }
+            return builder.ToString();
+        }
+
         private void OnEnable()
         {
+            if (personnel != null)
+            {
+                personnel.Changed += Refresh;
+            }
             if (clock != null)
             {
                 clock.TimeAdvanced += Refresh;
+                clock.RecruitsArrived += OnRecruitsArrived;
                 clock.ProjectsCompleted += OnProjectsCompleted;
                 clock.SpeedChanged += OnSpeedChanged;
             }
@@ -73,9 +97,14 @@ namespace DoorToHeaven.UI
 
         private void OnDisable()
         {
+            if (personnel != null)
+            {
+                personnel.Changed -= Refresh;
+            }
             if (clock != null)
             {
                 clock.TimeAdvanced -= Refresh;
+                clock.RecruitsArrived -= OnRecruitsArrived;
                 clock.ProjectsCompleted -= OnProjectsCompleted;
                 clock.SpeedChanged -= OnSpeedChanged;
             }
@@ -96,8 +125,22 @@ namespace DoorToHeaven.UI
             CampaignState state = CampaignSession.Current;
             if (projectsLabel != null && state != null && state.facility != null)
             {
-                projectsLabel.text = FormatProjects(state.facility.projects, baseView != null ? baseView.GetProjectName : null);
+                string projects = FormatProjects(state.facility.projects, baseView != null ? baseView.GetProjectName : null);
+                string recruits = FormatIncomingRecruits(state.incomingRecruits);
+                bool noProject = state.facility.projects == null || state.facility.projects.Count == 0;
+                projectsLabel.text = recruits.Length == 0 ? projects : noProject ? recruits : projects + "\n" + recruits;
             }
+        }
+
+        private void OnRecruitsArrived(IReadOnlyList<SoldierRecord> arrived)
+        {
+            var builder = new StringBuilder();
+            foreach (SoldierRecord soldier in arrived)
+            {
+                builder.Append(builder.Length > 0 ? ", " : string.Empty).Append(soldier.name);
+            }
+            SetMessage($"<color={DoneColor}>Recrue arrivée : {builder}</color>\nTemps en pause.");
+            Refresh();
         }
 
         private void OnProjectsCompleted(IReadOnlyList<BaseProject> completed)

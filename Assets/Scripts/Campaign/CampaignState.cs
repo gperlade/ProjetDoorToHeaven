@@ -23,8 +23,14 @@ namespace DoorToHeaven.Campaign
         public int id;
         public string name;
         public string classId;
+        /// <summary>Nationalité (« France », « Jaffa »…), tirée au hasard ; vide dans les sauvegardes d'avant l'étape 30 (complétée au chargement).</summary>
+        public string nationality;
+        /// <summary>Jaffa : dieu servi avant de rejoindre les forces de la Terre (vide pour un Terrien).</summary>
+        public string formerGod;
         public SoldierStatus status;
         public int missions;
+        /// <summary>Jour de la mort (jour de campagne + 1 ; 0 = inconnu, ou soldat vivant), affiché au mémorial.</summary>
+        public int deathDay;
 
         public bool IsAlive => status != SoldierStatus.Dead;
     }
@@ -92,6 +98,17 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Bilans mensuels pas encore lus par le joueur (un bilan tombé pendant une mission s'affiche au retour).</summary>
         public List<FundingReport> pendingReports = new List<FundingReport>();
+
+        // --- Personnel (étape 30) ---
+
+        /// <summary>Candidats au recrutement du mois (renouvelés le 1er de chaque mois).</summary>
+        public List<RecruitCandidate> candidates = new List<RecruitCandidate>();
+
+        /// <summary>Mois du tirage des candidats (CampaignFunding.GetMonthIndex ; 0 = jamais tirés).</summary>
+        public int candidatesMonthIndex;
+
+        /// <summary>Recrues engagées, en route vers la base.</summary>
+        public List<IncomingRecruit> incomingRecruits = new List<IncomingRecruit>();
 
         /// <summary>Bilan de la dernière mission (vide avant la première).</summary>
         public MissionReport lastMission;

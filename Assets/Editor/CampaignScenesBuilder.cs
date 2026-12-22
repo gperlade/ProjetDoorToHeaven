@@ -37,7 +37,10 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color DemolishButtonColor = new Color(0.45f, 0.14f, 0.10f, 0.95f);
         private static readonly Color ActiveSpeedColor = new Color(0.85f, 0.62f, 0.18f, 0.95f);
 
-        /// <summary>Soldats de départ (validé le 2026-12-22) : un de chaque classe, plus un Soldat (Assaut éclair) et un Scientifique.</summary>
+        /// <summary>
+        /// Soldats de départ (validé le 2026-12-22) : un de chaque classe, plus un Soldat (Assaut éclair) et un Scientifique.
+        /// Les noms ci-dessous ne servent plus en jeu : chaque nouvelle partie tire un nom et une nationalité au hasard.
+        /// </summary>
         private static readonly (string name, string classAsset)[] StartingSoldiers =
         {
             ("Alpha", "Class_Soldat"),
@@ -57,6 +60,7 @@ namespace DoorToHeaven.EditorTools
                 {
                     throw new InvalidOperationException("Aucune classe de soldat dans " + ClassesFolder + " : lancez d'abord CombatTestSceneBuilder.");
                 }
+                EnsureClassOrigins(classes);
 
                 string mapPath = CombatTestSceneBuilder.MapPath;
                 int squadSize = MapLayout.Parse(File.ReadAllLines(mapPath), mapPath).SoldierStarts.Count;
@@ -109,6 +113,7 @@ namespace DoorToHeaven.EditorTools
             if (settings != null)
             {
                 EnsureRooms(settings);
+                EnsureRecruitableClasses(settings, classes);
                 return settings;
             }
 
@@ -132,6 +137,7 @@ namespace DoorToHeaven.EditorTools
             settings.Configure(1000000, 2027, 1, 1, soldiers.ToArray(), classes, squadSize);
             AssetDatabase.CreateAsset(settings, SettingsPath);
             EnsureRooms(settings);
+            EnsureRecruitableClasses(settings, classes);
             AssetDatabase.SaveAssets();
             Debug.Log(LogPrefix + "Réglages de campagne créés : " + SettingsPath);
             return settings;
@@ -149,6 +155,43 @@ namespace DoorToHeaven.EditorTools
             }
             settings.SetRooms(rooms);
             EditorUtility.SetDirty(settings);
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Classe exclue du recrutement (validé le 2026-12-22) : le Jaffa s'obtiendra par des missions ou des événements.</summary>
+        private const string NonRecruitableClass = "Class_Jaffa";
+
+        /// <summary>Classes des candidats au recrutement (étape 30) : toutes sauf le Jaffa, si la liste est encore vide.</summary>
+        private static void EnsureRecruitableClasses(CampaignSettings settings, SoldierClassData[] classes)
+        {
+            if (settings.RecruitableClasses != null && settings.RecruitableClasses.Length > 0)
+            {
+                return;
+            }
+            var recruitable = new List<SoldierClassData>();
+            foreach (SoldierClassData classData in classes)
+            {
+                if (classData != null && classData.name != NonRecruitableClass)
+                {
+                    recruitable.Add(classData);
+                }
+            }
+            settings.SetRecruitableClasses(recruitable.ToArray());
+            EditorUtility.SetDirty(settings);
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>La classe Jaffa reçoit l'origine Jaffa (nom jaffa, nationalité « Jaffa ») si elle est encore sur Terre.</summary>
+        private static void EnsureClassOrigins(SoldierClassData[] classes)
+        {
+            foreach (SoldierClassData classData in classes)
+            {
+                if (classData != null && classData.name == NonRecruitableClass && classData.Origin == SoldierOrigin.Earth)
+                {
+                    classData.SetOrigin(SoldierOrigin.Jaffa);
+                    EditorUtility.SetDirty(classData);
+                }
+            }
             AssetDatabase.SaveAssets();
         }
 
@@ -293,14 +336,7 @@ namespace DoorToHeaven.EditorTools
             Text baseStats = CombatTestSceneBuilder.CreateUiText("BaseStatsLabel", infoPanel, uiLayer, font, 24, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
             CombatTestSceneBuilder.StretchInParent(baseStats.rectTransform, new Vector2(22f, 0f), new Vector2(-22f, -130f));
 
-            // Gauche : soldats.
-            RectTransform soldiersPanel = CombatTestSceneBuilder.CreateUiPanel("SoldiersPanel", root, uiLayer, new Vector2(0f, 1f),
-                new Vector2(margin, -margin - 286f), new Vector2(520f, 330f), panelColor);
-            Text soldiersTitle = CombatTestSceneBuilder.CreateUiText("SoldiersTitle", soldiersPanel, uiLayer, font, 26, FontStyle.Bold, TextAnchor.UpperLeft, "SOLDATS");
-            CombatTestSceneBuilder.StretchInParent(soldiersTitle.rectTransform, new Vector2(22f, 0f), new Vector2(-22f, -14f));
-            Text soldiers = CombatTestSceneBuilder.CreateUiText("SoldiersLabel", soldiersPanel, uiLayer, font, 22, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
-            soldiers.lineSpacing = 1.25f;
-            CombatTestSceneBuilder.StretchInParent(soldiers.rectTransform, new Vector2(22f, 12f), new Vector2(-22f, -54f));
+            // Les soldats ne sont plus affichés ici : ils sont dans la fenêtre PERSONNEL (étape 30).
 
             // Haut, à droite : étage regardé.
             RectTransform floorPanel = CombatTestSceneBuilder.CreateUiPanel("FloorPanel", root, uiLayer, new Vector2(1f, 1f),
@@ -343,9 +379,9 @@ namespace DoorToHeaven.EditorTools
             Button menu = CombatTestSceneBuilder.CreateUiButton("MainMenuButton", root, uiLayer, font, new Vector2(0f, 0f),
                 new Vector2(margin, margin), new Vector2(320f, 70f), SecondaryButtonColor, "MENU PRINCIPAL", out _, 24);
 
-            // Gauche, sous les soldats : vitesse du temps (étape 28).
+            // Gauche, sous les informations : vitesse du temps (étape 28).
             RectTransform clockPanel = CombatTestSceneBuilder.CreateUiPanel("ClockPanel", root, uiLayer, new Vector2(0f, 1f),
-                new Vector2(margin, -margin - 632f), new Vector2(520f, 76f), panelColor);
+                new Vector2(margin, -margin - 286f), new Vector2(520f, 76f), panelColor);
             Text clockTitle = CombatTestSceneBuilder.CreateUiText("ClockTitle", clockPanel, uiLayer, font, 22, FontStyle.Bold, TextAnchor.MiddleLeft, "TEMPS");
             CombatTestSceneBuilder.StretchInParent(clockTitle.rectTransform, new Vector2(22f, 0f), new Vector2(-22f, 0f));
             var speedButtons = new Button[BaseClock.SpeedLabels.Length];
@@ -357,7 +393,7 @@ namespace DoorToHeaven.EditorTools
 
             // Gauche, sous le temps : chantiers en cours.
             RectTransform projectsPanel = CombatTestSceneBuilder.CreateUiPanel("ProjectsPanel", root, uiLayer, new Vector2(0f, 1f),
-                new Vector2(margin, -margin - 724f), new Vector2(520f, 210f), panelColor);
+                new Vector2(margin, -margin - 378f), new Vector2(520f, 300f), panelColor);
             Text projectsTitle = CombatTestSceneBuilder.CreateUiText("ProjectsTitle", projectsPanel, uiLayer, font, 24, FontStyle.Bold, TextAnchor.UpperLeft, "CHANTIERS");
             CombatTestSceneBuilder.StretchInParent(projectsTitle.rectTransform, new Vector2(22f, 0f), new Vector2(-22f, -12f));
             Text projects = CombatTestSceneBuilder.CreateUiText("ProjectsLabel", projectsPanel, uiLayer, font, 20, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
@@ -366,14 +402,16 @@ namespace DoorToHeaven.EditorTools
             Text projectMessage = CombatTestSceneBuilder.CreateUiText("ProjectMessage", projectsPanel, uiLayer, font, 20, FontStyle.Bold, TextAnchor.LowerLeft, string.Empty);
             CombatTestSceneBuilder.StretchInParent(projectMessage.rectTransform, new Vector2(22f, 8f), new Vector2(-22f, 0f));
 
-            // Bas, au milieu : CONSTRUIRE et la liste des constructions (cachée), au-dessus.
+            // Bas, au milieu : CONSTRUIRE (et la liste des constructions, cachée, au-dessus) et PERSONNEL (étape 30).
             Button build = CombatTestSceneBuilder.CreateUiButton("BuildButton", root, uiLayer, font, new Vector2(0.5f, 0f),
-                new Vector2(0f, margin), new Vector2(380f, 80f), MenuButtonColor, "CONSTRUIRE", out Text buildLabel, 30);
+                new Vector2(-200f, margin), new Vector2(380f, 80f), MenuButtonColor, "CONSTRUIRE", out Text buildLabel, 30);
+            Button personnelButton = CombatTestSceneBuilder.CreateUiButton("PersonnelButton", root, uiLayer, font, new Vector2(0.5f, 0f),
+                new Vector2(200f, margin), new Vector2(380f, 80f), MenuButtonColor, "PERSONNEL", out _, 30);
             Text buildHint = CombatTestSceneBuilder.CreateUiText("BuildHint", root, uiLayer, font, 20, FontStyle.Normal, TextAnchor.LowerCenter, string.Empty);
             buildHint.color = CombatTestSceneBuilder.HintTextColor;
             PlaceText(buildHint, new Vector2(0.5f, 0f), new Vector2(0f, margin + 88f), new Vector2(900f, 30f));
             RectTransform buildList = CombatTestSceneBuilder.CreateUiPanel("BuildListPanel", root, uiLayer, new Vector2(0.5f, 0f),
-                new Vector2(0f, margin + 126f), new Vector2(600f, 360f), OverlayColor);
+                new Vector2(-200f, margin + 126f), new Vector2(600f, 360f), OverlayColor);
             Text buildListTitle = CombatTestSceneBuilder.CreateUiText("BuildListTitle", buildList, uiLayer, font, 24, FontStyle.Bold, TextAnchor.UpperCenter, "CONSTRUCTIONS");
             CombatTestSceneBuilder.StretchInParent(buildListTitle.rectTransform, Vector2.zero, new Vector2(0f, -12f));
             var entries = new GameObject("Entries", typeof(RectTransform)) { layer = uiLayer };
@@ -407,13 +445,16 @@ namespace DoorToHeaven.EditorTools
             Button cancelButton = CombatTestSceneBuilder.CreateUiButton("CancelButton", confirmBox, uiLayer, font, new Vector2(0.5f, 0f),
                 new Vector2(150f, 26f), new Vector2(260f, 70f), SecondaryButtonColor, "ANNULER", out _, 26);
 
-            root.gameObject.AddComponent<BaseScreenView>().Configure(settings, date, budget, baseStats, soldiers, report, squad, save, launch, menu,
-                clock, construction);
+            // Fenêtre PERSONNEL (étape 30) : sous le bilan mensuel et la fenêtre de validation, créés après elle.
+            PersonnelHud personnel = BuildPersonnelWindow(root, uiLayer, font, settings, clock, personnelButton);
+
+            root.gameObject.AddComponent<BaseScreenView>().Configure(settings, date, budget, baseStats, report, squad, save, launch, menu,
+                clock, construction, personnel);
             root.gameObject.AddComponent<BaseFloorHud>().Configure(floors, floorLabel, upButton, downButton);
             root.gameObject.AddComponent<RoomDetailsHud>().Configure(selection, roomPanel.gameObject, roomTitle, roomDetails,
                 settings, construction, demolish, demolishLabel);
             root.gameObject.AddComponent<ClockHud>().Configure(clock, speedButtons, SecondaryButtonColor, ActiveSpeedColor);
-            root.gameObject.AddComponent<ProjectsHud>().Configure(clock, construction, baseView, projects, projectMessage);
+            root.gameObject.AddComponent<ProjectsHud>().Configure(clock, construction, baseView, projects, projectMessage, personnel);
             root.gameObject.AddComponent<BuildMenuHud>().Configure(settings, construction, build, buildLabel, buildList.gameObject,
                 entriesRect, entryTemplate, buildHint);
             root.gameObject.AddComponent<ConfirmDialogHud>().Configure(construction, confirmPanel, confirmMessage, confirmButton, cancelButton);
@@ -446,6 +487,216 @@ namespace DoorToHeaven.EditorTools
                 throw new InvalidOperationException("Impossible d'enregistrer la scène " + BaseScenePath);
             }
             Debug.Log(LogPrefix + "Scène créée : " + BaseScenePath);
+        }
+
+        /// <summary>
+        /// Fenêtre PERSONNEL (étape 30), cachée au départ : onglets SOLDATS (liste défilante : soldats, recrues en route, mémorial)
+        /// et RECRUTEMENT (candidats du mois), fenêtre de validation pour renommer ou renvoyer un soldat.
+        /// </summary>
+        private static PersonnelHud BuildPersonnelWindow(Transform root, int uiLayer, Font font, CampaignSettings settings, BaseClock clock, Button openButton)
+        {
+            var center = new Vector2(0.5f, 0.5f);
+            var rowColor = new Color(0.15f, 0.16f, 0.19f, 0.95f);
+
+            var window = new GameObject("PersonnelPanel", typeof(RectTransform)) { layer = uiLayer };
+            var windowRect = (RectTransform)window.transform;
+            windowRect.SetParent(root, false);
+            CombatTestSceneBuilder.StretchInParent(windowRect, Vector2.zero, Vector2.zero);
+            window.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.6f);
+            RectTransform box = CombatTestSceneBuilder.CreateUiPanel("PersonnelBox", windowRect, uiLayer, center, Vector2.zero, new Vector2(1300f, 860f), OverlayColor);
+
+            Text title = CombatTestSceneBuilder.CreateUiText("PersonnelTitle", box, uiLayer, font, 36, FontStyle.Bold, TextAnchor.UpperLeft, "PERSONNEL");
+            CombatTestSceneBuilder.StretchInParent(title.rectTransform, new Vector2(30f, 0f), new Vector2(-30f, -24f));
+            Button close = CombatTestSceneBuilder.CreateUiButton("PersonnelCloseButton", box, uiLayer, font, new Vector2(1f, 1f),
+                new Vector2(-24f, -20f), new Vector2(200f, 56f), SecondaryButtonColor, "FERMER", out _, 22);
+            Button soldiersTab = CombatTestSceneBuilder.CreateUiButton("SoldiersTab", box, uiLayer, font, new Vector2(0f, 1f),
+                new Vector2(30f, -90f), new Vector2(300f, 60f), SecondaryButtonColor, "SOLDATS", out _, 24);
+            Button recruitTab = CombatTestSceneBuilder.CreateUiButton("RecruitTab", box, uiLayer, font, new Vector2(0f, 1f),
+                new Vector2(346f, -90f), new Vector2(300f, 60f), SecondaryButtonColor, "RECRUTEMENT", out _, 24);
+
+            // --- Onglet SOLDATS ---
+            RectTransform soldiersPage = CreateUiGroup("SoldiersPage", box, uiLayer);
+            CombatTestSceneBuilder.StretchInParent(soldiersPage, new Vector2(30f, 30f), new Vector2(-30f, -170f));
+            Text soldiersHeader = CombatTestSceneBuilder.CreateUiText("SoldiersHeader", soldiersPage, uiLayer, font, 24, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            soldiersHeader.lineSpacing = 1.15f;
+            CombatTestSceneBuilder.StretchInParent(soldiersHeader.rectTransform, Vector2.zero, Vector2.zero);
+            RectTransform soldiersContent = CreateScrollList("SoldiersScroll", soldiersPage, uiLayer, new Vector2(0f, 0f), new Vector2(0f, -84f));
+            PersonnelRow soldierRow = CreatePersonnelRow("SoldierRowTemplate", soldiersContent, uiLayer, font, rowColor,
+                "RENOMMER", SecondaryButtonColor, "RENVOYER", DemolishButtonColor);
+            Text soldiersLine = CreateListLine("SoldiersLineTemplate", soldiersContent, uiLayer, font);
+
+            // --- Onglet RECRUTEMENT ---
+            RectTransform recruitPage = CreateUiGroup("RecruitPage", box, uiLayer);
+            CombatTestSceneBuilder.StretchInParent(recruitPage, new Vector2(30f, 30f), new Vector2(-30f, -170f));
+            Text recruitHeader = CombatTestSceneBuilder.CreateUiText("RecruitHeader", recruitPage, uiLayer, font, 24, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            recruitHeader.lineSpacing = 1.15f;
+            CombatTestSceneBuilder.StretchInParent(recruitHeader.rectTransform, Vector2.zero, Vector2.zero);
+            RectTransform candidates = CreateUiGroup("Candidates", recruitPage, uiLayer);
+            CombatTestSceneBuilder.StretchInParent(candidates, new Vector2(0f, 70f), new Vector2(0f, -116f));
+            AddVerticalLayout(candidates, 8f);
+            PersonnelRow candidateRow = CreatePersonnelRow("CandidateRowTemplate", candidates, uiLayer, font, rowColor,
+                "RECRUTER", MenuButtonColor, null, Color.clear);
+            Text candidatesLine = CreateListLine("CandidatesLineTemplate", candidates, uiLayer, font);
+            Text recruitMessage = CombatTestSceneBuilder.CreateUiText("RecruitMessage", recruitPage, uiLayer, font, 24, FontStyle.Bold, TextAnchor.LowerLeft, string.Empty);
+            CombatTestSceneBuilder.StretchInParent(recruitMessage.rectTransform, new Vector2(0f, 10f), Vector2.zero);
+
+            // --- Fenêtre de validation (renommer, renvoyer), par-dessus la fenêtre ---
+            var dialog = new GameObject("PersonnelDialog", typeof(RectTransform)) { layer = uiLayer };
+            var dialogRect = (RectTransform)dialog.transform;
+            dialogRect.SetParent(windowRect, false);
+            CombatTestSceneBuilder.StretchInParent(dialogRect, Vector2.zero, Vector2.zero);
+            dialog.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.5f);
+            RectTransform dialogBox = CombatTestSceneBuilder.CreateUiPanel("PersonnelDialogBox", dialogRect, uiLayer, center, Vector2.zero, new Vector2(820f, 340f), OverlayColor);
+            Text dialogMessage = CombatTestSceneBuilder.CreateUiText("PersonnelDialogMessage", dialogBox, uiLayer, font, 26, FontStyle.Normal, TextAnchor.UpperCenter, string.Empty);
+            dialogMessage.horizontalOverflow = HorizontalWrapMode.Wrap;
+            CombatTestSceneBuilder.StretchInParent(dialogMessage.rectTransform, new Vector2(30f, 110f), new Vector2(-30f, -30f));
+            InputField nameInput = CreateInputField("NameInput", dialogBox, uiLayer, font, new Vector2(0f, 10f), new Vector2(560f, 60f), "Nom du soldat");
+            Button dialogConfirm = CombatTestSceneBuilder.CreateUiButton("PersonnelDialogConfirm", dialogBox, uiLayer, font, new Vector2(0.5f, 0f),
+                new Vector2(-150f, 24f), new Vector2(260f, 66f), MenuButtonColor, "VALIDER", out _, 26);
+            Button dialogCancel = CombatTestSceneBuilder.CreateUiButton("PersonnelDialogCancel", dialogBox, uiLayer, font, new Vector2(0.5f, 0f),
+                new Vector2(150f, 24f), new Vector2(260f, 66f), SecondaryButtonColor, "ANNULER", out _, 26);
+            dialog.SetActive(false);
+
+            recruitPage.gameObject.SetActive(false);
+            window.SetActive(false);
+
+            PersonnelHud personnel = root.gameObject.AddComponent<PersonnelHud>();
+            personnel.Configure(settings, clock, openButton, window, close, soldiersTab, recruitTab, SecondaryButtonColor, ActiveSpeedColor,
+                soldiersPage.gameObject, recruitPage.gameObject);
+            personnel.ConfigureLists(soldiersHeader, soldiersContent, soldierRow, soldiersLine, recruitHeader, candidates, candidateRow, candidatesLine, recruitMessage);
+            personnel.ConfigureDialog(dialog, dialogMessage, nameInput, dialogConfirm, dialogCancel);
+            return personnel;
+        }
+
+        /// <summary>Objet d'interface vide (un simple rectangle), pour regrouper d'autres éléments.</summary>
+        private static RectTransform CreateUiGroup(string name, Transform parent, int uiLayer)
+        {
+            var group = new GameObject(name, typeof(RectTransform)) { layer = uiLayer };
+            var rect = (RectTransform)group.transform;
+            rect.SetParent(parent, false);
+            return rect;
+        }
+
+        /// <summary>Range les enfants les uns sous les autres, sur toute la largeur, chacun à sa hauteur préférée.</summary>
+        private static void AddVerticalLayout(RectTransform rect, float spacing)
+        {
+            var layout = rect.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = spacing;
+            layout.childAlignment = TextAnchor.UpperLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+        }
+
+        /// <summary>
+        /// Liste défilante (molette ou barre à droite) étirée sur son parent avec des marges.
+        /// Retourne le contenu, où ajouter les lignes : il grandit avec elles.
+        /// </summary>
+        private static RectTransform CreateScrollList(string name, Transform parent, int uiLayer, Vector2 offsetMin, Vector2 offsetMax)
+        {
+            const float scrollbarWidth = 16f;
+            RectTransform scroll = CreateUiGroup(name, parent, uiLayer);
+            CombatTestSceneBuilder.StretchInParent(scroll, offsetMin, offsetMax);
+            scroll.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.25f); // capte la molette
+
+            RectTransform viewport = CreateUiGroup("Viewport", scroll, uiLayer);
+            CombatTestSceneBuilder.StretchInParent(viewport, new Vector2(8f, 8f), new Vector2(-scrollbarWidth - 12f, -8f));
+            viewport.gameObject.AddComponent<RectMask2D>();
+
+            RectTransform content = CreateUiGroup("Content", viewport, uiLayer);
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = new Vector2(1f, 1f);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.anchoredPosition = Vector2.zero;
+            content.sizeDelta = Vector2.zero;
+            AddVerticalLayout(content, 6f);
+            content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            // Barre de défilement à droite.
+            RectTransform bar = CreateUiGroup("Scrollbar", scroll, uiLayer);
+            bar.anchorMin = new Vector2(1f, 0f);
+            bar.anchorMax = new Vector2(1f, 1f);
+            bar.pivot = new Vector2(1f, 0.5f);
+            bar.sizeDelta = new Vector2(scrollbarWidth, -16f);
+            bar.anchoredPosition = new Vector2(-6f, 0f);
+            bar.gameObject.AddComponent<Image>().color = new Color(1f, 1f, 1f, 0.08f);
+            RectTransform slidingArea = CreateUiGroup("SlidingArea", bar, uiLayer);
+            CombatTestSceneBuilder.StretchInParent(slidingArea, Vector2.zero, Vector2.zero);
+            RectTransform handle = CreateUiGroup("Handle", slidingArea, uiLayer);
+            CombatTestSceneBuilder.StretchInParent(handle, Vector2.zero, Vector2.zero);
+            Image handleImage = handle.gameObject.AddComponent<Image>();
+            handleImage.color = new Color(1f, 1f, 1f, 0.35f);
+            var scrollbar = bar.gameObject.AddComponent<Scrollbar>();
+            scrollbar.handleRect = handle;
+            scrollbar.targetGraphic = handleImage;
+            scrollbar.direction = Scrollbar.Direction.BottomToTop;
+            scrollbar.navigation = new Navigation { mode = Navigation.Mode.None };
+
+            var scrollRect = scroll.gameObject.AddComponent<ScrollRect>();
+            scrollRect.content = content;
+            scrollRect.viewport = viewport;
+            scrollRect.horizontal = false;
+            scrollRect.vertical = true;
+            scrollRect.movementType = ScrollRect.MovementType.Clamped;
+            scrollRect.inertia = false;
+            scrollRect.scrollSensitivity = 40f;
+            scrollRect.verticalScrollbar = scrollbar;
+            scrollRect.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+            return content;
+        }
+
+        /// <summary>Modèle de ligne de liste : texte à gauche, un ou deux boutons à droite (secondLabel null : un seul bouton).</summary>
+        private static PersonnelRow CreatePersonnelRow(string name, Transform parent, int uiLayer, Font font, Color color,
+            string firstLabel, Color firstColor, string secondLabel, Color secondColor)
+        {
+            RectTransform row = CombatTestSceneBuilder.CreateUiPanel(name, parent, uiLayer, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1200f, 52f), color);
+            row.gameObject.AddComponent<LayoutElement>().preferredHeight = 52f;
+            Text label = CombatTestSceneBuilder.CreateUiText("Label", row, uiLayer, font, 22, FontStyle.Normal, TextAnchor.MiddleLeft, "—");
+            CombatTestSceneBuilder.StretchInParent(label.rectTransform, new Vector2(16f, 0f), new Vector2(secondLabel != null ? -390f : -250f, 0f));
+            Button second = null;
+            float firstX = -10f;
+            if (secondLabel != null)
+            {
+                second = CombatTestSceneBuilder.CreateUiButton("SecondButton", row, uiLayer, font, new Vector2(1f, 0.5f),
+                    new Vector2(-10f, 0f), new Vector2(180f, 42f), secondColor, secondLabel, out _, 18);
+                firstX = -200f;
+            }
+            Button first = CombatTestSceneBuilder.CreateUiButton("FirstButton", row, uiLayer, font, new Vector2(1f, 0.5f),
+                new Vector2(firstX, 0f), new Vector2(secondLabel != null ? 180f : 220f, 42f), firstColor, firstLabel, out _, 18);
+            PersonnelRow component = row.gameObject.AddComponent<PersonnelRow>();
+            component.Configure(label, first, second);
+            return component;
+        }
+
+        /// <summary>Modèle de ligne de texte (titre de section, recrue en route, mémorial).</summary>
+        private static Text CreateListLine(string name, Transform parent, int uiLayer, Font font)
+        {
+            Text line = CombatTestSceneBuilder.CreateUiText(name, parent, uiLayer, font, 22, FontStyle.Normal, TextAnchor.MiddleLeft, "—");
+            line.gameObject.AddComponent<LayoutElement>().preferredHeight = 38f;
+            return line;
+        }
+
+        /// <summary>Champ de saisie d'une ligne (fond sombre, texte d'exemple en gris quand il est vide).</summary>
+        private static InputField CreateInputField(string name, Transform parent, int uiLayer, Font font, Vector2 position, Vector2 size, string placeholderText)
+        {
+            RectTransform rect = CombatTestSceneBuilder.CreateUiPanel(name, parent, uiLayer, new Vector2(0.5f, 0.5f), position, size,
+                new Color(0.08f, 0.09f, 0.11f, 1f));
+            Text text = CombatTestSceneBuilder.CreateUiText("Text", rect, uiLayer, font, 28, FontStyle.Normal, TextAnchor.MiddleLeft, string.Empty);
+            text.supportRichText = false;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            CombatTestSceneBuilder.StretchInParent(text.rectTransform, new Vector2(16f, 4f), new Vector2(-16f, -4f));
+            Text placeholder = CombatTestSceneBuilder.CreateUiText("Placeholder", rect, uiLayer, font, 28, FontStyle.Italic, TextAnchor.MiddleLeft, placeholderText);
+            placeholder.color = CombatTestSceneBuilder.HintTextColor;
+            CombatTestSceneBuilder.StretchInParent(placeholder.rectTransform, new Vector2(16f, 4f), new Vector2(-16f, -4f));
+            var input = rect.gameObject.AddComponent<InputField>();
+            input.targetGraphic = rect.GetComponent<Image>();
+            input.textComponent = text;
+            input.placeholder = placeholder;
+            input.lineType = InputField.LineType.SingleLine;
+            input.characterLimit = CampaignRecruitment.MaxNameLength;
+            input.navigation = new Navigation { mode = Navigation.Mode.None };
+            return input;
         }
 
         // ------------------------------------------------------------------

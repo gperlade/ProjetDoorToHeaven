@@ -41,6 +41,26 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 63c6fdd3596e32c4d900e0e17277de21, type: 2}
   - {fileID: 11400000, guid: e693034cb94d8d1488f3216aa0360fa8, type: 2}
   - {fileID: 11400000, guid: dd7a7d4da2eeb684887c37670ff53945, type: 2}
+  digCost: 50000
+  digDays: 2
+  corridorCost: 25000
+  corridorDays: 1
+  demolishRefundPercent: 50
+  demolishHours: 6
+  baseFunding: 600000
+  startingConfidence: 60
+  victoryConfidence: 5
+  defeatConfidence: -10
+  deathConfidence: -3
+  soldierPay: 5000
+  negativeReportsForDefeat: 2
+  recruitCost: 25000
+  recruitArrivalDays: 3
+  candidateCount: 4
+  recruitableClasses:
+  - {fileID: 11400000, guid: dcf1ca1b65440d84bb9d781d44b1cdae, type: 2}
+  - {fileID: 11400000, guid: 860ea5c8f6be59a49a6cadc3b585f56d, type: 2}
+  - {fileID: 11400000, guid: 21e4afcc5b70bf740bafcbbee687f381, type: 2}
   missionDurationDays: 1
   missionSquadSize: 4
   mainMenuScene: MainMenu

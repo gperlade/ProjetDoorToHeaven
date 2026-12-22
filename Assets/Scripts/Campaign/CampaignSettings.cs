@@ -32,7 +32,7 @@ namespace DoorToHeaven.Campaign
         [SerializeField, Range(2000, 2100)] private int startYear = 2027;
         [SerializeField, Range(1, 12)] private int startMonth = 1;
         [SerializeField, Range(1, 28)] private int startDay = 1;
-        [Tooltip("Soldats présents au début de la campagne, dans l'ordre de la liste.")]
+        [Tooltip("Soldats présents au début de la campagne, dans l'ordre de la liste. Seule la classe compte : le nom et la nationalité sont tirés au hasard à chaque nouvelle partie.")]
         [SerializeField] private StartingSoldier[] startingSoldiers = Array.Empty<StartingSoldier>();
 
         [Header("Données")]
@@ -72,6 +72,16 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Nombre de bilans négatifs d'affilée qui mettent fin à la campagne.")]
         [SerializeField, Range(1, 6)] private int negativeReportsForDefeat = 2;
 
+        [Header("Recrutement (étape 30)")]
+        [Tooltip("Prix d'une recrue, en dollars.")]
+        [SerializeField, Min(0)] private long recruitCost = 25000;
+        [Tooltip("Délai d'arrivée d'une recrue à la base, en jours.")]
+        [SerializeField, Min(0)] private int recruitArrivalDays = 3;
+        [Tooltip("Nombre de candidats proposés chaque mois.")]
+        [SerializeField, Range(1, 8)] private int candidateCount = 4;
+        [Tooltip("Classes que peuvent avoir les candidats (le Jaffa n'en fait pas partie : il s'obtiendra autrement).")]
+        [SerializeField] private SoldierClassData[] recruitableClasses = Array.Empty<SoldierClassData>();
+
         [Header("Missions")]
         [Tooltip("Jours qui passent pendant une mission.")]
         [SerializeField, Min(0)] private int missionDurationDays = 1;
@@ -109,9 +119,44 @@ namespace DoorToHeaven.Campaign
         public FundingRules FundingRules => fundingRules ??= new FundingRules(baseFunding, startingConfidence, victoryConfidence,
             defeatConfidence, deathConfidence, soldierPay, negativeReportsForDefeat, FindRoom);
 
+        private RecruitmentRules recruitmentRules;
+
+        /// <summary>Règles du recrutement (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
+        public RecruitmentRules RecruitmentRules => recruitmentRules ??= CreateRecruitmentRules();
+
+        public SoldierClassData[] RecruitableClasses => recruitableClasses;
+
+        private RecruitmentRules CreateRecruitmentRules()
+        {
+            var classIds = new System.Collections.Generic.List<string>();
+            foreach (SoldierClassData classData in recruitableClasses)
+            {
+                if (classData != null)
+                {
+                    classIds.Add(GetClassId(classData));
+                }
+            }
+            return new RecruitmentRules(recruitCost, recruitArrivalDays * BaseConstruction.HoursPerDay, candidateCount, classIds, GetOrigin);
+        }
+
+        /// <summary>Origine d'une classe (Terre si elle est inconnue).</summary>
+        public SoldierOrigin GetOrigin(string classId)
+        {
+            SoldierClassData classData = FindClass(classId);
+            return classData != null ? classData.Origin : SoldierOrigin.Earth;
+        }
+
         private void OnValidate()
         {
             fundingRules = null;
+            recruitmentRules = null;
+        }
+
+        /// <summary>Outils d'éditeur : classes des candidats au recrutement.</summary>
+        public void SetRecruitableClasses(SoldierClassData[] classData)
+        {
+            recruitableClasses = classData ?? Array.Empty<SoldierClassData>();
+            recruitmentRules = null;
         }
 
         /// <summary>Fiche d'un type de salle (null si elle manque).</summary>

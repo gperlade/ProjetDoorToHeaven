@@ -1,0 +1,59 @@
+using UnityEngine;
+
+namespace DoorToHeaven.AI
+{
+    /// <summary>
+    /// Réglages d'équilibrage des gardes, enregistrés dans un fichier de données (Assets/Data/Enemies/).
+    /// Modifiable dans l'Inspector, même pendant le jeu : les nouvelles valeurs servent dès l'action suivante.
+    /// Création d'un nouveau fichier : clic droit dans la fenêtre Project > Create > Door to Heaven > Enemy Behavior.
+    /// </summary>
+    [CreateAssetMenu(fileName = "EnemyBehavior_New", menuName = "Door to Heaven/Enemy Behavior")]
+    public sealed class EnemyBehaviorData : ScriptableObject
+    {
+        [Header("Combat")]
+        [Tooltip("Précision de base des gardes (chance de toucher une cible à découvert). Remplace celle du prefab.")]
+        [SerializeField, Range(0, 100)] private int aim = 65;
+        [Tooltip("Distance à laquelle un garde repère un soldat (alerte), en cases.")]
+        [SerializeField, Min(1f)] private float visionRangeInCells = 20f;
+        [Tooltip("Distance à laquelle un soldat menace une case (portée de son arme), en cases.")]
+        [SerializeField, Min(1f)] private float threatRangeInCells = 20f;
+
+        [Header("Décisions")]
+        [Tooltip("Deux cases dont la chance de toucher diffère d'au plus cet écart (points) sont choisies au hasard.")]
+        [SerializeField, Min(0)] private int nearlyEqualHitChance = 5;
+        [Tooltip("Pour avancer : deux cases dont le score diffère d'au plus cet écart (mètres) sont choisies au hasard.")]
+        [SerializeField, Min(0f)] private float nearlyEqualAdvanceScore = 0.5f;
+        [Tooltip("Pour avancer : une case sans couverture compte comme si elle était plus loin de cette distance (mètres).")]
+        [SerializeField, Min(0f)] private float uncoveredAdvancePenalty = 3f;
+        [Tooltip("Pour avancer : le garde doit se rapprocher d'au moins cette distance (mètres), sinon il attend.")]
+        [SerializeField, Min(0f)] private float minAdvanceProgress = 1f;
+
+        [Header("Rythme (secondes)")]
+        [Tooltip("Durée du tour ennemi quand les gardes ne sont pas en alerte (le temps de lire « Tour ennemi »).")]
+        [SerializeField, Min(0f)] private float idlePhaseDuration = 1f;
+        [Tooltip("Pause après le recentrage de la caméra, avant la première action du garde.")]
+        [SerializeField, Min(0f)] private float delayAfterFocus = 0.6f;
+        [Tooltip("Durée d'affichage de l'annonce « Garde A tire sur Bravo (55 %) » avant le tir.")]
+        [SerializeField, Min(0f)] private float delayAfterAnnouncement = 0.8f;
+        [Tooltip("Pause après chaque tir (trait lumineux, texte flottant, chute éventuelle).")]
+        [SerializeField, Min(0f)] private float delayAfterShot = 1.2f;
+        [Tooltip("Pause après chaque déplacement.")]
+        [SerializeField, Min(0f)] private float delayAfterMove = 0.3f;
+        [Tooltip("Pause en fin de tour ennemi, avant de rendre la main au joueur.")]
+        [SerializeField, Min(0f)] private float delayBeforeEnd = 0.4f;
+
+        public int Aim => aim;
+        public float VisionRangeInCells => visionRangeInCells;
+        public float ThreatRangeInCells => threatRangeInCells;
+
+        public EnemyDecisionSettings DecisionSettings =>
+            new EnemyDecisionSettings(nearlyEqualHitChance, nearlyEqualAdvanceScore, uncoveredAdvancePenalty, minAdvanceProgress);
+
+        public float IdlePhaseDuration => idlePhaseDuration;
+        public float DelayAfterFocus => delayAfterFocus;
+        public float DelayAfterAnnouncement => delayAfterAnnouncement;
+        public float DelayAfterShot => delayAfterShot;
+        public float DelayAfterMove => delayAfterMove;
+        public float DelayBeforeEnd => delayBeforeEnd;
+    }
+}

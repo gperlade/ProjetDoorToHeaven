@@ -203,7 +203,7 @@ Ces règles remplacent, pour les gardes, le périmètre « ennemis immobiles, qu
 - Entre deux choix presque aussi bons, un peu de hasard pour ne pas être trop prévisible.
 - Pas de repli quand un garde est blessé, pour l'instant.
 
-Précisions de mise en œuvre (livraison 10b, ajustables) :
+Précisions de mise en œuvre (livraison 10b). Les valeurs chiffrées (précision, distances, seuils, pauses) se règlent dans le fichier `Assets/Data/Enemies/EnemyBehavior_Guard.asset` (livraison 10c) :
 
 - Le garde décide action par action : après chaque déplacement ou tir, sa situation est réévaluée.
 - Une case que personne ne voit compte comme « à couvert ». Parmi les cases couvertes de la zone bleue, celles d'où il peut tirer passent en premier ; s'il ne trouve qu'une case cachée, il s'y rend et y reste ce tour-ci, sans tirer.

@@ -18,6 +18,7 @@ namespace DoorToHeaven.AI
     public sealed class EnemyAwareness : MonoBehaviour
     {
         private const string LogPrefix = "[EnemyAwareness] ";
+        private const float DefaultVisionRangeInCells = 20f;
 
         [Tooltip("Grille de la scène. Si vide, elle est recherchée.")]
         [SerializeField] private GridManager gridManager;
@@ -25,8 +26,8 @@ namespace DoorToHeaven.AI
         [SerializeField] private ShotController shots;
         [Tooltip("Calques qui arrêtent la vue (relief et obstacles).")]
         [SerializeField] private LayerMask sightBlockingLayers;
-        [Tooltip("Distance maximale à laquelle un garde repère un soldat, en cases.")]
-        [SerializeField, Min(1f)] private float visionRangeInCells = 20f;
+        [Tooltip("Réglages des gardes (distance de repérage). Si vide, valeurs par défaut.")]
+        [SerializeField] private EnemyBehaviorData behavior;
 
         private readonly List<Unit> enemies = new List<Unit>();
         private readonly List<Unit> soldiers = new List<Unit>();
@@ -43,12 +44,16 @@ namespace DoorToHeaven.AI
         /// <summary>Soldats de la scène (lus au démarrage, y compris ceux éliminés depuis).</summary>
         public IReadOnlyList<Unit> Soldiers => soldiers;
 
+        /// <summary>Distance de repérage, en cases (fichier de réglages, ou 20 par défaut).</summary>
+        private float VisionRangeInCells => behavior != null ? behavior.VisionRangeInCells : DefaultVisionRangeInCells;
+
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(GridManager grid, ShotController shotController, LayerMask sightBlockers)
+        public void Configure(GridManager grid, ShotController shotController, LayerMask sightBlockers, EnemyBehaviorData behaviorData)
         {
             gridManager = grid;
             shots = shotController;
             sightBlockingLayers = sightBlockers;
+            behavior = behaviorData;
         }
 
         /// <summary>
@@ -77,7 +82,7 @@ namespace DoorToHeaven.AI
                 for (int s = 0; s < soldiers.Count; s++)
                 {
                     Unit soldier = soldiers[s];
-                    if (TargetFinder.IsInPlay(soldier) && TargetFinder.CanSee(grid, enemy, soldier, visionRangeInCells, sightBlockingLayers))
+                    if (TargetFinder.IsInPlay(soldier) && TargetFinder.CanSee(grid, enemy, soldier, VisionRangeInCells, sightBlockingLayers))
                     {
                         Alert($"{enemy.DisplayName} a repéré {soldier.DisplayName}");
                         return true;

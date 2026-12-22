@@ -226,6 +226,39 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
+        public void ChooseAdvanceCell_UsesGivenSettings()
+        {
+            var options = new List<CellOption>
+            {
+                Cell(0, 1, distance: 15f, coveredTowardNearest: true),
+                Cell(1, 1, distance: 13f, coveredTowardNearest: false)
+            };
+            var noPenalty = new EnemyDecisionSettings(5, 0.5f, 0f, 1f);
+
+            Assert.AreEqual(0, EnemyDecisionMaker.ChooseAdvanceCell(options, 20f, null), "Réglages par défaut : pénalité de 3 m.");
+            Assert.AreEqual(1, EnemyDecisionMaker.ChooseAdvanceCell(options, 20f, null, noPenalty), "Sans pénalité : la plus proche.");
+        }
+
+        [Test]
+        public void EnemyBehaviorData_DefaultsMatchValidatedRules()
+        {
+            var behavior = ScriptableObject.CreateInstance<EnemyBehaviorData>();
+            try
+            {
+                EnemyDecisionSettings settings = behavior.DecisionSettings;
+                Assert.AreEqual(65, behavior.Aim);
+                Assert.AreEqual(EnemyDecisionSettings.Default.NearlyEqualHitChance, settings.NearlyEqualHitChance);
+                Assert.AreEqual(EnemyDecisionSettings.Default.UncoveredAdvancePenalty, settings.UncoveredAdvancePenalty);
+                Assert.AreEqual(EnemyDecisionSettings.Default.MinAdvanceProgress, settings.MinAdvanceProgress);
+                Assert.AreEqual(EnemyDecisionSettings.Default.NearlyEqualAdvanceScore, settings.NearlyEqualAdvanceScore);
+            }
+            finally
+            {
+                Object.DestroyImmediate(behavior);
+            }
+        }
+
+        [Test]
         public void ChooseAdvanceCell_WithoutProgress_ReturnsMinusOne()
         {
             var options = new List<CellOption> { Cell(0, 1, distance: 19.5f), Cell(1, 1, distance: 22f) };

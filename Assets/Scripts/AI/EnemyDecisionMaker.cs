@@ -68,6 +68,38 @@ namespace DoorToHeaven.AI
         public bool CanShoot => BestHitChance >= 0;
     }
 
+    /// <summary>
+    /// Seuils utilisés par les choix de cases. Valeurs par défaut : Default ; valeurs du jeu : fichier EnemyBehaviorData.
+    /// </summary>
+    public readonly struct EnemyDecisionSettings
+    {
+        public EnemyDecisionSettings(int nearlyEqualHitChance, float nearlyEqualAdvanceScore, float uncoveredAdvancePenalty, float minAdvanceProgress)
+        {
+            NearlyEqualHitChance = nearlyEqualHitChance;
+            NearlyEqualAdvanceScore = nearlyEqualAdvanceScore;
+            UncoveredAdvancePenalty = uncoveredAdvancePenalty;
+            MinAdvanceProgress = minAdvanceProgress;
+        }
+
+        /// <summary>Valeurs validées en 10b : 5 points, 0,5 m, 3 m, 1 m.</summary>
+        public static EnemyDecisionSettings Default => new EnemyDecisionSettings(5, 0.5f, 3f, 1f);
+
+        /// <summary>Deux chances de toucher séparées d'au plus cet écart sont « presque aussi bonnes » (choix au hasard).</summary>
+        public int NearlyEqualHitChance { get; }
+
+        /// <summary>Deux scores d'avancée séparés d'au plus cet écart (mètres) sont « presque aussi bons ».</summary>
+        public float NearlyEqualAdvanceScore { get; }
+
+        /// <summary>
+        /// En avançant, une case sans couverture compte comme si elle était plus loin de cette distance (mètres) :
+        /// le garde préfère une case couverte, sauf si une case à découvert le rapproche nettement plus.
+        /// </summary>
+        public float UncoveredAdvancePenalty { get; }
+
+        /// <summary>Une avancée doit rapprocher le garde du soldat le plus proche d'au moins cette distance (mètres).</summary>
+        public float MinAdvanceProgress { get; }
+    }
+
     /// <summary>Prochaine action d'un garde pendant son tour.</summary>
     public enum EnemyActionKind
     {
@@ -90,21 +122,6 @@ namespace DoorToHeaven.AI
     /// </summary>
     public static class EnemyDecisionMaker
     {
-        /// <summary>Deux chances de toucher séparées d'au plus cet écart sont « presque aussi bonnes » (choix au hasard).</summary>
-        public const int NearlyEqualHitChance = 5;
-
-        /// <summary>Deux scores d'avancée séparés d'au plus cet écart (mètres) sont « presque aussi bons ».</summary>
-        public const float NearlyEqualAdvanceScore = 0.5f;
-
-        /// <summary>
-        /// En avançant, une case sans couverture compte comme si elle était plus loin de cette distance (mètres) :
-        /// le garde préfère une case couverte, sauf si une case à découvert le rapproche nettement plus.
-        /// </summary>
-        public const float UncoveredAdvancePenalty = 3f;
-
-        /// <summary>Une avancée doit rapprocher le garde du soldat le plus proche d'au moins cette distance (mètres).</summary>
-        public const float MinAdvanceProgress = 1f;
-
         private enum Mode
         {
             Cover,
@@ -145,22 +162,23 @@ namespace DoorToHeaven.AI
         /// 4. sinon, -1 : il reste sur place et tire.
         /// Entre cases couvertes : d'où il peut tirer, puis couverture totale, puis meilleure chance de toucher.
         /// </summary>
-        public static int ChooseCoverCell(IReadOnlyList<CellOption> options, int actionPoints, int currentUncoveredThreats, IRandomSource random)
+        public static int ChooseCoverCell(IReadOnlyList<CellOption> options, int actionPoints, int currentUncoveredThreats, IRandomSource random,
+            EnemyDecisionSettings? settings = null)
         {
-            int choice = ChooseCoveredCell(options, 1, random);
+            int choice = ChooseCoveredCell(options, 1, random, settings);
             if (choice >= 0)
             {
                 return choice;
             }
             if (actionPoints >= 2)
             {
-                choice = ChooseCoveredCell(options, 2, random);
+                choice = ChooseCoveredCell(options, 2, random, settings);
                 if (choice >= 0)
                 {
                     return choice;
                 }
             }
-            return ChooseBetterProtectedCell(options, currentUncoveredThreats, random);
+            return ChooseBetterProtectedCell(options, currentUncoveredThreats, random, settings);
         }
 
         /// <summary>
@@ -168,28 +186,31 @@ namespace DoorToHeaven.AI
         /// (1 = zone bleue, 2 = zone jaune). Retourne -1 s'il n'y en a pas.
         /// Séparée pour que la zone jaune ne soit évaluée que si la zone bleue n'offre aucune couverture.
         /// </summary>
-        public static int ChooseCoveredCell(IReadOnlyList<CellOption> options, int actionCost, IRandomSource random)
+        public static int ChooseCoveredCell(IReadOnlyList<CellOption> options, int actionCost, IRandomSource random,
+            EnemyDecisionSettings? settings = null)
         {
-            return Choose(options, Mode.Cover, actionCost, 0, 0f, random);
+            return Choose(options, Mode.Cover, actionCost, 0, 0f, random, settings ?? EnemyDecisionSettings.Default);
         }
 
         /// <summary>
         /// Étape 3 de ChooseCoverCell : case de la zone bleue exposée à moins de soldats que la case actuelle.
         /// Retourne -1 s'il n'y en a pas (le garde reste et tire).
         /// </summary>
-        public static int ChooseBetterProtectedCell(IReadOnlyList<CellOption> options, int currentUncoveredThreats, IRandomSource random)
+        public static int ChooseBetterProtectedCell(IReadOnlyList<CellOption> options, int currentUncoveredThreats, IRandomSource random,
+            EnemyDecisionSettings? settings = null)
         {
-            return Choose(options, Mode.CoverFallback, 1, currentUncoveredThreats, 0f, random);
+            return Choose(options, Mode.CoverFallback, 1, currentUncoveredThreats, 0f, random, settings ?? EnemyDecisionSettings.Default);
         }
 
         /// <summary>
         /// Choisit la case où avancer (zone bleue) quand aucun soldat n'est en vue : la plus proche du soldat
-        /// le plus proche, en préférant les cases couvertes (voir UncoveredAdvancePenalty).
-        /// Retourne -1 si aucune case ne le rapproche d'au moins MinAdvanceProgress.
+        /// le plus proche, en préférant les cases couvertes (voir EnemyDecisionSettings.UncoveredAdvancePenalty).
+        /// Retourne -1 si aucune case ne le rapproche d'au moins settings.MinAdvanceProgress. Sans réglages : EnemyDecisionSettings.Default.
         /// </summary>
-        public static int ChooseAdvanceCell(IReadOnlyList<CellOption> options, float currentDistanceToNearestSoldier, IRandomSource random)
+        public static int ChooseAdvanceCell(IReadOnlyList<CellOption> options, float currentDistanceToNearestSoldier, IRandomSource random,
+            EnemyDecisionSettings? settings = null)
         {
-            return Choose(options, Mode.Advance, 1, 0, currentDistanceToNearestSoldier, random);
+            return Choose(options, Mode.Advance, 1, 0, currentDistanceToNearestSoldier, random, settings ?? EnemyDecisionSettings.Default);
         }
 
         /// <summary>
@@ -223,16 +244,16 @@ namespace DoorToHeaven.AI
         // ------------------------------------------------------------------
 
         private static int Choose(IReadOnlyList<CellOption> options, Mode mode, int actionCost,
-            int currentUncoveredThreats, float currentDistance, IRandomSource random)
+            int currentUncoveredThreats, float currentDistance, IRandomSource random, EnemyDecisionSettings settings)
         {
             int best = -1;
             for (int i = 0; i < options.Count; i++)
             {
-                if (!Matches(options[i], mode, actionCost, currentUncoveredThreats, currentDistance))
+                if (!Matches(options[i], mode, actionCost, currentUncoveredThreats, currentDistance, settings))
                 {
                     continue;
                 }
-                if (best < 0 || IsBetterCell(options[i], options[best], mode))
+                if (best < 0 || IsBetterCell(options[i], options[best], mode, settings))
                 {
                     best = i;
                 }
@@ -246,13 +267,13 @@ namespace DoorToHeaven.AI
             // Tirage équitable parmi les cases presque aussi bonnes que la meilleure (la meilleure comprise).
             int chosen = best;
             int candidates = 0;
-            float bestScore = FinalScore(options[best], mode);
-            float tolerance = mode == Mode.Advance ? NearlyEqualAdvanceScore : NearlyEqualHitChance;
+            float bestScore = FinalScore(options[best], mode, settings);
+            float tolerance = mode == Mode.Advance ? settings.NearlyEqualAdvanceScore : settings.NearlyEqualHitChance;
             for (int i = 0; i < options.Count; i++)
             {
-                if (!Matches(options[i], mode, actionCost, currentUncoveredThreats, currentDistance)
+                if (!Matches(options[i], mode, actionCost, currentUncoveredThreats, currentDistance, settings)
                     || CompareStrictKeys(options[i], options[best], mode) != 0
-                    || bestScore - FinalScore(options[i], mode) > tolerance)
+                    || bestScore - FinalScore(options[i], mode, settings) > tolerance)
                 {
                     continue;
                 }
@@ -266,7 +287,8 @@ namespace DoorToHeaven.AI
             return chosen;
         }
 
-        private static bool Matches(CellOption option, Mode mode, int actionCost, int currentUncoveredThreats, float currentDistance)
+        private static bool Matches(CellOption option, Mode mode, int actionCost, int currentUncoveredThreats, float currentDistance,
+            EnemyDecisionSettings settings)
         {
             if (option.ActionCost != actionCost)
             {
@@ -280,18 +302,18 @@ namespace DoorToHeaven.AI
                 case Mode.CoverFallback:
                     return option.UncoveredThreats < currentUncoveredThreats;
                 default:
-                    return option.DistanceToNearestSoldier <= currentDistance - MinAdvanceProgress;
+                    return option.DistanceToNearestSoldier <= currentDistance - settings.MinAdvanceProgress;
             }
         }
 
-        private static bool IsBetterCell(CellOption candidate, CellOption current, Mode mode)
+        private static bool IsBetterCell(CellOption candidate, CellOption current, Mode mode, EnemyDecisionSettings settings)
         {
             int strict = CompareStrictKeys(candidate, current, mode);
             if (strict != 0)
             {
                 return strict > 0;
             }
-            return FinalScore(candidate, mode) > FinalScore(current, mode);
+            return FinalScore(candidate, mode, settings) > FinalScore(current, mode, settings);
         }
 
         /// <summary>Critères stricts, dans l'ordre (positif si candidate est meilleure). Le dernier critère est FinalScore.</summary>
@@ -318,7 +340,7 @@ namespace DoorToHeaven.AI
         }
 
         /// <summary>Dernier critère (plus grand = meilleur) : chance de toucher, ou proximité pour l'avancée.</summary>
-        private static float FinalScore(CellOption option, Mode mode)
+        private static float FinalScore(CellOption option, Mode mode, EnemyDecisionSettings settings)
         {
             if (mode != Mode.Advance)
             {
@@ -328,11 +350,11 @@ namespace DoorToHeaven.AI
             float score = option.DistanceToNearestSoldier;
             if (!option.CoveredTowardNearestSoldier)
             {
-                score += UncoveredAdvancePenalty;
+                score += settings.UncoveredAdvancePenalty;
             }
             if (option.UncoveredThreats > 0)
             {
-                score += UncoveredAdvancePenalty;
+                score += settings.UncoveredAdvancePenalty;
             }
             return -score;
         }

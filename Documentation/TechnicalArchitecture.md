@@ -274,11 +274,25 @@ Mesure : chaque recherche (couverture ou avancée) écrit dans la console le nom
 
 Limites : les soldats ne bloquent pas la vue (comme pour les tirs du joueur).
 
+### IA ennemie — livraison 10c : annonce des tirs, réglages d'équilibrage
+
+| Script | Rôle |
+|---|---|
+| `AI/EnemyBehaviorData` | ScriptableObject, fichier `Assets/Data/Enemies/EnemyBehavior_Guard.asset` (menu *Create > Door to Heaven > Enemy Behavior*). Précision des gardes, distances de repérage et de menace, seuils de décision, pauses du tour ennemi. Lu à chaque action : modifiable pendant le jeu. Le constructeur de scène ne l'écrase pas s'il existe déjà |
+| `AI/EnemyDecisionSettings` (dans `EnemyDecisionMaker.cs`) | Seuils de décision passés aux fonctions de choix (`settings`, facultatif ; sans valeur : `EnemyDecisionSettings.Default`, les valeurs validées en 10b) |
+| `UI/EnemyActionAnnouncer` | Sur le Canvas. Écoute `EnemyTurnController.ShotAnnounced` et affiche « Garde A tire sur Bravo (55 %) » dans un bandeau sous « TOUR ENNEMI » ; caché à la fin du tour ennemi |
+
+Changements :
+
+- `EnemyTurnController` : les pauses et la portée des menaces viennent du fichier de réglages ; nouvel événement `ShotAnnounced(tireur, cible, chance)` ; avant chaque tir, annonce puis pause `DelayAfterAnnouncement` (0,8 s). La précision du fichier remplace celle du prefab au début du tour de chaque garde. Sans fichier, valeurs par défaut et avertissement dans la console.
+- `EnemyAwareness` : distance de repérage lue dans le même fichier.
+- Les champs de réglage qui étaient sur `EnemyTurnController` et `EnemyAwareness` ont été déplacés dans le fichier (seule la case « Log Search Timings » reste sur `EnemyTurnController`).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.
 - Les outils d'éditeur (`Assets/Editor/`) restent dans l'assembly d'éditeur par défaut, qui voit automatiquement DoorToHeaven.
-- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 16 tests), points de vie (`HealthTests`, 5 tests), couverture et chance de toucher (`CoverAndHitChanceTests`, 14 tests), résolution des tirs et fin de mission (`ShotResolutionTests`, 8 tests), IA ennemie (`EnemyAiTests`, 18 tests : choix de la cible, prochaine action, choix des cases de couverture et d'avancée, phase ennemie déroulée par l'IA, élimination). Total : 74 tests.
+- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 16 tests), points de vie (`HealthTests`, 5 tests), couverture et chance de toucher (`CoverAndHitChanceTests`, 14 tests), résolution des tirs et fin de mission (`ShotResolutionTests`, 8 tests), IA ennemie (`EnemyAiTests`, 20 tests : choix de la cible, prochaine action, choix des cases de couverture et d'avancée, réglages, phase ennemie déroulée par l'IA, élimination). Total : 76 tests.
 - Paquet `com.unity.test-framework` 1.9.0 (version fournie avec Unity 6000.7.1f1).
 
 Lancer les tests :

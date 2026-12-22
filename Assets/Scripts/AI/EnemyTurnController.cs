@@ -12,7 +12,7 @@ namespace DoorToHeaven.AI
     /// <summary>
     /// Déroule le tour ennemi, placé sur l'objet "EnemyForces" à côté d'EnemyAwareness.
     /// Le TurnManager lui donne la main au début de la phase ennemie (IEnemyPhaseRunner) :
-    /// - groupe pas encore en alerte : les gardes attendent, la phase dure idlePhaseDuration secondes ;
+    /// - groupe pas encore en alerte : les gardes attendent, la phase dure behavior.IdlePhaseDuration secondes ;
     /// - en alerte : chaque garde en jeu joue à son tour, action par action, tant qu'il a des points.
     ///   Avant chaque action, sa situation est évaluée et EnemyDecisionMaker choisit : se mettre à couvert,
     ///   tirer, avancer vers les soldats ou finir son tour (règles dans GameDesign.md).
@@ -37,23 +37,16 @@ namespace DoorToHeaven.AI
         [SerializeField] private CameraController cameraController;
         [Tooltip("Calques qui arrêtent la vue (relief et obstacles).")]
         [SerializeField] private LayerMask sightBlockingLayers;
-        [Tooltip("Distance à laquelle un soldat menace une case (portée de son arme), en cases.")]
-        [SerializeField, Min(1f)] private float threatRangeInCells = 20f;
-
+        [Tooltip("Réglages d'équilibrage des gardes (Assets/Data/Enemies/). Si vide, valeurs par défaut.")]
+        [SerializeField] private EnemyBehaviorData behavior;
         [Tooltip("Écrit dans la console la durée de chaque recherche de case (couverture, avancée).")]
         [SerializeField] private bool logSearchTimings = true;
 
-        [Header("Rythme (secondes)")]
-        [Tooltip("Durée de la phase ennemie quand les gardes ne sont pas en alerte (le temps de lire « Tour ennemi »).")]
-        [SerializeField, Min(0f)] private float idlePhaseDuration = 1f;
-        [Tooltip("Pause après le recentrage de la caméra, avant la première action du garde.")]
-        [SerializeField, Min(0f)] private float delayAfterFocus = 0.6f;
-        [Tooltip("Pause après chaque tir (trait lumineux, texte flottant, chute éventuelle).")]
-        [SerializeField, Min(0f)] private float delayAfterShot = 1.2f;
-        [Tooltip("Pause après chaque déplacement.")]
-        [SerializeField, Min(0f)] private float delayAfterMove = 0.3f;
-        [Tooltip("Pause en fin de phase, avant de rendre la main au joueur.")]
-        [SerializeField, Min(0f)] private float delayBeforeEnd = 0.4f;
+        /// <summary>
+        /// Prévient qu'un garde va tirer (tireur, cible, chance de toucher), juste avant le tir :
+        /// l'interface affiche l'annonce pendant behavior.DelayAfterAnnouncement secondes.
+        /// </summary>
+        public event System.Action<Unit, Unit, int> ShotAnnounced;
 
         private EnemyAwareness awareness;
         private Coroutine phaseRoutine;
@@ -74,13 +67,15 @@ namespace DoorToHeaven.AI
         private bool IsEnemyPhase => turnManager != null && turnManager.Phase == TurnPhase.Enemy;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(TurnManager turns, ShotController shotController, GridManager grid, CameraController cameraToFocus, LayerMask sightBlockers)
+        public void Configure(TurnManager turns, ShotController shotController, GridManager grid, CameraController cameraToFocus,
+            LayerMask sightBlockers, EnemyBehaviorData behaviorData)
         {
             turnManager = turns;
             shots = shotController;
             gridManager = grid;
             cameraController = cameraToFocus;
             sightBlockingLayers = sightBlockers;
+            behavior = behaviorData;
         }
 
         /// <summary>Appelé par le TurnManager au début de la phase ennemie.</summary>
@@ -96,6 +91,11 @@ namespace DoorToHeaven.AI
         private void Awake()
         {
             awareness = GetComponent<EnemyAwareness>();
+            if (behavior == null)
+            {
+                Debug.LogWarning(LogPrefix + "Aucun fichier de réglages (EnemyBehaviorData) : valeurs par défaut.", this);
+                behavior = ScriptableObject.CreateInstance<EnemyBehaviorData>();
+            }
             if (turnManager == null)
             {
                 turnManager = FindAnyObjectByType<TurnManager>();
@@ -140,7 +140,7 @@ namespace DoorToHeaven.AI
             awareness.CheckForVisibleSoldiers();
             if (!awareness.IsAlerted)
             {
-                yield return new WaitForSeconds(idlePhaseDuration);
+                yield return new WaitForSeconds(behavior.IdlePhaseDuration);
                 FinishPhase();
                 yield break;
             }
@@ -160,7 +160,7 @@ namespace DoorToHeaven.AI
 
             if (IsEnemyPhase)
             {
-                yield return new WaitForSeconds(delayBeforeEnd);
+                yield return new WaitForSeconds(behavior.DelayBeforeEnd);
             }
             FinishPhase();
         }
@@ -176,6 +176,12 @@ namespace DoorToHeaven.AI
                 yield break;
             }
             enemy.TryGetComponent(out UnitMovement movement); // sans déplacement, le garde ne fait que tirer
+
+            // La précision du fichier de réglages fait foi (modifiable pendant le jeu).
+            if (combatant.Aim != behavior.Aim)
+            {
+                combatant.Configure(combatant.Weapon, behavior.Aim);
+            }
 
             bool hasActed = false;
             bool coverAlreadySought = false;
@@ -217,7 +223,7 @@ namespace DoorToHeaven.AI
                     pathfinder.ComputeReachableArea(grid, enemy.GridPosition, movement.MovementRange, 1, reachableArea);
                     cellOptions.Clear();
                     AddCellOptions(grid, combatant, 1);
-                    int choice = EnemyDecisionMaker.ChooseAdvanceCell(cellOptions, here.DistanceToNearestSoldier, random);
+                    int choice = EnemyDecisionMaker.ChooseAdvanceCell(cellOptions, here.DistanceToNearestSoldier, random, behavior.DecisionSettings);
                     LogSearchTime(enemy, "avancée", "zone bleue");
                     if (choice >= 0)
                     {
@@ -241,7 +247,7 @@ namespace DoorToHeaven.AI
                     {
                         cameraController.FocusOn(enemy.transform.position);
                     }
-                    yield return new WaitForSeconds(delayAfterFocus);
+                    yield return new WaitForSeconds(behavior.DelayAfterFocus);
                     if (!IsEnemyPhase)
                     {
                         yield break;
@@ -251,11 +257,19 @@ namespace DoorToHeaven.AI
                 if (action == EnemyActionKind.Shoot)
                 {
                     ShotPrediction shot = ChooseShot(grid, enemy, combatant);
-                    if (shot == null || shots == null || !shots.Fire(shot))
+                    if (shot == null || shots == null)
                     {
                         break;
                     }
-                    yield return new WaitForSeconds(delayAfterShot);
+
+                    // Annonce (« Garde A tire sur Bravo (55 %) »), le temps de la lire, puis le tir.
+                    ShotAnnounced?.Invoke(shot.Shooter, shot.Target, shot.HitChance);
+                    yield return new WaitForSeconds(behavior.DelayAfterAnnouncement);
+                    if (!IsEnemyPhase || !TargetFinder.IsInPlay(shot.Target) || !shots.Fire(shot))
+                    {
+                        break;
+                    }
+                    yield return new WaitForSeconds(behavior.DelayAfterShot);
                 }
                 else
                 {
@@ -267,7 +281,7 @@ namespace DoorToHeaven.AI
                     {
                         break;
                     }
-                    yield return new WaitForSeconds(delayAfterMove);
+                    yield return new WaitForSeconds(behavior.DelayAfterMove);
                 }
             }
 
@@ -317,20 +331,20 @@ namespace DoorToHeaven.AI
             // 1. Zone bleue.
             AddCellOptions(grid, combatant, 1);
             string zones = "zone bleue";
-            int choice = EnemyDecisionMaker.ChooseCoveredCell(cellOptions, 1, random);
+            int choice = EnemyDecisionMaker.ChooseCoveredCell(cellOptions, 1, random, behavior.DecisionSettings);
 
             // 2. Zone jaune, seulement si besoin.
             if (choice < 0 && actions >= 2)
             {
                 AddCellOptions(grid, combatant, 2);
                 zones = "zones bleue et jaune";
-                choice = EnemyDecisionMaker.ChooseCoveredCell(cellOptions, 2, random);
+                choice = EnemyDecisionMaker.ChooseCoveredCell(cellOptions, 2, random, behavior.DecisionSettings);
             }
 
             // 3. Case de la zone bleue moins exposée que la case actuelle.
             if (choice < 0)
             {
-                choice = EnemyDecisionMaker.ChooseBetterProtectedCell(cellOptions, currentUncoveredThreats, random);
+                choice = EnemyDecisionMaker.ChooseBetterProtectedCell(cellOptions, currentUncoveredThreats, random, behavior.DecisionSettings);
             }
 
             LogSearchTime(enemy, "couverture", zones);
@@ -368,7 +382,7 @@ namespace DoorToHeaven.AI
         private CellOption EvaluateCell(TacticalGrid grid, Combatant combatant, GridPosition cell, int actionCost)
         {
             Vector3 cellFeet = grid.GridToWorld(cell);
-            float threatRange = threatRangeInCells * grid.CellSize;
+            float threatRange = behavior.ThreatRangeInCells * grid.CellSize;
             float weaponRange = combatant.Weapon.Range * grid.CellSize;
             float cellHeight = grid.GetCell(cell).SurfaceHeight;
 

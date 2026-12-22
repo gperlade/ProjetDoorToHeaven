@@ -49,6 +49,8 @@ namespace DoorToHeaven.EditorTools
         private const string WeaponsDataFolder = "Assets/Data/Weapons";
         private const string StandardRiflePath = WeaponsDataFolder + "/Weapon_StandardRifle.asset";
         private const string GuardRiflePath = WeaponsDataFolder + "/Weapon_GuardRifle.asset";
+        private const string EnemiesDataFolder = "Assets/Data/Enemies";
+        private const string GuardBehaviorPath = EnemiesDataFolder + "/EnemyBehavior_Guard.asset";
         private const string EffectsArtFolder = "Assets/Art/Effects";
 
         // Calques utilisés par la grille tactique et la sélection
@@ -155,6 +157,7 @@ namespace DoorToHeaven.EditorTools
             EnsureFolder(UnitPrefabsFolder);
             EnsureFolder(EffectsArtFolder);
             EnsureFolder(WeaponsDataFolder);
+            EnsureFolder(EnemiesDataFolder);
 
             Shader litShader = FindShaderOrThrow("Universal Render Pipeline/Lit");
             var materials = new ReliefMaterials
@@ -228,11 +231,13 @@ namespace DoorToHeaven.EditorTools
             // Intelligence artificielle des gardes : alerte collective et déroulé du tour ennemi.
             LayerMask sightBlockers = (1 << groundLayer) | (1 << obstacleLayer);
             var enemyForces = new GameObject("EnemyForces");
-            enemyForces.AddComponent<EnemyAwareness>().Configure(gridManager, shots, sightBlockers);
-            enemyForces.AddComponent<EnemyTurnController>().Configure(turnManager, shots, gridManager, cameraController, sightBlockers);
+            EnemyBehaviorData guardBehavior = GetOrCreateGuardBehavior();
+            enemyForces.AddComponent<EnemyAwareness>().Configure(gridManager, shots, sightBlockers, guardBehavior);
+            var enemyTurn = enemyForces.AddComponent<EnemyTurnController>();
+            enemyTurn.Configure(turnManager, shots, gridManager, cameraController, sightBlockers, guardBehavior);
 
             cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection, turnManager);
-            CreateHud(turnManager, selection, targeting, shots, mission);
+            CreateHud(turnManager, selection, targeting, shots, mission, enemyTurn);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -756,6 +761,20 @@ namespace DoorToHeaven.EditorTools
                     && existing.TryGetComponent(out Combatant combatant) && combatant.Weapon == weapon && combatant.Aim == GuardAim);
         }
 
+        /// <summary>Fichier de réglages d'équilibrage des gardes, créé avec les valeurs par défaut s'il n'existe pas.</summary>
+        private static EnemyBehaviorData GetOrCreateGuardBehavior()
+        {
+            var behavior = AssetDatabase.LoadAssetAtPath<EnemyBehaviorData>(GuardBehaviorPath);
+            if (behavior != null)
+            {
+                return behavior; // fichier existant : ses réglages (peut-être modifiés à la main) sont gardés
+            }
+
+            behavior = ScriptableObject.CreateInstance<EnemyBehaviorData>(); // valeurs par défaut : celles validées en 10b
+            AssetDatabase.CreateAsset(behavior, GuardBehaviorPath);
+            return behavior;
+        }
+
         /// <summary>Fichier de données du fusil de garde (dégâts 1 à 3, portée 20 cases), créé s'il n'existe pas.</summary>
         private static WeaponData GetOrCreateGuardRifle()
         {
@@ -1089,7 +1108,7 @@ namespace DoorToHeaven.EditorTools
         /// panneau de visée en bas au centre.
         /// </summary>
         private static void CreateHud(TurnManager turnManager, UnitSelectionController selection, TargetingController targeting,
-            ShotController shots, MissionController mission)
+            ShotController shots, MissionController mission, EnemyTurnController enemyTurn)
         {
             // Le projet n'utilise que le nouvel Input System : il faut son module d'interface,
             // pas le StandaloneInputModule classique (qui provoquerait des erreurs).
@@ -1134,6 +1153,14 @@ namespace DoorToHeaven.EditorTools
             Text enemyBannerText = CreateUiText("Label", enemyBanner, uiLayer, font, 44, FontStyle.Bold, TextAnchor.MiddleCenter, "TOUR ENNEMI");
             StretchInParent(enemyBannerText.rectTransform, Vector2.zero, Vector2.zero);
             enemyBanner.gameObject.SetActive(false);
+
+            // Sous le bandeau "TOUR ENNEMI" : annonce des tirs des gardes, cachée hors annonce
+            RectTransform announcePanel = CreateUiPanel("EnemyActionPanel", root, uiLayer, new Vector2(0.5f, 1f),
+                new Vector2(0f, -HudMargin - 64f - 40f - 84f - 12f), new Vector2(720f, 60f), HudPanelColor);
+            announcePanel.GetComponent<Image>().raycastTarget = false;
+            Text announceText = CreateUiText("Label", announcePanel, uiLayer, font, 30, FontStyle.Bold, TextAnchor.MiddleCenter, string.Empty);
+            StretchInParent(announceText.rectTransform, Vector2.zero, Vector2.zero);
+            announcePanel.gameObject.SetActive(false);
 
             // Bas, à droite : bouton "Fin de tour", et juste au-dessus le bouton "Tirer"
             const float endTurnButtonHeight = 96f;
@@ -1187,6 +1214,7 @@ namespace DoorToHeaven.EditorTools
             canvasObject.AddComponent<TargetingHud>().Configure(targeting, aimPanel.gameObject, aimTitle, hitChance, aimDetails, aimHint, aimButton, aimButtonText);
             canvasObject.AddComponent<FloatingTextView>().Configure(shots, floatingTemplate);
             canvasObject.AddComponent<MissionResultView>().Configure(mission, turnManager, resultPanel, resultTitle, resultSubtitle, restartButton);
+            canvasObject.AddComponent<EnemyActionAnnouncer>().Configure(enemyTurn, turnManager, announcePanel.gameObject, announceText);
         }
 
         /// <summary>Bouton : panneau coloré cliquable avec un texte centré (texte enrichi accepté, ex. &lt;size=20&gt;).</summary>

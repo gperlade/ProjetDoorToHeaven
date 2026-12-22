@@ -1,4 +1,5 @@
 using System;
+using DoorToHeaven.BaseManagement;
 using DoorToHeaven.Units;
 using UnityEngine;
 
@@ -38,6 +39,9 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Toutes les classes de soldats : une sauvegarde désigne une classe par le nom de son fichier.")]
         [SerializeField] private SoldierClassData[] classes = Array.Empty<SoldierClassData>();
 
+        [Tooltip("Fiches des salles de la base (une par type).")]
+        [SerializeField] private RoomData[] rooms = Array.Empty<RoomData>();
+
         [Header("Missions")]
         [Tooltip("Jours qui passent pendant une mission.")]
         [SerializeField, Min(0)] private int missionDurationDays = 1;
@@ -63,6 +67,26 @@ namespace DoorToHeaven.Campaign
         public string BaseScene => baseScene;
         public string MissionScene => missionScene;
         public int SaveSlotCount => saveSlotCount;
+        public RoomData[] Rooms => rooms;
+
+        /// <summary>Fiche d'un type de salle (null si elle manque).</summary>
+        public RoomData FindRoom(RoomType type)
+        {
+            foreach (RoomData room in rooms)
+            {
+                if (room != null && room.Type == type)
+                {
+                    return room;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Outils d'éditeur : fiches des salles.</summary>
+        public void SetRooms(RoomData[] roomData)
+        {
+            rooms = roomData ?? Array.Empty<RoomData>();
+        }
 
         /// <summary>Identifiant d'une classe dans les sauvegardes : le nom de son fichier de données.</summary>
         public static string GetClassId(SoldierClassData classData)

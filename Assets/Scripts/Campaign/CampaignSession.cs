@@ -28,6 +28,7 @@ namespace DoorToHeaven.Campaign
         /// <summary>Démarre (nouvelle partie) ou reprend (chargement) une campagne.</summary>
         public static void Begin(CampaignState state, int slot)
         {
+            CampaignRules.EnsureBaseLayout(state);
             Current = state;
             ActiveSlot = slot;
             IsMissionInProgress = false;

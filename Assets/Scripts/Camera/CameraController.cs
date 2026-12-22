@@ -30,6 +30,10 @@ namespace DoorToHeaven.CameraSystem
         [SerializeField] private Camera targetCamera;
         [Tooltip("Grille utilisée pour les limites de la carte et le suivi du relief. Optionnel.")]
         [SerializeField] private GridManager gridManager;
+        [Tooltip("Sans grille tactique (base) : zone où la caméra peut se déplacer, et hauteur du sol.")]
+        [SerializeField] private bool useFixedArea;
+        [SerializeField] private Rect fixedArea = new Rect(0f, 0f, 30f, 30f);
+        [SerializeField] private float fixedAreaHeight;
 
         [Header("Déplacement")]
         [Tooltip("Vitesse au clavier, en mètres par seconde, à la distance de zoom de départ. Plus rapide de loin, plus lente de près.")]
@@ -91,6 +95,25 @@ namespace DoorToHeaven.CameraSystem
         {
             targetCamera = cameraToControl;
             gridManager = grid;
+        }
+
+        /// <summary>
+        /// Base (pas de grille tactique) : la caméra reste dans cette zone, à cette hauteur de sol.
+        /// Changer la hauteur (autre étage) déplace la caméra en douceur.
+        /// </summary>
+        public void SetFixedArea(Rect area, float groundHeight)
+        {
+            useFixedArea = true;
+            fixedArea = area;
+            fixedAreaHeight = groundHeight;
+        }
+
+        /// <summary>Réglages des distances de zoom (outils d'éditeur : la base est plus grande qu'une carte de combat).</summary>
+        public void ConfigureDistances(float minimum, float maximum, float start)
+        {
+            minDistance = Mathf.Max(1f, minimum);
+            maxDistance = Mathf.Max(minDistance, maximum);
+            startDistance = Mathf.Clamp(start, minDistance, maxDistance);
         }
 
         /// <summary>
@@ -158,7 +181,7 @@ namespace DoorToHeaven.CameraSystem
                 return;
             }
 
-            if (gridManager == null)
+            if (gridManager == null && !useFixedArea)
             {
                 gridManager = FindAnyObjectByType<GridManager>();
                 if (gridManager == null)
@@ -306,6 +329,11 @@ namespace DoorToHeaven.CameraSystem
             TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
             if (grid == null)
             {
+                if (useFixedArea)
+                {
+                    point.x = Mathf.Clamp(point.x, fixedArea.xMin, fixedArea.xMax);
+                    point.z = Mathf.Clamp(point.z, fixedArea.yMin, fixedArea.yMax);
+                }
                 return point;
             }
 
@@ -321,7 +349,8 @@ namespace DoorToHeaven.CameraSystem
             TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
             if (grid == null)
             {
-                return false;
+                height = fixedAreaHeight;
+                return useFixedArea;
             }
 
             // Un point exactement sur le bord nord ou est tombe juste hors de la grille : on le ramène dedans.

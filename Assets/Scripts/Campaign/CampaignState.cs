@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DoorToHeaven.BaseManagement;
 
 namespace DoorToHeaven.Campaign
 {
@@ -54,6 +55,12 @@ namespace DoorToHeaven.Campaign
         public int missionsWon;
         public int missionsLost;
         public List<SoldierRecord> soldiers = new List<SoldierRecord>();
+
+        /// <summary>Nombre d'étages de la base (3 au départ).</summary>
+        public int floorCount;
+
+        /// <summary>Salles construites (les sauvegardes d'avant la vue de la base n'en ont pas : voir CampaignRules.EnsureBaseLayout).</summary>
+        public List<BaseRoomRecord> rooms = new List<BaseRoomRecord>();
 
         /// <summary>Bilan de la dernière mission (vide avant la première).</summary>
         public MissionReport lastMission;

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e842bfced94900b47871ab6d1c1200aa, type: 3}
+  m_Name: Room_GateRoom
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.BaseManagement.RoomData
+  type: 4
+  displayName: Salle de la porte
+  description: "La porte des \xE9toiles : d\xE9part et retour des missions."
+  capacity: 0
+  capacityLabel: 
+  energy: -4
+  floorColor: {r: 0.3, g: 0.33, b: 0.4, a: 1}
+  interiorPrefab: {fileID: 2452215781880582746, guid: 817b2638c17be174e92d3237310d5a6f, type: 3}

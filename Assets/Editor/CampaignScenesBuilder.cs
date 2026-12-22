@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using DoorToHeaven.BaseManagement;
+using DoorToHeaven.CameraSystem;
 using DoorToHeaven.Campaign;
 using DoorToHeaven.UI;
 using DoorToHeaven.Units;
@@ -14,7 +16,7 @@ using UnityEngine.UI;
 namespace DoorToHeaven.EditorTools
 {
     /// <summary>
-    /// Outil d'éditeur : construit les scènes de la campagne (menu principal et écran provisoire de la base)
+    /// Outil d'éditeur : construit les scènes de la campagne (menu principal et base en 3D isométrique)
     /// et le fichier de réglages de campagne. Une scène existante n'est jamais écrasée.
     /// Lancement : Unity.exe -batchmode -quit -projectPath . -executeMethod DoorToHeaven.EditorTools.CampaignScenesBuilder.Build
     /// (après CombatTestSceneBuilder, qui crée les classes de soldats).
@@ -104,6 +106,7 @@ namespace DoorToHeaven.EditorTools
             var settings = AssetDatabase.LoadAssetAtPath<CampaignSettings>(SettingsPath);
             if (settings != null)
             {
+                EnsureRooms(settings);
                 return settings;
             }
 
@@ -126,9 +129,22 @@ namespace DoorToHeaven.EditorTools
             settings = ScriptableObject.CreateInstance<CampaignSettings>();
             settings.Configure(1000000, 2027, 1, 1, soldiers.ToArray(), classes, squadSize);
             AssetDatabase.CreateAsset(settings, SettingsPath);
+            EnsureRooms(settings);
             AssetDatabase.SaveAssets();
             Debug.Log(LogPrefix + "Réglages de campagne créés : " + SettingsPath);
             return settings;
+        }
+
+        /// <summary>Fiches des salles de la base (ajoutées aux réglages s'il n'y en a pas encore).</summary>
+        private static void EnsureRooms(CampaignSettings settings)
+        {
+            if (settings.Rooms != null && settings.Rooms.Length > 0)
+            {
+                return;
+            }
+            settings.SetRooms(BaseVisualsBuilder.GetOrCreateRooms());
+            EditorUtility.SetDirty(settings);
+            AssetDatabase.SaveAssets();
         }
 
         private static SoldierClassData[] LoadClasses()
@@ -200,61 +216,130 @@ namespace DoorToHeaven.EditorTools
         }
 
         // ------------------------------------------------------------------
-        // Base (écran provisoire, en attendant la vue isométrique de l'étape 27)
+        // Base : vue 3D isométrique (étape 27) et panneaux d'information
         // ------------------------------------------------------------------
 
         private static void BuildBase(CampaignSettings settings)
         {
             EnsureFolder(BaseScenePath);
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            CreateCamera();
+            // Copie de SampleScene : lumière et post-traitement déjà réglés.
+            if (!AssetDatabase.CopyAsset(CombatTestSceneBuilder.SampleScenePath, BaseScenePath))
+            {
+                throw new InvalidOperationException("Impossible de copier " + CombatTestSceneBuilder.SampleScenePath);
+            }
+            var scene = EditorSceneManager.OpenScene(BaseScenePath, OpenSceneMode.Single);
+
+            // Base 3D, construite au lancement d'après la partie en cours.
+            BaseVisualsBuilder.SlotPrefabs slots = BaseVisualsBuilder.GetOrCreateSlotPrefabs();
+            var baseView = new GameObject("BaseView").AddComponent<BaseView>();
+            baseView.Configure(settings, slots.Rock, slots.Corridor, slots.Elevator, slots.Stairs);
+            Rect area = baseView.GetFloorArea();
+
+            // Caméra : la même que en combat (ZQSD, molette, A/E), limitée à l'étage regardé.
+            GameObject cameraObject = GameObject.Find("Main Camera");
+            if (cameraObject == null)
+            {
+                throw new InvalidOperationException("Objet 'Main Camera' introuvable dans la scène.");
+            }
+            var rig = new GameObject("CameraRig");
+            rig.transform.position = new Vector3(area.center.x, 0f, area.center.y);
+            cameraObject.transform.SetParent(rig.transform, false);
+            Camera camera = cameraObject.GetComponent<Camera>();
+            camera.fieldOfView = 35f; // champ étroit : rendu proche d'une vue isométrique
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = BackgroundColor;
+            var cameraController = rig.AddComponent<CameraController>();
+            cameraController.Configure(camera, null);
+            cameraController.SetFixedArea(area, 0f);
+            cameraController.ConfigureDistances(14f, 70f, 46f);
+            cameraController.SnapToStartPose();
+
+            var controllers = new GameObject("BaseControllers");
+            var floors = controllers.AddComponent<BaseFloorController>();
+            floors.Configure(baseView, cameraController);
+            var selection = controllers.AddComponent<BaseRoomSelection>();
+            selection.Configure(camera, floors, BaseVisualsBuilder.GetOrCreateSelectionMaterial());
+
             Transform root = CreateCanvas("BaseCanvas", out Font font, out int uiLayer);
-            const float margin = 40f;
+            const float margin = 30f;
+            Color panelColor = CombatTestSceneBuilder.HudPanelColor;
 
-            Text title = CombatTestSceneBuilder.CreateUiText("TitleLabel", root, uiLayer, font, 46, FontStyle.Bold, TextAnchor.UpperLeft, "BASE DE COMMANDEMENT");
-            PlaceText(title, new Vector2(0f, 1f), new Vector2(margin, -margin), new Vector2(800f, 60f));
-            Text date = CombatTestSceneBuilder.CreateUiText("DateLabel", root, uiLayer, font, 40, FontStyle.Bold, TextAnchor.UpperCenter, "—");
-            PlaceText(date, new Vector2(0.5f, 1f), new Vector2(0f, -margin), new Vector2(600f, 60f));
-            Text budget = CombatTestSceneBuilder.CreateUiText("BudgetLabel", root, uiLayer, font, 40, FontStyle.Bold, TextAnchor.UpperRight, "Budget : —");
-            PlaceText(budget, new Vector2(1f, 1f), new Vector2(-margin, -margin), new Vector2(700f, 60f));
+            // Haut, au milieu : « COMPOSER LA PORTE » (départ en mission) et l'équipe.
+            Button launch = CombatTestSceneBuilder.CreateUiButton("DialGateButton", root, uiLayer, font, new Vector2(0.5f, 1f),
+                new Vector2(0f, -margin), new Vector2(520f, 86f), MenuButtonColor, "COMPOSER LA PORTE", out _, 34);
+            Text squad = CombatTestSceneBuilder.CreateUiText("SquadLabel", root, uiLayer, font, 24, FontStyle.Normal, TextAnchor.UpperCenter, string.Empty);
+            PlaceText(squad, new Vector2(0.5f, 1f), new Vector2(0f, -margin - 96f), new Vector2(1000f, 36f));
 
-            // Gauche : liste des soldats.
-            RectTransform soldiersPanel = CombatTestSceneBuilder.CreateUiPanel("SoldiersPanel", root, uiLayer, new Vector2(0f, 0.5f),
-                new Vector2(margin, 30f), new Vector2(820f, 620f), CombatTestSceneBuilder.HudPanelColor);
-            Text soldiersTitle = CombatTestSceneBuilder.CreateUiText("SoldiersTitle", soldiersPanel, uiLayer, font, 32, FontStyle.Bold, TextAnchor.UpperLeft, "SOLDATS");
-            CombatTestSceneBuilder.StretchInParent(soldiersTitle.rectTransform, new Vector2(28f, 0f), new Vector2(-28f, -22f));
-            Text soldiers = CombatTestSceneBuilder.CreateUiText("SoldiersLabel", soldiersPanel, uiLayer, font, 28, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
-            soldiers.lineSpacing = 1.35f;
-            CombatTestSceneBuilder.StretchInParent(soldiers.rectTransform, new Vector2(28f, 20f), new Vector2(-28f, -80f));
+            // Haut, à gauche : base, date, budget, énergie et lits.
+            RectTransform infoPanel = CombatTestSceneBuilder.CreateUiPanel("InfoPanel", root, uiLayer, new Vector2(0f, 1f),
+                new Vector2(margin, -margin), new Vector2(520f, 210f), panelColor);
+            Text title = CombatTestSceneBuilder.CreateUiText("TitleLabel", infoPanel, uiLayer, font, 30, FontStyle.Bold, TextAnchor.UpperLeft, "BASE DE COMMANDEMENT");
+            CombatTestSceneBuilder.StretchInParent(title.rectTransform, new Vector2(22f, 0f), new Vector2(-22f, -14f));
+            Text date = CombatTestSceneBuilder.CreateUiText("DateLabel", infoPanel, uiLayer, font, 26, FontStyle.Normal, TextAnchor.UpperLeft, "—");
+            CombatTestSceneBuilder.StretchInParent(date.rectTransform, new Vector2(22f, 0f), new Vector2(-22f, -58f));
+            Text budget = CombatTestSceneBuilder.CreateUiText("BudgetLabel", infoPanel, uiLayer, font, 26, FontStyle.Bold, TextAnchor.UpperLeft, "Budget : —");
+            CombatTestSceneBuilder.StretchInParent(budget.rectTransform, new Vector2(22f, 0f), new Vector2(-22f, -94f));
+            Text baseStats = CombatTestSceneBuilder.CreateUiText("BaseStatsLabel", infoPanel, uiLayer, font, 24, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            CombatTestSceneBuilder.StretchInParent(baseStats.rectTransform, new Vector2(22f, 0f), new Vector2(-22f, -130f));
 
-            // Droite : dernière mission et vue de la base à venir.
-            RectTransform reportPanel = CombatTestSceneBuilder.CreateUiPanel("ReportPanel", root, uiLayer, new Vector2(1f, 0.5f),
-                new Vector2(-margin, 30f), new Vector2(920f, 620f), CombatTestSceneBuilder.HudPanelColor);
-            Text reportTitle = CombatTestSceneBuilder.CreateUiText("ReportTitle", reportPanel, uiLayer, font, 32, FontStyle.Bold, TextAnchor.UpperLeft, "RAPPORT");
-            CombatTestSceneBuilder.StretchInParent(reportTitle.rectTransform, new Vector2(28f, 0f), new Vector2(-28f, -22f));
-            Text report = CombatTestSceneBuilder.CreateUiText("ReportLabel", reportPanel, uiLayer, font, 28, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            // Gauche : soldats.
+            RectTransform soldiersPanel = CombatTestSceneBuilder.CreateUiPanel("SoldiersPanel", root, uiLayer, new Vector2(0f, 1f),
+                new Vector2(margin, -margin - 226f), new Vector2(520f, 330f), panelColor);
+            Text soldiersTitle = CombatTestSceneBuilder.CreateUiText("SoldiersTitle", soldiersPanel, uiLayer, font, 26, FontStyle.Bold, TextAnchor.UpperLeft, "SOLDATS");
+            CombatTestSceneBuilder.StretchInParent(soldiersTitle.rectTransform, new Vector2(22f, 0f), new Vector2(-22f, -14f));
+            Text soldiers = CombatTestSceneBuilder.CreateUiText("SoldiersLabel", soldiersPanel, uiLayer, font, 22, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            soldiers.lineSpacing = 1.25f;
+            CombatTestSceneBuilder.StretchInParent(soldiers.rectTransform, new Vector2(22f, 12f), new Vector2(-22f, -54f));
+
+            // Haut, à droite : étage regardé.
+            RectTransform floorPanel = CombatTestSceneBuilder.CreateUiPanel("FloorPanel", root, uiLayer, new Vector2(1f, 1f),
+                new Vector2(-margin, -margin), new Vector2(430f, 150f), panelColor);
+            Text floorLabel = CombatTestSceneBuilder.CreateUiText("FloorLabel", floorPanel, uiLayer, font, 30, FontStyle.Bold, TextAnchor.UpperCenter, "ÉTAGE 1 / 3");
+            CombatTestSceneBuilder.StretchInParent(floorLabel.rectTransform, Vector2.zero, new Vector2(0f, -14f));
+            Button upButton = CombatTestSceneBuilder.CreateUiButton("FloorUpButton", floorPanel, uiLayer, font, new Vector2(0f, 0f),
+                new Vector2(18f, 44f), new Vector2(190f, 52f), SecondaryButtonColor, "MONTER", out _, 22);
+            Button downButton = CombatTestSceneBuilder.CreateUiButton("FloorDownButton", floorPanel, uiLayer, font, new Vector2(1f, 0f),
+                new Vector2(-18f, 44f), new Vector2(190f, 52f), SecondaryButtonColor, "DESCENDRE", out _, 22);
+            Text floorHint = CombatTestSceneBuilder.CreateUiText("FloorHint", floorPanel, uiLayer, font, 18, FontStyle.Normal, TextAnchor.LowerCenter,
+                "Page préc. / Page suiv.");
+            floorHint.color = CombatTestSceneBuilder.HintTextColor;
+            CombatTestSceneBuilder.StretchInParent(floorHint.rectTransform, new Vector2(0f, 10f), Vector2.zero);
+
+            // Droite : fiche de la salle sélectionnée (cachée sans sélection).
+            RectTransform roomPanel = CombatTestSceneBuilder.CreateUiPanel("RoomPanel", root, uiLayer, new Vector2(1f, 1f),
+                new Vector2(-margin, -margin - 166f), new Vector2(430f, 330f), panelColor);
+            Text roomTitle = CombatTestSceneBuilder.CreateUiText("RoomTitle", roomPanel, uiLayer, font, 26, FontStyle.Bold, TextAnchor.UpperLeft, string.Empty);
+            CombatTestSceneBuilder.StretchInParent(roomTitle.rectTransform, new Vector2(22f, 0f), new Vector2(-22f, -14f));
+            Text roomDetails = CombatTestSceneBuilder.CreateUiText("RoomDetails", roomPanel, uiLayer, font, 21, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            roomDetails.horizontalOverflow = HorizontalWrapMode.Wrap;
+            CombatTestSceneBuilder.StretchInParent(roomDetails.rectTransform, new Vector2(22f, 12f), new Vector2(-22f, -54f));
+
+            // Bas, à droite : rapport de la dernière mission.
+            RectTransform reportPanel = CombatTestSceneBuilder.CreateUiPanel("ReportPanel", root, uiLayer, new Vector2(1f, 0f),
+                new Vector2(-margin, margin + 40f), new Vector2(620f, 130f), panelColor);
+            Text reportTitle = CombatTestSceneBuilder.CreateUiText("ReportTitle", reportPanel, uiLayer, font, 22, FontStyle.Bold, TextAnchor.UpperLeft, "RAPPORT");
+            CombatTestSceneBuilder.StretchInParent(reportTitle.rectTransform, new Vector2(20f, 0f), new Vector2(-20f, -12f));
+            Text report = CombatTestSceneBuilder.CreateUiText("ReportLabel", reportPanel, uiLayer, font, 21, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
             report.horizontalOverflow = HorizontalWrapMode.Wrap;
-            CombatTestSceneBuilder.StretchInParent(report.rectTransform, new Vector2(28f, 120f), new Vector2(-28f, -80f));
-            Text upcoming = CombatTestSceneBuilder.CreateUiText("UpcomingLabel", reportPanel, uiLayer, font, 24, FontStyle.Italic, TextAnchor.LowerLeft,
-                "Vue 3D de la base, construction et recrutement : prochaines étapes.");
-            upcoming.color = CombatTestSceneBuilder.HintTextColor;
-            upcoming.horizontalOverflow = HorizontalWrapMode.Wrap;
-            CombatTestSceneBuilder.StretchInParent(upcoming.rectTransform, new Vector2(28f, 24f), new Vector2(-28f, -480f));
-
-            // Bas : équipe, départ en mission, menu, sauvegarde.
-            Text squad = CombatTestSceneBuilder.CreateUiText("SquadLabel", root, uiLayer, font, 28, FontStyle.Normal, TextAnchor.MiddleCenter, string.Empty);
-            PlaceText(squad, new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(1200f, 44f));
-            Button launch = CombatTestSceneBuilder.CreateUiButton("LaunchMissionButton", root, uiLayer, font, new Vector2(0.5f, 0f),
-                new Vector2(0f, margin), new Vector2(560f, 96f), MenuButtonColor, "LANCER LA MISSION", out _, 34);
-            Button menu = CombatTestSceneBuilder.CreateUiButton("MainMenuButton", root, uiLayer, font, new Vector2(0f, 0f),
-                new Vector2(margin, margin), new Vector2(360f, 80f), SecondaryButtonColor, "MENU PRINCIPAL", out _, 28);
-            Text save = CombatTestSceneBuilder.CreateUiText("SaveLabel", root, uiLayer, font, 22, FontStyle.Normal, TextAnchor.LowerRight, string.Empty);
+            CombatTestSceneBuilder.StretchInParent(report.rectTransform, new Vector2(20f, 10f), new Vector2(-20f, -46f));
+            Text save = CombatTestSceneBuilder.CreateUiText("SaveLabel", root, uiLayer, font, 20, FontStyle.Normal, TextAnchor.LowerRight, string.Empty);
             save.color = CombatTestSceneBuilder.HintTextColor;
-            PlaceText(save, new Vector2(1f, 0f), new Vector2(-margin, margin), new Vector2(700f, 40f));
+            PlaceText(save, new Vector2(1f, 0f), new Vector2(-margin, margin), new Vector2(700f, 32f));
 
-            root.gameObject.AddComponent<BaseScreenView>().Configure(settings, date, budget, soldiers, report, squad, save, launch, menu);
+            // Bas, à gauche : retour au menu.
+            Button menu = CombatTestSceneBuilder.CreateUiButton("MainMenuButton", root, uiLayer, font, new Vector2(0f, 0f),
+                new Vector2(margin, margin), new Vector2(320f, 70f), SecondaryButtonColor, "MENU PRINCIPAL", out _, 24);
 
-            SaveScene(scene, BaseScenePath);
+            root.gameObject.AddComponent<BaseScreenView>().Configure(settings, date, budget, baseStats, soldiers, report, squad, save, launch, menu);
+            root.gameObject.AddComponent<BaseFloorHud>().Configure(floors, floorLabel, upButton, downButton);
+            root.gameObject.AddComponent<RoomDetailsHud>().Configure(selection, roomPanel.gameObject, roomTitle, roomDetails);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+            {
+                throw new InvalidOperationException("Impossible d'enregistrer la scène " + BaseScenePath);
+            }
+            Debug.Log(LogPrefix + "Scène créée : " + BaseScenePath);
         }
 
         // ------------------------------------------------------------------

@@ -43,7 +43,7 @@ namespace DoorToHeaven.EditorTools
 
         // Emplacements des fichiers
         internal const string MapPath = "Assets/Data/Maps/ForestTest.txt";
-        private const string SampleScenePath = "Assets/Scenes/SampleScene.unity";
+        internal const string SampleScenePath = "Assets/Scenes/SampleScene.unity";
         private const string ScenePath = "Assets/Scenes/CombatTest/CombatTest.unity";
         private const string TerrainDataPath = "Assets/Scenes/CombatTest/CombatTest_TerrainData.asset";
         private const string ForestArtFolder = "Assets/Art/Environments/Forest";
@@ -444,7 +444,7 @@ namespace DoorToHeaven.EditorTools
         // Matériaux et maillages
         // ------------------------------------------------------------------
 
-        private static Shader FindShaderOrThrow(string shaderName)
+        internal static Shader FindShaderOrThrow(string shaderName)
         {
             Shader shader = Shader.Find(shaderName);
             if (shader == null)
@@ -454,7 +454,7 @@ namespace DoorToHeaven.EditorTools
             return shader;
         }
 
-        private static Material GetOrCreateMaterial(string materialName, Shader shader, Color baseColor)
+        internal static Material GetOrCreateMaterial(string materialName, Shader shader, Color baseColor)
         {
             string path = MaterialsFolder + "/" + materialName + ".mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);

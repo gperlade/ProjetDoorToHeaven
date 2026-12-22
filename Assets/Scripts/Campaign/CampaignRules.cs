@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using DoorToHeaven.BaseManagement;
 
 namespace DoorToHeaven.Campaign
 {
@@ -33,6 +34,7 @@ namespace DoorToHeaven.Campaign
                     AddSoldier(state, name, classId);
                 }
             }
+            EnsureBaseLayout(state);
             return state;
         }
 
@@ -45,6 +47,27 @@ namespace DoorToHeaven.Campaign
                 soldiers.Add((soldier.name, CampaignSettings.GetClassId(soldier.soldierClass)));
             }
             return CreateNew(settings.StartingBudget, settings.StartYear, settings.StartMonth, settings.StartDay, soldiers);
+        }
+
+        /// <summary>
+        /// Base de départ (3 étages, 6 salles) pour une nouvelle partie, ou pour une sauvegarde plus ancienne que la vue de la base.
+        /// Une base qui a déjà des salles n'est pas modifiée.
+        /// </summary>
+        public static void EnsureBaseLayout(CampaignState state)
+        {
+            if (state == null)
+            {
+                return;
+            }
+            state.rooms ??= new List<BaseRoomRecord>();
+            if (state.floorCount < 1)
+            {
+                state.floorCount = BaseLayout.StartingFloorCount;
+            }
+            if (state.rooms.Count == 0)
+            {
+                state.rooms.AddRange(BaseLayout.CreateStartingRooms());
+            }
         }
 
         public static SoldierRecord AddSoldier(CampaignState state, string name, string classId)

@@ -531,9 +531,21 @@ Vision d'ensemble et étapes : DevelopmentPlan.md, Phase 8.
 - Soldats de départ : 6 soldats, un de chaque classe plus un Soldat (Assaut éclair) et un Scientifique : Alpha (Soldat), Bravo (Scientifique), Charlie (Jaffa), Delta (Archéologue), Echo (Soldat), Foxtrot (Scientifique).
 - Mort définitive : un soldat éliminé en mission disparaît de la campagne (affiché « Mort au combat » dans la liste).
 - Monnaie : dollars (« Budget : 1 000 000 $ » au départ).
-- Écran provisoire de la base (en attendant la vue 3D isométrique) : date, budget, liste des soldats, rapport de la dernière mission, équipe de la prochaine mission, bouton « LANCER LA MISSION », retour au menu principal.
+- (Remplacé par la vue de la base, voir ci-dessous.) - Écran provisoire de la base (en attendant la vue 3D isométrique) : date, budget, liste des soldats, rapport de la dernière mission, équipe de la prochaine mission, bouton « LANCER LA MISSION », retour au menu principal.
 - Mission : pour l'instant la scène CombatTest, avec les 4 premiers soldats vivants (le choix de l'équipe viendra à l'étape 31). En fin de mission, « RETOUR À LA BASE » remplace « RECOMMENCER ».
 - Les survivants reviennent en pleine forme jusqu'à l'infirmerie (étape 33).
+
+### Vue de la base (validé le 2026-12-22)
+
+- Base souterraine en 3D, vue en biais (proche de l'isométrique), un étage à la fois : les autres étages sont masqués. Page précédente / Page suivante ou les boutons MONTER / DESCENDRE changent d'étage.
+- Caméra : les mêmes touches qu'en combat (ZQSD ou clic molette, molette pour le zoom, A/E pour tourner par quart de tour), limitée à l'étage.
+- Chaque étage : 8 × 5 emplacements. La rangée du milieu est un couloir, avec un ascenseur et un escalier qui relient les étages (l'escalier servira peut-être plus tard). Les emplacements libres sont de la roche à creuser.
+- Tailles des salles : salle de la porte 2 × 2, salle de commandement 2 × 1, les autres 1 × 1.
+- Disposition de départ : étage 1 caserne, armurerie, infirmerie ; étage 2 générateur ; étage 3 salle de la porte et salle de commandement à côté.
+- Intérieurs simplifiés en formes simples : lits superposés, râteliers et caisses, lits médicaux, réacteur, anneau de la porte avec rampe, postes de contrôle et table de briefing. Murs bas pour voir l'intérieur ; nom de la salle au-dessus.
+- Clic sur une salle : cadre lumineux et fiche (rôle, taille, étage, capacité, énergie).
+- Valeurs proposées (modifiables dans les fiches `Assets/Data/Rooms`) : caserne 8 lits, énergie −2 ; armurerie −2 ; infirmerie 2 lits, −2 ; générateur +12 ; salle de la porte −4 ; commandement −1. Total au départ : 11 / 12. L'effet de l'énergie (limite ou simple information) sera décidé avec la construction.
+- Interface : la vue 3D remplace l'écran provisoire. En haut au milieu, « COMPOSER LA PORTE » (départ en mission) et l'équipe ; en haut à gauche, date, budget, énergie et lits (« Lits : 6 / 8 ») ; à gauche, les soldats ; en haut à droite, l'étage ; à droite, la fiche de la salle ; en bas à droite, le rapport ; en bas à gauche, le menu principal.
 
 ## Interface
 

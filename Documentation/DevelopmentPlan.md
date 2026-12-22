@@ -104,7 +104,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | # | Livraison | État |
 |---|---|---|
 | 26 | Socle de la campagne : données de campagne conservées entre les scènes (argent, soldats, salles, date), scène « Base » minimale, aller-retour Base → mission CombatTest → Base avec le résultat (victoire, défaite, soldats perdus), sauvegarde à décider | Fait (écran provisoire de la base) |
-| 27 | Vue de la base : scène 3D isométrique, 3 étages en grille de salles, caméra isométrique (rotation, zoom, changement d'étage), les 6 salles de départ, fiche d'une salle au clic | À valider |
+| 27 | Vue de la base : scène 3D isométrique, 3 étages en grille de salles, caméra isométrique (rotation, zoom, changement d'étage), les 6 salles de départ, fiche d'une salle au clic | Fait |
 | 28 | Construction : creuser et construire de nouvelles salles (coût, durée, emplacement, accès), énergie fournie par le générateur, agrandissement de la base | À valider |
 | 29 | Budget : argent, financement périodique selon les résultats des missions, dépenses (construction, recrutement, entretien), écran de bilan | À valider |
 | 30 | Recrutement : capacité de la caserne, recrutement de soldats (coût, classe, nom), liste des soldats de la base | À valider |
@@ -175,3 +175,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-22 | Rendu des personnages : modèles Mixamo humanoïdes pour soldats et gardes, Animator commun, marche ou course selon le coût, accroupi face à la couverture, tir orienté vers la cible, blessure et mort animées ; 188 tests automatiques |
 | 2026-12-22 | Planification de la Phase 8 : base isométrique à 3 étages, salles, construction, budget, recrutement, préparation de l'équipe, composition d'adresse, retour de mission |
 | 2026-12-22 | Socle de la campagne : menu principal (Continuer, Nouvelle partie, Charger, Quitter), 3 emplacements de sauvegarde automatique, écran provisoire de la base (date, budget, soldats, rapport), 6 soldats de départ, mission CombatTest avec les soldats de la base, mort définitive, retour à la base ; 194 tests automatiques |
+| 2026-12-22 | Vue de la base : 3 étages de 8 × 5 emplacements vus un par un en 3D, couloir central avec ascenseur et escalier, 6 salles meublées (porte 2 × 2, commandement 2 × 1), fiche des salles, énergie et lits, bouton « COMPOSER LA PORTE » en haut au milieu ; 200 tests automatiques |

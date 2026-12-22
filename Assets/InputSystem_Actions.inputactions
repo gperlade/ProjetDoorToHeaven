@@ -1048,6 +1048,24 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "FloorUp",
+                    "type": "Button",
+                    "id": "7120aef8-f9cc-4300-b387-640e22b12d42",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "FloorDown",
+                    "type": "Button",
+                    "id": "a71bb2a6-4dba-4e15-bb5f-ec6e376db245",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -1158,6 +1176,28 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "PanDelta",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "4aec0542-28b7-42b6-8f02-58ef86b58b75",
+                    "path": "<Keyboard>/pageUp",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "FloorUp",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c0872c94-cd75-4826-b882-a04485408dc2",
+                    "path": "<Keyboard>/pageDown",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "FloorDown",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

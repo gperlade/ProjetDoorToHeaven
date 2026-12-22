@@ -34,6 +34,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 860ea5c8f6be59a49a6cadc3b585f56d, type: 2}
   - {fileID: 11400000, guid: 65067aeafe279344f8beaa393afca30c, type: 2}
   - {fileID: 11400000, guid: dcf1ca1b65440d84bb9d781d44b1cdae, type: 2}
+  rooms:
+  - {fileID: 11400000, guid: aeac56ae217ff0e408e3e637da24fcb7, type: 2}
+  - {fileID: 11400000, guid: 5bafbedf870fef24e8948e02a53831a7, type: 2}
+  - {fileID: 11400000, guid: 2b8bf3b2cfb21a24d97f398ca18d1fa9, type: 2}
+  - {fileID: 11400000, guid: 63c6fdd3596e32c4d900e0e17277de21, type: 2}
+  - {fileID: 11400000, guid: e693034cb94d8d1488f3216aa0360fa8, type: 2}
+  - {fileID: 11400000, guid: dd7a7d4da2eeb684887c37670ff53945, type: 2}
   missionDurationDays: 1
   missionSquadSize: 4
   mainMenuScene: MainMenu

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e842bfced94900b47871ab6d1c1200aa, type: 3}
+  m_Name: Room_CommandCenter
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.BaseManagement.RoomData
+  type: 5
+  displayName: Salle de commandement
+  description: Composition des adresses, suivi des missions, rapports et budget.
+  capacity: 0
+  capacityLabel: 
+  energy: -1
+  floorColor: {r: 0.25, g: 0.32, b: 0.38, a: 1}
+  interiorPrefab: {fileID: 781369796427599027, guid: d30f3f3d2d1d6e549a5b281d8033af2a, type: 3}

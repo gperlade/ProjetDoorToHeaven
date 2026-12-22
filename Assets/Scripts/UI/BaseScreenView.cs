@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using DoorToHeaven.BaseManagement;
 using DoorToHeaven.Campaign;
 using DoorToHeaven.Units;
 using UnityEngine;
@@ -10,8 +11,8 @@ using UnityEngine.UI;
 namespace DoorToHeaven.UI
 {
     /// <summary>
-    /// Écran provisoire de la base (scène Base), en attendant la vue 3D isométrique (étape 27) :
-    /// date, budget, liste des soldats, bilan de la dernière mission, bouton de départ en mission et retour au menu.
+    /// Panneaux d'information de la base (scène Base), par-dessus la vue 3D : date, budget, énergie et lits,
+    /// liste des soldats, bilan de la dernière mission, bouton « Composer la porte » (départ en mission) et retour au menu.
     /// La partie est sauvegardée automatiquement (nouvelle partie, fin de mission) : il n'y a pas de bouton « Sauvegarder ».
     /// </summary>
     [DisallowMultipleComponent]
@@ -24,6 +25,8 @@ namespace DoorToHeaven.UI
         [SerializeField] private CampaignSettings settings;
         [SerializeField] private Text dateLabel;
         [SerializeField] private Text budgetLabel;
+        [Tooltip("Énergie et lits de la base.")]
+        [SerializeField] private Text baseStatsLabel;
         [SerializeField] private Text soldiersLabel;
         [SerializeField] private Text reportLabel;
         [SerializeField] private Text squadLabel;
@@ -34,12 +37,13 @@ namespace DoorToHeaven.UI
         private readonly List<int> nextSquad = new List<int>();
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(CampaignSettings campaignSettings, Text date, Text budget, Text soldiers, Text report, Text squad, Text save,
+        public void Configure(CampaignSettings campaignSettings, Text date, Text budget, Text baseStats, Text soldiers, Text report, Text squad, Text save,
             Button launch, Button menu)
         {
             settings = campaignSettings;
             dateLabel = date;
             budgetLabel = budget;
+            baseStatsLabel = baseStats;
             soldiersLabel = soldiers;
             reportLabel = report;
             squadLabel = squad;
@@ -135,6 +139,9 @@ namespace DoorToHeaven.UI
 
             SetText(dateLabel, CampaignRules.FormatDate(state.CurrentDate));
             SetText(budgetLabel, "Budget : " + CampaignRules.FormatBudget(state.budget));
+            BaseRules.GetEnergy(state.rooms, settings.FindRoom, out int produced, out int consumed);
+            int beds = BaseRules.GetCapacity(state.rooms, RoomType.Barracks, settings.FindRoom);
+            SetText(baseStatsLabel, BaseRules.FormatEnergy(produced, consumed) + "\n" + BaseRules.FormatBeds(state.LivingSoldierCount, beds));
             SetText(soldiersLabel, FormatSoldierList(state, GetClassName, nextSquad));
             SetText(reportLabel, "Dernière mission : " + CampaignRules.FormatMissionReport(state, state.lastMission));
             SetText(squadLabel, FormatSquad(state, nextSquad));

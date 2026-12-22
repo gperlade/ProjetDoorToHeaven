@@ -149,6 +149,9 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color HitChanceTextColor = new Color(1.00f, 0.85f, 0.30f);
         private static readonly Color HintTextColor = new Color(0.70f, 0.72f, 0.75f);
         private static readonly Color MissionResultOverlayColor = new Color(0f, 0f, 0f, 0.70f);
+        private static readonly Color DetailsVeilColor = new Color(0f, 0f, 0f, 0.55f);       // voile de la fenêtre de détail (F1)
+        private static readonly Color DetailsWindowColor = new Color(0.06f, 0.08f, 0.11f, 0.96f); // fond de la fenêtre de détail
+        private static readonly Color InspectedEnemyRingColor = new Color(1.5f, 0.25f, 0.15f);     // rouge, au-delà de 1 pour briller
 
         // Trait lumineux des tirs (couleur au-delà de 1 pour briller)
         private static readonly Color ShotTracerColor = new Color(2.2f, 1.6f, 0.6f);
@@ -272,6 +275,10 @@ namespace DoorToHeaven.EditorTools
             // Visée : clic sur les personnages (calque Unit) ; la vue est arrêtée par le relief et les obstacles.
             var targeting = selection.gameObject.AddComponent<TargetingController>();
             targeting.Configure(gridManager, turnManager, mainCamera, 1 << unitLayer, (1 << groundLayer) | (1 << obstacleLayer));
+            // Sélection d'un garde pour le consulter (F1), sans jamais le contrôler.
+            var inspection = selection.gameObject.AddComponent<EnemyInspectionController>();
+            inspection.Configure(turnManager, mainCamera, 1 << unitLayer);
+            CreateInspectedEnemyRing(inspection);
             // Vigilance : la souris oriente le cône sur le sol ; les gardes surveillés sont en ligne de vue.
             var overwatch = selection.gameObject.AddComponent<OverwatchController>();
             OverwatchSettings overwatchSettings = GetOrCreateOverwatchSettings();
@@ -1357,6 +1364,21 @@ namespace DoorToHeaven.EditorTools
             ring.AddComponent<SelectionIndicator>().Configure(selection);
         }
 
+        /// <summary>Anneau rouge posé au sol sous le garde consulté (piloté par InspectedEnemyIndicator).</summary>
+        private static void CreateInspectedEnemyRing(EnemyInspectionController inspection)
+        {
+            var ring = new GameObject("InspectedEnemyRing");
+            ring.AddComponent<MeshFilter>().sharedMesh = GetOrCreateRingMesh();
+
+            var ringRenderer = ring.AddComponent<MeshRenderer>();
+            ringRenderer.sharedMaterial = GetOrCreateMaterial("M_InspectedEnemyRing", FindShaderOrThrow("Universal Render Pipeline/Unlit"), InspectedEnemyRingColor);
+            ringRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            ringRenderer.receiveShadows = false;
+            ringRenderer.enabled = false;
+
+            ring.AddComponent<InspectedEnemyIndicator>().Configure(inspection);
+        }
+
         /// <summary>Objet qui affiche la zone accessible : bleu (1 action) et jaune (2 actions).</summary>
         private static void CreateMovementRangeView(UnitMoveController moveController)
         {
@@ -1806,16 +1828,6 @@ namespace DoorToHeaven.EditorTools
             Text ammoText = CreateUiText("AmmoLabel", unitPanel, uiLayer, font, 26, FontStyle.Normal, TextAnchor.UpperLeft, "Munitions : —");
             StretchInParent(ammoText.rectTransform, new Vector2(22f, 10f), new Vector2(-22f, -104f));
 
-            // Au-dessus du soldat sélectionné : fenêtre de détail (F1), cachée au départ.
-            const float detailsPanelHeight = 170f;
-            RectTransform detailsPanel = CreateUiPanel("UnitDetailsPanel", root, uiLayer, new Vector2(0f, 0f),
-                new Vector2(HudMargin, HudMargin + 150f + 12f), new Vector2(480f, detailsPanelHeight), HudPanelColor);
-            Text detailsTitle = CreateUiText("TitleLabel", detailsPanel, uiLayer, font, 28, FontStyle.Bold, TextAnchor.UpperLeft, "SOLDAT");
-            StretchInParent(detailsTitle.rectTransform, new Vector2(22f, detailsPanelHeight - 52f), new Vector2(-22f, -12f));
-            Text detailsText = CreateUiText("DetailsLabel", detailsPanel, uiLayer, font, 22, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
-            detailsText.horizontalOverflow = HorizontalWrapMode.Wrap;
-            StretchInParent(detailsText.rectTransform, new Vector2(22f, 12f), new Vector2(-22f, -58f));
-            detailsPanel.gameObject.SetActive(false);
 
             // Centre, sous le numéro du tour : bandeau "TOUR ENNEMI", caché hors de la phase ennemie
             RectTransform enemyBanner = CreateUiPanel("EnemyPhaseBanner", root, uiLayer, new Vector2(0.5f, 1f),
@@ -1950,6 +1962,9 @@ namespace DoorToHeaven.EditorTools
             // Haut, à gauche : colonne de la liste des personnages (avant l'écran de fin, qui doit rester par-dessus).
             SquadListTile squadTileTemplate = CreateSquadListTemplate(root, uiLayer, font);
 
+            // Fenêtre de détail (F1) : voile plein écran et fenêtre centrée, par-dessus le reste de l'interface (sauf l'écran de fin).
+            GameObject detailsRoot = CreateUnitDetailsWindow(root, uiLayer, font, out Text detailsTitle, out Text detailsLeft, out Text detailsRight);
+
             // Écran de fin de mission : voile sombre sur tout l'écran (il bloque les clics vers le jeu), caché au départ.
             // Créé en dernier pour s'afficher par-dessus le reste de l'interface.
             var resultPanel = new GameObject("MissionResultPanel", typeof(RectTransform)) { layer = uiLayer };
@@ -1976,7 +1991,8 @@ namespace DoorToHeaven.EditorTools
                 overwatchButton, overwatchButtonText);
             canvasObject.AddComponent<FloatingTextView>().Configure(shots, floatingTemplate, grenadeThrower, skills, passiveEffects);
             canvasObject.AddComponent<SkillHud>().Configure(skills, skillPanel.gameObject, skillTitle, skillDetails, skillHint, skillButton, skillButtonText);
-            canvasObject.AddComponent<UnitDetailsHud>().Configure(selection, detailsPanel.gameObject, detailsTitle, detailsText);
+            canvasObject.AddComponent<UnitDetailsHud>().Configure(selection, targeting, selection.GetComponent<EnemyInspectionController>(), turnManager,
+                selection.GetComponent<SquadVision>(), GetOrCreateOverwatchSettings(), detailsRoot, detailsTitle, detailsLeft, detailsRight);
             // Haut, à gauche : liste des personnages (une vignette par soldat, portrait plus tard).
             canvasObject.AddComponent<SquadListHud>().Configure(selection, squadTileTemplate);
             canvasObject.AddComponent<DeploymentHud>().Configure(deployment, turnManager, startMissionButton, endTurnButton.gameObject,
@@ -2122,6 +2138,49 @@ namespace DoorToHeaven.EditorTools
             tile.SetActive(false);
             return icon;
         }
+
+        /// <summary>
+        /// Fenêtre de détail (F1), cachée au départ : voile plein écran (il bloque les clics vers le jeu) et fenêtre au centre,
+        /// avec un titre, deux colonnes de texte (état et caractéristiques ; armes, compétence, passif, effets) et l'aide des touches.
+        /// </summary>
+        private static GameObject CreateUnitDetailsWindow(Transform parent, int layer, Font font, out Text title, out Text leftColumn, out Text rightColumn)
+        {
+            var veil = new GameObject("UnitDetailsWindow", typeof(RectTransform)) { layer = layer };
+            var veilRect = (RectTransform)veil.transform;
+            veilRect.SetParent(parent, false);
+            StretchInParent(veilRect, Vector2.zero, Vector2.zero);
+            veil.AddComponent<Image>().color = DetailsVeilColor;
+
+            const float width = 1240f;
+            const float height = 700f;
+            const float padding = 32f;
+            RectTransform window = CreateUiPanel("Window", veilRect, layer, new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(width, height), DetailsWindowColor);
+
+            title = CreateUiText("TitleLabel", window, layer, font, 36, FontStyle.Bold, TextAnchor.UpperLeft, "SOLDAT");
+            StretchInParent(title.rectTransform, new Vector2(padding, height - 72f), new Vector2(-padding, -24f));
+
+            const float columnTop = 92f;   // sous le titre
+            const float columnBottom = 56f; // au-dessus de l'aide
+            float columnWidth = (width - padding * 3f) * 0.5f;
+            leftColumn = CreateUiText("LeftColumnLabel", window, layer, font, 23, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            leftColumn.horizontalOverflow = HorizontalWrapMode.Wrap;
+            leftColumn.verticalOverflow = VerticalWrapMode.Truncate;
+            StretchInParent(leftColumn.rectTransform, new Vector2(padding, columnBottom), new Vector2(-(padding * 2f + columnWidth), -columnTop));
+            rightColumn = CreateUiText("RightColumnLabel", window, layer, font, 23, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            rightColumn.horizontalOverflow = HorizontalWrapMode.Wrap;
+            rightColumn.verticalOverflow = VerticalWrapMode.Truncate;
+            StretchInParent(rightColumn.rectTransform, new Vector2(padding * 2f + columnWidth, columnBottom), new Vector2(-padding, -columnTop));
+
+            Text hint = CreateUiText("HintLabel", window, layer, font, 20, FontStyle.Normal, TextAnchor.MiddleLeft,
+                "Tab : soldat suivant      F1 ou Échap : fermer");
+            hint.color = HintTextColor;
+            StretchInParent(hint.rectTransform, new Vector2(padding, 14f), new Vector2(-padding, -(height - 48f)));
+
+            veil.SetActive(false);
+            return veil;
+        }
+
 
         private static RectTransform CreateActionBar(Transform parent, int layer, float height, float spacing)
         {

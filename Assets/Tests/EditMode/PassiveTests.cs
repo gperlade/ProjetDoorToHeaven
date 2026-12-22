@@ -118,12 +118,18 @@ namespace DoorToHeaven.Tests
         [Test]
         public void DetailsWindow_Texts()
         {
-            Assert.AreEqual("ALPHA — JAFFA", UnitDetailsHud.FormatTitle("Alpha", "Jaffa"));
-            Assert.AreEqual("ALPHA", UnitDetailsHud.FormatTitle("Alpha", null));
-            Assert.AreEqual("Passif : aucun", UnitDetailsHud.FormatDetails(null));
+            Assert.AreEqual("ALPHA — JAFFA", UnitDetailsFormatter.FormatTitle("Alpha", "Jaffa"));
+            Assert.AreEqual("ALPHA", UnitDetailsFormatter.FormatTitle("Alpha", null));
+
+            // Le passif est dans la colonne de droite de la fenêtre (section PASSIF), « aucun » pour un soldat sans passif.
+            var sheet = new UnitDetailsSheet { UnitName = "Alpha", HasClass = true };
+            StringAssert.Contains("PASSIF</b></color>\naucun", UnitDetailsFormatter.FormatRightColumn(sheet));
 
             passive.Configure("Symbiote", PassiveKind.Symbiote, 1f, "+1 point de vie au début de chaque tour.");
-            Assert.AreEqual("Passif : <b>Symbiote</b>\n+1 point de vie au début de chaque tour.", UnitDetailsHud.FormatDetails(passive));
+            sheet.Passive = passive;
+            string right = UnitDetailsFormatter.FormatRightColumn(sheet);
+            StringAssert.Contains("<b>Symbiote</b>", right);
+            StringAssert.Contains("+1 point de vie au début de chaque tour.", right);
         }
 
         [Test]

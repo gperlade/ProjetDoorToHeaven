@@ -1,0 +1,214 @@
+using System.Collections.Generic;
+using DoorToHeaven.Combat;
+using DoorToHeaven.Skills;
+using DoorToHeaven.Units;
+
+namespace DoorToHeaven.UI
+{
+    /// <summary>Une source de bonus (ou de malus) de visée, affichée sur la ligne « Bonus de visée ».</summary>
+    public readonly struct AimBonusSource
+    {
+        public readonly string Source;
+        public readonly int Value;
+        /// <summary>Condition du bonus (« en tir de réaction ») ; vide : bonus permanent, compté dans la visée affichée.</summary>
+        public readonly string Condition;
+
+        public AimBonusSource(string source, int value, string condition = null)
+        {
+            Source = source;
+            Value = value;
+            Condition = condition;
+        }
+
+        public bool IsPermanent => string.IsNullOrEmpty(Condition);
+    }
+
+    /// <summary>
+    /// Fiche d'un personnage pour la fenêtre de détail (F1) : toutes les valeurs affichées, lues une fois
+    /// par Read. Logique séparée de l'affichage : UnitDetailsFormatter la met en texte, et les tests peuvent
+    /// remplir une fiche à la main sans scène.
+    /// </summary>
+    public sealed class UnitDetailsSheet
+    {
+        public string UnitName;
+        public string ClassName;
+        public bool IsEnemy;
+
+        public bool HasHealth;
+        public int Health;
+        public int MaxHealth;
+
+        public bool HasActionPoints;
+        public int ActionPoints;
+        public int MaxActionPoints;
+
+        public bool HasAmmo;
+        public int Ammo;
+        public int Magazine;
+        public bool InfiniteAmmo;
+
+        /// <summary>Grenades restantes ; -1 si le personnage n'en porte pas.</summary>
+        public int Grenades = -1;
+        public GrenadeData Grenade;
+
+        public bool HasAim;
+        /// <summary>Visée de base, avant les bonus.</summary>
+        public int BaseAim;
+        public readonly List<AimBonusSource> AimBonuses = new List<AimBonusSource>();
+
+        public int MovementRange;
+        public float VisionRange;
+
+        public WeaponData Weapon;
+
+        /// <summary>Vrai pour un soldat (une classe) : compétence et passif sont alors affichés, même absents (« aucune »).</summary>
+        public bool HasClass;
+        public SkillData Skill;
+        public int SkillRestTurns;
+        /// <summary>Utilisations restantes de la compétence (-1 = illimité).</summary>
+        public int SkillUsesLeft = -1;
+        public PassiveData Passive;
+
+        public bool IsOnOverwatch;
+        public bool IsHunkered;
+        public int HunkerDefenseBonus;
+        public bool IsSuppressed;
+        public int SuppressionAimPenalty;
+
+        /// <summary>Visée finale : la visée de base et les bonus permanents (pas ceux qui dépendent d'une situation).</summary>
+        public int FinalAim
+        {
+            get
+            {
+                int aim = BaseAim;
+                for (int i = 0; i < AimBonuses.Count; i++)
+                {
+                    if (AimBonuses[i].IsPermanent)
+                    {
+                        aim += AimBonuses[i].Value;
+                    }
+                }
+                return aim;
+            }
+        }
+
+        /// <summary>Remet la fiche à zéro (réutilisée d'une ouverture à l'autre, sans allocation).</summary>
+        public void Clear()
+        {
+            UnitName = ClassName = null;
+            IsEnemy = HasHealth = HasActionPoints = HasAmmo = InfiniteAmmo = HasAim = HasClass = false;
+            Health = MaxHealth = ActionPoints = MaxActionPoints = Ammo = Magazine = BaseAim = MovementRange = 0;
+            Grenades = -1;
+            Grenade = null;
+            AimBonuses.Clear();
+            VisionRange = 0f;
+            Weapon = null;
+            Skill = null;
+            SkillRestTurns = 0;
+            SkillUsesLeft = -1;
+            Passive = null;
+            IsOnOverwatch = IsHunkered = IsSuppressed = false;
+            HunkerDefenseBonus = SuppressionAimPenalty = 0;
+        }
+
+        /// <summary>
+        /// Lit la fiche d'un personnage. normalReactionPenalty : malus normal du tir de réaction (réglages de la vigilance),
+        /// pour montrer ce que la Discipline fait gagner ; visionRange : distance de vue de l'escouade.
+        /// </summary>
+        public void Read(Unit unit, int currentTurn, int normalReactionPenalty, float visionRange)
+        {
+            Clear();
+            if (unit == null)
+            {
+                return;
+            }
+
+            UnitName = unit.DisplayName;
+            IsEnemy = unit.Team == UnitTeam.Enemy;
+            if (unit.TryGetComponent(out UnitClass unitClass) && unitClass.Data != null)
+            {
+                HasClass = true;
+                ClassName = unitClass.DisplayName;
+                Passive = unitClass.Data.Passive;
+            }
+
+            if (unit.TryGetComponent(out Health health))
+            {
+                HasHealth = true;
+                Health = health.Current;
+                MaxHealth = health.Max;
+            }
+            if (unit.TryGetComponent(out UnitActionPoints points))
+            {
+                HasActionPoints = true;
+                ActionPoints = points.Current;
+                MaxActionPoints = points.Max;
+            }
+            if (unit.TryGetComponent(out UnitAmmo ammo))
+            {
+                HasAmmo = true;
+                InfiniteAmmo = ammo.IsInfinite;
+                Ammo = ammo.Current;
+                Magazine = ammo.Max;
+            }
+            if (unit.TryGetComponent(out UnitGrenades grenades))
+            {
+                Grenades = grenades.Remaining;
+                Grenade = grenades.Data;
+            }
+            if (unit.TryGetComponent(out UnitMovement movement))
+            {
+                MovementRange = movement.MovementRange;
+            }
+            VisionRange = visionRange;
+
+            if (unit.TryGetComponent(out Combatant combatant))
+            {
+                HasAim = true;
+                BaseAim = combatant.Aim;
+                Weapon = combatant.Weapon;
+                if (Weapon != null && Weapon.AimModifier != 0)
+                {
+                    AimBonuses.Add(new AimBonusSource(Weapon.DisplayName, Weapon.AimModifier));
+                }
+                if (Weapon != null && Weapon.CloseRangeBonus != 0)
+                {
+                    AimBonuses.Add(new AimBonusSource(Weapon.DisplayName, Weapon.CloseRangeBonus,
+                        "à " + UnitDetailsFormatter.FormatCells(Weapon.CloseRangeCells) + " ou moins"));
+                }
+            }
+
+            if (PassiveRules.TryGetPassive(unit, PassiveKind.Discipline, out PassiveData discipline))
+            {
+                int gain = normalReactionPenalty - discipline.IntValue;
+                if (gain != 0)
+                {
+                    AimBonuses.Add(new AimBonusSource(discipline.DisplayName, gain, "en tir de réaction"));
+                }
+            }
+
+            if (unit.TryGetComponent(out UnitSkills skills) && skills.Skill != null)
+            {
+                Skill = skills.Skill;
+                SkillRestTurns = skills.GetRestTurnsLeft(currentTurn);
+                SkillUsesLeft = skills.UsesLeft;
+            }
+
+            IsOnOverwatch = unit.TryGetComponent(out UnitOverwatch overwatch) && overwatch.IsActive;
+            if (unit.TryGetComponent(out UnitHunker hunker) && hunker.IsActive)
+            {
+                IsHunkered = true;
+                HunkerDefenseBonus = hunker.DefenseBonus;
+            }
+            if (unit.TryGetComponent(out UnitSuppression suppression) && suppression.IsActive)
+            {
+                IsSuppressed = true;
+                SuppressionAimPenalty = suppression.AimPenalty;
+                if (HasAim && suppression.AimPenalty != 0)
+                {
+                    AimBonuses.Add(new AimBonusSource("sous suppression", -suppression.AimPenalty));
+                }
+            }
+        }
+    }
+}

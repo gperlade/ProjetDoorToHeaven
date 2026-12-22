@@ -434,7 +434,7 @@ Une compétence active et une passive par classe. Chaque compétence active a so
 - **Gadgets** (Scientifique) : 2 grenades au début de la mission.
 - **Symbiote** (Jaffa) : au début de chaque tour du joueur, s'il est blessé et encore en jeu, il récupère 1 point de vie (sans dépasser le maximum) ; « +1 PV » apparaît au-dessus de lui.
 - **Observateur** (Archéologue) : son cône de vigilance est de 120° (aperçu pendant le choix, cône affiché et tirs de réaction).
-- Le passif n'est pas rappelé pendant le choix de la vigilance : il est consultable dans la **fenêtre de détail** du soldat (touche **F1** quand un soldat est sélectionné). Cette première version n'affiche que le nom de la classe et le passif ; elle se ferme avec F1, Échap ou en changeant de soldat. La fenêtre sera enrichie plus tard.
+- Le passif n'est pas rappelé pendant le choix de la vigilance : il est consultable dans la **fenêtre de détail** (touche **F1**, voir « Interface »).
 
 ### Livraisons
 
@@ -494,6 +494,11 @@ Une compétence active et une passive par classe. Chaque compétence active a so
 - Disposition : « TOUR N » en haut au centre ; nom du soldat (dans sa couleur), « Points d'action : X/2 » et « Munitions : X/4 » en bas à gauche ; bouton « FIN DE TOUR (Entrée) » en bas à droite.
 - Actions : une ligne de boutons en bas au centre, dans l'ordre de leurs touches : TIRER (1), VIGILANCE (2), ABRI (3), RECHARGER (4), GRENADE (5), puis la compétence de la classe (6). Un bouton indisponible pour le soldat (RECHARGER avec la lance Jaffa) est caché sans laisser de trou. Texte réduit en attendant des icônes (validé le 2026-12-22). Les panneaux d'aide (visée, vigilance, grenade) s'affichent juste au-dessus.
 - Liste des personnages (validé le 2026-12-22) : en haut à gauche, une vignette carrée par soldat, dans l'ordre de la touche Tab. Chaque vignette n'affiche qu'une icône : le portrait du soldat (à venir) ou, en attendant, l'initiale de son nom. Fond neutre ; contour cyan lumineux autour du soldat sélectionné. Un clic sélectionne le soldat (la caméra se centre sur lui), y compris pendant le tour ennemi et le déploiement. Un soldat éliminé garde sa vignette, grisée avec la mention « ÉLIMINÉ », et n'est plus cliquable. Pas de nouveau raccourci (Tab suffit).
+- Fenêtre de détail (validé le 2026-12-22) : touche **F1**, fenêtre au milieu de l'écran.
+  - Personnage affiché : la cible choisie en visée, sinon le garde sélectionné, sinon le soldat sélectionné. Disponible pendant le tour du joueur et le déploiement ; elle se ferme si la phase change.
+  - Contenu, en deux colonnes. À gauche : état (points de vie, points d'action, munitions, grenades) et caractéristiques (visée finale, ligne « Bonus de visée » avec ses sources, déplacement, vue). À droite : toutes les armes portées (dégâts, portée, critique, chargeur, particularités ; grenades), compétence active (prête, repos, utilisations), passif, effets en cours (vigilance, à l'abri, sous suppression). Les valeurs sont affichées finales ; seule la ligne « Bonus de visée » détaille les sources (arme, suppression, Discipline en tir de réaction…).
+  - Fenêtre bloquante : un voile couvre le jeu et toutes les autres touches (actions, caméra) sont coupées, sauf **Tab** qui passe au soldat suivant et affiche sa fiche. F1 ou Échap la ferme.
+  - Sélection d'un garde : un clic gauche sur un garde visible (hors visée) le sélectionne pour le consulter, avec un anneau rouge à ses pieds. Le joueur ne le contrôle pas : le soldat sélectionné garde ses actions. Le garde n'est plus sélectionné quand on choisit un soldat (clic, Tab), quand il disparaît dans le brouillard de guerre, quand il est éliminé ou quand la phase change. Les gardes n'ont ni compétence ni passif : ces sections ne s'affichent pas.
 - L'interface s'adapte à la taille de l'écran (référence 1920 × 1080).
 - Un clic ou un coup de molette sur l'interface n'agit pas sur le jeu situé derrière.
 - Prototype : police par défaut de Unity et panneaux unis semi-transparents ; un style soigné viendra plus tard.

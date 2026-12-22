@@ -1301,6 +1301,15 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "CloseDetails",
+                    "type": "Button",
+                    "id": "0caa6175-28af-4276-a276-15378a81f528",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -1554,6 +1563,17 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "NextTarget",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "cee94bb1-6a3d-4575-8732-c5c999c84564",
+                    "path": "<Keyboard>/escape",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "CloseDetails",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

@@ -38,6 +38,8 @@ namespace DoorToHeaven.UI
         [SerializeField] private BaseConstructionController construction;
 
         private readonly List<int> nextSquad = new List<int>();
+        private readonly List<BaseRoomRecord> disabledRooms = new List<BaseRoomRecord>();
+        private bool gateOperational = true;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(CampaignSettings campaignSettings, Text date, Text budget, Text baseStats, Text soldiers, Text report, Text squad, Text save,
@@ -161,17 +163,27 @@ namespace DoorToHeaven.UI
             SetText(dateLabel, CampaignRules.FormatDate(state.CurrentDate) + " — " + CampaignRules.FormatTime(state.CurrentDate));
             SetText(budgetLabel, "Budget : " + CampaignRules.FormatBudget(state.budget));
             BaseRules.GetEnergy(state.facility.rooms, settings.FindRoom, out int produced, out int consumed);
-            int beds = BaseRules.GetCapacity(state.facility.rooms, RoomType.Barracks, settings.FindRoom);
-            SetText(baseStatsLabel, BaseRules.FormatEnergy(produced, consumed) + "\n" + BaseRules.FormatBeds(state.LivingSoldierCount, beds));
+            // Salles arrêtées faute d'énergie : leurs lits ne comptent pas, et sans salle de la porte on ne part pas en mission.
+            BaseRules.GetDisabledRooms(state.facility.rooms, settings.FindRoom, disabledRooms);
+            int beds = BaseRules.GetActiveCapacity(state.facility.rooms, RoomType.Barracks, settings.FindRoom, disabledRooms);
+            gateOperational = BaseRules.HasActiveRoom(state.facility.rooms, RoomType.GateRoom, disabledRooms);
+            string energy = BaseRules.FormatEnergy(produced, consumed);
+            if (disabledRooms.Count > 0)
+            {
+                energy += " " + BaseRules.FormatShortage(disabledRooms.Count);
+            }
+            SetText(baseStatsLabel, energy + "\n" + BaseRules.FormatBeds(state.LivingSoldierCount, beds));
             SetText(soldiersLabel, FormatSoldierList(state, GetClassName, nextSquad));
             SetText(reportLabel, "Dernière mission : " + CampaignRules.FormatMissionReport(state, state.lastMission));
-            SetText(squadLabel, FormatSquad(state, nextSquad));
+            SetText(squadLabel, gateOperational
+                ? FormatSquad(state, nextSquad)
+                : "Salle de la porte désactivée : énergie insuffisante.");
             SetText(saveLabel, CampaignSession.ActiveSlot > 0
                 ? $"Sauvegarde automatique : emplacement {CampaignSession.ActiveSlot}"
                 : "Partie d'essai : non sauvegardée");
             if (launchButton != null)
             {
-                launchButton.interactable = nextSquad.Count > 0;
+                launchButton.interactable = nextSquad.Count > 0 && gateOperational;
             }
         }
 
@@ -183,7 +195,7 @@ namespace DoorToHeaven.UI
 
         private void LaunchMission()
         {
-            if (nextSquad.Count == 0)
+            if (nextSquad.Count == 0 || !gateOperational)
             {
                 return;
             }

@@ -9,10 +9,14 @@ namespace DoorToHeaven.BaseManagement
         public BaseRoomRecord Room { get; private set; }
         public RoomData Data { get; private set; }
 
-        public void Configure(BaseRoomRecord room, RoomData data)
+        /// <summary>Vrai si la salle est désactivée faute d'énergie (affichée grisée).</summary>
+        public bool IsDisabled { get; private set; }
+
+        public void Configure(BaseRoomRecord room, RoomData data, bool disabled)
         {
             Room = room;
             Data = data;
+            IsDisabled = disabled;
         }
     }
 }

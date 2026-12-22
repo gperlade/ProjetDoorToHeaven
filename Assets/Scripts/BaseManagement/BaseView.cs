@@ -27,6 +27,9 @@ namespace DoorToHeaven.BaseManagement
         [SerializeField] private GameObject excavatedPrefab;
         [Tooltip("Chantier en cours (un par emplacement couvert).")]
         [SerializeField] private GameObject sitePrefab;
+        [Tooltip("Matériau gris des salles désactivées faute d'énergie.")]
+        [SerializeField] private Material disabledMaterial;
+        [SerializeField] private Color disabledLabelColor = new Color(0.55f, 0.55f, 0.55f);
         [Tooltip("Hauteur des blocs de roche, en mètres (le survol vise leur dessus).")]
         [SerializeField, Min(0f)] private float rockHeight = 2.5f;
         [Tooltip("Côté d'un emplacement, en mètres.")]
@@ -57,6 +60,7 @@ namespace DoorToHeaven.BaseManagement
         }
 
         private readonly List<ProjectLabel> projectLabels = new List<ProjectLabel>();
+        private readonly List<BaseRoomRecord> disabledRooms = new List<BaseRoomRecord>();
 
         public bool IsBuilt { get; private set; }
         public int FloorCount => floors.Count;
@@ -72,8 +76,9 @@ namespace DoorToHeaven.BaseManagement
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(CampaignSettings campaignSettings, GameObject rock, GameObject corridor, GameObject elevator, GameObject stairs,
-            GameObject excavated, GameObject site)
+            GameObject excavated, GameObject site, Material disabled)
         {
+            disabledMaterial = disabled;
             excavatedPrefab = excavated;
             sitePrefab = site;
             settings = campaignSettings;
@@ -125,6 +130,8 @@ namespace DoorToHeaven.BaseManagement
             }
             CampaignRules.EnsureBaseLayout(state);
 
+            // Salles arrêtées faute d'énergie (calculées à chaque construction de la base : elles ne changent qu'avec les salles).
+            BaseRules.GetDisabledRooms(state.facility.rooms, settings.FindRoom, disabledRooms);
             int floorCount = Mathf.Max(1, state.facility.floorCount);
             for (int floor = 0; floor < floorCount; floor++)
             {
@@ -341,6 +348,7 @@ namespace DoorToHeaven.BaseManagement
 
         private void CreateRoom(BaseRoomRecord room, RoomData data, Transform floorRoot)
         {
+            bool disabled = disabledRooms.Contains(room);
             Vector2Int size = room.Size;
             var root = new GameObject("Room_" + room.type);
             root.transform.SetParent(floorRoot, false);
@@ -348,17 +356,27 @@ namespace DoorToHeaven.BaseManagement
 
             if (data.InteriorPrefab != null)
             {
-                Instantiate(data.InteriorPrefab, root.transform).name = "Interior";
+                GameObject interior = Instantiate(data.InteriorPrefab, root.transform);
+                interior.name = "Interior";
+                if (disabled && disabledMaterial != null)
+                {
+                    // Salle grisée : tout l'intérieur (sol, murs, meubles) prend le matériau gris.
+                    foreach (Renderer part in interior.GetComponentsInChildren<Renderer>())
+                    {
+                        part.sharedMaterial = disabledMaterial;
+                    }
+                }
             }
 
             // Zone cliquable : toute la salle, jusqu'à hauteur des murs.
             var area = root.AddComponent<BoxCollider>();
             area.center = new Vector3(size.x * slotSize / 2f, 1f, size.y * slotSize / 2f);
             area.size = new Vector3(size.x * slotSize, 2f, size.y * slotSize);
-            root.AddComponent<BaseRoomView>().Configure(room, data);
+            root.AddComponent<BaseRoomView>().Configure(room, data, disabled);
 
             CreateLabel(root.transform, "Label", new Vector3(size.x * slotSize / 2f, labelHeight, size.y * slotSize / 2f),
-                data.DisplayName.ToUpperInvariant(), labelColor);
+                disabled ? data.DisplayName.ToUpperInvariant() + "\nDÉSACTIVÉE" : data.DisplayName.ToUpperInvariant(),
+                disabled ? disabledLabelColor : labelColor);
         }
     }
 }

@@ -46,7 +46,8 @@ namespace DoorToHeaven.BaseManagement
     /// Règles de construction, sans Unity (testées automatiquement), validées le 2026-12-22 :
     /// - on creuse d'abord la roche, à côté d'un espace déjà creusé ;
     /// - un couloir se construit sur un emplacement creusé, à côté d'un couloir (ou de l'ascenseur, de l'escalier) ;
-    /// - une salle se construit sur des emplacements creusés, et doit toucher un couloir ;
+    /// - une salle se construit sur des emplacements creusés, et doit toucher un couloir, ou une salle du même type
+    ///   (construite ou en chantier) : deux casernes côte à côte communiquent directement ;
     /// - une salle qui consomme de l'énergie n'est acceptée que s'il en reste assez (chantiers compris) ;
     /// - la salle de la porte et le commandement sont uniques ; les autres salles peuvent être construites plusieurs fois ;
     /// - démolir une salle prend quelques heures ; à la fin, une partie de son prix est rendue et les emplacements restent creusés.
@@ -134,7 +135,8 @@ namespace DoorToHeaven.BaseManagement
                     {
                         return ConstructionCheck.Busy;
                     }
-                    nextToCorridor |= HasNeighbor(facility, floor, x, z, BaseLayout.IsCirculation);
+                    nextToCorridor |= HasNeighbor(facility, floor, x, z, BaseLayout.IsCirculation)
+                        || TouchesSameRoomType(facility, data.Type, floor, x, z);
                 }
             }
             if (!nextToCorridor)
@@ -301,7 +303,7 @@ namespace DoorToHeaven.BaseManagement
                 case ConstructionCheck.NotExcavated: return "Emplacement à creuser d'abord";
                 case ConstructionCheck.Busy: return "Chantier en cours";
                 case ConstructionCheck.NotConnected: return "Trop loin des zones creusées";
-                case ConstructionCheck.NotNextToCorridor: return "Doit toucher un couloir";
+                case ConstructionCheck.NotNextToCorridor: return "Doit toucher un couloir ou une salle du même type";
                 case ConstructionCheck.UniqueRoom: return "Salle unique : déjà construite";
                 case ConstructionCheck.NotEnoughEnergy: return "Énergie insuffisante : construisez un générateur";
                 case ConstructionCheck.NotEnoughMoney: return "Budget insuffisant";
@@ -349,6 +351,28 @@ namespace DoorToHeaven.BaseManagement
         }
 
         /// <summary>Vrai si un des 4 voisins (dans la grille, même étage) vérifie la condition.</summary>
+        /// <summary>Vrai si un des 4 voisins appartient à une salle de ce type, construite ou en chantier (validé le 2026-12-22).</summary>
+        private static bool TouchesSameRoomType(BaseFacility facility, RoomType type, int floor, int column, int row)
+        {
+            return IsSameRoomType(facility, type, floor, column + 1, row) || IsSameRoomType(facility, type, floor, column - 1, row)
+                || IsSameRoomType(facility, type, floor, column, row + 1) || IsSameRoomType(facility, type, floor, column, row - 1);
+        }
+
+        private static bool IsSameRoomType(BaseFacility facility, RoomType type, int floor, int column, int row)
+        {
+            if (!BaseLayout.IsInside(column, row))
+            {
+                return false;
+            }
+            BaseRoomRecord room = BaseLayout.FindRoomAt(facility.rooms, floor, column, row);
+            if (room != null)
+            {
+                return room.type == type;
+            }
+            BaseProject project = facility.FindProjectAt(floor, column, row);
+            return project != null && project.kind == ProjectKind.Room && project.roomType == type;
+        }
+
         private static bool HasNeighbor(BaseFacility facility, int floor, int column, int row, Func<BaseSlotKind, bool> condition)
         {
             return Matches(facility, floor, column + 1, row, condition) || Matches(facility, floor, column - 1, row, condition)

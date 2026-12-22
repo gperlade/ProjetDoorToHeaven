@@ -37,6 +37,90 @@ namespace DoorToHeaven.BaseManagement
             }
         }
 
+        /// <summary>
+        /// Ordre d'arrêt des salles quand l'énergie manque (validé le 2026-12-22) : infirmerie, armurerie, caserne,
+        /// salle de commandement, et enfin salle de la porte. Le générateur ne s'arrête jamais.
+        /// Un type de salle absent de cette liste (salles à venir) s'arrête avant l'infirmerie.
+        /// </summary>
+        public static readonly RoomType[] ShutdownOrder =
+        {
+            RoomType.Infirmary, RoomType.Armory, RoomType.Barracks, RoomType.CommandCenter, RoomType.GateRoom
+        };
+
+        /// <summary>
+        /// Salles désactivées faute d'énergie : tant que la consommation dépasse la production, on arrête la salle suivante
+        /// dans l'ordre d'arrêt (ShutdownOrder ; pour un même type, la dernière construite d'abord). Une salle arrêtée ne consomme plus.
+        /// La liste result est vidée puis remplie (aucune allocation dans les appels répétés).
+        /// </summary>
+        public static void GetDisabledRooms(IReadOnlyList<BaseRoomRecord> rooms, Func<RoomType, RoomData> roomData, List<BaseRoomRecord> result)
+        {
+            result.Clear();
+            GetEnergy(rooms, roomData, out int produced, out int consumed);
+            if (consumed <= produced)
+            {
+                return;
+            }
+
+            // D'abord les types inconnus de la liste (rang -1), puis l'ordre validé.
+            for (int rank = -1; rank < ShutdownOrder.Length && consumed > produced; rank++)
+            {
+                for (int i = rooms.Count - 1; i >= 0 && consumed > produced; i--)
+                {
+                    BaseRoomRecord room = rooms[i];
+                    RoomData data = room != null ? roomData(room.type) : null;
+                    if (data == null || data.Energy >= 0 || GetShutdownRank(room.type) != rank)
+                    {
+                        continue;
+                    }
+                    result.Add(room);
+                    consumed += data.Energy; // l'énergie est négative pour une salle qui consomme
+                }
+            }
+        }
+
+        /// <summary>Rang dans l'ordre d'arrêt (−1 : type absent de la liste, arrêté en premier).</summary>
+        private static int GetShutdownRank(RoomType type)
+        {
+            return Array.IndexOf(ShutdownOrder, type);
+        }
+
+        /// <summary>Capacité des salles d'un type qui fonctionnent (les salles désactivées ne comptent pas).</summary>
+        public static int GetActiveCapacity(IReadOnlyList<BaseRoomRecord> rooms, RoomType type, Func<RoomType, RoomData> roomData,
+            ICollection<BaseRoomRecord> disabled)
+        {
+            int total = 0;
+            if (rooms == null || roomData == null)
+            {
+                return total;
+            }
+            foreach (BaseRoomRecord room in rooms)
+            {
+                if (room != null && room.type == type && (disabled == null || !disabled.Contains(room)))
+                {
+                    RoomData data = roomData(type);
+                    total += data != null ? data.Capacity : 0;
+                }
+            }
+            return total;
+        }
+
+        /// <summary>Vrai si au moins une salle de ce type fonctionne (ex. la salle de la porte, pour partir en mission).</summary>
+        public static bool HasActiveRoom(IReadOnlyList<BaseRoomRecord> rooms, RoomType type, ICollection<BaseRoomRecord> disabled)
+        {
+            if (rooms == null)
+            {
+                return false;
+            }
+            foreach (BaseRoomRecord room in rooms)
+            {
+                if (room != null && room.type == type && (disabled == null || !disabled.Contains(room)))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>Capacité totale des salles d'un type (ex. lits de toutes les casernes).</summary>
         public static int GetCapacity(IReadOnlyList<BaseRoomRecord> rooms, RoomType type, Func<RoomType, RoomData> roomData)
         {
@@ -60,6 +144,13 @@ namespace DoorToHeaven.BaseManagement
         public static string FormatEnergy(int produced, int consumed)
         {
             return $"Énergie : {consumed} / {produced}";
+        }
+
+        /// <summary>« (2 salles désactivées) », en rouge, ajouté à la ligne d'énergie quand elle manque.</summary>
+        public static string FormatShortage(int disabledCount)
+        {
+            string rooms = disabledCount > 1 ? $"{disabledCount} salles désactivées" : "1 salle désactivée";
+            return $"<color=#FF7F6E>({rooms})</color>";
         }
 
         /// <summary>« Lits : 6 / 8 » (soldats / lits de la caserne).</summary>

@@ -199,6 +199,73 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
+        public void Room_SameTypeNeighbourGivesAccess()
+        {
+            CampaignState state = NewState();
+            // Étage 1 : (2,0) touche la caserne (2,1), pas le couloir.
+            Excavate(state, 0, 2, 0);
+            Assert.AreEqual(ConstructionCheck.NotNextToCorridor, CampaignConstruction.CheckRoom(state, Find(RoomType.Armory), Find, 0, 2, 0),
+                "Une armurerie ne communique pas avec la caserne.");
+            Assert.AreEqual(ConstructionCheck.NotEnoughEnergy, CampaignConstruction.CheckRoom(state, Find(RoomType.Barracks), Find, 0, 2, 0),
+                "Une caserne collée à la caserne a son accès (refusée ici seulement pour l'énergie).");
+
+            // Une salle en chantier compte aussi : deux générateurs côte à côte, le second loin du couloir.
+            Excavate(state, 0, 0, 1);
+            Excavate(state, 0, 0, 0);
+            Assert.AreEqual(ConstructionCheck.Ok, CampaignConstruction.TryRoom(state, Find(RoomType.Generator), Find, 0, 0, 1));
+            Assert.AreEqual(ConstructionCheck.Ok, CampaignConstruction.CheckRoom(state, Find(RoomType.Generator), Find, 0, 0, 0));
+            Assert.AreEqual(ConstructionCheck.NotNextToCorridor, CampaignConstruction.CheckRoom(state, Find(RoomType.Armory), Find, 0, 0, 0));
+            Assert.AreEqual("Doit toucher un couloir ou une salle du même type", BaseConstruction.FormatCheck(ConstructionCheck.NotNextToCorridor));
+        }
+
+        [Test]
+        public void Energy_ShortageDisablesRoomsInOrder()
+        {
+            List<BaseRoomRecord> rooms = BaseLayout.CreateStartingRooms();
+            var disabled = new List<BaseRoomRecord>();
+
+            BaseRules.GetDisabledRooms(rooms, Find, disabled);
+            Assert.AreEqual(0, disabled.Count, "11 / 12 : tout fonctionne.");
+
+            // Générateur à 8 : 11 consommés, il faut en couper 3 → infirmerie (−2) puis armurerie (−2).
+            catalog[RoomType.Generator] = Room(RoomType.Generator, 0, 8, 200000, 6);
+            BaseRules.GetDisabledRooms(rooms, Find, disabled);
+            CollectionAssert.AreEqual(new[] { RoomType.Infirmary, RoomType.Armory }, disabled.ConvertAll(room => room.type));
+            Assert.AreEqual(8, BaseRules.GetActiveCapacity(rooms, RoomType.Barracks, Find, disabled), "La caserne fonctionne encore.");
+
+            // Générateur à 4 : infirmerie, armurerie, caserne, commandement ; la porte reste.
+            catalog[RoomType.Generator] = Room(RoomType.Generator, 0, 4, 200000, 6);
+            BaseRules.GetDisabledRooms(rooms, Find, disabled);
+            CollectionAssert.AreEqual(new[] { RoomType.Infirmary, RoomType.Armory, RoomType.Barracks, RoomType.CommandCenter },
+                disabled.ConvertAll(room => room.type));
+            Assert.AreEqual(0, BaseRules.GetActiveCapacity(rooms, RoomType.Barracks, Find, disabled), "Caserne désactivée : plus de lits.");
+            Assert.IsTrue(BaseRules.HasActiveRoom(rooms, RoomType.GateRoom, disabled));
+
+            // Sans générateur : tout s'arrête, la porte en dernier.
+            rooms.RemoveAll(room => room.type == RoomType.Generator);
+            BaseRules.GetDisabledRooms(rooms, Find, disabled);
+            Assert.AreEqual(RoomType.GateRoom, disabled[disabled.Count - 1].type);
+            Assert.IsFalse(BaseRules.HasActiveRoom(rooms, RoomType.GateRoom, disabled), "Plus de départ en mission.");
+            Assert.AreEqual("<color=#FF7F6E>(5 salles désactivées)</color>", BaseRules.FormatShortage(disabled.Count));
+        }
+
+        [Test]
+        public void Energy_LastBuiltRoomOfATypeStopsFirst()
+        {
+            List<BaseRoomRecord> rooms = BaseLayout.CreateStartingRooms();
+            var extraBarracks = new BaseRoomRecord(RoomType.Barracks, 1, 0, 1);
+            rooms.Add(extraBarracks);
+            var disabled = new List<BaseRoomRecord>();
+
+            // 13 consommés, générateur à 8 : infirmerie, armurerie, puis la caserne construite en dernier.
+            catalog[RoomType.Generator] = Room(RoomType.Generator, 0, 8, 200000, 6);
+            BaseRules.GetDisabledRooms(rooms, Find, disabled);
+            Assert.AreEqual(3, disabled.Count);
+            Assert.AreSame(extraBarracks, disabled[2]);
+            Assert.AreEqual(8, BaseRules.GetActiveCapacity(rooms, RoomType.Barracks, Find, disabled), "La première caserne garde ses lits.");
+        }
+
+        [Test]
         public void Mission_SitesKeepProgressing()
         {
             CampaignState state = NewState();
@@ -245,7 +312,7 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual("2 j", BaseConstruction.FormatDuration(48));
             Assert.AreEqual("1 j 5 h", BaseConstruction.FormatDuration(29));
             Assert.AreEqual("5 h", BaseConstruction.FormatDuration(5));
-            Assert.AreEqual("Doit toucher un couloir", BaseConstruction.FormatCheck(ConstructionCheck.NotNextToCorridor));
+            Assert.AreEqual("Doit toucher un couloir ou une salle du même type", BaseConstruction.FormatCheck(ConstructionCheck.NotNextToCorridor));
             Assert.AreEqual("Générateur — 200 000 $ — 6 j — énergie +12",
                 BuildMenuHud.FormatRoomEntry(Room(RoomType.Generator, 0, 12, 200000, 6)).Replace("Generator", "Générateur"));
 

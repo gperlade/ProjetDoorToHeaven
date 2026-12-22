@@ -56,6 +56,13 @@ namespace DoorToHeaven.EditorTools
                 CombatTestSceneBuilder.GetOrCreateMaterial("M_Base_PreviewInvalid", unlit, new Color(0.95f, 0.25f, 0.20f)));
         }
 
+        /// <summary>Matériau gris des salles désactivées faute d'énergie.</summary>
+        internal static Material GetOrCreateDisabledMaterial()
+        {
+            return CombatTestSceneBuilder.GetOrCreateMaterial("M_Base_Disabled",
+                CombatTestSceneBuilder.FindShaderOrThrow("Universal Render Pipeline/Lit"), new Color(0.32f, 0.32f, 0.33f));
+        }
+
         internal static SlotPrefabs GetOrCreateSlotPrefabs()
         {
             EnsureFolders();

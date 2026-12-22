@@ -237,7 +237,8 @@ namespace DoorToHeaven.EditorTools
             // Base 3D, construite au lancement d'après la partie en cours.
             BaseVisualsBuilder.SlotPrefabs slots = BaseVisualsBuilder.GetOrCreateSlotPrefabs();
             var baseView = new GameObject("BaseView").AddComponent<BaseView>();
-            baseView.Configure(settings, slots.Rock, slots.Corridor, slots.Elevator, slots.Stairs, slots.Excavated, slots.Site);
+            baseView.Configure(settings, slots.Rock, slots.Corridor, slots.Elevator, slots.Stairs, slots.Excavated, slots.Site,
+                BaseVisualsBuilder.GetOrCreateDisabledMaterial());
             Rect area = baseView.GetFloorArea();
 
             // Caméra : la même que en combat (ZQSD, molette, A/E), limitée à l'étage regardé.

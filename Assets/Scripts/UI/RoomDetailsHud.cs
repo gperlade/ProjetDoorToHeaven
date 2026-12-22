@@ -7,6 +7,7 @@ namespace DoorToHeaven.UI
 {
     /// <summary>
     /// Fiche de la salle sélectionnée dans la base (nom, rôle, taille, capacité, énergie), cachée sans sélection.
+    /// Une salle désactivée faute d'énergie l'indique en tête de fiche.
     /// Bouton DÉMOLIR avec le remboursement (caché pour les salles uniques : porte, commandement).
     /// </summary>
     [DisallowMultipleComponent]
@@ -72,7 +73,12 @@ namespace DoorToHeaven.UI
             }
             if (detailsLabel != null)
             {
-                detailsLabel.text = BaseRules.FormatRoomDetails(room.Data, room.Room);
+                string details = BaseRules.FormatRoomDetails(room.Data, room.Room);
+                if (room.IsDisabled)
+                {
+                    details = "<color=#FF7F6E>DÉSACTIVÉE : énergie insuffisante.</color>\n" + details;
+                }
+                detailsLabel.text = details;
             }
 
             CampaignState state = CampaignSession.Current;

@@ -28,6 +28,12 @@ namespace DoorToHeaven.AI
         [Tooltip("Pour avancer : le garde doit se rapprocher d'au moins cette distance (mètres), sinon il attend.")]
         [SerializeField, Min(0f)] private float minAdvanceProgress = 1f;
 
+        [Header("Grenade")]
+        [Tooltip("Nombre de soldats touchés à partir duquel le garde lance sa grenade au lieu de tirer.")]
+        [SerializeField, Min(1)] private int grenadeMinSoldiers = 2;
+        [Tooltip("Un seul soldat touché suffit si la chance de le toucher au fusil est inférieure à cette valeur (%).")]
+        [SerializeField, Range(0, 100)] private int grenadeLowHitChance = 40;
+
         [Header("Rythme (secondes)")]
         [Tooltip("Durée du tour ennemi quand les gardes ne sont pas en alerte (le temps de lire « Tour ennemi »).")]
         [SerializeField, Min(0f)] private float idlePhaseDuration = 1f;
@@ -49,6 +55,8 @@ namespace DoorToHeaven.AI
         public EnemyDecisionSettings DecisionSettings =>
             new EnemyDecisionSettings(nearlyEqualHitChance, nearlyEqualAdvanceScore, uncoveredAdvancePenalty, minAdvanceProgress);
 
+        public int GrenadeMinSoldiers => grenadeMinSoldiers;
+        public int GrenadeLowHitChance => grenadeLowHitChance;
         public float IdlePhaseDuration => idlePhaseDuration;
         public float DelayAfterFocus => delayAfterFocus;
         public float DelayAfterAnnouncement => delayAfterAnnouncement;

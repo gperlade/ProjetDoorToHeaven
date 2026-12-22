@@ -116,7 +116,33 @@ namespace DoorToHeaven.AI
         Advance,
 
         /// <summary>Recharger son arme (il voudrait tirer, mais son chargeur est vide).</summary>
-        Reload
+        Reload,
+
+        /// <summary>Lancer sa grenade au lieu de tirer (plusieurs soldats touchés, ou un soldat difficile à toucher).</summary>
+        ThrowGrenade
+    }
+
+    /// <summary>Case possible pour la grenade d'un garde (case déjà vérifiée : visible et à portée).</summary>
+    public readonly struct GrenadeOption
+    {
+        public GrenadeOption(GridPosition cell, int soldiersHit, int guardsHit, int bestRifleHitChance)
+        {
+            Cell = cell;
+            SoldiersHit = soldiersHit;
+            GuardsHit = guardsHit;
+            BestRifleHitChance = bestRifleHitChance;
+        }
+
+        public GridPosition Cell { get; }
+
+        /// <summary>Soldats dans la zone d'explosion.</summary>
+        public int SoldiersHit { get; }
+
+        /// <summary>Gardes dans la zone d'explosion (le lanceur compris).</summary>
+        public int GuardsHit { get; }
+
+        /// <summary>Meilleure chance de toucher au fusil l'un des soldats de la zone (0 s'il n'en voit aucun).</summary>
+        public int BestRifleHitChance { get; }
     }
 
     /// <summary>
@@ -154,6 +180,34 @@ namespace DoorToHeaven.AI
                 return EnemyActionKind.Shoot;
             }
             return EnemyActionKind.SeekCover;
+        }
+
+        /// <summary>
+        /// Grenade d'un garde (GameDesign, « Arsenal ») : parmi les cases possibles, celle qui touche le plus de soldats,
+        /// si elle en touche au moins minSoldiers, ou un seul que le garde ne toucherait au fusil qu'à moins de lowHitChance %.
+        /// Jamais une case dont la zone toucherait un garde. À égalité : la plus faible chance au fusil, puis la première.
+        /// Retourne l'indice de la case, ou -1 s'il vaut mieux tirer.
+        /// </summary>
+        public static int ChooseGrenadeTarget(IReadOnlyList<GrenadeOption> options, int minSoldiers, int lowHitChance)
+        {
+            int best = -1;
+            for (int i = 0; i < options.Count; i++)
+            {
+                GrenadeOption option = options[i];
+                bool worthIt = option.SoldiersHit >= minSoldiers
+                    || (option.SoldiersHit >= 1 && option.BestRifleHitChance < lowHitChance);
+                if (option.GuardsHit > 0 || !worthIt)
+                {
+                    continue;
+                }
+
+                if (best < 0 || option.SoldiersHit > options[best].SoldiersHit
+                    || (option.SoldiersHit == options[best].SoldiersHit && option.BestRifleHitChance < options[best].BestRifleHitChance))
+                {
+                    best = i;
+                }
+            }
+            return best;
         }
 
         /// <summary>

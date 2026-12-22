@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DoorToHeaven.AI;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Grid;
 using DoorToHeaven.UI;
@@ -142,6 +143,55 @@ namespace DoorToHeaven.Tests
             {
                 Object.DestroyImmediate(squad);
             }
+        }
+
+        [Test]
+        public void GuardGrenade_NeedsTwoSoldiersOrAHardShot()
+        {
+            var cell = new GridPosition(3, 3);
+
+            Assert.AreEqual(0, EnemyDecisionMaker.ChooseGrenadeTarget(new[] { new GrenadeOption(cell, 2, 0, 80) }, 2, 40),
+                "2 soldats : grenade, même si le tir est facile.");
+            Assert.AreEqual(0, EnemyDecisionMaker.ChooseGrenadeTarget(new[] { new GrenadeOption(cell, 1, 0, 35) }, 2, 40),
+                "1 soldat touché à 35 % au fusil : grenade.");
+            Assert.AreEqual(-1, EnemyDecisionMaker.ChooseGrenadeTarget(new[] { new GrenadeOption(cell, 1, 0, 40) }, 2, 40),
+                "1 soldat touché à 40 % : il tire.");
+            Assert.AreEqual(-1, EnemyDecisionMaker.ChooseGrenadeTarget(new[] { new GrenadeOption(cell, 0, 0, 0) }, 2, 40),
+                "Aucun soldat dans la zone.");
+            Assert.AreEqual(-1, EnemyDecisionMaker.ChooseGrenadeTarget(new GrenadeOption[0], 2, 40), "Aucune case possible.");
+        }
+
+        [Test]
+        public void GuardGrenade_NeverHitsAGuardAndPrefersMoreSoldiers()
+        {
+            var options = new[]
+            {
+                new GrenadeOption(new GridPosition(1, 1), 3, 1, 50), // 3 soldats mais un garde dans la zone
+                new GrenadeOption(new GridPosition(2, 2), 1, 0, 10),
+                new GrenadeOption(new GridPosition(3, 3), 2, 0, 70),
+                new GrenadeOption(new GridPosition(4, 4), 2, 0, 30),
+            };
+
+            Assert.AreEqual(3, EnemyDecisionMaker.ChooseGrenadeTarget(options, 2, 40),
+                "2 soldats sans garde ; à égalité, le tir au fusil le plus difficile.");
+        }
+
+        [Test]
+        public void GuardGrenade_SettingsAndAnnouncement()
+        {
+            var behavior = ScriptableObject.CreateInstance<EnemyBehaviorData>();
+            try
+            {
+                Assert.AreEqual(2, behavior.GrenadeMinSoldiers);
+                Assert.AreEqual(40, behavior.GrenadeLowHitChance);
+            }
+            finally
+            {
+                Object.DestroyImmediate(behavior);
+            }
+
+            Assert.AreEqual("Garde A lance une grenade (2 soldats visés)", EnemyActionAnnouncer.FormatGrenade("Garde A", 2));
+            Assert.AreEqual("Garde A lance une grenade", EnemyActionAnnouncer.FormatGrenade("Garde A", 1));
         }
 
         [Test]

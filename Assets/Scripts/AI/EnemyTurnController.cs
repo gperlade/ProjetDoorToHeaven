@@ -41,6 +41,8 @@ namespace DoorToHeaven.AI
         [SerializeField] private EnemyBehaviorData behavior;
         [Tooltip("Tirs de réaction des soldats en vigilance, résolus avant chaque tir de garde. Si vide, il est recherché.")]
         [SerializeField] private ReactionFireController reactionFire;
+        [Tooltip("Lanceur de grenades (partagé avec les soldats). Si vide, il est recherché ; sans lui, les gardes ne lancent pas de grenade.")]
+        [SerializeField] private GrenadeThrower grenadeThrower;
         [Tooltip("Écrit dans la console la durée de chaque recherche de case (couverture, avancée).")]
         [SerializeField] private bool logSearchTimings = true;
 
@@ -52,6 +54,9 @@ namespace DoorToHeaven.AI
 
         /// <summary>Prévient qu'un garde recharge son arme (annonce « Garde A recharge »).</summary>
         public event System.Action<Unit> ReloadAnnounced;
+
+        /// <summary>Prévient qu'un garde va lancer sa grenade (lanceur, nombre de soldats dans la zone), juste avant le lancer.</summary>
+        public event System.Action<Unit, int> GrenadeAnnounced;
 
         private EnemyAwareness awareness;
         private Coroutine phaseRoutine;
@@ -66,6 +71,9 @@ namespace DoorToHeaven.AI
         private readonly List<TargetOption> targetOptions = new List<TargetOption>();
         private readonly List<CellOption> cellOptions = new List<CellOption>();
         private readonly List<GridPosition> path = new List<GridPosition>();
+        private readonly List<GrenadeOption> grenadeOptions = new List<GrenadeOption>();
+        private readonly List<int> soldierRifleChances = new List<int>();
+        private readonly ShotPrediction grenadePrediction = new ShotPrediction();
 
         private bool lastMoveSucceeded;
 
@@ -73,8 +81,10 @@ namespace DoorToHeaven.AI
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(TurnManager turns, ShotController shotController, GridManager grid, CameraController cameraToFocus,
-            LayerMask sightBlockers, EnemyBehaviorData behaviorData, ReactionFireController reactionFireController = null)
+            LayerMask sightBlockers, EnemyBehaviorData behaviorData, ReactionFireController reactionFireController = null,
+            GrenadeThrower grenades = null)
         {
+            grenadeThrower = grenades;
             reactionFire = reactionFireController;
             turnManager = turns;
             shots = shotController;
@@ -121,6 +131,10 @@ namespace DoorToHeaven.AI
             if (reactionFire == null)
             {
                 reactionFire = FindAnyObjectByType<ReactionFireController>(); // facultatif : sans lui, pas de tir de réaction
+            }
+            if (grenadeThrower == null)
+            {
+                grenadeThrower = FindAnyObjectByType<GrenadeThrower>(); // facultatif : sans lui, pas de grenade
             }
         }
 
@@ -245,6 +259,14 @@ namespace DoorToHeaven.AI
                     }
                 }
 
+                // Grenade (GameDesign, « Arsenal ») : au lieu de tirer, s'il touche assez de soldats et aucun garde.
+                GridPosition grenadeTarget = default;
+                int grenadeSoldiers = 0;
+                if (action == EnemyActionKind.Shoot && TryChooseGrenadeTarget(grid, enemy, combatant, out grenadeTarget, out grenadeSoldiers))
+                {
+                    action = EnemyActionKind.ThrowGrenade;
+                }
+
                 // Chargeur vide : il recharge au lieu de tirer (GameDesign, « Arsenal »).
                 action = EnemyDecisionMaker.ReloadIfMagazineEmpty(action, UnitAmmo.HasAmmo(enemy));
 
@@ -267,7 +289,33 @@ namespace DoorToHeaven.AI
                     }
                 }
 
-                if (action == EnemyActionKind.Reload)
+                if (action == EnemyActionKind.ThrowGrenade)
+                {
+                    // Comme pour un tir : les soldats en vigilance réagissent d'abord.
+                    if (reactionFire != null)
+                    {
+                        yield return reactionFire.ReactBeforeShot(enemy);
+                        if (!IsEnemyPhase || !TargetFinder.IsInPlay(enemy))
+                        {
+                            yield break;
+                        }
+                    }
+
+                    // Annonce (« Garde A lance une grenade »), caméra sur le point d'impact, puis le lancer.
+                    GrenadeAnnounced?.Invoke(enemy, grenadeSoldiers);
+                    if (cameraController != null)
+                    {
+                        cameraController.FocusOn(grid.GridToWorld(grenadeTarget));
+                    }
+                    yield return new WaitForSeconds(behavior.DelayAfterAnnouncement);
+                    if (!IsEnemyPhase || grenadeThrower == null || !grenadeThrower.CanThrow(enemy))
+                    {
+                        break;
+                    }
+                    yield return grenadeThrower.Throw(enemy, grenadeTarget);
+                    yield return new WaitForSeconds(behavior.DelayAfterShot);
+                }
+                else                 if (action == EnemyActionKind.Reload)
                 {
                     if (!enemy.TryGetComponent(out UnitAmmo ammo) || !points.TrySpend(ReloadController.ReloadActionCost))
                     {
@@ -486,6 +534,109 @@ namespace DoorToHeaven.AI
         {
             TargetFinder.FindVisibleTargets(grid, enemy, awareness.Soldiers, combatant.Weapon.Range, sightBlockingLayers, visibleSoldiers);
             return visibleSoldiers.Count;
+        }
+
+        /// <summary>
+        /// Cherche la case où ce garde a intérêt à lancer sa grenade (EnemyDecisionMaker.ChooseGrenadeTarget).
+        /// Cases essayées : toutes celles dont la zone d'explosion contient un soldat, si le garde les voit et qu'elles sont à portée.
+        /// Retourne false s'il n'a pas de grenade, plus de point, ou si tirer vaut mieux.
+        /// </summary>
+        private bool TryChooseGrenadeTarget(TacticalGrid grid, Unit enemy, Combatant combatant, out GridPosition target, out int soldiersHit)
+        {
+            target = default;
+            soldiersHit = 0;
+            if (grenadeThrower == null || !grenadeThrower.CanThrow(enemy) || !enemy.TryGetComponent(out UnitGrenades grenades))
+            {
+                return false;
+            }
+
+            GrenadeData data = grenades.Data;
+            int radius = data.BlastRadius;
+            IReadOnlyList<Unit> soldiers = awareness.Soldiers;
+            IReadOnlyList<Unit> guards = awareness.Enemies;
+
+            // Chance de toucher chaque soldat au fusil depuis la case actuelle (0 si le garde ne le voit pas).
+            soldierRifleChances.Clear();
+            for (int s = 0; s < soldiers.Count; s++)
+            {
+                Unit soldier = soldiers[s];
+                int chance = 0;
+                if (TargetFinder.IsInPlay(soldier) && TargetFinder.CanSee(grid, enemy, soldier, combatant.Weapon.Range, sightBlockingLayers))
+                {
+                    grenadePrediction.Compute(grid, enemy, combatant, soldier);
+                    chance = grenadePrediction.HitChance;
+                }
+                soldierRifleChances.Add(chance);
+            }
+
+            grenadeOptions.Clear();
+            for (int s = 0; s < soldiers.Count; s++)
+            {
+                if (!TargetFinder.IsInPlay(soldiers[s]))
+                {
+                    continue;
+                }
+
+                GridPosition soldierCell = soldiers[s].GridPosition;
+                for (int dz = -radius; dz <= radius; dz++)
+                {
+                    for (int dx = -radius; dx <= radius; dx++)
+                    {
+                        var cell = new GridPosition(soldierCell.X + dx, soldierCell.Z + dz);
+                        if (ContainsOption(cell)
+                            || GrenadeRules.CheckTarget(grid, enemy.GridPosition, cell, data.ThrowRange, sightBlockingLayers) != GrenadeTargetStatus.Valid)
+                        {
+                            continue;
+                        }
+
+                        int soldierCount = 0;
+                        int bestRifleChance = 0;
+                        for (int i = 0; i < soldiers.Count; i++)
+                        {
+                            if (TargetFinder.IsInPlay(soldiers[i]) && GrenadeRules.IsInBlast(cell, radius, soldiers[i].GridPosition))
+                            {
+                                soldierCount++;
+                                bestRifleChance = Mathf.Max(bestRifleChance, soldierRifleChances[i]);
+                            }
+                        }
+
+                        int guardCount = 0;
+                        for (int i = 0; i < guards.Count; i++)
+                        {
+                            if (TargetFinder.IsInPlay(guards[i]) && GrenadeRules.IsInBlast(cell, radius, guards[i].GridPosition))
+                            {
+                                guardCount++; // le lanceur compte aussi : il ne se lance pas la grenade dessus
+                            }
+                        }
+
+                        grenadeOptions.Add(new GrenadeOption(cell, soldierCount, guardCount, bestRifleChance));
+                    }
+                }
+            }
+
+            int choice = EnemyDecisionMaker.ChooseGrenadeTarget(grenadeOptions, behavior.GrenadeMinSoldiers, behavior.GrenadeLowHitChance);
+            if (choice < 0)
+            {
+                return false;
+            }
+
+            target = grenadeOptions[choice].Cell;
+            soldiersHit = grenadeOptions[choice].SoldiersHit;
+            Debug.Log(LogPrefix + $"{enemy.DisplayName} choisit la grenade en {target} ({soldiersHit} soldat(s) dans la zone, "
+                + $"meilleure chance au fusil {grenadeOptions[choice].BestRifleHitChance} %).", enemy);
+            return true;
+        }
+
+        private bool ContainsOption(GridPosition cell)
+        {
+            for (int i = 0; i < grenadeOptions.Count; i++)
+            {
+                if (grenadeOptions[i].Cell == cell)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>Prévision du meilleur tir possible pour ce garde, ou null s'il ne voit aucun soldat.</summary>

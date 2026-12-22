@@ -282,7 +282,7 @@ namespace DoorToHeaven.EditorTools
             EnemyBehaviorData guardBehavior = GetOrCreateGuardBehavior();
             enemyForces.AddComponent<EnemyAwareness>().Configure(gridManager, shots, sightBlockers, guardBehavior);
             var enemyTurn = enemyForces.AddComponent<EnemyTurnController>();
-            enemyTurn.Configure(turnManager, shots, gridManager, cameraController, sightBlockers, guardBehavior, reactionFire);
+            enemyTurn.Configure(turnManager, shots, gridManager, cameraController, sightBlockers, guardBehavior, reactionFire, grenadeThrower);
 
             cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection, turnManager);
             CreateHud(turnManager, selection, targeting, overwatch, hunker, reload, grenade, grenadeThrower, shots, mission, enemyTurn, reactionFire);

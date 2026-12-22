@@ -10,7 +10,7 @@ namespace DoorToHeaven.UI
     /// <summary>
     /// Annonce des tirs pendant le tour ennemi, placée sur le Canvas de l'interface, dans un bandeau sous « TOUR ENNEMI » :
     /// tirs des gardes (« Garde A tire sur Bravo (55 %) ») et tirs de réaction des soldats en vigilance
-    /// (« Bravo : tir de réaction sur Garde A (40 %) ») et rechargements (« Garde A recharge »). L'annonce reste affichée jusqu'à la suivante,
+    /// (« Bravo : tir de réaction sur Garde A (40 %) ») , rechargements (« Garde A recharge ») et grenades (« Garde A lance une grenade »). L'annonce reste affichée jusqu'à la suivante,
     /// et disparaît à la fin du tour ennemi.
     /// </summary>
     [DisallowMultipleComponent]
@@ -60,6 +60,7 @@ namespace DoorToHeaven.UI
             {
                 enemyTurn.ShotAnnounced += OnShotAnnounced;
                 enemyTurn.ReloadAnnounced += OnReloadAnnounced;
+                enemyTurn.GrenadeAnnounced += OnGrenadeAnnounced;
             }
             if (reactionFire != null)
             {
@@ -77,6 +78,7 @@ namespace DoorToHeaven.UI
             {
                 enemyTurn.ShotAnnounced -= OnShotAnnounced;
                 enemyTurn.ReloadAnnounced -= OnReloadAnnounced;
+                enemyTurn.GrenadeAnnounced -= OnGrenadeAnnounced;
             }
             if (reactionFire != null)
             {
@@ -92,6 +94,14 @@ namespace DoorToHeaven.UI
         public static string FormatEnemyShot(string shooterName, string targetName, int hitChance)
         {
             return $"{shooterName} tire sur {targetName} ({hitChance} %)";
+        }
+
+        /// <summary>Texte de l'annonce d'une grenade de garde : « Garde A lance une grenade (2 soldats visés) ».</summary>
+        public static string FormatGrenade(string throwerName, int soldiersInBlast)
+        {
+            return soldiersInBlast > 1
+                ? $"{throwerName} lance une grenade ({soldiersInBlast} soldats visés)"
+                : $"{throwerName} lance une grenade";
         }
 
         /// <summary>Texte de l'annonce d'un rechargement : « Garde A recharge ».</summary>
@@ -111,6 +121,14 @@ namespace DoorToHeaven.UI
             if (shooter != null && target != null)
             {
                 Show(FormatEnemyShot(shooter.DisplayName, target.DisplayName, hitChance));
+            }
+        }
+
+        private void OnGrenadeAnnounced(Unit thrower, int soldiersInBlast)
+        {
+            if (thrower != null)
+            {
+                Show(FormatGrenade(thrower.DisplayName, soldiersInBlast));
             }
         }
 

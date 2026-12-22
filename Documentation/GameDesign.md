@@ -348,7 +348,10 @@ Réglage : le malus de l'abri (20 par défaut) se modifie dans `Assets/Data/Sold
 
 - Un garde lance sa grenade, au lieu de tirer, si elle touche au moins 2 soldats, ou 1 seul soldat qu'il ne peut toucher au fusil qu'à moins de 40 %.
 - Jamais si la zone toucherait un autre garde.
-- Annonce « Garde X lance une grenade » et caméra, comme pour les tirs.
+- Annonce « Garde X lance une grenade (2 soldats visés) », caméra sur le point d'impact, puis le lancer.
+- Comme pour un tir, les soldats en vigilance qui surveillent le garde font leur tir de réaction juste avant le lancer.
+- Un garde dont le chargeur est vide peut lancer sa grenade au lieu de recharger.
+- Réglages (2 soldats, 40 %) dans le fichier d'équilibrage des gardes (EnemyBehavior_Guard, section « Grenade »).
 
 ### Livraisons
 

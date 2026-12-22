@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
+using DoorToHeaven.Vision;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -135,7 +136,7 @@ namespace DoorToHeaven.UI
             for (int i = 0; i < explosion.Victims.Count; i++)
             {
                 Unit victim = explosion.Victims[i];
-                if (victim != null)
+                if (victim != null && UnitVisibility.IsVisibleToPlayer(victim)) // brouillard de guerre : rien au-dessus d'un garde caché
                 {
                     Show("−" + explosion.Damage, victim.transform.position, damageColor);
                 }

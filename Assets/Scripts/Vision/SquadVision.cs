@@ -1,0 +1,210 @@
+using System;
+using System.Collections.Generic;
+using DoorToHeaven.Combat;
+using DoorToHeaven.Grid;
+using DoorToHeaven.Units;
+using UnityEngine;
+
+namespace DoorToHeaven.Vision
+{
+    /// <summary>
+    /// Brouillard de guerre (GameDesign, section « Brouillard de guerre »), placé sur "Squad" :
+    /// un garde est montré si au moins un soldat le voit (vision partagée par l'escouade, 20 cases, ligne de vue).
+    /// Pour tirer, le tireur doit toujours voir sa cible lui-même (TargetingController).
+    /// Recalcul seulement quand la vue peut changer : un personnage atteint une case ou s'arrête, un personnage
+    /// est éliminé, un rocher est détruit ; jamais à chaque image.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class SquadVision : MonoBehaviour
+    {
+        private const string LogPrefix = "[SquadVision] ";
+
+        [Tooltip("Grille de la scène. Si vide, elle est recherchée.")]
+        [SerializeField] private GridManager gridManager;
+        [Tooltip("Calques qui arrêtent la vue : sol (relief) et obstacles, comme pour le tir.")]
+        [SerializeField] private LayerMask sightBlockingLayers;
+        [Tooltip("Distance de vue des soldats, en cases.")]
+        [SerializeField, Min(1f)] private float visionRangeInCells = VisionRules.DefaultVisionRangeInCells;
+
+        private readonly List<Unit> soldiers = new List<Unit>();
+        private readonly List<UnitVisibility> enemies = new List<UnitVisibility>();
+        private readonly List<UnitMovement> movements = new List<UnitMovement>();
+        private readonly List<Unit> allUnits = new List<Unit>();
+        private readonly List<GridPosition> soldierCells = new List<GridPosition>();
+        private bool initialized;
+
+        /// <summary>Prévient que la liste des gardes vus a changé.</summary>
+        public event Action VisionChanged;
+
+        public float VisionRangeInCells => visionRangeInCells;
+
+        /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
+        public void Configure(GridManager grid, LayerMask sightBlockers, float rangeInCells = VisionRules.DefaultVisionRangeInCells)
+        {
+            gridManager = grid;
+            sightBlockingLayers = sightBlockers;
+            visionRangeInCells = rangeInCells;
+        }
+
+        /// <summary>
+        /// Montre un garde qui vient de se trahir (tir, grenade) même si aucun soldat ne le voit.
+        /// Il redevient caché au prochain recalcul où personne ne le voit.
+        /// </summary>
+        public void Reveal(Unit enemy)
+        {
+            if (enemy != null && enemy.TryGetComponent(out UnitVisibility visibility) && !visibility.IsVisible)
+            {
+                visibility.SetVisible(true);
+                Debug.Log(LogPrefix + $"{enemy.DisplayName} se trahit et apparaît.", enemy);
+                VisionChanged?.Invoke();
+            }
+        }
+
+        /// <summary>Recalcule tout de suite ce que voit l'escouade.</summary>
+        public void Refresh()
+        {
+            TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
+            if (grid == null)
+            {
+                return;
+            }
+
+            soldierCells.Clear();
+            for (int i = 0; i < soldiers.Count; i++)
+            {
+                if (TargetFinder.IsInPlay(soldiers[i]))
+                {
+                    soldierCells.Add(VisionRules.GetVisionCell(grid, soldiers[i]));
+                }
+            }
+
+            bool changed = false;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                UnitVisibility visibility = enemies[i];
+                if (visibility == null)
+                {
+                    continue;
+                }
+                Unit enemy = visibility.Unit;
+                if (!TargetFinder.IsInPlay(enemy))
+                {
+                    continue; // éliminé : il garde son état (sa chute reste visible s'il était vu)
+                }
+                bool seen = VisionRules.IsCellSeenByAny(grid, soldierCells, VisionRules.GetVisionCell(grid, enemy), visionRangeInCells, sightBlockingLayers);
+                if (seen != visibility.IsVisible)
+                {
+                    visibility.SetVisible(seen);
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
+                VisionChanged?.Invoke();
+            }
+        }
+
+        private void Awake()
+        {
+            if (gridManager == null)
+            {
+                gridManager = FindAnyObjectByType<GridManager>();
+            }
+        }
+
+        private void Start()
+        {
+            allUnits.AddRange(FindObjectsByType<Unit>());
+            for (int i = 0; i < allUnits.Count; i++)
+            {
+                Unit unit = allUnits[i];
+                if (unit.Team == UnitTeam.Enemy)
+                {
+                    if (!unit.TryGetComponent(out UnitVisibility visibility))
+                    {
+                        visibility = unit.gameObject.AddComponent<UnitVisibility>(); // garde sans composant : ajouté ici
+                    }
+                    enemies.Add(visibility);
+                }
+                else
+                {
+                    soldiers.Add(unit);
+                }
+
+                unit.Eliminated += OnUnitEliminated;
+                if (unit.TryGetComponent(out UnitMovement movement))
+                {
+                    movements.Add(movement);
+                    movement.CellReached += OnCellReached;
+                    movement.MovementFinished += OnMovementFinished;
+                }
+            }
+        }
+
+        private void OnEnable()
+        {
+            if (gridManager != null)
+            {
+                gridManager.CellChanged += OnGridCellChanged;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (gridManager != null)
+            {
+                gridManager.CellChanged -= OnGridCellChanged;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            for (int i = 0; i < allUnits.Count; i++)
+            {
+                if (allUnits[i] != null)
+                {
+                    allUnits[i].Eliminated -= OnUnitEliminated;
+                }
+            }
+            for (int i = 0; i < movements.Count; i++)
+            {
+                if (movements[i] != null)
+                {
+                    movements[i].CellReached -= OnCellReached;
+                    movements[i].MovementFinished -= OnMovementFinished;
+                }
+            }
+        }
+
+        // Premier calcul après les Start : les personnages sont alors placés sur la grille (6a : gardes cachés au départ).
+        private void LateUpdate()
+        {
+            if (!initialized)
+            {
+                initialized = true;
+                Refresh();
+            }
+        }
+
+        private void OnCellReached(UnitMovement movement, GridPosition cell)
+        {
+            Refresh();
+        }
+
+        private void OnMovementFinished(UnitMovement movement)
+        {
+            Refresh();
+        }
+
+        private void OnUnitEliminated(Unit unit)
+        {
+            Refresh();
+        }
+
+        private void OnGridCellChanged(GridPosition cell)
+        {
+            Refresh(); // rocher détruit : la vue a pu se dégager
+        }
+    }
+}

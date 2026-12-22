@@ -5,6 +5,7 @@ using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Units;
+using DoorToHeaven.Vision;
 using UnityEngine;
 
 namespace DoorToHeaven.AI
@@ -76,6 +77,7 @@ namespace DoorToHeaven.AI
         private readonly ShotPrediction grenadePrediction = new ShotPrediction();
 
         private bool lastMoveSucceeded;
+        private SquadVision vision;
 
         private bool IsEnemyPhase => turnManager != null && turnManager.Phase == TurnPhase.Enemy;
 
@@ -136,6 +138,7 @@ namespace DoorToHeaven.AI
             {
                 grenadeThrower = FindAnyObjectByType<GrenadeThrower>(); // facultatif : sans lui, pas de grenade
             }
+            vision = FindAnyObjectByType<SquadVision>(); // facultatif : sans lui, pas de brouillard de guerre
         }
 
         private void OnEnable()
@@ -208,6 +211,7 @@ namespace DoorToHeaven.AI
             }
 
             bool hasActed = false;
+            bool cameraOnEnemy = false;
             bool coverAlreadySought = false;
             // Garde-fou : un tour compte au plus quelques actions (2 points). Évite toute boucle sans fin.
             for (int step = 0; step < 4; step++)
@@ -284,9 +288,18 @@ namespace DoorToHeaven.AI
                     break;
                 }
 
-                if (!hasActed)
+                hasActed = true;
+
+                // Brouillard de guerre : un garde qui tire ou lance une grenade se trahit.
+                if (vision != null && (action == EnemyActionKind.Shoot || action == EnemyActionKind.ThrowGrenade))
                 {
-                    hasActed = true;
+                    vision.Reveal(enemy);
+                }
+
+                // La caméra ne se centre que sur un garde que le joueur voit (un garde caché agit sans être montré).
+                if (!cameraOnEnemy && UnitVisibility.IsVisibleToPlayer(enemy))
+                {
+                    cameraOnEnemy = true;
                     if (cameraController != null)
                     {
                         cameraController.FocusOn(enemy.transform.position);
@@ -332,8 +345,11 @@ namespace DoorToHeaven.AI
                     }
                     ammo.Reload();
                     Debug.Log(LogPrefix + $"{enemy.DisplayName} recharge ({ammo.Current}/{ammo.Max}).", enemy);
-                    ReloadAnnounced?.Invoke(enemy);
-                    yield return GameSpeedRules.WaitAfterAnnouncement(behavior.DelayAfterAnnouncement);
+                    if (UnitVisibility.IsVisibleToPlayer(enemy))
+                    {
+                        ReloadAnnounced?.Invoke(enemy);
+                        yield return GameSpeedRules.WaitAfterAnnouncement(behavior.DelayAfterAnnouncement);
+                    }
                 }
                 else if (action == EnemyActionKind.Shoot)
                 {
@@ -373,7 +389,10 @@ namespace DoorToHeaven.AI
                     {
                         break;
                     }
-                    yield return new WaitForSeconds(behavior.DelayAfterMove);
+                    if (UnitVisibility.IsVisibleToPlayer(enemy))
+                    {
+                        yield return new WaitForSeconds(behavior.DelayAfterMove);
+                    }
                 }
             }
 
@@ -396,7 +415,7 @@ namespace DoorToHeaven.AI
 
             points.TrySpend(cost);
             lastMoveSucceeded = true;
-            if (cameraController != null)
+            if (cameraController != null && UnitVisibility.IsVisibleToPlayer(enemy))
             {
                 cameraController.FocusOn(enemy.Grid != null ? enemy.Grid.GridToWorld(destination) : enemy.transform.position);
             }

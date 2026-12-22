@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Units;
+using DoorToHeaven.Vision;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -182,6 +183,11 @@ namespace DoorToHeaven.Combat
             }
         }
 
+        private static bool IsHiddenFromPlayer(Unit unit)
+        {
+            return !UnitVisibility.IsVisibleToPlayer(unit);
+        }
+
         private void OnDisable()
         {
             selection.SelectionChanged -= OnSelectionChanged;
@@ -290,6 +296,7 @@ namespace DoorToHeaven.Combat
             if (TargetStatus == GrenadeTargetStatus.Valid)
             {
                 thrower.CollectVictims(TargetCell, data.BlastRadius, previewUnits);
+                previewUnits.RemoveAll(IsHiddenFromPlayer); // brouillard de guerre : les gardes cachés ne sont pas annoncés
                 thrower.CollectDestructibleCovers(TargetCell, data.BlastRadius, previewCovers);
             }
             else

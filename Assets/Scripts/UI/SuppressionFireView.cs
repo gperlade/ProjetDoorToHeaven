@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
+using DoorToHeaven.Vision;
 using UnityEngine;
 
 namespace DoorToHeaven.UI
@@ -70,7 +71,8 @@ namespace DoorToHeaven.UI
             {
                 UnitSuppression suppression = suppressions[i];
                 bool firing = suppression != null && suppression.IsActive
-                    && TargetFinder.IsInPlay(suppression.Unit) && TargetFinder.IsInPlay(suppression.Source);
+                    && TargetFinder.IsInPlay(suppression.Unit) && TargetFinder.IsInPlay(suppression.Source)
+                    && UnitVisibility.IsVisibleToPlayer(suppression.Unit); // pas de traits vers un garde caché
                 if (!firing)
                 {
                     nextShotTimes[i] = -1f;

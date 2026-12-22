@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using DoorToHeaven.Combat;
+using DoorToHeaven.Vision;
 using UnityEngine;
 
 namespace DoorToHeaven.UI
@@ -119,6 +120,12 @@ namespace DoorToHeaven.UI
                     continue;
                 }
                 Transform unitTransform = activeStatuses[i].transform;
+                // Brouillard de guerre : pas de marqueur au-dessus d'un garde caché.
+                bool visible = UnitVisibility.IsVisibleToPlayer(unitTransform);
+                if (markers[i].gameObject.activeSelf != visible)
+                {
+                    markers[i].gameObject.SetActive(visible);
+                }
                 markers[i].SetPositionAndRotation(unitTransform.position + Vector3.up * (heightAboveFeet + bob), spin);
             }
         }

@@ -4,6 +4,7 @@ using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
+using DoorToHeaven.Vision;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -321,7 +322,7 @@ namespace DoorToHeaven.Combat
             for (int i = 0; i < enemies.Count; i++)
             {
                 Unit enemy = enemies[i];
-                if (TargetFinder.IsInPlay(enemy)
+                if (TargetFinder.IsInPlay(enemy) && UnitVisibility.IsVisibleToPlayer(enemy)
                     && OverwatchRules.IsCellWatched(grid, Watcher, Direction, ConeAngleDegrees, RangeInCells, enemy.GridPosition, sightBlockingLayers))
                 {
                     watchedEnemies.Add(enemy);

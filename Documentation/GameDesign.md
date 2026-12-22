@@ -140,7 +140,7 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 ### Ligne de vue et couverture
 
 - On ne peut viser qu'un ennemi en ligne de vue : un rayon depuis les yeux du tireur doit l'atteindre sans être arrêté par le relief ou un arbre.
-- Pas de brouillard de guerre : les ennemis sont toujours visibles.
+- Brouillard de guerre : un garde n'est montré que si un soldat le voit (section « Brouillard de guerre », modifié le 2026-12-22).
 - Couverture simple et directionnelle : un obstacle adjacent à la cible et situé entre elle et le tireur la protège.
   - Couverture partielle : rocher, ou bloc d'un niveau plus haut que la cible.
   - Couverture totale : arbre, ou bloc de 2 niveaux ou plus au-dessus de la cible.
@@ -171,7 +171,7 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 
 ### Plus tard
 
-- Brouillard de guerre. Classes, armes et compétences : section « Classes et compétences ». Grenades, rechargement et destruction des rochers : section « Arsenal ».
+- Classes, armes et compétences : section « Classes et compétences ». Grenades, rechargement et destruction des rochers : section « Arsenal ».
 
 ## Intelligence artificielle ennemie (validé le 2026-12-21)
 
@@ -447,6 +447,23 @@ Une compétence active et une passive par classe. Chaque compétence active a so
 - Les gardes qu'on ne verrait pas n'ont pas de trait ni de marqueur. Pas de chance de toucher affichée.
 - Actif pour tous les déplacements (normal, Assaut éclair, approche des Soins), pour que le joueur anticipe ses mouvements.
 - La ligne de vue étant symétrique, un garde relié par un trait pourra aussi voir le soldat sur cette case.
+
+## Brouillard de guerre (validé le 2026-12-22)
+
+- Distance de vue des soldats : 20 cases (comme la portée des fusils et la vue des gardes), avec la même ligne de vue que pour le tir.
+- Vision partagée : un garde vu par un soldat est montré à toute l'escouade. Pour lui tirer dessus, le tireur doit toujours le voir lui-même.
+- Au départ de la mission, tous les gardes sont cachés jusqu'à ce qu'un soldat les voie.
+- Un garde caché garde son modèle, sa barre de vie et ses marqueurs invisibles ; il existe et agit normalement.
+- La vue est recalculée à chaque case atteinte pendant un déplacement (soldat ou garde), à chaque élimination et quand un rocher est détruit : un garde apparaît dès qu'il entre dans le champ de vision.
+- Tour ennemi : un garde caché agit sans être montré (pas de caméra, pas d'annonce, pas de pause). Un garde qui tire ou lance une grenade **se trahit** : il apparaît, puis redevient caché au prochain recalcul où personne ne le voit (décidé par le développeur, à valider).
+- Aperçu des lignes de vue : traits seulement vers les gardes déjà repérés.
+- Grenades : le lancer reste possible vers une case non vue, les dégâts s'appliquent aux gardes cachés, mais rien ne les signale (ni cercle, ni nom, ni « −N »).
+- Plus tard (17b) : cases non vues assombries au sol, silhouette grise à la dernière position connue d'un garde sorti du champ de vision.
+
+| # | Contenu |
+|---|---|
+| 17a | Vision partagée, gardes cachés ou montrés, adaptations (tour ennemi, aperçus, marqueurs, grenades) |
+| 17b | Sol assombri hors de vue, silhouettes à la dernière position connue |
 
 ## Interface
 

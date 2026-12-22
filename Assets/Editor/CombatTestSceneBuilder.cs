@@ -9,6 +9,7 @@ using DoorToHeaven.Grid;
 using DoorToHeaven.Skills;
 using DoorToHeaven.UI;
 using DoorToHeaven.Units;
+using DoorToHeaven.Vision;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -299,6 +300,9 @@ namespace DoorToHeaven.EditorTools
             // Passifs qui agissent d'eux-mêmes (Symbiote du Jaffa : +1 point de vie au début de chaque tour).
             var passiveEffects = selection.gameObject.AddComponent<PassiveEffectsController>();
             passiveEffects.Configure(turnManager);
+
+            // Brouillard de guerre : les gardes ne sont montrés que si un soldat les voit (20 cases, ligne de vue).
+            selection.gameObject.AddComponent<SquadVision>().Configure(gridManager, (1 << groundLayer) | (1 << obstacleLayer));
 
             // Tirs de réaction des soldats en vigilance, pendant le déplacement des gardes.
             var reactionFire = selection.gameObject.AddComponent<ReactionFireController>();
@@ -854,10 +858,12 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<UnitAmmo>(root);
                     EnsureComponent<UnitGrenades>(root).Configure(grenade);
                     EnsureComponent<UnitSuppression>(root);
+                    EnsureComponent<UnitVisibility>(root);
                 },
                 existing => existing.GetComponent<UnitMovement>() != null && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
                     && existing.GetComponent<EliminationHandler>() != null && existing.GetComponent<UnitActionPoints>() != null
                     && existing.GetComponent<UnitSuppression>() != null
+                    && existing.GetComponent<UnitVisibility>() != null
                     && existing.GetComponent<UnitAmmo>() != null
                     && existing.TryGetComponent(out UnitGrenades grenades) && grenades.Grenade == grenade
                     && existing.TryGetComponent(out Combatant combatant) && combatant.Weapon == weapon && combatant.Aim == GuardAim);

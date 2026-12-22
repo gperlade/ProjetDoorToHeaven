@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Units;
+using DoorToHeaven.Vision;
 using UnityEngine;
 
 namespace DoorToHeaven.UI
@@ -156,6 +157,7 @@ namespace DoorToHeaven.UI
             }
 
             TargetFinder.FindVisibleTargetsFrom(grid, cell, enemies, combatant.Weapon.Range, sightBlockingLayers, visibleEnemies);
+            visibleEnemies.RemoveAll(IsHiddenFromPlayer); // brouillard de guerre : seulement les gardes déjà repérés
 
             // Des yeux du soldat (à la case d'arrivée) jusqu'au milieu du corps du garde, comme les rayons du tir.
             Vector3 eye = grid.GridToWorld(cell) + Vector3.up * LineOfSight.EyeHeight;
@@ -170,6 +172,11 @@ namespace DoorToHeaven.UI
                 }
             }
             HideLines(visibleEnemies.Count);
+        }
+
+        private static bool IsHiddenFromPlayer(Unit unit)
+        {
+            return !UnitVisibility.IsVisibleToPlayer(unit);
         }
 
         private LineRenderer GetLine(int index)

@@ -63,13 +63,13 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>Fin de mission : applique le bilan à la partie. Retourne false hors campagne ou si la mission est déjà terminée.</summary>
-        public static bool CompleteMission(MissionReport report, int durationDays)
+        public static bool CompleteMission(MissionReport report, int durationDays, FundingRules funding = null)
         {
             if (!IsMissionInProgress || Current == null)
             {
                 return false;
             }
-            CampaignRules.ApplyMissionResult(Current, report, durationDays);
+            CampaignRules.ApplyMissionResult(Current, report, durationDays, funding);
             IsMissionInProgress = false;
             pendingSquad.Clear();
             return true;

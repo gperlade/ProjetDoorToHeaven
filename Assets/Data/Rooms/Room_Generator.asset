@@ -20,5 +20,6 @@ MonoBehaviour:
   energy: 12
   buildCost: 200000
   buildDays: 6
+  upkeep: 20000
   floorColor: {r: 0.4, g: 0.34, b: 0.22, a: 1}
   interiorPrefab: {fileID: 1843840324292336496, guid: 2f9cfe64157640f4882b8da779d4219e, type: 3}

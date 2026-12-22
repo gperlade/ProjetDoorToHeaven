@@ -283,7 +283,7 @@ namespace DoorToHeaven.EditorTools
 
             // Haut, à gauche : base, date, budget, énergie et lits.
             RectTransform infoPanel = CombatTestSceneBuilder.CreateUiPanel("InfoPanel", root, uiLayer, new Vector2(0f, 1f),
-                new Vector2(margin, -margin), new Vector2(520f, 210f), panelColor);
+                new Vector2(margin, -margin), new Vector2(520f, 270f), panelColor); // date, budget, énergie, lits, confiance, financement
             Text title = CombatTestSceneBuilder.CreateUiText("TitleLabel", infoPanel, uiLayer, font, 30, FontStyle.Bold, TextAnchor.UpperLeft, "BASE DE COMMANDEMENT");
             CombatTestSceneBuilder.StretchInParent(title.rectTransform, new Vector2(22f, 0f), new Vector2(-22f, -14f));
             Text date = CombatTestSceneBuilder.CreateUiText("DateLabel", infoPanel, uiLayer, font, 26, FontStyle.Normal, TextAnchor.UpperLeft, "—");
@@ -295,7 +295,7 @@ namespace DoorToHeaven.EditorTools
 
             // Gauche : soldats.
             RectTransform soldiersPanel = CombatTestSceneBuilder.CreateUiPanel("SoldiersPanel", root, uiLayer, new Vector2(0f, 1f),
-                new Vector2(margin, -margin - 226f), new Vector2(520f, 330f), panelColor);
+                new Vector2(margin, -margin - 286f), new Vector2(520f, 330f), panelColor);
             Text soldiersTitle = CombatTestSceneBuilder.CreateUiText("SoldiersTitle", soldiersPanel, uiLayer, font, 26, FontStyle.Bold, TextAnchor.UpperLeft, "SOLDATS");
             CombatTestSceneBuilder.StretchInParent(soldiersTitle.rectTransform, new Vector2(22f, 0f), new Vector2(-22f, -14f));
             Text soldiers = CombatTestSceneBuilder.CreateUiText("SoldiersLabel", soldiersPanel, uiLayer, font, 22, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
@@ -345,7 +345,7 @@ namespace DoorToHeaven.EditorTools
 
             // Gauche, sous les soldats : vitesse du temps (étape 28).
             RectTransform clockPanel = CombatTestSceneBuilder.CreateUiPanel("ClockPanel", root, uiLayer, new Vector2(0f, 1f),
-                new Vector2(margin, -margin - 572f), new Vector2(520f, 76f), panelColor);
+                new Vector2(margin, -margin - 632f), new Vector2(520f, 76f), panelColor);
             Text clockTitle = CombatTestSceneBuilder.CreateUiText("ClockTitle", clockPanel, uiLayer, font, 22, FontStyle.Bold, TextAnchor.MiddleLeft, "TEMPS");
             CombatTestSceneBuilder.StretchInParent(clockTitle.rectTransform, new Vector2(22f, 0f), new Vector2(-22f, 0f));
             var speedButtons = new Button[BaseClock.SpeedLabels.Length];
@@ -357,7 +357,7 @@ namespace DoorToHeaven.EditorTools
 
             // Gauche, sous le temps : chantiers en cours.
             RectTransform projectsPanel = CombatTestSceneBuilder.CreateUiPanel("ProjectsPanel", root, uiLayer, new Vector2(0f, 1f),
-                new Vector2(margin, -margin - 664f), new Vector2(520f, 230f), panelColor);
+                new Vector2(margin, -margin - 724f), new Vector2(520f, 210f), panelColor);
             Text projectsTitle = CombatTestSceneBuilder.CreateUiText("ProjectsTitle", projectsPanel, uiLayer, font, 24, FontStyle.Bold, TextAnchor.UpperLeft, "CHANTIERS");
             CombatTestSceneBuilder.StretchInParent(projectsTitle.rectTransform, new Vector2(22f, 0f), new Vector2(-22f, -12f));
             Text projects = CombatTestSceneBuilder.CreateUiText("ProjectsLabel", projectsPanel, uiLayer, font, 20, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
@@ -417,6 +417,26 @@ namespace DoorToHeaven.EditorTools
             root.gameObject.AddComponent<BuildMenuHud>().Configure(settings, construction, build, buildLabel, buildList.gameObject,
                 entriesRect, entryTemplate, buildHint);
             root.gameObject.AddComponent<ConfirmDialogHud>().Configure(construction, confirmPanel, confirmMessage, confirmButton, cancelButton);
+
+            // Bilan mensuel (étape 29) et fin de campagne : fenêtre par-dessus tout, cachée au départ.
+            var reportWindow = new GameObject("FundingReportPanel", typeof(RectTransform)) { layer = uiLayer };
+            var reportWindowRect = (RectTransform)reportWindow.transform;
+            reportWindowRect.SetParent(root, false);
+            CombatTestSceneBuilder.StretchInParent(reportWindowRect, Vector2.zero, Vector2.zero);
+            reportWindow.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.6f);
+            RectTransform reportBox = CombatTestSceneBuilder.CreateUiPanel("FundingReportBox", reportWindowRect, uiLayer, new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(900f, 680f), OverlayColor);
+            Text fundingTitle = CombatTestSceneBuilder.CreateUiText("FundingReportTitle", reportBox, uiLayer, font, 34, FontStyle.Bold, TextAnchor.UpperCenter, string.Empty);
+            CombatTestSceneBuilder.StretchInParent(fundingTitle.rectTransform, new Vector2(30f, 0f), new Vector2(-30f, -24f));
+            Text fundingBody = CombatTestSceneBuilder.CreateUiText("FundingReportBody", reportBox, uiLayer, font, 24, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            fundingBody.horizontalOverflow = HorizontalWrapMode.Wrap;
+            fundingBody.lineSpacing = 1.15f;
+            CombatTestSceneBuilder.StretchInParent(fundingBody.rectTransform, new Vector2(50f, 110f), new Vector2(-50f, -90f));
+            Button fundingContinue = CombatTestSceneBuilder.CreateUiButton("FundingReportContinueButton", reportBox, uiLayer, font, new Vector2(0.5f, 0f),
+                new Vector2(0f, 26f), new Vector2(360f, 70f), MenuButtonColor, "CONTINUER", out Text fundingContinueLabel, 26);
+            reportWindow.SetActive(false);
+            root.gameObject.AddComponent<FundingReportHud>().Configure(settings, clock, reportWindow, fundingTitle, fundingBody,
+                fundingContinue, fundingContinueLabel);
             // La fenêtre de validation doit être dessinée en dernier (par-dessus les autres panneaux).
             confirmRect.SetAsLastSibling();
 

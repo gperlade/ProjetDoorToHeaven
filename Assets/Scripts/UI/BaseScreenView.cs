@@ -119,6 +119,8 @@ namespace DoorToHeaven.UI
                 Debug.LogWarning(LogPrefix + "Aucune partie chargée : partie d'essai non sauvegardée (lancez le jeu depuis la scène MainMenu).", this);
                 CampaignSession.Begin(CampaignRules.CreateNew(settings), 0);
             }
+            // Sauvegarde d'avant l'étape 29 : confiance de départ, premier bilan le mois suivant.
+            CampaignFunding.EnsureFunding(CampaignSession.Current, settings.FundingRules);
         }
 
         private void OnEnable()
@@ -161,7 +163,8 @@ namespace DoorToHeaven.UI
             nextSquad.AddRange(CampaignRules.ChooseMissionSquad(state, settings.MissionSquadSize));
 
             SetText(dateLabel, CampaignRules.FormatDate(state.CurrentDate) + " — " + CampaignRules.FormatTime(state.CurrentDate));
-            SetText(budgetLabel, "Budget : " + CampaignRules.FormatBudget(state.budget));
+            string budget = CampaignRules.FormatBudget(state.budget);
+            SetText(budgetLabel, "Budget : " + (state.budget < 0 ? $"<color=#FF7F6E>{budget}</color>" : budget));
             BaseRules.GetEnergy(state.facility.rooms, settings.FindRoom, out int produced, out int consumed);
             // Salles arrêtées faute d'énergie : leurs lits ne comptent pas, et sans salle de la porte on ne part pas en mission.
             BaseRules.GetDisabledRooms(state.facility.rooms, settings.FindRoom, disabledRooms);
@@ -172,7 +175,7 @@ namespace DoorToHeaven.UI
             {
                 energy += " " + BaseRules.FormatShortage(disabledRooms.Count);
             }
-            SetText(baseStatsLabel, energy + "\n" + BaseRules.FormatBeds(state.LivingSoldierCount, beds));
+            SetText(baseStatsLabel, energy + "\n" + BaseRules.FormatBeds(state.LivingSoldierCount, beds) + "\n" + CampaignFunding.FormatFundingLine(state));
             SetText(soldiersLabel, FormatSoldierList(state, GetClassName, nextSquad));
             SetText(reportLabel, "Dernière mission : " + CampaignRules.FormatMissionReport(state, state.lastMission));
             SetText(squadLabel, gateOperational

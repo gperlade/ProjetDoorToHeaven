@@ -18,5 +18,8 @@ MonoBehaviour:
   capacity: 0
   capacityLabel: 
   energy: -4
+  buildCost: 0
+  buildDays: 0
+  upkeep: 50000
   floorColor: {r: 0.3, g: 0.33, b: 0.4, a: 1}
   interiorPrefab: {fileID: 2452215781880582746, guid: 817b2638c17be174e92d3237310d5a6f, type: 3}

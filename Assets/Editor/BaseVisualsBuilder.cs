@@ -82,6 +82,8 @@ namespace DoorToHeaven.EditorTools
         /// Les 6 fiches de salles (valeurs proposées le 2026-12-22, modifiables dans l'Inspector).
         /// Prix et durées de construction (étape 28) : caserne 150 000 $ / 5 j, armurerie 120 000 $ / 4 j,
         /// infirmerie 180 000 $ / 6 j, générateur 200 000 $ / 6 j ; la porte et le commandement ne se construisent pas.
+        /// Entretien mensuel (étape 29) : caserne et armurerie 10 000 $, infirmerie 15 000 $, générateur 20 000 $,
+        /// porte 50 000 $, commandement 25 000 $.
         /// </summary>
         internal static RoomData[] GetOrCreateRooms()
         {
@@ -91,22 +93,22 @@ namespace DoorToHeaven.EditorTools
             {
                 GetOrCreateRoom(RoomType.Barracks, "Caserne",
                     "Logement des soldats. Le nombre de lits limite le nombre de soldats de la base (recrutement).",
-                    8, "lits", -2, 150000, 5, new Color(0.36f, 0.40f, 0.32f), root => BuildBarracks(root, colors)),
+                    8, "lits", -2, 150000, 5, 10000, new Color(0.36f, 0.40f, 0.32f), root => BuildBarracks(root, colors)),
                 GetOrCreateRoom(RoomType.Armory, "Armurerie",
                     "Stock des armes, armures et grenades. Les soldats y sont équipés avant une mission.",
-                    0, string.Empty, -2, 120000, 4, new Color(0.42f, 0.36f, 0.30f), root => BuildArmory(root, colors)),
+                    0, string.Empty, -2, 120000, 4, 10000, new Color(0.42f, 0.36f, 0.30f), root => BuildArmory(root, colors)),
                 GetOrCreateRoom(RoomType.Infirmary, "Infirmerie",
                     "Soins des soldats blessés au retour de mission.",
-                    2, "lits", -2, 180000, 6, new Color(0.55f, 0.62f, 0.66f), root => BuildInfirmary(root, colors)),
+                    2, "lits", -2, 180000, 6, 15000, new Color(0.55f, 0.62f, 0.66f), root => BuildInfirmary(root, colors)),
                 GetOrCreateRoom(RoomType.Generator, "Générateur",
                     "Produit l'énergie de la base. Chaque salle en consomme.",
-                    0, string.Empty, 12, 200000, 6, new Color(0.40f, 0.34f, 0.22f), root => BuildGenerator(root, colors)),
+                    0, string.Empty, 12, 200000, 6, 20000, new Color(0.40f, 0.34f, 0.22f), root => BuildGenerator(root, colors)),
                 GetOrCreateRoom(RoomType.GateRoom, "Salle de la porte",
                     "La porte des étoiles : départ et retour des missions.",
-                    0, string.Empty, -4, 0, 0, new Color(0.30f, 0.33f, 0.40f), root => BuildGateRoom(root, colors)),
+                    0, string.Empty, -4, 0, 0, 50000, new Color(0.30f, 0.33f, 0.40f), root => BuildGateRoom(root, colors)),
                 GetOrCreateRoom(RoomType.CommandCenter, "Salle de commandement",
                     "Composition des adresses, suivi des missions, rapports et budget.",
-                    0, string.Empty, -1, 0, 0, new Color(0.25f, 0.32f, 0.38f), root => BuildCommandCenter(root, colors))
+                    0, string.Empty, -1, 0, 0, 25000, new Color(0.25f, 0.32f, 0.38f), root => BuildCommandCenter(root, colors))
             };
         }
 
@@ -115,7 +117,7 @@ namespace DoorToHeaven.EditorTools
         // ------------------------------------------------------------------
 
         private static RoomData GetOrCreateRoom(RoomType type, string name, string description, int capacity, string capacityLabel,
-            int energy, long buildCost, int buildDays, Color floorColor, Action<GameObject> buildInterior)
+            int energy, long buildCost, int buildDays, long upkeep, Color floorColor, Action<GameObject> buildInterior)
         {
             string path = RoomsDataFolder + "/Room_" + type + ".asset";
             var room = AssetDatabase.LoadAssetAtPath<RoomData>(path);
@@ -135,6 +137,12 @@ namespace DoorToHeaven.EditorTools
                     room.SetInteriorPrefab(interior);
                     EditorUtility.SetDirty(room);
                 }
+                // Fiche créée avant l'étape 29 : on ajoute l'entretien mensuel (une valeur déjà réglée est gardée).
+                if (room.Upkeep <= 0 && upkeep > 0)
+                {
+                    room.SetUpkeep(upkeep);
+                    EditorUtility.SetDirty(room);
+                }
                 // Fiche créée avant l'étape 28 : on ajoute le prix de construction (un prix déjà réglé est gardé).
                 if (room.BuildCost <= 0 && buildCost > 0)
                 {
@@ -147,6 +155,7 @@ namespace DoorToHeaven.EditorTools
             room = ScriptableObject.CreateInstance<RoomData>();
             room.Configure(type, name, description, capacity, capacityLabel, energy, floorColor, interior);
             room.SetConstruction(buildCost, buildDays);
+            room.SetUpkeep(upkeep);
             AssetDatabase.CreateAsset(room, path);
             Debug.Log(LogPrefix + "Fiche de salle créée : " + path);
             return room;

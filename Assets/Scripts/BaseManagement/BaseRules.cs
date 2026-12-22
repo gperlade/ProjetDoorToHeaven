@@ -159,7 +159,7 @@ namespace DoorToHeaven.BaseManagement
             return $"Lits : {soldiers} / {beds}";
         }
 
-        /// <summary>Fiche d'une salle : rôle, taille, étage, capacité, énergie.</summary>
+        /// <summary>Fiche d'une salle : rôle, taille, étage, capacité, énergie, entretien mensuel.</summary>
         public static string FormatRoomDetails(RoomData data, BaseRoomRecord room)
         {
             if (data == null || room == null)
@@ -182,6 +182,10 @@ namespace DoorToHeaven.BaseManagement
             else if (data.Energy < 0)
             {
                 builder.Append($"\nÉnergie consommée : {-data.Energy}");
+            }
+            if (data.Upkeep > 0)
+            {
+                builder.Append($"\nEntretien : {Campaign.CampaignRules.FormatBudget(data.Upkeep)} par mois");
             }
             return builder.ToString();
         }

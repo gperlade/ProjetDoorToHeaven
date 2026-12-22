@@ -9,7 +9,9 @@ namespace DoorToHeaven.BaseManagement
     /// Horloge de la base (validé le 2026-12-22, comme dans XCOM) : le temps passe heure par heure pendant qu'on est à la base,
     /// et les chantiers avancent. Vitesses : pause, ×1 (1 heure par seconde), ×6, ×24 (1 jour par seconde).
     /// Le temps se met en pause tout seul quand un chantier se termine, pour que le joueur le remarque.
-    /// La partie est sauvegardée à chaque chantier terminé et quand le jeu est quitté.
+    /// Le 1er de chaque mois, le bilan mensuel est fait (CampaignFunding) : le temps se met en pause et reste arrêté
+    /// tant que le bilan n'a pas été lu, ou si la campagne est perdue.
+    /// La partie est sauvegardée à chaque chantier terminé, à chaque bilan et quand le jeu est quitté.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class BaseClock : MonoBehaviour
@@ -40,6 +42,15 @@ namespace DoorToHeaven.BaseManagement
 
         /// <summary>Prévient que des chantiers viennent de se terminer (la liste n'est valable que pendant l'appel).</summary>
         public event Action<IReadOnlyList<BaseProject>> ProjectsCompleted;
+
+        /// <summary>Prévient qu'un bilan mensuel attend d'être lu (CampaignState.pendingReports).</summary>
+        public event Action FundingReportReady;
+
+        /// <summary>Vrai quand le temps ne peut pas avancer : bilan à lire ou campagne perdue.</summary>
+        public static bool IsBlocked(CampaignState state)
+        {
+            return state != null && (state.campaignLost || (state.pendingReports != null && state.pendingReports.Count > 0));
+        }
 
         /// <summary>Prévient que la vitesse a changé.</summary>
         public event Action<int> SpeedChanged;
@@ -75,7 +86,7 @@ namespace DoorToHeaven.BaseManagement
         private void Update()
         {
             CampaignState state = CampaignSession.Current;
-            if (state == null || IsPaused)
+            if (state == null || IsPaused || IsBlocked(state))
             {
                 return;
             }
@@ -88,13 +99,21 @@ namespace DoorToHeaven.BaseManagement
             }
             pendingHours -= hours;
 
-            // Heure par heure : on s'arrête à la première heure où un chantier se termine.
+            // Heure par heure : on s'arrête à la première heure où un chantier se termine ou un bilan tombe.
             completedBuffer.Clear();
-            for (int i = 0; i < hours && completedBuffer.Count == 0; i++)
+            FundingRules funding = settings != null ? settings.FundingRules : null;
+            for (int i = 0; i < hours && completedBuffer.Count == 0 && !IsBlocked(state); i++)
             {
-                CampaignRules.AdvanceHours(state, 1, completedBuffer);
+                CampaignRules.AdvanceHours(state, 1, completedBuffer, funding);
             }
             TimeAdvanced?.Invoke();
+
+            if (IsBlocked(state))
+            {
+                Pause();
+                Save();
+                FundingReportReady?.Invoke();
+            }
 
             if (completedBuffer.Count == 0)
             {

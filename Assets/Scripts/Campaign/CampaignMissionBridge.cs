@@ -127,7 +127,7 @@ namespace DoorToHeaven.Campaign
                 }
             }
 
-            if (!CampaignSession.CompleteMission(report, settings.MissionDurationDays))
+            if (!CampaignSession.CompleteMission(report, settings.MissionDurationDays, settings.FundingRules))
             {
                 return;
             }

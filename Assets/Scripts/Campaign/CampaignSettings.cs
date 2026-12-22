@@ -56,6 +56,22 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Durée d'une démolition, en heures. Le remboursement est versé à la fin.")]
         [SerializeField, Min(0)] private int demolishHours = 6;
 
+        [Header("Budget (bilan le 1er de chaque mois)")]
+        [Tooltip("Financement mensuel à 100 % de confiance, en dollars.")]
+        [SerializeField, Min(0)] private long baseFunding = 600000;
+        [Tooltip("Confiance du gouvernement au début de la campagne, en pourcentage.")]
+        [SerializeField, Range(0, 100)] private int startingConfidence = 60;
+        [Tooltip("Confiance gagnée pour une mission réussie.")]
+        [SerializeField] private int victoryConfidence = 5;
+        [Tooltip("Confiance perdue pour une mission échouée (valeur négative).")]
+        [SerializeField] private int defeatConfidence = -10;
+        [Tooltip("Confiance perdue par soldat mort (valeur négative).")]
+        [SerializeField] private int deathConfidence = -3;
+        [Tooltip("Solde mensuelle d'un soldat vivant, en dollars.")]
+        [SerializeField, Min(0)] private long soldierPay = 5000;
+        [Tooltip("Nombre de bilans négatifs d'affilée qui mettent fin à la campagne.")]
+        [SerializeField, Range(1, 6)] private int negativeReportsForDefeat = 2;
+
         [Header("Missions")]
         [Tooltip("Jours qui passent pendant une mission.")]
         [SerializeField, Min(0)] private int missionDurationDays = 1;
@@ -86,6 +102,17 @@ namespace DoorToHeaven.Campaign
         /// <summary>Prix et durées du creusement et des couloirs, remboursement et durée des démolitions.</summary>
         public ConstructionPrices ConstructionPrices => new ConstructionPrices(
             digCost, digDays * BaseConstruction.HoursPerDay, corridorCost, corridorDays * BaseConstruction.HoursPerDay, demolishRefundPercent, demolishHours);
+
+        private FundingRules fundingRules;
+
+        /// <summary>Règles du budget (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
+        public FundingRules FundingRules => fundingRules ??= new FundingRules(baseFunding, startingConfidence, victoryConfidence,
+            defeatConfidence, deathConfidence, soldierPay, negativeReportsForDefeat, FindRoom);
+
+        private void OnValidate()
+        {
+            fundingRules = null;
+        }
 
         /// <summary>Fiche d'un type de salle (null si elle manque).</summary>
         public RoomData FindRoom(RoomType type)

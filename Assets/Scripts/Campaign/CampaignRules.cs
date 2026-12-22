@@ -46,7 +46,9 @@ namespace DoorToHeaven.Campaign
             {
                 soldiers.Add((soldier.name, CampaignSettings.GetClassId(soldier.soldierClass)));
             }
-            return CreateNew(settings.StartingBudget, settings.StartYear, settings.StartMonth, settings.StartDay, soldiers);
+            CampaignState state = CreateNew(settings.StartingBudget, settings.StartYear, settings.StartMonth, settings.StartDay, soldiers);
+            CampaignFunding.EnsureFunding(state, settings.FundingRules);
+            return state;
         }
 
         /// <summary>
@@ -82,8 +84,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>
         /// Fait passer le temps (heures) : la date avance, les chantiers progressent, les démolitions terminées sont remboursées.
         /// Les chantiers terminés sont ajoutés à completed (peut être null).
+        /// Avec les règles du budget (funding), les bilans des mois écoulés sont faits (CampaignFunding.ProcessMonths).
         /// </summary>
-        public static void AdvanceHours(CampaignState state, int hours, List<BaseProject> completed)
+        public static void AdvanceHours(CampaignState state, int hours, List<BaseProject> completed, FundingRules funding = null)
         {
             if (state == null || hours <= 0)
             {
@@ -95,6 +98,7 @@ namespace DoorToHeaven.Campaign
             int totalHours = state.hour + hours;
             state.day += totalHours / BaseConstruction.HoursPerDay;
             state.hour = totalHours % BaseConstruction.HoursPerDay;
+            CampaignFunding.ProcessMonths(state, funding);
         }
 
         public static SoldierRecord AddSoldier(CampaignState state, string name, string classId)
@@ -135,7 +139,7 @@ namespace DoorToHeaven.Campaign
         /// Applique le bilan d'une mission : les morts le sont définitivement, les survivants gagnent une mission,
         /// les jours passent, le compteur de victoires ou de défaites avance.
         /// </summary>
-        public static void ApplyMissionResult(CampaignState state, MissionReport report, int durationDays)
+        public static void ApplyMissionResult(CampaignState state, MissionReport report, int durationDays, FundingRules funding = null)
         {
             if (state == null || report == null)
             {
@@ -159,8 +163,17 @@ namespace DoorToHeaven.Campaign
                 }
             }
 
-            // Les chantiers continuent pendant la mission.
-            AdvanceHours(state, Math.Max(0, durationDays) * BaseConstruction.HoursPerDay, null);
+            // Confiance du gouvernement (avant que le temps passe : la mission compte dans le mois où elle a commencé).
+            int deaths = 0;
+            foreach (int id in report.deadSoldierIds)
+            {
+                SoldierRecord soldier = state.FindSoldier(id);
+                deaths += soldier != null && !soldier.IsAlive && report.sentSoldierIds.Contains(id) ? 1 : 0;
+            }
+            CampaignFunding.RecordMission(state, report.victory, deaths, funding);
+
+            // Les chantiers continuent pendant la mission ; un bilan mensuel peut tomber pendant ce temps.
+            AdvanceHours(state, Math.Max(0, durationDays) * BaseConstruction.HoursPerDay, null, funding);
             if (report.victory)
             {
                 state.missionsWon++;

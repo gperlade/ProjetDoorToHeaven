@@ -68,6 +68,31 @@ namespace DoorToHeaven.Campaign
         /// <summary>Ancien format (livraison 27) : salles. Reprises dans facility par CampaignRules.EnsureBaseLayout, puis vidées.</summary>
         public List<BaseRoomRecord> rooms = new List<BaseRoomRecord>();
 
+        // --- Budget (étape 29) : financement mensuel selon la confiance du gouvernement ---
+
+        /// <summary>Faux dans les sauvegardes d'avant l'étape 29 : CampaignRules.EnsureFunding initialise alors les champs du budget.</summary>
+        public bool fundingInitialized;
+
+        /// <summary>Confiance du gouvernement, de 0 à 100 % : le financement mensuel en dépend.</summary>
+        public int confidence;
+
+        /// <summary>Dernier mois financé (année × 12 + mois − 1). Le bilan suivant tombe le 1er du mois d'après.</summary>
+        public int lastFundedMonthIndex;
+
+        /// <summary>Missions de la période en cours (remises à zéro à chaque bilan).</summary>
+        public int periodVictories;
+        public int periodDefeats;
+        public int periodDeaths;
+
+        /// <summary>Nombre de bilans d'affilée terminés avec un budget négatif.</summary>
+        public int negativeReports;
+
+        /// <summary>Vrai quand la campagne est perdue (trop de bilans négatifs d'affilée).</summary>
+        public bool campaignLost;
+
+        /// <summary>Bilans mensuels pas encore lus par le joueur (un bilan tombé pendant une mission s'affiche au retour).</summary>
+        public List<FundingReport> pendingReports = new List<FundingReport>();
+
         /// <summary>Bilan de la dernière mission (vide avant la première).</summary>
         public MissionReport lastMission;
 

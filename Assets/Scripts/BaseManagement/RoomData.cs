@@ -36,6 +36,8 @@ namespace DoorToHeaven.BaseManagement
         [SerializeField, Min(0)] private long buildCost;
         [Tooltip("Durée de construction, en jours.")]
         [SerializeField, Min(0)] private int buildDays;
+        [Tooltip("Entretien payé à chaque bilan mensuel, en dollars (salle construite, même désactivée).")]
+        [SerializeField, Min(0)] private long upkeep;
 
         [Header("Présentation")]
         [Tooltip("Couleur du sol de la salle.")]
@@ -53,6 +55,7 @@ namespace DoorToHeaven.BaseManagement
         public GameObject InteriorPrefab => interiorPrefab;
         public long BuildCost => buildCost;
         public int BuildDays => buildDays;
+        public long Upkeep => upkeep;
         public bool IsUnique => BaseLayout.IsUnique(type);
         public Vector2Int Size => BaseLayout.GetRoomSize(type);
 
@@ -73,6 +76,12 @@ namespace DoorToHeaven.BaseManagement
         public void SetInteriorPrefab(GameObject interior)
         {
             interiorPrefab = interior;
+        }
+
+        /// <summary>Outils d'éditeur et tests : entretien mensuel.</summary>
+        public void SetUpkeep(long monthlyUpkeep)
+        {
+            upkeep = Math.Max(0, monthlyUpkeep);
         }
 
         /// <summary>Outils d'éditeur et tests : prix et durée de construction.</summary>

@@ -573,6 +573,30 @@ Vision d'ensemble et étapes : DevelopmentPlan.md, Phase 8.
 | Générateur | 200 000 $ | 6 jours |
 | Démolition | rend 50 % du prix (à la fin) | 6 heures |
 
+### Budget (validé le 2026-12-22)
+
+- Bilan le **1er de chaque mois** (comme XCOM), pour le mois écoulé. Premier bilan le 1er février 2027.
+- **Confiance du gouvernement** (0 à 100 %, 60 % au départ) : financement du mois = financement de base × confiance. Elle monte avec les victoires (+5), baisse avec les défaites (−10) et chaque soldat perdu (−3). Elle change dès la fin de la mission.
+- **Dépenses** du bilan : entretien de chaque salle construite (même désactivée ; une salle en chantier ne coûte rien) et solde de chaque soldat vivant.
+- **Fenêtre « BILAN MENSUEL »** : missions du mois, confiance, financement, entretien détaillé par type de salle, solde des soldats, bilan du mois (vert ou rouge), budget avant → après. Le temps se met en pause et reste arrêté tant qu'elle n'est pas fermée (CONTINUER). Un bilan tombé pendant une mission s'affiche au retour à la base.
+- **Budget négatif** : permis, mais plus rien ne se construit (budget insuffisant). Le budget s'affiche en rouge et le bilan prévient. **Deux bilans négatifs d'affilée** : le gouvernement met fin au programme, la campagne est perdue (fenêtre « CAMPAGNE PERDUE », retour au menu principal ; la sauvegarde perdue rouvre cette fenêtre). Un bilan positif remet le compte à zéro.
+- Pas de récompense directe de mission pour l'instant : elles viendront avec les missions.
+- Affichage en haut à gauche, sous les lits : « Confiance du gouvernement : 60 % » et « Prochain financement : 1 février 2027 ». La fiche d'une salle indique son entretien mensuel.
+- Valeurs proposées (modifiables : `CampaignSettings.asset` pour le financement, la confiance, la solde et le nombre de bilans négatifs ; fiches `Assets/Data/Rooms` pour l'entretien) :
+
+| Poste | Valeur |
+|---|---|
+| Financement de base (à 100 % de confiance) | 600 000 $ par mois |
+| Confiance de départ | 60 % (soit 360 000 $) |
+| Victoire / défaite / soldat perdu | +5 / −10 / −3 points de confiance |
+| Solde d'un soldat | 5 000 $ par mois |
+| Entretien : caserne, armurerie | 10 000 $ par mois chacune |
+| Entretien : infirmerie / générateur | 15 000 $ / 20 000 $ par mois |
+| Entretien : salle de la porte / commandement | 50 000 $ / 25 000 $ par mois |
+| Bilans négatifs d'affilée avant la fin | 2 |
+
+Au départ : 360 000 $ − 130 000 $ d'entretien − 30 000 $ de solde = **+200 000 $ par mois**.
+
 ## Interface
 
 - Informations affichées : nom du soldat sélectionné, ses points d'action restants, numéro du tour, bouton « Fin de tour ».

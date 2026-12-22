@@ -254,11 +254,14 @@ namespace DoorToHeaven.EditorTools
             Material healthBarMaterial = GetOrCreateMaterial("M_HealthBar", FindShaderOrThrow("Universal Render Pipeline/Unlit"), Color.white);
             WeaponData rifle = GetOrCreateStandardRifle();
             GrenadeData grenadeData = GetOrCreateGrenade();
-            GameObject soldierPrefab = GetOrCreateSoldierPrefab(unitLayer, characterMaterial, healthBarMaterial, rifle, GetOrCreateHunkerSettings(), grenadeData);
+            // Modèles 3D (Mixamo, Assets/Art/Characters) : import humanoïde et Animator Controller commun.
+            CharacterModelSetup.ConfigureImports();
+            RuntimeAnimatorController characterAnimator = CharacterModelSetup.GetOrCreateController();
+            GameObject soldierPrefab = GetOrCreateSoldierPrefab(unitLayer, characterMaterial, healthBarMaterial, rifle, GetOrCreateHunkerSettings(), grenadeData, characterAnimator);
             // Armures (GameDesign, « Armures ») : 2 points pour les gardes ; 1 point pour le Soldat et le Jaffa (classes).
             ArmorData guardArmor = GetOrCreateArmor("Armor_Guard", "Armure de garde", 2, "Armure lourde des gardes.");
             SoldierClassData[] soldierClasses = GetOrCreateSoldierClasses(rifle);
-            GameObject enemyPrefab = GetOrCreateEnemyPrefab(unitLayer, characterMaterial, healthBarMaterial, GetOrCreateGuardRifle(), grenadeData, guardArmor);
+            GameObject enemyPrefab = GetOrCreateEnemyPrefab(unitLayer, characterMaterial, healthBarMaterial, GetOrCreateGuardRifle(), grenadeData, guardArmor, characterAnimator);
             TurnManager turnManager = new GameObject("TurnManager").AddComponent<TurnManager>();
             turnManager.SetStartsWithDeployment(layout.DeploymentCells.Count > 0); // zone D dans le plan : la mission commence par le déploiement
             UnitSelectionController selection = CreateSquad(layout, gridManager, soldierPrefab, soldierClasses, mainCamera, unitLayer);
@@ -837,7 +840,7 @@ namespace DoorToHeaven.EditorTools
         /// Un prefab créé lors d'une étape précédente est complété avec les composants qui lui manquent.
         /// </summary>
         private static GameObject GetOrCreateSoldierPrefab(int unitLayer, Material soldierMaterial, Material healthBarMaterial, WeaponData weapon,
-            HunkerSettings hunkerSettings, GrenadeData grenade)
+            HunkerSettings hunkerSettings, GrenadeData grenade, RuntimeAnimatorController characterAnimator)
         {
             return GetOrCreateCharacterPrefab(UnitPrefabsFolder + "/Soldier_Placeholder.prefab", unitLayer, soldierMaterial,
                 root =>
@@ -857,8 +860,10 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<UnitSkills>(root);
                     EnsureComponent<UnitArmor>(root); // armure donnée par la classe
                     EnsureComponent<ArmorBar>(root).Configure(healthBarMaterial);
+                    CharacterModelSetup.AttachModel(root, CharacterModelSetup.SoldierModelPath, characterAnimator);
                 },
-                existing => existing.GetComponent<UnitMovement>() != null && existing.GetComponent<UnitActionPoints>() != null
+                existing => CharacterModelSetup.HasModelOrNone(existing, CharacterModelSetup.SoldierModelPath, characterAnimator)
+                    && existing.GetComponent<UnitMovement>() != null && existing.GetComponent<UnitActionPoints>() != null
                     && existing.GetComponent<UnitClass>() != null
                     && existing.GetComponent<UnitSkills>() != null
                     && existing.GetComponent<UnitArmor>() != null && existing.GetComponent<ArmorBar>() != null
@@ -876,7 +881,7 @@ namespace DoorToHeaven.EditorTools
         /// et précision propre (GameDesign).
         /// </summary>
         private static GameObject GetOrCreateEnemyPrefab(int unitLayer, Material bodyMaterial, Material healthBarMaterial, WeaponData weapon,
-            GrenadeData grenade, ArmorData armor)
+            GrenadeData grenade, ArmorData armor, RuntimeAnimatorController characterAnimator)
         {
             return GetOrCreateCharacterPrefab(UnitPrefabsFolder + "/Enemy_Placeholder.prefab", unitLayer, bodyMaterial,
                 root =>
@@ -894,8 +899,10 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<UnitVisibility>(root);
                     EnsureComponent<UnitArmor>(root).Configure(armor);
                     EnsureComponent<ArmorBar>(root).Configure(healthBarMaterial);
+                    CharacterModelSetup.AttachModel(root, CharacterModelSetup.GuardModelPath, characterAnimator);
                 },
-                existing => existing.GetComponent<UnitMovement>() != null && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
+                existing => CharacterModelSetup.HasModelOrNone(existing, CharacterModelSetup.GuardModelPath, characterAnimator)
+                    && existing.GetComponent<UnitMovement>() != null && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
                     && existing.GetComponent<EliminationHandler>() != null && existing.GetComponent<UnitActionPoints>() != null
                     && existing.GetComponent<UnitSuppression>() != null
                     && existing.GetComponent<UnitVisibility>() != null

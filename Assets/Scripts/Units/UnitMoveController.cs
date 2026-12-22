@@ -373,7 +373,7 @@ namespace DoorToHeaven.Units
             }
 
             // Les points ne sont dépensés que si le déplacement a bien commencé.
-            if (movement.StartMove(previewPath))
+            if (movement.StartMove(previewPath, assault || cost >= 2))
             {
                 if (assault)
                 {

@@ -22,6 +22,8 @@ namespace DoorToHeaven.Units
         [SerializeField] private Sprite portrait;
         [Tooltip("Rendu coloré du soldat. Si vide, le premier rendu enfant est utilisé.")]
         [SerializeField] private Renderer bodyRenderer;
+        [Tooltip("Teinte le rendu du corps avec la couleur du personnage (capsule provisoire). Désactivé pour les modèles 3D réalistes.")]
+        [SerializeField] private bool tintBody = true;
         [Tooltip("Grille sur laquelle le soldat se place. Si vide, la grille de la scène est recherchée.")]
         [SerializeField] private GridManager gridManager;
 
@@ -126,6 +128,17 @@ namespace DoorToHeaven.Units
             Eliminated?.Invoke(this);
         }
 
+        /// <summary>Outils d'éditeur : active ou coupe la teinte du corps (coupée pour les modèles 3D réalistes).</summary>
+        public void SetBodyTint(bool enabled)
+        {
+            tintBody = enabled;
+            if (!enabled)
+            {
+                bodyRenderer = null;
+            }
+            ApplyColor();
+        }
+
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(string unitName, Color unitColor, GridManager grid, UnitTeam unitTeam = UnitTeam.Player)
         {
@@ -190,6 +203,10 @@ namespace DoorToHeaven.Units
         /// </summary>
         private void ApplyColor()
         {
+            if (!tintBody)
+            {
+                return;
+            }
             if (bodyRenderer == null)
             {
                 bodyRenderer = GetComponentInChildren<Renderer>();

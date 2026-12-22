@@ -7,7 +7,7 @@ namespace DoorToHeaven.Combat
     /// <summary>
     /// Élimination d'un personnage, placé sur chaque personnage (à côté de Health).
     /// À 0 point de vie : la case est libérée tout de suite, les colliders sont coupés (plus de clic possible),
-    /// le personnage bascule au sol, puis disparaît.
+    /// le personnage tombe (animation de mort du modèle, ou bascule de la capsule provisoire), puis disparaît.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Health), typeof(Unit))]
@@ -44,7 +44,21 @@ namespace DoorToHeaven.Combat
             {
                 bodyCollider.enabled = false;
             }
-            StartCoroutine(FallAndDisappear());
+            // Modèle animé : l'animation de mort remplace la bascule de la capsule.
+            if (TryGetComponent(out UnitAnimator animated) && animated.HasAnimatedModel)
+            {
+                StartCoroutine(PlayDeathAndDisappear(animated.DeathDuration));
+            }
+            else
+            {
+                StartCoroutine(FallAndDisappear());
+            }
+        }
+
+        private IEnumerator PlayDeathAndDisappear(float deathDuration)
+        {
+            yield return new WaitForSeconds(deathDuration + lingerDuration);
+            gameObject.SetActive(false);
         }
 
         private IEnumerator FallAndDisappear()

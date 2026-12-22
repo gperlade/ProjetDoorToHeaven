@@ -445,7 +445,7 @@ namespace DoorToHeaven.AI
             }
 
             GridPosition destination = cellOptions[choice].Cell;
-            if (!reachableArea.TryGetPath(destination, path) || !movement.StartMove(path))
+            if (!reachableArea.TryGetPath(destination, path) || !movement.StartMove(path, true))
             {
                 Debug.LogWarning(LogPrefix + $"{enemy.DisplayName} ne peut pas aller en {destination}.", enemy);
                 yield break;
@@ -474,7 +474,7 @@ namespace DoorToHeaven.AI
         {
             lastMoveSucceeded = false;
             int cost = reachableArea.GetActionCost(destination);
-            if (cost <= 0 || !points.CanSpend(cost) || !reachableArea.TryGetPath(destination, path) || !movement.StartMove(path))
+            if (cost <= 0 || !points.CanSpend(cost) || !reachableArea.TryGetPath(destination, path) || !movement.StartMove(path, cost >= 2))
             {
                 Debug.LogWarning(LogPrefix + $"{enemy.DisplayName} ne peut pas aller en {destination}.", enemy);
                 yield break;

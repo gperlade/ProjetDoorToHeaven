@@ -511,6 +511,16 @@ Une compétence active et une passive par classe. Chaque compétence active a so
 - Lancement : bouton « COMMENCER LA MISSION (Entrée) » à la place de « FIN DE TOUR ». La touche Entrée qui lance la mission ne termine pas aussi le tour 1.
 - Une carte sans zone `D` commence directement au tour 1.
 
+## Rendu des personnages (validé le 2026-12-22)
+
+- Modèles 3D réalistes gratuits (Mixamo), téléchargés par le Game Director : un modèle pour tous les soldats, un modèle pour tous les gardes. Pas de distinction de classe sur le modèle.
+- Tenue réaliste : aucune couleur d'équipe n'est appliquée sur le modèle (la couleur du soldat reste utilisée dans l'interface).
+- Arme non visible pour l'instant.
+- Animations : attente debout, marche (déplacement à 1 point d'action), course (déplacement à 2 points, Assaut éclair, réaction à l'alerte), tir, accroupi à couvert, blessure, mort.
+- À l'arrêt, un personnage à côté d'une couverture (partielle ou totale) s'accroupit, tourné vers la meilleure couverture voisine. Il fait face à sa cible quand il tire, et regarde dans le sens de la marche quand il se déplace.
+- À la mort, l'animation de mort est jouée, puis le corps disparaît.
+- Taille des modèles : ramenés à 1,80 m (cases de 1 m).
+
 ## Interface
 
 - Informations affichées : nom du soldat sélectionné, ses points d'action restants, numéro du tour, bouton « Fin de tour ».

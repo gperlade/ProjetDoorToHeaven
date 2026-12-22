@@ -47,6 +47,9 @@ namespace DoorToHeaven.Units
         /// <summary>Vrai si le déplacement est arrêté sur une case en attendant Resume() ou Interrupt().</summary>
         public bool IsPaused { get; private set; }
 
+        /// <summary>Vrai pendant un déplacement en course (déplacement à 2 points d'action, Assaut éclair, alerte) : animation de course.</summary>
+        public bool IsSprinting { get; private set; }
+
         private void Awake()
         {
             unit = GetComponent<Unit>();
@@ -57,7 +60,7 @@ namespace DoorToHeaven.Units
         /// La case d'arrivée est réservée tout de suite, la case de départ libérée.
         /// Retourne false si le déplacement est impossible (déjà en mouvement, chemin invalide, case prise).
         /// </summary>
-        public bool StartMove(IReadOnlyList<GridPosition> path)
+        public bool StartMove(IReadOnlyList<GridPosition> path, bool sprint = false)
         {
             if (IsMoving || path == null || path.Count < 2 || unit.Grid == null || path[0] != unit.GridPosition)
             {
@@ -80,6 +83,7 @@ namespace DoorToHeaven.Units
 
             waypointIndex = 0;
             IsPaused = false;
+            IsSprinting = sprint;
             IsMoving = true;
             MovementStarted?.Invoke(this);
             return true;

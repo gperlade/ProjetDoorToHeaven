@@ -74,6 +74,7 @@
 | 22 | Fenêtre de détail (F1) : fiche complète au centre de l'écran, fenêtre bloquante (sauf Tab), sélection des gardes pour les consulter (règles dans GameDesign.md, section « Interface ») | Fait |
 | 23 | Armures : points d'armure, usure par les armes classiques, lance et grenades destructrices, critique qui ignore l'armure, barre d'armure (règles dans GameDesign.md, section « Classes et compétences ») | Fait |
 | 24 | Réaction à l'alerte : déplacement gratuit vers une couverture (4 cases) qui interrompt le tour du joueur, annonce « ENNEMIS REPÉRÉS », tirs de vigilance (règles dans GameDesign.md, section « Intelligence artificielle ennemie ») | Fait |
+| 25 | Rendu des personnages : modèles 3D réalistes (Mixamo) pour les soldats et les gardes, animations (attente, marche, course, tir, accroupi à couvert, blessure, mort) (règles dans GameDesign.md, section « Rendu des personnages ») | Fait |
 
 ## Étapes ultérieures
 
@@ -125,3 +126,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-22 | Fenêtre de détail F1 : fiche complète (état, caractéristiques, bonus de visée, armes, compétence, passif, effets), fenêtre centrée bloquante sauf Tab, garde sélectionnable pour consultation (anneau rouge) ; 176 tests automatiques |
 | 2026-12-22 | Armures : fichiers d'armure (Soldat et Jaffa 1 point, gardes 2), 3 dégâts classiques par point, lance Jaffa et grenades destructrices, critique qui ignore l'armure, « Absorbé », barre bleue, gardes qui visent le moins protégé ; 181 tests automatiques |
 | 2026-12-22 | Réaction à l'alerte : groupe alerté pendant le tour du joueur qui court à couvert (4 cases, gratuit), annonce et caméra sur les gardes visibles, vigilance déclenchée, réactions en chaîne ; 185 tests automatiques |
+| 2026-12-22 | Rendu des personnages : modèles Mixamo humanoïdes pour soldats et gardes, Animator commun, marche ou course selon le coût, accroupi face à la couverture, tir orienté vers la cible, blessure et mort animées ; 188 tests automatiques |

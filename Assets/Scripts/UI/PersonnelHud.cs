@@ -287,7 +287,7 @@ namespace DoorToHeaven.UI
 
         private void RefreshSoldiers(CampaignState state, int beds)
         {
-            ClearLines(soldierLines);
+            UiList.Clear(soldierLines);
             SetText(soldiersHeader, CampaignRecruitment.FormatBeds(state, beds)
                 + $"\nSolde : {CampaignRules.FormatBudget(settings.FundingRules.SoldierPay)} par soldat et par mois");
 
@@ -300,20 +300,20 @@ namespace DoorToHeaven.UI
                 }
                 living++;
                 int id = soldier.id;
-                AddRow(soldierLines, soldierTemplate, soldiersContent, CampaignRecruitment.FormatSoldier(soldier, GetClassName),
+                UiList.AddRow(soldierLines, soldierTemplate, soldiersContent, CampaignRecruitment.FormatSoldier(soldier, GetClassName),
                     () => RequestRename(id), () => RequestDismiss(id));
             }
             if (living == 0)
             {
-                AddLine(soldierLines, soldiersLineTemplate, soldiersContent, "Aucun soldat à la base.");
+                UiList.AddLine(soldierLines, soldiersLineTemplate, soldiersContent, "Aucun soldat à la base.");
             }
 
             if (state.incomingRecruits != null && state.incomingRecruits.Count > 0)
             {
-                AddLine(soldierLines, soldiersLineTemplate, soldiersContent, $"<b><color={HeadingColor}>EN ROUTE</color></b>");
+                UiList.AddLine(soldierLines, soldiersLineTemplate, soldiersContent, $"<b><color={HeadingColor}>EN ROUTE</color></b>");
                 foreach (IncomingRecruit recruit in state.incomingRecruits)
                 {
-                    AddLine(soldierLines, soldiersLineTemplate, soldiersContent, CampaignRecruitment.FormatIncoming(recruit, GetClassName));
+                    UiList.AddLine(soldierLines, soldiersLineTemplate, soldiersContent, CampaignRecruitment.FormatIncoming(recruit, GetClassName));
                 }
             }
 
@@ -326,10 +326,10 @@ namespace DoorToHeaven.UI
                 }
                 if (!memorialTitle)
                 {
-                    AddLine(soldierLines, soldiersLineTemplate, soldiersContent, $"<b><color={HeadingColor}>MÉMORIAL</color></b>");
+                    UiList.AddLine(soldierLines, soldiersLineTemplate, soldiersContent, $"<b><color={HeadingColor}>MÉMORIAL</color></b>");
                     memorialTitle = true;
                 }
-                AddLine(soldierLines, soldiersLineTemplate, soldiersContent,
+                UiList.AddLine(soldierLines, soldiersLineTemplate, soldiersContent,
                     $"<color={MemorialColor}>{CampaignRecruitment.FormatMemorial(state, soldier, GetClassName)}</color>");
             }
         }
@@ -413,7 +413,7 @@ namespace DoorToHeaven.UI
 
         private void RefreshCandidates(CampaignState state, int beds)
         {
-            ClearLines(candidateLines);
+            UiList.Clear(candidateLines);
             RecruitmentRules rules = settings.RecruitmentRules;
             SetText(recruitHeader, CampaignRecruitment.FormatBeds(state, beds) + "  —  Budget : " + CampaignRules.FormatBudget(state.budget)
                 + "\n" + CampaignRecruitment.FormatRecruitmentInfo(state, rules));
@@ -427,7 +427,7 @@ namespace DoorToHeaven.UI
                 {
                     refusal = check;
                 }
-                PersonnelRow row = AddRow(candidateLines, candidateTemplate, candidatesContent,
+                PersonnelRow row = UiList.AddRow(candidateLines, candidateTemplate, candidatesContent,
                     CampaignRecruitment.FormatCandidate(state.candidates[i], GetClassName), () => Recruit(index), null);
                 if (row != null && row.PrimaryButton != null)
                 {
@@ -436,7 +436,7 @@ namespace DoorToHeaven.UI
             }
             if (state.candidates.Count == 0)
             {
-                AddLine(candidateLines, candidatesLineTemplate, candidatesContent, "Plus de candidat ce mois-ci.");
+                UiList.AddLine(candidateLines, candidatesLineTemplate, candidatesContent, "Plus de candidat ce mois-ci.");
             }
 
             // Message : résultat du dernier recrutement, sinon la raison pour laquelle on ne peut pas recruter.
@@ -482,63 +482,6 @@ namespace DoorToHeaven.UI
             }
             Changed?.Invoke();
             Refresh();
-        }
-
-        private static PersonnelRow AddRow(List<GameObject> lines, PersonnelRow template, RectTransform parent, string text,
-            UnityEngine.Events.UnityAction primary, UnityEngine.Events.UnityAction secondary)
-        {
-            if (template == null || parent == null)
-            {
-                return null;
-            }
-            PersonnelRow row = Instantiate(template, parent);
-            row.gameObject.SetActive(true);
-            SetText(row.Label, text);
-            if (row.PrimaryButton != null)
-            {
-                row.PrimaryButton.gameObject.SetActive(primary != null);
-                if (primary != null)
-                {
-                    row.PrimaryButton.onClick.AddListener(primary);
-                }
-            }
-            if (row.SecondaryButton != null)
-            {
-                row.SecondaryButton.gameObject.SetActive(secondary != null);
-                if (secondary != null)
-                {
-                    row.SecondaryButton.onClick.AddListener(secondary);
-                }
-            }
-            lines.Add(row.gameObject);
-            return row;
-        }
-
-        private static void AddLine(List<GameObject> lines, Text template, RectTransform parent, string text)
-        {
-            if (template == null || parent == null)
-            {
-                return;
-            }
-            Text line = Instantiate(template, parent);
-            line.gameObject.SetActive(true);
-            line.text = text;
-            lines.Add(line.gameObject);
-        }
-
-        private static void ClearLines(List<GameObject> lines)
-        {
-            foreach (GameObject line in lines)
-            {
-                if (line != null)
-                {
-                    // Détaché tout de suite : la mise en page ne le compte plus (Destroy n'agit qu'en fin d'image).
-                    line.SetActive(false);
-                    line.transform.SetParent(null, false);
-                    Destroy(line);
-                }
-            }
-            lines.Clear();
         }
 
         private string GetClassName(string classId)

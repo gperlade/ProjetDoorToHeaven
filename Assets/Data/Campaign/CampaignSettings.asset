@@ -61,6 +61,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: dcf1ca1b65440d84bb9d781d44b1cdae, type: 2}
   - {fileID: 11400000, guid: 860ea5c8f6be59a49a6cadc3b585f56d, type: 2}
   - {fileID: 11400000, guid: 21e4afcc5b70bf740bafcbbee687f381, type: 2}
+  armoryCatalog: {fileID: 11400000, guid: de3a1104d9a413b47872aa1619f03f8b, type: 2}
   missionDurationDays: 1
   missionSquadSize: 4
   mainMenuScene: MainMenu

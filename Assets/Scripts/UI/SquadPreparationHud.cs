@@ -1,0 +1,520 @@
+using System;
+using System.Collections.Generic;
+using DoorToHeaven.BaseManagement;
+using DoorToHeaven.Campaign;
+using DoorToHeaven.Units;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace DoorToHeaven.UI
+{
+    /// <summary>
+    /// Fenêtre PRÉPARATION DE L'ÉQUIPE (étape 31, validé le 2026-12-22), ouverte par « COMPOSER LA PORTE ».
+    /// En haut, les emplacements de l'équipe (1 à 4 soldats) : on en choisit un, puis un soldat dans la liste de gauche.
+    /// À droite, l'équipement du soldat choisi : arme (catégorie autorisée par sa classe), armure, objet ; on change un objet
+    /// en le prenant dans le stock de l'armurerie, ou on l'achète. « LANCER LA MISSION » part vers la scène de combat.
+    /// Le temps est en pause tant que la fenêtre est ouverte.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class SquadPreparationHud : MonoBehaviour
+    {
+        private const string LogPrefix = "[SquadPreparationHud] ";
+        private const string MutedColor = "#8A8A8A";
+        private const string HighlightColor = "#E0B45A";
+        private const string SuccessColor = "#8CFF8C";
+        private const string ErrorColor = "#FF7F6E";
+
+        [SerializeField] private CampaignSettings settings;
+        [SerializeField] private BaseClock clock;
+        [SerializeField] private Button openButton;
+        [SerializeField] private GameObject panel;
+        [SerializeField] private Button cancelButton;
+        [SerializeField] private Button launchButton;
+        [SerializeField] private Text infoLabel;
+
+        [Header("Emplacements de l'équipe")]
+        [SerializeField] private Button[] slotButtons = Array.Empty<Button>();
+        [SerializeField] private Text[] slotLabels = Array.Empty<Text>();
+        [SerializeField] private Color slotColor = new Color(0.15f, 0.16f, 0.19f, 0.95f);
+        [SerializeField] private Color selectedSlotColor = new Color(0.40f, 0.29f, 0.08f, 0.95f);
+
+        [Header("Soldats")]
+        [SerializeField] private RectTransform soldiersContent;
+        [SerializeField] private PersonnelRow soldierTemplate;
+        [SerializeField] private Text soldiersLineTemplate;
+
+        [Header("Équipement")]
+        [SerializeField] private Text equipmentHeader;
+        [SerializeField] private RectTransform equipmentContent;
+        [SerializeField] private PersonnelRow equipmentTemplate;
+        [SerializeField] private Text equipmentLineTemplate;
+        [SerializeField] private Text messageLabel;
+        [SerializeField] private Button backButton;
+        [SerializeField] private Text backLabel;
+
+        private readonly List<GameObject> soldierLines = new List<GameObject>();
+        private readonly List<GameObject> equipmentLines = new List<GameObject>();
+        private readonly List<BaseRoomRecord> disabledRooms = new List<BaseRoomRecord>();
+        private readonly List<int> squad = new List<int>();
+        private int resumeSpeed = -1;
+        private int selectedSlot;
+        private bool choosing;
+        private EquipmentSlot choosingSlot;
+        private string lastMessage = string.Empty;
+
+        /// <summary>Prévient que l'équipe, l'équipement ou le budget ont changé.</summary>
+        public event Action Changed;
+
+        public bool IsOpen => panel != null && panel.activeSelf;
+
+        /// <summary>Réglages appliqués par les outils d'éditeur : fenêtre et emplacements.</summary>
+        public void Configure(CampaignSettings campaignSettings, BaseClock baseClock, Button open, GameObject panelRoot, Button cancel, Button launch,
+            Text info, Button[] slots, Text[] slotTexts, Color normalSlot, Color selectedSlot)
+        {
+            settings = campaignSettings;
+            clock = baseClock;
+            openButton = open;
+            panel = panelRoot;
+            cancelButton = cancel;
+            launchButton = launch;
+            infoLabel = info;
+            slotButtons = slots ?? Array.Empty<Button>();
+            slotLabels = slotTexts ?? Array.Empty<Text>();
+            slotColor = normalSlot;
+            selectedSlotColor = selectedSlot;
+        }
+
+        /// <summary>Réglages appliqués par les outils d'éditeur : listes des soldats et de l'équipement.</summary>
+        public void ConfigureLists(RectTransform soldiersParent, PersonnelRow soldierRow, Text soldiersLine, Text equipmentTitle,
+            RectTransform equipmentParent, PersonnelRow equipmentRow, Text equipmentLine, Text message, Button back, Text backText)
+        {
+            soldiersContent = soldiersParent;
+            soldierTemplate = soldierRow;
+            soldiersLineTemplate = soldiersLine;
+            equipmentHeader = equipmentTitle;
+            equipmentContent = equipmentParent;
+            equipmentTemplate = equipmentRow;
+            equipmentLineTemplate = equipmentLine;
+            messageLabel = message;
+            backButton = back;
+            backLabel = backText;
+        }
+
+        private void Awake()
+        {
+            panel?.SetActive(false);
+            soldierTemplate?.gameObject.SetActive(false);
+            soldiersLineTemplate?.gameObject.SetActive(false);
+            equipmentTemplate?.gameObject.SetActive(false);
+            equipmentLineTemplate?.gameObject.SetActive(false);
+        }
+
+        private void OnEnable()
+        {
+            openButton?.onClick.AddListener(Open);
+            cancelButton?.onClick.AddListener(Close);
+            launchButton?.onClick.AddListener(Launch);
+            backButton?.onClick.AddListener(OnBack);
+            for (int i = 0; i < slotButtons.Length; i++)
+            {
+                int slot = i;
+                slotButtons[i]?.onClick.AddListener(() => SelectSlot(slot));
+            }
+        }
+
+        private void OnDisable()
+        {
+            openButton?.onClick.RemoveListener(Open);
+            cancelButton?.onClick.RemoveListener(Close);
+            launchButton?.onClick.RemoveListener(Launch);
+            backButton?.onClick.RemoveListener(OnBack);
+            foreach (Button slot in slotButtons)
+            {
+                slot?.onClick.RemoveAllListeners();
+            }
+        }
+
+        private void Update()
+        {
+            if (IsOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                if (choosing)
+                {
+                    OnBack();
+                }
+                else
+                {
+                    Close();
+                }
+            }
+        }
+
+        public void Open()
+        {
+            CampaignState state = CampaignSession.Current;
+            if (state == null || settings == null || panel == null || BaseClock.IsBlocked(state))
+            {
+                return;
+            }
+            if (clock != null)
+            {
+                resumeSpeed = clock.SpeedIndex;
+                clock.Pause();
+            }
+            CampaignArmory.EnsureArmory(state, settings.ArmoryRules);
+            CampaignArmory.EnsureSquad(state, settings.MissionSquadSize);
+            int freeSlot = state.squadSlots.IndexOf(0);
+            selectedSlot = freeSlot >= 0 ? freeSlot : 0; // premier emplacement libre, sinon le premier
+            choosing = false;
+            lastMessage = string.Empty;
+            panel.SetActive(true);
+            panel.transform.SetAsLastSibling();
+            Refresh();
+        }
+
+        public void Close()
+        {
+            panel?.SetActive(false);
+            Save();
+            if (clock != null && resumeSpeed > 0)
+            {
+                clock.SetSpeed(resumeSpeed);
+            }
+            resumeSpeed = -1;
+            Changed?.Invoke();
+        }
+
+        private void Launch()
+        {
+            CampaignState state = CampaignSession.Current;
+            if (state == null)
+            {
+                return;
+            }
+            CampaignArmory.GetSquad(state, squad);
+            if (squad.Count == 0 || !IsGateOperational(state))
+            {
+                return;
+            }
+            Save();
+            CampaignSession.BeginMission(squad);
+            SceneManager.LoadScene(settings.MissionScene);
+        }
+
+        private void SelectSlot(int slot)
+        {
+            selectedSlot = slot;
+            choosing = false;
+            lastMessage = string.Empty;
+            Refresh();
+        }
+
+        /// <summary>RETOUR (liste d'objets → résumé) ou RETIRER DE L'ÉQUIPE (résumé).</summary>
+        private void OnBack()
+        {
+            CampaignState state = CampaignSession.Current;
+            if (state == null)
+            {
+                return;
+            }
+            if (choosing)
+            {
+                choosing = false;
+            }
+            else
+            {
+                CampaignArmory.ClearSlot(state, selectedSlot);
+                NotifyChanged();
+            }
+            lastMessage = string.Empty;
+            Refresh();
+        }
+
+        // ------------------------------------------------------------------
+        // Affichage
+        // ------------------------------------------------------------------
+
+        private void Refresh()
+        {
+            CampaignState state = CampaignSession.Current;
+            if (state == null || settings == null || !IsOpen)
+            {
+                return;
+            }
+            ArmoryRules rules = settings.ArmoryRules;
+            bool armoryActive = IsArmoryActive(state);
+            RefreshSlots(state, rules);
+            RefreshSoldiers(state);
+            RefreshEquipment(state, rules, armoryActive);
+
+            CampaignArmory.GetSquad(state, squad);
+            bool gate = IsGateOperational(state);
+            SetText(infoLabel, $"Budget : {CampaignRules.FormatBudget(state.budget)}     Équipe : {squad.Count} / {state.squadSlots.Count}"
+                + (armoryActive ? string.Empty : $"\n<color={ErrorColor}>Armurerie absente ou désactivée : équipement et achats impossibles.</color>")
+                + (gate ? string.Empty : $"\n<color={ErrorColor}>Salle de la porte désactivée : départ impossible.</color>"));
+            if (launchButton != null)
+            {
+                launchButton.interactable = squad.Count > 0 && gate;
+            }
+        }
+
+        private void RefreshSlots(CampaignState state, ArmoryRules rules)
+        {
+            for (int i = 0; i < slotButtons.Length; i++)
+            {
+                bool exists = i < state.squadSlots.Count;
+                slotButtons[i]?.gameObject.SetActive(exists);
+                if (!exists)
+                {
+                    continue;
+                }
+                SoldierRecord soldier = state.squadSlots[i] != 0 ? state.FindSoldier(state.squadSlots[i]) : null;
+                string text = soldier != null
+                    ? $"<b>{i + 1}. {CampaignRecruitment.FormatName(soldier.name, soldier.nationality, soldier.formerGod)}</b>\n{GetClassName(soldier.classId)}\n{CampaignArmory.FormatEquipment(soldier, rules)}"
+                    : $"<b>{i + 1}. Emplacement libre</b>\n<color={MutedColor}>Choisissez un soldat dans la liste.</color>";
+                if (i < slotLabels.Length)
+                {
+                    SetText(slotLabels[i], text);
+                }
+                if (slotButtons[i] != null && slotButtons[i].targetGraphic != null)
+                {
+                    slotButtons[i].targetGraphic.color = i == selectedSlot ? selectedSlotColor : slotColor;
+                }
+            }
+        }
+
+        private void RefreshSoldiers(CampaignState state)
+        {
+            UiList.Clear(soldierLines);
+            foreach (SoldierRecord soldier in state.soldiers)
+            {
+                if (!soldier.IsAlive)
+                {
+                    continue;
+                }
+                string line = $"{CampaignRecruitment.FormatName(soldier.name, soldier.nationality, soldier.formerGod)} — {GetClassName(soldier.classId)}";
+                int slot = CampaignArmory.FindSlot(state, soldier.id);
+                if (!soldier.IsAvailable)
+                {
+                    UiList.AddRow(soldierLines, soldierTemplate, soldiersContent, $"<color={MutedColor}>{line} — blessé</color>", null, null);
+                }
+                else if (slot >= 0)
+                {
+                    UiList.AddRow(soldierLines, soldierTemplate, soldiersContent, $"<color={HighlightColor}>{line} — emplacement {slot + 1}</color>", null, null);
+                }
+                else
+                {
+                    int id = soldier.id;
+                    PersonnelRow row = UiList.AddRow(soldierLines, soldierTemplate, soldiersContent, line, () => ChooseSoldier(id), null);
+                    row?.SetButtonTexts("CHOISIR", null);
+                }
+            }
+            if (soldierLines.Count == 0)
+            {
+                UiList.AddLine(soldierLines, soldiersLineTemplate, soldiersContent, "Aucun soldat à la base.");
+            }
+        }
+
+        private void RefreshEquipment(CampaignState state, ArmoryRules rules, bool armoryActive)
+        {
+            UiList.Clear(equipmentLines);
+            int soldierId = selectedSlot < state.squadSlots.Count ? state.squadSlots[selectedSlot] : 0;
+            SoldierRecord soldier = soldierId != 0 ? state.FindSoldier(soldierId) : null;
+            if (soldier == null)
+            {
+                choosing = false;
+                SetText(equipmentHeader, $"Emplacement {selectedSlot + 1} libre");
+                UiList.AddLine(equipmentLines, equipmentLineTemplate, equipmentContent, "Choisissez un soldat dans la liste de gauche.");
+                backButton?.gameObject.SetActive(false);
+                SetText(messageLabel, lastMessage);
+                return;
+            }
+
+            string name = CampaignRecruitment.FormatName(soldier.name, soldier.nationality, soldier.formerGod);
+            backButton?.gameObject.SetActive(true);
+            if (!choosing)
+            {
+                SetText(equipmentHeader, $"{name} — {GetClassName(soldier.classId)}\n<color={MutedColor}>{CampaignArmory.FormatAllowedCategories(rules, soldier.classId)}</color>");
+                SetText(backLabel, "RETIRER DE L'ÉQUIPE");
+                AddSlotRow(state, soldier, EquipmentSlot.Weapon, rules);
+                AddSlotRow(state, soldier, EquipmentSlot.Armor, rules);
+                AddSlotRow(state, soldier, EquipmentSlot.Item, rules);
+            }
+            else
+            {
+                SetText(equipmentHeader, $"{CampaignArmory.GetSlotName(choosingSlot)} pour {name}"
+                    + (choosingSlot == EquipmentSlot.Weapon ? $"\n<color={MutedColor}>{CampaignArmory.FormatAllowedCategories(rules, soldier.classId)}</color>" : string.Empty));
+                SetText(backLabel, "RETOUR");
+                AddChoices(state, soldier, rules, armoryActive);
+            }
+            SetText(messageLabel, lastMessage);
+        }
+
+        private void AddSlotRow(CampaignState state, SoldierRecord soldier, EquipmentSlot slot, ArmoryRules rules)
+        {
+            PersonnelRow row = UiList.AddRow(equipmentLines, equipmentTemplate, equipmentContent,
+                CampaignArmory.FormatSlotLine(soldier, slot, rules), () => StartChoosing(slot), null);
+            row?.SetButtonTexts("CHANGER", null);
+        }
+
+        private void AddChoices(CampaignState state, SoldierRecord soldier, ArmoryRules rules, bool armoryActive)
+        {
+            string current = CampaignArmory.GetEquipped(soldier, choosingSlot);
+            int id = soldier.id;
+            if (choosingSlot != EquipmentSlot.Weapon)
+            {
+                string none = choosingSlot == EquipmentSlot.Armor ? "Aucune armure" : "Aucun objet";
+                PersonnelRow noneRow = UiList.AddRow(equipmentLines, equipmentTemplate, equipmentContent,
+                    string.IsNullOrEmpty(current) ? $"<color={HighlightColor}>{none} — équipé</color>" : none, () => Equip(id, string.Empty), null);
+                noneRow?.SetButtonTexts("ÉQUIPER", null);
+                SetInteractable(noneRow?.PrimaryButton, CampaignArmory.CheckEquip(state, id, choosingSlot, string.Empty, rules, armoryActive) == EquipCheck.Ok);
+            }
+
+            int shown = 0;
+            foreach (ArmoryOffer offer in rules.Offers)
+            {
+                if (offer.Slot != choosingSlot || (offer.Slot == EquipmentSlot.Weapon && !rules.IsWeaponAllowed(soldier.classId, offer)))
+                {
+                    continue;
+                }
+                shown++;
+                string itemId = offer.Id;
+                string text = CampaignArmory.FormatOffer(state, offer);
+                if (itemId == current)
+                {
+                    text = $"<color={HighlightColor}>{text} — équipé</color>";
+                }
+                PersonnelRow row = UiList.AddRow(equipmentLines, equipmentTemplate, equipmentContent, text,
+                    () => Equip(id, itemId), offer.ForSale ? () => Buy(itemId) : (UnityEngine.Events.UnityAction)null);
+                row?.SetButtonTexts("ÉQUIPER", "ACHETER");
+                SetInteractable(row?.PrimaryButton, CampaignArmory.CheckEquip(state, id, choosingSlot, itemId, rules, armoryActive) == EquipCheck.Ok);
+                SetInteractable(row?.SecondaryButton, CampaignArmory.CheckBuy(state, itemId, rules, armoryActive) == BuyCheck.Ok);
+            }
+            if (shown == 0)
+            {
+                UiList.AddLine(equipmentLines, equipmentLineTemplate, equipmentContent, "Rien de disponible dans cette catégorie.");
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Actions
+        // ------------------------------------------------------------------
+
+        private void ChooseSoldier(int soldierId)
+        {
+            CampaignState state = CampaignSession.Current;
+            if (state != null && CampaignArmory.AssignToSlot(state, selectedSlot, soldierId))
+            {
+                choosing = false;
+                lastMessage = string.Empty;
+                NotifyChanged();
+            }
+            Refresh();
+        }
+
+        private void StartChoosing(EquipmentSlot slot)
+        {
+            choosing = true;
+            choosingSlot = slot;
+            lastMessage = string.Empty;
+            Refresh();
+        }
+
+        private void Equip(int soldierId, string itemId)
+        {
+            CampaignState state = CampaignSession.Current;
+            if (state == null)
+            {
+                return;
+            }
+            EquipCheck check = CampaignArmory.TryEquip(state, soldierId, choosingSlot, itemId, settings.ArmoryRules, IsArmoryActive(state));
+            if (check == EquipCheck.Ok)
+            {
+                string name = string.IsNullOrEmpty(itemId) ? "Emplacement vidé" : CampaignArmory.GetItemName(settings.ArmoryRules, itemId) + " équipé";
+                lastMessage = $"<color={SuccessColor}>{name}.</color>";
+                choosing = false;
+                NotifyChanged();
+            }
+            else
+            {
+                lastMessage = $"<color={ErrorColor}>{CampaignArmory.FormatCheck(check)}</color>";
+            }
+            Refresh();
+        }
+
+        private void Buy(string itemId)
+        {
+            CampaignState state = CampaignSession.Current;
+            if (state == null)
+            {
+                return;
+            }
+            BuyCheck check = CampaignArmory.TryBuy(state, itemId, settings.ArmoryRules, IsArmoryActive(state));
+            if (check == BuyCheck.Ok)
+            {
+                ArmoryOffer offer = settings.ArmoryRules.Find(itemId);
+                lastMessage = $"<color={SuccessColor}>Acheté : {offer.DisplayName} (−{CampaignRules.FormatBudget(offer.Price)}).</color>";
+                NotifyChanged();
+            }
+            else
+            {
+                lastMessage = $"<color={ErrorColor}>{CampaignArmory.FormatCheck(check)}</color>";
+            }
+            Refresh();
+        }
+
+        // ------------------------------------------------------------------
+        // Outils
+        // ------------------------------------------------------------------
+
+        private void NotifyChanged()
+        {
+            Save();
+            Changed?.Invoke();
+        }
+
+        private void Save()
+        {
+            if (settings != null && CampaignSession.ActiveSlot > 0 && !CampaignSession.Save(settings.SaveSlotCount))
+            {
+                Debug.LogWarning(LogPrefix + "La sauvegarde automatique a échoué.", this);
+            }
+        }
+
+        private bool IsArmoryActive(CampaignState state)
+        {
+            BaseRules.GetDisabledRooms(state.facility.rooms, settings.FindRoom, disabledRooms);
+            return BaseRules.HasActiveRoom(state.facility.rooms, RoomType.Armory, disabledRooms);
+        }
+
+        private bool IsGateOperational(CampaignState state)
+        {
+            BaseRules.GetDisabledRooms(state.facility.rooms, settings.FindRoom, disabledRooms);
+            return BaseRules.HasActiveRoom(state.facility.rooms, RoomType.GateRoom, disabledRooms);
+        }
+
+        private string GetClassName(string classId)
+        {
+            SoldierClassData classData = settings.FindClass(classId);
+            return classData != null ? classData.DisplayName : classId;
+        }
+
+        private static void SetInteractable(Button button, bool interactable)
+        {
+            if (button != null)
+            {
+                button.interactable = interactable;
+            }
+        }
+
+        private static void SetText(Text label, string value)
+        {
+            if (label != null)
+            {
+                label.text = value;
+            }
+        }
+    }
+}

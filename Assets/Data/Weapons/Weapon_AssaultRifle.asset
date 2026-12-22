@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Weapon_AssaultRifle
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.WeaponData
   displayName: Fusil d'assaut
+  category: 1
   minDamage: 3
   maxDamage: 5
   range: 20
@@ -23,3 +24,4 @@ MonoBehaviour:
   aimModifier: 0
   closeRangeBonus: 0
   closeRangeCells: 6
+  destroysArmor: 0

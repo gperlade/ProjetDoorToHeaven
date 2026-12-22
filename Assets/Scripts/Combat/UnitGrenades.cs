@@ -15,6 +15,9 @@ namespace DoorToHeaven.Combat
         [Tooltip("Caractéristiques de la grenade. Si vide, valeurs par défaut.")]
         [SerializeField] private GrenadeData grenade;
 
+        // Faux : le soldat n'emporte pas de grenade (objet choisi à la préparation de l'équipe, étape 31).
+        private bool carried = true;
+
         // -1 : aucune grenade lancée, le personnage a encore toutes celles du départ.
         private int thrown = -1;
 
@@ -31,7 +34,10 @@ namespace DoorToHeaven.Combat
         public int Remaining => Mathf.Max(0, StartingCount - Mathf.Max(0, thrown));
 
         /// <summary>Grenades au début de la mission : celles du fichier, ou celles du passif Gadgets (Scientifique).</summary>
-        public int StartingCount => PassiveRules.GetStartingGrenades(OwnerUnit, Data.GrenadesPerUnit);
+        public int StartingCount => carried ? PassiveRules.GetStartingGrenades(OwnerUnit, Data.GrenadesPerUnit) : 0;
+
+        /// <summary>Vrai si au moins une grenade a été lancée pendant la mission.</summary>
+        public bool HasThrown => thrown > 0;
 
         private Unit ownerUnit;
         private Unit OwnerUnit => ownerUnit != null ? ownerUnit : ownerUnit = GetComponent<Unit>();
@@ -42,6 +48,18 @@ namespace DoorToHeaven.Combat
         public void Configure(GrenadeData grenadeData)
         {
             grenade = grenadeData;
+        }
+
+        /// <summary>Objet choisi à la préparation de l'équipe : une grenade (son fichier), ou null pour ne rien emporter.</summary>
+        public void SetLoadout(GrenadeData grenadeData)
+        {
+            carried = grenadeData != null;
+            if (grenadeData != null)
+            {
+                grenade = grenadeData;
+            }
+            thrown = -1;
+            Changed?.Invoke(this);
         }
 
         /// <summary>Retire une grenade. Retourne false, sans rien changer, s'il n'en reste plus.</summary>

@@ -270,7 +270,7 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>
         /// Renvoie un soldat vivant : il quitte la base définitivement (retiré de la liste : son lit est libéré,
-        /// sa solde n'est plus payée). Les morts restent au mémorial.
+        /// sa solde n'est plus payée, son équipement retourne à l'armurerie). Les morts restent au mémorial.
         /// </summary>
         public static bool Dismiss(CampaignState state, int soldierId)
         {
@@ -279,6 +279,8 @@ namespace DoorToHeaven.Campaign
             {
                 return false;
             }
+            CampaignArmory.ReturnEquipment(state, soldier);
+            CampaignArmory.ClearSlot(state, CampaignArmory.FindSlot(state, soldierId));
             state.soldiers.Remove(soldier);
             return true;
         }
@@ -321,7 +323,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Ligne d'un soldat de la base : « Lucas Moreau (France) — Soldat — 2 missions ».</summary>
         public static string FormatSoldier(SoldierRecord soldier, Func<string, string> className)
         {
-            return $"{FormatName(soldier.name, soldier.nationality, soldier.formerGod)} — {GetClassName(soldier.classId, className)} — {FormatMissions(soldier.missions)}";
+            string line = $"{FormatName(soldier.name, soldier.nationality, soldier.formerGod)} — {GetClassName(soldier.classId, className)} — {FormatMissions(soldier.missions)}";
+            return soldier.status == SoldierStatus.Wounded ? line + " — blessé" : line;
         }
 
         /// <summary>Ligne d'une recrue en route : « Lucas Moreau (France) — Soldat — arrive dans 2 j 5 h ».</summary>

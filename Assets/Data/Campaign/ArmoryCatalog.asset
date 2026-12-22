@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd3a02c6bd57b94b959837d22da8eff, type: 3}
+  m_Name: ArmoryCatalog
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.ArmoryCatalog
+  weapons:
+  - weapon: {fileID: 11400000, guid: f4f098581ad837b4d953c0d81998f6bc, type: 2}
+    price: 40000
+    startingStock: 1
+  - weapon: {fileID: 11400000, guid: a35e6fe4ad3153743b69456950bf7c27, type: 2}
+    price: 25000
+    startingStock: 2
+  - weapon: {fileID: 11400000, guid: 70de2771d989b5346a45a1d901e21c81, type: 2}
+    price: 10000
+    startingStock: 2
+  - weapon: {fileID: 11400000, guid: a8a34a45ab535d244b4b941982350d9b, type: 2}
+    price: 0
+    startingStock: 0
+  armors:
+  - armor: {fileID: 11400000, guid: ec65aac7f18c6fd4abfe7769be38d11e, type: 2}
+    price: 30000
+    startingStock: 1
+  - armor: {fileID: 11400000, guid: c1a8957485573a649b4831a8ccce07c4, type: 2}
+    price: 0
+    startingStock: 0
+  items:
+  - grenade: {fileID: 11400000, guid: 8dbd918cb8af7ad4fbee142fc4f44093, type: 2}
+    price: 5000
+    startingStock: 4
+  startingItem: {fileID: 11400000, guid: 8dbd918cb8af7ad4fbee142fc4f44093, type: 2}

@@ -1,0 +1,152 @@
+using System;
+using System.Collections.Generic;
+using DoorToHeaven.Combat;
+using UnityEngine;
+
+namespace DoorToHeaven.Campaign
+{
+    /// <summary>
+    /// Catalogue de l'armurerie (étape 31, Assets/Data/Campaign/ArmoryCatalog.asset), modifiable dans l'Inspector :
+    /// armes, armures et objets que la base peut posséder, avec leur prix d'achat (0 = pas en vente)
+    /// et le stock au début de la campagne (en plus de l'équipement des soldats de départ).
+    /// Un objet est désigné dans les sauvegardes par le nom de son fichier (« Weapon_AssaultRifle »).
+    /// </summary>
+    [CreateAssetMenu(fileName = "ArmoryCatalog", menuName = "Door to Heaven/Catalogue de l'armurerie")]
+    public sealed class ArmoryCatalog : ScriptableObject
+    {
+        [Serializable]
+        public struct WeaponEntry
+        {
+            public WeaponData weapon;
+            [Tooltip("Prix d'achat en dollars (0 : pas en vente).")]
+            [Min(0)] public long price;
+            [Tooltip("Exemplaires en stock au début de la campagne.")]
+            [Min(0)] public int startingStock;
+        }
+
+        [Serializable]
+        public struct ArmorEntry
+        {
+            public ArmorData armor;
+            [Min(0)] public long price;
+            [Min(0)] public int startingStock;
+        }
+
+        [Serializable]
+        public struct ItemEntry
+        {
+            [Tooltip("Objet de l'emplacement « Objet » : pour l'instant, une grenade.")]
+            public GrenadeData grenade;
+            [Min(0)] public long price;
+            [Min(0)] public int startingStock;
+        }
+
+        [SerializeField] private WeaponEntry[] weapons = Array.Empty<WeaponEntry>();
+        [SerializeField] private ArmorEntry[] armors = Array.Empty<ArmorEntry>();
+        [SerializeField] private ItemEntry[] items = Array.Empty<ItemEntry>();
+        [Tooltip("Objet donné à chaque soldat de départ (la grenade).")]
+        [SerializeField] private GrenadeData startingItem;
+
+        public WeaponEntry[] Weapons => weapons;
+        public ArmorEntry[] Armors => armors;
+        public ItemEntry[] Items => items;
+        public GrenadeData StartingItem => startingItem;
+
+        /// <summary>Identifiant d'un objet dans les sauvegardes : le nom de son fichier (vide pour null).</summary>
+        public static string GetId(UnityEngine.Object asset)
+        {
+            return asset != null ? asset.name : string.Empty;
+        }
+
+        public WeaponData FindWeapon(string id)
+        {
+            foreach (WeaponEntry entry in weapons)
+            {
+                if (entry.weapon != null && entry.weapon.name == id)
+                {
+                    return entry.weapon;
+                }
+            }
+            return null;
+        }
+
+        public ArmorData FindArmor(string id)
+        {
+            foreach (ArmorEntry entry in armors)
+            {
+                if (entry.armor != null && entry.armor.name == id)
+                {
+                    return entry.armor;
+                }
+            }
+            return null;
+        }
+
+        public GrenadeData FindItem(string id)
+        {
+            foreach (ItemEntry entry in items)
+            {
+                if (entry.grenade != null && entry.grenade.name == id)
+                {
+                    return entry.grenade;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Offres du catalogue pour les règles (sans Unity) : un objet par entrée valide.</summary>
+        public List<ArmoryOffer> CreateOffers()
+        {
+            var offers = new List<ArmoryOffer>();
+            foreach (WeaponEntry entry in weapons)
+            {
+                if (entry.weapon != null)
+                {
+                    offers.Add(new ArmoryOffer(GetId(entry.weapon), EquipmentSlot.Weapon, entry.weapon.DisplayName, entry.price, entry.startingStock,
+                        entry.weapon.Category, FormatWeaponStats(entry.weapon)));
+                }
+            }
+            foreach (ArmorEntry entry in armors)
+            {
+                if (entry.armor != null)
+                {
+                    offers.Add(new ArmoryOffer(GetId(entry.armor), EquipmentSlot.Armor, entry.armor.DisplayName, entry.price, entry.startingStock,
+                        WeaponCategory.Rifle, $"{entry.armor.ArmorPoints} point{(entry.armor.ArmorPoints > 1 ? "s" : string.Empty)} d'armure"));
+                }
+            }
+            foreach (ItemEntry entry in items)
+            {
+                if (entry.grenade != null)
+                {
+                    offers.Add(new ArmoryOffer(GetId(entry.grenade), EquipmentSlot.Item, entry.grenade.DisplayName, entry.price, entry.startingStock,
+                        WeaponCategory.Rifle, $"{entry.grenade.Damage} dégâts, zone {entry.grenade.BlastRadius * 2 + 1} × {entry.grenade.BlastRadius * 2 + 1}"));
+                }
+            }
+            return offers;
+        }
+
+        /// <summary>« 3–5 dégâts, portée 20 » (avec « munitions infinies » ou « destructrice d'armure » si besoin).</summary>
+        public static string FormatWeaponStats(WeaponData weapon)
+        {
+            string stats = $"{weapon.MinDamage}–{weapon.MaxDamage} dégâts, portée {weapon.Range:0}";
+            if (weapon.InfiniteAmmo)
+            {
+                stats += ", munitions infinies";
+            }
+            if (weapon.DestroysArmor)
+            {
+                stats += ", destructrice d'armure";
+            }
+            return stats;
+        }
+
+        /// <summary>Réglages appliqués par les outils d'éditeur (création automatique du catalogue).</summary>
+        public void Configure(WeaponEntry[] weaponEntries, ArmorEntry[] armorEntries, ItemEntry[] itemEntries, GrenadeData defaultItem)
+        {
+            weapons = weaponEntries ?? Array.Empty<WeaponEntry>();
+            armors = armorEntries ?? Array.Empty<ArmorEntry>();
+            items = itemEntries ?? Array.Empty<ItemEntry>();
+            startingItem = defaultItem;
+        }
+    }
+}

@@ -5,7 +5,8 @@ namespace DoorToHeaven.Units
 {
     /// <summary>
     /// Classe d'un soldat (Soldat, Scientifique, Jaffa, Archéologue), placée sur chaque soldat.
-    /// Au démarrage, elle applique les points de vie et l'arme de sa classe : le fichier de la classe fait foi.
+    /// Au démarrage, elle applique les points de vie, l'arme et l'armure de sa classe ; en campagne, l'équipement choisi
+    /// à la préparation de l'équipe (SetEquipment) remplace l'arme et l'armure de la classe.
     /// Elle s'exécute avant les autres scripts, pour que la barre de vie et le panneau lisent déjà les bonnes valeurs.
     /// </summary>
     [DisallowMultipleComponent]
@@ -14,6 +15,11 @@ namespace DoorToHeaven.Units
     {
         [Tooltip("Classe du soldat (fichier de données dans Assets/Data/Classes/).")]
         [SerializeField] private SoldierClassData classData;
+
+        // Équipement de campagne (étape 31) : remplace celui de la classe quand il est donné.
+        private bool hasEquipment;
+        private WeaponData equippedWeapon;
+        private ArmorData equippedArmor;
 
         /// <summary>Classe du soldat (null si aucune).</summary>
         public SoldierClassData Data => classData;
@@ -28,7 +34,19 @@ namespace DoorToHeaven.Units
             Apply();
         }
 
-        /// <summary>Applique les points de vie, l'arme et l'armure de la classe aux composants du soldat.</summary>
+        /// <summary>
+        /// Équipement choisi à la préparation de l'équipe : arme (null = celle de la classe) et armure (null = aucune).
+        /// Appliqué tout de suite, et à nouveau si Apply est rappelé.
+        /// </summary>
+        public void SetEquipment(WeaponData weapon, ArmorData armor)
+        {
+            hasEquipment = true;
+            equippedWeapon = weapon;
+            equippedArmor = armor;
+            Apply();
+        }
+
+        /// <summary>Applique les points de vie, l'arme et l'armure (de la classe, ou de l'équipement choisi) aux composants du soldat.</summary>
         public void Apply()
         {
             if (classData == null)
@@ -39,13 +57,14 @@ namespace DoorToHeaven.Units
             {
                 health.SetMaxHealth(classData.MaxHealth);
             }
-            if (classData.Weapon != null && TryGetComponent(out Combatant combatant))
+            WeaponData weapon = hasEquipment && equippedWeapon != null ? equippedWeapon : classData.Weapon;
+            if (weapon != null && TryGetComponent(out Combatant combatant))
             {
-                combatant.SetWeapon(classData.Weapon);
+                combatant.SetWeapon(weapon);
             }
             if (TryGetComponent(out UnitArmor armor))
             {
-                armor.Configure(classData.Armor);
+                armor.Configure(hasEquipment ? equippedArmor : classData.Armor);
             }
         }
 

@@ -10,7 +10,7 @@ EditorBuildSettings:
     guid: f0e6a2d4773737946bca5fdbefc46c71
   - enabled: 1
     path: Assets/Scenes/Base/Base.unity
-    guid: d4ac2f0bd52da6f4c80607e011d89906
+    guid: 43dd1cadf25562943bf41b28f67dc112
   - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05

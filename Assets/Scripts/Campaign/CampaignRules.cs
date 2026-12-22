@@ -57,6 +57,8 @@ namespace DoorToHeaven.Campaign
             }
             CampaignFunding.EnsureFunding(state, settings.FundingRules);
             CampaignRecruitment.EnsureCandidates(state, settings.RecruitmentRules);
+            CampaignArmory.EnsureArmory(state, settings.ArmoryRules);
+            CampaignArmory.EnsureSquad(state, settings.MissionSquadSize);
             return state;
         }
 
@@ -129,7 +131,7 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>
-        /// Équipe envoyée en mission : les premiers soldats vivants de la liste, au plus maxCount
+        /// Équipe par défaut : les premiers soldats disponibles (ni morts, ni blessés) de la liste, au plus maxCount
         /// (le nombre de positions de départ de la carte). Le choix par le joueur viendra plus tard.
         /// </summary>
         public static List<int> ChooseMissionSquad(CampaignState state, int maxCount)
@@ -141,7 +143,7 @@ namespace DoorToHeaven.Campaign
                 {
                     break;
                 }
-                if (soldier.IsAlive)
+                if (soldier.IsAvailable)
                 {
                     squad.Add(soldier.id);
                 }
@@ -171,10 +173,15 @@ namespace DoorToHeaven.Campaign
                 {
                     soldier.status = SoldierStatus.Dead;
                     soldier.deathDay = state.day + 1;
+                    CampaignArmory.ClearEquipment(soldier); // l'équipement d'un mort est perdu
                 }
                 else
                 {
                     soldier.missions++;
+                    if (report.grenadeUserIds != null && report.grenadeUserIds.Contains(id))
+                    {
+                        soldier.itemId = string.Empty; // grenade lancée : l'objet est consommé
+                    }
                 }
             }
 

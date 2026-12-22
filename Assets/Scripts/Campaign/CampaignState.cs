@@ -10,7 +10,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Disponible pour partir en mission.</summary>
         Active = 0,
         /// <summary>Mort au combat : la mort est définitive (GameDesign, « Base et campagne »).</summary>
-        Dead = 1
+        Dead = 1,
+        /// <summary>Blessé : vivant, mais indisponible pour les missions (étape 31 ; les blessures viendront à l'étape 33).</summary>
+        Wounded = 2
     }
 
     /// <summary>
@@ -31,8 +33,15 @@ namespace DoorToHeaven.Campaign
         public int missions;
         /// <summary>Jour de la mort (jour de campagne + 1 ; 0 = inconnu, ou soldat vivant), affiché au mémorial.</summary>
         public int deathDay;
+        /// <summary>Équipement porté (étape 31) : identifiants du catalogue de l'armurerie ; vide = rien.</summary>
+        public string weaponId = string.Empty;
+        public string armorId = string.Empty;
+        public string itemId = string.Empty;
 
         public bool IsAlive => status != SoldierStatus.Dead;
+
+        /// <summary>Peut partir en mission (ni mort, ni blessé).</summary>
+        public bool IsAvailable => status == SoldierStatus.Active;
     }
 
     /// <summary>
@@ -110,6 +119,20 @@ namespace DoorToHeaven.Campaign
         /// <summary>Recrues engagées, en route vers la base.</summary>
         public List<IncomingRecruit> incomingRecruits = new List<IncomingRecruit>();
 
+        // --- Armurerie et équipe (étape 31) ---
+
+        /// <summary>Vrai une fois le stock de départ donné et les soldats équipés (nouvelle partie ou ancienne sauvegarde).</summary>
+        public bool armoryInitialized;
+
+        /// <summary>Objets rangés à l'armurerie (non portés).</summary>
+        public List<ArmoryStock> armory = new List<ArmoryStock>();
+
+        /// <summary>Emplacements de l'équipe : identifiant du soldat, 0 = vide.</summary>
+        public List<int> squadSlots = new List<int>();
+
+        /// <summary>Vrai une fois l'équipe remplie la première fois.</summary>
+        public bool squadInitialized;
+
         /// <summary>Bilan de la dernière mission (vide avant la première).</summary>
         public MissionReport lastMission;
 
@@ -156,6 +179,8 @@ namespace DoorToHeaven.Campaign
         public int turns;
         public List<int> sentSoldierIds = new List<int>();
         public List<int> deadSoldierIds = new List<int>();
+        /// <summary>Soldats qui ont lancé au moins une grenade : leur objet est consommé.</summary>
+        public List<int> grenadeUserIds = new List<int>();
 
         /// <summary>Vrai si ce bilan décrit une vraie mission (JsonUtility recrée un objet vide sinon).</summary>
         public bool IsValid => sentSoldierIds != null && sentSoldierIds.Count > 0;

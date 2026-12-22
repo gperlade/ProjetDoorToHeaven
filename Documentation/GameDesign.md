@@ -532,7 +532,7 @@ Vision d'ensemble et étapes : DevelopmentPlan.md, Phase 8.
 - Mort définitive : un soldat éliminé en mission disparaît de la campagne (affiché « Mort au combat » dans la liste).
 - Monnaie : dollars (« Budget : 1 000 000 $ » au départ).
 - (Remplacé par la vue de la base, voir ci-dessous.) - Écran provisoire de la base (en attendant la vue 3D isométrique) : date, budget, liste des soldats, rapport de la dernière mission, équipe de la prochaine mission, bouton « LANCER LA MISSION », retour au menu principal.
-- Mission : pour l'instant la scène CombatTest, avec les 4 premiers soldats vivants (le choix de l'équipe viendra à l'étape 31). En fin de mission, « RETOUR À LA BASE » remplace « RECOMMENCER ».
+- Mission : pour l'instant la scène CombatTest, avec les 4 premiers soldats vivants (remplacé à l'étape 31 par la préparation de l'équipe, voir plus bas). En fin de mission, « RETOUR À LA BASE » remplace « RECOMMENCER ».
 - Les survivants reviennent en pleine forme jusqu'à l'infirmerie (étape 33).
 
 ### Vue de la base (validé le 2026-12-22)
@@ -606,6 +606,29 @@ Au départ : 360 000 $ − 130 000 $ d'entretien − 30 000 $ de solde = **+200 
 - On ne peut pas recruter sans **lit libre** dans les casernes actives (soldats et recrues en route comptent), ni sans budget suffisant : le bouton RECRUTER est grisé et la raison est affichée. Si une caserne est désactivée, les soldats en trop restent à la base.
 - **Noms et nationalités** (validé le 2026-12-22) : chaque soldat a une nationalité, pour l'instant tirée au hasard parmi 13 pays (France, États-Unis, Japon, Nigeria, Italie, Brésil, Allemagne, Inde, Mexique, Suède, Turquie, Ghana, Égypte). Le prénom et le nom sont tirés dans les noms de ce pays (« Yuki Watanabe (Japon) »). Un Jaffa a un seul nom de forme jaffa, inventé pour le jeu, et pas de nationalité : à la place, le nom du dieu qu'il servait avant de rejoindre les forces de la Terre, tiré au hasard parmi des divinités égyptiennes qui ne sont pas des personnages de la série (« Kor'val (ancien serviteur de Sobek) »). Cela vaut pour les candidats et pour les soldats de départ. Les soldats des sauvegardes plus anciennes gardent leur nom et reçoivent une nationalité (ou un dieu, pour un Jaffa) au hasard. La nationalité ou le dieu s'affiche entre parenthèses après le nom dans la fenêtre PERSONNEL ; ils n'ont pas d'effet en jeu.
 - Valeurs modifiables dans `CampaignSettings.asset` (rubrique Recrutement) : prix, délai d'arrivée, nombre de candidats, classes recrutables. L'origine d'une classe (Terre ou Jaffa) se règle dans sa fiche (`Assets/Data/Classes`).
+
+### Préparation de l'équipe et armurerie (validé le 2026-12-22)
+
+- **COMPOSER LA PORTE** ouvre la fenêtre **PRÉPARATION DE L'ÉQUIPE** ; le temps est en pause tant qu'elle est ouverte. **LANCER LA MISSION** (dans la fenêtre) part en mission ; **ANNULER** ou Échap referme la fenêtre en gardant les choix.
+- **1 à 4 soldats** partent en mission. En haut, 4 emplacements à la manière de XCOM (nom, classe, équipement) : on clique sur un emplacement, puis on choisit un soldat dans la liste de gauche (**CHOISIR**). Un soldat déjà dans un autre emplacement change de place ; celui qui occupait l'emplacement en sort. **RETIRER DE L'ÉQUIPE** vide l'emplacement. À la première ouverture, l'équipe est formée des 4 premiers soldats disponibles ; ensuite, elle est gardée d'une mission à l'autre (un soldat mort, blessé ou renvoyé libère sa place).
+- Statut **Blessé** : le soldat est grisé et ne peut pas partir. Les blessures elles-mêmes (qui les donne, durée, infirmerie) viendront à l'étape 33 : pour l'instant, aucun soldat n'est blessé.
+- **Équipement** de chaque soldat : une **arme**, une **armure** (ou aucune) et un **objet** (pour l'instant la grenade, ou rien). À droite de la fenêtre, **CHANGER** propose les articles de l'armurerie pour cet emplacement, avec leurs caractéristiques et le stock : **ÉQUIPER** (si un exemplaire est en stock) et **ACHETER** (ajoute un exemplaire au stock, payé sur le budget). L'objet retiré retourne en stock. Un soldat garde toujours une arme.
+- **Armes autorisées par classe** (catégories) : Soldat — fusil d'assaut, fusil, arme de poing ; Scientifique — fusil, arme de poing ; Archéologue — arme de poing, fusil ; Jaffa — lance jaffa, fusil d'assaut, fusil. Les armes d'une autre catégorie ne sont pas proposées. Les armures ne dépendent pas de la classe.
+- **Armurerie** : stock limité, achats avec le budget. Changer d'équipement ou acheter demande une **armurerie active** (construite et alimentée en énergie) ; sans elle, l'équipe peut quand même partir avec l'équipement actuel.
+
+| Article | Prix | Stock de départ |
+|---|---|---|
+| Fusil d'assaut | 40 000 $ | 1 |
+| Fusil standard | 25 000 $ | 2 |
+| Arme de poing | 10 000 $ | 2 |
+| Lance jaffa | pas en vente | 0 |
+| Gilet tactique | 30 000 $ | 1 |
+| Armure jaffa | pas en vente | 0 |
+| Grenade | 5 000 $ | 4 |
+
+- L'équipement **reste sur le soldat** entre les missions. Une **grenade lancée** en mission est consommée : l'emplacement d'objet est vide au retour. Un soldat **mort** perd son équipement ; un soldat **renvoyé** rend le sien à l'armurerie.
+- Les soldats de départ (et ceux des sauvegardes plus anciennes) reçoivent gratuitement l'arme et l'armure de leur classe et une grenade. Une recrue arrive avec l'arme de sa classe, sans armure ni objet.
+- Valeurs modifiables : `Assets/Data/Campaign/ArmoryCatalog.asset` (articles, prix — 0 = pas en vente —, stock de départ, objet de départ), catégorie de chaque arme dans sa fiche (`Assets/Data/Weapons`), armes autorisées dans la fiche de chaque classe (`Assets/Data/Classes`), nombre de soldats dans `CampaignSettings.asset`.
 
 ## Interface
 

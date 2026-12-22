@@ -17,3 +17,6 @@ MonoBehaviour:
   weapon: {fileID: 11400000, guid: a35e6fe4ad3153743b69456950bf7c27, type: 2}
   activeSkill: {fileID: 11400000, guid: 3d4df87c8ae309e47910ff673453cea7, type: 2}
   passive: {fileID: 11400000, guid: a287ecdef95bb2849a800fd05a97d0b2, type: 2}
+  armor: {fileID: 0}
+  origin: 0
+  allowedWeaponCategories: 0000000002000000i

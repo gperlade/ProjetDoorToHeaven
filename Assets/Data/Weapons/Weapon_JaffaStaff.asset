@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Weapon_JaffaStaff
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.WeaponData
   displayName: Lance Jaffa
+  category: 3
   minDamage: 4
   maxDamage: 6
   range: 15

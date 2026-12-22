@@ -82,10 +82,14 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Classes que peuvent avoir les candidats (le Jaffa n'en fait pas partie : il s'obtiendra autrement).")]
         [SerializeField] private SoldierClassData[] recruitableClasses = Array.Empty<SoldierClassData>();
 
+        [Header("Armurerie (étape 31)")]
+        [Tooltip("Catalogue de l'armurerie : armes, armures et objets, prix et stock de départ.")]
+        [SerializeField] private ArmoryCatalog armoryCatalog;
+
         [Header("Missions")]
         [Tooltip("Jours qui passent pendant une mission.")]
         [SerializeField, Min(0)] private int missionDurationDays = 1;
-        [Tooltip("Nombre de soldats envoyés en mission (positions de départ de la carte CombatTest). Plus tard : choisi par le joueur.")]
+        [Tooltip("Nombre maximum de soldats dans l'équipe (positions de départ de la carte CombatTest). Le joueur en envoie de 1 à ce nombre.")]
         [SerializeField, Range(1, 9)] private int missionSquadSize = 4;
 
         [Header("Scènes (elles doivent être dans la liste de build)")]
@@ -120,6 +124,30 @@ namespace DoorToHeaven.Campaign
             defeatConfidence, deathConfidence, soldierPay, negativeReportsForDefeat, FindRoom);
 
         private RecruitmentRules recruitmentRules;
+        private ArmoryRules armoryRules;
+
+        public ArmoryCatalog ArmoryCatalog => armoryCatalog;
+
+        /// <summary>Règles de l'armurerie (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
+        public ArmoryRules ArmoryRules => armoryRules ??= CreateArmoryRules();
+
+        private ArmoryRules CreateArmoryRules()
+        {
+            var offers = armoryCatalog != null ? armoryCatalog.CreateOffers() : new System.Collections.Generic.List<ArmoryOffer>();
+            return new ArmoryRules(offers,
+                classId => FindClass(classId) is SoldierClassData data ? data.AllowedWeaponCategories : Array.Empty<Combat.WeaponCategory>(),
+                classId => FindClass(classId) is SoldierClassData data ? ArmoryCatalog.GetId(data.Weapon) : string.Empty,
+                classId => FindClass(classId) is SoldierClassData data ? ArmoryCatalog.GetId(data.Armor) : string.Empty,
+                armoryCatalog != null ? ArmoryCatalog.GetId(armoryCatalog.StartingItem) : string.Empty,
+                missionSquadSize);
+        }
+
+        /// <summary>Outils d'éditeur : catalogue de l'armurerie.</summary>
+        public void SetArmoryCatalog(ArmoryCatalog catalog)
+        {
+            armoryCatalog = catalog;
+            armoryRules = null;
+        }
 
         /// <summary>Règles du recrutement (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
         public RecruitmentRules RecruitmentRules => recruitmentRules ??= CreateRecruitmentRules();
@@ -150,6 +178,7 @@ namespace DoorToHeaven.Campaign
         {
             fundingRules = null;
             recruitmentRules = null;
+            armoryRules = null;
         }
 
         /// <summary>Outils d'éditeur : classes des candidats au recrutement.</summary>

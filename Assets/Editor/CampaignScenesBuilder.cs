@@ -4,6 +4,7 @@ using System.IO;
 using DoorToHeaven.BaseManagement;
 using DoorToHeaven.CameraSystem;
 using DoorToHeaven.Campaign;
+using DoorToHeaven.Combat;
 using DoorToHeaven.UI;
 using DoorToHeaven.Units;
 using UnityEditor;
@@ -65,6 +66,7 @@ namespace DoorToHeaven.EditorTools
                 string mapPath = CombatTestSceneBuilder.MapPath;
                 int squadSize = MapLayout.Parse(File.ReadAllLines(mapPath), mapPath).SoldierStarts.Count;
                 CampaignSettings settings = GetOrCreateSettings(classes, squadSize);
+                EnsureArmoryCatalog(settings, classes);
 
                 bool built = false;
                 if (AssetDatabase.LoadAssetAtPath<SceneAsset>(MainMenuScenePath) == null)
@@ -179,6 +181,86 @@ namespace DoorToHeaven.EditorTools
             settings.SetRecruitableClasses(recruitable.ToArray());
             EditorUtility.SetDirty(settings);
             AssetDatabase.SaveAssets();
+        }
+
+        private const string ArmoryCatalogPath = SettingsFolder + "/ArmoryCatalog.asset";
+        private const string WeaponsFolder = "Assets/Data/Weapons";
+        private const string ArmorsFolder = "Assets/Data/Armors";
+
+        /// <summary>
+        /// Catalogue de l'armurerie (étape 31), créé avec les valeurs proposées s'il n'existe pas (un catalogue existant est gardé).
+        /// À la création, les armes reçoivent leur catégorie. Les classes sans catégorie d'arme autorisée reçoivent celles proposées.
+        /// </summary>
+        private static void EnsureArmoryCatalog(CampaignSettings settings, SoldierClassData[] classes)
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<ArmoryCatalog>(ArmoryCatalogPath);
+            if (catalog == null)
+            {
+                WeaponData assault = LoadWeapon("Weapon_AssaultRifle", WeaponCategory.AssaultRifle);
+                WeaponData rifle = LoadWeapon("Weapon_StandardRifle", WeaponCategory.Rifle);
+                WeaponData sidearm = LoadWeapon("Weapon_Sidearm", WeaponCategory.Sidearm);
+                WeaponData staff = LoadWeapon("Weapon_JaffaStaff", WeaponCategory.StaffWeapon);
+                var vest = AssetDatabase.LoadAssetAtPath<ArmorData>(ArmorsFolder + "/Armor_TacticalVest.asset");
+                var jaffaArmor = AssetDatabase.LoadAssetAtPath<ArmorData>(ArmorsFolder + "/Armor_Jaffa.asset");
+                var grenade = AssetDatabase.LoadAssetAtPath<GrenadeData>(WeaponsFolder + "/Grenade.asset");
+
+                catalog = ScriptableObject.CreateInstance<ArmoryCatalog>();
+                // Prix 0 : pas en vente (la lance et l'armure jaffa ne s'achètent pas sur Terre).
+                catalog.Configure(
+                    new[]
+                    {
+                        new ArmoryCatalog.WeaponEntry { weapon = assault, price = 40000, startingStock = 1 },
+                        new ArmoryCatalog.WeaponEntry { weapon = rifle, price = 25000, startingStock = 2 },
+                        new ArmoryCatalog.WeaponEntry { weapon = sidearm, price = 10000, startingStock = 2 },
+                        new ArmoryCatalog.WeaponEntry { weapon = staff, price = 0, startingStock = 0 }
+                    },
+                    new[]
+                    {
+                        new ArmoryCatalog.ArmorEntry { armor = vest, price = 30000, startingStock = 1 },
+                        new ArmoryCatalog.ArmorEntry { armor = jaffaArmor, price = 0, startingStock = 0 }
+                    },
+                    new[] { new ArmoryCatalog.ItemEntry { grenade = grenade, price = 5000, startingStock = 4 } },
+                    grenade);
+                AssetDatabase.CreateAsset(catalog, ArmoryCatalogPath);
+                Debug.Log(LogPrefix + "Catalogue de l'armurerie créé : " + ArmoryCatalogPath);
+            }
+            if (settings.ArmoryCatalog == null)
+            {
+                settings.SetArmoryCatalog(catalog);
+                EditorUtility.SetDirty(settings);
+            }
+
+            // Armes autorisées par classe (validé le 2026-12-22 : catégories proposées).
+            SetAllowedCategories(classes, "Class_Soldat", WeaponCategory.AssaultRifle, WeaponCategory.Rifle, WeaponCategory.Sidearm);
+            SetAllowedCategories(classes, "Class_Scientifique", WeaponCategory.Rifle, WeaponCategory.Sidearm);
+            SetAllowedCategories(classes, "Class_Archeologue", WeaponCategory.Sidearm, WeaponCategory.Rifle);
+            SetAllowedCategories(classes, "Class_Jaffa", WeaponCategory.StaffWeapon, WeaponCategory.AssaultRifle, WeaponCategory.Rifle);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static WeaponData LoadWeapon(string assetName, WeaponCategory category)
+        {
+            var weapon = AssetDatabase.LoadAssetAtPath<WeaponData>(WeaponsFolder + "/" + assetName + ".asset");
+            if (weapon == null)
+            {
+                Debug.LogWarning(LogPrefix + "Arme introuvable : " + assetName);
+                return null;
+            }
+            weapon.SetCategory(category);
+            EditorUtility.SetDirty(weapon);
+            return weapon;
+        }
+
+        /// <summary>Catégories autorisées d'une classe, seulement si elle n'en a pas encore (une liste modifiée à la main est gardée).</summary>
+        private static void SetAllowedCategories(SoldierClassData[] classes, string assetName, params WeaponCategory[] categories)
+        {
+            SoldierClassData classData = Array.Find(classes, candidate => candidate != null && candidate.name == assetName);
+            if (classData == null || (classData.AllowedWeaponCategories != null && classData.AllowedWeaponCategories.Length > 0))
+            {
+                return;
+            }
+            classData.SetAllowedWeaponCategories(categories);
+            EditorUtility.SetDirty(classData);
         }
 
         /// <summary>La classe Jaffa reçoit l'origine Jaffa (nom jaffa, nationalité « Jaffa ») si elle est encore sur Terre.</summary>
@@ -447,9 +529,11 @@ namespace DoorToHeaven.EditorTools
 
             // Fenêtre PERSONNEL (étape 30) : sous le bilan mensuel et la fenêtre de validation, créés après elle.
             PersonnelHud personnel = BuildPersonnelWindow(root, uiLayer, font, settings, clock, personnelButton);
+            // Préparation de l'équipe (étape 31) : ouverte par COMPOSER LA PORTE, elle lance la mission.
+            SquadPreparationHud preparation = BuildPreparationWindow(root, uiLayer, font, settings, clock, launch);
 
             root.gameObject.AddComponent<BaseScreenView>().Configure(settings, date, budget, baseStats, report, squad, save, launch, menu,
-                clock, construction, personnel);
+                clock, construction, personnel, preparation);
             root.gameObject.AddComponent<BaseFloorHud>().Configure(floors, floorLabel, upButton, downButton);
             root.gameObject.AddComponent<RoomDetailsHud>().Configure(selection, roomPanel.gameObject, roomTitle, roomDetails,
                 settings, construction, demolish, demolishLabel);
@@ -568,6 +652,90 @@ namespace DoorToHeaven.EditorTools
             return personnel;
         }
 
+        /// <summary>
+        /// Fenêtre PRÉPARATION DE L'ÉQUIPE (étape 31), cachée au départ : emplacements de l'équipe en haut,
+        /// soldats à gauche, équipement du soldat choisi à droite (ou articles de l'armurerie), LANCER LA MISSION en bas.
+        /// </summary>
+        private static SquadPreparationHud BuildPreparationWindow(Transform root, int uiLayer, Font font, CampaignSettings settings, BaseClock clock, Button openButton)
+        {
+            var rowColor = new Color(0.15f, 0.16f, 0.19f, 0.95f);
+            var buyColor = new Color(0.20f, 0.45f, 0.25f, 0.95f);
+            var selectedSlotColor = new Color(0.40f, 0.29f, 0.08f, 0.95f); // doré sombre : le texte gris reste lisible
+            const float boxWidth = 1800f;
+            const float sideMargin = 30f;
+
+            var window = new GameObject("PreparationPanel", typeof(RectTransform)) { layer = uiLayer };
+            var windowRect = (RectTransform)window.transform;
+            windowRect.SetParent(root, false);
+            CombatTestSceneBuilder.StretchInParent(windowRect, Vector2.zero, Vector2.zero);
+            window.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.6f);
+            RectTransform box = CombatTestSceneBuilder.CreateUiPanel("PreparationBox", windowRect, uiLayer, new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(boxWidth, 960f), OverlayColor);
+
+            Text title = CombatTestSceneBuilder.CreateUiText("PreparationTitle", box, uiLayer, font, 36, FontStyle.Bold, TextAnchor.UpperLeft, "PRÉPARATION DE L'ÉQUIPE");
+            CombatTestSceneBuilder.StretchInParent(title.rectTransform, new Vector2(sideMargin, 0f), new Vector2(-sideMargin, -24f));
+            Button cancel = CombatTestSceneBuilder.CreateUiButton("PreparationCancelButton", box, uiLayer, font, new Vector2(1f, 1f),
+                new Vector2(-24f, -20f), new Vector2(200f, 56f), SecondaryButtonColor, "ANNULER", out _, 22);
+
+            // Emplacements de l'équipe, côte à côte.
+            int slotCount = Mathf.Max(1, settings.MissionSquadSize);
+            const float slotSpacing = 16f;
+            float slotWidth = (boxWidth - 2f * sideMargin - (slotCount - 1) * slotSpacing) / slotCount;
+            var slots = new Button[slotCount];
+            var slotLabels = new Text[slotCount];
+            for (int i = 0; i < slotCount; i++)
+            {
+                slots[i] = CombatTestSceneBuilder.CreateUiButton("SquadSlot" + (i + 1), box, uiLayer, font, new Vector2(0f, 1f),
+                    new Vector2(sideMargin + i * (slotWidth + slotSpacing), -96f), new Vector2(slotWidth, 150f), rowColor, "—", out Text slotLabel, 21);
+                slotLabel.fontStyle = FontStyle.Normal;
+                slotLabel.alignment = TextAnchor.UpperLeft;
+                slotLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+                CombatTestSceneBuilder.StretchInParent(slotLabel.rectTransform, new Vector2(16f, 12f), new Vector2(-16f, -12f));
+                slotLabels[i] = slotLabel;
+            }
+
+            // Gauche : soldats.
+            RectTransform soldiersPanel = CombatTestSceneBuilder.CreateUiPanel("PreparationSoldiersPanel", box, uiLayer, new Vector2(0f, 1f),
+                new Vector2(sideMargin, -266f), new Vector2(700f, 560f), new Color(1f, 1f, 1f, 0.03f));
+            Text soldiersTitle = CombatTestSceneBuilder.CreateUiText("PreparationSoldiersTitle", soldiersPanel, uiLayer, font, 24, FontStyle.Bold, TextAnchor.UpperLeft, "SOLDATS");
+            CombatTestSceneBuilder.StretchInParent(soldiersTitle.rectTransform, new Vector2(16f, 0f), new Vector2(-16f, -12f));
+            RectTransform soldiersContent = CreateScrollList("PreparationSoldiersScroll", soldiersPanel, uiLayer, new Vector2(8f, 8f), new Vector2(-8f, -52f));
+            PersonnelRow soldierRow = CreatePersonnelRow("PreparationSoldierRowTemplate", soldiersContent, uiLayer, font, rowColor,
+                "CHOISIR", MenuButtonColor, null, Color.clear, 64f, 20);
+            Text soldiersLine = CreateListLine("PreparationSoldiersLineTemplate", soldiersContent, uiLayer, font);
+
+            // Droite : équipement du soldat de l'emplacement choisi, ou articles de l'armurerie.
+            RectTransform equipmentPanel = CombatTestSceneBuilder.CreateUiPanel("PreparationEquipmentPanel", box, uiLayer, new Vector2(1f, 1f),
+                new Vector2(-sideMargin, -266f), new Vector2(boxWidth - 2f * sideMargin - 700f - 16f, 560f), new Color(1f, 1f, 1f, 0.03f));
+            Text equipmentHeader = CombatTestSceneBuilder.CreateUiText("PreparationEquipmentHeader", equipmentPanel, uiLayer, font, 22, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            equipmentHeader.lineSpacing = 1.1f;
+            CombatTestSceneBuilder.StretchInParent(equipmentHeader.rectTransform, new Vector2(16f, 0f), new Vector2(-16f, -12f));
+            RectTransform equipmentContent = CreateScrollList("PreparationEquipmentScroll", equipmentPanel, uiLayer, new Vector2(8f, 76f), new Vector2(-8f, -82f));
+            PersonnelRow equipmentRow = CreatePersonnelRow("PreparationEquipmentRowTemplate", equipmentContent, uiLayer, font, rowColor,
+                "ÉQUIPER", MenuButtonColor, "ACHETER", buyColor, 64f, 20);
+            Text equipmentLine = CreateListLine("PreparationEquipmentLineTemplate", equipmentContent, uiLayer, font);
+            Text message = CombatTestSceneBuilder.CreateUiText("PreparationMessage", equipmentPanel, uiLayer, font, 20, FontStyle.Bold, TextAnchor.MiddleLeft, string.Empty);
+            message.horizontalOverflow = HorizontalWrapMode.Wrap;
+            CombatTestSceneBuilder.StretchInParent(message.rectTransform, new Vector2(16f, 8f), new Vector2(-330f, -490f));
+            Button back = CombatTestSceneBuilder.CreateUiButton("PreparationBackButton", equipmentPanel, uiLayer, font, new Vector2(1f, 0f),
+                new Vector2(-10f, 12f), new Vector2(300f, 54f), SecondaryButtonColor, "RETOUR", out Text backLabel, 20);
+
+            // Bas : informations et lancement.
+            Text info = CombatTestSceneBuilder.CreateUiText("PreparationInfo", box, uiLayer, font, 22, FontStyle.Normal, TextAnchor.MiddleLeft, string.Empty);
+            info.horizontalOverflow = HorizontalWrapMode.Wrap;
+            CombatTestSceneBuilder.StretchInParent(info.rectTransform, new Vector2(sideMargin, 24f), new Vector2(-520f, -846f));
+            Button launchMission = CombatTestSceneBuilder.CreateUiButton("LaunchMissionButton", box, uiLayer, font, new Vector2(1f, 0f),
+                new Vector2(-sideMargin, 24f), new Vector2(460f, 84f), MenuButtonColor, "LANCER LA MISSION", out _, 30);
+
+            window.SetActive(false);
+
+            SquadPreparationHud preparation = root.gameObject.AddComponent<SquadPreparationHud>();
+            preparation.Configure(settings, clock, openButton, window, cancel, launchMission, info, slots, slotLabels, rowColor, selectedSlotColor);
+            preparation.ConfigureLists(soldiersContent, soldierRow, soldiersLine, equipmentHeader, equipmentContent, equipmentRow, equipmentLine,
+                message, back, backLabel);
+            return preparation;
+        }
+
         /// <summary>Objet d'interface vide (un simple rectangle), pour regrouper d'autres éléments.</summary>
         private static RectTransform CreateUiGroup(string name, Transform parent, int uiLayer)
         {
@@ -648,11 +816,12 @@ namespace DoorToHeaven.EditorTools
 
         /// <summary>Modèle de ligne de liste : texte à gauche, un ou deux boutons à droite (secondLabel null : un seul bouton).</summary>
         private static PersonnelRow CreatePersonnelRow(string name, Transform parent, int uiLayer, Font font, Color color,
-            string firstLabel, Color firstColor, string secondLabel, Color secondColor)
+            string firstLabel, Color firstColor, string secondLabel, Color secondColor, float height = 52f, int fontSize = 22)
         {
-            RectTransform row = CombatTestSceneBuilder.CreateUiPanel(name, parent, uiLayer, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1200f, 52f), color);
-            row.gameObject.AddComponent<LayoutElement>().preferredHeight = 52f;
-            Text label = CombatTestSceneBuilder.CreateUiText("Label", row, uiLayer, font, 22, FontStyle.Normal, TextAnchor.MiddleLeft, "—");
+            RectTransform row = CombatTestSceneBuilder.CreateUiPanel(name, parent, uiLayer, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1200f, height), color);
+            row.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
+            Text label = CombatTestSceneBuilder.CreateUiText("Label", row, uiLayer, font, fontSize, FontStyle.Normal, TextAnchor.MiddleLeft, "—");
+            label.horizontalOverflow = HorizontalWrapMode.Wrap; // texte long : sur deux lignes plutôt que sous les boutons
             CombatTestSceneBuilder.StretchInParent(label.rectTransform, new Vector2(16f, 0f), new Vector2(secondLabel != null ? -390f : -250f, 0f));
             Button second = null;
             float firstX = -10f;

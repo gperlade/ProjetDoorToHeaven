@@ -12,7 +12,8 @@ namespace DoorToHeaven.UI
 {
     /// <summary>
     /// Panneaux d'information de la base (scène Base), par-dessus la vue 3D : date, budget, énergie et lits,
-    /// bilan de la dernière mission, bouton « Composer la porte » (départ en mission) et retour au menu.
+    /// bilan de la dernière mission, équipe préparée, bouton « Composer la porte » et retour au menu.
+    /// « Composer la porte » ouvre la fenêtre de préparation de l'équipe (SquadPreparationHud, étape 31), qui lance la mission.
     /// Les soldats sont gérés dans la fenêtre PERSONNEL (PersonnelHud, étape 30).
     /// La partie est sauvegardée automatiquement (nouvelle partie, construction, fin de chantier, départ en mission, retour au menu) :
     /// il n'y a pas de bouton « Sauvegarder ».
@@ -35,6 +36,7 @@ namespace DoorToHeaven.UI
         [SerializeField] private BaseClock clock;
         [SerializeField] private BaseConstructionController construction;
         [SerializeField] private PersonnelHud personnel;
+        [SerializeField] private SquadPreparationHud preparation;
 
         private readonly List<int> nextSquad = new List<int>();
         private readonly List<BaseRoomRecord> disabledRooms = new List<BaseRoomRecord>();
@@ -42,8 +44,10 @@ namespace DoorToHeaven.UI
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(CampaignSettings campaignSettings, Text date, Text budget, Text baseStats, Text report, Text squad, Text save,
-            Button launch, Button menu, BaseClock baseClock, BaseConstructionController constructionController, PersonnelHud personnelHud)
+            Button launch, Button menu, BaseClock baseClock, BaseConstructionController constructionController, PersonnelHud personnelHud,
+            SquadPreparationHud preparationHud)
         {
+            preparation = preparationHud;
             personnel = personnelHud;
             clock = baseClock;
             construction = constructionController;
@@ -94,11 +98,13 @@ namespace DoorToHeaven.UI
             CampaignFunding.EnsureFunding(CampaignSession.Current, settings.FundingRules);
             // Sauvegarde d'avant l'étape 30 : candidats du mois.
             CampaignRecruitment.EnsureCandidates(CampaignSession.Current, settings.RecruitmentRules);
+            // Sauvegarde d'avant l'étape 31 : stock de départ, soldats équipés, équipe remplie.
+            CampaignArmory.EnsureArmory(CampaignSession.Current, settings.ArmoryRules);
+            CampaignArmory.EnsureSquad(CampaignSession.Current, settings.MissionSquadSize);
         }
 
         private void OnEnable()
         {
-            launchButton?.onClick.AddListener(LaunchMission);
             menuButton?.onClick.AddListener(BackToMenu);
             if (clock != null)
             {
@@ -112,11 +118,14 @@ namespace DoorToHeaven.UI
             {
                 personnel.Changed += Refresh;
             }
+            if (preparation != null)
+            {
+                preparation.Changed += Refresh;
+            }
         }
 
         private void OnDisable()
         {
-            launchButton?.onClick.RemoveListener(LaunchMission);
             menuButton?.onClick.RemoveListener(BackToMenu);
             if (clock != null)
             {
@@ -130,6 +139,10 @@ namespace DoorToHeaven.UI
             {
                 personnel.Changed -= Refresh;
             }
+            if (preparation != null)
+            {
+                preparation.Changed -= Refresh;
+            }
         }
 
         private void Start()
@@ -140,8 +153,11 @@ namespace DoorToHeaven.UI
         private void Refresh()
         {
             CampaignState state = CampaignSession.Current;
-            nextSquad.Clear();
-            nextSquad.AddRange(CampaignRules.ChooseMissionSquad(state, settings.MissionSquadSize));
+            // Recrues arrivées (arme de leur classe), soldats indisponibles retirés de l'équipe.
+            CampaignArmory.EnsureArmory(state, settings.ArmoryRules);
+            CampaignArmory.EnsureSquad(state, settings.MissionSquadSize);
+            CampaignArmory.GetSquad(state, nextSquad);
+            bool anyAvailable = CampaignArmory.HasAvailableSoldier(state);
 
             SetText(dateLabel, CampaignRules.FormatDate(state.CurrentDate) + " — " + CampaignRules.FormatTime(state.CurrentDate));
             string budget = CampaignRules.FormatBudget(state.budget);
@@ -160,27 +176,16 @@ namespace DoorToHeaven.UI
             CampaignRecruitment.EnsureCandidates(state, settings.RecruitmentRules);
             SetText(baseStatsLabel, energy + "\n" + BaseRules.FormatBeds(CampaignRecruitment.GetOccupiedBeds(state), beds) + "\n" + CampaignFunding.FormatFundingLine(state));
             SetText(reportLabel, "Dernière mission : " + CampaignRules.FormatMissionReport(state, state.lastMission));
-            SetText(squadLabel, gateOperational
-                ? FormatSquad(state, nextSquad)
-                : "Salle de la porte désactivée : énergie insuffisante.");
+            SetText(squadLabel, !gateOperational ? "Salle de la porte désactivée : énergie insuffisante."
+                : nextSquad.Count == 0 && anyAvailable ? "Équipe vide : composez la porte pour choisir les soldats."
+                : FormatSquad(state, nextSquad));
             SetText(saveLabel, CampaignSession.ActiveSlot > 0
                 ? $"Sauvegarde automatique : emplacement {CampaignSession.ActiveSlot}"
                 : "Partie d'essai : non sauvegardée");
             if (launchButton != null)
             {
-                launchButton.interactable = nextSquad.Count > 0 && gateOperational;
+                launchButton.interactable = anyAvailable && gateOperational;
             }
-        }
-
-        private void LaunchMission()
-        {
-            if (nextSquad.Count == 0 || !gateOperational)
-            {
-                return;
-            }
-            SaveNow();
-            CampaignSession.BeginMission(nextSquad);
-            SceneManager.LoadScene(settings.MissionScene);
         }
 
         private void BackToMenu()

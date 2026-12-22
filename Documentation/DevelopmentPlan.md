@@ -108,7 +108,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 28 | Construction : creuser et construire de nouvelles salles (coût, durée, emplacement, accès), énergie fournie par le générateur, agrandissement de la base | Fait (3 étages ; nouveaux étages plus tard) |
 | 29 | Budget : argent, financement périodique selon les résultats des missions, dépenses (construction, recrutement, entretien), écran de bilan | Fait (dépenses de recrutement à l'étape 30) |
 | 30 | Recrutement : capacité de la caserne, recrutement de soldats (coût, classe, nom), liste des soldats de la base | Fait |
-| 31 | Préparation de l'équipe : choix des soldats qui partent (nombre maximum), équipement depuis l'armurerie (armes, armures, grenades), soldats blessés indisponibles | À valider |
+| 31 | Préparation de l'équipe : choix des soldats qui partent (nombre maximum), équipement depuis l'armurerie (armes, armures, grenades), soldats blessés indisponibles | Fait |
 | 32 | Composer une adresse : écran de la porte avec les 39 symboles, adresses connues ou découvertes, choix de la mission, lancement vers la scène de combat | À valider |
 | 33 | Retour de mission : bilan, blessés envoyés à l'infirmerie (durée de soins), soldats perdus, effets sur le financement | À valider |
 
@@ -180,3 +180,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-22 | Construction, compléments : salles du même type accessibles entre elles sans couloir, salles désactivées et grisées en cas de manque d'énergie (infirmerie, armurerie, caserne, commandement, porte) ; 214 tests automatiques |
 | 2026-12-22 | Budget : bilan le 1er de chaque mois (financement selon la confiance du gouvernement, entretien des salles, solde des soldats), fenêtre de bilan, confiance qui suit les missions, budget négatif qui bloque les constructions, campagne perdue après deux bilans négatifs ; 222 tests automatiques |
 | 2026-12-22 | Personnel : fenêtre PERSONNEL à deux onglets (soldats à renommer ou renvoyer, recrues en route, mémorial ; recrutement parmi 4 candidats renouvelés chaque mois, 25 000 $, arrivée en 3 jours, lits des casernes), liste des soldats retirée de l'écran de la base ; noms et nationalités au hasard (13 pays ; pour le Jaffa, un nom jaffa et le dieu qu'il servait), aussi pour les soldats de départ ; 234 tests automatiques |
+| 2026-12-22 | Préparation de l'équipe : COMPOSER LA PORTE ouvre la fenêtre PRÉPARATION DE L'ÉQUIPE (4 emplacements, 1 à 4 soldats, statut blessé grisé), équipement par soldat (arme d'une catégorie autorisée par sa classe, armure, objet), armurerie à stock limité et achats sur le budget, équipement gardé entre les missions, grenade lancée consommée ; 248 tests automatiques |

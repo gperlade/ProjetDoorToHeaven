@@ -74,10 +74,32 @@ namespace DoorToHeaven.Campaign
                 {
                     Debug.LogWarning(LogPrefix + $"Classe « {record.classId} » inconnue pour {record.name} : la classe de la scène est gardée.", this);
                 }
+                ApplyEquipment(units[i], record);
                 soldierIds[units[i]] = record.id;
                 sentIds.Add(record.id);
             }
             Debug.Log(LogPrefix + $"Mission de campagne : {sentIds.Count} soldats envoyés.", this);
+        }
+
+        /// <summary>
+        /// Équipement choisi à la préparation de l'équipe (étape 31) : arme (celle de la classe si elle est introuvable),
+        /// armure (aucune si vide), objet (grenade, ou rien).
+        /// </summary>
+        private void ApplyEquipment(Unit unit, SoldierRecord record)
+        {
+            ArmoryCatalog catalog = settings.ArmoryCatalog;
+            if (catalog == null)
+            {
+                return; // pas de catalogue : équipement de la classe
+            }
+            if (unit.TryGetComponent(out UnitClass unitClass))
+            {
+                unitClass.SetEquipment(catalog.FindWeapon(record.weaponId), catalog.FindArmor(record.armorId));
+            }
+            if (unit.TryGetComponent(out UnitGrenades grenades))
+            {
+                grenades.SetLoadout(catalog.FindItem(record.itemId));
+            }
         }
 
         private void OnEnable()
@@ -124,6 +146,10 @@ namespace DoorToHeaven.Campaign
                 if (pair.Key == null || pair.Key.IsEliminated)
                 {
                     report.deadSoldierIds.Add(pair.Value);
+                }
+                else if (pair.Key.TryGetComponent(out UnitGrenades grenades) && grenades.HasThrown)
+                {
+                    report.grenadeUserIds.Add(pair.Value);
                 }
             }
 

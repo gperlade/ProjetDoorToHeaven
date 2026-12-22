@@ -18,6 +18,26 @@ namespace DoorToHeaven.UI
         public Button PrimaryButton => primaryButton;
         public Button SecondaryButton => secondaryButton;
 
+        /// <summary>Change le texte des boutons (null : texte inchangé).</summary>
+        public void SetButtonTexts(string primary, string secondary)
+        {
+            SetButtonText(primaryButton, primary);
+            SetButtonText(secondaryButton, secondary);
+        }
+
+        private static void SetButtonText(Button button, string text)
+        {
+            if (button == null || text == null)
+            {
+                return;
+            }
+            Text label = button.GetComponentInChildren<Text>(true);
+            if (label != null)
+            {
+                label.text = text;
+            }
+        }
+
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(Text text, Button primary, Button secondary)
         {

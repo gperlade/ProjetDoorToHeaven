@@ -35,6 +35,8 @@ namespace DoorToHeaven.Units
         [SerializeField] private ArmorData armor;
         [Tooltip("Origine des soldats de cette classe : forme du nom et nationalité tirés au hasard.")]
         [SerializeField] private SoldierOrigin origin = SoldierOrigin.Earth;
+        [Tooltip("Catégories d'armes que cette classe peut porter (préparation de l'équipe, étape 31).")]
+        [SerializeField] private WeaponCategory[] allowedWeaponCategories = System.Array.Empty<WeaponCategory>();
 
         public string DisplayName => displayName;
         public int MaxHealth => maxHealth;
@@ -43,6 +45,13 @@ namespace DoorToHeaven.Units
         public PassiveData Passive => passive;
         public ArmorData Armor => armor;
         public SoldierOrigin Origin => origin;
+        public WeaponCategory[] AllowedWeaponCategories => allowedWeaponCategories;
+
+        /// <summary>Catégories d'armes autorisées, appliquées par les outils d'éditeur.</summary>
+        public void SetAllowedWeaponCategories(WeaponCategory[] categories)
+        {
+            allowedWeaponCategories = categories ?? System.Array.Empty<WeaponCategory>();
+        }
 
         /// <summary>Origine appliquée par les outils d'éditeur.</summary>
         public void SetOrigin(SoldierOrigin soldierOrigin)

@@ -13,6 +13,15 @@ MonoBehaviour:
   m_Name: Weapon_StandardRifle
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.WeaponData
   displayName: Fusil standard
+  category: 0
   minDamage: 2
   maxDamage: 4
   range: 20
+  criticalChance: 10
+  criticalBonusDamage: 2
+  magazineSize: 4
+  infiniteAmmo: 0
+  aimModifier: 0
+  closeRangeBonus: 0
+  closeRangeCells: 6
+  destroysArmor: 0

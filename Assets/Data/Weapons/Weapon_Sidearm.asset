@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Weapon_Sidearm
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.WeaponData
   displayName: Arme de poing
+  category: 2
   minDamage: 2
   maxDamage: 3
   range: 12
@@ -23,3 +24,4 @@ MonoBehaviour:
   aimModifier: 0
   closeRangeBonus: 10
   closeRangeCells: 6
+  destroysArmor: 0

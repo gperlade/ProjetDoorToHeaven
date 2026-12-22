@@ -52,6 +52,20 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
+        public void Equipment_ReplacesTheClassWeapon()
+        {
+            classData.Configure("Jaffa", 7, classWeapon);
+            UnitClass unitClass = soldierObject.AddComponent<UnitClass>();
+            unitClass.Configure(classData);
+
+            unitClass.SetEquipment(baseWeapon, null);
+            Assert.AreSame(baseWeapon, soldierObject.GetComponent<Combatant>().Weapon, "Arme choisie à la préparation de l'équipe.");
+
+            unitClass.SetEquipment(null, null);
+            Assert.AreSame(classWeapon, soldierObject.GetComponent<Combatant>().Weapon, "Sans arme choisie : celle de la classe.");
+        }
+
+        [Test]
         public void Class_DoesNotHealADamagedUnit()
         {
             Health health = soldierObject.GetComponent<Health>();

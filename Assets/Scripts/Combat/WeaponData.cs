@@ -3,6 +3,34 @@ using UnityEngine;
 namespace DoorToHeaven.Combat
 {
     /// <summary>
+    /// Catégorie d'une arme (étape 31) : chaque classe de soldat n'accepte que certaines catégories
+    /// (SoldierClassData.AllowedWeaponCategories).
+    /// </summary>
+    public enum WeaponCategory
+    {
+        Rifle = 0,
+        AssaultRifle = 1,
+        Sidearm = 2,
+        StaffWeapon = 3
+    }
+
+    /// <summary>Noms affichés des catégories d'armes.</summary>
+    public static class WeaponCategories
+    {
+        public static string GetName(WeaponCategory category)
+        {
+            switch (category)
+            {
+                case WeaponCategory.Rifle: return "Fusil";
+                case WeaponCategory.AssaultRifle: return "Fusil d'assaut";
+                case WeaponCategory.Sidearm: return "Arme de poing";
+                case WeaponCategory.StaffWeapon: return "Lance Jaffa";
+                default: return category.ToString();
+            }
+        }
+    }
+
+    /// <summary>
     /// Caractéristiques d'une arme, enregistrées dans un fichier de données (Assets/Data/Weapons/).
     /// Création d'une nouvelle arme : clic droit dans la fenêtre Project > Create > Door to Heaven > Weapon.
     /// </summary>
@@ -10,6 +38,8 @@ namespace DoorToHeaven.Combat
     public sealed class WeaponData : ScriptableObject
     {
         [SerializeField] private string displayName = "Fusil standard";
+        [Tooltip("Catégorie de l'arme : les classes n'acceptent que certaines catégories (étape 31).")]
+        [SerializeField] private WeaponCategory category = WeaponCategory.Rifle;
         [Tooltip("Dégâts minimaux d'un tir réussi.")]
         [SerializeField, Min(0)] private int minDamage = 3;
         [Tooltip("Dégâts maximaux d'un tir réussi.")]
@@ -34,6 +64,13 @@ namespace DoorToHeaven.Combat
         [SerializeField] private bool destroysArmor;
 
         public string DisplayName => displayName;
+        public WeaponCategory Category => category;
+
+        /// <summary>Catégorie appliquée par les outils d'éditeur.</summary>
+        public void SetCategory(WeaponCategory weaponCategory)
+        {
+            category = weaponCategory;
+        }
         public int MinDamage => minDamage;
         public int MaxDamage => maxDamage;
         public float Range => range;

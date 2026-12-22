@@ -50,6 +50,9 @@ namespace DoorToHeaven.AI
         /// </summary>
         public event System.Action<Unit, Unit, int> ShotAnnounced;
 
+        /// <summary>Prévient qu'un garde recharge son arme (annonce « Garde A recharge »).</summary>
+        public event System.Action<Unit> ReloadAnnounced;
+
         private EnemyAwareness awareness;
         private Coroutine phaseRoutine;
         private readonly GridPathfinder pathfinder = new GridPathfinder();
@@ -242,6 +245,9 @@ namespace DoorToHeaven.AI
                     }
                 }
 
+                // Chargeur vide : il recharge au lieu de tirer (GameDesign, « Arsenal »).
+                action = EnemyDecisionMaker.ReloadIfMagazineEmpty(action, UnitAmmo.HasAmmo(enemy));
+
                 if (action == EnemyActionKind.EndTurn)
                 {
                     break;
@@ -261,7 +267,18 @@ namespace DoorToHeaven.AI
                     }
                 }
 
-                if (action == EnemyActionKind.Shoot)
+                if (action == EnemyActionKind.Reload)
+                {
+                    if (!enemy.TryGetComponent(out UnitAmmo ammo) || !points.TrySpend(ReloadController.ReloadActionCost))
+                    {
+                        break;
+                    }
+                    ammo.Reload();
+                    Debug.Log(LogPrefix + $"{enemy.DisplayName} recharge ({ammo.Current}/{ammo.Max}).", enemy);
+                    ReloadAnnounced?.Invoke(enemy);
+                    yield return new WaitForSeconds(behavior.DelayAfterAnnouncement);
+                }
+                else if (action == EnemyActionKind.Shoot)
                 {
                     ShotPrediction shot = ChooseShot(grid, enemy, combatant);
                     if (shot == null || shots == null)

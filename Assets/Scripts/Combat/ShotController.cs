@@ -8,7 +8,7 @@ namespace DoorToHeaven.Combat
     /// Exécute les tirs, placé sur "Squad" à côté de TargetingController.
     /// Tirs du joueur : confirmés en mode visée (TargetingController.ShotConfirmed).
     /// Tirs des ennemis : demandés par l'intelligence artificielle avec Fire().
-    /// Pour chaque tir : le tireur dépense 1 point d'action, le tir est résolu (touché ou raté, dégâts),
+    /// Pour chaque tir : le tireur dépense 1 point d'action et 1 munition, le tir est résolu (touché ou raté, dégâts),
     /// les dégâts sont appliqués à la cible, puis ShotResolved prévient les affichages (trait, texte flottant).
     /// </summary>
     [DisallowMultipleComponent]
@@ -34,7 +34,7 @@ namespace DoorToHeaven.Combat
 
         /// <summary>
         /// Exécute un tir préparé (prévision calculée juste avant : tireur, cible, chance, dégâts).
-        /// Retourne false, sans rien faire, si le tir est impossible (prévision incomplète, plus de point d'action).
+        /// Retourne false, sans rien faire, si le tir est impossible (prévision incomplète, chargeur vide, plus de point d'action).
         /// </summary>
         /// <param name="spendActionPoint">
         /// Faux pour un tir de réaction (vigilance) : les points ont déjà été dépensés à l'activation.
@@ -48,12 +48,24 @@ namespace DoorToHeaven.Combat
                 return false;
             }
 
+            // Chargeur vide (GameDesign, « Arsenal ») : le tir est refusé (le mode visée et l'IA le vérifient déjà).
+            if (!UnitAmmo.HasAmmo(shooter))
+            {
+                Debug.LogWarning(LogPrefix + $"{shooter.DisplayName} a un chargeur vide : tir annulé.", this);
+                return false;
+            }
+
             // Le tir coûte 1 point d'action. Sans point, le tir est refusé par sécurité
             // (le mode visée et l'intelligence artificielle vérifient déjà qu'il en reste un).
             if (spendActionPoint && shooter.TryGetComponent(out UnitActionPoints points) && !points.TrySpend(ShotActionCost))
             {
                 Debug.LogWarning(LogPrefix + $"{shooter.DisplayName} n'a plus de point d'action : tir annulé.", this);
                 return false;
+            }
+
+            if (shooter.TryGetComponent(out UnitAmmo ammo))
+            {
+                ammo.TrySpend();
             }
 
             random ??= new SystemRandomSource();

@@ -76,7 +76,7 @@ namespace DoorToHeaven.Combat
 
         /// <summary>
         /// Vrai si le soldat sélectionné peut passer en mode visée : tour du joueur, mode déplacement,
-        /// au moins 1 point d'action, une arme, et aucun soldat en train de se déplacer.
+        /// au moins 1 point d'action, une arme, au moins une munition, et aucun soldat en train de se déplacer.
         /// </summary>
         public bool CanStartAiming
         {
@@ -89,6 +89,7 @@ namespace DoorToHeaven.Combat
                     && unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid
                     && unit.TryGetComponent(out Combatant combatant) && combatant.Weapon != null
                     && unit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(1)
+                    && UnitAmmo.HasAmmo(unit)
                     && !IsAnySquadMemberMoving();
             }
         }
@@ -191,7 +192,10 @@ namespace DoorToHeaven.Combat
             {
                 if (aimModeAction.WasPressedThisFrame())
                 {
-                    TryStartAiming();
+                    if (!TryStartAiming() && selection.SelectedUnit != null && !UnitAmmo.HasAmmo(selection.SelectedUnit))
+                    {
+                        Debug.Log(LogPrefix + $"Chargeur vide — rechargez (4) : {selection.SelectedUnit.DisplayName} ne peut pas tirer.", this);
+                    }
                 }
                 return;
             }

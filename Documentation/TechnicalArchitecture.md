@@ -361,11 +361,28 @@ Changements :
 - `HitChanceCalculator.Calculate(..., targetHunkerBonus)` : reçoit le malus (entier, 0 = pas d'abri) au lieu d'un oui/non ; `ShotPrediction` y passe `UnitHunker.DefenseBonus`.
 - `CombatTestSceneBuilder` : crée `HunkerSettings`, les maillages `Mesh_CoverShieldFull` et `Mesh_CoverShieldHalf` (dossier `Assets/Art/Effects`), le matériau double face `M_CoverShield` et l'objet `CoverPreview`. Les fichiers existants sont gardés.
 
+### Arsenal — livraison 13a : rechargement
+
+| Script | Rôle |
+|---|---|
+| `Combat/UnitAmmo` | Sur chaque soldat et chaque garde. Munitions du chargeur (`Current`, `Max` = `WeaponData.MagazineSize`), `TrySpend()`, `Reload()`, événement `Changed`. Chargeur plein au départ. `UnitAmmo.HasAmmo(unit)` : vrai s'il reste une munition, ou si le personnage n'a pas de `UnitAmmo` (munitions illimitées) |
+| `Combat/ReloadController` | Sur `Squad`. Touche 4 (action `Reload`) ou bouton : si `CanReload` (tour du joueur, mode déplacement, au moins 1 point, chargeur pas plein, personne en mouvement), dépense 1 point (`ReloadActionCost`) et recharge |
+| `UI/ReloadHud` | Bouton « RECHARGER (4) » au-dessus de « ABRI », grisé si `CanReload` est faux |
+
+Changements :
+
+- `WeaponData` : `MagazineSize` (4). Les fichiers d'armes existants prennent cette valeur par défaut.
+- `ShotController.Fire` : refuse le tir si le chargeur est vide, sinon dépense 1 munition (tirs de réaction compris).
+- `TargetingController.CanStartAiming` et `OverwatchController.CanStartOverwatch` exigent au moins une munition ; la touche 1 avec un chargeur vide écrit « Chargeur vide — rechargez (4) » dans la console. `ReactionFireController` ignore un soldat en vigilance sans munition.
+- `EnemyDecisionMaker.ReloadIfMagazineEmpty` : nouvelle action `EnemyActionKind.Reload` à la place de `Shoot` quand le chargeur est vide ; `EnemyTurnController` l'exécute (1 point) et prévient avec `ReloadAnnounced`.
+- `EnemyActionAnnouncer` : annonce « Garde A recharge » (`FormatReload`).
+- `TacticalHud` : ligne « Munitions : 3/4 » (`FormatAmmo`), avec « VIDE — rechargez (4) » en rouge quand le chargeur est vide. Panneau du soldat agrandi (480 × 150).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.
 - Les outils d'éditeur (`Assets/Editor/`) restent dans l'assembly d'éditeur par défaut, qui voit automatiquement DoorToHeaven.
-- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 16 tests), points de vie (`HealthTests`, 5 tests), couverture et chance de toucher (`CoverAndHitChanceTests`, 20 tests : dont abri, réglages de l'abri et prise de flanc), résolution des tirs, coups critiques et fin de mission (`ShotResolutionTests`, 13 tests), IA ennemie (`EnemyAiTests`, 20 tests : choix de la cible, prochaine action, choix des cases de couverture et d'avancée, réglages, phase ennemie déroulée par l'IA, élimination), vigilance et abri (`OverwatchTests`, 15 tests : cône, malus du tir de réaction, réglages, textes des annonces, état de vigilance et d'abri). Total : 102 tests.
+- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 16 tests), points de vie (`HealthTests`, 5 tests), couverture et chance de toucher (`CoverAndHitChanceTests`, 20 tests : dont abri, réglages de l'abri et prise de flanc), résolution des tirs, coups critiques et fin de mission (`ShotResolutionTests`, 13 tests), IA ennemie (`EnemyAiTests`, 20 tests : choix de la cible, prochaine action, choix des cases de couverture et d'avancée, réglages, phase ennemie déroulée par l'IA, élimination), vigilance et abri (`OverwatchTests`, 15 tests : cône, malus du tir de réaction, réglages, textes des annonces, état de vigilance et d'abri), munitions et rechargement (`AmmoTests`, 7 tests : chargeur, tirs, rechargement, gardes qui rechargent, textes). Total : 109 tests.
 - Paquet `com.unity.test-framework` 1.9.0 (version fournie avec Unity 6000.7.1f1).
 
 Lancer les tests :

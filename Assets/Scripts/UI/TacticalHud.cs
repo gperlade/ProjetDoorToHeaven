@@ -11,7 +11,7 @@ namespace DoorToHeaven.UI
     /// <summary>
     /// Interface du combat, placée sur le Canvas "TacticalHud".
     /// - Haut, au centre : numéro du tour.
-    /// - Bas, à gauche : nom du soldat sélectionné (dans sa couleur), ses points d'action et la mention « VIGILANCE » ou « À L'ABRI ».
+    /// - Bas, à gauche : nom du soldat sélectionné (dans sa couleur), ses points d'action, ses munitions et la mention « VIGILANCE » ou « À L'ABRI ».
     /// - Bas, à droite : bouton "Fin de tour", aussi déclenché par la touche Entrée.
     /// - Centre, en haut : bandeau "TOUR ENNEMI", visible seulement pendant la phase ennemie.
     ///
@@ -25,6 +25,7 @@ namespace DoorToHeaven.UI
         private const string ActionMapName = "Tactical";
         private const string OverwatchMention = "   <size=24><color=#7CFFA0>VIGILANCE</color></size>";
         private const string HunkerMention = "   <size=24><color=#8FC8FF>À L'ABRI</color></size>";
+        private const string EmptyMagazineWarning = "   <size=22><color=#FF7A5C>VIDE — rechargez (4)</color></size>";
 
         [Header("Systèmes de jeu")]
         [Tooltip("Gestionnaire des tours. Si vide, celui de la scène est recherché.")]
@@ -36,6 +37,7 @@ namespace DoorToHeaven.UI
         [SerializeField] private Text turnLabel;
         [SerializeField] private Text unitNameLabel;
         [SerializeField] private Text actionPointsLabel;
+        [SerializeField] private Text ammoLabel;
         [SerializeField] private Button endTurnButton;
         [SerializeField] private GameObject enemyPhaseBanner;
 
@@ -44,16 +46,18 @@ namespace DoorToHeaven.UI
         private UnitActionPoints watchedPoints;
         private UnitOverwatch watchedOverwatch;
         private UnitHunker watchedHunker;
+        private UnitAmmo watchedAmmo;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(TurnManager turns, UnitSelectionController unitSelection,
-            Text turnText, Text unitNameText, Text actionPointsText, Button endTurn, GameObject enemyBanner)
+            Text turnText, Text unitNameText, Text actionPointsText, Button endTurn, GameObject enemyBanner, Text ammoText = null)
         {
             turnManager = turns;
             selection = unitSelection;
             turnLabel = turnText;
             unitNameLabel = unitNameText;
             actionPointsLabel = actionPointsText;
+            ammoLabel = ammoText;
             endTurnButton = endTurn;
             enemyPhaseBanner = enemyBanner;
         }
@@ -109,6 +113,7 @@ namespace DoorToHeaven.UI
             WatchActionPoints(null);
             WatchOverwatch(null);
             WatchHunker(null);
+            WatchAmmo(null);
         }
 
         private void Update()
@@ -159,6 +164,7 @@ namespace DoorToHeaven.UI
             WatchActionPoints(unit != null ? unit.GetComponent<UnitActionPoints>() : null);
             WatchOverwatch(unit != null ? unit.GetComponent<UnitOverwatch>() : null);
             WatchHunker(unit != null ? unit.GetComponent<UnitHunker>() : null);
+            WatchAmmo(unit != null ? unit.GetComponent<UnitAmmo>() : null);
 
             if (unitNameLabel != null)
             {
@@ -168,6 +174,7 @@ namespace DoorToHeaven.UI
                 unitNameLabel.color = nameColor;
             }
             RefreshActionPoints();
+            RefreshAmmo();
         }
 
         private void OnActionPointsChanged(UnitActionPoints points)
@@ -183,6 +190,30 @@ namespace DoorToHeaven.UI
         private void OnHunkerChanged(UnitHunker hunker)
         {
             RefreshUnitName(selection.SelectedUnit);
+        }
+
+        private void OnAmmoChanged(UnitAmmo ammo)
+        {
+            RefreshAmmo();
+        }
+
+        /// <summary>Écoute les munitions du soldat sélectionné (et plus celles du précédent).</summary>
+        private void WatchAmmo(UnitAmmo ammo)
+        {
+            if (watchedAmmo == ammo)
+            {
+                return;
+            }
+            if (watchedAmmo != null)
+            {
+                watchedAmmo.Changed -= OnAmmoChanged;
+            }
+
+            watchedAmmo = ammo;
+            if (watchedAmmo != null)
+            {
+                watchedAmmo.Changed += OnAmmoChanged;
+            }
         }
 
         /// <summary>Écoute l'abri du soldat sélectionné (et plus celui du précédent).</summary>
@@ -280,6 +311,28 @@ namespace DoorToHeaven.UI
             actionPointsLabel.text = watchedPoints != null
                 ? "Points d'action : " + watchedPoints.Current + "/" + watchedPoints.Max
                 : "Points d'action : —";
+        }
+
+        /// <summary>« Munitions : 3/4 », avec un avertissement quand le chargeur est vide.</summary>
+        private void RefreshAmmo()
+        {
+            if (ammoLabel == null)
+            {
+                return;
+            }
+
+            ammoLabel.text = FormatAmmo(watchedAmmo != null, watchedAmmo != null ? watchedAmmo.Current : 0, watchedAmmo != null ? watchedAmmo.Max : 0);
+        }
+
+        /// <summary>Texte de la ligne des munitions (public pour les tests).</summary>
+        public static string FormatAmmo(bool hasAmmoCounter, int current, int max)
+        {
+            if (!hasAmmoCounter)
+            {
+                return "Munitions : —";
+            }
+            string text = "Munitions : " + current + "/" + max;
+            return current <= 0 ? text + EmptyMagazineWarning : text;
         }
 
         private void ResolveInputActions()

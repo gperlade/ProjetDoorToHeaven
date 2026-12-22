@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 1757281047796265261}
   - component: {fileID: 6899346094012496296}
   - component: {fileID: 3705920912409211518}
+  - component: {fileID: 1549568081743924078}
   m_Layer: 8
   m_Name: Enemy_Placeholder
   m_TagString: Untagged
@@ -145,6 +146,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.UnitMovement
   movementRange: 7
   moveSpeed: 4
+--- !u!114 &1549568081743924078
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3592646521629041530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77b4e5092538d5d42853aa6bfacb5afe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.UnitAmmo
 --- !u!1 &7048981012894555199
 GameObject:
   m_ObjectHideFlags: 0

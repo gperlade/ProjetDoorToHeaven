@@ -20,6 +20,8 @@ namespace DoorToHeaven.Combat
         [SerializeField, Range(0, 100)] private int criticalChance = 10;
         [Tooltip("Dégâts ajoutés par un coup critique.")]
         [SerializeField, Min(0)] private int criticalBonusDamage = 2;
+        [Tooltip("Nombre de tirs avant de devoir recharger.")]
+        [SerializeField, Min(1)] private int magazineSize = 4;
 
         public string DisplayName => displayName;
         public int MinDamage => minDamage;
@@ -27,6 +29,7 @@ namespace DoorToHeaven.Combat
         public float Range => range;
         public int CriticalChance => criticalChance;
         public int CriticalBonusDamage => criticalBonusDamage;
+        public int MagazineSize => Mathf.Max(1, magazineSize);
 
         /// <summary>Réglages appliqués par les outils d'éditeur (création automatique des fichiers d'armes).</summary>
         public void Configure(string weaponName, int minimumDamage, int maximumDamage, float rangeInCells)

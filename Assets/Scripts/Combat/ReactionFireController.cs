@@ -158,7 +158,7 @@ namespace DoorToHeaven.Combat
             for (int i = 0; i < watchers.Count; i++)
             {
                 UnitOverwatch overwatch = watchers[i];
-                if (overwatch != null && overwatch.IsActive && TargetFinder.IsInPlay(overwatch.Unit)
+                if (overwatch != null && overwatch.IsActive && TargetFinder.IsInPlay(overwatch.Unit) && UnitAmmo.HasAmmo(overwatch.Unit)
                     && overwatch.TryGetComponent(out Combatant combatant) && combatant.Weapon != null
                     && OverwatchRules.IsCellWatched(grid, overwatch.Unit, overwatch.Direction, Settings.ConeAngleDegrees, combatant.Weapon.Range,
                         cell, sightBlockingLayers))

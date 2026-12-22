@@ -1,0 +1,75 @@
+using DoorToHeaven.Combat;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace DoorToHeaven.UI
+{
+    /// <summary>
+    /// Bouton "RECHARGER (4)", placé sur le Canvas "TacticalHud", au-dessus du bouton "ABRI".
+    /// Il est grisé quand le soldat sélectionné ne peut pas recharger (chargeur plein, plus de point…).
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class ReloadHud : MonoBehaviour
+    {
+        [Tooltip("Action « Recharger ». Si vide, celle de la scène est recherchée.")]
+        [SerializeField] private ReloadController reload;
+        [SerializeField] private Button reloadButton;
+
+        /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
+        public void Configure(ReloadController controller, Button button)
+        {
+            reload = controller;
+            reloadButton = button;
+        }
+
+        private void Awake()
+        {
+            if (reload == null)
+            {
+                reload = FindAnyObjectByType<ReloadController>();
+            }
+            if (reload == null)
+            {
+                Debug.LogError("[ReloadHud] Aucun ReloadController trouvé : le bouton Recharger est désactivé.", this);
+                enabled = false;
+            }
+        }
+
+        private void OnEnable()
+        {
+            if (reloadButton != null)
+            {
+                reloadButton.onClick.AddListener(OnReloadButtonClicked);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (reloadButton != null)
+            {
+                reloadButton.onClick.RemoveListener(OnReloadButtonClicked);
+            }
+        }
+
+        private void Update()
+        {
+            bool interactable = reload.CanReload;
+            if (reloadButton != null && reloadButton.interactable != interactable)
+            {
+                reloadButton.interactable = interactable;
+            }
+        }
+
+        private void OnReloadButtonClicked()
+        {
+            reload.TryReload();
+
+            // Sinon la touche Entrée (« Submit » de l'interface) cliquerait à nouveau sur le bouton.
+            if (EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+            }
+        }
+    }
+}

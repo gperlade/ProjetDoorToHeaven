@@ -96,7 +96,7 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 
 ## Actions possibles
 
-- Se déplacer (1 point, ou 2 en sprint), tirer (1 point), se mettre en vigilance (touche 2, tous les points restants), se mettre à l'abri (touche 3, tous les points restants). Pas encore de grenade ni de compétence.
+- Se déplacer (1 point, ou 2 en sprint), tirer (1 point), se mettre en vigilance (touche 2, tous les points restants), se mettre à l'abri (touche 3, tous les points restants). Recharger (touche 4) et lancer une grenade (touche 5) : voir la section « Arsenal » (phase 6). Pas encore de compétence.
 
 ## Combat (validé le 2026-12-21)
 
@@ -171,7 +171,7 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 
 ### Plus tard
 
-- Grenades, compétences, rechargement, armes multiples, brouillard de guerre, décor destructible.
+- Compétences, armes multiples, brouillard de guerre. Grenades, rechargement et destruction des rochers : section « Arsenal ».
 
 ## Intelligence artificielle ennemie (validé le 2026-12-21)
 
@@ -317,6 +317,44 @@ Un soldat en vigilance tire automatiquement sur un garde qui se déplace dans la
 | 12b | Aperçu tactique : boucliers sur la case survolée, réglages de l'abri dans un fichier de données |
 
 Réglage : le malus de l'abri (20 par défaut) se modifie dans `Assets/Data/Soldiers/HunkerSettings.asset`, même pendant le jeu.
+
+## Arsenal : rechargement et grenades (validé le 2026-12-22)
+
+### Rechargement
+
+- Chargeur de 4 tirs (caractéristique de l'arme, fichier de données de l'arme). Chaque personnage commence la mission chargeur plein.
+- Chaque tir dépense 1 munition, tir de réaction compris.
+- Chargeur vide : impossible de tirer ni de se mettre en vigilance ; message « Chargeur vide — rechargez (4) ».
+- Recharger : touche **4** ou bouton « RECHARGER (4) », coûte 1 point d'action, impossible si le chargeur est plein.
+- Les gardes suivent la même règle : un garde qui voudrait tirer avec un chargeur vide recharge à la place.
+- Affichage : ligne « Munitions : 3/4 » dans le panneau du soldat ; annonce « Garde X recharge ».
+
+### Grenades
+
+- 1 grenade par soldat et par mission, 1 par garde.
+- Touche **5** ou bouton « GRENADE (5) » : coûte 1 point d'action.
+- Portée : 10 cases, sur une case visible par le lanceur (pas de lancer par-dessus un mur).
+- Explosion en carré de 3 × 3 cases autour du point d'impact, quel que soit le niveau des cases.
+- 3 dégâts fixes à chaque personnage dans la zone : la grenade touche toujours et ignore la couverture.
+- Tir ami : les soldats pris dans la zone sont blessés aussi.
+- Destruction : les rochers (couvertures partielles) de la zone sont détruits ; les arbres et le relief résistent.
+- Une explosion alerte tous les gardes.
+- Visée : la zone d'explosion suit la souris, les personnages qui seront touchés et les rochers qui seront détruits sont signalés ; clic gauche pour lancer, clic droit ou Échap pour annuler.
+- Réglages (dégâts, rayon, portée, nombre) dans un fichier de données.
+
+### Grenades des gardes
+
+- Un garde lance sa grenade, au lieu de tirer, si elle touche au moins 2 soldats, ou 1 seul soldat qu'il ne peut toucher au fusil qu'à moins de 40 %.
+- Jamais si la zone toucherait un autre garde.
+- Annonce « Garde X lance une grenade » et caméra, comme pour les tirs.
+
+### Livraisons
+
+| # | Contenu |
+|---|---|
+| 13a | Rechargement : munitions des soldats et des gardes, touche et bouton, affichage, IA qui recharge |
+| 13b | Grenades du joueur : mode visée, zone, dégâts, tir ami, destruction des rochers, trajectoire et explosion |
+| 13c | Grenades des gardes : décision de l'IA, annonce et caméra, réglages |
 
 ## Interface
 

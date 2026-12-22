@@ -123,6 +123,7 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color AimButtonColor = new Color(0.42f, 0.14f, 0.10f, 0.95f);
         private static readonly Color OverwatchButtonColor = new Color(0.10f, 0.32f, 0.20f, 0.95f);
         private static readonly Color HunkerButtonColor = new Color(0.20f, 0.27f, 0.36f, 0.95f);
+        private static readonly Color ReloadButtonColor = new Color(0.34f, 0.28f, 0.14f, 0.95f);
         private static readonly Color HitChanceTextColor = new Color(1.00f, 0.85f, 0.30f);
         private static readonly Color HintTextColor = new Color(0.70f, 0.72f, 0.75f);
         private static readonly Color MissionResultOverlayColor = new Color(0f, 0f, 0f, 0.70f);
@@ -247,6 +248,10 @@ namespace DoorToHeaven.EditorTools
             var hunker = selection.gameObject.AddComponent<HunkerController>();
             hunker.Configure(gridManager, turnManager);
 
+            // Action « Recharger » (touche 4).
+            var reload = selection.gameObject.AddComponent<ReloadController>();
+            reload.Configure(turnManager);
+
             // Tirs de réaction des soldats en vigilance, pendant le déplacement des gardes.
             var reactionFire = selection.gameObject.AddComponent<ReactionFireController>();
             reactionFire.Configure(gridManager, turnManager, shots, (1 << groundLayer) | (1 << obstacleLayer), cameraController, overwatchSettings);
@@ -264,7 +269,7 @@ namespace DoorToHeaven.EditorTools
             enemyTurn.Configure(turnManager, shots, gridManager, cameraController, sightBlockers, guardBehavior, reactionFire);
 
             cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection, turnManager);
-            CreateHud(turnManager, selection, targeting, overwatch, hunker, shots, mission, enemyTurn, reactionFire);
+            CreateHud(turnManager, selection, targeting, overwatch, hunker, reload, shots, mission, enemyTurn, reactionFire);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -763,12 +768,14 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<EliminationHandler>(root);
                     EnsureComponent<UnitOverwatch>(root);
                     EnsureComponent<UnitHunker>(root).Configure(hunkerSettings);
+                    EnsureComponent<UnitAmmo>(root);
                 },
                 existing => existing.GetComponent<UnitMovement>() != null && existing.GetComponent<UnitActionPoints>() != null
                     && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
                     && existing.GetComponent<EliminationHandler>() != null
                     && existing.GetComponent<UnitOverwatch>() != null
                     && existing.TryGetComponent(out UnitHunker hunker) && hunker.Settings == hunkerSettings
+                    && existing.GetComponent<UnitAmmo>() != null
                     && HasWeapon(existing));
         }
 
@@ -788,9 +795,11 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<HealthBar>(root).Configure(healthBarMaterial);
                     EnsureComponent<Combatant>(root).Configure(weapon, GuardAim);
                     EnsureComponent<EliminationHandler>(root);
+                    EnsureComponent<UnitAmmo>(root);
                 },
                 existing => existing.GetComponent<UnitMovement>() != null && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
                     && existing.GetComponent<EliminationHandler>() != null && existing.GetComponent<UnitActionPoints>() != null
+                    && existing.GetComponent<UnitAmmo>() != null
                     && existing.TryGetComponent(out Combatant combatant) && combatant.Weapon == weapon && combatant.Aim == GuardAim);
         }
 
@@ -1313,7 +1322,7 @@ namespace DoorToHeaven.EditorTools
         /// panneaux de visée et de vigilance en bas au centre.
         /// </summary>
         private static void CreateHud(TurnManager turnManager, UnitSelectionController selection, TargetingController targeting,
-            OverwatchController overwatch, HunkerController hunker, ShotController shots, MissionController mission, EnemyTurnController enemyTurn, ReactionFireController reactionFire)
+            OverwatchController overwatch, HunkerController hunker, ReloadController reload, ShotController shots, MissionController mission, EnemyTurnController enemyTurn, ReactionFireController reactionFire)
         {
             // Le projet n'utilise que le nouvel Input System : il faut son module d'interface,
             // pas le StandaloneInputModule classique (qui provoquerait des erreurs).
@@ -1345,11 +1354,13 @@ namespace DoorToHeaven.EditorTools
 
             // Bas, à gauche : soldat sélectionné
             RectTransform unitPanel = CreateUiPanel("UnitPanel", root, uiLayer, new Vector2(0f, 0f),
-                new Vector2(HudMargin, HudMargin), new Vector2(440f, 116f), HudPanelColor);
+                new Vector2(HudMargin, HudMargin), new Vector2(480f, 150f), HudPanelColor);
             Text unitNameText = CreateUiText("UnitNameLabel", unitPanel, uiLayer, font, 32, FontStyle.Bold, TextAnchor.LowerLeft, "—");
-            StretchInParent(unitNameText.rectTransform, new Vector2(22f, 58f), new Vector2(-22f, -10f));
+            StretchInParent(unitNameText.rectTransform, new Vector2(22f, 92f), new Vector2(-22f, -10f));
             Text actionPointsText = CreateUiText("ActionPointsLabel", unitPanel, uiLayer, font, 26, FontStyle.Normal, TextAnchor.UpperLeft, "Points d'action : —");
-            StretchInParent(actionPointsText.rectTransform, new Vector2(22f, 10f), new Vector2(-22f, -62f));
+            StretchInParent(actionPointsText.rectTransform, new Vector2(22f, 50f), new Vector2(-22f, -64f));
+            Text ammoText = CreateUiText("AmmoLabel", unitPanel, uiLayer, font, 26, FontStyle.Normal, TextAnchor.UpperLeft, "Munitions : —");
+            StretchInParent(ammoText.rectTransform, new Vector2(22f, 10f), new Vector2(-22f, -104f));
 
             // Centre, sous le numéro du tour : bandeau "TOUR ENNEMI", caché hors de la phase ennemie
             RectTransform enemyBanner = CreateUiPanel("EnemyPhaseBanner", root, uiLayer, new Vector2(0.5f, 1f),
@@ -1367,7 +1378,7 @@ namespace DoorToHeaven.EditorTools
             StretchInParent(announceText.rectTransform, Vector2.zero, Vector2.zero);
             announcePanel.gameObject.SetActive(false);
 
-            // Bas, à droite : bouton "Fin de tour", au-dessus le bouton "Tirer", puis le bouton "Vigilance", puis "Abri"
+            // Bas, à droite : bouton "Fin de tour", au-dessus le bouton "Tirer", puis le bouton "Vigilance", puis "Abri", puis "Recharger"
             const float endTurnButtonHeight = 96f;
             Button endTurnButton = CreateUiButton("EndTurnButton", root, uiLayer, font, new Vector2(1f, 0f),
                 new Vector2(-HudMargin, HudMargin), new Vector2(300f, endTurnButtonHeight), EndTurnButtonColor,
@@ -1381,6 +1392,9 @@ namespace DoorToHeaven.EditorTools
             Button hunkerButton = CreateUiButton("HunkerButton", root, uiLayer, font, new Vector2(1f, 0f),
                 new Vector2(-HudMargin, HudMargin + endTurnButtonHeight + 16f + (80f + 12f) * 2f), new Vector2(300f, 80f), HunkerButtonColor,
                 "ABRI\n<size=20>(3)</size>", out _);
+            Button reloadButton = CreateUiButton("ReloadButton", root, uiLayer, font, new Vector2(1f, 0f),
+                new Vector2(-HudMargin, HudMargin + endTurnButtonHeight + 16f + (80f + 12f) * 3f), new Vector2(300f, 80f), ReloadButtonColor,
+                "RECHARGER\n<size=20>(4)</size>", out _);
 
             // Bas, au centre : panneau de visée, caché hors du mode visée
             const float panelHeight = 300f; // assez haut pour le détail complet (abri, flanc, critique)
@@ -1434,9 +1448,10 @@ namespace DoorToHeaven.EditorTools
                 new Vector2(0f, -110f), new Vector2(360f, 90f), EndTurnButtonColor, "RECOMMENCER", out _);
             resultPanel.SetActive(false);
 
-            canvasObject.AddComponent<TacticalHud>().Configure(turnManager, selection, turnText, unitNameText, actionPointsText, endTurnButton, enemyBanner.gameObject);
+            canvasObject.AddComponent<TacticalHud>().Configure(turnManager, selection, turnText, unitNameText, actionPointsText, endTurnButton, enemyBanner.gameObject, ammoText);
             canvasObject.AddComponent<TargetingHud>().Configure(targeting, aimPanel.gameObject, aimTitle, hitChance, aimDetails, aimHint, aimButton, aimButtonText);
             canvasObject.AddComponent<HunkerHud>().Configure(hunker, hunkerButton);
+            canvasObject.AddComponent<ReloadHud>().Configure(reload, reloadButton);
             canvasObject.AddComponent<OverwatchHud>().Configure(overwatch, overwatchPanel.gameObject, overwatchTitle, overwatchDetails, overwatchHint,
                 overwatchButton, overwatchButtonText);
             canvasObject.AddComponent<FloatingTextView>().Configure(shots, floatingTemplate);

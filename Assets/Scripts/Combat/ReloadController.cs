@@ -1,0 +1,125 @@
+using System.Collections.Generic;
+using DoorToHeaven.Core;
+using DoorToHeaven.Units;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace DoorToHeaven.Combat
+{
+    /// <summary>
+    /// Action « Recharger », placée sur "Squad" (GameDesign, section « Arsenal ») :
+    /// touche 4 (ou bouton "Recharger") ; coûte 1 point d'action et remet le chargeur plein.
+    /// Impossible si le chargeur est déjà plein.
+    /// </summary>
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(UnitSelectionController), typeof(TacticalModeState))]
+    public sealed class ReloadController : MonoBehaviour
+    {
+        private const string LogPrefix = "[ReloadController] ";
+        private const string ActionMapName = "Tactical";
+
+        /// <summary>Coût du rechargement en points d'action (GameDesign).</summary>
+        public const int ReloadActionCost = 1;
+
+        [Tooltip("Gestionnaire des tours. Si vide, il est recherché.")]
+        [SerializeField] private TurnManager turnManager;
+
+        private UnitSelectionController selection;
+        private TacticalModeState modeState;
+        private InputAction reloadAction;
+
+        /// <summary>
+        /// Vrai si le soldat sélectionné peut recharger : tour du joueur, mode déplacement, au moins 1 point,
+        /// chargeur pas plein, et aucun soldat en train de se déplacer.
+        /// </summary>
+        public bool CanReload
+        {
+            get
+            {
+                Unit unit = selection != null ? selection.SelectedUnit : null;
+                return (turnManager == null || turnManager.IsPlayerTurn)
+                    && modeState.Current == TacticalMode.Move
+                    && unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid
+                    && unit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(ReloadActionCost)
+                    && unit.TryGetComponent(out UnitAmmo ammo) && !ammo.IsFull
+                    && !IsAnySquadMemberMoving();
+            }
+        }
+
+        /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
+        public void Configure(TurnManager turns)
+        {
+            turnManager = turns;
+        }
+
+        /// <summary>Recharge l'arme du soldat sélectionné. Retourne false si c'est impossible.</summary>
+        public bool TryReload()
+        {
+            if (!CanReload)
+            {
+                Unit unit = selection != null ? selection.SelectedUnit : null;
+                if (unit != null && unit.TryGetComponent(out UnitAmmo full) && full.IsFull)
+                {
+                    Debug.Log(LogPrefix + $"Le chargeur de {unit.DisplayName} est déjà plein.", this);
+                }
+                return false;
+            }
+
+            Unit soldier = selection.SelectedUnit;
+            if (!soldier.GetComponent<UnitActionPoints>().TrySpend(ReloadActionCost))
+            {
+                return false;
+            }
+            UnitAmmo ammo = soldier.GetComponent<UnitAmmo>();
+            ammo.Reload();
+            Debug.Log(LogPrefix + $"{soldier.DisplayName} recharge ({ammo.Current}/{ammo.Max}).", this);
+            return true;
+        }
+
+        private void Awake()
+        {
+            selection = GetComponent<UnitSelectionController>();
+            modeState = GetComponent<TacticalModeState>();
+
+            if (turnManager == null)
+            {
+                turnManager = FindAnyObjectByType<TurnManager>();
+            }
+
+            InputActionAsset actions = InputSystem.actions;
+            InputActionMap map = actions != null ? actions.FindActionMap(ActionMapName) : null;
+            reloadAction = map?.FindAction("Reload");
+            if (reloadAction == null)
+            {
+                Debug.LogError(LogPrefix + $"Action \"{ActionMapName}/Reload\" introuvable dans les actions du projet.", this);
+                enabled = false;
+            }
+        }
+
+        private void OnEnable()
+        {
+            reloadAction?.actionMap.Enable();
+        }
+
+        private void Update()
+        {
+            if (reloadAction.WasPressedThisFrame() && !modeState.ChangedThisFrame)
+            {
+                TryReload();
+            }
+        }
+
+        private bool IsAnySquadMemberMoving()
+        {
+            IReadOnlyList<Unit> squad = selection.Units;
+            for (int i = 0; i < squad.Count; i++)
+            {
+                if (squad[i] != null && squad[i].TryGetComponent(out UnitMovement movement) && movement.IsMoving)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+}

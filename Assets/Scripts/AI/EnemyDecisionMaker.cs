@@ -113,7 +113,10 @@ namespace DoorToHeaven.AI
         SeekCover,
 
         /// <summary>Avancer vers les soldats (aucun soldat en vue).</summary>
-        Advance
+        Advance,
+
+        /// <summary>Recharger son arme (il voudrait tirer, mais son chargeur est vide).</summary>
+        Reload
     }
 
     /// <summary>
@@ -151,6 +154,15 @@ namespace DoorToHeaven.AI
                 return EnemyActionKind.Shoot;
             }
             return EnemyActionKind.SeekCover;
+        }
+
+        /// <summary>
+        /// Rechargement (GameDesign, « Arsenal ») : un garde qui voudrait tirer avec un chargeur vide recharge à la place.
+        /// Les autres actions ne changent pas.
+        /// </summary>
+        public static EnemyActionKind ReloadIfMagazineEmpty(EnemyActionKind action, bool hasAmmo)
+        {
+            return action == EnemyActionKind.Shoot && !hasAmmo ? EnemyActionKind.Reload : action;
         }
 
         /// <summary>

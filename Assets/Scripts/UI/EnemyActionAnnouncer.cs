@@ -10,7 +10,7 @@ namespace DoorToHeaven.UI
     /// <summary>
     /// Annonce des tirs pendant le tour ennemi, placée sur le Canvas de l'interface, dans un bandeau sous « TOUR ENNEMI » :
     /// tirs des gardes (« Garde A tire sur Bravo (55 %) ») et tirs de réaction des soldats en vigilance
-    /// (« Bravo : tir de réaction sur Garde A (40 %) »). L'annonce reste affichée jusqu'à la suivante,
+    /// (« Bravo : tir de réaction sur Garde A (40 %) ») et rechargements (« Garde A recharge »). L'annonce reste affichée jusqu'à la suivante,
     /// et disparaît à la fin du tour ennemi.
     /// </summary>
     [DisallowMultipleComponent]
@@ -59,6 +59,7 @@ namespace DoorToHeaven.UI
             if (enemyTurn != null)
             {
                 enemyTurn.ShotAnnounced += OnShotAnnounced;
+                enemyTurn.ReloadAnnounced += OnReloadAnnounced;
             }
             if (reactionFire != null)
             {
@@ -75,6 +76,7 @@ namespace DoorToHeaven.UI
             if (enemyTurn != null)
             {
                 enemyTurn.ShotAnnounced -= OnShotAnnounced;
+                enemyTurn.ReloadAnnounced -= OnReloadAnnounced;
             }
             if (reactionFire != null)
             {
@@ -92,6 +94,12 @@ namespace DoorToHeaven.UI
             return $"{shooterName} tire sur {targetName} ({hitChance} %)";
         }
 
+        /// <summary>Texte de l'annonce d'un rechargement : « Garde A recharge ».</summary>
+        public static string FormatReload(string unitName)
+        {
+            return $"{unitName} recharge";
+        }
+
         /// <summary>Texte de l'annonce d'un tir de réaction : « Bravo : tir de réaction sur Garde A (40 %) ».</summary>
         public static string FormatReactionShot(string soldierName, string guardName, int hitChance)
         {
@@ -103,6 +111,14 @@ namespace DoorToHeaven.UI
             if (shooter != null && target != null)
             {
                 Show(FormatEnemyShot(shooter.DisplayName, target.DisplayName, hitChance));
+            }
+        }
+
+        private void OnReloadAnnounced(Unit unit)
+        {
+            if (unit != null)
+            {
+                Show(FormatReload(unit.DisplayName));
             }
         }
 

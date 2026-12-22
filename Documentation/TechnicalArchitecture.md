@@ -250,13 +250,35 @@ Changements dans le code existant :
 - `Combatant.Configure(arme, précision)`, `WeaponData.Configure(...)`.
 - Prefab du garde : `UnitActionPoints` (2 points, rechargés comme ceux des soldats), précision 65, arme `Assets/Data/Weapons/Weapon_GuardRifle.asset` (1 à 3, portée 20).
 
-Limites : les gardes ne se déplacent pas encore (livraison 10b) ; pas d'annonce du tir à l'écran (10c) ; le joueur peut toujours déplacer la caméra ou changer de soldat pendant le tour ennemi.
+Limites (10a) : pas d'annonce du tir à l'écran (10c) ; le joueur peut toujours déplacer la caméra ou changer de soldat pendant le tour ennemi.
+
+### IA ennemie — livraison 10b : couvert puis tir, avancée
+
+Répartition : `EnemyTurnController` fait tout ce qui dépend de la scène (lignes de vue, chemins, déplacement, tirs) ; `EnemyDecisionMaker` fait les choix (logique pure, testée).
+
+Tour d'un garde (`EnemyTurnController.PlayEnemy`), action par action, au plus 4 étapes par sécurité :
+
+1. Évaluation de sa case (`EvaluateCell`) et nombre de soldats qu'il peut viser (`TargetFinder`).
+2. `EnemyDecisionMaker.DecideNextAction(points, soldats visés, menaces à découvert, couverture déjà cherchée)` → `Shoot`, `SeekCover`, `Advance` ou `EndTurn`.
+3. `SeekCover` (`SearchCoverCell`) : zone atteignable avec les points restants (`GridPathfinder`, portée 7 par point). Les cases de la zone bleue sont évaluées d'abord (`ChooseCoveredCell`, coût 1) ; celles de la zone jaune ne le sont que si aucune case bleue n'est couverte et qu'il reste 2 points (`ChooseCoveredCell`, coût 2) ; sinon case bleue moins exposée (`ChooseBetterProtectedCell`) ; sinon rester et tirer. Même résultat que `ChooseCoverCell`, avec moins de lignes de vue calculées.
+4. `Advance` : zone bleue seulement, puis `ChooseAdvanceCell` (case la plus proche du soldat le plus proche, pénalité de 3 m sans couverture).
+5. Déplacement par `UnitMovement.StartMove` (comme les soldats), coût dépensé, caméra recentrée sur la destination ; on attend l'arrivée.
+
+`CellOption` (calculée par `EvaluateCell`) : coût (1 ou 2 points), nombre de soldats qui verraient le garde sur la case (ligne de vue soldat → case, 20 cases) et, parmi eux, ceux face auxquels la case n'a aucune couverture (`CoverEvaluator`), couverture totale face à tous, meilleure chance de toucher depuis la case (ligne de vue case → soldat, portée de l'arme, `HitChanceCalculator`), distance au soldat le plus proche et couverture de son côté.
+
+Hasard : `ChooseCoverCell` / `ChooseAdvanceCell` tirent équitablement parmi les cases presque aussi bonnes que la meilleure (`IRandomSource`, remplaçable dans les tests ; null = pas de hasard).
+
+Prefab du garde : ajout de `UnitMovement` (7 cases par point, 4 m/s).
+
+Mesure : chaque recherche (couverture ou avancée) écrit dans la console le nombre de cases évaluées, les zones examinées et sa durée en millisecondes (case « Log Search Timings » d'`EnemyTurnController`, cochée par défaut). La zone jaune (jusqu'à environ 400 cases) n'est évaluée qu'en dernier recours.
+
+Limites : les soldats ne bloquent pas la vue (comme pour les tirs du joueur).
 
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.
 - Les outils d'éditeur (`Assets/Editor/`) restent dans l'assembly d'éditeur par défaut, qui voit automatiquement DoorToHeaven.
-- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 16 tests), points de vie (`HealthTests`, 5 tests), couverture et chance de toucher (`CoverAndHitChanceTests`, 14 tests), résolution des tirs et fin de mission (`ShotResolutionTests`, 8 tests), IA ennemie (`EnemyAiTests`, 8 tests : choix de la cible, phase ennemie déroulée par l'IA, élimination). Total : 64 tests.
+- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 16 tests), points de vie (`HealthTests`, 5 tests), couverture et chance de toucher (`CoverAndHitChanceTests`, 14 tests), résolution des tirs et fin de mission (`ShotResolutionTests`, 8 tests), IA ennemie (`EnemyAiTests`, 18 tests : choix de la cible, prochaine action, choix des cases de couverture et d'avancée, phase ennemie déroulée par l'IA, élimination). Total : 74 tests.
 - Paquet `com.unity.test-framework` 1.9.0 (version fournie avec Unity 6000.7.1f1).
 
 Lancer les tests :

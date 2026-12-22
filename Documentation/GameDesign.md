@@ -203,6 +203,16 @@ Ces règles remplacent, pour les gardes, le périmètre « ennemis immobiles, qu
 - Entre deux choix presque aussi bons, un peu de hasard pour ne pas être trop prévisible.
 - Pas de repli quand un garde est blessé, pour l'instant.
 
+Précisions de mise en œuvre (livraison 10b, ajustables) :
+
+- Le garde décide action par action : après chaque déplacement ou tir, sa situation est réévaluée.
+- Une case que personne ne voit compte comme « à couvert ». Parmi les cases couvertes de la zone bleue, celles d'où il peut tirer passent en premier ; s'il ne trouve qu'une case cachée, il s'y rend et y reste ce tour-ci, sans tirer.
+- « La case qui protège du plus grand nombre de soldats » (aucune case ne protège de tous, même en sprintant) : il va sur la case de la zone bleue qui le laisse exposé au moins de soldats, si elle fait mieux que sa case actuelle, puis tire ; sinon il reste et tire 2 fois.
+- Une seule recherche de couverture par tour : une fois qu'il a cherché à se couvrir, il tire (ou reste caché).
+- Avancer : un déplacement en zone bleue à la fois (1 point), ce qui lui permet de tirer avec le second point s'il voit un soldat en arrivant. Il choisit la case la plus proche du soldat le plus proche ; une case sans couverture du côté de ce soldat (ou vue à découvert par un soldat) compte comme 3 m plus loin. Il faut se rapprocher d'au moins 1 m, sinon il attend.
+- Hasard : entre deux cases dont la chance de toucher diffère d'au plus 5 points (ou, pour avancer, dont le score diffère d'au plus 0,5 m), le choix se fait au hasard.
+- Portée des menaces : un soldat menace une case s'il la voit à 20 cases ou moins (portée de son fusil).
+
 ### Déroulé du tour ennemi
 
 - Les gardes alertés jouent l'un après l'autre ; la caméra se centre sur celui qui agit, avec une courte pause (environ 0,5 s) entre les actions.

@@ -13,9 +13,11 @@ namespace DoorToHeaven.AI
     /// Déroule le tour ennemi, placé sur l'objet "EnemyForces" à côté d'EnemyAwareness.
     /// Le TurnManager lui donne la main au début de la phase ennemie (IEnemyPhaseRunner) :
     /// - groupe pas encore en alerte : les gardes attendent, la phase dure idlePhaseDuration secondes ;
-    /// - en alerte : chaque garde en jeu joue à son tour. La caméra se centre sur lui, puis il tire
-    ///   tant qu'il lui reste des points d'action et qu'il voit un soldat (2 tirs au plus par tour).
-    /// Livraison 10a : les gardes tirent sans se déplacer. Se mettre à couvert viendra en 10b.
+    /// - en alerte : chaque garde en jeu joue à son tour, action par action, tant qu'il a des points.
+    ///   Avant chaque action, sa situation est évaluée et EnemyDecisionMaker choisit : se mettre à couvert,
+    ///   tirer, avancer vers les soldats ou finir son tour (règles dans GameDesign.md).
+    /// Ce script fait les calculs qui dépendent de la scène (lignes de vue, chemins) et exécute les actions ;
+    /// les choix eux-mêmes sont dans EnemyDecisionMaker (logique pure, testée).
     /// Quand tous ont joué, la main revient au joueur (TurnManager.CompleteEnemyPhase).
     /// Si la mission se termine pendant le tour (dernier soldat éliminé), le déroulé s'arrête aussitôt.
     /// </summary>
@@ -35,24 +37,39 @@ namespace DoorToHeaven.AI
         [SerializeField] private CameraController cameraController;
         [Tooltip("Calques qui arrêtent la vue (relief et obstacles).")]
         [SerializeField] private LayerMask sightBlockingLayers;
+        [Tooltip("Distance à laquelle un soldat menace une case (portée de son arme), en cases.")]
+        [SerializeField, Min(1f)] private float threatRangeInCells = 20f;
+
+        [Tooltip("Écrit dans la console la durée de chaque recherche de case (couverture, avancée).")]
+        [SerializeField] private bool logSearchTimings = true;
 
         [Header("Rythme (secondes)")]
         [Tooltip("Durée de la phase ennemie quand les gardes ne sont pas en alerte (le temps de lire « Tour ennemi »).")]
         [SerializeField, Min(0f)] private float idlePhaseDuration = 1f;
-        [Tooltip("Pause après le recentrage de la caméra, avant le premier tir du garde.")]
+        [Tooltip("Pause après le recentrage de la caméra, avant la première action du garde.")]
         [SerializeField, Min(0f)] private float delayAfterFocus = 0.6f;
         [Tooltip("Pause après chaque tir (trait lumineux, texte flottant, chute éventuelle).")]
         [SerializeField, Min(0f)] private float delayAfterShot = 1.2f;
+        [Tooltip("Pause après chaque déplacement.")]
+        [SerializeField, Min(0f)] private float delayAfterMove = 0.3f;
         [Tooltip("Pause en fin de phase, avant de rendre la main au joueur.")]
         [SerializeField, Min(0f)] private float delayBeforeEnd = 0.4f;
 
         private EnemyAwareness awareness;
         private Coroutine phaseRoutine;
+        private readonly GridPathfinder pathfinder = new GridPathfinder();
+        private readonly ReachableArea reachableArea = new ReachableArea();
+        private readonly IRandomSource random = new SystemRandomSource();
+        private readonly System.Diagnostics.Stopwatch searchTimer = new System.Diagnostics.Stopwatch();
 
-        // Listes réutilisées d'un tir à l'autre (pas d'allocation pendant le tour).
+        // Listes réutilisées d'une action à l'autre (pas d'allocation pendant le tour).
         private readonly List<Unit> visibleSoldiers = new List<Unit>();
         private readonly List<ShotPrediction> predictions = new List<ShotPrediction>();
-        private readonly List<TargetOption> options = new List<TargetOption>();
+        private readonly List<TargetOption> targetOptions = new List<TargetOption>();
+        private readonly List<CellOption> cellOptions = new List<CellOption>();
+        private readonly List<GridPosition> path = new List<GridPosition>();
+
+        private bool lastMoveSucceeded;
 
         private bool IsEnemyPhase => turnManager != null && turnManager.Phase == TurnPhase.Enemy;
 
@@ -148,22 +165,71 @@ namespace DoorToHeaven.AI
             FinishPhase();
         }
 
-        /// <summary>Tour d'un garde : il tire tant qu'il a des points et une cible en vue.</summary>
+        /// <summary>Tour d'un garde : une action à la fois, choisie d'après sa situation, tant qu'il a des points.</summary>
         private IEnumerator PlayEnemy(Unit enemy)
         {
-            if (!enemy.TryGetComponent(out Combatant combatant) || combatant.Weapon == null
+            TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
+            if (grid == null || !enemy.TryGetComponent(out Combatant combatant) || combatant.Weapon == null
                 || !enemy.TryGetComponent(out UnitActionPoints points))
             {
                 Debug.LogWarning(LogPrefix + $"{enemy.DisplayName} n'a pas d'arme ou de points d'action : il ne joue pas.", enemy);
                 yield break;
             }
+            enemy.TryGetComponent(out UnitMovement movement); // sans déplacement, le garde ne fait que tirer
 
             bool hasActed = false;
-            while (IsEnemyPhase && TargetFinder.IsInPlay(enemy) && points.CanSpend(ShotController.ShotActionCost))
+            bool coverAlreadySought = false;
+            // Garde-fou : un tour compte au plus quelques actions (2 points). Évite toute boucle sans fin.
+            for (int step = 0; step < 4; step++)
             {
-                // La cible est recalculée avant chaque tir : le premier a pu éliminer un soldat.
-                ShotPrediction shot = ChooseShot(enemy, combatant);
-                if (shot == null)
+                if (!IsEnemyPhase || !TargetFinder.IsInPlay(enemy))
+                {
+                    yield break;
+                }
+
+                CellOption here = EvaluateCell(grid, combatant, enemy.GridPosition, 0);
+                EnemyActionKind action = EnemyDecisionMaker.DecideNextAction(points.Current, CountVisibleTargets(grid, enemy, combatant),
+                    here.UncoveredThreats, coverAlreadySought);
+
+                // Sans composant de déplacement, se couvrir ou avancer est impossible : il tire s'il le peut.
+                if (movement == null && (action == EnemyActionKind.SeekCover || action == EnemyActionKind.Advance))
+                {
+                    action = action == EnemyActionKind.SeekCover ? EnemyActionKind.Shoot : EnemyActionKind.EndTurn;
+                }
+
+                GridPosition destination = default;
+                if (action == EnemyActionKind.SeekCover)
+                {
+                    coverAlreadySought = true;
+                    int choice = SearchCoverCell(grid, enemy, combatant, movement, points.Current, here.UncoveredThreats);
+                    if (choice >= 0)
+                    {
+                        destination = cellOptions[choice].Cell;
+                    }
+                    else
+                    {
+                        action = EnemyActionKind.Shoot; // aucune couverture atteignable : il reste et tire
+                    }
+                }
+                else if (action == EnemyActionKind.Advance)
+                {
+                    searchTimer.Restart();
+                    pathfinder.ComputeReachableArea(grid, enemy.GridPosition, movement.MovementRange, 1, reachableArea);
+                    cellOptions.Clear();
+                    AddCellOptions(grid, combatant, 1);
+                    int choice = EnemyDecisionMaker.ChooseAdvanceCell(cellOptions, here.DistanceToNearestSoldier, random);
+                    LogSearchTime(enemy, "avancée", "zone bleue");
+                    if (choice >= 0)
+                    {
+                        destination = cellOptions[choice].Cell;
+                    }
+                    else
+                    {
+                        action = EnemyActionKind.EndTurn; // il ne peut pas se rapprocher : il attend
+                    }
+                }
+
+                if (action == EnemyActionKind.EndTurn)
                 {
                     break;
                 }
@@ -182,30 +248,202 @@ namespace DoorToHeaven.AI
                     }
                 }
 
-                if (shots == null || !shots.Fire(shot))
+                if (action == EnemyActionKind.Shoot)
                 {
-                    break;
+                    ShotPrediction shot = ChooseShot(grid, enemy, combatant);
+                    if (shot == null || shots == null || !shots.Fire(shot))
+                    {
+                        break;
+                    }
+                    yield return new WaitForSeconds(delayAfterShot);
                 }
-                yield return new WaitForSeconds(delayAfterShot);
+                else
+                {
+                    Debug.Log(LogPrefix + (action == EnemyActionKind.SeekCover
+                        ? $"{enemy.DisplayName} se met à couvert en {destination}."
+                        : $"{enemy.DisplayName} avance vers les soldats, en {destination}."), enemy);
+                    yield return MoveEnemy(enemy, movement, points, destination);
+                    if (!lastMoveSucceeded)
+                    {
+                        break;
+                    }
+                    yield return new WaitForSeconds(delayAfterMove);
+                }
             }
 
             if (!hasActed)
             {
-                Debug.Log(LogPrefix + $"{enemy.DisplayName} ne voit aucun soldat : il attend.", enemy);
+                Debug.Log(LogPrefix + $"{enemy.DisplayName} ne voit aucun soldat et ne peut pas se rapprocher : il attend.", enemy);
             }
         }
 
-        /// <summary>Prévision du meilleur tir possible pour ce garde, ou null s'il ne voit aucun soldat.</summary>
-        private ShotPrediction ChooseShot(Unit enemy, Combatant combatant)
+        /// <summary>Déplace le garde jusqu'à la case choisie (zone calculée juste avant) et attend son arrivée.</summary>
+        private IEnumerator MoveEnemy(Unit enemy, UnitMovement movement, UnitActionPoints points, GridPosition destination)
         {
-            TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
-            if (grid == null)
+            lastMoveSucceeded = false;
+            int cost = reachableArea.GetActionCost(destination);
+            if (cost <= 0 || !points.CanSpend(cost) || !reachableArea.TryGetPath(destination, path) || !movement.StartMove(path))
             {
-                return null;
+                Debug.LogWarning(LogPrefix + $"{enemy.DisplayName} ne peut pas aller en {destination}.", enemy);
+                yield break;
             }
 
+            points.TrySpend(cost);
+            lastMoveSucceeded = true;
+            if (cameraController != null)
+            {
+                cameraController.FocusOn(enemy.Grid != null ? enemy.Grid.GridToWorld(destination) : enemy.transform.position);
+            }
+
+            while (movement != null && movement.IsMoving)
+            {
+                yield return null;
+            }
+        }
+
+        /// <summary>
+        /// Recherche de couverture (règles de EnemyDecisionMaker.ChooseCoverCell), en limitant les calculs :
+        /// les cases de la zone jaune ne sont évaluées (lignes de vue) que si la zone bleue n'offre aucune
+        /// case couverte et qu'il reste 2 points. Retourne l'indice de la case choisie dans cellOptions, ou -1.
+        /// </summary>
+        private int SearchCoverCell(TacticalGrid grid, Unit enemy, Combatant combatant, UnitMovement movement,
+            int actionPoints, int currentUncoveredThreats)
+        {
+            searchTimer.Restart();
+            int actions = Mathf.Clamp(actionPoints, 1, 2);
+            pathfinder.ComputeReachableArea(grid, enemy.GridPosition, movement.MovementRange, actions, reachableArea);
+            cellOptions.Clear();
+
+            // 1. Zone bleue.
+            AddCellOptions(grid, combatant, 1);
+            string zones = "zone bleue";
+            int choice = EnemyDecisionMaker.ChooseCoveredCell(cellOptions, 1, random);
+
+            // 2. Zone jaune, seulement si besoin.
+            if (choice < 0 && actions >= 2)
+            {
+                AddCellOptions(grid, combatant, 2);
+                zones = "zones bleue et jaune";
+                choice = EnemyDecisionMaker.ChooseCoveredCell(cellOptions, 2, random);
+            }
+
+            // 3. Case de la zone bleue moins exposée que la case actuelle.
+            if (choice < 0)
+            {
+                choice = EnemyDecisionMaker.ChooseBetterProtectedCell(cellOptions, currentUncoveredThreats, random);
+            }
+
+            LogSearchTime(enemy, "couverture", zones);
+            return choice;
+        }
+
+        /// <summary>Ajoute à cellOptions l'évaluation des cases de la zone calculée qui coûtent exactement actionCost points.</summary>
+        private void AddCellOptions(TacticalGrid grid, Combatant combatant, int actionCost)
+        {
+            IReadOnlyList<GridPosition> cells = reachableArea.ReachableCells;
+            for (int i = 0; i < cells.Count; i++)
+            {
+                if (reachableArea.GetActionCost(cells[i]) == actionCost)
+                {
+                    cellOptions.Add(EvaluateCell(grid, combatant, cells[i], actionCost));
+                }
+            }
+        }
+
+        /// <summary>Écrit dans la console la durée de la recherche qui vient de se terminer (si logSearchTimings).</summary>
+        private void LogSearchTime(Unit enemy, string searchName, string zones)
+        {
+            searchTimer.Stop();
+            if (logSearchTimings)
+            {
+                Debug.Log(LogPrefix + $"{enemy.DisplayName} : recherche ({searchName}), {cellOptions.Count} cases évaluées ({zones}), "
+                    + $"{searchTimer.Elapsed.TotalMilliseconds:0.0} ms.", enemy);
+            }
+        }
+
+        /// <summary>
+        /// Évalue une case pour un garde : soldats qui le verraient (et couverture face à chacun),
+        /// meilleure chance de toucher depuis cette case, distance au soldat le plus proche.
+        /// </summary>
+        private CellOption EvaluateCell(TacticalGrid grid, Combatant combatant, GridPosition cell, int actionCost)
+        {
+            Vector3 cellFeet = grid.GridToWorld(cell);
+            float threatRange = threatRangeInCells * grid.CellSize;
+            float weaponRange = combatant.Weapon.Range * grid.CellSize;
+            float cellHeight = grid.GetCell(cell).SurfaceHeight;
+
+            int threats = 0;
+            int uncovered = 0;
+            bool fullAgainstAll = true;
+            int bestHitChance = -1;
+            float nearestDistance = float.MaxValue;
+            bool hasNearest = false;
+            GridPosition nearestSoldier = default;
+
+            IReadOnlyList<Unit> soldiers = awareness.Soldiers;
+            for (int i = 0; i < soldiers.Count; i++)
+            {
+                Unit soldier = soldiers[i];
+                if (!TargetFinder.IsInPlay(soldier))
+                {
+                    continue;
+                }
+
+                Vector3 soldierFeet = grid.GridToWorld(soldier.GridPosition);
+                Vector3 flatOffset = soldierFeet - cellFeet;
+                flatOffset.y = 0f;
+                float distance = flatOffset.magnitude;
+                if (distance < nearestDistance)
+                {
+                    nearestDistance = distance;
+                    nearestSoldier = soldier.GridPosition;
+                    hasNearest = true;
+                }
+
+                // Le soldat verrait-il le garde sur cette case ? Si oui, la case est-elle couverte face à lui ?
+                if (distance <= threatRange && LineOfSight.HasLineOfSight(soldierFeet, cellFeet, sightBlockingLayers))
+                {
+                    threats++;
+                    CoverLevel cover = CoverEvaluator.GetCover(grid, cell, soldier.GridPosition);
+                    if (cover == CoverLevel.None)
+                    {
+                        uncovered++;
+                    }
+                    if (cover != CoverLevel.Full)
+                    {
+                        fullAgainstAll = false;
+                    }
+                }
+
+                // Le garde pourrait-il tirer sur ce soldat depuis cette case ?
+                if (distance <= weaponRange && LineOfSight.HasLineOfSight(cellFeet, soldierFeet, sightBlockingLayers))
+                {
+                    CoverLevel soldierCover = CoverEvaluator.GetCover(grid, soldier.GridPosition, cell);
+                    float heightAboveTarget = cellHeight - grid.GetCell(soldier.GridPosition).SurfaceHeight;
+                    int hitChance = HitChanceCalculator.Calculate(combatant.Aim, soldierCover, heightAboveTarget);
+                    if (hitChance > bestHitChance)
+                    {
+                        bestHitChance = hitChance;
+                    }
+                }
+            }
+
+            bool coveredTowardNearest = hasNearest && CoverEvaluator.GetCover(grid, cell, nearestSoldier) != CoverLevel.None;
+            return new CellOption(cell, actionCost, threats, uncovered, threats > 0 && fullAgainstAll,
+                bestHitChance, hasNearest ? nearestDistance : 0f, coveredTowardNearest);
+        }
+
+        private int CountVisibleTargets(TacticalGrid grid, Unit enemy, Combatant combatant)
+        {
             TargetFinder.FindVisibleTargets(grid, enemy, awareness.Soldiers, combatant.Weapon.Range, sightBlockingLayers, visibleSoldiers);
-            options.Clear();
+            return visibleSoldiers.Count;
+        }
+
+        /// <summary>Prévision du meilleur tir possible pour ce garde, ou null s'il ne voit aucun soldat.</summary>
+        private ShotPrediction ChooseShot(TacticalGrid grid, Unit enemy, Combatant combatant)
+        {
+            TargetFinder.FindVisibleTargets(grid, enemy, awareness.Soldiers, combatant.Weapon.Range, sightBlockingLayers, visibleSoldiers);
+            targetOptions.Clear();
             for (int i = 0; i < visibleSoldiers.Count; i++)
             {
                 if (predictions.Count <= i)
@@ -215,10 +453,10 @@ namespace DoorToHeaven.AI
                 Unit soldier = visibleSoldiers[i];
                 predictions[i].Compute(grid, enemy, combatant, soldier);
                 int health = soldier.TryGetComponent(out Health soldierHealth) ? soldierHealth.Current : 0;
-                options.Add(new TargetOption(predictions[i].HitChance, health));
+                targetOptions.Add(new TargetOption(predictions[i].HitChance, health));
             }
 
-            int choice = EnemyDecisionMaker.ChooseTarget(options);
+            int choice = EnemyDecisionMaker.ChooseTarget(targetOptions);
             return choice >= 0 ? predictions[choice] : null;
         }
 

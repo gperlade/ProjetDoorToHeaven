@@ -735,8 +735,8 @@ namespace DoorToHeaven.EditorTools
         }
 
         /// <summary>
-        /// Prefab provisoire d'un garde : même capsule, avec points de vie, 2 points d'action, fusil de garde
-        /// et précision propre (GameDesign). Pas encore de déplacement (livraison 10b).
+        /// Prefab provisoire d'un garde : même capsule, avec déplacement, points de vie, 2 points d'action, fusil de garde
+        /// et précision propre (GameDesign).
         /// </summary>
         private static GameObject GetOrCreateEnemyPrefab(int unitLayer, Material bodyMaterial, Material healthBarMaterial, WeaponData weapon)
         {
@@ -744,13 +744,14 @@ namespace DoorToHeaven.EditorTools
                 root =>
                 {
                     EnsureComponent<Unit>(root);
+                    EnsureComponent<UnitMovement>(root);
                     EnsureComponent<UnitActionPoints>(root);
                     EnsureComponent<Health>(root);
                     EnsureComponent<HealthBar>(root).Configure(healthBarMaterial);
                     EnsureComponent<Combatant>(root).Configure(weapon, GuardAim);
                     EnsureComponent<EliminationHandler>(root);
                 },
-                existing => existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
+                existing => existing.GetComponent<UnitMovement>() != null && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
                     && existing.GetComponent<EliminationHandler>() != null && existing.GetComponent<UnitActionPoints>() != null
                     && existing.TryGetComponent(out Combatant combatant) && combatant.Weapon == weapon && combatant.Aim == GuardAim);
         }

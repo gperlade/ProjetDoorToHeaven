@@ -26,7 +26,7 @@
 | # | Livraison | État |
 |---|---|---|
 | 10a | Alerte collective et riposte sur place : 2 tirs par garde, fusil de garde (1 à 3), caméra qui suit, mort des soldats, défaite | Fait |
-| 10b | Couvert puis tir : déplacements, règles de couverture, avancée vers les soldats | À faire |
+| 10b | Couvert puis tir : déplacements, règles de couverture, avancée vers les soldats | Fait |
 | 10c | Finitions : annonce des tirs, réglages d'équilibrage, documentation | À faire |
 
 ## Étapes ultérieures
@@ -52,3 +52,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-21 | Combat 9b : couverture dans la grille, ligne de vue, chance de toucher, mode visée et panneau ; 46 tests automatiques |
 | 2026-12-21 | Combat 9c : résolution des tirs, dégâts, trait et texte flottant, élimination, victoire ou défaite, Recommencer ; 56 tests automatiques |
 | 2026-12-21 | Tir à 1 point d'action (2 tirs par tour) ; IA 10a : alerte collective, riposte des gardes sur place (fusil de garde 1 à 3), mort des soldats, défaite possible ; 64 tests automatiques |
+| 2026-12-22 | IA 10b : gardes qui se mettent à couvert puis tirent, sprint vers une couverture, avancée vers les soldats ; 73 tests automatiques |

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DoorToHeaven.AI;
 using DoorToHeaven.Core;
+using DoorToHeaven.Grid;
 using DoorToHeaven.Units;
 using NUnit.Framework;
 using UnityEngine;
@@ -75,6 +76,161 @@ namespace DoorToHeaven.Tests
         public void ChooseTarget_WithoutTarget_ReturnsMinusOne()
         {
             Assert.AreEqual(-1, EnemyDecisionMaker.ChooseTarget(new List<TargetOption>()));
+        }
+
+        // ------------------------------------------------------------------
+        // EnemyDecisionMaker : prochaine action
+        // ------------------------------------------------------------------
+
+        [Test]
+        public void DecideNextAction_FollowsCoverFirstRule()
+        {
+            Assert.AreEqual(EnemyActionKind.EndTurn, EnemyDecisionMaker.DecideNextAction(0, 2, 1, false), "Plus de point : fin du tour.");
+            Assert.AreEqual(EnemyActionKind.Advance, EnemyDecisionMaker.DecideNextAction(2, 0, 0, false), "Personne en vue : il avance.");
+            Assert.AreEqual(EnemyActionKind.EndTurn, EnemyDecisionMaker.DecideNextAction(1, 0, 0, true), "Il vient de se cacher : il y reste.");
+            Assert.AreEqual(EnemyActionKind.Shoot, EnemyDecisionMaker.DecideNextAction(2, 1, 0, false), "À couvert et soldat en vue : il tire.");
+            Assert.AreEqual(EnemyActionKind.SeekCover, EnemyDecisionMaker.DecideNextAction(2, 1, 1, false), "À découvert : il se met à couvert.");
+            Assert.AreEqual(EnemyActionKind.Shoot, EnemyDecisionMaker.DecideNextAction(1, 1, 1, true), "Couverture déjà cherchée : il tire.");
+        }
+
+        // ------------------------------------------------------------------
+        // EnemyDecisionMaker : choix d'une case
+        // ------------------------------------------------------------------
+
+        /// <summary>Faux tirage : renvoie, dans l'ordre, les valeurs qu'on lui a données.</summary>
+        private sealed class QueuedRandomSource : DoorToHeaven.Combat.IRandomSource
+        {
+            private readonly Queue<int> values;
+
+            public QueuedRandomSource(params int[] queuedValues)
+            {
+                values = new Queue<int>(queuedValues);
+            }
+
+            public int Range(int minInclusive, int maxExclusive) => values.Dequeue();
+        }
+
+        /// <summary>Case de test : x sert d'identifiant ; seuls les champs utiles au test sont donnés.</summary>
+        private static CellOption Cell(int x, int cost, int threats = 0, int uncovered = 0, bool fullAll = false,
+            int hitChance = -1, float distance = 10f, bool coveredTowardNearest = true)
+        {
+            return new CellOption(new GridPosition(x, 0), cost, threats, uncovered, fullAll, hitChance, distance, coveredTowardNearest);
+        }
+
+        [Test]
+        public void ChooseCoverCell_PrefersBlueCellFromWhichItCanShoot()
+        {
+            var options = new List<CellOption>
+            {
+                Cell(0, 1),                                      // cachée (personne ne la voit) : couverte mais pas de tir
+                Cell(1, 1, threats: 1, uncovered: 1, hitChance: 80), // à découvert
+                Cell(2, 1, threats: 1, hitChance: 50),           // couverte et tir possible
+                Cell(3, 2, threats: 1, fullAll: true, hitChance: 90) // jaune : seulement si rien en bleu
+            };
+
+            Assert.AreEqual(2, EnemyDecisionMaker.ChooseCoverCell(options, 2, 1, null));
+        }
+
+        [Test]
+        public void ChooseCoverCell_PrefersFullCover_ThenBestHitChance()
+        {
+            var options = new List<CellOption>
+            {
+                Cell(0, 1, threats: 1, hitChance: 70),
+                Cell(1, 1, threats: 1, fullAll: true, hitChance: 40),
+                Cell(2, 1, threats: 1, fullAll: true, hitChance: 55)
+            };
+
+            Assert.AreEqual(2, EnemyDecisionMaker.ChooseCoverCell(options, 2, 1, null));
+        }
+
+        [Test]
+        public void ChooseCoverCell_WithoutBlueCover_SprintsToYellowCover()
+        {
+            var options = new List<CellOption>
+            {
+                Cell(0, 1, threats: 2, uncovered: 1, hitChance: 60),
+                Cell(1, 2, threats: 1, hitChance: 45)
+            };
+
+            Assert.AreEqual(1, EnemyDecisionMaker.ChooseCoverCell(options, 2, 2, null));
+        }
+
+        [Test]
+        public void ChooseCoverCell_WithOnePoint_IgnoresYellowCells_AndFallsBackOnBetterProtection()
+        {
+            var options = new List<CellOption>
+            {
+                Cell(0, 1, threats: 3, uncovered: 1, hitChance: 40), // protège de 2 soldats sur 3
+                Cell(1, 2, threats: 1, hitChance: 45)                // couverte, mais coûte 2 points
+            };
+
+            Assert.AreEqual(0, EnemyDecisionMaker.ChooseCoverCell(options, 1, 2, null));
+        }
+
+        [Test]
+        public void CoverSearchSteps_OnlyLookAtRequestedZone()
+        {
+            var options = new List<CellOption>
+            {
+                Cell(0, 1, threats: 1, uncovered: 1, hitChance: 60), // bleue, à découvert
+                Cell(1, 2, threats: 1, hitChance: 45)                // jaune, couverte
+            };
+
+            Assert.AreEqual(-1, EnemyDecisionMaker.ChooseCoveredCell(options, 1, null), "Aucune case couverte en zone bleue.");
+            Assert.AreEqual(1, EnemyDecisionMaker.ChooseCoveredCell(options, 2, null));
+            Assert.AreEqual(-1, EnemyDecisionMaker.ChooseBetterProtectedCell(options, 1, null), "La case bleue n'est pas moins exposée.");
+        }
+
+        [Test]
+        public void ChooseCoverCell_WithoutAnyBetterCell_StaysAndShoots()
+        {
+            var options = new List<CellOption>
+            {
+                Cell(0, 1, threats: 2, uncovered: 2, hitChance: 60),
+                Cell(1, 2, threats: 1, uncovered: 1, hitChance: 60)
+            };
+
+            Assert.AreEqual(-1, EnemyDecisionMaker.ChooseCoverCell(options, 2, 2, null));
+        }
+
+        [Test]
+        public void ChooseCoverCell_PicksRandomlyBetweenNearlyEqualCells()
+        {
+            var options = new List<CellOption>
+            {
+                Cell(0, 1, threats: 1, hitChance: 60),
+                Cell(1, 1, threats: 1, hitChance: 57), // à moins de 5 points : presque aussi bonne
+                Cell(2, 1, threats: 1, hitChance: 40)  // trop loin derrière : jamais choisie
+            };
+
+            // Tirage équitable : 1re candidate gardée (0), puis remplacée par la 2e (0 sur 2).
+            Assert.AreEqual(1, EnemyDecisionMaker.ChooseCoverCell(options, 2, 1, new QueuedRandomSource(0, 0)));
+            // 1re gardée, puis 2e refusée (1 sur 2).
+            Assert.AreEqual(0, EnemyDecisionMaker.ChooseCoverCell(options, 2, 1, new QueuedRandomSource(0, 1)));
+        }
+
+        [Test]
+        public void ChooseAdvanceCell_PrefersCoveredCell_UnlessMuchCloser()
+        {
+            var options = new List<CellOption>
+            {
+                Cell(0, 1, distance: 15f, coveredTowardNearest: true),
+                Cell(1, 1, distance: 13f, coveredTowardNearest: false), // 2 m plus près, mais à découvert
+                Cell(2, 2, distance: 8f, coveredTowardNearest: true)    // jaune : l'avancée se fait en zone bleue
+            };
+            Assert.AreEqual(0, EnemyDecisionMaker.ChooseAdvanceCell(options, 20f, null));
+
+            options.Add(Cell(3, 1, distance: 10f, coveredTowardNearest: false)); // 5 m plus près : vaut le risque
+            Assert.AreEqual(3, EnemyDecisionMaker.ChooseAdvanceCell(options, 20f, null));
+        }
+
+        [Test]
+        public void ChooseAdvanceCell_WithoutProgress_ReturnsMinusOne()
+        {
+            var options = new List<CellOption> { Cell(0, 1, distance: 19.5f), Cell(1, 1, distance: 22f) };
+
+            Assert.AreEqual(-1, EnemyDecisionMaker.ChooseAdvanceCell(options, 20f, null));
         }
 
         // ------------------------------------------------------------------

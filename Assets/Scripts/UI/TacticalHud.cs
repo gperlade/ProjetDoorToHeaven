@@ -1,3 +1,4 @@
+using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
 using DoorToHeaven.Units;
 using UnityEngine;
@@ -10,7 +11,7 @@ namespace DoorToHeaven.UI
     /// <summary>
     /// Interface du combat, placée sur le Canvas "TacticalHud".
     /// - Haut, au centre : numéro du tour.
-    /// - Bas, à gauche : nom du soldat sélectionné (dans sa couleur) et ses points d'action.
+    /// - Bas, à gauche : nom du soldat sélectionné (dans sa couleur), ses points d'action et la mention « VIGILANCE ».
     /// - Bas, à droite : bouton "Fin de tour", aussi déclenché par la touche Entrée.
     /// - Centre, en haut : bandeau "TOUR ENNEMI", visible seulement pendant la phase ennemie.
     ///
@@ -22,6 +23,7 @@ namespace DoorToHeaven.UI
     {
         private const string LogPrefix = "[TacticalHud] ";
         private const string ActionMapName = "Tactical";
+        private const string OverwatchMention = "   <size=24><color=#7CFFA0>VIGILANCE</color></size>";
 
         [Header("Systèmes de jeu")]
         [Tooltip("Gestionnaire des tours. Si vide, celui de la scène est recherché.")]
@@ -39,6 +41,7 @@ namespace DoorToHeaven.UI
         private InputAction endTurnAction;
         private TacticalModeState modeState;
         private UnitActionPoints watchedPoints;
+        private UnitOverwatch watchedOverwatch;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(TurnManager turns, UnitSelectionController unitSelection,
@@ -102,6 +105,7 @@ namespace DoorToHeaven.UI
                 endTurnButton.onClick.RemoveListener(OnEndTurnButtonClicked);
             }
             WatchActionPoints(null);
+            WatchOverwatch(null);
         }
 
         private void Update()
@@ -150,10 +154,11 @@ namespace DoorToHeaven.UI
         private void OnSelectionChanged(Unit unit)
         {
             WatchActionPoints(unit != null ? unit.GetComponent<UnitActionPoints>() : null);
+            WatchOverwatch(unit != null ? unit.GetComponent<UnitOverwatch>() : null);
 
             if (unitNameLabel != null)
             {
-                unitNameLabel.text = unit != null ? unit.DisplayName.ToUpperInvariant() : "—";
+                RefreshUnitName(unit);
                 Color nameColor = unit != null ? unit.Color : Color.white;
                 nameColor.a = 1f;
                 unitNameLabel.color = nameColor;
@@ -164,6 +169,30 @@ namespace DoorToHeaven.UI
         private void OnActionPointsChanged(UnitActionPoints points)
         {
             RefreshActionPoints();
+        }
+
+        private void OnOverwatchChanged(UnitOverwatch overwatch)
+        {
+            RefreshUnitName(selection.SelectedUnit);
+        }
+
+        /// <summary>Écoute la vigilance du soldat sélectionné (et plus celle du précédent).</summary>
+        private void WatchOverwatch(UnitOverwatch overwatch)
+        {
+            if (watchedOverwatch == overwatch)
+            {
+                return;
+            }
+            if (watchedOverwatch != null)
+            {
+                watchedOverwatch.Changed -= OnOverwatchChanged;
+            }
+
+            watchedOverwatch = overwatch;
+            if (watchedOverwatch != null)
+            {
+                watchedOverwatch.Changed += OnOverwatchChanged;
+            }
         }
 
         /// <summary>Écoute les points du soldat sélectionné (et plus ceux du précédent).</summary>
@@ -191,6 +220,18 @@ namespace DoorToHeaven.UI
             {
                 turnLabel.text = "TOUR " + turnManager.TurnNumber;
             }
+        }
+
+        /// <summary>Nom du soldat sélectionné, suivi de la mention « VIGILANCE » s'il est en vigilance.</summary>
+        private void RefreshUnitName(Unit unit)
+        {
+            if (unitNameLabel == null)
+            {
+                return;
+            }
+
+            string unitName = unit != null ? unit.DisplayName.ToUpperInvariant() : "—";
+            unitNameLabel.text = watchedOverwatch != null && watchedOverwatch.IsActive ? unitName + OverwatchMention : unitName;
         }
 
         private void RefreshActionPoints()

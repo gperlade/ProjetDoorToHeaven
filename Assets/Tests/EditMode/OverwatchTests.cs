@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Grid;
+using DoorToHeaven.UI;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -77,6 +78,14 @@ namespace DoorToHeaven.Tests
             Assert.IsTrue(InNorthCone(0f, 0f));
         }
 
+        [Test]
+        public void Cone_AngleIsAdjustable()
+        {
+            var point = new Vector3(10f, 0f, 5f); // à 63° de la direction
+            Assert.IsFalse(OverwatchRules.IsInCone(Vector3.zero, Vector3.forward, 90f, Range, point), "Hors d'un cône de 90°.");
+            Assert.IsTrue(OverwatchRules.IsInCone(Vector3.zero, Vector3.forward, 140f, Range, point), "Dans un cône de 140°.");
+        }
+
         // ------------------------------------------------------------------
         // Malus du tir de réaction
         // ------------------------------------------------------------------
@@ -112,6 +121,35 @@ namespace DoorToHeaven.Tests
             HitChanceCalculator.Calculate(70, CoverLevel.None, 0f, modifiers);
 
             Assert.AreEqual(1, modifiers.Count, "Seulement la précision.");
+        }
+
+        // ------------------------------------------------------------------
+        // Réglages et annonces
+        // ------------------------------------------------------------------
+
+        [Test]
+        public void Settings_DefaultsAreTheValidatedRules()
+        {
+            var settings = ScriptableObject.CreateInstance<OverwatchSettings>();
+            try
+            {
+                Assert.AreEqual(90f, settings.ConeAngleDegrees);
+                Assert.AreEqual(15, settings.ReactionShotPenalty);
+                Assert.AreSame(settings, OverwatchSettings.OrDefault(settings), "Un fichier fourni est utilisé.");
+                Assert.IsNotNull(OverwatchSettings.OrDefault(null), "Sans fichier : valeurs par défaut.");
+                Assert.AreEqual(15, OverwatchSettings.OrDefault(null).ReactionShotPenalty);
+            }
+            finally
+            {
+                Object.DestroyImmediate(settings);
+            }
+        }
+
+        [Test]
+        public void Announcements_UseTheValidatedWording()
+        {
+            Assert.AreEqual("Bravo : tir de réaction sur Garde A (40 %)", EnemyActionAnnouncer.FormatReactionShot("Bravo", "Garde A", 40));
+            Assert.AreEqual("Garde A tire sur Bravo (55 %)", EnemyActionAnnouncer.FormatEnemyShot("Garde A", "Bravo", 55));
         }
 
         // ------------------------------------------------------------------

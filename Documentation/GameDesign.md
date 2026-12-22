@@ -250,15 +250,15 @@ Un soldat en vigilance tire automatiquement sur un garde qui se déplace dans la
 - Un garde est surveillé s'il se trouve dans ce cône et dans la ligne de vue du soldat.
 - Ouverture du cône : 90°.
 - Choix de la direction : après la touche 2, le cône suit la souris autour du soldat ; clic gauche pour valider ; Échap ou clic droit pour abandonner sans rien dépenser.
-- Pendant le choix : éventail translucide au sol sur 20 cases, formé des cases dont le centre est dans le cône, chacune colorée à sa hauteur (la ligne de vue n'est pas dessinée, elle est vérifiée au moment du tir) ; les gardes qui seraient surveillés depuis cette direction sont entourés de rouge.
-- Après validation : le cône reste affiché en plus pâle tant que la vigilance est active, y compris pendant le tour ennemi.
+- Pendant le choix : éventail translucide au sol sur 20 cases, formé des cases dont le centre est dans le cône, chacune colorée à sa hauteur ; les cases que le soldat ne voit pas (pas de ligne de vue) sont en vert plus sombre : un garde qui s'y trouve ne déclenche pas de tir de réaction (décidé le 2026-12-22) ; les gardes qui seraient surveillés depuis cette direction sont entourés de rouge.
+- Après validation : le cône reste affiché en plus pâle tant que la vigilance est active, y compris pendant le tour ennemi, avec la même distinction des cases sans ligne de vue.
 
 ### Déclenchement et tir de réaction
 
 - Déclenché par un garde qui se déplace et entre dans la zone surveillée : le soldat tire sur la première case du trajet où le garde y est.
 - Déclenché aussi par un garde qui tire depuis la zone surveillée (décidé le 2026-12-22) : le tir de réaction a lieu **avant** le tir du garde. Si le garde est éliminé, il ne tire pas.
 - Un seul tir de réaction par vigilance.
-- Chance de toucher : mêmes règles qu'un tir normal (couverture du garde sur la case où il se trouve, bonus de hauteur), avec un malus de −15 pour le tir de réaction (réglable dans un fichier de données).
+- Chance de toucher : mêmes règles qu'un tir normal (couverture du garde sur la case où il se trouve, bonus de hauteur), avec un malus de −15 pour le tir de réaction (réglable dans le fichier `Assets/Data/Soldiers/OverwatchSettings.asset`, comme l'ouverture du cône).
 - Dégâts de l'arme du soldat, sans changement (3 à 5).
 - Le déplacement du garde s'interrompt le temps du tir. S'il survit, il termine son déplacement (ou tire) et poursuit son tour ; s'il est éliminé, son tour s'arrête.
 - Plusieurs soldats en vigilance : chacun peut tirer une fois, l'un après l'autre, sur le même garde ou sur des gardes différents.

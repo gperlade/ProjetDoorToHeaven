@@ -309,13 +309,28 @@ Changements :
 - `TargetMarkersView` : entoure aussi de rouge les gardes de `OverwatchController.WatchedEnemies` pendant le choix.
 - Carte de touches « Tactical » : action `Overwatch` (touches 2 et 2 du pavé numérique).
 
-Limites (11a) : pas de marqueur au-dessus du soldat, ni de mention dans le panneau, ni d'annonce ou de recentrage de la caméra pendant le tir de réaction (11b) ; malus et ouverture du cône en constantes (fichier de données en 11b).
+Limites (11a) : présentation et réglages traités en 11b (voir ci-dessous).
+
+### Vigilance — livraison 11b : présentation et réglages
+
+| Script | Rôle |
+|---|---|
+| `Combat/OverwatchSettings` | ScriptableObject, fichier `Assets/Data/Soldiers/OverwatchSettings.asset` (menu *Create > Door to Heaven > Overwatch Settings*). Ouverture du cône (90°), malus du tir de réaction (15), pauses du tir de réaction (recentrage 0,4 s, annonce 0,8 s, après le tir 1 s). Lu à chaque calcul : modifiable pendant le jeu. Sans fichier : `OverwatchSettings.Default` (valeurs de `OverwatchRules`). Le constructeur de scène ne l'écrase pas s'il existe |
+| `UI/OverwatchMarkersView` | Losange lumineux (`Mesh_OverwatchDiamond`, `M_OverwatchMarker`) qui flotte et tourne à 2,3 m au-dessus de chaque soldat en vigilance. Liste recalculée sur `UnitOverwatch.Changed` |
+
+Changements :
+
+- `ReactionFireController` : avant les tirs de réaction, caméra recentrée sur le garde ; pour chaque tir, événement `ReactionShotAnnounced(soldat, garde, chance)` puis pause d'annonce. Malus, angle et pauses lus dans `OverwatchSettings`.
+- `EnemyActionAnnouncer` : écoute aussi `ReactionShotAnnounced` (« Bravo : tir de réaction sur Garde A (40 %) ») ; textes produits par `FormatEnemyShot` et `FormatReactionShot` (testés).
+- `TacticalHud` : mention « VIGILANCE » en vert après le nom du soldat sélectionné tant que sa vigilance est active.
+- `OverwatchRules.IsCellWatched` reçoit l'ouverture du cône ; `OverwatchController` (propriété `Settings`) et `OverwatchConeView` utilisent celle du fichier.
+- `OverwatchConeView` : les cases du cône sans ligne de vue (même test `LineOfSight` que le déclenchement) vont dans une seconde partie du maillage, dessinée avec `M_OverwatchCone_NoSight` (choix) ou `M_OverwatchConeActive_NoSight` (vigilance active), en vert très sombre. Les lignes de vue sont gardées en mémoire par case tant que le soldat ne change pas de case (tableaux réutilisés, pas d'allocation quand la souris tourne).
 
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.
 - Les outils d'éditeur (`Assets/Editor/`) restent dans l'assembly d'éditeur par défaut, qui voit automatiquement DoorToHeaven.
-- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 16 tests), points de vie (`HealthTests`, 5 tests), couverture et chance de toucher (`CoverAndHitChanceTests`, 14 tests), résolution des tirs et fin de mission (`ShotResolutionTests`, 8 tests), IA ennemie (`EnemyAiTests`, 20 tests : choix de la cible, prochaine action, choix des cases de couverture et d'avancée, réglages, phase ennemie déroulée par l'IA, élimination), vigilance (`OverwatchTests`, 11 tests : cône, malus du tir de réaction, état de vigilance). Total : 87 tests.
+- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 16 tests), points de vie (`HealthTests`, 5 tests), couverture et chance de toucher (`CoverAndHitChanceTests`, 14 tests), résolution des tirs et fin de mission (`ShotResolutionTests`, 8 tests), IA ennemie (`EnemyAiTests`, 20 tests : choix de la cible, prochaine action, choix des cases de couverture et d'avancée, réglages, phase ennemie déroulée par l'IA, élimination), vigilance (`OverwatchTests`, 14 tests : cône, malus du tir de réaction, réglages, textes des annonces, état de vigilance). Total : 90 tests.
 - Paquet `com.unity.test-framework` 1.9.0 (version fournie avec Unity 6000.7.1f1).
 
 Lancer les tests :

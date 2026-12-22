@@ -34,7 +34,7 @@
 | # | Livraison | État |
 |---|---|---|
 | 11a | Mécanique : activation, choix du cône, déclenchement pendant le déplacement des gardes, tir de réaction | Fait |
-| 11b | Présentation : marqueur, mention dans le panneau, annonce et caméra, réglages dans un fichier de données | À faire |
+| 11b | Présentation : marqueur, mention dans le panneau, annonce et caméra, réglages dans un fichier de données | Fait |
 
 ## Étapes ultérieures
 
@@ -62,3 +62,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-22 | IA 10b : gardes qui se mettent à couvert puis tirent, sprint vers une couverture, avancée vers les soldats ; 73 tests automatiques |
 | 2026-12-22 | IA 10c : annonce des tirs des gardes, fichier de réglages d'équilibrage EnemyBehavior_Guard ; 76 tests automatiques |
 | 2026-12-22 | Vigilance 11a : touche 2 et bouton, choix du cône à la souris, tir de réaction pendant le déplacement des gardes (malus −15) ; 87 tests automatiques |
+| 2026-12-22 | Vigilance 11b : losange au-dessus des soldats en vigilance, mention VIGILANCE, annonce et caméra pendant le tir de réaction, fichier de réglages OverwatchSettings ; 90 tests automatiques |

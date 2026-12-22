@@ -50,6 +50,8 @@ namespace DoorToHeaven.EditorTools
         private const string StandardRiflePath = WeaponsDataFolder + "/Weapon_StandardRifle.asset";
         private const string GuardRiflePath = WeaponsDataFolder + "/Weapon_GuardRifle.asset";
         private const string EnemiesDataFolder = "Assets/Data/Enemies";
+        private const string SoldiersDataFolder = "Assets/Data/Soldiers";
+        private const string OverwatchSettingsPath = SoldiersDataFolder + "/OverwatchSettings.asset";
         private const string GuardBehaviorPath = EnemiesDataFolder + "/EnemyBehavior_Guard.asset";
         private const string EffectsArtFolder = "Assets/Art/Effects";
 
@@ -95,6 +97,7 @@ namespace DoorToHeaven.EditorTools
         private const int RingSegments = 48;
         private static readonly Color RingColor = new Color(0.35f, 1.2f, 1.5f); // cyan, au-delà de 1 pour briller
         private static readonly Color TargetMarkerColor = new Color(1.6f, 0.22f, 0.15f); // rouge lumineux
+        private static readonly Color OverwatchMarkerColor = new Color(0.45f, 1.9f, 0.75f); // vert lumineux, au-delà de 1 pour briller
         private const float TargetMarkerScale = 1.3f;
 
         // Déplacements : zone accessible (semi-transparente) et aperçu du trajet
@@ -102,6 +105,8 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color TwoActionsColor = new Color(1.00f, 0.80f, 0.15f, 0.35f); // jaune
         private static readonly Color OverwatchPreviewColor = new Color(0.30f, 1.00f, 0.50f, 0.28f); // vert, choix de la vigilance
         private static readonly Color OverwatchActiveColor = new Color(0.30f, 1.00f, 0.50f, 0.12f);  // même vert, plus pâle
+        private static readonly Color OverwatchHiddenPreviewColor = new Color(0.02f, 0.14f, 0.06f, 0.55f); // vert très sombre : pas de ligne de vue
+        private static readonly Color OverwatchHiddenActiveColor = new Color(0.02f, 0.14f, 0.06f, 0.25f);
         private static readonly Color PathColor = new Color(1f, 1f, 1f);
         private const float PathLineWidth = 0.08f;
 
@@ -161,6 +166,7 @@ namespace DoorToHeaven.EditorTools
             EnsureFolder(EffectsArtFolder);
             EnsureFolder(WeaponsDataFolder);
             EnsureFolder(EnemiesDataFolder);
+            EnsureFolder(SoldiersDataFolder);
 
             Shader litShader = FindShaderOrThrow("Universal Render Pipeline/Lit");
             var materials = new ReliefMaterials
@@ -223,8 +229,10 @@ namespace DoorToHeaven.EditorTools
             targeting.Configure(gridManager, turnManager, mainCamera, 1 << unitLayer, (1 << groundLayer) | (1 << obstacleLayer));
             // Vigilance : la souris oriente le cône sur le sol ; les gardes surveillés sont en ligne de vue.
             var overwatch = selection.gameObject.AddComponent<OverwatchController>();
-            overwatch.Configure(gridManager, turnManager, mainCamera, 1 << groundLayer, (1 << groundLayer) | (1 << obstacleLayer));
-            CreateOverwatchConeView(overwatch, gridManager);
+            OverwatchSettings overwatchSettings = GetOrCreateOverwatchSettings();
+            overwatch.Configure(gridManager, turnManager, mainCamera, 1 << groundLayer, (1 << groundLayer) | (1 << obstacleLayer), overwatchSettings);
+            CreateOverwatchMarkers();
+            CreateOverwatchConeView(overwatch, gridManager, (1 << groundLayer) | (1 << obstacleLayer));
             CreateTargetMarkers(targeting, overwatch);
 
             // Tir : le tir confirmé est résolu (tirage, dégâts), puis affiché par le trait lumineux.
@@ -233,7 +241,7 @@ namespace DoorToHeaven.EditorTools
 
             // Tirs de réaction des soldats en vigilance, pendant le déplacement des gardes.
             var reactionFire = selection.gameObject.AddComponent<ReactionFireController>();
-            reactionFire.Configure(gridManager, turnManager, shots, (1 << groundLayer) | (1 << obstacleLayer));
+            reactionFire.Configure(gridManager, turnManager, shots, (1 << groundLayer) | (1 << obstacleLayer), cameraController, overwatchSettings);
 
             // Mission : surveille les éliminations et déclare la victoire ou la défaite.
             var mission = new GameObject("Mission").AddComponent<MissionController>();
@@ -248,7 +256,7 @@ namespace DoorToHeaven.EditorTools
             enemyTurn.Configure(turnManager, shots, gridManager, cameraController, sightBlockers, guardBehavior, reactionFire);
 
             cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection, turnManager);
-            CreateHud(turnManager, selection, targeting, overwatch, shots, mission, enemyTurn);
+            CreateHud(turnManager, selection, targeting, overwatch, shots, mission, enemyTurn, reactionFire);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -788,6 +796,20 @@ namespace DoorToHeaven.EditorTools
             return behavior;
         }
 
+        /// <summary>Fichier de réglages de la vigilance, créé avec les valeurs par défaut (validées) s'il n'existe pas.</summary>
+        private static OverwatchSettings GetOrCreateOverwatchSettings()
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<OverwatchSettings>(OverwatchSettingsPath);
+            if (settings != null)
+            {
+                return settings; // fichier existant : ses réglages (peut-être modifiés à la main) sont gardés
+            }
+
+            settings = ScriptableObject.CreateInstance<OverwatchSettings>();
+            AssetDatabase.CreateAsset(settings, OverwatchSettingsPath);
+            return settings;
+        }
+
         /// <summary>Fichier de données du fusil de garde (dégâts 1 à 3, portée 20 cases), créé s'il n'existe pas.</summary>
         private static WeaponData GetOrCreateGuardRifle()
         {
@@ -1021,13 +1043,35 @@ namespace DoorToHeaven.EditorTools
             markers.AddComponent<TargetMarkersView>().Configure(targeting, template, overwatch);
         }
 
-        /// <summary>Objet qui affiche les éventails de vigilance au sol (choix de la direction, puis soldats en vigilance).</summary>
-        private static void CreateOverwatchConeView(OverwatchController overwatch, GridManager gridManager)
+        /// <summary>
+        /// Objet qui affiche un losange lumineux au-dessus de chaque soldat en vigilance.
+        /// Le modèle de losange est un enfant désactivé, copié à la demande.
+        /// </summary>
+        private static void CreateOverwatchMarkers()
+        {
+            var markers = new GameObject("OverwatchMarkers");
+
+            var template = new GameObject("OverwatchMarkerTemplate");
+            template.transform.SetParent(markers.transform, false);
+            template.AddComponent<MeshFilter>().sharedMesh = GetOrCreateDiamondMesh();
+            var templateRenderer = template.AddComponent<MeshRenderer>();
+            templateRenderer.sharedMaterial = GetOrCreateMaterial("M_OverwatchMarker", FindShaderOrThrow("Universal Render Pipeline/Unlit"), OverwatchMarkerColor);
+            templateRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            templateRenderer.receiveShadows = false;
+            template.SetActive(false);
+
+            markers.AddComponent<OverwatchMarkersView>().Configure(template);
+        }
+
+        /// <summary>Objet qui affiche les éventails de vigilance au sol (choix de la direction, puis soldats en vigilance) ; cases sans ligne de vue plus sombres.</summary>
+        private static void CreateOverwatchConeView(OverwatchController overwatch, GridManager gridManager, LayerMask sightBlockers)
         {
             var view = new GameObject("OverwatchCones");
-            view.AddComponent<OverwatchConeView>().Configure(overwatch, gridManager,
+            view.AddComponent<OverwatchConeView>().Configure(overwatch, gridManager, sightBlockers,
                 GetOrCreateTransparentUnlitMaterial("M_OverwatchCone", OverwatchPreviewColor),
-                GetOrCreateTransparentUnlitMaterial("M_OverwatchConeActive", OverwatchActiveColor));
+                GetOrCreateTransparentUnlitMaterial("M_OverwatchCone_NoSight", OverwatchHiddenPreviewColor),
+                GetOrCreateTransparentUnlitMaterial("M_OverwatchConeActive", OverwatchActiveColor),
+                GetOrCreateTransparentUnlitMaterial("M_OverwatchConeActive_NoSight", OverwatchHiddenActiveColor));
         }
 
         /// <summary>Objet qui affiche le trait lumineux d'un tir (LineRenderer, invisible entre deux tirs).</summary>
@@ -1074,6 +1118,41 @@ namespace DoorToHeaven.EditorTools
             material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
             AssetDatabase.CreateAsset(material, path);
             return material;
+        }
+
+        /// <summary>Maillage d'un losange (octaèdre) : 0,36 m de large, 0,6 m de haut, centré sur l'origine.</summary>
+        private static Mesh GetOrCreateDiamondMesh()
+        {
+            string path = EffectsArtFolder + "/Mesh_OverwatchDiamond.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (mesh != null)
+            {
+                return mesh;
+            }
+
+            const float halfWidth = 0.18f;
+            const float halfHeight = 0.3f;
+            var vertices = new[]
+            {
+                new Vector3(0f, halfHeight, 0f),  // 0 : pointe du haut
+                new Vector3(0f, -halfHeight, 0f), // 1 : pointe du bas
+                new Vector3(halfWidth, 0f, 0f),   // 2 à 5 : tour du milieu
+                new Vector3(0f, 0f, halfWidth),
+                new Vector3(-halfWidth, 0f, 0f),
+                new Vector3(0f, 0f, -halfWidth),
+            };
+            // Faces tournées vers l'extérieur (sens horaire vu de dehors).
+            var triangles = new[]
+            {
+                0, 3, 2,  0, 4, 3,  0, 5, 4,  0, 2, 5,
+                1, 2, 3,  1, 3, 4,  1, 4, 5,  1, 5, 2,
+            };
+
+            mesh = new Mesh { name = "Mesh_OverwatchDiamond", vertices = vertices, triangles = triangles };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            AssetDatabase.CreateAsset(mesh, path);
+            return mesh;
         }
 
         /// <summary>Maillage d'un anneau plat, centré sur l'origine, face visible vers le haut.</summary>
@@ -1130,7 +1209,7 @@ namespace DoorToHeaven.EditorTools
         /// panneaux de visée et de vigilance en bas au centre.
         /// </summary>
         private static void CreateHud(TurnManager turnManager, UnitSelectionController selection, TargetingController targeting,
-            OverwatchController overwatch, ShotController shots, MissionController mission, EnemyTurnController enemyTurn)
+            OverwatchController overwatch, ShotController shots, MissionController mission, EnemyTurnController enemyTurn, ReactionFireController reactionFire)
         {
             // Le projet n'utilise que le nouvel Input System : il faut son module d'interface,
             // pas le StandaloneInputModule classique (qui provoquerait des erreurs).
@@ -1254,7 +1333,7 @@ namespace DoorToHeaven.EditorTools
                 overwatchButton, overwatchButtonText);
             canvasObject.AddComponent<FloatingTextView>().Configure(shots, floatingTemplate);
             canvasObject.AddComponent<MissionResultView>().Configure(mission, turnManager, resultPanel, resultTitle, resultSubtitle, restartButton);
-            canvasObject.AddComponent<EnemyActionAnnouncer>().Configure(enemyTurn, turnManager, announcePanel.gameObject, announceText);
+            canvasObject.AddComponent<EnemyActionAnnouncer>().Configure(enemyTurn, turnManager, announcePanel.gameObject, announceText, reactionFire);
         }
 
         /// <summary>Bouton : panneau coloré cliquable avec un texte centré (texte enrichi accepté, ex. &lt;size=20&gt;).</summary>

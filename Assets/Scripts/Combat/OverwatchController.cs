@@ -35,6 +35,8 @@ namespace DoorToHeaven.Combat
         [SerializeField] private LayerMask groundLayers;
         [Tooltip("Calques qui arrêtent la ligne de vue : relief et obstacles.")]
         [SerializeField] private LayerMask sightBlockingLayers;
+        [Tooltip("Réglages de la vigilance (ouverture du cône). Si vide, valeurs par défaut.")]
+        [SerializeField] private OverwatchSettings settings;
         [SerializeField, Min(1f)] private float maxPointerDistance = 200f;
 
         private readonly List<Unit> enemies = new List<Unit>();
@@ -66,6 +68,9 @@ namespace DoorToHeaven.Combat
         /// <summary>Direction proposée, à plat et normalisée (valable si IsChoosing).</summary>
         public Vector3 Direction { get; private set; }
 
+        /// <summary>Réglages en vigueur (fichier de données, ou valeurs par défaut).</summary>
+        public OverwatchSettings Settings => OverwatchSettings.OrDefault(settings);
+
         /// <summary>Portée du cône en cases : celle de l'arme du soldat (0 hors du choix).</summary>
         public float RangeInCells { get; private set; }
 
@@ -93,8 +98,10 @@ namespace DoorToHeaven.Combat
         }
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(GridManager grid, TurnManager turns, Camera cameraForPointer, LayerMask ground, LayerMask sightBlockers)
+        public void Configure(GridManager grid, TurnManager turns, Camera cameraForPointer, LayerMask ground, LayerMask sightBlockers,
+            OverwatchSettings overwatchSettings = null)
         {
+            settings = overwatchSettings;
             gridManager = grid;
             turnManager = turns;
             pointerCamera = cameraForPointer;
@@ -304,7 +311,7 @@ namespace DoorToHeaven.Combat
             {
                 Unit enemy = enemies[i];
                 if (TargetFinder.IsInPlay(enemy)
-                    && OverwatchRules.IsCellWatched(grid, Watcher, Direction, RangeInCells, enemy.GridPosition, sightBlockingLayers))
+                    && OverwatchRules.IsCellWatched(grid, Watcher, Direction, Settings.ConeAngleDegrees, RangeInCells, enemy.GridPosition, sightBlockingLayers))
                 {
                     watchedEnemies.Add(enemy);
                 }

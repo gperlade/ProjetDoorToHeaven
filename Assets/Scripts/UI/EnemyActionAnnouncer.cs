@@ -1,4 +1,5 @@
 using DoorToHeaven.AI;
+using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
 using DoorToHeaven.Units;
 using UnityEngine;
@@ -7,8 +8,9 @@ using UnityEngine.UI;
 namespace DoorToHeaven.UI
 {
     /// <summary>
-    /// Annonce des tirs des gardes, placée sur le Canvas de l'interface : « Garde A tire sur Bravo (55 %) »,
-    /// dans un bandeau sous « TOUR ENNEMI ». L'annonce reste affichée jusqu'à la suivante,
+    /// Annonce des tirs pendant le tour ennemi, placée sur le Canvas de l'interface, dans un bandeau sous « TOUR ENNEMI » :
+    /// tirs des gardes (« Garde A tire sur Bravo (55 %) ») et tirs de réaction des soldats en vigilance
+    /// (« Bravo : tir de réaction sur Garde A (40 %) »). L'annonce reste affichée jusqu'à la suivante,
     /// et disparaît à la fin du tour ennemi.
     /// </summary>
     [DisallowMultipleComponent]
@@ -16,6 +18,8 @@ namespace DoorToHeaven.UI
     {
         [Tooltip("Déroulé du tour ennemi à écouter. Si vide, il est recherché.")]
         [SerializeField] private EnemyTurnController enemyTurn;
+        [Tooltip("Tirs de réaction à écouter (facultatif). Si vide, ils sont recherchés.")]
+        [SerializeField] private ReactionFireController reactionFire;
         [Tooltip("Gestionnaire des tours (pour cacher l'annonce hors du tour ennemi). Si vide, il est recherché.")]
         [SerializeField] private TurnManager turnManager;
         [Tooltip("Bandeau de l'annonce (caché hors annonce).")]
@@ -23,8 +27,10 @@ namespace DoorToHeaven.UI
         [SerializeField] private Text label;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(EnemyTurnController enemyTurnController, TurnManager turns, GameObject panelRoot, Text text)
+        public void Configure(EnemyTurnController enemyTurnController, TurnManager turns, GameObject panelRoot, Text text,
+            ReactionFireController reactionFireController = null)
         {
+            reactionFire = reactionFireController;
             enemyTurn = enemyTurnController;
             turnManager = turns;
             panel = panelRoot;
@@ -36,6 +42,10 @@ namespace DoorToHeaven.UI
             if (enemyTurn == null)
             {
                 enemyTurn = FindAnyObjectByType<EnemyTurnController>();
+            }
+            if (reactionFire == null)
+            {
+                reactionFire = FindAnyObjectByType<ReactionFireController>();
             }
             if (turnManager == null)
             {
@@ -50,6 +60,10 @@ namespace DoorToHeaven.UI
             {
                 enemyTurn.ShotAnnounced += OnShotAnnounced;
             }
+            if (reactionFire != null)
+            {
+                reactionFire.ReactionShotAnnounced += OnReactionShotAnnounced;
+            }
             if (turnManager != null)
             {
                 turnManager.PhaseChanged += OnPhaseChanged;
@@ -62,20 +76,52 @@ namespace DoorToHeaven.UI
             {
                 enemyTurn.ShotAnnounced -= OnShotAnnounced;
             }
+            if (reactionFire != null)
+            {
+                reactionFire.ReactionShotAnnounced -= OnReactionShotAnnounced;
+            }
             if (turnManager != null)
             {
                 turnManager.PhaseChanged -= OnPhaseChanged;
             }
         }
 
+        /// <summary>Texte de l'annonce d'un tir de garde : « Garde A tire sur Bravo (55 %) ».</summary>
+        public static string FormatEnemyShot(string shooterName, string targetName, int hitChance)
+        {
+            return $"{shooterName} tire sur {targetName} ({hitChance} %)";
+        }
+
+        /// <summary>Texte de l'annonce d'un tir de réaction : « Bravo : tir de réaction sur Garde A (40 %) ».</summary>
+        public static string FormatReactionShot(string soldierName, string guardName, int hitChance)
+        {
+            return $"{soldierName} : tir de réaction sur {guardName} ({hitChance} %)";
+        }
+
         private void OnShotAnnounced(Unit shooter, Unit target, int hitChance)
         {
-            if (panel == null || label == null || shooter == null || target == null)
+            if (shooter != null && target != null)
+            {
+                Show(FormatEnemyShot(shooter.DisplayName, target.DisplayName, hitChance));
+            }
+        }
+
+        private void OnReactionShotAnnounced(Unit soldier, Unit guard, int hitChance)
+        {
+            if (soldier != null && guard != null)
+            {
+                Show(FormatReactionShot(soldier.DisplayName, guard.DisplayName, hitChance));
+            }
+        }
+
+        private void Show(string text)
+        {
+            if (panel == null || label == null)
             {
                 return;
             }
 
-            label.text = $"{shooter.DisplayName} tire sur {target.DisplayName} ({hitChance} %)";
+            label.text = text;
             panel.SetActive(true);
         }
 

@@ -10,10 +10,10 @@ namespace DoorToHeaven.Combat
     /// </summary>
     public static class OverwatchRules
     {
-        /// <summary>Ouverture totale du cône surveillé, en degrés.</summary>
+        /// <summary>Ouverture totale du cône surveillé par défaut, en degrés (réglable dans OverwatchSettings).</summary>
         public const float ConeAngleDegrees = 90f;
 
-        /// <summary>Malus de chance de toucher d'un tir de réaction (réglable dans un fichier de données en 11b).</summary>
+        /// <summary>Malus de chance de toucher d'un tir de réaction par défaut (réglable dans OverwatchSettings).</summary>
         public const int ReactionShotPenalty = 15;
 
         /// <summary>
@@ -48,7 +48,7 @@ namespace DoorToHeaven.Combat
         /// Vrai si un soldat surveillant dans cette direction voit la case : dans le cône, à portée,
         /// et en ligne de vue (des pieds du soldat aux pieds d'un personnage sur la case, comme pour un tir).
         /// </summary>
-        public static bool IsCellWatched(TacticalGrid grid, Unit watcher, Vector3 direction, float rangeInCells,
+        public static bool IsCellWatched(TacticalGrid grid, Unit watcher, Vector3 direction, float coneAngleDegrees, float rangeInCells,
             GridPosition cell, LayerMask sightBlockingLayers)
         {
             if (grid == null || watcher == null)
@@ -58,7 +58,7 @@ namespace DoorToHeaven.Combat
 
             Vector3 watcherFeet = grid.GridToWorld(watcher.GridPosition);
             Vector3 cellFeet = grid.GridToWorld(cell);
-            return IsInCone(watcherFeet, direction, ConeAngleDegrees, rangeInCells * grid.CellSize, cellFeet)
+            return IsInCone(watcherFeet, direction, coneAngleDegrees, rangeInCells * grid.CellSize, cellFeet)
                 && LineOfSight.HasLineOfSight(watcherFeet, cellFeet, sightBlockingLayers);
         }
     }

@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using DoorToHeaven.CameraSystem;
 using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Units;
@@ -27,22 +29,31 @@ namespace DoorToHeaven.Combat
         [SerializeField] private ShotController shots;
         [Tooltip("Calques qui arrêtent la ligne de vue : relief et obstacles.")]
         [SerializeField] private LayerMask sightBlockingLayers;
-        [Tooltip("Pause entre l'arrêt du garde et le premier tir, en secondes.")]
-        [SerializeField, Min(0f)] private float delayBeforeShot = 0.3f;
-        [Tooltip("Pause après chaque tir de réaction, en secondes (le temps de lire le résultat).")]
-        [SerializeField, Min(0f)] private float delayAfterShot = 1f;
+        [Tooltip("Caméra à recentrer sur le garde visé. Si vide, elle est recherchée.")]
+        [SerializeField] private CameraController cameraController;
+        [Tooltip("Réglages de la vigilance (malus, ouverture du cône, rythme). Si vide, valeurs par défaut.")]
+        [SerializeField] private OverwatchSettings settings;
 
         private readonly List<UnitOverwatch> watchers = new List<UnitOverwatch>();
         private readonly List<UnitMovement> enemyMovements = new List<UnitMovement>();
         private readonly List<UnitOverwatch> triggeredWatchers = new List<UnitOverwatch>();
         private readonly ShotPrediction prediction = new ShotPrediction();
 
+        /// <summary>
+        /// Prévient qu'un soldat va faire un tir de réaction (soldat, garde, chance de toucher), juste avant le tir :
+        /// l'interface affiche l'annonce pendant settings.DelayAfterAnnouncement secondes.
+        /// </summary>
+        public event Action<Unit, Unit, int> ReactionShotAnnounced;
+
         /// <summary>Vrai pendant qu'un garde est arrêté pour des tirs de réaction.</summary>
         public bool IsResolving { get; private set; }
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(GridManager grid, TurnManager turns, ShotController shotController, LayerMask sightBlockers)
+        public void Configure(GridManager grid, TurnManager turns, ShotController shotController, LayerMask sightBlockers,
+            CameraController cameraToFocus = null, OverwatchSettings overwatchSettings = null)
         {
+            cameraController = cameraToFocus;
+            settings = overwatchSettings;
             gridManager = grid;
             turnManager = turns;
             shots = shotController;
@@ -62,6 +73,10 @@ namespace DoorToHeaven.Combat
             if (shots == null)
             {
                 shots = FindAnyObjectByType<ShotController>();
+            }
+            if (cameraController == null)
+            {
+                cameraController = FindAnyObjectByType<CameraController>();
             }
         }
 
@@ -145,7 +160,7 @@ namespace DoorToHeaven.Combat
                 UnitOverwatch overwatch = watchers[i];
                 if (overwatch != null && overwatch.IsActive && TargetFinder.IsInPlay(overwatch.Unit)
                     && overwatch.TryGetComponent(out Combatant combatant) && combatant.Weapon != null
-                    && OverwatchRules.IsCellWatched(grid, overwatch.Unit, overwatch.Direction, combatant.Weapon.Range,
+                    && OverwatchRules.IsCellWatched(grid, overwatch.Unit, overwatch.Direction, Settings.ConeAngleDegrees, combatant.Weapon.Range,
                         cell, sightBlockingLayers))
                 {
                     triggeredWatchers.Add(overwatch);
@@ -174,11 +189,21 @@ namespace DoorToHeaven.Combat
             }
         }
 
-        /// <summary>Chaque soldat de triggeredWatchers tire une fois sur le garde, l'un après l'autre.</summary>
+        private OverwatchSettings Settings => OverwatchSettings.OrDefault(settings);
+
+        /// <summary>
+        /// Chaque soldat de triggeredWatchers tire une fois sur le garde, l'un après l'autre :
+        /// caméra recentrée sur le garde, annonce « Bravo : tir de réaction sur Garde A (40 %) », puis tir.
+        /// </summary>
         private IEnumerator FireReactionShots(Unit guard, GridPosition cell)
         {
             IsResolving = true;
-            yield return new WaitForSeconds(delayBeforeShot);
+            OverwatchSettings currentSettings = Settings;
+            if (cameraController != null)
+            {
+                cameraController.FocusOn(guard.transform.position);
+            }
+            yield return new WaitForSeconds(currentSettings.DelayAfterFocus);
 
             for (int i = 0; i < triggeredWatchers.Count; i++)
             {
@@ -196,12 +221,17 @@ namespace DoorToHeaven.Combat
 
                 // Pendant un déplacement, le garde est arrêté sur "cell" (sa case logique est déjà sa destination) :
                 // on vise donc cette case-là.
-                prediction.ComputeAt(gridManager.Grid, soldier, combatant, guard, cell, OverwatchRules.ReactionShotPenalty);
+                prediction.ComputeAt(gridManager.Grid, soldier, combatant, guard, cell, currentSettings.ReactionShotPenalty);
                 overwatch.End(); // un seul tir de réaction par vigilance
                 Debug.Log(LogPrefix + $"Tir de réaction : {soldier.DisplayName} sur {guard.DisplayName} en {cell} "
                     + $"({prediction.HitChance} %).", this);
-                shots.Fire(prediction, false);
-                yield return new WaitForSeconds(delayAfterShot);
+
+                ReactionShotAnnounced?.Invoke(soldier, guard, prediction.HitChance);
+                yield return new WaitForSeconds(currentSettings.DelayAfterAnnouncement);
+                if (TargetFinder.IsInPlay(guard) && TargetFinder.IsInPlay(soldier) && shots.Fire(prediction, false))
+                {
+                    yield return new WaitForSeconds(currentSettings.DelayAfterShot);
+                }
             }
 
             triggeredWatchers.Clear();

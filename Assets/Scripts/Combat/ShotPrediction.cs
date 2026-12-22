@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Units;
+using UnityEngine;
 
 namespace DoorToHeaven.Combat
 {
@@ -54,10 +55,21 @@ namespace DoorToHeaven.Combat
             int hunkerBonus = IsTargetHunkered ? hunker.DefenseBonus : 0;
 
             float heightAboveTarget = grid.GetCell(shooter.GridPosition).SurfaceHeight - grid.GetCell(targetCell).SurfaceHeight;
-            HitChance = HitChanceCalculator.Calculate(shooterCombat.Aim, TargetCover, heightAboveTarget, modifiers, reactionPenalty,
-                hunkerBonus);
-
             WeaponData weapon = shooterCombat.Weapon;
+            int weaponAimModifier = 0;
+            int closeRangeBonus = 0;
+            if (weapon != null)
+            {
+                weaponAimModifier = weapon.AimModifier;
+                // Distance à vol d'oiseau entre les centres des cases, en nombre de cases.
+                Vector3 offset = grid.GetFlatCellCenter(targetCell) - grid.GetFlatCellCenter(shooter.GridPosition);
+                offset.y = 0f;
+                closeRangeBonus = weapon.GetCloseRangeBonus(offset.magnitude / grid.CellSize);
+            }
+
+            HitChance = HitChanceCalculator.Calculate(shooterCombat.Aim, TargetCover, heightAboveTarget, modifiers, reactionPenalty,
+                hunkerBonus, weaponAimModifier, weapon != null ? weapon.DisplayName : null, closeRangeBonus);
+
             MinDamage = weapon != null ? weapon.MinDamage : 0;
             MaxDamage = weapon != null ? weapon.MaxDamage : 0;
             CriticalChance = weapon != null ? weapon.CriticalChance : 0;

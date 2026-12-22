@@ -7,7 +7,8 @@ namespace DoorToHeaven.UI
 {
     /// <summary>
     /// Bouton "RECHARGER (4)", placé sur le Canvas "TacticalHud", dans la ligne d'actions en bas au centre (4e).
-    /// Il est grisé quand le soldat sélectionné ne peut pas recharger (chargeur plein, plus de point…).
+    /// Il est grisé quand le soldat sélectionné ne peut pas recharger (chargeur plein, plus de point…),
+    /// et caché quand son arme n'a pas besoin de munitions (lance Jaffa).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ReloadHud : MonoBehaviour
@@ -54,8 +55,19 @@ namespace DoorToHeaven.UI
 
         private void Update()
         {
+            if (reloadButton == null)
+            {
+                return;
+            }
+
+            bool visible = reload.SelectedWeaponUsesAmmo;
+            if (reloadButton.gameObject.activeSelf != visible)
+            {
+                reloadButton.gameObject.SetActive(visible);
+            }
+
             bool interactable = reload.CanReload;
-            if (reloadButton != null && reloadButton.interactable != interactable)
+            if (reloadButton.interactable != interactable)
             {
                 reloadButton.interactable = interactable;
             }

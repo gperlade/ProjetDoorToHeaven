@@ -26,6 +26,8 @@ namespace DoorToHeaven.UI
         private const string OverwatchMention = "   <size=24><color=#7CFFA0>VIGILANCE</color></size>";
         private const string HunkerMention = "   <size=24><color=#8FC8FF>À L'ABRI</color></size>";
         private const string EmptyMagazineWarning = "   <size=22><color=#FF7A5C>VIDE — rechargez (4)</color></size>";
+        private const string ClassSeparator = " — ";
+        public const string InfiniteAmmoText = "Munitions : ∞";
 
         [Header("Systèmes de jeu")]
         [Tooltip("Gestionnaire des tours. Si vide, celui de la scène est recherché.")]
@@ -281,7 +283,7 @@ namespace DoorToHeaven.UI
             }
         }
 
-        /// <summary>Nom du soldat sélectionné, suivi de la mention « VIGILANCE » ou « À L'ABRI ».</summary>
+        /// <summary>Nom du soldat sélectionné et sa classe (« ALPHA — SOLDAT »), suivis de la mention « VIGILANCE » ou « À L'ABRI ».</summary>
         private void RefreshUnitName(Unit unit)
         {
             if (unitNameLabel == null)
@@ -290,6 +292,10 @@ namespace DoorToHeaven.UI
             }
 
             string unitName = unit != null ? unit.DisplayName.ToUpperInvariant() : "—";
+            if (unit != null && unit.TryGetComponent(out UnitClass unitClass) && !string.IsNullOrEmpty(unitClass.DisplayName))
+            {
+                unitName += FormatClassName(unitClass.DisplayName);
+            }
             if (watchedOverwatch != null && watchedOverwatch.IsActive)
             {
                 unitName += OverwatchMention;
@@ -299,6 +305,12 @@ namespace DoorToHeaven.UI
                 unitName += HunkerMention;
             }
             unitNameLabel.text = unitName;
+        }
+
+        /// <summary>Partie « — SOLDAT » de la ligne du nom, en plus petit (public pour les tests).</summary>
+        public static string FormatClassName(string className)
+        {
+            return string.IsNullOrEmpty(className) ? string.Empty : ClassSeparator + "<size=22>" + className.ToUpperInvariant() + "</size>";
         }
 
         private void RefreshActionPoints()
@@ -321,15 +333,20 @@ namespace DoorToHeaven.UI
                 return;
             }
 
-            ammoLabel.text = FormatAmmo(watchedAmmo != null, watchedAmmo != null ? watchedAmmo.Current : 0, watchedAmmo != null ? watchedAmmo.Max : 0);
+            ammoLabel.text = FormatAmmo(watchedAmmo != null, watchedAmmo != null ? watchedAmmo.Current : 0, watchedAmmo != null ? watchedAmmo.Max : 0,
+                watchedAmmo != null && watchedAmmo.IsInfinite);
         }
 
-        /// <summary>Texte de la ligne des munitions (public pour les tests).</summary>
-        public static string FormatAmmo(bool hasAmmoCounter, int current, int max)
+        /// <summary>Texte de la ligne des munitions (public pour les tests). Munitions infinies : « Munitions : ∞ ».</summary>
+        public static string FormatAmmo(bool hasAmmoCounter, int current, int max, bool infinite = false)
         {
             if (!hasAmmoCounter)
             {
                 return "Munitions : —";
+            }
+            if (infinite)
+            {
+                return InfiniteAmmoText;
             }
             string text = "Munitions : " + current + "/" + max;
             return current <= 0 ? text + EmptyMagazineWarning : text;

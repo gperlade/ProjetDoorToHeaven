@@ -44,6 +44,8 @@ namespace DoorToHeaven.Combat
         public const string HeightLabel = "Position en hauteur";
         public const string ReactionShotLabel = "Tir de réaction";
         public const string HunkerLabel = "À l'abri";
+        public const string CloseRangeLabel = "Courte portée";
+        public const string WeaponLabel = "Arme";
 
         /// <summary>
         /// Retourne la chance de toucher, en pourcentage.
@@ -57,12 +59,28 @@ namespace DoorToHeaven.Combat
         /// Malus supplémentaire si la cible s'est mise à l'abri (0 sinon) : il ne compte que si elle est couverte
         /// face au tireur (partielle ou totale).
         /// </param>
+        /// <param name="weaponAimModifier">Bonus ou malus de précision propre à l'arme (lance Jaffa : −10).</param>
+        /// <param name="weaponLabel">Nom affiché pour le modificateur de l'arme (son nom, par exemple « Lance Jaffa »).</param>
+        /// <param name="closeRangeBonus">Bonus de courte portée de l'arme (arme de poing : +10 à 6 cases ou moins), 0 sinon.</param>
         public static int Calculate(int aim, CoverLevel targetCover, float heightAboveTarget, List<HitModifier> modifiers = null,
-            int reactionPenalty = 0, int targetHunkerBonus = 0)
+            int reactionPenalty = 0, int targetHunkerBonus = 0, int weaponAimModifier = 0, string weaponLabel = null,
+            int closeRangeBonus = 0)
         {
             modifiers?.Clear();
             int chance = aim;
             modifiers?.Add(new HitModifier(AimLabel, aim));
+
+            if (weaponAimModifier != 0)
+            {
+                chance += weaponAimModifier;
+                modifiers?.Add(new HitModifier(string.IsNullOrEmpty(weaponLabel) ? WeaponLabel : weaponLabel, weaponAimModifier));
+            }
+
+            if (closeRangeBonus > 0)
+            {
+                chance += closeRangeBonus;
+                modifiers?.Add(new HitModifier(CloseRangeLabel, closeRangeBonus));
+            }
 
             if (targetCover == CoverLevel.Partial)
             {

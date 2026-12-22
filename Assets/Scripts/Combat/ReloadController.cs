@@ -46,6 +46,19 @@ namespace DoorToHeaven.Combat
             }
         }
 
+        /// <summary>
+        /// Faux si l'arme du soldat sélectionné n'a pas besoin de munitions (lance Jaffa) : le bouton Recharger est alors
+        /// caché. Vrai sans soldat sélectionné.
+        /// </summary>
+        public bool SelectedWeaponUsesAmmo
+        {
+            get
+            {
+                Unit unit = selection != null ? selection.SelectedUnit : null;
+                return unit == null || !unit.TryGetComponent(out UnitAmmo ammo) || !ammo.IsInfinite;
+            }
+        }
+
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(TurnManager turns)
         {
@@ -58,7 +71,7 @@ namespace DoorToHeaven.Combat
             if (!CanReload)
             {
                 Unit unit = selection != null ? selection.SelectedUnit : null;
-                if (unit != null && unit.TryGetComponent(out UnitAmmo full) && full.IsFull)
+                if (unit != null && unit.TryGetComponent(out UnitAmmo full) && full.IsFull && !full.IsInfinite)
                 {
                     Debug.Log(LogPrefix + $"Le chargeur de {unit.DisplayName} est déjà plein.", this);
                 }

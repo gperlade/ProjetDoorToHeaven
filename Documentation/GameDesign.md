@@ -96,7 +96,7 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 
 ## Actions possibles
 
-- Se déplacer (1 point, ou 2 en sprint), tirer (1 point), se mettre en vigilance (touche 2, tous les points restants), se mettre à l'abri (touche 3, tous les points restants). Recharger (touche 4) et lancer une grenade (touche 5) : voir la section « Arsenal » (phase 6). Pas encore de compétence.
+- Se déplacer (1 point, ou 2 en sprint), tirer (1 point), se mettre en vigilance (touche 2, tous les points restants), se mettre à l'abri (touche 3, tous les points restants). Recharger (touche 4) et lancer une grenade (touche 5) : voir la section « Arsenal » (phase 6). Compétences propres à chaque classe : voir « Classes et compétences » (phase 7).
 
 ## Combat (validé le 2026-12-21)
 
@@ -171,7 +171,7 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 
 ### Plus tard
 
-- Compétences, armes multiples, brouillard de guerre. Grenades, rechargement et destruction des rochers : section « Arsenal ».
+- Brouillard de guerre. Classes, armes et compétences : section « Classes et compétences ». Grenades, rechargement et destruction des rochers : section « Arsenal ».
 
 ## Intelligence artificielle ennemie (validé le 2026-12-21)
 
@@ -361,6 +361,56 @@ Réglage : le malus de l'abri (20 par défaut) se modifie dans `Assets/Data/Sold
 | 13a | Rechargement : munitions des soldats et des gardes, touche et bouton, affichage, IA qui recharge |
 | 13b | Grenades du joueur : mode visée, zone, dégâts, tir ami, destruction des rochers, trajectoire et explosion |
 | 13c | Grenades des gardes : décision de l'IA, annonce et caméra, réglages |
+
+## Classes et compétences (validé le 2026-12-22)
+
+### Classes
+
+Quatre classes inspirées de l'univers Stargate, une par soldat :
+
+| Soldat | Classe | Rôle | Points de vie | Arme |
+|---|---|---|---|---|
+| Alpha | Soldat | Assaut | 5 | Fusil d'assaut |
+| Bravo | Scientifique | Technologie et gadgets | 5 | Fusil standard |
+| Charlie | Jaffa | Encaisser les coups (« tank ») | 7 | Lance Jaffa |
+| Delta | Archéologue | Soutien des partenaires et surveillance | 5 | Arme de poing |
+
+- Les noms (Alpha à Delta) sont provisoires : la gestion des noms et des soldats viendra avec la campagne.
+- Affichage : nom de la classe à côté du nom du soldat dans le panneau en bas à gauche (« ALPHA — SOLDAT »).
+
+### Armes
+
+| Arme | Dégâts | Portée | Chargeur | Particularité |
+|---|---|---|---|---|
+| Fusil d'assaut | 3 à 5 | 20 | 4 | Critique 20 % |
+| Fusil standard | 2 à 4 | 20 | 4 | — |
+| Lance Jaffa | 4 à 6 | 15 | Infini (jamais besoin de recharger) | −10 % pour toucher |
+| Arme de poing | 2 à 3 | 12 | 6 | +10 % pour toucher à 6 cases ou moins |
+
+- Critique : 10 % (+2 dégâts) sauf mention contraire. Les gardes gardent leur fusil.
+- Un effet de la lance Jaffa sur les armures viendra avec les armures et protections (plus tard).
+
+### Compétences
+
+Une compétence active et une passive par classe. Chaque compétence active a son propre bouton, affiché seulement pour la classe concernée (d'autres compétences viendront par classe).
+
+| Classe | Compétence active | Compétence passive |
+|---|---|---|
+| Soldat | **Assaut éclair** : se déplacer puis tirer, 1 point, repos de 2 tours | **Discipline** : son tir de réaction en vigilance n'a pas le malus de −15 % |
+| Scientifique | **Soins** : +3 points de vie à un soldat voisin ou à lui-même (sans dépasser le maximum), 1 point, 2 fois par mission | **Gadgets** : 2 grenades au lieu d'1 |
+| Jaffa | **Tir de suppression** : la cible a −30 % pour toucher jusqu'à la fin de son tour suivant, sans dégâts, 1 point, repos d'1 tour | **Symbiote** : récupère 1 point de vie au début de chaque tour (sans dépasser le maximum) |
+| Archéologue | **Coordination** : un allié en vue à 8 cases ou moins regagne 1 point d'action, repos de 3 tours | **Observateur** : son cône de vigilance est de 120° au lieu de 90° |
+
+- Temps de repos : nombre de tours du joueur pendant lesquels la compétence est indisponible après usage. Seuls les Soins sont limités en nombre (2 par mission).
+- Le Tir de précision (+20 % pour toucher, +2 dégâts, repos de 2 tours) est mis de côté pour la progression.
+
+### Livraisons
+
+| # | Contenu |
+|---|---|
+| 14a | Classes, armes, points de vie, affichage de la classe dans le panneau du soldat |
+| 14b | Compétences actives (boutons propres à chaque classe, repos en tours, Soins limités à 2) |
+| 14c | Compétences passives, réglages, finitions |
 
 ## Interface
 

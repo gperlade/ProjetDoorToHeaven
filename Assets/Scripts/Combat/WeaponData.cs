@@ -22,6 +22,14 @@ namespace DoorToHeaven.Combat
         [SerializeField, Min(0)] private int criticalBonusDamage = 2;
         [Tooltip("Nombre de tirs avant de devoir recharger.")]
         [SerializeField, Min(1)] private int magazineSize = 4;
+        [Tooltip("Munitions infinies : l'arme ne se vide jamais (lance Jaffa).")]
+        [SerializeField] private bool infiniteAmmo;
+        [Tooltip("Modificateur de précision propre à l'arme, en points (négatif = moins précise).")]
+        [SerializeField, Range(-50, 50)] private int aimModifier;
+        [Tooltip("Bonus pour toucher à courte portée, en points (0 = aucun).")]
+        [SerializeField, Range(0, 50)] private int closeRangeBonus;
+        [Tooltip("Distance maximale, en cases, pour le bonus à courte portée.")]
+        [SerializeField, Min(0f)] private float closeRangeCells = 6f;
 
         public string DisplayName => displayName;
         public int MinDamage => minDamage;
@@ -30,6 +38,16 @@ namespace DoorToHeaven.Combat
         public int CriticalChance => criticalChance;
         public int CriticalBonusDamage => criticalBonusDamage;
         public int MagazineSize => Mathf.Max(1, magazineSize);
+        public bool InfiniteAmmo => infiniteAmmo;
+        public int AimModifier => aimModifier;
+        public int CloseRangeBonus => closeRangeBonus;
+        public float CloseRangeCells => closeRangeCells;
+
+        /// <summary>Bonus pour toucher selon la distance (en cases) : CloseRangeBonus jusqu'à CloseRangeCells, 0 au-delà.</summary>
+        public int GetCloseRangeBonus(float distanceInCells)
+        {
+            return closeRangeBonus > 0 && distanceInCells <= closeRangeCells + 0.01f ? closeRangeBonus : 0;
+        }
 
         /// <summary>Réglages appliqués par les outils d'éditeur (création automatique des fichiers d'armes).</summary>
         public void Configure(string weaponName, int minimumDamage, int maximumDamage, float rangeInCells)
@@ -38,6 +56,17 @@ namespace DoorToHeaven.Combat
             minDamage = Mathf.Max(0, minimumDamage);
             maxDamage = Mathf.Max(minDamage, maximumDamage);
             range = Mathf.Max(1f, rangeInCells);
+        }
+
+        /// <summary>Particularités appliquées par les outils d'éditeur (armes des classes).</summary>
+        public void ConfigureTraits(int magazine, int criticalChancePercent, bool infinite, int aimBonus, int closeBonus, float closeCells)
+        {
+            magazineSize = Mathf.Max(1, magazine);
+            criticalChance = Mathf.Clamp(criticalChancePercent, 0, 100);
+            infiniteAmmo = infinite;
+            aimModifier = Mathf.Clamp(aimBonus, -50, 50);
+            closeRangeBonus = Mathf.Clamp(closeBonus, 0, 50);
+            closeRangeCells = Mathf.Max(0f, closeCells);
         }
 
         private void OnValidate()

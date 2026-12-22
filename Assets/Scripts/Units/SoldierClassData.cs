@@ -1,0 +1,33 @@
+using DoorToHeaven.Combat;
+using UnityEngine;
+
+namespace DoorToHeaven.Units
+{
+    /// <summary>
+    /// Classe d'un soldat (GameDesign, section « Classes et compétences »), enregistrée dans un fichier de données
+    /// (Assets/Data/Classes/). Modifiable dans l'Inspector. Les compétences s'y ajouteront.
+    /// Création d'une nouvelle classe : clic droit dans la fenêtre Project > Create > Door to Heaven > Soldier Class.
+    /// </summary>
+    [CreateAssetMenu(fileName = "Class_New", menuName = "Door to Heaven/Soldier Class")]
+    public sealed class SoldierClassData : ScriptableObject
+    {
+        [Tooltip("Nom affiché de la classe (« Soldat », « Jaffa »…).")]
+        [SerializeField] private string displayName = "Soldat";
+        [Tooltip("Points de vie au début de la mission.")]
+        [SerializeField, Min(1)] private int maxHealth = 5;
+        [Tooltip("Arme de la classe (fichier de données dans Assets/Data/Weapons/).")]
+        [SerializeField] private WeaponData weapon;
+
+        public string DisplayName => displayName;
+        public int MaxHealth => maxHealth;
+        public WeaponData Weapon => weapon;
+
+        /// <summary>Réglages appliqués par les outils d'éditeur (création automatique des classes).</summary>
+        public void Configure(string className, int health, WeaponData classWeapon)
+        {
+            displayName = className;
+            maxHealth = Mathf.Max(1, health);
+            weapon = classWeapon;
+        }
+    }
+}

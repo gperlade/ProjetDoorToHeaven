@@ -22,5 +22,11 @@ namespace DoorToHeaven.Combat
             weapon = weaponData;
             aim = Mathf.Clamp(baseAim, 0, 100);
         }
+
+        /// <summary>Change d'arme en gardant la précision (classe du soldat).</summary>
+        public void SetWeapon(WeaponData weaponData)
+        {
+            weapon = weaponData;
+        }
     }
 }

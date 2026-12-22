@@ -29,6 +29,20 @@ namespace DoorToHeaven.Combat
         // Créé à la demande : un autre script peut lire les points avant l'Awake de ce composant.
         private HitPoints Points => hitPoints ??= new HitPoints(maxHealth);
 
+        /// <summary>
+        /// Règle le maximum de points de vie (classe du soldat). Le personnage repart avec tous ses points ;
+        /// sans effet s'il a déjà subi des dégâts.
+        /// </summary>
+        public void SetMaxHealth(int value)
+        {
+            if (hitPoints != null && hitPoints.Current < hitPoints.Max)
+            {
+                return;
+            }
+            maxHealth = Mathf.Max(1, value);
+            hitPoints = new HitPoints(maxHealth);
+        }
+
         /// <summary>Inflige des dégâts. Sans effet sur un personnage déjà éliminé.</summary>
         public void TakeDamage(int amount)
         {

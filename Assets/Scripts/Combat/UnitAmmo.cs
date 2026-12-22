@@ -8,6 +8,7 @@ namespace DoorToHeaven.Combat
     /// Munitions du chargeur d'un personnage (soldat ou garde), GameDesign, section « Arsenal ».
     /// La taille du chargeur vient de l'arme (WeaponData.MagazineSize). Le personnage commence chargeur plein.
     /// Chaque tir dépense 1 munition (ShotController) ; recharger remet le chargeur plein.
+    /// Arme à munitions infinies (lance Jaffa) : le chargeur n'est jamais vide, il n'y a jamais besoin de recharger.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Combatant))]
@@ -33,8 +34,21 @@ namespace DoorToHeaven.Combat
             }
         }
 
+        /// <summary>Vrai si l'arme a des munitions infinies.</summary>
+        public bool IsInfinite
+        {
+            get
+            {
+                if (combatant == null)
+                {
+                    combatant = GetComponent<Combatant>();
+                }
+                return combatant != null && combatant.Weapon != null && combatant.Weapon.InfiniteAmmo;
+            }
+        }
+
         /// <summary>Munitions restantes dans le chargeur.</summary>
-        public int Current => current < 0 ? Max : Mathf.Min(current, Max);
+        public int Current => IsInfinite || current < 0 ? Max : Mathf.Min(current, Max);
 
         public bool IsEmpty => Current <= 0;
         public bool IsFull => Current >= Max;
@@ -51,6 +65,10 @@ namespace DoorToHeaven.Combat
         /// <summary>Dépense 1 munition. Retourne false, sans rien changer, si le chargeur est vide.</summary>
         public bool TrySpend()
         {
+            if (IsInfinite)
+            {
+                return true; // munitions infinies : rien à décompter
+            }
             if (IsEmpty)
             {
                 return false;

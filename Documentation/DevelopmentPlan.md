@@ -51,11 +51,24 @@
 | 13b | Grenades du joueur : mode visée, zone, dégâts, tir ami, destruction des rochers, trajectoire et explosion | Fait |
 | 13c | Grenades des gardes : décision de l'IA, annonce et caméra, réglages | Fait |
 
+## Phase 7 — Classes et compétences (règles dans GameDesign.md, section « Classes et compétences »)
+
+| # | Livraison | État |
+|---|---|---|
+| 14a | Classes, armes, points de vie, affichage de la classe dans le panneau du soldat | Fait |
+| 14b | Compétences actives (boutons propres à chaque classe, repos en tours, Soins limités à 2) | À faire |
+| 14c | Compétences passives, réglages, finitions | À faire |
+
 ## Étapes ultérieures
 
 Elles ne seront pas commencées sans validation du Game Director :
 
-- Progression.
+- Gestion de la vitesse des tours de jeu
+- prévisualisation des lignes de vue avec un trait visuel lors des déplacements
+- Types d'ennemis : d'autres adversaires que le « Garde » (décidé le 2026-12-22 : à traiter plus tard).
+- Armures et protections (avec l'effet de la lance Jaffa sur les armures).
+- Campagne : gestion des soldats (noms, choix de ceux qui partent en mission).
+- Progression : compétences à débloquer (dont le Tir de précision : +20 % pour toucher, +2 dégâts, repos de 2 tours).
 - Gestion de la base.
 
 ## Historique
@@ -83,3 +96,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-22 | Arsenal 13b : grenade du joueur (touche 5), zone 3 × 3, tir ami, rochers détruits, trajectoire et explosion, alerte des gardes ; 117 tests automatiques |
 | 2026-12-22 | Arsenal 13c : grenades des gardes (2 soldats, ou 1 difficile à toucher ; jamais sur un garde), annonce et caméra, réglages ; 120 tests automatiques |
 | 2026-12-22 | Interface : actions en ligne en bas au centre (texte réduit), boucliers de couverture affichés sur la case du soldat sélectionné ; 120 tests automatiques |
+| 2026-12-22 | Classes 14a : Soldat, Scientifique, Jaffa, Archéologue ; armes de classe (fusil d'assaut, fusil standard 2–4, lance Jaffa à munitions infinies, arme de poing), Charlie 7 PV, classe affichée dans le panneau ; 127 tests automatiques |

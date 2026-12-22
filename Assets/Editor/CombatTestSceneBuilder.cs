@@ -49,7 +49,11 @@ namespace DoorToHeaven.EditorTools
         private const string WeaponsDataFolder = "Assets/Data/Weapons";
         private const string StandardRiflePath = WeaponsDataFolder + "/Weapon_StandardRifle.asset";
         private const string GuardRiflePath = WeaponsDataFolder + "/Weapon_GuardRifle.asset";
+        private const string AssaultRiflePath = WeaponsDataFolder + "/Weapon_AssaultRifle.asset";
+        private const string JaffaStaffPath = WeaponsDataFolder + "/Weapon_JaffaStaff.asset";
+        private const string SidearmPath = WeaponsDataFolder + "/Weapon_Sidearm.asset";
         private const string GrenadePath = WeaponsDataFolder + "/Grenade.asset";
+        private const string ClassesDataFolder = "Assets/Data/Classes";
         private const string EnemiesDataFolder = "Assets/Data/Enemies";
         private const string SoldiersDataFolder = "Assets/Data/Soldiers";
         private const string OverwatchSettingsPath = SoldiersDataFolder + "/OverwatchSettings.asset";
@@ -179,6 +183,7 @@ namespace DoorToHeaven.EditorTools
             EnsureFolder(WeaponsDataFolder);
             EnsureFolder(EnemiesDataFolder);
             EnsureFolder(SoldiersDataFolder);
+            EnsureFolder(ClassesDataFolder);
 
             Shader litShader = FindShaderOrThrow("Universal Render Pipeline/Lit");
             var materials = new ReliefMaterials
@@ -223,9 +228,10 @@ namespace DoorToHeaven.EditorTools
             WeaponData rifle = GetOrCreateStandardRifle();
             GrenadeData grenadeData = GetOrCreateGrenade();
             GameObject soldierPrefab = GetOrCreateSoldierPrefab(unitLayer, characterMaterial, healthBarMaterial, rifle, GetOrCreateHunkerSettings(), grenadeData);
+            SoldierClassData[] soldierClasses = GetOrCreateSoldierClasses(rifle);
             GameObject enemyPrefab = GetOrCreateEnemyPrefab(unitLayer, characterMaterial, healthBarMaterial, GetOrCreateGuardRifle(), grenadeData);
             TurnManager turnManager = new GameObject("TurnManager").AddComponent<TurnManager>();
-            UnitSelectionController selection = CreateSquad(layout, gridManager, soldierPrefab, mainCamera, unitLayer);
+            UnitSelectionController selection = CreateSquad(layout, gridManager, soldierPrefab, soldierClasses, mainCamera, unitLayer);
             CreateEnemies(layout, gridManager, enemyPrefab);
 
             CreateSelectionRing(selection);
@@ -787,8 +793,10 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<UnitHunker>(root).Configure(hunkerSettings);
                     EnsureComponent<UnitAmmo>(root);
                     EnsureComponent<UnitGrenades>(root).Configure(grenade);
+                    EnsureComponent<UnitClass>(root);
                 },
                 existing => existing.GetComponent<UnitMovement>() != null && existing.GetComponent<UnitActionPoints>() != null
+                    && existing.GetComponent<UnitClass>() != null
                     && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
                     && existing.GetComponent<EliminationHandler>() != null
                     && existing.GetComponent<UnitOverwatch>() != null
@@ -887,7 +895,7 @@ namespace DoorToHeaven.EditorTools
             return character.TryGetComponent(out Combatant combatant) && combatant.Weapon != null;
         }
 
-        /// <summary>Fichier de données du fusil standard (dégâts 3 à 5, portée 20 cases), créé s'il n'existe pas.</summary>
+        /// <summary>Fichier de données du fusil standard (dégâts 2 à 4, portée 20 cases), créé s'il n'existe pas.</summary>
         private static WeaponData GetOrCreateStandardRifle()
         {
             var weapon = AssetDatabase.LoadAssetAtPath<WeaponData>(StandardRiflePath);
@@ -896,9 +904,68 @@ namespace DoorToHeaven.EditorTools
                 return weapon;
             }
 
-            weapon = ScriptableObject.CreateInstance<WeaponData>(); // valeurs par défaut de WeaponData : fusil standard
+            weapon = ScriptableObject.CreateInstance<WeaponData>();
+            weapon.Configure("Fusil standard", 2, 4, 20f);
             AssetDatabase.CreateAsset(weapon, StandardRiflePath);
             return weapon;
+        }
+
+        /// <summary>
+        /// Arme de classe : fichier créé avec les valeurs validées (GameDesign, « Classes et compétences ») s'il n'existe
+        /// pas. Un fichier existant est gardé tel quel (ses réglages ont peut-être été modifiés à la main).
+        /// </summary>
+        private static WeaponData GetOrCreateClassWeapon(string path, string weaponName, int minDamage, int maxDamage, float range,
+            int magazine, int criticalChance, bool infiniteAmmo, int aimModifier, int closeRangeBonus, float closeRangeCells)
+        {
+            var weapon = AssetDatabase.LoadAssetAtPath<WeaponData>(path);
+            if (weapon != null)
+            {
+                return weapon;
+            }
+
+            weapon = ScriptableObject.CreateInstance<WeaponData>();
+            weapon.Configure(weaponName, minDamage, maxDamage, range);
+            weapon.ConfigureTraits(magazine, criticalChance, infiniteAmmo, aimModifier, closeRangeBonus, closeRangeCells);
+            AssetDatabase.CreateAsset(weapon, path);
+            return weapon;
+        }
+
+        /// <summary>Fichier d'une classe de soldat, créé s'il n'existe pas (un fichier existant est gardé tel quel).</summary>
+        private static SoldierClassData GetOrCreateSoldierClass(string fileName, string className, int maxHealth, WeaponData weapon)
+        {
+            string path = ClassesDataFolder + "/" + fileName + ".asset";
+            var soldierClass = AssetDatabase.LoadAssetAtPath<SoldierClassData>(path);
+            if (soldierClass != null)
+            {
+                return soldierClass;
+            }
+
+            soldierClass = ScriptableObject.CreateInstance<SoldierClassData>();
+            soldierClass.Configure(className, maxHealth, weapon);
+            AssetDatabase.CreateAsset(soldierClass, path);
+            return soldierClass;
+        }
+
+        /// <summary>
+        /// Les 4 classes validées, dans l'ordre des soldats : Alpha Soldat, Bravo Scientifique, Charlie Jaffa,
+        /// Delta Archéologue. Crée aussi les armes de classe qui manquent.
+        /// </summary>
+        private static SoldierClassData[] GetOrCreateSoldierClasses(WeaponData standardRifle)
+        {
+            WeaponData assaultRifle = GetOrCreateClassWeapon(AssaultRiflePath, "Fusil d'assaut", 3, 5, 20f,
+                magazine: 4, criticalChance: 20, infiniteAmmo: false, aimModifier: 0, closeRangeBonus: 0, closeRangeCells: 6f);
+            WeaponData jaffaStaff = GetOrCreateClassWeapon(JaffaStaffPath, "Lance Jaffa", 4, 6, 15f,
+                magazine: 1, criticalChance: 10, infiniteAmmo: true, aimModifier: -10, closeRangeBonus: 0, closeRangeCells: 6f);
+            WeaponData sidearm = GetOrCreateClassWeapon(SidearmPath, "Arme de poing", 2, 3, 12f,
+                magazine: 6, criticalChance: 10, infiniteAmmo: false, aimModifier: 0, closeRangeBonus: 10, closeRangeCells: 6f);
+
+            return new[]
+            {
+                GetOrCreateSoldierClass("Class_Soldat", "Soldat", 5, assaultRifle),
+                GetOrCreateSoldierClass("Class_Scientifique", "Scientifique", 5, standardRifle),
+                GetOrCreateSoldierClass("Class_Jaffa", "Jaffa", 7, jaffaStaff),
+                GetOrCreateSoldierClass("Class_Archeologue", "Archéologue", 5, sidearm)
+            };
         }
 
         /// <summary>Ajoute DestructibleCover à un prefab d'obstacle (rocher) s'il ne l'a pas, et retourne le prefab à jour.</summary>
@@ -1070,7 +1137,8 @@ namespace DoorToHeaven.EditorTools
         /// Crée l'objet "Squad" (contrôleur de sélection) et un soldat par numéro du plan.
         /// Les soldats sont ajoutés dans l'ordre des numéros : c'est l'ordre de la touche Tab.
         /// </summary>
-        private static UnitSelectionController CreateSquad(MapLayout layout, GridManager gridManager, GameObject soldierPrefab, Camera mainCamera, int unitLayer)
+        private static UnitSelectionController CreateSquad(MapLayout layout, GridManager gridManager, GameObject soldierPrefab,
+            SoldierClassData[] soldierClasses, Camera mainCamera, int unitLayer)
         {
             if (layout.SoldierStarts.Count == 0)
             {
@@ -1099,6 +1167,11 @@ namespace DoorToHeaven.EditorTools
                 string soldierName = i < SoldierNames.Length ? SoldierNames[i] : "Soldat " + start.Number;
                 Color soldierColor = SoldierColors[i % SoldierColors.Length];
                 soldier.GetComponent<Unit>().Configure(soldierName, soldierColor, gridManager);
+
+                // Classe du soldat, dans l'ordre validé : Alpha Soldat, Bravo Scientifique, Charlie Jaffa, Delta Archéologue.
+                SoldierClassData soldierClass = soldierClasses[i % soldierClasses.Length];
+                soldier.GetComponent<UnitClass>().Configure(soldierClass);
+                soldier.GetComponent<Combatant>().Configure(soldierClass.Weapon, SoldierAim);
             }
 
             return selection;
@@ -1520,20 +1593,22 @@ namespace DoorToHeaven.EditorTools
             const float actionButtonHeight = 64f;
             const float actionButtonSpacing = 10f;
             Vector2 actionSize = new Vector2(actionButtonWidth, actionButtonHeight);
-            Button aimButton = CreateUiButton("AimButton", root, uiLayer, font, new Vector2(0.5f, 0f),
-                new Vector2(ActionSlotX(0, actionButtonWidth, actionButtonSpacing), HudMargin), actionSize, AimButtonColor,
+            // Rangée automatique : un bouton caché (ex. Recharger avec la lance Jaffa) ne laisse pas de trou, les autres se recentrent.
+            RectTransform actionBar = CreateActionBar(root, uiLayer, actionButtonHeight, actionButtonSpacing);
+            Button aimButton = CreateUiButton("AimButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
+                Vector2.zero, actionSize, AimButtonColor,
                 "TIRER\n<size=16>(1)</size>", out Text aimButtonText, ActionButtonFontSize);
-            Button overwatchButton = CreateUiButton("OverwatchButton", root, uiLayer, font, new Vector2(0.5f, 0f),
-                new Vector2(ActionSlotX(1, actionButtonWidth, actionButtonSpacing), HudMargin), actionSize, OverwatchButtonColor,
+            Button overwatchButton = CreateUiButton("OverwatchButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
+                Vector2.zero, actionSize, OverwatchButtonColor,
                 "VIGILANCE\n<size=16>(2)</size>", out Text overwatchButtonText, ActionButtonFontSize);
-            Button hunkerButton = CreateUiButton("HunkerButton", root, uiLayer, font, new Vector2(0.5f, 0f),
-                new Vector2(ActionSlotX(2, actionButtonWidth, actionButtonSpacing), HudMargin), actionSize, HunkerButtonColor,
+            Button hunkerButton = CreateUiButton("HunkerButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
+                Vector2.zero, actionSize, HunkerButtonColor,
                 "ABRI\n<size=16>(3)</size>", out _, ActionButtonFontSize);
-            Button reloadButton = CreateUiButton("ReloadButton", root, uiLayer, font, new Vector2(0.5f, 0f),
-                new Vector2(ActionSlotX(3, actionButtonWidth, actionButtonSpacing), HudMargin), actionSize, ReloadButtonColor,
+            Button reloadButton = CreateUiButton("ReloadButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
+                Vector2.zero, actionSize, ReloadButtonColor,
                 "RECHARGER\n<size=16>(4)</size>", out _, ActionButtonFontSize);
-            Button grenadeButton = CreateUiButton("GrenadeButton", root, uiLayer, font, new Vector2(0.5f, 0f),
-                new Vector2(ActionSlotX(4, actionButtonWidth, actionButtonSpacing), HudMargin), actionSize, GrenadeButtonColor,
+            Button grenadeButton = CreateUiButton("GrenadeButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
+                Vector2.zero, actionSize, GrenadeButtonColor,
                 GrenadeHud.FormatButtonLabel(1), out Text grenadeButtonText, ActionButtonFontSize);
             // Les panneaux d'aide (visée, vigilance, grenade) s'affichent juste au-dessus de la ligne d'actions.
             const float helpPanelBottom = HudMargin + actionButtonHeight + 12f;
@@ -1617,11 +1692,29 @@ namespace DoorToHeaven.EditorTools
         }
 
         /// <summary>Bouton : panneau coloré cliquable avec un texte centré (texte enrichi accepté, ex. &lt;size=20&gt;).</summary>
-        /// <summary>Position horizontale (depuis le centre de l'écran) de la case « slot » de la ligne de 5 actions.</summary>
-        private static float ActionSlotX(int slot, float width, float spacing)
+        /// <summary>
+        /// Rangée des boutons d'action, en bas au centre. Les boutons y sont placés côte à côte dans l'ordre de création
+        /// (HorizontalLayoutGroup) ; un bouton caché est ignoré, la rangée reste centrée.
+        /// </summary>
+        private static RectTransform CreateActionBar(Transform parent, int layer, float height, float spacing)
         {
-            const int slotCount = 5;
-            return (slot - (slotCount - 1) / 2f) * (width + spacing);
+            var bar = new GameObject("ActionBar", typeof(RectTransform)) { layer = layer };
+            var rect = (RectTransform)bar.transform;
+            rect.SetParent(parent, false);
+            rect.anchorMin = new Vector2(0f, 0f);
+            rect.anchorMax = new Vector2(1f, 0f);
+            rect.pivot = new Vector2(0.5f, 0f);
+            rect.anchoredPosition = new Vector2(0f, HudMargin);
+            rect.sizeDelta = new Vector2(0f, height);
+
+            var layout = bar.AddComponent<HorizontalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.spacing = spacing;
+            layout.childControlWidth = false;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            return rect;
         }
 
         private static Button CreateUiButton(string objectName, Transform parent, int layer, Font font, Vector2 anchor, Vector2 position,

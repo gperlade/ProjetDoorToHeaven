@@ -423,6 +423,14 @@ Une compétence active et une passive par classe. Chaque compétence active a so
 | 14b | Compétences actives (boutons propres à chaque classe, repos en tours, Soins limités à 2) |
 | 14c | Compétences passives, réglages, finitions |
 
+## Vitesse du jeu (validé le 2026-12-22)
+
+- Trois vitesses : ×1 (normale), ×2, ×4, choisies avec trois boutons « ×1 », « ×2 », « ×4 » en haut à droite ; le bouton de la vitesse en cours est mis en évidence.
+- La vitesse accélère tout le jeu : déplacements et tirs des soldats et des gardes, pauses du tour ennemi, tirs de réaction, grenades, animations.
+- La caméra pilotée au clavier et à la souris garde sa vitesse ; ses recentrages automatiques (sur un garde qui joue) suivent la vitesse choisie.
+- Les annonces (« Garde A tire sur Bravo (55 %) ») accélèrent aussi, mais restent affichées au moins 0,4 seconde avant l'action.
+- La vitesse n'est pas enregistrée : chaque lancement, et chaque « Recommencer », repart à ×1.
+
 ## Interface
 
 - Informations affichées : nom du soldat sélectionné, ses points d'action restants, numéro du tour, bouton « Fin de tour ».

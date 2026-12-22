@@ -227,7 +227,7 @@ namespace DoorToHeaven.Combat
                     + $"({prediction.HitChance} %).", this);
 
                 ReactionShotAnnounced?.Invoke(soldier, guard, prediction.HitChance);
-                yield return new WaitForSeconds(currentSettings.DelayAfterAnnouncement);
+                yield return GameSpeedRules.WaitAfterAnnouncement(currentSettings.DelayAfterAnnouncement);
                 if (TargetFinder.IsInPlay(guard) && TargetFinder.IsInPlay(soldier) && shots.Fire(prediction, false))
                 {
                     yield return new WaitForSeconds(currentSettings.DelayAfterShot);

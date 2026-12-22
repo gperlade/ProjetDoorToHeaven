@@ -59,11 +59,16 @@
 | 14b | Compétences actives (boutons propres à chaque classe, repos en tours, Soins limités à 2) | Fait |
 | 14c | Compétences passives, réglages, finitions | À faire |
 
+## Confort de jeu
+
+| # | Livraison | État |
+|---|---|---|
+| 15 | Vitesse du jeu : boutons ×1, ×2, ×4 (règles dans GameDesign.md, section « Vitesse du jeu ») | Fait |
+
 ## Étapes ultérieures
 
 Elles ne seront pas commencées sans validation du Game Director :
 
-- Gestion de la vitesse des tours de jeu
 - prévisualisation des lignes de vue avec un trait visuel lors des déplacements
 - Types d'ennemis : d'autres adversaires que le « Garde » (décidé le 2026-12-22 : à traiter plus tard).
 - Armures et protections (avec l'effet de la lance Jaffa sur les armures).
@@ -98,3 +103,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-22 | Interface : actions en ligne en bas au centre (texte réduit), boucliers de couverture affichés sur la case du soldat sélectionné ; 120 tests automatiques |
 | 2026-12-22 | Classes 14a : Soldat, Scientifique, Jaffa, Archéologue ; armes de classe (fusil d'assaut, fusil standard 2–4, lance Jaffa à munitions infinies, arme de poing), Charlie 7 PV, classe affichée dans le panneau ; 127 tests automatiques |
 | 2026-12-22 | Classes 14b : compétences actives (touche 6) — Assaut éclair, Soins ×2, Tir de suppression (IA qui reste à couvert), Coordination gratuite à 5 cases ; repos en tours, cercles verts, losange de suppression ; 140 tests automatiques |
+| 2026-12-22 | Vitesse du jeu : boutons ×1, ×2, ×4 en haut à droite, tout le jeu accéléré, annonces lisibles au moins 0,4 s, retour à ×1 à chaque lancement ; 144 tests automatiques |

@@ -315,7 +315,7 @@ namespace DoorToHeaven.AI
                     {
                         cameraController.FocusOn(grid.GridToWorld(grenadeTarget));
                     }
-                    yield return new WaitForSeconds(behavior.DelayAfterAnnouncement);
+                    yield return GameSpeedRules.WaitAfterAnnouncement(behavior.DelayAfterAnnouncement);
                     if (!IsEnemyPhase || grenadeThrower == null || !grenadeThrower.CanThrow(enemy))
                     {
                         break;
@@ -332,7 +332,7 @@ namespace DoorToHeaven.AI
                     ammo.Reload();
                     Debug.Log(LogPrefix + $"{enemy.DisplayName} recharge ({ammo.Current}/{ammo.Max}).", enemy);
                     ReloadAnnounced?.Invoke(enemy);
-                    yield return new WaitForSeconds(behavior.DelayAfterAnnouncement);
+                    yield return GameSpeedRules.WaitAfterAnnouncement(behavior.DelayAfterAnnouncement);
                 }
                 else if (action == EnemyActionKind.Shoot)
                 {
@@ -355,7 +355,7 @@ namespace DoorToHeaven.AI
 
                     // Annonce (« Garde A tire sur Bravo (55 %) »), le temps de la lire, puis le tir.
                     ShotAnnounced?.Invoke(shot.Shooter, shot.Target, shot.HitChance);
-                    yield return new WaitForSeconds(behavior.DelayAfterAnnouncement);
+                    yield return GameSpeedRules.WaitAfterAnnouncement(behavior.DelayAfterAnnouncement);
                     if (!IsEnemyPhase || !TargetFinder.IsInPlay(shot.Target) || !shots.Fire(shot))
                     {
                         break;

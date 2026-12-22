@@ -158,7 +158,8 @@ namespace DoorToHeaven.CameraSystem
             ReadRotationInput();
             ReadZoomInput();
             ReadMovementInput(deltaTime);
-            UpdateFocus(deltaTime);
+            // Les recentrages (sur un garde, un soldat) suivent la vitesse du jeu, jamais plus lents que le temps réel.
+            UpdateFocus(deltaTime * Mathf.Max(1f, Time.timeScale));
 
             focusPoint = ClampToGrid(focusPoint);
 

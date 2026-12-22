@@ -109,6 +109,8 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color SuppressionMarkerColor = new Color(1.9f, 0.85f, 0.2f); // orange lumineux
         private static readonly Color SkillTargetMarkerColor = new Color(0.3f, 1.8f, 0.5f); // vert lumineux
         private static readonly Color SkillButtonColor = new Color(0.12f, 0.32f, 0.30f, 0.95f);
+        private static readonly Color SpeedButtonColor = new Color(0.12f, 0.16f, 0.20f, 0.9f);
+        private static readonly Color SpeedButtonSelectedColor = new Color(0.20f, 0.55f, 0.75f, 0.95f);
         private static readonly Color CoverShieldColor = new Color(0.55f, 0.95f, 1.6f);   // bleu clair lumineux
         private static readonly Color GrenadeBlastColor = new Color(1f, 0.45f, 0.1f, 0.42f);          // orange translucide : lancer possible
         private static readonly Color GrenadeBlastInvalidColor = new Color(0.6f, 0.6f, 0.6f, 0.28f);  // gris : lancer impossible
@@ -1801,6 +1803,24 @@ namespace DoorToHeaven.EditorTools
                 overwatchButton, overwatchButtonText);
             canvasObject.AddComponent<FloatingTextView>().Configure(shots, floatingTemplate, grenadeThrower, skills);
             canvasObject.AddComponent<SkillHud>().Configure(skills, skillPanel.gameObject, skillTitle, skillDetails, skillHint, skillButton, skillButtonText);
+
+            // Haut, à droite : vitesse du jeu (×1, ×2, ×4).
+            var gameSpeed = new GameObject("GameSpeed").AddComponent<GameSpeedController>();
+            const float speedButtonSize = 64f;
+            const float speedButtonSpacing = 8f;
+            var speedButtons = new Button[GameSpeedRules.Speeds.Length];
+            for (int i = 0; i < speedButtons.Length; i++)
+            {
+                int fromRight = speedButtons.Length - 1 - i;
+                speedButtons[i] = CreateUiButton("SpeedButton_x" + Mathf.RoundToInt(GameSpeedRules.Speeds[i]), root, uiLayer, font, new Vector2(1f, 1f),
+                    new Vector2(-HudMargin - fromRight * (speedButtonSize + speedButtonSpacing), -HudMargin), new Vector2(speedButtonSize, 52f),
+                    SpeedButtonColor, GameSpeedHud.FormatSpeedLabel(GameSpeedRules.Speeds[i]), out _, 26);
+            }
+            Text speedTitle = CreateUiText("SpeedLabel", root, uiLayer, font, 22, FontStyle.Bold, TextAnchor.MiddleRight, "VITESSE");
+            speedTitle.rectTransform.anchorMin = speedTitle.rectTransform.anchorMax = speedTitle.rectTransform.pivot = new Vector2(1f, 1f);
+            speedTitle.rectTransform.anchoredPosition = new Vector2(-HudMargin - speedButtons.Length * (speedButtonSize + speedButtonSpacing) - 4f, -HudMargin);
+            speedTitle.rectTransform.sizeDelta = new Vector2(140f, 52f);
+            canvasObject.AddComponent<GameSpeedHud>().Configure(gameSpeed, speedButtons, SpeedButtonColor, SpeedButtonSelectedColor);
             canvasObject.AddComponent<MissionResultView>().Configure(mission, turnManager, resultPanel, resultTitle, resultSubtitle, restartButton);
             canvasObject.AddComponent<EnemyActionAnnouncer>().Configure(enemyTurn, turnManager, announcePanel.gameObject, announceText, reactionFire);
         }

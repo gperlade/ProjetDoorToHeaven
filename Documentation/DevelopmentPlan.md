@@ -70,13 +70,13 @@
 | 18 | Phase de déploiement : placement des soldats dans la zone de la carte avant le tour 1 (règles dans GameDesign.md, section « Phase de déploiement ») | Fait |
 | 19 | Liste des personnages en haut à gauche (règles dans GameDesign.md, section « Interface ») | Fait |
 | 20 | Groupes d'ennemis : alerte par groupe, dernière position connue des soldats (règles dans GameDesign.md, section « Intelligence artificielle ennemie ») | Fait |
+| 21 | Ciblage rapide : icônes des cibles au-dessus des boutons d'action, chance de toucher, touche W (règles dans GameDesign.md, section « Combat ») | Fait |
 
 ## Étapes ultérieures
 
 Elles ne seront pas commencées sans validation du Game Director :
 
-- Comportements différents selon les groupes d'ennemis (par exemple patrouille, garde d'un poste, renforts) : à définir (demandé le 2026-12-22).
-- Ciblage rapide : raccourci pour cibler les ennemis directement depuis des icônes au-dessus des boutons d'actions, avec leurs chances de toucher (demandé le 2026-12-22).
+- Comportements différents selon les groupes d'ennemis (demandé le 2026-12-22 ; pour l'instant tous les groupes sont en Assaut). Pistes proposées : Poste (rester à N cases de sa position de départ), Patrouille (trajet du plan, au repos), Sentinelle (alerte radio de tous les groupes), Renforts (alertés quand un autre groupe l'est). Décidé : un garde en patrouille déclenchera les tirs de vigilance.
 - Fenêtre de détail du personnage (F1) : à travailler (caractéristiques, arme, compétences, état ; pour l'instant elle n'affiche que le passif).
 - Types d'ennemis : d'autres adversaires que le « Garde » (décidé le 2026-12-22 : à traiter plus tard).
 - Armures et protections (avec l'effet de la lance Jaffa sur les armures).
@@ -120,3 +120,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-22 | Phase de déploiement : zone D dans le plan (5 × 5 pour ForestTest), placement et échange des soldats, bouton COMMENCER LA MISSION, aucun garde révélé pendant le déploiement ; 162 tests automatiques |
 | 2026-12-22 | Liste des personnages : vignettes en haut à gauche (initiale en attendant les portraits), sélection au clic, soldats éliminés grisés ; 164 tests automatiques |
 | 2026-12-22 | Groupes d'ennemis : section [GROUPS] du plan (ForestTest : a-b et c-d), alerte par groupe, grenade qui alerte seulement les groupes touchés, avancée vers la dernière position connue ; 167 tests automatiques |
+| 2026-12-22 | Ciblage rapide : icônes des cibles triées par chance de toucher au-dessus des boutons d'action, clic ou touche W pour choisir la cible, caméra tournée vers elle ; 171 tests automatiques |

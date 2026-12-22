@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DoorToHeaven.CameraSystem;
 using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Units;
@@ -13,6 +14,8 @@ namespace DoorToHeaven.Combat
     /// 1. Touche 1 (ou bouton "Tirer") : mode visée. Les ennemis visibles et à portée deviennent des cibles.
     /// 2. Clic sur une cible : elle est choisie, la prévision du tir (ShotPrediction) est calculée.
     /// 3. Nouveau clic sur la cible, ou Entrée : tir confirmé (ShotConfirmed). Échap, clic droit ou touche 1 : annulation.
+    /// Ciblage rapide : les cibles sont triées de la meilleure à la moins bonne chance de toucher ;
+    /// les icônes (TargetIconsHud) et la touche W (NextTarget) choisissent une cible et tournent la caméra vers elle.
     ///
     /// Livraison 9b : la confirmation est seulement annoncée ; le tir lui-même arrive à la livraison 9c.
     /// Les affichages (marqueurs de cibles, panneau de visée) écoutent les événements de ce script.
@@ -35,10 +38,14 @@ namespace DoorToHeaven.Combat
         [Tooltip("Calques qui arrêtent la ligne de vue : relief et obstacles.")]
         [SerializeField] private LayerMask sightBlockingLayers;
         [SerializeField, Min(1f)] private float maxPointerDistance = 200f;
+        [Tooltip("Caméra recentrée sur la cible choisie par une icône ou la touche W. Si vide, elle est recherchée.")]
+        [SerializeField] private CameraController cameraController;
 
         private readonly List<Unit> enemies = new List<Unit>();
         private readonly List<Unit> visibleTargets = new List<Unit>();
         private readonly ShotPrediction prediction = new ShotPrediction();
+        private readonly List<int> targetHitChances = new List<int>();
+        private readonly ShotPrediction sortingPrediction = new ShotPrediction();
 
         private UnitSelectionController selection;
         private TacticalModeState modeState;
@@ -48,6 +55,7 @@ namespace DoorToHeaven.Combat
         private InputAction selectAction;
         private InputAction moveOrderAction;
         private InputAction pointerPositionAction;
+        private InputAction nextTargetAction; // facultative : absente des anciennes actions
 
         /// <summary>Prévient que le mode visée commence (les cibles visibles sont prêtes).</summary>
         public event Action AimStarted;
@@ -72,7 +80,11 @@ namespace DoorToHeaven.Combat
         public Unit CurrentTarget { get; private set; }
 
         /// <summary>Ennemis visibles et à portée du tireur (vide hors du mode visée).</summary>
+        /// <remarks>Triés de la meilleure à la moins bonne chance de toucher.</remarks>
         public IReadOnlyList<Unit> VisibleTargets => visibleTargets;
+
+        /// <summary>Chance de toucher de chaque cible de VisibleTargets (même ordre).</summary>
+        public IReadOnlyList<int> TargetHitChances => targetHitChances;
 
         /// <summary>Prévision du tir sur la cible choisie, ou null si aucune cible n'est choisie.</summary>
         public ShotPrediction Prediction => CurrentTarget != null ? prediction : null;
@@ -175,6 +187,10 @@ namespace DoorToHeaven.Combat
             {
                 pointerCamera = Camera.main;
             }
+            if (cameraController == null)
+            {
+                cameraController = FindAnyObjectByType<CameraController>();
+            }
 
             if (!ResolveInputActions())
             {
@@ -239,6 +255,11 @@ namespace DoorToHeaven.Combat
                 return;
             }
 
+            if (nextTargetAction != null && nextTargetAction.WasPressedThisFrame())
+            {
+                SelectNextTarget();
+            }
+
             if (selectAction.WasPressedThisFrame() && !pointerOverUi)
             {
                 HandleClick();
@@ -287,14 +308,90 @@ namespace DoorToHeaven.Combat
             }
             else
             {
-                SetTarget(clicked);
+                SetTarget(clicked, false);
             }
         }
 
-        private void SetTarget(Unit target)
+/// <summary>
+        /// Ciblage rapide (icône de cible) : choisit une cible visible et tourne la caméra vers elle.
+        /// Le tir reste à confirmer (Entrée, bouton ou nouveau clic). Retourne false hors visée ou si l'unité n'est pas une cible.
+        /// </summary>
+        public bool SelectTarget(Unit target)
+        {
+            if (!IsAiming || target == null || !visibleTargets.Contains(target))
+            {
+                return false;
+            }
+
+            SetTarget(target, true);
+            return true;
+        }
+
+        /// <summary>
+        /// Touche W : passe à la cible suivante de la liste (triée par chance de toucher), en revenant au début après la dernière.
+        /// Sans cible choisie, prend la meilleure.
+        /// </summary>
+        public void SelectNextTarget()
+        {
+            if (!IsAiming || visibleTargets.Count == 0)
+            {
+                return;
+            }
+
+            int index = GetNextTargetIndex(visibleTargets.IndexOf(CurrentTarget), visibleTargets.Count);
+            SetTarget(visibleTargets[index], true);
+        }
+
+        /// <summary>Index de la cible suivante : 0 sans cible (currentIndex négatif), puis on boucle.</summary>
+        public static int GetNextTargetIndex(int currentIndex, int count)
+        {
+            if (count <= 0)
+            {
+                return -1;
+            }
+            return currentIndex < 0 ? 0 : (currentIndex + 1) % count;
+        }
+
+        /// <summary>
+        /// Trie deux listes parallèles de la meilleure à la moins bonne chance de toucher (tri par insertion, stable :
+        /// à chance égale, l'ordre d'origine est gardé). Peu de cibles : aucun besoin d'un tri plus rapide, et aucune allocation.
+        /// </summary>
+        public static void SortByHitChance<T>(List<T> items, List<int> hitChances)
+        {
+            if (items == null || hitChances == null || items.Count != hitChances.Count)
+            {
+                return;
+            }
+
+            for (int i = 1; i < items.Count; i++)
+            {
+                T item = items[i];
+                int chance = hitChances[i];
+                int j = i - 1;
+                while (j >= 0 && hitChances[j] < chance)
+                {
+                    items[j + 1] = items[j];
+                    hitChances[j + 1] = hitChances[j];
+                    j--;
+                }
+                items[j + 1] = item;
+                hitChances[j + 1] = chance;
+            }
+        }
+
+        private void SetTarget(Unit target, bool focusCamera)
         {
             CurrentTarget = target;
             prediction.Compute(gridManager.Grid, Shooter, Shooter.GetComponent<Combatant>(), target);
+
+            if (focusCamera && cameraController != null)
+            {
+                // Vue centrée entre le tireur et sa cible, orientée du tireur vers la cible.
+                Vector3 shooterPosition = Shooter.transform.position;
+                Vector3 targetPosition = target.transform.position;
+                cameraController.FocusOn((shooterPosition + targetPosition) * 0.5f, targetPosition - shooterPosition);
+            }
+
             TargetChanged?.Invoke();
         }
 
@@ -331,6 +428,7 @@ namespace DoorToHeaven.Combat
             Shooter = null;
             WeaponRange = 0f;
             visibleTargets.Clear();
+            targetHitChances.Clear();
             modeState.SetMode(TacticalMode.Move);
             AimEnded?.Invoke();
             Purpose = AimPurpose.Shot;
@@ -340,6 +438,16 @@ namespace DoorToHeaven.Combat
         private void FindVisibleTargets(float rangeInCells)
         {
             TargetFinder.FindVisibleTargets(gridManager.Grid, Shooter, enemies, rangeInCells, sightBlockingLayers, visibleTargets);
+
+            // Chance de toucher de chaque cible, puis tri de la meilleure à la moins bonne (ciblage rapide).
+            targetHitChances.Clear();
+            Combatant shooterCombat = Shooter.GetComponent<Combatant>();
+            for (int i = 0; i < visibleTargets.Count; i++)
+            {
+                sortingPrediction.Compute(gridManager.Grid, Shooter, shooterCombat, visibleTargets[i]);
+                targetHitChances.Add(sortingPrediction.HitChance);
+            }
+            SortByHitChance(visibleTargets, targetHitChances);
         }
 
         private bool IsAnySquadMemberMoving()
@@ -371,6 +479,7 @@ namespace DoorToHeaven.Combat
             selectAction = map.FindAction("Select", true);
             moveOrderAction = map.FindAction("MoveOrder", true);
             pointerPositionAction = map.FindAction("PointerPosition", true);
+            nextTargetAction = map.FindAction("NextTarget", false);
             return true;
         }
     }

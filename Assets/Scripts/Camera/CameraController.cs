@@ -104,6 +104,33 @@ namespace DoorToHeaven.CameraSystem
         }
 
         /// <summary>
+        /// Recentre la vue et la fait pivoter pour regarder dans une direction (par exemple du tireur vers sa cible).
+        /// L'angle reste un multiple du pas de rotation des touches A et E, et le pivot prend le chemin le plus court.
+        /// </summary>
+        public void FocusOn(Vector3 worldPosition, Vector3 lookDirection)
+        {
+            FocusOn(worldPosition);
+            targetYaw = GetClosestFacingYaw(targetYaw, lookDirection, rotationStep);
+        }
+
+        /// <summary>
+        /// Angle (en degrés) proche de currentYaw, multiple de step, qui regarde au mieux vers direction.
+        /// Rend currentYaw inchangé si la direction est nulle.
+        /// </summary>
+        public static float GetClosestFacingYaw(float currentYaw, Vector3 direction, float step)
+        {
+            direction.y = 0f;
+            if (direction.sqrMagnitude < 0.0001f || step <= 0f)
+            {
+                return currentYaw;
+            }
+
+            float wantedYaw = Mathf.Round(Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg / step) * step;
+            // Même angle, mais à moins d'un demi-tour de l'angle actuel (l'angle n'est pas borné).
+            return currentYaw + Mathf.DeltaAngle(currentYaw, wantedYaw);
+        }
+
+        /// <summary>
         /// Place immédiatement le pivot et la caméra selon les réglages de départ, sans transition.
         /// Appelé au démarrage, et par l'outil de construction de scène.
         /// </summary>

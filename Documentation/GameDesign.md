@@ -156,6 +156,15 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 - Appuyer de nouveau sur 1, ou changer de soldat (Tab, clic), annule aussi la visée. Le bouton « Tirer » devient « Annuler » en mode visée.
 - Seuls les ennemis en vue et à portée peuvent être choisis ; ils sont marqués d'un cercle rouge, plus grand sous la cible choisie.
 
+### Ciblage rapide (validé le 2026-12-22)
+
+- Pendant toute visée d'un ennemi (tir normal, tir de l'Assaut éclair, tir de suppression), une rangée d'icônes s'affiche au-dessus des boutons d'action : une icône par ennemi qu'on peut viser.
+- Chaque icône montre la lettre du garde (« A ») ; sa chance de toucher est écrite en dessous. Les actions sans taux de succès (tir de suppression) n'affichent pas de pourcentage.
+- Les icônes sont rangées de la meilleure à la moins bonne chance de toucher. Les gardes hors de vue ou hors de portée n'ont pas d'icône.
+- Clic sur une icône : le garde devient la cible et la caméra se tourne vers lui. Le tir reste à confirmer (Entrée, bouton ou nouveau clic sur le garde).
+- Touche **W** (clavier AZERTY) en mode visée : cible suivante, avec le même recentrage de la caméra. Sans cible choisie, W prend la meilleure.
+- Cliquer directement sur un garde dans la scène fonctionne toujours, sans bouger la caméra.
+
 ### Retours visuels
 
 - Trait lumineux du tireur vers la cible (à côté en cas d'échec).
@@ -183,6 +192,7 @@ Ces règles remplacent, pour les gardes, le périmètre « ennemis immobiles, qu
 - Les gardes forment des **groupes**, définis dans le plan de la carte (section `[GROUPS]`, par exemple `1 : a b`) ; un garde absent de la section forme un groupe à lui seul. ForestTest : groupe 1 = a et b (nord de la forteresse), groupe 2 = c et d (plus au sud). (Modifié le 2026-12-22, remplace l'alerte collective des 4 gardes.)
 - Un groupe passe en alerte dès qu'un de ses membres voit un soldat (jusqu'à 20 cases), ou qu'un de ses membres est pris pour cible (tir, tir de suppression, grenade qui le touche). Les autres groupes ne sont pas prévenus et restent au repos, immobiles.
 - Un groupe alerté le reste jusqu'à la fin de la mission. Seuls les gardes des groupes alertés jouent.
+- Pour l'instant, tous les groupes ont le même comportement : **Assaut** (se couvrir, tirer, avancer vers la dernière position connue). Des comportements propres à chaque groupe viendront plus tard (décidé le 2026-12-22). Quand des gardes en patrouille existeront, ils déclencheront les tirs de vigilance comme tout garde qui se déplace dans un cône (décidé le 2026-12-22).
 - Pas d'affichage de l'alerte dans le jeu (seulement un message dans la console).
 
 ### Caractéristiques des gardes

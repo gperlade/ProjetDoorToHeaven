@@ -160,6 +160,8 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color StartMissionButtonColor = new Color(0.12f, 0.40f, 0.20f, 0.95f);
         private static readonly Color SquadTileColor = new Color(0.10f, 0.13f, 0.17f, 0.85f);   // vignette neutre
         private static readonly Color SquadTileSelectedColor = new Color(0.45f, 0.95f, 1.0f, 1f); // contour cyan du soldat sélectionné
+        private static readonly Color TargetIconColor = new Color(0.45f, 0.10f, 0.08f, 0.90f);   // icône de cible (ciblage rapide)
+        private static readonly Color TargetIconSelectedColor = new Color(1.0f, 0.85f, 0.30f, 1f); // contour de la cible choisie
         private const float SightLineWidth = 0.025f;
         private static readonly Color SuppressionBoltColor = new Color(2.4f, 0.9f, 0.25f); // orange vif (tir de la lance Jaffa)
 
@@ -1875,8 +1877,11 @@ namespace DoorToHeaven.EditorTools
             Button skillButton = CreateUiButton("SkillButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
                 Vector2.zero, new Vector2(240f, actionButtonHeight), SkillButtonColor,
                 SkillHud.FormatButtonLabel("Compétence", -1, 0), out Text skillButtonText, ActionButtonFontSize - 2);
-            // Les panneaux d'aide (visée, vigilance, grenade) s'affichent juste au-dessus de la ligne d'actions.
-            const float helpPanelBottom = HudMargin + actionButtonHeight + 12f;
+            // Ciblage rapide : rangée d'icônes de cibles juste au-dessus de la ligne d'actions (visible pendant la visée).
+            const float targetIconsBottom = HudMargin + actionButtonHeight + 10f;
+            TargetIcon targetIconTemplate = CreateTargetIconsTemplate(root, uiLayer, font, targetIconsBottom, out float targetIconsHeight);
+            // Les panneaux d'aide (visée, vigilance, grenade, compétence) s'affichent au-dessus de la rangée d'icônes.
+            float helpPanelBottom = targetIconsBottom + targetIconsHeight + 8f;
 
             // Bas, au centre : panneau de visée, caché hors du mode visée
             const float panelHeight = 300f; // assez haut pour le détail complet (abri, flanc, critique)
@@ -1962,6 +1967,7 @@ namespace DoorToHeaven.EditorTools
 
             canvasObject.AddComponent<TacticalHud>().Configure(turnManager, selection, turnText, unitNameText, actionPointsText, endTurnButton, enemyBanner.gameObject, ammoText);
             canvasObject.AddComponent<TargetingHud>().Configure(targeting, aimPanel.gameObject, aimTitle, hitChance, aimDetails, aimHint, aimButton, aimButtonText);
+            canvasObject.AddComponent<TargetIconsHud>().Configure(targeting, targetIconTemplate);
             canvasObject.AddComponent<HunkerHud>().Configure(hunker, hunkerButton);
             canvasObject.AddComponent<ReloadHud>().Configure(reload, reloadButton);
             canvasObject.AddComponent<GrenadeHud>().Configure(grenade, grenadePanel.gameObject, grenadeTitle, grenadeDetails, grenadeHint,
@@ -2059,6 +2065,62 @@ namespace DoorToHeaven.EditorTools
             tile.Configure(portraitImage, initial, outline, eliminated);
             tileButton.gameObject.SetActive(false);
             return tile;
+        }
+
+        /// <summary>
+        /// Rangée du ciblage rapide (en bas au centre, juste au-dessus des boutons d'action, rangée automatique) et son
+        /// modèle d'icône désactivé : carré cliquable avec la lettre du garde, chance de toucher en dessous, contour de la
+        /// cible choisie. La rangée n'a pas d'image : entre les icônes, les clics vont au jeu.
+        /// </summary>
+        private static TargetIcon CreateTargetIconsTemplate(Transform parent, int layer, Font font, float bottom, out float rowHeight)
+        {
+            const float iconSize = 64f;
+            const float chanceHeight = 28f;
+            const float tileWidth = 84f;
+            rowHeight = iconSize + chanceHeight;
+
+            var row = new GameObject("TargetIcons", typeof(RectTransform)) { layer = layer };
+            var rowRect = (RectTransform)row.transform;
+            rowRect.SetParent(parent, false);
+            rowRect.anchorMin = new Vector2(0f, 0f);
+            rowRect.anchorMax = new Vector2(1f, 0f);
+            rowRect.pivot = new Vector2(0.5f, 0f);
+            rowRect.anchoredPosition = new Vector2(0f, bottom);
+            rowRect.sizeDelta = new Vector2(0f, rowHeight);
+            var layout = row.AddComponent<HorizontalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.spacing = 10f;
+            layout.childControlWidth = false;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+
+            var tile = new GameObject("TargetIconTemplate", typeof(RectTransform)) { layer = layer };
+            var tileRect = (RectTransform)tile.transform;
+            tileRect.SetParent(rowRect, false);
+            tileRect.sizeDelta = new Vector2(tileWidth, rowHeight);
+
+            // En haut : le carré cliquable avec la lettre du garde.
+            Button iconButton = CreateUiButton("Icon", tileRect, layer, font, new Vector2(0.5f, 1f), Vector2.zero,
+                new Vector2(iconSize, iconSize), TargetIconColor, "?", out Text letter, 36);
+            var outline = iconButton.gameObject.AddComponent<Outline>();
+            outline.effectColor = TargetIconSelectedColor;
+            outline.effectDistance = new Vector2(4f, -4f);
+            outline.enabled = false;
+
+            // En dessous : la chance de toucher.
+            Text chance = CreateUiText("HitChanceLabel", tileRect, layer, font, 22, FontStyle.Bold, TextAnchor.MiddleCenter, "0 %");
+            chance.color = HitChanceTextColor;
+            chance.raycastTarget = false;
+            StretchInParent(chance.rectTransform, Vector2.zero, new Vector2(0f, -iconSize));
+            var chanceOutline = chance.gameObject.AddComponent<Outline>();
+            chanceOutline.effectColor = new Color(0f, 0f, 0f, 0.85f);
+            chanceOutline.effectDistance = new Vector2(1.5f, -1.5f);
+
+            var icon = tile.AddComponent<TargetIcon>();
+            icon.Configure(iconButton, letter, chance, outline);
+            tile.SetActive(false);
+            return icon;
         }
 
         private static RectTransform CreateActionBar(Transform parent, int layer, float height, float spacing)

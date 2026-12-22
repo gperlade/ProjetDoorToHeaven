@@ -32,7 +32,7 @@ namespace DoorToHeaven.Combat
         public const int MinHitChance = 5;
         public const int MaxHitChance = 95;
 
-        /// <summary>Malus supplémentaire quand la cible est à l'abri et couverte face au tireur (un cran de couverture).</summary>
+        /// <summary>Malus supplémentaire par défaut quand la cible est à l'abri et couverte face au tireur (réglable dans HunkerSettings).</summary>
         public const int HunkerBonus = 20;
 
         /// <summary>Différence de hauteur (en mètres) à partir de laquelle le tireur est "plus haut" (un niveau, rampe exclue).</summary>
@@ -53,12 +53,12 @@ namespace DoorToHeaven.Combat
         /// <param name="targetCover">Couverture de la cible face au tireur.</param>
         /// <param name="heightAboveTarget">Hauteur du sol du tireur moins celle du sol de la cible, en mètres.</param>
         /// <param name="reactionPenalty">Malus du tir de réaction (vigilance), 0 pour un tir normal.</param>
-        /// <param name="targetHunkered">
-        /// Vrai si la cible s'est mise à l'abri : sa couverture compte un cran de plus, seulement si elle est couverte
+        /// <param name="targetHunkerBonus">
+        /// Malus supplémentaire si la cible s'est mise à l'abri (0 sinon) : il ne compte que si elle est couverte
         /// face au tireur (partielle ou totale).
         /// </param>
         public static int Calculate(int aim, CoverLevel targetCover, float heightAboveTarget, List<HitModifier> modifiers = null,
-            int reactionPenalty = 0, bool targetHunkered = false)
+            int reactionPenalty = 0, int targetHunkerBonus = 0)
         {
             modifiers?.Clear();
             int chance = aim;
@@ -75,10 +75,10 @@ namespace DoorToHeaven.Combat
                 modifiers?.Add(new HitModifier(FullCoverLabel, -FullCoverPenalty));
             }
 
-            if (targetHunkered && targetCover != CoverLevel.None)
+            if (targetHunkerBonus > 0 && targetCover != CoverLevel.None)
             {
-                chance -= HunkerBonus;
-                modifiers?.Add(new HitModifier(HunkerLabel, -HunkerBonus));
+                chance -= targetHunkerBonus;
+                modifiers?.Add(new HitModifier(HunkerLabel, -targetHunkerBonus));
             }
 
             if (heightAboveTarget >= HeightAdvantageThreshold)

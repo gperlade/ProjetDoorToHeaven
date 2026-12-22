@@ -51,10 +51,11 @@ namespace DoorToHeaven.Combat
             TargetCover = CoverEvaluator.GetCover(grid, targetCell, shooter.GridPosition);
             IsTargetFlanked = TargetCover == CoverLevel.None && CoverEvaluator.HasAnyCover(grid, targetCell);
             IsTargetHunkered = target.TryGetComponent(out UnitHunker hunker) && hunker.IsActive;
+            int hunkerBonus = IsTargetHunkered ? hunker.DefenseBonus : 0;
 
             float heightAboveTarget = grid.GetCell(shooter.GridPosition).SurfaceHeight - grid.GetCell(targetCell).SurfaceHeight;
             HitChance = HitChanceCalculator.Calculate(shooterCombat.Aim, TargetCover, heightAboveTarget, modifiers, reactionPenalty,
-                IsTargetHunkered);
+                hunkerBonus);
 
             WeaponData weapon = shooterCombat.Weapon;
             MinDamage = weapon != null ? weapon.MinDamage : 0;

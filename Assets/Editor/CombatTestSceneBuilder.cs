@@ -52,6 +52,7 @@ namespace DoorToHeaven.EditorTools
         private const string EnemiesDataFolder = "Assets/Data/Enemies";
         private const string SoldiersDataFolder = "Assets/Data/Soldiers";
         private const string OverwatchSettingsPath = SoldiersDataFolder + "/OverwatchSettings.asset";
+        private const string HunkerSettingsPath = SoldiersDataFolder + "/HunkerSettings.asset";
         private const string GuardBehaviorPath = EnemiesDataFolder + "/EnemyBehavior_Guard.asset";
         private const string EffectsArtFolder = "Assets/Art/Effects";
 
@@ -98,6 +99,7 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color RingColor = new Color(0.35f, 1.2f, 1.5f); // cyan, au-delà de 1 pour briller
         private static readonly Color TargetMarkerColor = new Color(1.6f, 0.22f, 0.15f); // rouge lumineux
         private static readonly Color OverwatchMarkerColor = new Color(0.45f, 1.9f, 0.75f); // vert lumineux, au-delà de 1 pour briller
+        private static readonly Color CoverShieldColor = new Color(0.55f, 0.95f, 1.6f);   // bleu clair lumineux
         private const float TargetMarkerScale = 1.3f;
 
         // Déplacements : zone accessible (semi-transparente) et aperçu du trajet
@@ -209,7 +211,7 @@ namespace DoorToHeaven.EditorTools
             Material characterMaterial = GetOrCreateMaterial("M_Soldier", litShader, Color.white);
             Material healthBarMaterial = GetOrCreateMaterial("M_HealthBar", FindShaderOrThrow("Universal Render Pipeline/Unlit"), Color.white);
             WeaponData rifle = GetOrCreateStandardRifle();
-            GameObject soldierPrefab = GetOrCreateSoldierPrefab(unitLayer, characterMaterial, healthBarMaterial, rifle);
+            GameObject soldierPrefab = GetOrCreateSoldierPrefab(unitLayer, characterMaterial, healthBarMaterial, rifle, GetOrCreateHunkerSettings());
             GameObject enemyPrefab = GetOrCreateEnemyPrefab(unitLayer, characterMaterial, healthBarMaterial, GetOrCreateGuardRifle());
             TurnManager turnManager = new GameObject("TurnManager").AddComponent<TurnManager>();
             UnitSelectionController selection = CreateSquad(layout, gridManager, soldierPrefab, mainCamera, unitLayer);
@@ -224,6 +226,7 @@ namespace DoorToHeaven.EditorTools
             moveController.Configure(gridManager, turnManager, mainCamera, 1 << groundLayer);
             CreateMovementRangeView(moveController);
             CreatePathPreview(moveController);
+            CreateCoverPreview(moveController);
 
             // Visée : clic sur les personnages (calque Unit) ; la vue est arrêtée par le relief et les obstacles.
             var targeting = selection.gameObject.AddComponent<TargetingController>();
@@ -745,7 +748,8 @@ namespace DoorToHeaven.EditorTools
         /// Prefab provisoire d'un soldat : capsule de 1,80 m, avec déplacement, points d'action et points de vie.
         /// Un prefab créé lors d'une étape précédente est complété avec les composants qui lui manquent.
         /// </summary>
-        private static GameObject GetOrCreateSoldierPrefab(int unitLayer, Material soldierMaterial, Material healthBarMaterial, WeaponData weapon)
+        private static GameObject GetOrCreateSoldierPrefab(int unitLayer, Material soldierMaterial, Material healthBarMaterial, WeaponData weapon,
+            HunkerSettings hunkerSettings)
         {
             return GetOrCreateCharacterPrefab(UnitPrefabsFolder + "/Soldier_Placeholder.prefab", unitLayer, soldierMaterial,
                 root =>
@@ -758,12 +762,13 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<Combatant>(root).Configure(weapon, SoldierAim);
                     EnsureComponent<EliminationHandler>(root);
                     EnsureComponent<UnitOverwatch>(root);
-                    EnsureComponent<UnitHunker>(root);
+                    EnsureComponent<UnitHunker>(root).Configure(hunkerSettings);
                 },
                 existing => existing.GetComponent<UnitMovement>() != null && existing.GetComponent<UnitActionPoints>() != null
                     && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
                     && existing.GetComponent<EliminationHandler>() != null
-                    && existing.GetComponent<UnitOverwatch>() != null && existing.GetComponent<UnitHunker>() != null
+                    && existing.GetComponent<UnitOverwatch>() != null
+                    && existing.TryGetComponent(out UnitHunker hunker) && hunker.Settings == hunkerSettings
                     && HasWeapon(existing));
         }
 
@@ -814,6 +819,20 @@ namespace DoorToHeaven.EditorTools
 
             settings = ScriptableObject.CreateInstance<OverwatchSettings>();
             AssetDatabase.CreateAsset(settings, OverwatchSettingsPath);
+            return settings;
+        }
+
+        /// <summary>Fichier de réglages de l'abri, créé avec la valeur par défaut (validée) s'il n'existe pas.</summary>
+        private static HunkerSettings GetOrCreateHunkerSettings()
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<HunkerSettings>(HunkerSettingsPath);
+            if (settings != null)
+            {
+                return settings; // fichier existant : ses réglages (peut-être modifiés à la main) sont gardés
+            }
+
+            settings = ScriptableObject.CreateInstance<HunkerSettings>();
+            AssetDatabase.CreateAsset(settings, HunkerSettingsPath);
             return settings;
         }
 
@@ -1057,17 +1076,33 @@ namespace DoorToHeaven.EditorTools
         private static void CreateOverwatchMarkers()
         {
             var markers = new GameObject("OverwatchMarkers");
+            Material material = GetOrCreateMaterial("M_OverwatchMarker", FindShaderOrThrow("Universal Render Pipeline/Unlit"), OverwatchMarkerColor);
+            GameObject template = CreateMeshTemplate("OverwatchMarkerTemplate", markers.transform, GetOrCreateDiamondMesh(), material);
+            markers.AddComponent<OverwatchMarkersView>().Configure(template);
+        }
 
-            var template = new GameObject("OverwatchMarkerTemplate");
-            template.transform.SetParent(markers.transform, false);
-            template.AddComponent<MeshFilter>().sharedMesh = GetOrCreateDiamondMesh();
+        /// <summary>Aperçu de couverture au survol d'une case de déplacement : boucliers sur les côtés protégés de la case.</summary>
+        private static void CreateCoverPreview(UnitMoveController moveController)
+        {
+            var shields = new GameObject("CoverPreview");
+            Material shieldMaterial = GetOrCreateDoubleSidedUnlitMaterial("M_CoverShield", CoverShieldColor);
+            Mesh fullShield = GetOrCreateShieldMesh(false);
+            GameObject shieldTemplate = CreateMeshTemplate("CoverShieldTemplate", shields.transform, fullShield, shieldMaterial);
+            shields.AddComponent<CoverPreviewView>().Configure(moveController, shieldTemplate, fullShield, GetOrCreateShieldMesh(true));
+        }
+
+        /// <summary>Modèle désactivé (maillage + matériau, sans ombre), enfant de parent, copié à la demande par un affichage.</summary>
+        private static GameObject CreateMeshTemplate(string objectName, Transform parent, Mesh mesh, Material material)
+        {
+            var template = new GameObject(objectName);
+            template.transform.SetParent(parent, false);
+            template.AddComponent<MeshFilter>().sharedMesh = mesh;
             var templateRenderer = template.AddComponent<MeshRenderer>();
-            templateRenderer.sharedMaterial = GetOrCreateMaterial("M_OverwatchMarker", FindShaderOrThrow("Universal Render Pipeline/Unlit"), OverwatchMarkerColor);
+            templateRenderer.sharedMaterial = material;
             templateRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             templateRenderer.receiveShadows = false;
             template.SetActive(false);
-
-            markers.AddComponent<OverwatchMarkersView>().Configure(template);
+            return template;
         }
 
         /// <summary>Objet qui affiche les éventails de vigilance au sol (choix de la direction, puis soldats en vigilance) ; cases sans ligne de vue plus sombres.</summary>
@@ -1096,6 +1131,24 @@ namespace DoorToHeaven.EditorTools
             line.enabled = false;
 
             tracer.AddComponent<ShotTracer>().Configure(shots);
+        }
+
+        /// <summary>Matériau URP Unlit opaque, visible des deux côtés (boucliers, icônes plates).</summary>
+        private static Material GetOrCreateDoubleSidedUnlitMaterial(string materialName, Color color)
+        {
+            string path = MaterialsFolder + "/" + materialName + ".mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material != null)
+            {
+                return material;
+            }
+
+            material = new Material(FindShaderOrThrow("Universal Render Pipeline/Unlit"));
+            material.SetColor("_BaseColor", color);
+            material.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off); // « Render Face : Both » dans l'Inspector
+            material.doubleSidedGI = true;
+            AssetDatabase.CreateAsset(material, path);
+            return material;
         }
 
         /// <summary>
@@ -1156,6 +1209,50 @@ namespace DoorToHeaven.EditorTools
             };
 
             mesh = new Mesh { name = "Mesh_OverwatchDiamond", vertices = vertices, triangles = triangles };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            AssetDatabase.CreateAsset(mesh, path);
+            return mesh;
+        }
+
+        /// <summary>
+        /// Maillage d'un bouclier (écu à pointe basse), vertical, centré sur l'origine : 0,5 m de large, 0,6 m de haut.
+        /// Le demi-bouclier n'en garde que la moitié gauche. Matériau double face : le sens des faces importe peu.
+        /// </summary>
+        private static Mesh GetOrCreateShieldMesh(bool half)
+        {
+            string meshName = half ? "Mesh_CoverShieldHalf" : "Mesh_CoverShieldFull";
+            string path = EffectsArtFolder + "/" + meshName + ".asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (mesh != null)
+            {
+                return mesh;
+            }
+
+            const float halfWidth = 0.25f;
+            const float halfHeight = 0.3f;
+            Vector3[] vertices;
+            int[] triangles;
+            if (half)
+            {
+                vertices = new[]
+                {
+                    new Vector3(-halfWidth, halfHeight, 0f), new Vector3(0f, halfHeight, 0f),
+                    new Vector3(0f, -halfHeight, 0f), new Vector3(-halfWidth, 0f, 0f),
+                };
+                triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            }
+            else
+            {
+                vertices = new[]
+                {
+                    new Vector3(-halfWidth, halfHeight, 0f), new Vector3(halfWidth, halfHeight, 0f),
+                    new Vector3(halfWidth, 0f, 0f), new Vector3(0f, -halfHeight, 0f), new Vector3(-halfWidth, 0f, 0f),
+                };
+                triangles = new[] { 0, 1, 2, 0, 2, 3, 0, 3, 4 };
+            }
+
+            mesh = new Mesh { name = meshName, vertices = vertices, triangles = triangles };
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             AssetDatabase.CreateAsset(mesh, path);

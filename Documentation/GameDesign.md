@@ -302,20 +302,21 @@ Un soldat en vigilance tire automatiquement sur un garde qui se déplace dans la
 ### Aperçu tactique (au survol d'une case de déplacement)
 
 - Boucliers sur les côtés protégés de la case survolée : demi-bouclier = couverture partielle, bouclier plein = totale.
-- Icône orange au-dessus de chaque garde en jeu qui verrait le soldat sur cette case sans couverture face à lui.
 
 ### Présentation
 
 - Panneau de visée : ligne « Critique : 10 % (+2 dégâts) » ; mention « Pris de flanc » si la cible a des couvertures mais aucune face au tireur, « À découvert » si elle n'en a aucune ; ligne « À l'abri » dans le détail du calcul.
 - Coup critique : texte flottant « CRITIQUE −6 » en orange et trait lumineux plus épais.
-- Soldat à l'abri : mention « À L'ABRI » dans le panneau du soldat ; marqueur au-dessus de la tête (12b).
+- Soldat à l'abri : mention « À L'ABRI » dans le panneau du soldat (pas de marqueur au-dessus de la tête, choix du Game Director).
 
 ### Livraisons
 
 | # | Contenu |
 |---|---|
 | 12a | Règles : coups critiques, se mettre à l'abri (touche, bouton, mention), panneau de visée, retours visuels des critiques, tests automatiques |
-| 12b | Aperçu tactique : boucliers sur la case survolée, icônes de danger, marqueur au-dessus d'un soldat à l'abri, réglages de l'abri dans un fichier de données |
+| 12b | Aperçu tactique : boucliers sur la case survolée, réglages de l'abri dans un fichier de données |
+
+Réglage : le malus de l'abri (20 par défaut) se modifie dans `Assets/Data/Soldiers/HunkerSettings.asset`, même pendant le jeu.
 
 ## Interface
 

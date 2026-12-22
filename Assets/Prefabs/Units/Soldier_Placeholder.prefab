@@ -287,3 +287,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.UnitHunker
   turnManager: {fileID: 0}
+  settings: {fileID: 11400000, guid: 642f34023d1cb604688cd4bee44e8451, type: 2}

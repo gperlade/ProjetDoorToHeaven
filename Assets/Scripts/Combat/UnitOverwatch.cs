@@ -12,7 +12,7 @@ namespace DoorToHeaven.Combat
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Unit))]
-    public sealed class UnitOverwatch : MonoBehaviour
+    public sealed class UnitOverwatch : MonoBehaviour, IUnitStatus
     {
         private const string LogPrefix = "[UnitOverwatch] ";
 
@@ -23,6 +23,9 @@ namespace DoorToHeaven.Combat
 
         /// <summary>Prévient que la vigilance a commencé ou s'est terminée.</summary>
         public event Action<UnitOverwatch> Changed;
+
+        /// <summary>Même avertissement que Changed, pour les affichages communs à tous les états (IUnitStatus).</summary>
+        public event Action<IUnitStatus> StatusChanged;
 
         public bool IsActive { get; private set; }
 
@@ -44,6 +47,7 @@ namespace DoorToHeaven.Combat
             Direction = direction.normalized;
             IsActive = true;
             Changed?.Invoke(this);
+            StatusChanged?.Invoke(this);
         }
 
         /// <summary>Termine la vigilance (après le tir de réaction, ou au début du tour du joueur).</summary>
@@ -56,6 +60,7 @@ namespace DoorToHeaven.Combat
 
             IsActive = false;
             Changed?.Invoke(this);
+            StatusChanged?.Invoke(this);
         }
 
         private void Awake()

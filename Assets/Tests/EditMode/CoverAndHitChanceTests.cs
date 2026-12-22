@@ -168,9 +168,9 @@ namespace DoorToHeaven.Tests
         [Test]
         public void HitChance_HunkerAddsOneCoverStepOnlyWhenCovered()
         {
-            Assert.AreEqual(30, HitChanceCalculator.Calculate(70, CoverLevel.Partial, 0f, null, 0, true), "Partielle à l'abri : −40.");
-            Assert.AreEqual(10, HitChanceCalculator.Calculate(70, CoverLevel.Full, 0f, null, 0, true), "Totale à l'abri : −60.");
-            Assert.AreEqual(70, HitChanceCalculator.Calculate(70, CoverLevel.None, 0f, null, 0, true), "Pris de flanc : aucun bonus.");
+            Assert.AreEqual(30, HitChanceCalculator.Calculate(70, CoverLevel.Partial, 0f, null, 0, HitChanceCalculator.HunkerBonus), "Partielle à l'abri : −40.");
+            Assert.AreEqual(10, HitChanceCalculator.Calculate(70, CoverLevel.Full, 0f, null, 0, HitChanceCalculator.HunkerBonus), "Totale à l'abri : −60.");
+            Assert.AreEqual(70, HitChanceCalculator.Calculate(70, CoverLevel.None, 0f, null, 0, HitChanceCalculator.HunkerBonus), "Pris de flanc : aucun bonus.");
         }
 
         [Test]
@@ -178,11 +178,65 @@ namespace DoorToHeaven.Tests
         {
             var modifiers = new List<HitModifier>();
 
-            HitChanceCalculator.Calculate(70, CoverLevel.Full, 0f, modifiers, 0, true);
+            HitChanceCalculator.Calculate(70, CoverLevel.Full, 0f, modifiers, 0, HitChanceCalculator.HunkerBonus);
 
             Assert.AreEqual(3, modifiers.Count);
             Assert.AreEqual(HitChanceCalculator.HunkerLabel, modifiers[2].Label);
             Assert.AreEqual(-HitChanceCalculator.HunkerBonus, modifiers[2].Value);
+        }
+
+        [Test]
+        public void HitChance_HunkerUsesTheGivenBonus()
+        {
+            Assert.AreEqual(25, HitChanceCalculator.Calculate(70, CoverLevel.Partial, 0f, null, 0, 25), "Partielle (−20) et abri réglé à 25.");
+            Assert.AreEqual(50, HitChanceCalculator.Calculate(70, CoverLevel.Partial, 0f, null, 0, 0), "Bonus nul : pas d'abri.");
+        }
+
+        [Test]
+        public void HunkerSettings_DefaultMatchesTheValidatedBonus()
+        {
+            var settings = ScriptableObject.CreateInstance<HunkerSettings>();
+            try
+            {
+                Assert.AreEqual(HitChanceCalculator.HunkerBonus, settings.DefenseBonus);
+            }
+            finally
+            {
+                Object.DestroyImmediate(settings);
+            }
+        }
+
+        [Test]
+        public void UnitHunker_UsesSettingsAndNotifiesStatusChanges()
+        {
+            var soldier = new GameObject("Soldier");
+            var settings = ScriptableObject.CreateInstance<HunkerSettings>();
+            try
+            {
+                UnitHunker hunker = soldier.AddComponent<UnitHunker>();
+                Assert.AreEqual(HitChanceCalculator.HunkerBonus, hunker.DefenseBonus, "Sans réglages : valeur par défaut.");
+
+                hunker.Configure(settings);
+                Assert.AreSame(settings, hunker.Settings, "Réglages branchés.");
+                Assert.AreEqual(settings.DefenseBonus, hunker.DefenseBonus, "Avec réglages : valeur du fichier.");
+
+                int notifications = 0;
+                IUnitStatus status = hunker;
+                status.StatusChanged += changed => notifications++;
+
+                hunker.Activate();
+                hunker.Activate(); // déjà à l'abri : pas de nouvel avertissement
+                Assert.IsTrue(status.IsActive);
+                hunker.End();
+
+                Assert.IsFalse(status.IsActive);
+                Assert.AreEqual(2, notifications, "Un avertissement au début et un à la fin.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(soldier);
+                Object.DestroyImmediate(settings);
+            }
         }
 
         [Test]

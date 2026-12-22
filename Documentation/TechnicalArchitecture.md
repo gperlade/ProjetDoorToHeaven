@@ -338,7 +338,7 @@ Changements :
 
 - `WeaponData` : `CriticalChance` (10) et `CriticalBonusDamage` (2). Les fichiers d'armes existants prennent ces valeurs par défaut (champs absents du fichier).
 - `ShotResolver.Resolve(..., criticalChance, criticalBonusDamage, random)` : tirages dans l'ordre toucher, dégâts, critique (le dernier seulement si le tir touche et si la chance est positive) ; `ShotResult.IsCritical`. L'ancienne signature reste (sans critique).
-- `HitChanceCalculator.Calculate(..., targetHunkered)` : −20 supplémentaires (`HunkerBonus`, ligne « À l'abri ») si la cible est à l'abri et couverte face au tireur.
+- `HitChanceCalculator.Calculate(..., targetHunkered)` (devenu `targetHunkerBonus` en 12b) : −20 supplémentaires (`HunkerBonus`, ligne « À l'abri ») si la cible est à l'abri et couverte face au tireur.
 - `CoverEvaluator.HasAnyCover(grille, case)` et `IsFlanked(grille, cible, tireur)`.
 - `ShotPrediction` : `CriticalChance`, `CriticalBonusDamage`, `IsTargetFlanked`, `IsTargetHunkered` (lu sur `UnitHunker` de la cible) ; l'IA des gardes en tient compte automatiquement (même calcul).
 - `ShotController.Fire` : passe la chance et le bonus de critique à `ShotResolver`.
@@ -346,11 +346,26 @@ Changements :
 - `FloatingTextView` : « CRITIQUE −6 » en orange. `ShotTracer` : trait 2,2 fois plus épais pour un critique.
 - `TacticalHud` : mention « À L'ABRI » (bleu clair) après le nom du soldat.
 
+### Couverture avancée — livraison 12b : aperçu tactique et réglages de l'abri
+
+| Script | Rôle |
+|---|---|
+| `Combat/IUnitStatus` | Interface commune aux états d'un soldat (`IsActive`, `transform`, événement `StatusChanged`), mise en œuvre par `UnitOverwatch` et `UnitHunker` |
+| `Combat/HunkerSettings` | ScriptableObject `Assets/Data/Soldiers/HunkerSettings.asset` : `DefenseBonus` (20). Branché sur `UnitHunker` dans le prefab du soldat ; sans fichier, valeur par défaut |
+| `UI/UnitStatusMarkersView` | Classe de base abstraite : un marqueur (copie d'un modèle) qui flotte et tourne au-dessus de chaque soldat dont l'état est actif. Les classes filles disent seulement quels états suivre (`CollectStatuses`). Seule classe fille pour l'instant : `OverwatchMarkersView` |
+| `UI/OverwatchMarkersView` | Réécrit comme classe fille : losange au-dessus des soldats en vigilance (comportement inchangé) |
+| `UI/CoverPreviewView` | Écoute `UnitMoveController.PreviewChanged` ; sur la dernière case du chemin prévu, un bouclier (plein ou demi, `CoverEvaluator.GetSideCover`) sur chaque côté couvert. 4 boucliers créés une fois, réutilisés |
+
+Changements :
+
+- `HitChanceCalculator.Calculate(..., targetHunkerBonus)` : reçoit le malus (entier, 0 = pas d'abri) au lieu d'un oui/non ; `ShotPrediction` y passe `UnitHunker.DefenseBonus`.
+- `CombatTestSceneBuilder` : crée `HunkerSettings`, les maillages `Mesh_CoverShieldFull` et `Mesh_CoverShieldHalf` (dossier `Assets/Art/Effects`), le matériau double face `M_CoverShield` et l'objet `CoverPreview`. Les fichiers existants sont gardés.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.
 - Les outils d'éditeur (`Assets/Editor/`) restent dans l'assembly d'éditeur par défaut, qui voit automatiquement DoorToHeaven.
-- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 16 tests), points de vie (`HealthTests`, 5 tests), couverture et chance de toucher (`CoverAndHitChanceTests`, 17 tests : dont abri et prise de flanc), résolution des tirs, coups critiques et fin de mission (`ShotResolutionTests`, 13 tests), IA ennemie (`EnemyAiTests`, 20 tests : choix de la cible, prochaine action, choix des cases de couverture et d'avancée, réglages, phase ennemie déroulée par l'IA, élimination), vigilance et abri (`OverwatchTests`, 15 tests : cône, malus du tir de réaction, réglages, textes des annonces, état de vigilance et d'abri). Total : 99 tests.
+- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 16 tests), points de vie (`HealthTests`, 5 tests), couverture et chance de toucher (`CoverAndHitChanceTests`, 20 tests : dont abri, réglages de l'abri et prise de flanc), résolution des tirs, coups critiques et fin de mission (`ShotResolutionTests`, 13 tests), IA ennemie (`EnemyAiTests`, 20 tests : choix de la cible, prochaine action, choix des cases de couverture et d'avancée, réglages, phase ennemie déroulée par l'IA, élimination), vigilance et abri (`OverwatchTests`, 15 tests : cône, malus du tir de réaction, réglages, textes des annonces, état de vigilance et d'abri). Total : 102 tests.
 - Paquet `com.unity.test-framework` 1.9.0 (version fournie avec Unity 6000.7.1f1).
 
 Lancer les tests :

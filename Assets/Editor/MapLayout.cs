@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Vector2Int = UnityEngine.Vector2Int;
 
 namespace DoorToHeaven.EditorTools
 {
@@ -56,6 +57,7 @@ namespace DoorToHeaven.EditorTools
         public const char TreeSymbol = 'T';
         public const char RockSymbol = 'R';
         public const char EmptySymbol = '.';
+        public const char DeploymentSymbol = 'D';
 
         private const string HeightsSection = "[HEIGHTS]";
         private const string ObjectsSection = "[OBJECTS]";
@@ -66,6 +68,7 @@ namespace DoorToHeaven.EditorTools
         private readonly char[,] objects;
         private readonly List<SoldierStart> soldierStarts = new List<SoldierStart>();
         private readonly List<EnemyStart> enemyStarts = new List<EnemyStart>();
+        private readonly List<Vector2Int> deploymentCells = new List<Vector2Int>();
 
         public int Width { get; }
         public int Depth { get; }
@@ -92,6 +95,9 @@ namespace DoorToHeaven.EditorTools
 
         /// <summary>Positions de départ des ennemis (lettres a à z du plan), triées par lettre.</summary>
         public IReadOnlyList<EnemyStart> EnemyStarts => enemyStarts;
+
+        /// <summary>Cases de la zone de déploiement (symboles D et positions de départ des soldats), en (x, z).</summary>
+        public IReadOnlyList<Vector2Int> DeploymentCells => deploymentCells;
 
         /// <summary>Décalage (dx, dz) d'une case vers le haut de la rampe.</summary>
         public static (int dx, int dz) GetRampOffset(RampDirection direction)
@@ -276,7 +282,7 @@ namespace DoorToHeaven.EditorTools
                     bool isSoldier = symbol >= '1' && symbol <= '9';
                     bool isEnemy = symbol >= 'a' && symbol <= 'z';
 
-                    if (symbol != EmptySymbol && symbol != TreeSymbol && symbol != RockSymbol && !isSoldier && !isEnemy)
+                    if (symbol != EmptySymbol && symbol != TreeSymbol && symbol != RockSymbol && symbol != DeploymentSymbol && !isSoldier && !isEnemy)
                     {
                         errors.Add($"{location} : symbole d'objet inconnu '{symbol}'");
                         continue;
@@ -284,6 +290,13 @@ namespace DoorToHeaven.EditorTools
                     if (symbol != EmptySymbol && ramps[x, z] != RampDirection.None)
                     {
                         errors.Add($"{location} : un objet, un soldat ou un ennemi ne peut pas être posé sur une rampe");
+                    }
+
+                    if (symbol == DeploymentSymbol)
+                    {
+                        deploymentCells.Add(new Vector2Int(x, z));
+                        objects[x, z] = EmptySymbol; // une case de déploiement est vide
+                        continue;
                     }
 
                     if (isEnemy)
@@ -310,6 +323,7 @@ namespace DoorToHeaven.EditorTools
                         else
                         {
                             soldierStarts.Add(new SoldierStart(number, x, z));
+                            deploymentCells.Add(new Vector2Int(x, z)); // la position de départ fait partie de la zone
                         }
                         objects[x, z] = EmptySymbol; // un soldat n'est pas un obstacle
                         continue;

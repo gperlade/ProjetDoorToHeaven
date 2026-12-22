@@ -5,6 +5,7 @@ using DoorToHeaven.AI;
 using DoorToHeaven.CameraSystem;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
+using DoorToHeaven.Deployment;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Skills;
 using DoorToHeaven.UI;
@@ -155,6 +156,8 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color SightLineColor = new Color(1.3f, 1.3f, 1.3f); // blanc légèrement lumineux
         private static readonly Color FogColor = new Color(0.02f, 0.03f, 0.05f, 0.5f);   // voile sombre : cases non vues
         private static readonly Color GhostColor = new Color(0.65f, 0.67f, 0.72f, 0.35f); // silhouette grise translucide
+        private static readonly Color DeploymentZoneColor = new Color(0.25f, 1.0f, 0.45f, 0.32f); // vert translucide
+        private static readonly Color StartMissionButtonColor = new Color(0.12f, 0.40f, 0.20f, 0.95f);
         private const float SightLineWidth = 0.025f;
         private static readonly Color SuppressionBoltColor = new Color(2.4f, 0.9f, 0.25f); // orange vif (tir de la lance Jaffa)
 
@@ -246,6 +249,7 @@ namespace DoorToHeaven.EditorTools
             SoldierClassData[] soldierClasses = GetOrCreateSoldierClasses(rifle);
             GameObject enemyPrefab = GetOrCreateEnemyPrefab(unitLayer, characterMaterial, healthBarMaterial, GetOrCreateGuardRifle(), grenadeData);
             TurnManager turnManager = new GameObject("TurnManager").AddComponent<TurnManager>();
+            turnManager.SetStartsWithDeployment(layout.DeploymentCells.Count > 0); // zone D dans le plan : la mission commence par le déploiement
             UnitSelectionController selection = CreateSquad(layout, gridManager, soldierPrefab, soldierClasses, mainCamera, unitLayer);
             CreateEnemies(layout, gridManager, enemyPrefab);
 
@@ -308,6 +312,11 @@ namespace DoorToHeaven.EditorTools
             squadVision.Configure(gridManager, (1 << groundLayer) | (1 << obstacleLayer));
             CreateFogOfWarViews(squadVision);
 
+            // Phase de déploiement : placement des soldats dans la zone verte (symbole D du plan) avant le tour 1.
+            var deployment = selection.gameObject.AddComponent<DeploymentController>();
+            deployment.Configure(gridManager, turnManager, mainCamera, 1 << unitLayer, 1 << groundLayer, layout.DeploymentCells, squadVision);
+            CreateDeploymentZoneView(deployment, turnManager);
+
             // Tirs de réaction des soldats en vigilance, pendant le déplacement des gardes.
             var reactionFire = selection.gameObject.AddComponent<ReactionFireController>();
             reactionFire.Configure(gridManager, turnManager, shots, (1 << groundLayer) | (1 << obstacleLayer), cameraController, overwatchSettings);
@@ -326,7 +335,7 @@ namespace DoorToHeaven.EditorTools
 
             cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection, turnManager);
             CreateHud(turnManager, selection, targeting, overwatch, hunker, reload, grenade, grenadeThrower, shots, mission, enemyTurn, reactionFire,
-                skills, passiveEffects);
+                skills, passiveEffects, deployment);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -1451,6 +1460,18 @@ namespace DoorToHeaven.EditorTools
             shields.AddComponent<CoverPreviewView>().Configure(moveController, shieldTemplate, fullShield, GetOrCreateShieldMesh(true), selection);
         }
 
+        /// <summary>Zone de déploiement : carrés verts sur les cases de la zone, visibles seulement pendant le déploiement.</summary>
+        private static void CreateDeploymentZoneView(DeploymentController deployment, TurnManager turnManager)
+        {
+            var zone = new GameObject("DeploymentZone");
+            zone.AddComponent<MeshFilter>();
+            var zoneRenderer = zone.AddComponent<MeshRenderer>();
+            zoneRenderer.sharedMaterial = GetOrCreateTransparentUnlitMaterial("M_DeploymentZone", DeploymentZoneColor);
+            zoneRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            zoneRenderer.receiveShadows = false;
+            zone.AddComponent<DeploymentZoneView>().Configure(deployment, turnManager);
+        }
+
         /// <summary>Brouillard de guerre : voile sombre sur les cases non vues et silhouettes grises des gardes sortis de la vue.</summary>
         private static void CreateFogOfWarViews(SquadVision squadVision)
         {
@@ -1739,7 +1760,7 @@ namespace DoorToHeaven.EditorTools
         /// </summary>
         private static void CreateHud(TurnManager turnManager, UnitSelectionController selection, TargetingController targeting,
             OverwatchController overwatch, HunkerController hunker, ReloadController reload, GrenadeController grenade, GrenadeThrower grenadeThrower,
-            ShotController shots, MissionController mission, EnemyTurnController enemyTurn, ReactionFireController reactionFire, SkillController skills, PassiveEffectsController passiveEffects)
+            ShotController shots, MissionController mission, EnemyTurnController enemyTurn, ReactionFireController reactionFire, SkillController skills, PassiveEffectsController passiveEffects, DeploymentController deployment)
         {
             // Le projet n'utilise que le nouvel Input System : il faut son module d'interface,
             // pas le StandaloneInputModule classique (qui provoquerait des erreurs).
@@ -1811,6 +1832,19 @@ namespace DoorToHeaven.EditorTools
             Button endTurnButton = CreateUiButton("EndTurnButton", root, uiLayer, font, new Vector2(1f, 0f),
                 new Vector2(-HudMargin, HudMargin), new Vector2(300f, endTurnButtonHeight), EndTurnButtonColor,
                 "FIN DE TOUR\n<size=20>(Entrée)</size>", out _);
+            // Même place, pendant le déploiement : « COMMENCER LA MISSION », et un panneau d'aide au-dessus.
+            Button startMissionButton = CreateUiButton("StartMissionButton", root, uiLayer, font, new Vector2(1f, 0f),
+                new Vector2(-HudMargin, HudMargin), new Vector2(300f, endTurnButtonHeight), StartMissionButtonColor,
+                "COMMENCER\nLA MISSION <size=20>(Entrée)</size>", out _, 26);
+            const float deploymentHelpHeight = 150f;
+            RectTransform deploymentHelp = CreateUiPanel("DeploymentHelpPanel", root, uiLayer, new Vector2(1f, 0f),
+                new Vector2(-HudMargin, HudMargin + endTurnButtonHeight + 12f), new Vector2(520f, deploymentHelpHeight), HudPanelColor);
+            Text deploymentTitle = CreateUiText("TitleLabel", deploymentHelp, uiLayer, font, 28, FontStyle.Bold, TextAnchor.UpperLeft, "DÉPLOIEMENT");
+            StretchInParent(deploymentTitle.rectTransform, new Vector2(22f, deploymentHelpHeight - 50f), new Vector2(-22f, -12f));
+            Text deploymentHint = CreateUiText("HintLabel", deploymentHelp, uiLayer, font, 20, FontStyle.Normal, TextAnchor.UpperLeft,
+                "Clic sur un soldat, puis sur une case verte.\nClic droit sur un autre soldat : échange.\nF1 : détail du soldat.");
+            deploymentHint.horizontalOverflow = HorizontalWrapMode.Wrap;
+            StretchInParent(deploymentHint.rectTransform, new Vector2(22f, 10f), new Vector2(-22f, -52f));
             // Bas, au centre : les actions en ligne, dans l'ordre de leurs touches (1 à 5). Texte réduit en attendant des icônes.
             const float actionButtonWidth = 160f;
             const float actionButtonHeight = 64f;
@@ -1930,6 +1964,8 @@ namespace DoorToHeaven.EditorTools
             canvasObject.AddComponent<FloatingTextView>().Configure(shots, floatingTemplate, grenadeThrower, skills, passiveEffects);
             canvasObject.AddComponent<SkillHud>().Configure(skills, skillPanel.gameObject, skillTitle, skillDetails, skillHint, skillButton, skillButtonText);
             canvasObject.AddComponent<UnitDetailsHud>().Configure(selection, detailsPanel.gameObject, detailsTitle, detailsText);
+            canvasObject.AddComponent<DeploymentHud>().Configure(deployment, turnManager, startMissionButton, endTurnButton.gameObject,
+                actionBar.gameObject, deploymentHelp.gameObject);
 
             // Haut, à droite : vitesse du jeu (×1, ×2, ×4).
             var gameSpeed = new GameObject("GameSpeed").AddComponent<GameSpeedController>();

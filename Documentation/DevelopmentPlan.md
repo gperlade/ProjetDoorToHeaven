@@ -67,13 +67,14 @@
 | 16 | Prévisualisation des lignes de vue pendant les déplacements (règles dans GameDesign.md, section « Prévisualisation des lignes de vue ») | Fait |
 | 17a | Brouillard de guerre : vision partagée, gardes cachés hors de vue (règles dans GameDesign.md, section « Brouillard de guerre ») | Fait |
 | 17b | Brouillard de guerre : sol assombri hors de vue, silhouettes à la dernière position connue | Fait |
+| 18 | Phase de déploiement : placement des soldats dans la zone de la carte avant le tour 1 (règles dans GameDesign.md, section « Phase de déploiement ») | Fait |
 
 ## Étapes ultérieures
 
 Elles ne seront pas commencées sans validation du Game Director :
 
-- Phase de déploiement
-- Brouillard de guerre
+- Liste des personnages à gauche pour sélectionner
+- déplacement ennemi lorsque le groupe de garde est en alerte. Les ennemis forment un groupe il peut y avoir plusieurs groupes d'ennemis par carte.
 - Ciblage rapide : raccourci pour cibler les ennemis directement depuis des icônes au-dessus des boutons d'actions, avec leurs chances de toucher (demandé le 2026-12-22).
 - Fenêtre de détail du personnage (F1) : à travailler (caractéristiques, arme, compétences, état ; pour l'instant elle n'affiche que le passif).
 - Types d'ennemis : d'autres adversaires que le « Garde » (décidé le 2026-12-22 : à traiter plus tard).
@@ -115,3 +116,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-22 | Prévisualisation des lignes de vue : traits blancs de la case survolée vers les gardes visibles et à portée, pour tous les déplacements ; 154 tests automatiques |
 | 2026-12-22 | Brouillard de guerre 17a : vision partagée à 20 cases, gardes cachés au départ, garde qui se trahit en tirant, tour ennemi caché, aperçus et marqueurs filtrés ; 158 tests automatiques |
 | 2026-12-22 | Brouillard de guerre 17b : voile sombre sur les cases non vues, silhouettes grises à la dernière position connue ; 160 tests automatiques |
+| 2026-12-22 | Phase de déploiement : zone D dans le plan (5 × 5 pour ForestTest), placement et échange des soldats, bouton COMMENCER LA MISSION, aucun garde révélé pendant le déploiement ; 162 tests automatiques |

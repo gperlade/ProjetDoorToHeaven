@@ -65,6 +65,43 @@ namespace DoorToHeaven.Units
         }
 
         /// <summary>
+        /// Déploiement : pose le personnage directement sur une case libre (occupation et modèle 3D), sans trajet.
+        /// Retourne false, sans rien changer, si la case n'est pas disponible.
+        /// </summary>
+        public bool PlaceAt(GridPosition destination)
+        {
+            TacticalGrid grid = Grid;
+            if (grid == null || !MoveOccupancyTo(destination))
+            {
+                return false;
+            }
+            transform.position = grid.GridToWorld(destination);
+            return true;
+        }
+
+        /// <summary>Déploiement : échange directement les cases de deux personnages (occupation et modèles 3D).</summary>
+        public static bool SwapPlaces(Unit first, Unit second)
+        {
+            TacticalGrid grid = first != null ? first.Grid : null;
+            if (grid == null || second == null || second == first || second.Grid != grid)
+            {
+                return false;
+            }
+
+            GridPosition firstCell = first.GridPosition;
+            GridPosition secondCell = second.GridPosition;
+            grid.ClearOccupant(firstCell, first);
+            grid.ClearOccupant(secondCell, second);
+            grid.SetOccupant(secondCell, first);
+            grid.SetOccupant(firstCell, second);
+            first.GridPosition = secondCell;
+            second.GridPosition = firstCell;
+            first.transform.position = grid.GridToWorld(secondCell);
+            second.transform.position = grid.GridToWorld(firstCell);
+            return true;
+        }
+
+        /// <summary>
         /// Marque le personnage comme éliminé : il est retiré de la grille (sa case est libérée)
         /// et ne peut plus être sélectionné ni visé.
         /// </summary>

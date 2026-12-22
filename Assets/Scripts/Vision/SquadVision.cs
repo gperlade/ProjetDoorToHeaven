@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DoorToHeaven.Combat;
+using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Units;
 using UnityEngine;
@@ -25,6 +26,8 @@ namespace DoorToHeaven.Vision
         [SerializeField] private LayerMask sightBlockingLayers;
         [Tooltip("Distance de vue des soldats, en cases.")]
         [SerializeField, Min(1f)] private float visionRangeInCells = VisionRules.DefaultVisionRangeInCells;
+        [Tooltip("Gestionnaire des tours (pendant le déploiement, aucun garde n'est révélé). Si vide, il est recherché.")]
+        [SerializeField] private TurnManager turnManager;
 
         private readonly List<Unit> soldiers = new List<Unit>();
         private readonly List<UnitVisibility> enemies = new List<UnitVisibility>();
@@ -57,6 +60,8 @@ namespace DoorToHeaven.Vision
         }
 
         public float VisionRangeInCells => visionRangeInCells;
+
+        private bool IsDeploying => turnManager != null && turnManager.IsDeployment;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(GridManager grid, LayerMask sightBlockers, float rangeInCells = VisionRules.DefaultVisionRangeInCells)
@@ -132,7 +137,8 @@ namespace DoorToHeaven.Vision
                 {
                     continue; // éliminé : il garde son état (sa chute reste visible s'il était vu)
                 }
-                bool seen = IsCellSeen(VisionRules.GetVisionCell(grid, enemy)); // même règle que pour un garde : ligne de vue, 20 cases
+                // Même règle que pour une case : ligne de vue, 20 cases. Pendant le déploiement, aucun garde n'est révélé.
+                bool seen = !IsDeploying && IsCellSeen(VisionRules.GetVisionCell(grid, enemy));
                 if (seen != visibility.IsVisible)
                 {
                     visibility.SetVisible(seen);
@@ -151,6 +157,10 @@ namespace DoorToHeaven.Vision
             if (gridManager == null)
             {
                 gridManager = FindAnyObjectByType<GridManager>();
+            }
+            if (turnManager == null)
+            {
+                turnManager = FindAnyObjectByType<TurnManager>();
             }
         }
 
@@ -189,6 +199,10 @@ namespace DoorToHeaven.Vision
             {
                 gridManager.CellChanged += OnGridCellChanged;
             }
+            if (turnManager != null)
+            {
+                turnManager.PhaseChanged += OnPhaseChanged;
+            }
         }
 
         private void OnDisable()
@@ -196,6 +210,10 @@ namespace DoorToHeaven.Vision
             if (gridManager != null)
             {
                 gridManager.CellChanged -= OnGridCellChanged;
+            }
+            if (turnManager != null)
+            {
+                turnManager.PhaseChanged -= OnPhaseChanged;
             }
         }
 
@@ -247,6 +265,14 @@ namespace DoorToHeaven.Vision
         private void OnUnitEliminated(Unit unit)
         {
             Refresh(unit != null && unit.Team != UnitTeam.Enemy);
+        }
+
+        private void OnPhaseChanged(TurnPhase phase)
+        {
+            if (initialized)
+            {
+                Refresh(false); // fin du déploiement : les gardes déjà en vue apparaissent
+            }
         }
 
         private void OnGridCellChanged(GridPosition cell)

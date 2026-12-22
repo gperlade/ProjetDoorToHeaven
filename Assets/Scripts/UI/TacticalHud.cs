@@ -150,6 +150,7 @@ namespace DoorToHeaven.UI
 
         private void OnPhaseChanged(TurnPhase phase)
         {
+            RefreshTurn(); // « DÉPLOIEMENT » puis « TOUR 1 »
             if (enemyPhaseBanner != null)
             {
                 enemyPhaseBanner.SetActive(phase == TurnPhase.Enemy);
@@ -279,7 +280,7 @@ namespace DoorToHeaven.UI
         {
             if (turnLabel != null)
             {
-                turnLabel.text = "TOUR " + turnManager.TurnNumber;
+                turnLabel.text = turnManager.IsDeployment ? "DÉPLOIEMENT" : "TOUR " + turnManager.TurnNumber;
             }
         }
 

@@ -19,7 +19,10 @@ namespace DoorToHeaven.Core
         Enemy,
 
         /// <summary>Mission terminée (victoire ou défaite) : plus personne ne joue.</summary>
-        MissionOver
+        MissionOver,
+
+        /// <summary>Avant le tour 1 : le joueur place ses soldats dans la zone de déploiement.</summary>
+        Deployment
     }
 
     /// <summary>
@@ -39,10 +42,13 @@ namespace DoorToHeaven.Core
 
         [Tooltip("Durée de la phase ennemie quand aucune intelligence artificielle n'est présente, en secondes.")]
         [SerializeField, Min(0f)] private float enemyPhaseDuration = 1f;
+        [Tooltip("La mission commence par la phase de déploiement (placement des soldats) avant le tour 1.")]
+        [SerializeField] private bool startWithDeployment;
 
         private readonly List<ITurnEndBlocker> blockers = new List<ITurnEndBlocker>();
         private float enemyPhaseTimeLeft;
         private IEnemyPhaseRunner enemyPhaseRunner;
+        private int missionStartFrame = -1;
 
         /// <summary>Prévient qu'un nouveau tour du joueur commence (le paramètre est son numéro).</summary>
         public event Action<int> TurnStarted;
@@ -53,9 +59,48 @@ namespace DoorToHeaven.Core
         /// <summary>Numéro du tour en cours (à partir de 1).</summary>
         public int TurnNumber { get; private set; } = 1;
 
-        public TurnPhase Phase { get; private set; } = TurnPhase.Player;
+        /// <summary>
+        /// Camp qui joue. Avant tout changement, la phase de départ est lue dans le réglage (déploiement ou tour du joueur) :
+        /// elle est donc juste même pour un script initialisé avant ce TurnManager.
+        /// </summary>
+        public TurnPhase Phase
+        {
+            get => phaseChanged ? phase : (startWithDeployment ? TurnPhase.Deployment : TurnPhase.Player);
+            private set
+            {
+                phase = value;
+                phaseChanged = true;
+            }
+        }
+
+        private TurnPhase phase;
+        private bool phaseChanged;
 
         public bool IsPlayerTurn => Phase == TurnPhase.Player;
+
+        /// <summary>Vrai pendant la phase de déploiement (avant le tour 1).</summary>
+        public bool IsDeployment => Phase == TurnPhase.Deployment;
+
+        /// <summary>Réglage appliqué par les outils d'éditeur : la mission commence-t-elle par le déploiement ?</summary>
+        public void SetStartsWithDeployment(bool value)
+        {
+            startWithDeployment = value;
+        }
+
+        /// <summary>Termine le déploiement et commence le tour 1. Retourne false hors de la phase de déploiement.</summary>
+        public bool StartMission()
+        {
+            if (Phase != TurnPhase.Deployment)
+            {
+                return false;
+            }
+
+            Phase = TurnPhase.Player;
+            missionStartFrame = Time.frameCount; // la touche Entrée qui lance la mission ne termine pas aussi le tour 1
+            Debug.Log(LogPrefix + "Déploiement terminé : début du tour " + TurnNumber + ".", this);
+            PhaseChanged?.Invoke(Phase);
+            return true;
+        }
 
         /// <summary>Faux pendant la phase ennemie, ou tant qu'un système bloque la fin du tour (ex. un soldat en mouvement).</summary>
         public bool CanEndTurn
@@ -80,7 +125,7 @@ namespace DoorToHeaven.Core
         /// <summary>Termine le tour du joueur et lance la phase ennemie. Retourne false si c'est impossible pour l'instant.</summary>
         public bool EndTurn()
         {
-            if (!CanEndTurn)
+            if (!CanEndTurn || Time.frameCount == missionStartFrame)
             {
                 return false;
             }

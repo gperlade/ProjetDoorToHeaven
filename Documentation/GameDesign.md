@@ -466,6 +466,17 @@ Une compétence active et une passive par classe. Chaque compétence active a so
 | 17a | Vision partagée, gardes cachés ou montrés, adaptations (tour ennemi, aperçus, marqueurs, grenades) |
 | 17b | Sol assombri hors de vue, silhouettes à la dernière position connue |
 
+## Phase de déploiement (validé le 2026-12-22)
+
+- Avant le tour 1, le joueur place ses soldats dans la zone de déploiement de la carte, dessinée dans son plan avec le symbole `D` (les positions de départ 1 à 9 en font partie). La taille dépend de chaque carte ; ForestTest : 5 × 5 cases au sud-ouest.
+- Les soldats commencent sur leurs positions du plan ; le joueur ajuste s'il le souhaite.
+- Placement : clic gauche sur un soldat pour le sélectionner, puis clic gauche sur une case libre de la zone (ou clic droit sur une case). Clic droit sur un autre soldat : les deux échangent leurs places.
+- La zone est affichée en vert pendant le déploiement. Le compteur affiche « DÉPLOIEMENT », la ligne d'actions est cachée, un panneau d'aide s'affiche ; la fenêtre de détail (F1) reste disponible.
+- Brouillard : le sol assombri suit le placement, mais aucun garde ne peut être révélé pendant le déploiement. La vue est calculée au lancement.
+- Les gardes ne réagissent qu'à partir du tour 1 : un soldat déployé dans leur champ de vision les alertera au premier tour ennemi.
+- Lancement : bouton « COMMENCER LA MISSION (Entrée) » à la place de « FIN DE TOUR ». La touche Entrée qui lance la mission ne termine pas aussi le tour 1.
+- Une carte sans zone `D` commence directement au tour 1.
+
 ## Interface
 
 - Informations affichées : nom du soldat sélectionné, ses points d'action restants, numéro du tour, bouton « Fin de tour ».

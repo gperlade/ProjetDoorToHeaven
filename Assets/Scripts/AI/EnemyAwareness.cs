@@ -166,6 +166,17 @@ namespace DoorToHeaven.AI
             }
         }
 
+        /// <summary>Gardes du groupe donné (éliminés compris), dans l'ordre des noms.</summary>
+        public void GetGroupMembers(int groupId, List<Unit> results)
+        {
+            results.Clear();
+            GroupState group = groups.Find(existing => existing.Id == groupId);
+            if (group != null)
+            {
+                results.AddRange(group.Members);
+            }
+        }
+
         private bool TryFindSpottedSoldier(TacticalGrid grid, GroupState group, out Unit spotter, out Unit spotted)
         {
             for (int m = 0; m < group.Members.Count; m++)

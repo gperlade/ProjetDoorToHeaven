@@ -49,6 +49,17 @@ namespace DoorToHeaven.Combat
         /// <summary>Vrai pendant qu'un garde est arrêté pour des tirs de réaction.</summary>
         public bool IsResolving { get; private set; }
 
+        private bool outOfTurnReactionsAllowed;
+
+        /// <summary>
+        /// Autorise les tirs de réaction pendant le tour du joueur (déplacement gratuit des gardes à l'alerte,
+        /// GameDesign « Réaction à l'alerte »). Remis à faux par EnemyAlertReaction à la fin de ce déplacement.
+        /// </summary>
+        public void SetOutOfTurnReactionsAllowed(bool allowed)
+        {
+            outOfTurnReactionsAllowed = allowed;
+        }
+
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(GridManager grid, TurnManager turns, ShotController shotController, LayerMask sightBlockers,
             CameraController cameraToFocus = null, OverwatchSettings overwatchSettings = null)
@@ -141,10 +152,11 @@ namespace DoorToHeaven.Combat
             StartCoroutine(ResolveDuringMove(movement, cell));
         }
 
-        /// <summary>Vrai si des tirs de réaction sont possibles maintenant sur ce garde (tour ennemi, garde en jeu).</summary>
+        /// <summary>Vrai si des tirs de réaction sont possibles maintenant sur ce garde (tour ennemi ou déplacement d'alerte, garde en jeu).</summary>
         private bool CanReact(Unit guard)
         {
-            return enabled && !IsResolving && turnManager != null && turnManager.Phase == TurnPhase.Enemy
+            return enabled && !IsResolving && turnManager != null
+                && (turnManager.Phase == TurnPhase.Enemy || (outOfTurnReactionsAllowed && turnManager.Phase == TurnPhase.Player))
                 && gridManager != null && gridManager.Grid != null && TargetFinder.IsInPlay(guard);
         }
 

@@ -34,6 +34,10 @@ namespace DoorToHeaven.AI
         [Tooltip("Un seul soldat touché suffit si la chance de le toucher au fusil est inférieure à cette valeur (%).")]
         [SerializeField, Range(0, 100)] private int grenadeLowHitChance = 40;
 
+        [Header("Réaction à l'alerte")]
+        [Tooltip("Distance maximale, en cases, du déplacement gratuit vers une couverture quand le groupe passe en alerte pendant le tour du joueur.")]
+        [SerializeField, Min(0)] private int alertMoveCells = 4;
+
         [Header("Rythme (secondes)")]
         [Tooltip("Durée du tour ennemi quand les gardes ne sont pas en alerte (le temps de lire « Tour ennemi »).")]
         [SerializeField, Min(0f)] private float idlePhaseDuration = 1f;
@@ -57,6 +61,7 @@ namespace DoorToHeaven.AI
 
         public int GrenadeMinSoldiers => grenadeMinSoldiers;
         public int GrenadeLowHitChance => grenadeLowHitChance;
+        public int AlertMoveCells => alertMoveCells;
         public float IdlePhaseDuration => idlePhaseDuration;
         public float DelayAfterFocus => delayAfterFocus;
         public float DelayAfterAnnouncement => delayAfterAnnouncement;

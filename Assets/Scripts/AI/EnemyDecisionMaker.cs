@@ -302,6 +302,43 @@ namespace DoorToHeaven.AI
         }
 
         /// <summary>
+        /// Déplacement gratuit à l'alerte (GameDesign, « Réaction à l'alerte ») : la case la plus protégée parmi les options
+        /// (déjà limitées à la distance permise), dans cet ordre : exposée à découvert au moins de soldats, couverte face au
+        /// soldat connu le plus proche, couverture complète face à tous, vue par le moins de soldats. À égalité, la première.
+        /// Retourne -1 si aucune case n'est strictement mieux protégée que la case actuelle : le garde reste sur place.
+        /// </summary>
+        public static int ChooseAlertCoverCell(IReadOnlyList<CellOption> options, CellOption here)
+        {
+            int best = -1;
+            for (int i = 0; i < options.Count; i++)
+            {
+                if (best < 0 || CompareProtection(options[i], options[best]) > 0)
+                {
+                    best = i;
+                }
+            }
+            return best >= 0 && CompareProtection(options[best], here) > 0 ? best : -1;
+        }
+
+        /// <summary>Positif si la case a est mieux protégée que b, négatif si moins, 0 à égalité.</summary>
+        private static int CompareProtection(CellOption a, CellOption b)
+        {
+            if (a.UncoveredThreats != b.UncoveredThreats)
+            {
+                return b.UncoveredThreats - a.UncoveredThreats;
+            }
+            if (a.CoveredTowardNearestSoldier != b.CoveredTowardNearestSoldier)
+            {
+                return a.CoveredTowardNearestSoldier ? 1 : -1;
+            }
+            if (a.FullCoverAgainstAll != b.FullCoverAgainstAll)
+            {
+                return a.FullCoverAgainstAll ? 1 : -1;
+            }
+            return b.ThreatCount - a.ThreatCount;
+        }
+
+        /// <summary>
         /// Choisit la cible : la meilleure chance de toucher ; à égalité, celle qui a le moins d'armure, puis le moins de points de vie ;
         /// à égalité parfaite, la première de la liste. Retourne l'indice, ou -1 si la liste est vide.
         /// </summary>

@@ -408,6 +408,67 @@ namespace DoorToHeaven.AI
             }
         }
 
+        /// <summary>
+        /// Déplacement gratuit d'un garde dont le groupe vient de passer en alerte pendant le tour du joueur
+        /// (GameDesign, « Réaction à l'alerte ») : il va vers la case la mieux protégée à au plus behavior.AlertMoveCells
+        /// cases, sans dépenser de point d'action. Il reste sur place s'il est déjà le mieux protégé possible ou sous suppression.
+        /// Appelé par EnemyAlertReaction (jamais pendant le tour ennemi : les listes de travail sont partagées).
+        /// </summary>
+        public IEnumerator PlayAlertMove(Unit enemy)
+        {
+            TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
+            if (grid == null || !TargetFinder.IsInPlay(enemy) || !enemy.TryGetComponent(out Combatant combatant) || combatant.Weapon == null
+                || !enemy.TryGetComponent(out UnitMovement movement) || behavior.AlertMoveCells <= 0)
+            {
+                yield break;
+            }
+            if (UnitSuppression.GetPenalty(enemy) > 0)
+            {
+                Debug.Log(LogPrefix + $"{enemy.DisplayName} est sous suppression : pas de déplacement d'alerte.", enemy);
+                yield break;
+            }
+
+            awareness.UpdateKnowledge();
+            awareness.GetKnownSoldierCells(enemy, knownSoldierCells);
+            CellOption here = EvaluateCell(grid, combatant, enemy.GridPosition, 0);
+
+            searchTimer.Restart();
+            pathfinder.ComputeReachableArea(grid, enemy.GridPosition, Mathf.Min(behavior.AlertMoveCells, movement.MovementRange), 1, reachableArea);
+            cellOptions.Clear();
+            AddCellOptions(grid, combatant, 1);
+            int choice = EnemyDecisionMaker.ChooseAlertCoverCell(cellOptions, here);
+            LogSearchTime(enemy, "couverture d'alerte", behavior.AlertMoveCells + " cases");
+            if (choice < 0)
+            {
+                Debug.Log(LogPrefix + $"{enemy.DisplayName} est déjà aussi protégé que possible : il reste en place.", enemy);
+                yield break;
+            }
+
+            GridPosition destination = cellOptions[choice].Cell;
+            if (!reachableArea.TryGetPath(destination, path) || !movement.StartMove(path))
+            {
+                Debug.LogWarning(LogPrefix + $"{enemy.DisplayName} ne peut pas aller en {destination}.", enemy);
+                yield break;
+            }
+
+            Debug.Log(LogPrefix + $"Alerte : {enemy.DisplayName} court se mettre à couvert en {destination} (déplacement gratuit).", enemy);
+            if (cameraController != null && UnitVisibility.IsVisibleToPlayer(enemy))
+            {
+                cameraController.FocusOn(grid.GridToWorld(destination));
+            }
+            while (movement != null && movement.IsMoving)
+            {
+                yield return null;
+            }
+            if (UnitVisibility.IsVisibleToPlayer(enemy))
+            {
+                yield return new WaitForSeconds(behavior.DelayAfterMove);
+            }
+        }
+
+        /// <summary>Délais du tour ennemi, partagés avec la réaction à l'alerte (caméra, annonce).</summary>
+        public EnemyBehaviorData Behavior => behavior;
+
         /// <summary>Déplace le garde jusqu'à la case choisie (zone calculée juste avant) et attend son arrivée.</summary>
         private IEnumerator MoveEnemy(Unit enemy, UnitMovement movement, UnitActionPoints points, GridPosition destination)
         {

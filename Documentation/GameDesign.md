@@ -193,7 +193,19 @@ Ces règles remplacent, pour les gardes, le périmètre « ennemis immobiles, qu
 - Un groupe passe en alerte dès qu'un de ses membres voit un soldat (jusqu'à 20 cases), ou qu'un de ses membres est pris pour cible (tir, tir de suppression, grenade qui le touche). Les autres groupes ne sont pas prévenus et restent au repos, immobiles.
 - Un groupe alerté le reste jusqu'à la fin de la mission. Seuls les gardes des groupes alertés jouent.
 - Pour l'instant, tous les groupes ont le même comportement : **Assaut** (se couvrir, tirer, avancer vers la dernière position connue). Des comportements propres à chaque groupe viendront plus tard (décidé le 2026-12-22). Quand des gardes en patrouille existeront, ils déclencheront les tirs de vigilance comme tout garde qui se déplace dans un cône (décidé le 2026-12-22).
-- Pas d'affichage de l'alerte dans le jeu (seulement un message dans la console).
+- Pas d'affichage permanent de l'alerte ; une alerte pendant le tour du joueur est annoncée (voir ci-dessous).
+
+### Réaction à l'alerte (validé le 2026-12-22)
+
+- Quand un groupe passe en alerte **pendant le tour du joueur** (un garde voit un soldat, ou un garde du groupe est pris pour cible), il a droit à **1 déplacement gratuit** vers une couverture, qui interrompt le tour du joueur.
+- L'action du joueur se termine d'abord : fin du déplacement du soldat, explosion de la grenade, tir de l'Assaut éclair. Ensuite la caméra se tourne vers les gardes visibles du groupe, l'annonce « ENNEMIS REPÉRÉS » s'affiche, les gardes courent à couvert l'un après l'autre, puis la main revient au joueur (caméra recentrée sur le soldat sélectionné).
+- Distance : au plus **4 cases** (réglage « Distance du déplacement d'alerte » dans EnemyBehavior_Guard). Le garde va sur la case la mieux protégée : exposée à découvert au moins de soldats, puis couverte face au soldat connu le plus proche, puis couverture complète. Sans vraie couverture accessible, il va quand même sur la case la plus protégée possible ; s'il est déjà le mieux protégé possible, il reste en place. Un garde sous suppression ne bouge pas.
+- Le déplacement ne coûte rien : les gardes gardent leurs 2 points d'action au tour ennemi suivant.
+- Il **déclenche les tirs de vigilance** des soldats, avec le malus habituel.
+- Brouillard de guerre : la caméra et l'annonce ne concernent que les gardes visibles ; un garde caché court sans être montré, mais devient visible si sa course l'amène dans le champ de vision des soldats. Si aucun garde du groupe n'est visible, il n'y a ni annonce ni mouvement de caméra.
+- Une fois à couvert, les gardes peuvent repérer d'autres soldats et alerter d'autres groupes, qui ont à leur tour leur déplacement gratuit.
+- Pendant le tour ennemi, un groupe qui passe en alerte n'a pas ce déplacement : il joue normalement à son tour.
+- Pendant l'interruption, le joueur ne peut rien faire (touches, clics, caméra, fin de tour).
 
 ### Caractéristiques des gardes
 

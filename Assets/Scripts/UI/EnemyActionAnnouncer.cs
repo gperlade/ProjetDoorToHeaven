@@ -20,6 +20,8 @@ namespace DoorToHeaven.UI
         [SerializeField] private EnemyTurnController enemyTurn;
         [Tooltip("Tirs de réaction à écouter (facultatif). Si vide, ils sont recherchés.")]
         [SerializeField] private ReactionFireController reactionFire;
+        [Tooltip("Réaction des gardes à l'alerte (annonce « ENNEMIS REPÉRÉS »). Si vide, elle est recherchée.")]
+        [SerializeField] private EnemyAlertReaction alertReaction;
         [Tooltip("Gestionnaire des tours (pour cacher l'annonce hors du tour ennemi). Si vide, il est recherché.")]
         [SerializeField] private TurnManager turnManager;
         [Tooltip("Bandeau de l'annonce (caché hors annonce).")]
@@ -28,8 +30,9 @@ namespace DoorToHeaven.UI
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(EnemyTurnController enemyTurnController, TurnManager turns, GameObject panelRoot, Text text,
-            ReactionFireController reactionFireController = null)
+            ReactionFireController reactionFireController = null, EnemyAlertReaction enemyAlertReaction = null)
         {
+            alertReaction = enemyAlertReaction;
             reactionFire = reactionFireController;
             enemyTurn = enemyTurnController;
             turnManager = turns;
@@ -46,6 +49,10 @@ namespace DoorToHeaven.UI
             if (reactionFire == null)
             {
                 reactionFire = FindAnyObjectByType<ReactionFireController>();
+            }
+            if (alertReaction == null)
+            {
+                alertReaction = FindAnyObjectByType<EnemyAlertReaction>();
             }
             if (turnManager == null)
             {
@@ -66,6 +73,11 @@ namespace DoorToHeaven.UI
             {
                 reactionFire.ReactionShotAnnounced += OnReactionShotAnnounced;
             }
+            if (alertReaction != null)
+            {
+                alertReaction.ReactionAnnounced += OnAlertReactionAnnounced;
+                alertReaction.ReactionEnded += Hide;
+            }
             if (turnManager != null)
             {
                 turnManager.PhaseChanged += OnPhaseChanged;
@@ -83,6 +95,11 @@ namespace DoorToHeaven.UI
             if (reactionFire != null)
             {
                 reactionFire.ReactionShotAnnounced -= OnReactionShotAnnounced;
+            }
+            if (alertReaction != null)
+            {
+                alertReaction.ReactionAnnounced -= OnAlertReactionAnnounced;
+                alertReaction.ReactionEnded -= Hide;
             }
             if (turnManager != null)
             {
@@ -138,6 +155,14 @@ namespace DoorToHeaven.UI
             {
                 Show(FormatReload(unit.DisplayName));
             }
+        }
+
+        /// <summary>Annonce d'un groupe qui passe en alerte pendant le tour du joueur.</summary>
+        public const string AlertReactionText = "ENNEMIS REPÉRÉS";
+
+        private void OnAlertReactionAnnounced(int groupId)
+        {
+            Show(AlertReactionText);
         }
 
         private void OnReactionShotAnnounced(Unit soldier, Unit guard, int hitChance)

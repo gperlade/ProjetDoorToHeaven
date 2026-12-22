@@ -347,6 +347,8 @@ namespace DoorToHeaven.EditorTools
             enemyForces.AddComponent<EnemyAwareness>().Configure(gridManager, shots, sightBlockers, guardBehavior);
             var enemyTurn = enemyForces.AddComponent<EnemyTurnController>();
             enemyTurn.Configure(turnManager, shots, gridManager, cameraController, sightBlockers, guardBehavior, reactionFire, grenadeThrower);
+            // Groupe qui passe en alerte pendant le tour du joueur : déplacement gratuit vers une couverture.
+            enemyForces.AddComponent<EnemyAlertReaction>().Configure(turnManager, cameraController, selection, reactionFire, grenadeThrower);
 
             cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection, turnManager);
             CreateHud(turnManager, selection, targeting, overwatch, hunker, reload, grenade, grenadeThrower, shots, mission, enemyTurn, reactionFire,
@@ -2004,6 +2006,14 @@ namespace DoorToHeaven.EditorTools
             // Haut, à gauche : colonne de la liste des personnages (avant l'écran de fin, qui doit rester par-dessus).
             SquadListTile squadTileTemplate = CreateSquadListTemplate(root, uiLayer, font);
 
+            // Pendant la réaction des gardes à une alerte : écran invisible qui bloque tous les clics.
+            var interruptionBlocker = new GameObject("InterruptionBlocker", typeof(RectTransform)) { layer = uiLayer };
+            var interruptionRect = (RectTransform)interruptionBlocker.transform;
+            interruptionRect.SetParent(root, false);
+            StretchInParent(interruptionRect, Vector2.zero, Vector2.zero);
+            interruptionBlocker.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0f);
+            interruptionBlocker.SetActive(false);
+
             // Fenêtre de détail (F1) : voile plein écran et fenêtre centrée, par-dessus le reste de l'interface (sauf l'écran de fin).
             GameObject detailsRoot = CreateUnitDetailsWindow(root, uiLayer, font, out Text detailsTitle, out Text detailsLeft, out Text detailsRight);
 
@@ -2058,7 +2068,9 @@ namespace DoorToHeaven.EditorTools
             speedTitle.rectTransform.sizeDelta = new Vector2(140f, 52f);
             canvasObject.AddComponent<GameSpeedHud>().Configure(gameSpeed, speedButtons, SpeedButtonColor, SpeedButtonSelectedColor);
             canvasObject.AddComponent<MissionResultView>().Configure(mission, turnManager, resultPanel, resultTitle, resultSubtitle, restartButton);
-            canvasObject.AddComponent<EnemyActionAnnouncer>().Configure(enemyTurn, turnManager, announcePanel.gameObject, announceText, reactionFire);
+            canvasObject.AddComponent<EnemyActionAnnouncer>().Configure(enemyTurn, turnManager, announcePanel.gameObject, announceText, reactionFire,
+                enemyTurn.GetComponent<EnemyAlertReaction>());
+            canvasObject.AddComponent<InterruptionBlocker>().Configure(enemyTurn.GetComponent<EnemyAlertReaction>(), interruptionBlocker);
         }
 
         /// <summary>Bouton : panneau coloré cliquable avec un texte centré (texte enrichi accepté, ex. &lt;size=20&gt;).</summary>

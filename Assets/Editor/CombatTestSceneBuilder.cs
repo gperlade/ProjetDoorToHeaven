@@ -158,6 +158,8 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color GhostColor = new Color(0.65f, 0.67f, 0.72f, 0.35f); // silhouette grise translucide
         private static readonly Color DeploymentZoneColor = new Color(0.25f, 1.0f, 0.45f, 0.32f); // vert translucide
         private static readonly Color StartMissionButtonColor = new Color(0.12f, 0.40f, 0.20f, 0.95f);
+        private static readonly Color SquadTileColor = new Color(0.10f, 0.13f, 0.17f, 0.85f);   // vignette neutre
+        private static readonly Color SquadTileSelectedColor = new Color(0.45f, 0.95f, 1.0f, 1f); // contour cyan du soldat sélectionné
         private const float SightLineWidth = 0.025f;
         private static readonly Color SuppressionBoltColor = new Color(2.4f, 0.9f, 0.25f); // orange vif (tir de la lance Jaffa)
 
@@ -1938,6 +1940,9 @@ namespace DoorToHeaven.EditorTools
             outline.effectDistance = new Vector2(2f, -2f);
             floatingTemplate.gameObject.SetActive(false);
 
+            // Haut, à gauche : colonne de la liste des personnages (avant l'écran de fin, qui doit rester par-dessus).
+            SquadListTile squadTileTemplate = CreateSquadListTemplate(root, uiLayer, font);
+
             // Écran de fin de mission : voile sombre sur tout l'écran (il bloque les clics vers le jeu), caché au départ.
             // Créé en dernier pour s'afficher par-dessus le reste de l'interface.
             var resultPanel = new GameObject("MissionResultPanel", typeof(RectTransform)) { layer = uiLayer };
@@ -1964,6 +1969,8 @@ namespace DoorToHeaven.EditorTools
             canvasObject.AddComponent<FloatingTextView>().Configure(shots, floatingTemplate, grenadeThrower, skills, passiveEffects);
             canvasObject.AddComponent<SkillHud>().Configure(skills, skillPanel.gameObject, skillTitle, skillDetails, skillHint, skillButton, skillButtonText);
             canvasObject.AddComponent<UnitDetailsHud>().Configure(selection, detailsPanel.gameObject, detailsTitle, detailsText);
+            // Haut, à gauche : liste des personnages (une vignette par soldat, portrait plus tard).
+            canvasObject.AddComponent<SquadListHud>().Configure(selection, squadTileTemplate);
             canvasObject.AddComponent<DeploymentHud>().Configure(deployment, turnManager, startMissionButton, endTurnButton.gameObject,
                 actionBar.gameObject, deploymentHelp.gameObject);
 
@@ -1993,6 +2000,65 @@ namespace DoorToHeaven.EditorTools
         /// Rangée des boutons d'action, en bas au centre. Les boutons y sont placés côte à côte dans l'ordre de création
         /// (HorizontalLayoutGroup) ; un bouton caché est ignoré, la rangée reste centrée.
         /// </summary>
+        /// <summary>
+        /// Colonne de la liste des personnages (en haut à gauche, rangée automatique) et son modèle de vignette désactivé :
+        /// fond neutre, portrait (vide pour l'instant), initiale, contour lumineux de sélection, voile « ÉLIMINÉ ».
+        /// </summary>
+        private static SquadListTile CreateSquadListTemplate(Transform parent, int layer, Font font)
+        {
+            const float tileSize = 96f;
+            var column = new GameObject("SquadList", typeof(RectTransform)) { layer = layer };
+            var columnRect = (RectTransform)column.transform;
+            columnRect.SetParent(parent, false);
+            columnRect.anchorMin = new Vector2(0f, 1f);
+            columnRect.anchorMax = new Vector2(0f, 1f);
+            columnRect.pivot = new Vector2(0f, 1f);
+            columnRect.anchoredPosition = new Vector2(HudMargin, -HudMargin);
+            columnRect.sizeDelta = new Vector2(tileSize, 0f);
+            var layout = column.AddComponent<VerticalLayoutGroup>();
+            layout.childAlignment = TextAnchor.UpperLeft;
+            layout.spacing = 10f;
+            layout.childControlWidth = false;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            column.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            Button tileButton = CreateUiButton("SquadTileTemplate", columnRect, layer, font, new Vector2(0f, 1f), Vector2.zero,
+                new Vector2(tileSize, tileSize), SquadTileColor, "?", out Text initial, 48);
+            var portrait = new GameObject("Portrait", typeof(RectTransform)) { layer = layer };
+            var portraitRect = (RectTransform)portrait.transform;
+            portraitRect.SetParent(tileButton.transform, false);
+            portraitRect.SetSiblingIndex(0); // sous l'initiale
+            StretchInParent(portraitRect, new Vector2(6f, 6f), new Vector2(-6f, -6f));
+            var portraitImage = portrait.AddComponent<Image>();
+            portraitImage.preserveAspect = true;
+            portraitImage.raycastTarget = false;
+            portraitImage.enabled = false;
+
+            var outline = tileButton.gameObject.AddComponent<Outline>();
+            outline.effectColor = SquadTileSelectedColor;
+            outline.effectDistance = new Vector2(4f, -4f);
+            outline.enabled = false;
+
+            var eliminated = new GameObject("EliminatedOverlay", typeof(RectTransform)) { layer = layer };
+            var eliminatedRect = (RectTransform)eliminated.transform;
+            eliminatedRect.SetParent(tileButton.transform, false);
+            StretchInParent(eliminatedRect, Vector2.zero, Vector2.zero);
+            var veil = eliminated.AddComponent<Image>();
+            veil.color = new Color(0.08f, 0.08f, 0.08f, 0.75f);
+            veil.raycastTarget = false;
+            Text eliminatedText = CreateUiText("Label", eliminatedRect, layer, font, 15, FontStyle.Bold, TextAnchor.MiddleCenter, "ÉLIMINÉ");
+            StretchInParent(eliminatedText.rectTransform, Vector2.zero, Vector2.zero);
+            eliminatedText.color = new Color(0.85f, 0.3f, 0.25f);
+            eliminated.SetActive(false);
+
+            var tile = tileButton.gameObject.AddComponent<SquadListTile>();
+            tile.Configure(portraitImage, initial, outline, eliminated);
+            tileButton.gameObject.SetActive(false);
+            return tile;
+        }
+
         private static RectTransform CreateActionBar(Transform parent, int layer, float height, float spacing)
         {
             var bar = new GameObject("ActionBar", typeof(RectTransform)) { layer = layer };

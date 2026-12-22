@@ -18,6 +18,8 @@ namespace DoorToHeaven.Units
         [SerializeField] private string displayName = "Soldat";
         [SerializeField] private Color color = Color.white;
         [SerializeField] private UnitTeam team = UnitTeam.Player;
+        [Tooltip("Portrait du soldat (liste des personnages). Vide pour l'instant : l'initiale du nom est affichée à la place.")]
+        [SerializeField] private Sprite portrait;
         [Tooltip("Rendu coloré du soldat. Si vide, le premier rendu enfant est utilisé.")]
         [SerializeField] private Renderer bodyRenderer;
         [Tooltip("Grille sur laquelle le soldat se place. Si vide, la grille de la scène est recherchée.")]
@@ -28,6 +30,7 @@ namespace DoorToHeaven.Units
         public string DisplayName => displayName;
         public Color Color => color;
         public UnitTeam Team => team;
+        public Sprite Portrait => portrait;
         public string OccupantName => displayName;
 
         /// <summary>Case occupée par le soldat (valide seulement si IsPlacedOnGrid).</summary>

@@ -22,10 +22,13 @@ namespace DoorToHeaven.UI
         [SerializeField, Min(0f)] private float missOffset = 0.9f;
         [Tooltip("Durée d'affichage du trait, en secondes.")]
         [SerializeField, Min(0.01f)] private float duration = 0.3f;
+        [Tooltip("Épaisseur du trait d'un coup critique, par rapport à un tir normal.")]
+        [SerializeField, Min(1f)] private float criticalWidthScale = 2.2f;
 
         private LineRenderer line;
         private float baseWidth;
         private float timeLeft;
+        private float startWidth;
 
         /// <summary>Réglage appliqué par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(ShotController shotController)
@@ -75,7 +78,7 @@ namespace DoorToHeaven.UI
                 line.enabled = false;
                 return;
             }
-            line.widthMultiplier = baseWidth * (timeLeft / duration); // s'amincit en disparaissant
+            line.widthMultiplier = startWidth * (timeLeft / duration); // s'amincit en disparaissant
         }
 
         private void OnShotResolved(Unit shooter, Unit target, ShotResult result)
@@ -94,7 +97,8 @@ namespace DoorToHeaven.UI
 
             line.SetPosition(0, start);
             line.SetPosition(1, end);
-            line.widthMultiplier = baseWidth;
+            startWidth = result.IsCritical ? baseWidth * criticalWidthScale : baseWidth;
+            line.widthMultiplier = startWidth;
             line.enabled = true;
             timeLeft = duration;
         }

@@ -1247,6 +1247,15 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "HunkerDown",
+                    "type": "Button",
+                    "id": "8491d52a-3c68-4d9a-a198-2bf467219996",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -1390,6 +1399,28 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "Overwatch",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "b57e8a34-72a9-482c-9ab3-65e0236a1b42",
+                    "path": "<Keyboard>/3",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "HunkerDown",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "84794f26-0e42-45e6-b74a-b5948a4fc25f",
+                    "path": "<Keyboard>/numpad3",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "HunkerDown",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

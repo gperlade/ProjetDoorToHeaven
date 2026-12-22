@@ -96,7 +96,7 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 
 ## Actions possibles
 
-- Se déplacer et tirer. Pas encore d'attente, de vigilance, de grenade ni de compétence.
+- Se déplacer (1 point, ou 2 en sprint), tirer (1 point), se mettre en vigilance (touche 2, tous les points restants), se mettre à l'abri (touche 3, tous les points restants). Pas encore de grenade ni de compétence.
 
 ## Combat (validé le 2026-12-21)
 
@@ -145,7 +145,7 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
   - Couverture partielle : rocher, ou bloc d'un niveau plus haut que la cible.
   - Couverture totale : arbre, ou bloc de 2 niveaux ou plus au-dessus de la cible.
   - Un tireur qui contourne l'obstacle (prise de flanc) annule la protection.
-- Pas d'affichage de la couverture pendant l'aperçu des déplacements (prévu avec les couvertures avancées).
+- Affichage de la couverture pendant l'aperçu des déplacements : voir la section « Couverture avancée et coups critiques » (livraison 12b).
 
 ### Déroulé du tir
 
@@ -166,12 +166,12 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 ### Fin de mission
 
 - Victoire : tous les ennemis sont éliminés.
-- Défaite : tous les soldats sont éliminés (impossible tant que les ennemis ne ripostent pas, mais la règle existe).
+- Défaite : tous les soldats sont éliminés.
 - Un message s'affiche avec un bouton « Recommencer ».
 
 ### Plus tard
 
-- Grenades, compétences, rechargement, coups critiques, armes multiples, brouillard de guerre, décor destructible.
+- Grenades, compétences, rechargement, armes multiples, brouillard de guerre, décor destructible.
 
 ## Intelligence artificielle ennemie (validé le 2026-12-21)
 
@@ -279,6 +279,43 @@ Un soldat en vigilance tire automatiquement sur un garde qui se déplace dans la
 |---|---|
 | 11a | Mécanique : activation (touche 2, bouton), choix du cône, état de vigilance, déclenchement pendant le déplacement des gardes, tir de réaction avec malus, tests automatiques |
 | 11b | Présentation : marqueur au-dessus du soldat, mention dans le panneau, annonce et caméra pendant le tir de réaction, réglages dans un fichier de données |
+
+## Couverture avancée et coups critiques (validé le 2026-12-22)
+
+### Coups critiques
+
+- Chaque tir réussi a 10 % de chance d'être un coup critique, quelle que soit la position (pas de bonus de prise de flanc).
+- Le critique n'est tiré que si le tir touche : sur un tir à 60 %, la chance réelle de critique est d'environ 6 %.
+- Un critique ajoute +2 dégâts : fusil des soldats 5 à 7, fusil des gardes 3 à 5.
+- Chance et bonus de critique sont des caractéristiques de l'arme (fichier de données de l'arme).
+- Mêmes règles pour les gardes et pour les tirs de réaction.
+
+### Se mettre à l'abri
+
+- Touche **3**, ou bouton « ABRI (3) » au-dessus du bouton « VIGILANCE ».
+- Il faut au moins 1 point d'action et au moins une couverture sur un des 4 côtés de la case. L'action dépense tous les points restants.
+- Jusqu'au début du tour suivant du joueur, la couverture du soldat compte un cran de plus : partielle (−20 %) devient −40 %, totale (−40 %) devient −60 %.
+- Le bonus ne s'applique que si le soldat est couvert face au tireur : un garde qui le prend de flanc ne subit aucun malus.
+- Abri et vigilance ne se cumulent pas (les deux dépensent tous les points).
+- Les gardes ne se mettent pas à l'abri (pour l'instant).
+
+### Aperçu tactique (au survol d'une case de déplacement)
+
+- Boucliers sur les côtés protégés de la case survolée : demi-bouclier = couverture partielle, bouclier plein = totale.
+- Icône orange au-dessus de chaque garde en jeu qui verrait le soldat sur cette case sans couverture face à lui.
+
+### Présentation
+
+- Panneau de visée : ligne « Critique : 10 % (+2 dégâts) » ; mention « Pris de flanc » si la cible a des couvertures mais aucune face au tireur, « À découvert » si elle n'en a aucune ; ligne « À l'abri » dans le détail du calcul.
+- Coup critique : texte flottant « CRITIQUE −6 » en orange et trait lumineux plus épais.
+- Soldat à l'abri : mention « À L'ABRI » dans le panneau du soldat ; marqueur au-dessus de la tête (12b).
+
+### Livraisons
+
+| # | Contenu |
+|---|---|
+| 12a | Règles : coups critiques, se mettre à l'abri (touche, bouton, mention), panneau de visée, retours visuels des critiques, tests automatiques |
+| 12b | Aperçu tactique : boucliers sur la case survolée, icônes de danger, marqueur au-dessus d'un soldat à l'abri, réglages de l'abri dans un fichier de données |
 
 ## Interface
 

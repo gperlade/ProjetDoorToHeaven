@@ -166,6 +166,41 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
+        public void HitChance_HunkerAddsOneCoverStepOnlyWhenCovered()
+        {
+            Assert.AreEqual(30, HitChanceCalculator.Calculate(70, CoverLevel.Partial, 0f, null, 0, true), "Partielle à l'abri : −40.");
+            Assert.AreEqual(10, HitChanceCalculator.Calculate(70, CoverLevel.Full, 0f, null, 0, true), "Totale à l'abri : −60.");
+            Assert.AreEqual(70, HitChanceCalculator.Calculate(70, CoverLevel.None, 0f, null, 0, true), "Pris de flanc : aucun bonus.");
+        }
+
+        [Test]
+        public void HitChance_HunkerAppearsInTheDetail()
+        {
+            var modifiers = new List<HitModifier>();
+
+            HitChanceCalculator.Calculate(70, CoverLevel.Full, 0f, modifiers, 0, true);
+
+            Assert.AreEqual(3, modifiers.Count);
+            Assert.AreEqual(HitChanceCalculator.HunkerLabel, modifiers[2].Label);
+            Assert.AreEqual(-HitChanceCalculator.HunkerBonus, modifiers[2].Value);
+        }
+
+        [Test]
+        public void Cover_HasAnyCoverAndFlank()
+        {
+            TacticalGrid open = BuildGrid("00000", "00000", "00000", "00000", "00000");
+            TacticalGrid rockNorth = BuildGrid("00000", "00R00", "00000", "00000", "00000");
+
+            Assert.IsFalse(CoverEvaluator.HasAnyCover(open, Center), "Terrain découvert.");
+            Assert.IsTrue(CoverEvaluator.HasAnyCover(rockNorth, Center), "Rocher au nord.");
+
+            Assert.IsFalse(CoverEvaluator.IsFlanked(open, Center, new GridPosition(2, -6)), "Sans couverture : à découvert, pas pris de flanc.");
+            Assert.IsFalse(CoverEvaluator.IsFlanked(rockNorth, Center, new GridPosition(2, 10)), "Tireur au nord : le rocher protège.");
+            Assert.IsTrue(CoverEvaluator.IsFlanked(rockNorth, Center, new GridPosition(2, -6)), "Tireur au sud : pris de flanc.");
+            Assert.IsTrue(CoverEvaluator.IsFlanked(rockNorth, Center, new GridPosition(10, 2)), "Tireur à l'est : pris de flanc.");
+        }
+
+        [Test]
         public void HitChance_FillsTheDetailForThePanel()
         {
             var modifiers = new List<HitModifier> { new HitModifier("ancien", 1) };

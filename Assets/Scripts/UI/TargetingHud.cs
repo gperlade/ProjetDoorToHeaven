@@ -1,5 +1,6 @@
 using System.Text;
 using DoorToHeaven.Combat;
+using DoorToHeaven.Grid;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -9,7 +10,7 @@ namespace DoorToHeaven.UI
     /// <summary>
     /// Interface de la visée, placée sur le Canvas "TacticalHud" :
     /// - bouton "TIRER (1)" au-dessus du bouton "Fin de tour" (il devient "ANNULER (Échap)" en mode visée) ;
-    /// - panneau de visée en bas au centre : cible, chance de toucher, détail des bonus et malus, dégâts.
+    /// - panneau de visée en bas au centre : cible, chance de toucher, détail des bonus et malus, dégâts, critique.
     /// Les textes ne sont mis à jour que lorsque la visée change.
     /// </summary>
     [DisallowMultipleComponent]
@@ -167,7 +168,16 @@ namespace DoorToHeaven.UI
                 }
                 builder.Append(" %\n");
             }
+            if (prediction.TargetCover == CoverLevel.None)
+            {
+                builder.Append(prediction.IsTargetFlanked ? "Pris de flanc\n" : "À découvert\n");
+            }
             builder.Append("Dégâts : ").Append(prediction.MinDamage).Append(" à ").Append(prediction.MaxDamage);
+            if (prediction.CriticalChance > 0)
+            {
+                builder.Append("\nCritique : ").Append(prediction.CriticalChance).Append(" % (+")
+                    .Append(prediction.CriticalBonusDamage).Append(" dégâts)");
+            }
             SetText(detailsLabel, builder.ToString());
             SetText(hintLabel, "Clic sur la cible ou Entrée : tirer   ·   Échap ou clic droit : annuler");
         }

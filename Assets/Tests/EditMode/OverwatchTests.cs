@@ -177,6 +177,23 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
+        public void UnitHunker_ActivatesThenEnds()
+        {
+            soldierObject = new GameObject("Soldier_Test");
+            var hunker = soldierObject.AddComponent<UnitHunker>();
+            int changes = 0;
+            hunker.Changed += _ => changes++;
+
+            Assert.IsFalse(hunker.IsActive, "Pas à l'abri au départ.");
+            hunker.Activate();
+            hunker.Activate();
+            Assert.IsTrue(hunker.IsActive);
+            hunker.End();
+            Assert.IsFalse(hunker.IsActive);
+            Assert.AreEqual(2, changes, "Un seul avertissement par changement réel.");
+        }
+
+        [Test]
         public void UnitOverwatch_IgnoresZeroDirection()
         {
             soldierObject = new GameObject("Soldier_Test");

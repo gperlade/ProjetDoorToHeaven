@@ -6,7 +6,7 @@ namespace DoorToHeaven.Combat
 {
     /// <summary>
     /// Prévision d'un tir, affichée dans le panneau de visée avant de tirer :
-    /// chance de toucher, détail des bonus et malus, couverture de la cible et dégâts possibles.
+    /// chance de toucher, détail des bonus et malus, couverture de la cible, dégâts possibles et coup critique.
     /// </summary>
     public sealed class ShotPrediction
     {
@@ -18,6 +18,18 @@ namespace DoorToHeaven.Combat
         public CoverLevel TargetCover { get; private set; }
         public int MinDamage { get; private set; }
         public int MaxDamage { get; private set; }
+
+        /// <summary>Chance qu'un tir réussi soit critique, en pourcentage (caractéristique de l'arme).</summary>
+        public int CriticalChance { get; private set; }
+
+        /// <summary>Dégâts ajoutés par un coup critique.</summary>
+        public int CriticalBonusDamage { get; private set; }
+
+        /// <summary>Vrai si la cible a des couvertures, mais aucune face au tireur.</summary>
+        public bool IsTargetFlanked { get; private set; }
+
+        /// <summary>Vrai si la cible s'est mise à l'abri (bonus seulement si elle est couverte face au tireur).</summary>
+        public bool IsTargetHunkered { get; private set; }
 
         /// <summary>Détail du calcul de la chance de toucher (précision, couverture, hauteur).</summary>
         public IReadOnlyList<HitModifier> Modifiers => modifiers;
@@ -37,13 +49,18 @@ namespace DoorToHeaven.Combat
             Shooter = shooter;
             Target = target;
             TargetCover = CoverEvaluator.GetCover(grid, targetCell, shooter.GridPosition);
+            IsTargetFlanked = TargetCover == CoverLevel.None && CoverEvaluator.HasAnyCover(grid, targetCell);
+            IsTargetHunkered = target.TryGetComponent(out UnitHunker hunker) && hunker.IsActive;
 
             float heightAboveTarget = grid.GetCell(shooter.GridPosition).SurfaceHeight - grid.GetCell(targetCell).SurfaceHeight;
-            HitChance = HitChanceCalculator.Calculate(shooterCombat.Aim, TargetCover, heightAboveTarget, modifiers, reactionPenalty);
+            HitChance = HitChanceCalculator.Calculate(shooterCombat.Aim, TargetCover, heightAboveTarget, modifiers, reactionPenalty,
+                IsTargetHunkered);
 
             WeaponData weapon = shooterCombat.Weapon;
             MinDamage = weapon != null ? weapon.MinDamage : 0;
             MaxDamage = weapon != null ? weapon.MaxDamage : 0;
+            CriticalChance = weapon != null ? weapon.CriticalChance : 0;
+            CriticalBonusDamage = weapon != null ? weapon.CriticalBonusDamage : 0;
         }
     }
 }

@@ -107,5 +107,65 @@ namespace DoorToHeaven.Tests
         {
             Assert.AreEqual(MissionOutcome.Defeat, MissionRules.Evaluate(0, 0));
         }
+
+        // ------------------------------------------------------------------
+        // Coups critiques (10 %, +2 dégâts)
+        // ------------------------------------------------------------------
+
+        [Test]
+        public void Critical_AddsBonusDamageWhenCriticalRollIsLow()
+        {
+            // Tirages : toucher 10 (< 70), dégâts 4, critique 9 (< 10).
+            ShotResult result = ShotResolver.Resolve(70, 3, 5, 10, 2, new QueuedRandomSource(10, 4, 9));
+
+            Assert.IsTrue(result.IsHit);
+            Assert.IsTrue(result.IsCritical);
+            Assert.AreEqual(6, result.Damage, "4 + 2 de critique.");
+        }
+
+        [Test]
+        public void Critical_RollEqualToChanceIsNotCritical()
+        {
+            ShotResult result = ShotResolver.Resolve(70, 3, 5, 10, 2, new QueuedRandomSource(10, 4, 10));
+
+            Assert.IsTrue(result.IsHit);
+            Assert.IsFalse(result.IsCritical);
+            Assert.AreEqual(4, result.Damage);
+        }
+
+        [Test]
+        public void Critical_MissIsNeverCriticalAndDrawsNothingMore()
+        {
+            // Un seul tirage disponible : un second tirage ferait échouer le test.
+            ShotResult result = ShotResolver.Resolve(70, 3, 5, 100, 2, new QueuedRandomSource(85));
+
+            Assert.IsFalse(result.IsHit);
+            Assert.IsFalse(result.IsCritical);
+            Assert.AreEqual(0, result.Damage);
+        }
+
+        [Test]
+        public void Critical_ZeroChanceDrawsNoCriticalRoll()
+        {
+            ShotResult result = ShotResolver.Resolve(70, 3, 5, 0, 2, new QueuedRandomSource(10, 4));
+
+            Assert.IsFalse(result.IsCritical);
+            Assert.AreEqual(4, result.Damage);
+        }
+
+        [Test]
+        public void Critical_WeaponDefaultsAre10PercentAndPlus2()
+        {
+            var weapon = UnityEngine.ScriptableObject.CreateInstance<WeaponData>();
+            try
+            {
+                Assert.AreEqual(10, weapon.CriticalChance);
+                Assert.AreEqual(2, weapon.CriticalBonusDamage);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(weapon);
+            }
+        }
     }
 }

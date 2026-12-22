@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace DoorToHeaven.UI
 {
     /// <summary>
-    /// Textes flottants des tirs (« −4 », « Raté »), placé sur le Canvas de l'interface.
+    /// Textes flottants des tirs (« −4 », « CRITIQUE −6 » en orange, « Raté »), placé sur le Canvas de l'interface.
     /// Chaque texte apparaît au-dessus de la cible, monte puis s'efface. Les textes sont des copies
     /// d'un modèle désactivé, réutilisées d'un tir à l'autre.
     /// </summary>
@@ -34,6 +34,8 @@ namespace DoorToHeaven.UI
         [SerializeField, Min(0.1f)] private float duration = 1.4f;
         [SerializeField] private Color damageColor = new Color(1f, 0.35f, 0.25f);
         [SerializeField] private Color missColor = new Color(0.85f, 0.85f, 0.85f);
+        [Tooltip("Couleur d'un coup critique.")]
+        [SerializeField] private Color criticalColor = new Color(1f, 0.62f, 0.12f);
 
         private readonly List<Entry> active = new List<Entry>();
         private readonly Stack<Text> pool = new Stack<Text>();
@@ -82,13 +84,14 @@ namespace DoorToHeaven.UI
             }
 
             Text label = pool.Count > 0 ? pool.Pop() : Instantiate(template, template.transform.parent);
-            label.text = result.IsHit ? "−" + result.Damage : "Raté";
+            label.horizontalOverflow = HorizontalWrapMode.Overflow; // « CRITIQUE −6 » est plus large que le modèle
+            label.text = result.IsCritical ? "CRITIQUE −" + result.Damage : result.IsHit ? "−" + result.Damage : "Raté";
             var entry = new Entry
             {
                 Label = label,
                 WorldPosition = target.transform.position,
                 Age = 0f,
-                Color = result.IsHit ? damageColor : missColor
+                Color = result.IsCritical ? criticalColor : result.IsHit ? damageColor : missColor
             };
             label.color = entry.Color;
             label.gameObject.SetActive(true);

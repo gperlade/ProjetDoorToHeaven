@@ -57,9 +57,10 @@ namespace DoorToHeaven.Combat
             }
 
             random ??= new SystemRandomSource();
-            ShotResult result = ShotResolver.Resolve(prediction.HitChance, prediction.MinDamage, prediction.MaxDamage, random);
+            ShotResult result = ShotResolver.Resolve(prediction.HitChance, prediction.MinDamage, prediction.MaxDamage,
+                prediction.CriticalChance, prediction.CriticalBonusDamage, random);
             Debug.Log(LogPrefix + $"{shooter.DisplayName} tire sur {target.DisplayName} : tirage {result.Roll} pour {prediction.HitChance} % → "
-                + (result.IsHit ? $"touché, {result.Damage} dégâts." : "raté."), this);
+                + (result.IsHit ? $"touché{(result.IsCritical ? " (CRITIQUE)" : string.Empty)}, {result.Damage} dégâts." : "raté."), this);
 
             if (result.IsHit && target.TryGetComponent(out Health health))
             {

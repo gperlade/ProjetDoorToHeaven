@@ -58,6 +58,33 @@ namespace DoorToHeaven.Combat
             return best;
         }
 
+        /// <summary>Vrai si au moins un des 4 côtés de la case offre une couverture (quelle que soit la position d'un tireur).</summary>
+        public static bool HasAnyCover(TacticalGrid grid, GridPosition position)
+        {
+            if (grid == null || !grid.TryGetCell(position, out GridCell cell))
+            {
+                return false;
+            }
+
+            IReadOnlyList<GridPosition> directions = GridPosition.CardinalDirections;
+            for (int i = 0; i < directions.Count; i++)
+            {
+                if (GetSideCover(grid, cell, position + directions[i]) != CoverLevel.None)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Vrai si la cible est prise de flanc : elle a des couvertures, mais aucune ne la protège face à ce tireur.
+        /// </summary>
+        public static bool IsFlanked(TacticalGrid grid, GridPosition target, GridPosition shooter)
+        {
+            return GetCover(grid, target, shooter) == CoverLevel.None && HasAnyCover(grid, target);
+        }
+
         /// <summary>Couverture qu'offre la case voisine "side" à la case cible, quelle que soit la position du tireur.</summary>
         public static CoverLevel GetSideCover(TacticalGrid grid, GridCell targetCell, GridPosition side)
         {

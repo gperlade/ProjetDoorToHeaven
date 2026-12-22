@@ -326,11 +326,31 @@ Changements :
 - `OverwatchRules.IsCellWatched` reçoit l'ouverture du cône ; `OverwatchController` (propriété `Settings`) et `OverwatchConeView` utilisent celle du fichier.
 - `OverwatchConeView` : les cases du cône sans ligne de vue (même test `LineOfSight` que le déclenchement) vont dans une seconde partie du maillage, dessinée avec `M_OverwatchCone_NoSight` (choix) ou `M_OverwatchConeActive_NoSight` (vigilance active), en vert très sombre. Les lignes de vue sont gardées en mémoire par case tant que le soldat ne change pas de case (tableaux réutilisés, pas d'allocation quand la souris tourne).
 
+### Couverture avancée — livraison 12a : coups critiques, se mettre à l'abri
+
+| Script | Rôle |
+|---|---|
+| `Combat/UnitHunker` | Sur chaque soldat. État « à l'abri » (`IsActive`, événement `Changed`), `Activate()`, `End()`. Se termine au début du tour du joueur (`TurnStarted`) ou à l'élimination |
+| `Combat/HunkerController` | Sur `Squad`. Touche 3 (action `HunkerDown`) ou bouton : si `CanHunker` (tour du joueur, mode déplacement, au moins 1 point, une couverture sur un côté de la case, personne en mouvement), `SpendAll()` puis `Activate()`. Action immédiate, sans mode tactique |
+| `UI/HunkerHud` | Bouton « ABRI (3) » au-dessus de « VIGILANCE », grisé si `CanHunker` est faux |
+
+Changements :
+
+- `WeaponData` : `CriticalChance` (10) et `CriticalBonusDamage` (2). Les fichiers d'armes existants prennent ces valeurs par défaut (champs absents du fichier).
+- `ShotResolver.Resolve(..., criticalChance, criticalBonusDamage, random)` : tirages dans l'ordre toucher, dégâts, critique (le dernier seulement si le tir touche et si la chance est positive) ; `ShotResult.IsCritical`. L'ancienne signature reste (sans critique).
+- `HitChanceCalculator.Calculate(..., targetHunkered)` : −20 supplémentaires (`HunkerBonus`, ligne « À l'abri ») si la cible est à l'abri et couverte face au tireur.
+- `CoverEvaluator.HasAnyCover(grille, case)` et `IsFlanked(grille, cible, tireur)`.
+- `ShotPrediction` : `CriticalChance`, `CriticalBonusDamage`, `IsTargetFlanked`, `IsTargetHunkered` (lu sur `UnitHunker` de la cible) ; l'IA des gardes en tient compte automatiquement (même calcul).
+- `ShotController.Fire` : passe la chance et le bonus de critique à `ShotResolver`.
+- `TargetingHud` : « Pris de flanc » ou « À découvert » quand la cible n'a pas de couverture face au tireur ; ligne « Critique : 10 % (+2 dégâts) ». Panneau de visée agrandi (300 px).
+- `FloatingTextView` : « CRITIQUE −6 » en orange. `ShotTracer` : trait 2,2 fois plus épais pour un critique.
+- `TacticalHud` : mention « À L'ABRI » (bleu clair) après le nom du soldat.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.
 - Les outils d'éditeur (`Assets/Editor/`) restent dans l'assembly d'éditeur par défaut, qui voit automatiquement DoorToHeaven.
-- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 16 tests), points de vie (`HealthTests`, 5 tests), couverture et chance de toucher (`CoverAndHitChanceTests`, 14 tests), résolution des tirs et fin de mission (`ShotResolutionTests`, 8 tests), IA ennemie (`EnemyAiTests`, 20 tests : choix de la cible, prochaine action, choix des cases de couverture et d'avancée, réglages, phase ennemie déroulée par l'IA, élimination), vigilance (`OverwatchTests`, 14 tests : cône, malus du tir de réaction, réglages, textes des annonces, état de vigilance). Total : 90 tests.
+- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 16 tests), points de vie (`HealthTests`, 5 tests), couverture et chance de toucher (`CoverAndHitChanceTests`, 17 tests : dont abri et prise de flanc), résolution des tirs, coups critiques et fin de mission (`ShotResolutionTests`, 13 tests), IA ennemie (`EnemyAiTests`, 20 tests : choix de la cible, prochaine action, choix des cases de couverture et d'avancée, réglages, phase ennemie déroulée par l'IA, élimination), vigilance et abri (`OverwatchTests`, 15 tests : cône, malus du tir de réaction, réglages, textes des annonces, état de vigilance et d'abri). Total : 99 tests.
 - Paquet `com.unity.test-framework` 1.9.0 (version fournie avec Unity 6000.7.1f1).
 
 Lancer les tests :

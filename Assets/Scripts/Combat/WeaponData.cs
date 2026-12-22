@@ -16,11 +16,17 @@ namespace DoorToHeaven.Combat
         [SerializeField, Min(0)] private int maxDamage = 5;
         [Tooltip("Portée maximale, en cases (distance à vol d'oiseau entre les centres des cases).")]
         [SerializeField, Min(1f)] private float range = 20f;
+        [Tooltip("Chance qu'un tir réussi soit un coup critique, en pourcentage.")]
+        [SerializeField, Range(0, 100)] private int criticalChance = 10;
+        [Tooltip("Dégâts ajoutés par un coup critique.")]
+        [SerializeField, Min(0)] private int criticalBonusDamage = 2;
 
         public string DisplayName => displayName;
         public int MinDamage => minDamage;
         public int MaxDamage => maxDamage;
         public float Range => range;
+        public int CriticalChance => criticalChance;
+        public int CriticalBonusDamage => criticalBonusDamage;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (création automatique des fichiers d'armes).</summary>
         public void Configure(string weaponName, int minimumDamage, int maximumDamage, float rangeInCells)

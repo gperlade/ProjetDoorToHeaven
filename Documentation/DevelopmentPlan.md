@@ -36,11 +36,17 @@
 | 11a | Mécanique : activation, choix du cône, déclenchement pendant le déplacement des gardes, tir de réaction | Fait |
 | 11b | Présentation : marqueur, mention dans le panneau, annonce et caméra, réglages dans un fichier de données | Fait |
 
+## Phase 5 — Couverture avancée et coups critiques (règles dans GameDesign.md)
+
+| # | Livraison | État |
+|---|---|---|
+| 12a | Règles : coups critiques, se mettre à l'abri, panneau de visée, retours visuels des critiques | Fait |
+| 12b | Aperçu tactique : boucliers, icônes de danger, marqueur d'abri, réglages | À faire |
+
 ## Étapes ultérieures
 
 Elles ne seront pas commencées sans validation du Game Director :
 
-- Couverture avancée.
 - Progression.
 - Gestion de la base.
 
@@ -63,3 +69,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-22 | IA 10c : annonce des tirs des gardes, fichier de réglages d'équilibrage EnemyBehavior_Guard ; 76 tests automatiques |
 | 2026-12-22 | Vigilance 11a : touche 2 et bouton, choix du cône à la souris, tir de réaction pendant le déplacement des gardes (malus −15) ; 87 tests automatiques |
 | 2026-12-22 | Vigilance 11b : losange au-dessus des soldats en vigilance, mention VIGILANCE, annonce et caméra pendant le tir de réaction, fichier de réglages OverwatchSettings ; 90 tests automatiques |
+| 2026-12-22 | Couverture avancée 12a : coups critiques (10 %, +2 dégâts), se mettre à l'abri (touche 3), prise de flanc et critique dans le panneau de visée ; 99 tests automatiques |

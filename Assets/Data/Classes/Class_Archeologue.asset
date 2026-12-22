@@ -16,3 +16,4 @@ MonoBehaviour:
   maxHealth: 5
   weapon: {fileID: 11400000, guid: 70de2771d989b5346a45a1d901e21c81, type: 2}
   activeSkill: {fileID: 11400000, guid: 59f1891caca8db644957269db7a861a5, type: 2}
+  passive: {fileID: 11400000, guid: edeadc932a24d9e4a81bdd8f0f01d855, type: 2}

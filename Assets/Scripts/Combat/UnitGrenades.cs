@@ -1,4 +1,6 @@
 using System;
+using DoorToHeaven.Skills;
+using DoorToHeaven.Units;
 using UnityEngine;
 
 namespace DoorToHeaven.Combat
@@ -26,7 +28,13 @@ namespace DoorToHeaven.Combat
         public GrenadeData Grenade => grenade;
 
         /// <summary>Grenades restantes.</summary>
-        public int Remaining => Mathf.Max(0, Data.GrenadesPerUnit - Mathf.Max(0, thrown));
+        public int Remaining => Mathf.Max(0, StartingCount - Mathf.Max(0, thrown));
+
+        /// <summary>Grenades au début de la mission : celles du fichier, ou celles du passif Gadgets (Scientifique).</summary>
+        public int StartingCount => PassiveRules.GetStartingGrenades(OwnerUnit, Data.GrenadesPerUnit);
+
+        private Unit ownerUnit;
+        private Unit OwnerUnit => ownerUnit != null ? ownerUnit : ownerUnit = GetComponent<Unit>();
 
         public bool HasGrenade => Remaining > 0;
 

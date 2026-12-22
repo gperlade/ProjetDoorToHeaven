@@ -60,6 +60,7 @@ namespace DoorToHeaven.EditorTools
         private const string SoldiersDataFolder = "Assets/Data/Soldiers";
         private const string OverwatchSettingsPath = SoldiersDataFolder + "/OverwatchSettings.asset";
         private const string HunkerSettingsPath = SoldiersDataFolder + "/HunkerSettings.asset";
+        private const string SuppressionFireSettingsPath = SkillsDataFolder + "/SuppressionFireSettings.asset";
         private const string GuardBehaviorPath = EnemiesDataFolder + "/EnemyBehavior_Guard.asset";
         private const string EffectsArtFolder = "Assets/Art/Effects";
 
@@ -292,6 +293,10 @@ namespace DoorToHeaven.EditorTools
             CreateSuppressionMarkers();
             CreateSuppressionFireView();
 
+            // Passifs qui agissent d'eux-mêmes (Symbiote du Jaffa : +1 point de vie au début de chaque tour).
+            var passiveEffects = selection.gameObject.AddComponent<PassiveEffectsController>();
+            passiveEffects.Configure(turnManager);
+
             // Tirs de réaction des soldats en vigilance, pendant le déplacement des gardes.
             var reactionFire = selection.gameObject.AddComponent<ReactionFireController>();
             reactionFire.Configure(gridManager, turnManager, shots, (1 << groundLayer) | (1 << obstacleLayer), cameraController, overwatchSettings);
@@ -310,7 +315,7 @@ namespace DoorToHeaven.EditorTools
 
             cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection, turnManager);
             CreateHud(turnManager, selection, targeting, overwatch, hunker, reload, grenade, grenadeThrower, shots, mission, enemyTurn, reactionFire,
-                skills);
+                skills, passiveEffects);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -883,6 +888,20 @@ namespace DoorToHeaven.EditorTools
             return settings;
         }
 
+        /// <summary>Fichier de réglages de l'animation du tir de suppression, créé avec les valeurs par défaut s'il n'existe pas.</summary>
+        private static SuppressionFireSettings GetOrCreateSuppressionFireSettings()
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<SuppressionFireSettings>(SuppressionFireSettingsPath);
+            if (settings != null)
+            {
+                return settings; // fichier existant : ses réglages (peut-être modifiés à la main) sont gardés
+            }
+
+            settings = ScriptableObject.CreateInstance<SuppressionFireSettings>();
+            AssetDatabase.CreateAsset(settings, SuppressionFireSettingsPath);
+            return settings;
+        }
+
         /// <summary>Fichier de réglages de l'abri, créé avec la valeur par défaut (validée) s'il n'existe pas.</summary>
         private static HunkerSettings GetOrCreateHunkerSettings()
         {
@@ -991,12 +1010,21 @@ namespace DoorToHeaven.EditorTools
             SkillData coordination = GetOrCreateSkill("Skill_Coordination", "Coordination", SkillKind.Coordination, cost: 0, cooldown: 3,
                 uses: 0, power: 1, range: 5f, "Un allié en vue, à 5 cases ou moins, regagne 1 point d'action.");
 
+            // Passifs validés (livraison 14c).
+            PassiveData discipline = GetOrCreatePassive("Passive_Discipline", "Discipline", PassiveKind.Discipline, 0f,
+                "Son tir de réaction en vigilance n'a pas le malus de −15 %.");
+            PassiveData gadgets = GetOrCreatePassive("Passive_Gadgets", "Gadgets", PassiveKind.Gadgets, 2f, "2 grenades au lieu d'1.");
+            PassiveData symbiote = GetOrCreatePassive("Passive_Symbiote", "Symbiote", PassiveKind.Symbiote, 1f,
+                "+1 point de vie au début de chaque tour.");
+            PassiveData observer = GetOrCreatePassive("Passive_Observer", "Observateur", PassiveKind.Observer, 120f,
+                "Cône de vigilance de 120° au lieu de 90°.");
+
             return new[]
             {
-                EnsureActiveSkill(GetOrCreateSoldierClass("Class_Soldat", "Soldat", 5, assaultRifle), assault),
-                EnsureActiveSkill(GetOrCreateSoldierClass("Class_Scientifique", "Scientifique", 5, standardRifle), heal),
-                EnsureActiveSkill(GetOrCreateSoldierClass("Class_Jaffa", "Jaffa", 7, jaffaStaff), suppression),
-                EnsureActiveSkill(GetOrCreateSoldierClass("Class_Archeologue", "Archéologue", 5, sidearm), coordination)
+                EnsurePassive(EnsureActiveSkill(GetOrCreateSoldierClass("Class_Soldat", "Soldat", 5, assaultRifle), assault), discipline),
+                EnsurePassive(EnsureActiveSkill(GetOrCreateSoldierClass("Class_Scientifique", "Scientifique", 5, standardRifle), heal), gadgets),
+                EnsurePassive(EnsureActiveSkill(GetOrCreateSoldierClass("Class_Jaffa", "Jaffa", 7, jaffaStaff), suppression), symbiote),
+                EnsurePassive(EnsureActiveSkill(GetOrCreateSoldierClass("Class_Archeologue", "Archéologue", 5, sidearm), coordination), observer)
             };
         }
 
@@ -1023,6 +1051,33 @@ namespace DoorToHeaven.EditorTools
             if (soldierClass.ActiveSkill == null)
             {
                 soldierClass.SetActiveSkill(skill);
+                EditorUtility.SetDirty(soldierClass);
+            }
+            return soldierClass;
+        }
+
+        /// <summary>Fichier d'un passif, créé avec les valeurs validées s'il n'existe pas (un fichier existant est gardé).</summary>
+        private static PassiveData GetOrCreatePassive(string fileName, string passiveName, PassiveKind kind, float value, string description)
+        {
+            string path = SkillsDataFolder + "/" + fileName + ".asset";
+            var passive = AssetDatabase.LoadAssetAtPath<PassiveData>(path);
+            if (passive != null)
+            {
+                return passive;
+            }
+
+            passive = ScriptableObject.CreateInstance<PassiveData>();
+            passive.Configure(passiveName, kind, value, description);
+            AssetDatabase.CreateAsset(passive, path);
+            return passive;
+        }
+
+        /// <summary>Donne son passif à une classe qui n'en a pas encore (un passif déjà choisi est gardé).</summary>
+        private static SoldierClassData EnsurePassive(SoldierClassData soldierClass, PassiveData passive)
+        {
+            if (soldierClass.Passive == null)
+            {
+                soldierClass.SetPassive(passive);
                 EditorUtility.SetDirty(soldierClass);
             }
             return soldierClass;
@@ -1440,7 +1495,7 @@ namespace DoorToHeaven.EditorTools
             line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             line.receiveShadows = false;
             template.SetActive(false);
-            view.AddComponent<SuppressionFireView>().Configure(line);
+            view.AddComponent<SuppressionFireView>().Configure(line, GetOrCreateSuppressionFireSettings());
         }
 
         /// <summary>Matériau URP Unlit opaque, visible des deux côtés (boucliers, icônes plates).</summary>
@@ -1624,7 +1679,7 @@ namespace DoorToHeaven.EditorTools
         /// </summary>
         private static void CreateHud(TurnManager turnManager, UnitSelectionController selection, TargetingController targeting,
             OverwatchController overwatch, HunkerController hunker, ReloadController reload, GrenadeController grenade, GrenadeThrower grenadeThrower,
-            ShotController shots, MissionController mission, EnemyTurnController enemyTurn, ReactionFireController reactionFire, SkillController skills)
+            ShotController shots, MissionController mission, EnemyTurnController enemyTurn, ReactionFireController reactionFire, SkillController skills, PassiveEffectsController passiveEffects)
         {
             // Le projet n'utilise que le nouvel Input System : il faut son module d'interface,
             // pas le StandaloneInputModule classique (qui provoquerait des erreurs).
@@ -1663,6 +1718,17 @@ namespace DoorToHeaven.EditorTools
             StretchInParent(actionPointsText.rectTransform, new Vector2(22f, 50f), new Vector2(-22f, -64f));
             Text ammoText = CreateUiText("AmmoLabel", unitPanel, uiLayer, font, 26, FontStyle.Normal, TextAnchor.UpperLeft, "Munitions : —");
             StretchInParent(ammoText.rectTransform, new Vector2(22f, 10f), new Vector2(-22f, -104f));
+
+            // Au-dessus du soldat sélectionné : fenêtre de détail (F1), cachée au départ.
+            const float detailsPanelHeight = 170f;
+            RectTransform detailsPanel = CreateUiPanel("UnitDetailsPanel", root, uiLayer, new Vector2(0f, 0f),
+                new Vector2(HudMargin, HudMargin + 150f + 12f), new Vector2(480f, detailsPanelHeight), HudPanelColor);
+            Text detailsTitle = CreateUiText("TitleLabel", detailsPanel, uiLayer, font, 28, FontStyle.Bold, TextAnchor.UpperLeft, "SOLDAT");
+            StretchInParent(detailsTitle.rectTransform, new Vector2(22f, detailsPanelHeight - 52f), new Vector2(-22f, -12f));
+            Text detailsText = CreateUiText("DetailsLabel", detailsPanel, uiLayer, font, 22, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            detailsText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            StretchInParent(detailsText.rectTransform, new Vector2(22f, 12f), new Vector2(-22f, -58f));
+            detailsPanel.gameObject.SetActive(false);
 
             // Centre, sous le numéro du tour : bandeau "TOUR ENNEMI", caché hors de la phase ennemie
             RectTransform enemyBanner = CreateUiPanel("EnemyPhaseBanner", root, uiLayer, new Vector2(0.5f, 1f),
@@ -1801,8 +1867,9 @@ namespace DoorToHeaven.EditorTools
                 grenadeButton, grenadeButtonText);
             canvasObject.AddComponent<OverwatchHud>().Configure(overwatch, overwatchPanel.gameObject, overwatchTitle, overwatchDetails, overwatchHint,
                 overwatchButton, overwatchButtonText);
-            canvasObject.AddComponent<FloatingTextView>().Configure(shots, floatingTemplate, grenadeThrower, skills);
+            canvasObject.AddComponent<FloatingTextView>().Configure(shots, floatingTemplate, grenadeThrower, skills, passiveEffects);
             canvasObject.AddComponent<SkillHud>().Configure(skills, skillPanel.gameObject, skillTitle, skillDetails, skillHint, skillButton, skillButtonText);
+            canvasObject.AddComponent<UnitDetailsHud>().Configure(selection, detailsPanel.gameObject, detailsTitle, detailsText);
 
             // Haut, à droite : vitesse du jeu (×1, ×2, ×4).
             var gameSpeed = new GameObject("GameSpeed").AddComponent<GameSpeedController>();

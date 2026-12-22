@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using DoorToHeaven.Combat;
+using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
 using UnityEngine;
 
@@ -22,18 +23,12 @@ namespace DoorToHeaven.UI
 
         [Tooltip("Modèle de trait (LineRenderer désactivé), copié pour chaque tir.")]
         [SerializeField] private LineRenderer boltTemplate;
-        [Tooltip("Temps moyen entre deux tirs d'un même tireur, en secondes.")]
-        [SerializeField, Min(0.2f)] private float interval = 1.1f;
-        [Tooltip("Variation aléatoire de l'intervalle, en secondes (plus ou moins).")]
-        [SerializeField, Min(0f)] private float intervalJitter = 0.35f;
-        [Tooltip("Durée d'affichage d'un trait, en secondes.")]
-        [SerializeField, Min(0.01f)] private float boltDuration = 0.25f;
+        [Tooltip("Réglages de l'animation (rythme, durée, écart). Si vide, valeurs par défaut.")]
+        [SerializeField] private SuppressionFireSettings settings;
         [Tooltip("Hauteur de départ du trait (arme du tireur), en mètres au-dessus des pieds.")]
         [SerializeField, Min(0f)] private float muzzleHeight = 1.4f;
         [Tooltip("Hauteur visée près de la cible, en mètres au-dessus des pieds.")]
         [SerializeField, Min(0f)] private float targetHeight = 1.1f;
-        [Tooltip("Écart du trait par rapport à la cible, en mètres : il passe à côté (tir d'intimidation).")]
-        [SerializeField, Min(0f)] private float missOffset = 0.7f;
 
         private readonly List<UnitSuppression> suppressions = new List<UnitSuppression>();
         private readonly List<float> nextShotTimes = new List<float>();
@@ -42,10 +37,13 @@ namespace DoorToHeaven.UI
         private float baseWidth = 0.05f;
 
         /// <summary>Réglage appliqué par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(LineRenderer template)
+        public void Configure(LineRenderer template, SuppressionFireSettings fireSettings)
         {
             boltTemplate = template;
+            settings = fireSettings;
         }
+
+        private SuppressionFireSettings Settings => SuppressionFireSettings.OrDefault(settings);
 
         private void Awake()
         {
@@ -86,7 +84,7 @@ namespace DoorToHeaven.UI
                 else if (now >= nextShotTimes[i])
                 {
                     FireBolt(suppression.Source, suppression.Unit);
-                    nextShotTimes[i] = now + interval + Random.Range(-intervalJitter, intervalJitter);
+                    nextShotTimes[i] = now + Settings.Interval + Random.Range(-Settings.IntervalJitter, Settings.IntervalJitter);
                 }
             }
 
@@ -106,7 +104,7 @@ namespace DoorToHeaven.UI
             Vector3 direction = (end - start).normalized;
             Vector3 side = Vector3.Cross(Vector3.up, direction).normalized;
             float sideSign = Random.value < 0.5f ? -1f : 1f;
-            end += side * (missOffset * sideSign) + Vector3.up * Random.Range(-0.2f, 0.4f) + direction * 2.5f;
+            end += side * (Settings.MissOffset * sideSign) + Vector3.up * Random.Range(-0.2f, 0.4f) + direction * 2.5f;
 
             LineRenderer line = pool.Count > 0 ? pool.Pop() : Instantiate(boltTemplate, transform);
             line.positionCount = 2;
@@ -114,7 +112,7 @@ namespace DoorToHeaven.UI
             line.SetPosition(1, end);
             line.widthMultiplier = baseWidth;
             line.gameObject.SetActive(true);
-            activeBolts.Add(new Bolt { Line = line, TimeLeft = boltDuration });
+            activeBolts.Add(new Bolt { Line = line, TimeLeft = Settings.BoltDuration });
         }
 
         /// <summary>Les traits s'amincissent puis disparaissent ; ils retournent alors dans la réserve.</summary>
@@ -131,7 +129,7 @@ namespace DoorToHeaven.UI
                     activeBolts.RemoveAt(i);
                     continue;
                 }
-                bolt.Line.widthMultiplier = baseWidth * (bolt.TimeLeft / boltDuration);
+                bolt.Line.widthMultiplier = baseWidth * (bolt.TimeLeft / Settings.BoltDuration);
                 activeBolts[i] = bolt;
             }
         }

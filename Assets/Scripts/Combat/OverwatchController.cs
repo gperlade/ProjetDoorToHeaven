@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
+using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -70,6 +71,15 @@ namespace DoorToHeaven.Combat
 
         /// <summary>Réglages en vigueur (fichier de données, ou valeurs par défaut).</summary>
         public OverwatchSettings Settings => OverwatchSettings.OrDefault(settings);
+
+        /// <summary>Ouverture du cône du soldat qui choisit sa vigilance (Observateur : plus large), en degrés.</summary>
+        public float ConeAngleDegrees => GetConeAngle(Watcher);
+
+        /// <summary>Ouverture du cône de vigilance d'un soldat : réglage commun, ou valeur de son passif Observateur.</summary>
+        public float GetConeAngle(Unit watcher)
+        {
+            return PassiveRules.GetOverwatchConeAngle(watcher, Settings.ConeAngleDegrees);
+        }
 
         /// <summary>Portée du cône en cases : celle de l'arme du soldat (0 hors du choix).</summary>
         public float RangeInCells { get; private set; }
@@ -312,7 +322,7 @@ namespace DoorToHeaven.Combat
             {
                 Unit enemy = enemies[i];
                 if (TargetFinder.IsInPlay(enemy)
-                    && OverwatchRules.IsCellWatched(grid, Watcher, Direction, Settings.ConeAngleDegrees, RangeInCells, enemy.GridPosition, sightBlockingLayers))
+                    && OverwatchRules.IsCellWatched(grid, Watcher, Direction, ConeAngleDegrees, RangeInCells, enemy.GridPosition, sightBlockingLayers))
                 {
                     watchedEnemies.Add(enemy);
                 }

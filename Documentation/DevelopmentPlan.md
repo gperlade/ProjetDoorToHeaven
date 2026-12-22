@@ -57,7 +57,7 @@
 |---|---|---|
 | 14a | Classes, armes, points de vie, affichage de la classe dans le panneau du soldat | Fait |
 | 14b | Compétences actives (boutons propres à chaque classe, repos en tours, Soins limités à 2) | Fait |
-| 14c | Compétences passives, réglages, finitions | À faire |
+| 14c | Compétences passives, fenêtre de détail (F1), suppression qui empêche de se déplacer, réglages de l'animation de suppression | Fait |
 
 ## Confort de jeu
 
@@ -70,6 +70,7 @@
 Elles ne seront pas commencées sans validation du Game Director :
 
 - prévisualisation des lignes de vue avec un trait visuel lors des déplacements
+- Fenêtre de détail du personnage (F1) : à travailler (caractéristiques, arme, compétences, état ; pour l'instant elle n'affiche que le passif).
 - Types d'ennemis : d'autres adversaires que le « Garde » (décidé le 2026-12-22 : à traiter plus tard).
 - Armures et protections (avec l'effet de la lance Jaffa sur les armures).
 - Campagne : gestion des soldats (noms, choix de ceux qui partent en mission).
@@ -104,3 +105,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-22 | Classes 14a : Soldat, Scientifique, Jaffa, Archéologue ; armes de classe (fusil d'assaut, fusil standard 2–4, lance Jaffa à munitions infinies, arme de poing), Charlie 7 PV, classe affichée dans le panneau ; 127 tests automatiques |
 | 2026-12-22 | Classes 14b : compétences actives (touche 6) — Assaut éclair, Soins ×2, Tir de suppression (IA qui reste à couvert), Coordination gratuite à 5 cases ; repos en tours, cercles verts, losange de suppression ; 140 tests automatiques |
 | 2026-12-22 | Vitesse du jeu : boutons ×1, ×2, ×4 en haut à droite, tout le jeu accéléré, annonces lisibles au moins 0,4 s, retour à ×1 à chaque lancement ; 144 tests automatiques |
+| 2026-12-22 | Classes 14c : passifs Discipline, Gadgets, Symbiote, Observateur ; fenêtre de détail F1 (passif) ; personnage sous suppression qui ne peut plus se déplacer ; réglages de l'animation de suppression ; 152 tests automatiques |

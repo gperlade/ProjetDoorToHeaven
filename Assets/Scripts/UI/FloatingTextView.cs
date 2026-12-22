@@ -29,6 +29,8 @@ namespace DoorToHeaven.UI
         [SerializeField] private GrenadeThrower grenades;
         [Tooltip("Compétences actives à écouter (facultatif). Si vide, elles sont recherchées.")]
         [SerializeField] private SkillController skills;
+        [Tooltip("Passifs qui agissent d'eux-mêmes (facultatif). Si vide, ils sont recherchés.")]
+        [SerializeField] private PassiveEffectsController passives;
         [Tooltip("Modèle de texte (objet désactivé, enfant du Canvas).")]
         [SerializeField] private Text template;
         [Tooltip("Hauteur de départ au-dessus des pieds de la cible, en mètres.")]
@@ -48,9 +50,11 @@ namespace DoorToHeaven.UI
         private Camera mainCamera;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(ShotController shotController, Text textTemplate, GrenadeThrower grenadeThrower = null, SkillController skillController = null)
+        public void Configure(ShotController shotController, Text textTemplate, GrenadeThrower grenadeThrower = null, SkillController skillController = null,
+            PassiveEffectsController passiveEffects = null)
         {
             skills = skillController;
+            passives = passiveEffects;
             shots = shotController;
             grenades = grenadeThrower;
             template = textTemplate;
@@ -69,6 +73,10 @@ namespace DoorToHeaven.UI
             if (skills == null)
             {
                 skills = FindAnyObjectByType<SkillController>();
+            }
+            if (passives == null)
+            {
+                passives = FindAnyObjectByType<PassiveEffectsController>();
             }
             if (template != null)
             {
@@ -90,6 +98,10 @@ namespace DoorToHeaven.UI
             {
                 skills.SkillUsed += OnSkillUsed;
             }
+            if (passives != null)
+            {
+                passives.PassiveTriggered += OnPassiveTriggered;
+            }
         }
 
         private void OnDisable()
@@ -105,6 +117,10 @@ namespace DoorToHeaven.UI
             if (skills != null)
             {
                 skills.SkillUsed -= OnSkillUsed;
+            }
+            if (passives != null)
+            {
+                passives.PassiveTriggered -= OnPassiveTriggered;
             }
         }
 
@@ -133,6 +149,15 @@ namespace DoorToHeaven.UI
             if (target != null && !string.IsNullOrEmpty(text))
             {
                 Show(text, target.transform.position, skillColor);
+            }
+        }
+
+        /// <summary>Symbiote : « +1 PV » au-dessus du Jaffa au début du tour.</summary>
+        private void OnPassiveTriggered(Unit unit, PassiveData passive, int effect)
+        {
+            if (unit != null && effect > 0)
+            {
+                Show("+" + effect + " PV", unit.transform.position, skillColor);
             }
         }
 

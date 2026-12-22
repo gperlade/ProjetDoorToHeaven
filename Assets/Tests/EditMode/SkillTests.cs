@@ -195,13 +195,15 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
-        public void Suppression_GuardThatTookCoverHoldsFire()
+        public void Suppression_GuardCannotMove()
         {
-            Assert.AreEqual(EnemyActionKind.EndTurn, EnemyDecisionMaker.HoldFireIfSuppressed(EnemyActionKind.Shoot, true, true));
-            Assert.AreEqual(EnemyActionKind.Shoot, EnemyDecisionMaker.HoldFireIfSuppressed(EnemyActionKind.Shoot, true, false),
-                "Déjà à couvert ou sans couverture atteignable : il tire.");
-            Assert.AreEqual(EnemyActionKind.Shoot, EnemyDecisionMaker.HoldFireIfSuppressed(EnemyActionKind.Shoot, false, true));
-            Assert.AreEqual(EnemyActionKind.SeekCover, EnemyDecisionMaker.HoldFireIfSuppressed(EnemyActionKind.SeekCover, true, false));
+            Assert.AreEqual(EnemyActionKind.Shoot, EnemyDecisionMaker.PreventMoveIfSuppressed(EnemyActionKind.SeekCover, true),
+                "Il ne peut pas aller à couvert : il tire depuis sa case.");
+            Assert.AreEqual(EnemyActionKind.EndTurn, EnemyDecisionMaker.PreventMoveIfSuppressed(EnemyActionKind.Advance, true),
+                "Il ne peut pas avancer : il attend.");
+            Assert.AreEqual(EnemyActionKind.Shoot, EnemyDecisionMaker.PreventMoveIfSuppressed(EnemyActionKind.Shoot, true));
+            Assert.AreEqual(EnemyActionKind.SeekCover, EnemyDecisionMaker.PreventMoveIfSuppressed(EnemyActionKind.SeekCover, false));
+            Assert.AreEqual(EnemyActionKind.Advance, EnemyDecisionMaker.PreventMoveIfSuppressed(EnemyActionKind.Advance, false));
         }
 
         [Test]

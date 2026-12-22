@@ -143,7 +143,8 @@ namespace DoorToHeaven.UI
             }
 
             previewCone ??= CreateConeRenderer("OverwatchCone_Preview", previewMaterial, previewHiddenMaterial);
-            BuildCone(previewCone.Mesh, overwatch.Watcher.transform.position, overwatch.Direction, overwatch.RangeInCells);
+            BuildCone(previewCone.Mesh, overwatch.Watcher.transform.position, overwatch.Direction, overwatch.RangeInCells,
+                overwatch.ConeAngleDegrees);
             previewCone.Root.SetActive(true);
         }
 
@@ -166,7 +167,8 @@ namespace DoorToHeaven.UI
                 }
 
                 ConeRenderer cone = activeCones[used];
-                BuildCone(cone.Mesh, watcher.transform.position, watcher.Direction, combatant.Weapon.Range);
+                BuildCone(cone.Mesh, watcher.transform.position, watcher.Direction, combatant.Weapon.Range,
+                    overwatch != null ? overwatch.GetConeAngle(watcher.Unit) : OverwatchSettings.Default.ConeAngleDegrees);
                 cone.Root.SetActive(true);
                 used++;
             }
@@ -197,8 +199,9 @@ namespace DoorToHeaven.UI
         /// Construit l'éventail case par case : chaque case dont le centre est dans le cône reçoit un carré
         /// posé sur sa surface (plus AreaHeight), comme la zone de déplacement. Les carrés des cases vues
         /// vont dans la première partie du maillage, ceux des cases sans ligne de vue dans la seconde.
+        /// coneAngle : même ouverture que la règle de déclenchement (réglage commun, ou passif Observateur du soldat).
         /// </summary>
-        private void BuildCone(Mesh mesh, Vector3 origin, Vector3 direction, float rangeInCells)
+        private void BuildCone(Mesh mesh, Vector3 origin, Vector3 direction, float rangeInCells, float coneAngle)
         {
             vertices.Clear();
             visibleTriangles.Clear();
@@ -212,8 +215,6 @@ namespace DoorToHeaven.UI
                 float range = rangeInCells * grid.CellSize;
                 float half = grid.CellSize * 0.5f;
                 int radiusInCells = Mathf.CeilToInt(rangeInCells);
-                // Même ouverture que la règle de déclenchement (réglages lus par le contrôleur de vigilance).
-                float coneAngle = overwatch != null ? overwatch.Settings.ConeAngleDegrees : OverwatchSettings.Default.ConeAngleDegrees;
                 PrepareLineOfSightCache(grid, originCell);
 
                 for (int dx = -radiusInCells; dx <= radiusInCells; dx++)

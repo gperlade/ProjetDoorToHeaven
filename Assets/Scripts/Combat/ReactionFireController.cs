@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using DoorToHeaven.CameraSystem;
 using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
+using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
 using UnityEngine;
 
@@ -160,7 +161,8 @@ namespace DoorToHeaven.Combat
                 UnitOverwatch overwatch = watchers[i];
                 if (overwatch != null && overwatch.IsActive && TargetFinder.IsInPlay(overwatch.Unit) && UnitAmmo.HasAmmo(overwatch.Unit)
                     && overwatch.TryGetComponent(out Combatant combatant) && combatant.Weapon != null
-                    && OverwatchRules.IsCellWatched(grid, overwatch.Unit, overwatch.Direction, Settings.ConeAngleDegrees, combatant.Weapon.Range,
+                    && OverwatchRules.IsCellWatched(grid, overwatch.Unit, overwatch.Direction,
+                        PassiveRules.GetOverwatchConeAngle(overwatch.Unit, Settings.ConeAngleDegrees), combatant.Weapon.Range,
                         cell, sightBlockingLayers))
                 {
                     triggeredWatchers.Add(overwatch);
@@ -221,7 +223,9 @@ namespace DoorToHeaven.Combat
 
                 // Pendant un déplacement, le garde est arrêté sur "cell" (sa case logique est déjà sa destination) :
                 // on vise donc cette case-là.
-                prediction.ComputeAt(gridManager.Grid, soldier, combatant, guard, cell, currentSettings.ReactionShotPenalty);
+                // Discipline (passif du Soldat) : pas de malus de réaction.
+                prediction.ComputeAt(gridManager.Grid, soldier, combatant, guard, cell,
+                    PassiveRules.GetReactionPenalty(soldier, currentSettings.ReactionShotPenalty));
                 overwatch.End(); // un seul tir de réaction par vigilance
                 Debug.Log(LogPrefix + $"Tir de réaction : {soldier.DisplayName} sur {guard.DisplayName} en {cell} "
                     + $"({prediction.HitChance} %).", this);

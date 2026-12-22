@@ -1,10 +1,14 @@
 using DoorToHeaven.BaseManagement;
+using DoorToHeaven.Campaign;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace DoorToHeaven.UI
 {
-    /// <summary>Fiche de la salle sélectionnée dans la base (nom, rôle, taille, capacité, énergie), cachée sans sélection.</summary>
+    /// <summary>
+    /// Fiche de la salle sélectionnée dans la base (nom, rôle, taille, capacité, énergie), cachée sans sélection.
+    /// Bouton DÉMOLIR avec le remboursement (caché pour les salles uniques : porte, commandement).
+    /// </summary>
     [DisallowMultipleComponent]
     public sealed class RoomDetailsHud : MonoBehaviour
     {
@@ -12,14 +16,23 @@ namespace DoorToHeaven.UI
         [SerializeField] private GameObject panel;
         [SerializeField] private Text titleLabel;
         [SerializeField] private Text detailsLabel;
+        [SerializeField] private CampaignSettings settings;
+        [SerializeField] private BaseConstructionController construction;
+        [SerializeField] private Button demolishButton;
+        [SerializeField] private Text demolishLabel;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(BaseRoomSelection roomSelection, GameObject panelRoot, Text title, Text details)
+        public void Configure(BaseRoomSelection roomSelection, GameObject panelRoot, Text title, Text details,
+            CampaignSettings campaignSettings, BaseConstructionController constructionController, Button demolish, Text demolishText)
         {
             selection = roomSelection;
             panel = panelRoot;
             titleLabel = title;
             detailsLabel = details;
+            settings = campaignSettings;
+            construction = constructionController;
+            demolishButton = demolish;
+            demolishLabel = demolishText;
         }
 
         private void Awake()
@@ -33,6 +46,7 @@ namespace DoorToHeaven.UI
             {
                 selection.SelectionChanged += OnSelectionChanged;
             }
+            demolishButton?.onClick.AddListener(OnDemolish);
         }
 
         private void OnDisable()
@@ -41,6 +55,7 @@ namespace DoorToHeaven.UI
             {
                 selection.SelectionChanged -= OnSelectionChanged;
             }
+            demolishButton?.onClick.RemoveListener(OnDemolish);
         }
 
         private void OnSelectionChanged(BaseRoomView room)
@@ -58,6 +73,27 @@ namespace DoorToHeaven.UI
             if (detailsLabel != null)
             {
                 detailsLabel.text = BaseRules.FormatRoomDetails(room.Data, room.Room);
+            }
+
+            CampaignState state = CampaignSession.Current;
+            bool canDemolish = construction != null && state != null
+                && BaseConstruction.CheckDemolish(state.facility, room.Room, room.Data) == ConstructionCheck.Ok;
+            if (demolishButton != null)
+            {
+                demolishButton.gameObject.SetActive(canDemolish);
+            }
+            if (canDemolish && demolishLabel != null && settings != null)
+            {
+                long refund = BaseConstruction.GetRefund(room.Data, settings.ConstructionPrices);
+                demolishLabel.text = $"DÉMOLIR (+{CampaignRules.FormatBudget(refund)})";
+            }
+        }
+
+        private void OnDemolish()
+        {
+            if (selection != null && construction != null)
+            {
+                construction.RequestDemolish(selection.Selected);
             }
         }
     }

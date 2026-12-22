@@ -1,0 +1,124 @@
+using System;
+using System.Collections.Generic;
+using DoorToHeaven.Campaign;
+using UnityEngine;
+
+namespace DoorToHeaven.BaseManagement
+{
+    /// <summary>
+    /// Horloge de la base (validé le 2026-12-22, comme dans XCOM) : le temps passe heure par heure pendant qu'on est à la base,
+    /// et les chantiers avancent. Vitesses : pause, ×1 (1 heure par seconde), ×6, ×24 (1 jour par seconde).
+    /// Le temps se met en pause tout seul quand un chantier se termine, pour que le joueur le remarque.
+    /// La partie est sauvegardée à chaque chantier terminé et quand le jeu est quitté.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class BaseClock : MonoBehaviour
+    {
+        private const string LogPrefix = "[BaseClock] ";
+
+        /// <summary>Heures de jeu par seconde réelle, pour chaque vitesse (la première est la pause).</summary>
+        public static readonly int[] HoursPerSecond = { 0, 1, 6, 24 };
+
+        /// <summary>Noms des vitesses, affichés sur les boutons.</summary>
+        public static readonly string[] SpeedLabels = { "PAUSE", "×1", "×6", "×24" };
+
+        [SerializeField] private CampaignSettings settings;
+        [Tooltip("Vitesse au lancement de la scène (index dans HoursPerSecond : 0 pause, 1 ×1, 2 ×6, 3 ×24).")]
+        [SerializeField, Range(0, 3)] private int startingSpeed = 1;
+        [Tooltip("Mettre le temps en pause quand un chantier se termine.")]
+        [SerializeField] private bool pauseOnCompletion = true;
+
+        private readonly List<BaseProject> completedBuffer = new List<BaseProject>();
+        private float pendingHours;
+
+        /// <summary>Vitesse choisie (index dans HoursPerSecond).</summary>
+        public int SpeedIndex { get; private set; }
+        public bool IsPaused => SpeedIndex == 0;
+
+        /// <summary>Prévient qu'au moins une heure est passée.</summary>
+        public event Action TimeAdvanced;
+
+        /// <summary>Prévient que des chantiers viennent de se terminer (la liste n'est valable que pendant l'appel).</summary>
+        public event Action<IReadOnlyList<BaseProject>> ProjectsCompleted;
+
+        /// <summary>Prévient que la vitesse a changé.</summary>
+        public event Action<int> SpeedChanged;
+
+        /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
+        public void Configure(CampaignSettings campaignSettings)
+        {
+            settings = campaignSettings;
+        }
+
+        public void SetSpeed(int index)
+        {
+            int clamped = Mathf.Clamp(index, 0, HoursPerSecond.Length - 1);
+            if (clamped == SpeedIndex)
+            {
+                return;
+            }
+            SpeedIndex = clamped;
+            pendingHours = 0f;
+            SpeedChanged?.Invoke(SpeedIndex);
+        }
+
+        public void Pause()
+        {
+            SetSpeed(0);
+        }
+
+        private void Awake()
+        {
+            SpeedIndex = Mathf.Clamp(startingSpeed, 0, HoursPerSecond.Length - 1);
+        }
+
+        private void Update()
+        {
+            CampaignState state = CampaignSession.Current;
+            if (state == null || IsPaused)
+            {
+                return;
+            }
+
+            pendingHours += HoursPerSecond[SpeedIndex] * Time.unscaledDeltaTime;
+            int hours = Mathf.FloorToInt(pendingHours);
+            if (hours <= 0)
+            {
+                return;
+            }
+            pendingHours -= hours;
+
+            // Heure par heure : on s'arrête à la première heure où un chantier se termine.
+            completedBuffer.Clear();
+            for (int i = 0; i < hours && completedBuffer.Count == 0; i++)
+            {
+                CampaignRules.AdvanceHours(state, 1, completedBuffer);
+            }
+            TimeAdvanced?.Invoke();
+
+            if (completedBuffer.Count == 0)
+            {
+                return;
+            }
+            if (pauseOnCompletion)
+            {
+                Pause();
+            }
+            Save();
+            ProjectsCompleted?.Invoke(completedBuffer);
+        }
+
+        private void OnApplicationQuit()
+        {
+            Save();
+        }
+
+        private void Save()
+        {
+            if (settings != null && CampaignSession.ActiveSlot > 0 && !CampaignSession.Save(settings.SaveSlotCount))
+            {
+                Debug.LogWarning(LogPrefix + "La sauvegarde automatique a échoué.", this);
+            }
+        }
+    }
+}

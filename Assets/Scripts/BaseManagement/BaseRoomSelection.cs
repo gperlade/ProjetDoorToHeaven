@@ -8,6 +8,7 @@ namespace DoorToHeaven.BaseManagement
     /// <summary>
     /// Clic gauche sur une salle de la base : elle est sélectionnée (cadre lumineux au sol) et sa fiche s'affiche.
     /// Un clic ailleurs (roche, couloir) ou un changement d'étage la désélectionne.
+    /// La sélection est suspendue pendant le placement d'une construction, et effacée avant que la base soit reconstruite.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class BaseRoomSelection : MonoBehaviour
@@ -18,6 +19,7 @@ namespace DoorToHeaven.BaseManagement
 
         [SerializeField] private Camera viewCamera;
         [SerializeField] private BaseFloorController floors;
+        [SerializeField] private BaseView baseView;
         [Tooltip("Matériau du cadre de sélection.")]
         [SerializeField] private Material frameMaterial;
         [SerializeField, Min(1f)] private float maxRayDistance = 300f;
@@ -29,12 +31,16 @@ namespace DoorToHeaven.BaseManagement
 
         public BaseRoomView Selected { get; private set; }
 
+        /// <summary>Vrai pendant le placement d'une construction : les clics ne sélectionnent pas de salle.</summary>
+        public bool Suspended { get; set; }
+
         /// <summary>Prévient que la salle sélectionnée a changé (null : aucune).</summary>
         public event Action<BaseRoomView> SelectionChanged;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(Camera cameraForClicks, BaseFloorController floorController, Material selectionMaterial)
+        public void Configure(Camera cameraForClicks, BaseFloorController floorController, BaseView view, Material selectionMaterial)
         {
+            baseView = view;
             viewCamera = cameraForClicks;
             floors = floorController;
             frameMaterial = selectionMaterial;
@@ -70,6 +76,10 @@ namespace DoorToHeaven.BaseManagement
             {
                 floors.FloorChanged += OnFloorChanged;
             }
+            if (baseView != null)
+            {
+                baseView.Rebuilding += OnBaseRebuilding;
+            }
         }
 
         private void OnDisable()
@@ -78,11 +88,15 @@ namespace DoorToHeaven.BaseManagement
             {
                 floors.FloorChanged -= OnFloorChanged;
             }
+            if (baseView != null)
+            {
+                baseView.Rebuilding -= OnBaseRebuilding;
+            }
         }
 
         private void Update()
         {
-            if (selectAction == null || pointerPositionAction == null || viewCamera == null || !selectAction.WasPressedThisFrame())
+            if (Suspended || selectAction == null || pointerPositionAction == null || viewCamera == null || !selectAction.WasPressedThisFrame())
             {
                 return;
             }
@@ -102,6 +116,12 @@ namespace DoorToHeaven.BaseManagement
         }
 
         private void OnFloorChanged(int floor)
+        {
+            Select(null);
+        }
+
+        /// <summary>Les salles vont être détruites et recréées : la sélection est effacée.</summary>
+        private void OnBaseRebuilding()
         {
             Select(null);
         }
@@ -134,6 +154,7 @@ namespace DoorToHeaven.BaseManagement
             }
             if (Selected == null || Selected.Room == null)
             {
+                frame.SetParent(transform, false); // le cadre ne doit pas être détruit avec la salle
                 frame.gameObject.SetActive(false);
                 return;
             }

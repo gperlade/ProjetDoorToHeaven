@@ -42,6 +42,20 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Fiches des salles de la base (une par type).")]
         [SerializeField] private RoomData[] rooms = Array.Empty<RoomData>();
 
+        [Header("Construction")]
+        [Tooltip("Prix du creusement d'un emplacement de roche, en dollars.")]
+        [SerializeField, Min(0)] private long digCost = 50000;
+        [Tooltip("Durée du creusement, en jours.")]
+        [SerializeField, Min(0)] private int digDays = 2;
+        [Tooltip("Prix d'un couloir (sur un emplacement creusé), en dollars.")]
+        [SerializeField, Min(0)] private long corridorCost = 25000;
+        [Tooltip("Durée de construction d'un couloir, en jours.")]
+        [SerializeField, Min(0)] private int corridorDays = 1;
+        [Tooltip("Part du prix d'une salle rendue quand on la démolit, en pourcentage.")]
+        [SerializeField, Range(0, 100)] private int demolishRefundPercent = 50;
+        [Tooltip("Durée d'une démolition, en heures. Le remboursement est versé à la fin.")]
+        [SerializeField, Min(0)] private int demolishHours = 6;
+
         [Header("Missions")]
         [Tooltip("Jours qui passent pendant une mission.")]
         [SerializeField, Min(0)] private int missionDurationDays = 1;
@@ -68,6 +82,10 @@ namespace DoorToHeaven.Campaign
         public string MissionScene => missionScene;
         public int SaveSlotCount => saveSlotCount;
         public RoomData[] Rooms => rooms;
+
+        /// <summary>Prix et durées du creusement et des couloirs, remboursement et durée des démolitions.</summary>
+        public ConstructionPrices ConstructionPrices => new ConstructionPrices(
+            digCost, digDays * BaseConstruction.HoursPerDay, corridorCost, corridorDays * BaseConstruction.HoursPerDay, demolishRefundPercent, demolishHours);
 
         /// <summary>Fiche d'un type de salle (null si elle manque).</summary>
         public RoomData FindRoom(RoomType type)

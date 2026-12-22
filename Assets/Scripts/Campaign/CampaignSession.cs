@@ -35,6 +35,16 @@ namespace DoorToHeaven.Campaign
             pendingSquad.Clear();
         }
 
+        /// <summary>Sauvegarde la partie dans son emplacement (rien pour une partie d'essai). Retourne false si rien n'est écrit.</summary>
+        public static bool Save(int slotCount)
+        {
+            if (Current == null || ActiveSlot <= 0)
+            {
+                return false;
+            }
+            return CampaignSaveSystem.CreateDefault(slotCount).Save(ActiveSlot, Current);
+        }
+
         /// <summary>Quitte la campagne (retour au menu principal).</summary>
         public static void End()
         {

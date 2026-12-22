@@ -109,16 +109,34 @@ namespace DoorToHeaven.Tests
             Assert.IsTrue(old.rooms == null || old.rooms.Count == 0);
 
             CampaignRules.EnsureBaseLayout(old);
-            Assert.AreEqual(BaseLayout.StartingFloorCount, old.floorCount);
-            Assert.AreEqual(6, old.rooms.Count);
+            Assert.AreEqual(BaseLayout.StartingFloorCount, old.facility.floorCount);
+            Assert.AreEqual(6, old.facility.rooms.Count);
 
-            old.rooms.RemoveAt(1);
+            old.facility.rooms.RemoveAt(1);
             CampaignRules.EnsureBaseLayout(old);
-            Assert.AreEqual(5, old.rooms.Count, "Une base qui a déjà des salles n'est pas modifiée.");
+            Assert.AreEqual(5, old.facility.rooms.Count, "Une base qui a déjà des salles n'est pas modifiée.");
 
             CampaignState copy = JsonUtility.FromJson<CampaignState>(JsonUtility.ToJson(old));
-            Assert.AreEqual(5, copy.rooms.Count);
-            Assert.AreEqual(RoomType.Infirmary, copy.rooms[1].type, "Les salles sont sauvegardées.");
+            Assert.AreEqual(5, copy.facility.rooms.Count);
+            Assert.AreEqual(RoomType.Infirmary, copy.facility.rooms[1].type, "Les salles sont sauvegardées.");
+        }
+
+        [Test]
+        public void Step27Save_RoomsMovedIntoFacility()
+        {
+            // Sauvegarde de l'étape 27 : salles et étages rangés directement dans la campagne.
+            CampaignState old = JsonUtility.FromJson<CampaignState>(
+                "{\"version\":1,\"startYear\":2027,\"startMonth\":1,\"startDay\":1,\"budget\":900000,\"floorCount\":3," +
+                "\"rooms\":[{\"type\":0,\"floor\":0,\"x\":2,\"z\":1},{\"type\":3,\"floor\":1,\"x\":5,\"z\":3}]}");
+
+            CampaignRules.EnsureBaseLayout(old);
+            Assert.AreEqual(3, old.facility.floorCount);
+            Assert.AreEqual(2, old.facility.rooms.Count, "Les salles de la sauvegarde sont reprises, pas remplacées.");
+            Assert.AreEqual(RoomType.Generator, old.facility.rooms[1].type);
+            Assert.AreEqual(0, old.rooms.Count, "L'ancien format est vidé.");
+
+            CampaignRules.EnsureBaseLayout(old);
+            Assert.AreEqual(2, old.facility.rooms.Count, "Reprise une seule fois.");
         }
 
         [Test]

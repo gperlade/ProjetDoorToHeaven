@@ -56,10 +56,16 @@ namespace DoorToHeaven.Campaign
         public int missionsLost;
         public List<SoldierRecord> soldiers = new List<SoldierRecord>();
 
-        /// <summary>Nombre d'étages de la base (3 au départ).</summary>
+        /// <summary>Heure du jour (0 à 23) : l'horloge de la base fait avancer le temps heure par heure.</summary>
+        public int hour;
+
+        /// <summary>La base : étages, salles, emplacements creusés, couloirs construits et chantiers.</summary>
+        public BaseFacility facility = new BaseFacility();
+
+        /// <summary>Ancien format (livraison 27) : nombre d'étages. Repris dans facility par CampaignRules.EnsureBaseLayout.</summary>
         public int floorCount;
 
-        /// <summary>Salles construites (les sauvegardes d'avant la vue de la base n'en ont pas : voir CampaignRules.EnsureBaseLayout).</summary>
+        /// <summary>Ancien format (livraison 27) : salles. Reprises dans facility par CampaignRules.EnsureBaseLayout, puis vidées.</summary>
         public List<BaseRoomRecord> rooms = new List<BaseRoomRecord>();
 
         /// <summary>Bilan de la dernière mission (vide avant la première).</summary>
@@ -69,7 +75,7 @@ namespace DoorToHeaven.Campaign
         public long savedAtUtcTicks;
 
         /// <summary>Date du jour dans la campagne.</summary>
-        public DateTime CurrentDate => new DateTime(startYear, startMonth, startDay).AddDays(day);
+        public DateTime CurrentDate => new DateTime(startYear, startMonth, startDay).AddDays(day).AddHours(hour);
 
         public int LivingSoldierCount
         {

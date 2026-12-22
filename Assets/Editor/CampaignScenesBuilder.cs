@@ -34,6 +34,8 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color OverlayColor = new Color(0.02f, 0.03f, 0.04f, 0.97f);
         private static readonly Color MenuButtonColor = new Color(0.12f, 0.30f, 0.42f, 0.95f);
         private static readonly Color SecondaryButtonColor = new Color(0.22f, 0.24f, 0.27f, 0.95f);
+        private static readonly Color DemolishButtonColor = new Color(0.45f, 0.14f, 0.10f, 0.95f);
+        private static readonly Color ActiveSpeedColor = new Color(0.85f, 0.62f, 0.18f, 0.95f);
 
         /// <summary>Soldats de départ (validé le 2026-12-22) : un de chaque classe, plus un Soldat (Assaut éclair) et un Scientifique.</summary>
         private static readonly (string name, string classAsset)[] StartingSoldiers =
@@ -138,11 +140,14 @@ namespace DoorToHeaven.EditorTools
         /// <summary>Fiches des salles de la base (ajoutées aux réglages s'il n'y en a pas encore).</summary>
         private static void EnsureRooms(CampaignSettings settings)
         {
+            // Toujours appelé : complète les fiches existantes (prix de construction ajoutés à l'étape 28).
+            RoomData[] rooms = BaseVisualsBuilder.GetOrCreateRooms();
             if (settings.Rooms != null && settings.Rooms.Length > 0)
             {
+                AssetDatabase.SaveAssets();
                 return;
             }
-            settings.SetRooms(BaseVisualsBuilder.GetOrCreateRooms());
+            settings.SetRooms(rooms);
             EditorUtility.SetDirty(settings);
             AssetDatabase.SaveAssets();
         }
@@ -232,7 +237,7 @@ namespace DoorToHeaven.EditorTools
             // Base 3D, construite au lancement d'après la partie en cours.
             BaseVisualsBuilder.SlotPrefabs slots = BaseVisualsBuilder.GetOrCreateSlotPrefabs();
             var baseView = new GameObject("BaseView").AddComponent<BaseView>();
-            baseView.Configure(settings, slots.Rock, slots.Corridor, slots.Elevator, slots.Stairs);
+            baseView.Configure(settings, slots.Rock, slots.Corridor, slots.Elevator, slots.Stairs, slots.Excavated, slots.Site);
             Rect area = baseView.GetFloorArea();
 
             // Caméra : la même que en combat (ZQSD, molette, A/E), limitée à l'étage regardé.
@@ -258,7 +263,12 @@ namespace DoorToHeaven.EditorTools
             var floors = controllers.AddComponent<BaseFloorController>();
             floors.Configure(baseView, cameraController);
             var selection = controllers.AddComponent<BaseRoomSelection>();
-            selection.Configure(camera, floors, BaseVisualsBuilder.GetOrCreateSelectionMaterial());
+            selection.Configure(camera, floors, baseView, BaseVisualsBuilder.GetOrCreateSelectionMaterial());
+            var clock = controllers.AddComponent<BaseClock>();
+            clock.Configure(settings);
+            var construction = controllers.AddComponent<BaseConstructionController>();
+            (Material previewValid, Material previewInvalid) = BaseVisualsBuilder.GetOrCreatePreviewMaterials();
+            construction.Configure(settings, baseView, floors, selection, clock, camera, previewValid, previewInvalid);
 
             Transform root = CreateCanvas("BaseCanvas", out Font font, out int uiLayer);
             const float margin = 30f;
@@ -312,7 +322,9 @@ namespace DoorToHeaven.EditorTools
             CombatTestSceneBuilder.StretchInParent(roomTitle.rectTransform, new Vector2(22f, 0f), new Vector2(-22f, -14f));
             Text roomDetails = CombatTestSceneBuilder.CreateUiText("RoomDetails", roomPanel, uiLayer, font, 21, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
             roomDetails.horizontalOverflow = HorizontalWrapMode.Wrap;
-            CombatTestSceneBuilder.StretchInParent(roomDetails.rectTransform, new Vector2(22f, 12f), new Vector2(-22f, -54f));
+            CombatTestSceneBuilder.StretchInParent(roomDetails.rectTransform, new Vector2(22f, 80f), new Vector2(-22f, -54f));
+            Button demolish = CombatTestSceneBuilder.CreateUiButton("DemolishButton", roomPanel, uiLayer, font, new Vector2(0.5f, 0f),
+                new Vector2(0f, 14f), new Vector2(390f, 54f), DemolishButtonColor, "DÉMOLIR", out Text demolishLabel, 22);
 
             // Bas, à droite : rapport de la dernière mission.
             RectTransform reportPanel = CombatTestSceneBuilder.CreateUiPanel("ReportPanel", root, uiLayer, new Vector2(1f, 0f),
@@ -330,9 +342,82 @@ namespace DoorToHeaven.EditorTools
             Button menu = CombatTestSceneBuilder.CreateUiButton("MainMenuButton", root, uiLayer, font, new Vector2(0f, 0f),
                 new Vector2(margin, margin), new Vector2(320f, 70f), SecondaryButtonColor, "MENU PRINCIPAL", out _, 24);
 
-            root.gameObject.AddComponent<BaseScreenView>().Configure(settings, date, budget, baseStats, soldiers, report, squad, save, launch, menu);
+            // Gauche, sous les soldats : vitesse du temps (étape 28).
+            RectTransform clockPanel = CombatTestSceneBuilder.CreateUiPanel("ClockPanel", root, uiLayer, new Vector2(0f, 1f),
+                new Vector2(margin, -margin - 572f), new Vector2(520f, 76f), panelColor);
+            Text clockTitle = CombatTestSceneBuilder.CreateUiText("ClockTitle", clockPanel, uiLayer, font, 22, FontStyle.Bold, TextAnchor.MiddleLeft, "TEMPS");
+            CombatTestSceneBuilder.StretchInParent(clockTitle.rectTransform, new Vector2(22f, 0f), new Vector2(-22f, 0f));
+            var speedButtons = new Button[BaseClock.SpeedLabels.Length];
+            for (int i = 0; i < speedButtons.Length; i++)
+            {
+                speedButtons[i] = CombatTestSceneBuilder.CreateUiButton("SpeedButton_" + i, clockPanel, uiLayer, font, new Vector2(0f, 0.5f),
+                    new Vector2(120f + i * 98f, 0f), new Vector2(90f, 50f), SecondaryButtonColor, BaseClock.SpeedLabels[i], out _, 20);
+            }
+
+            // Gauche, sous le temps : chantiers en cours.
+            RectTransform projectsPanel = CombatTestSceneBuilder.CreateUiPanel("ProjectsPanel", root, uiLayer, new Vector2(0f, 1f),
+                new Vector2(margin, -margin - 664f), new Vector2(520f, 230f), panelColor);
+            Text projectsTitle = CombatTestSceneBuilder.CreateUiText("ProjectsTitle", projectsPanel, uiLayer, font, 24, FontStyle.Bold, TextAnchor.UpperLeft, "CHANTIERS");
+            CombatTestSceneBuilder.StretchInParent(projectsTitle.rectTransform, new Vector2(22f, 0f), new Vector2(-22f, -12f));
+            Text projects = CombatTestSceneBuilder.CreateUiText("ProjectsLabel", projectsPanel, uiLayer, font, 20, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            projects.verticalOverflow = VerticalWrapMode.Truncate;
+            CombatTestSceneBuilder.StretchInParent(projects.rectTransform, new Vector2(22f, 56f), new Vector2(-22f, -48f));
+            Text projectMessage = CombatTestSceneBuilder.CreateUiText("ProjectMessage", projectsPanel, uiLayer, font, 20, FontStyle.Bold, TextAnchor.LowerLeft, string.Empty);
+            CombatTestSceneBuilder.StretchInParent(projectMessage.rectTransform, new Vector2(22f, 8f), new Vector2(-22f, 0f));
+
+            // Bas, au milieu : CONSTRUIRE et la liste des constructions (cachée), au-dessus.
+            Button build = CombatTestSceneBuilder.CreateUiButton("BuildButton", root, uiLayer, font, new Vector2(0.5f, 0f),
+                new Vector2(0f, margin), new Vector2(380f, 80f), MenuButtonColor, "CONSTRUIRE", out Text buildLabel, 30);
+            Text buildHint = CombatTestSceneBuilder.CreateUiText("BuildHint", root, uiLayer, font, 20, FontStyle.Normal, TextAnchor.LowerCenter, string.Empty);
+            buildHint.color = CombatTestSceneBuilder.HintTextColor;
+            PlaceText(buildHint, new Vector2(0.5f, 0f), new Vector2(0f, margin + 88f), new Vector2(900f, 30f));
+            RectTransform buildList = CombatTestSceneBuilder.CreateUiPanel("BuildListPanel", root, uiLayer, new Vector2(0.5f, 0f),
+                new Vector2(0f, margin + 126f), new Vector2(600f, 360f), OverlayColor);
+            Text buildListTitle = CombatTestSceneBuilder.CreateUiText("BuildListTitle", buildList, uiLayer, font, 24, FontStyle.Bold, TextAnchor.UpperCenter, "CONSTRUCTIONS");
+            CombatTestSceneBuilder.StretchInParent(buildListTitle.rectTransform, Vector2.zero, new Vector2(0f, -12f));
+            var entries = new GameObject("Entries", typeof(RectTransform)) { layer = uiLayer };
+            var entriesRect = (RectTransform)entries.transform;
+            entriesRect.SetParent(buildList, false);
+            CombatTestSceneBuilder.StretchInParent(entriesRect, new Vector2(20f, 16f), new Vector2(-20f, -52f));
+            var layout = entries.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = 8f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            Button entryTemplate = CombatTestSceneBuilder.CreateUiButton("EntryTemplate", entriesRect, uiLayer, font, new Vector2(0.5f, 1f),
+                Vector2.zero, new Vector2(560f, 50f), SecondaryButtonColor, "—", out Text entryLabel, 22);
+            entryLabel.fontStyle = FontStyle.Normal;
+            entryTemplate.gameObject.AddComponent<LayoutElement>().preferredHeight = 50f;
+
+            // Fenêtre de validation (creuser, démolir), par-dessus tout, cachée au départ.
+            var confirmPanel = new GameObject("ConfirmPanel", typeof(RectTransform)) { layer = uiLayer };
+            var confirmRect = (RectTransform)confirmPanel.transform;
+            confirmRect.SetParent(root, false);
+            CombatTestSceneBuilder.StretchInParent(confirmRect, Vector2.zero, Vector2.zero);
+            confirmPanel.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.6f);
+            RectTransform confirmBox = CombatTestSceneBuilder.CreateUiPanel("ConfirmBox", confirmRect, uiLayer, new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(820f, 300f), OverlayColor);
+            Text confirmMessage = CombatTestSceneBuilder.CreateUiText("ConfirmMessage", confirmBox, uiLayer, font, 28, FontStyle.Normal, TextAnchor.MiddleCenter, string.Empty);
+            confirmMessage.horizontalOverflow = HorizontalWrapMode.Wrap;
+            CombatTestSceneBuilder.StretchInParent(confirmMessage.rectTransform, new Vector2(30f, 100f), new Vector2(-30f, -20f));
+            Button confirmButton = CombatTestSceneBuilder.CreateUiButton("ConfirmButton", confirmBox, uiLayer, font, new Vector2(0.5f, 0f),
+                new Vector2(-150f, 26f), new Vector2(260f, 70f), MenuButtonColor, "VALIDER", out _, 26);
+            Button cancelButton = CombatTestSceneBuilder.CreateUiButton("CancelButton", confirmBox, uiLayer, font, new Vector2(0.5f, 0f),
+                new Vector2(150f, 26f), new Vector2(260f, 70f), SecondaryButtonColor, "ANNULER", out _, 26);
+
+            root.gameObject.AddComponent<BaseScreenView>().Configure(settings, date, budget, baseStats, soldiers, report, squad, save, launch, menu,
+                clock, construction);
             root.gameObject.AddComponent<BaseFloorHud>().Configure(floors, floorLabel, upButton, downButton);
-            root.gameObject.AddComponent<RoomDetailsHud>().Configure(selection, roomPanel.gameObject, roomTitle, roomDetails);
+            root.gameObject.AddComponent<RoomDetailsHud>().Configure(selection, roomPanel.gameObject, roomTitle, roomDetails,
+                settings, construction, demolish, demolishLabel);
+            root.gameObject.AddComponent<ClockHud>().Configure(clock, speedButtons, SecondaryButtonColor, ActiveSpeedColor);
+            root.gameObject.AddComponent<ProjectsHud>().Configure(clock, construction, baseView, projects, projectMessage);
+            root.gameObject.AddComponent<BuildMenuHud>().Configure(settings, construction, build, buildLabel, buildList.gameObject,
+                entriesRect, entryTemplate, buildHint);
+            root.gameObject.AddComponent<ConfirmDialogHud>().Configure(construction, confirmPanel, confirmMessage, confirmButton, cancelButton);
+            // La fenêtre de validation doit être dessinée en dernier (par-dessus les autres panneaux).
+            confirmRect.SetAsLastSibling();
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -405,8 +490,13 @@ namespace DoorToHeaven.EditorTools
         /// <summary>Met la scène à cette position dans la liste de build (ajoutée si absente, déplacée sinon).</summary>
         private static void PlaceSceneInBuildSettings(string scenePath, int index)
         {
+            // Une scène régénérée a un nouvel identifiant (GUID) : Unity ne voit pas le changement si l'entrée est remplacée
+            // en une fois. On retire d'abord l'ancienne entrée (première affectation), puis on ajoute la nouvelle.
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            scenes.RemoveAll(buildScene => buildScene.path == scenePath);
+            if (scenes.RemoveAll(buildScene => buildScene.path == scenePath) > 0)
+            {
+                EditorBuildSettings.scenes = scenes.ToArray();
+            }
             var sceneGuid = new GUID(AssetDatabase.AssetPathToGUID(scenePath));
             scenes.Insert(Mathf.Clamp(index, 0, scenes.Count), new EditorBuildSettingsScene(sceneGuid, true));
             EditorBuildSettings.scenes = scenes.ToArray();

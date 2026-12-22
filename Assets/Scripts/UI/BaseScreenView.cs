@@ -13,7 +13,8 @@ namespace DoorToHeaven.UI
     /// <summary>
     /// Panneaux d'information de la base (scène Base), par-dessus la vue 3D : date, budget, énergie et lits,
     /// liste des soldats, bilan de la dernière mission, bouton « Composer la porte » (départ en mission) et retour au menu.
-    /// La partie est sauvegardée automatiquement (nouvelle partie, fin de mission) : il n'y a pas de bouton « Sauvegarder ».
+    /// La partie est sauvegardée automatiquement (nouvelle partie, construction, fin de chantier, départ en mission, retour au menu) :
+    /// il n'y a pas de bouton « Sauvegarder ».
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class BaseScreenView : MonoBehaviour
@@ -33,13 +34,17 @@ namespace DoorToHeaven.UI
         [SerializeField] private Text saveLabel;
         [SerializeField] private Button launchButton;
         [SerializeField] private Button menuButton;
+        [SerializeField] private BaseClock clock;
+        [SerializeField] private BaseConstructionController construction;
 
         private readonly List<int> nextSquad = new List<int>();
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(CampaignSettings campaignSettings, Text date, Text budget, Text baseStats, Text soldiers, Text report, Text squad, Text save,
-            Button launch, Button menu)
+            Button launch, Button menu, BaseClock baseClock, BaseConstructionController constructionController)
         {
+            clock = baseClock;
+            construction = constructionController;
             settings = campaignSettings;
             dateLabel = date;
             budgetLabel = budget;
@@ -118,12 +123,28 @@ namespace DoorToHeaven.UI
         {
             launchButton?.onClick.AddListener(LaunchMission);
             menuButton?.onClick.AddListener(BackToMenu);
+            if (clock != null)
+            {
+                clock.TimeAdvanced += Refresh;
+            }
+            if (construction != null)
+            {
+                construction.Changed += Refresh;
+            }
         }
 
         private void OnDisable()
         {
             launchButton?.onClick.RemoveListener(LaunchMission);
             menuButton?.onClick.RemoveListener(BackToMenu);
+            if (clock != null)
+            {
+                clock.TimeAdvanced -= Refresh;
+            }
+            if (construction != null)
+            {
+                construction.Changed -= Refresh;
+            }
         }
 
         private void Start()
@@ -137,10 +158,10 @@ namespace DoorToHeaven.UI
             nextSquad.Clear();
             nextSquad.AddRange(CampaignRules.ChooseMissionSquad(state, settings.MissionSquadSize));
 
-            SetText(dateLabel, CampaignRules.FormatDate(state.CurrentDate));
+            SetText(dateLabel, CampaignRules.FormatDate(state.CurrentDate) + " — " + CampaignRules.FormatTime(state.CurrentDate));
             SetText(budgetLabel, "Budget : " + CampaignRules.FormatBudget(state.budget));
-            BaseRules.GetEnergy(state.rooms, settings.FindRoom, out int produced, out int consumed);
-            int beds = BaseRules.GetCapacity(state.rooms, RoomType.Barracks, settings.FindRoom);
+            BaseRules.GetEnergy(state.facility.rooms, settings.FindRoom, out int produced, out int consumed);
+            int beds = BaseRules.GetCapacity(state.facility.rooms, RoomType.Barracks, settings.FindRoom);
             SetText(baseStatsLabel, BaseRules.FormatEnergy(produced, consumed) + "\n" + BaseRules.FormatBeds(state.LivingSoldierCount, beds));
             SetText(soldiersLabel, FormatSoldierList(state, GetClassName, nextSquad));
             SetText(reportLabel, "Dernière mission : " + CampaignRules.FormatMissionReport(state, state.lastMission));
@@ -166,14 +187,24 @@ namespace DoorToHeaven.UI
             {
                 return;
             }
+            SaveNow();
             CampaignSession.BeginMission(nextSquad);
             SceneManager.LoadScene(settings.MissionScene);
         }
 
         private void BackToMenu()
         {
+            SaveNow();
             CampaignSession.End();
             SceneManager.LoadScene(settings.MainMenuScene);
+        }
+
+        private void SaveNow()
+        {
+            if (CampaignSession.ActiveSlot > 0 && !CampaignSession.Save(settings.SaveSlotCount))
+            {
+                Debug.LogWarning(LogPrefix + "La sauvegarde automatique a échoué.", this);
+            }
         }
 
         private static void SetText(Text label, string value)

@@ -547,6 +547,31 @@ Vision d'ensemble et étapes : DevelopmentPlan.md, Phase 8.
 - Valeurs proposées (modifiables dans les fiches `Assets/Data/Rooms`) : caserne 8 lits, énergie −2 ; armurerie −2 ; infirmerie 2 lits, −2 ; générateur +12 ; salle de la porte −4 ; commandement −1. Total au départ : 11 / 12. L'effet de l'énergie (limite ou simple information) sera décidé avec la construction.
 - Interface : la vue 3D remplace l'écran provisoire. En haut au milieu, « COMPOSER LA PORTE » (départ en mission) et l'équipe ; en haut à gauche, date, budget, énergie et lits (« Lits : 6 / 8 ») ; à gauche, les soldats ; en haut à droite, l'étage ; à droite, la fiche de la salle ; en bas à droite, le rapport ; en bas à gauche, le menu principal.
 
+### Construction (validé le 2026-12-22)
+
+- Deux temps : on **creuse** d'abord la roche (prix et durée), puis on **construit** un couloir ou une salle sur l'emplacement creusé.
+- Creuser : un emplacement de roche voisin (pas en diagonale) d'un espace déjà ouvert (couloir, ascenseur, escalier, salle ou emplacement creusé). En survolant la roche, un symbole (une pioche dans un cadre carré) s'affiche à plat, directement sur la case, sans animation : vert si c'est possible (avec le prix et la durée au-dessus), rouge avec la raison sinon. Un clic demande de valider (« Creuser cet emplacement ? Coût — Durée »).
+- Couloirs : constructibles, sur un emplacement creusé voisin d'un couloir, de l'ascenseur ou de l'escalier. Ils prolongent la circulation.
+- Salles : sur des emplacements creusés, dont au moins un touche un couloir (ou l'ascenseur, l'escalier). Une même salle peut être construite plusieurs fois ; la salle de la porte et la salle de commandement sont uniques (ni construites une deuxième fois, ni démolies). D'autres types de salles viendront.
+- Énergie : une salle qui consomme de l'énergie est refusée s'il n'en reste pas assez (les salles en chantier comptent déjà) ; le générateur se construit toujours. Un générateur en chantier ne produit rien avant d'être terminé.
+- Pas de limite au nombre de chantiers en même temps. Le prix est payé au lancement du chantier ; un chantier (démolition comprise) ne peut pas être annulé.
+- Démolir une salle (bouton DÉMOLIR de sa fiche, avec validation) prend 6 heures. Pendant ce temps, la salle est remplacée par un chantier « Démolition » (elle compte encore pour l'énergie et les lits) ; à la fin, 50 % de son prix est rendu et ses emplacements redeviennent creusés.
+- Interface : bouton **CONSTRUIRE** en bas au milieu, qui ouvre la liste (couloir, puis chaque salle avec prix, durée et énergie). Un choix affiche un cadre vert (possible) ou rouge (impossible, avec la raison) sous la souris ; clic gauche pour lancer le chantier, clic droit ou Échap pour annuler (le bouton devient ANNULER). Le mode couloir reste actif après un clic, pour en poser plusieurs ; une salle posée termine le placement. Pas de validation pour un couloir ou une salle (seulement pour creuser et démolir).
+- Chantiers : affichés dans la base (balisage, échafaudage) avec leur nom et le temps restant ; liste « CHANTIERS » à gauche (nom, étage, temps restant).
+- Temps (comme XCOM) : à la base, le temps passe heure par heure ; boutons PAUSE, ×1 (1 heure par seconde), ×6, ×24 (1 jour par seconde) ; ×1 au départ. Quand un chantier se termine, le temps se met en pause avec un message. La date affiche l'heure (« 1 janvier 2027 — 14 h 00 »). Les chantiers avancent aussi pendant les missions (1 jour par mission).
+- Sauvegarde automatique : en plus de la nouvelle partie et de la fin de mission, à chaque chantier lancé ou terminé, démolition, départ en mission, retour au menu et fermeture du jeu.
+- Valeurs proposées (modifiables : `Assets/Data/Campaign/CampaignSettings.asset` pour le creusement, les couloirs et le remboursement ; fiches `Assets/Data/Rooms` pour les salles) :
+
+| Construction | Prix | Durée |
+|---|---|---|
+| Creuser un emplacement | 50 000 $ | 2 jours |
+| Couloir | 25 000 $ | 1 jour |
+| Caserne | 150 000 $ | 5 jours |
+| Armurerie | 120 000 $ | 4 jours |
+| Infirmerie | 180 000 $ | 6 jours |
+| Générateur | 200 000 $ | 6 jours |
+| Démolition | rend 50 % du prix (à la fin) | 6 heures |
+
 ## Interface
 
 - Informations affichées : nom du soldat sélectionné, ses points d'action restants, numéro du tour, bouton « Fin de tour ».

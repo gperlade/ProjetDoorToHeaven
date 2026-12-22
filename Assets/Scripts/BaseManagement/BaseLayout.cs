@@ -12,7 +12,9 @@ namespace DoorToHeaven.BaseManagement
         Corridor = 1,
         Elevator = 2,
         Stairs = 3,
-        Room = 4
+        Room = 4,
+        /// <summary>Emplacement creusé, encore vide : on peut y construire un couloir ou une salle.</summary>
+        Excavated = 5
     }
 
     /// <summary>Une salle construite, telle qu'elle est sauvegardée : type, étage (0 = le plus haut) et coin (colonne, rangée).</summary>
@@ -81,6 +83,37 @@ namespace DoorToHeaven.BaseManagement
                 return BaseSlotKind.Rock;
             }
             return column == ElevatorColumn ? BaseSlotKind.Elevator : column == StairsColumn ? BaseSlotKind.Stairs : BaseSlotKind.Corridor;
+        }
+
+        /// <summary>Ce qui occupe l'emplacement dans la base complète : circulation (fixe ou construite), salle, creusé ou roche.</summary>
+        public static BaseSlotKind GetSlotKind(BaseFacility facility, int floor, int column, int row)
+        {
+            BaseSlotKind fixedKind = GetFixedKind(column, row);
+            if (fixedKind != BaseSlotKind.Rock || facility == null)
+            {
+                return fixedKind;
+            }
+            if (FindRoomAt(facility.rooms, floor, column, row) != null)
+            {
+                return BaseSlotKind.Room;
+            }
+            if (facility.HasBuiltCorridor(floor, column, row))
+            {
+                return BaseSlotKind.Corridor;
+            }
+            return facility.IsExcavated(floor, column, row) ? BaseSlotKind.Excavated : BaseSlotKind.Rock;
+        }
+
+        /// <summary>Vrai pour un emplacement de circulation : couloir (fixe ou construit), ascenseur ou escalier.</summary>
+        public static bool IsCirculation(BaseSlotKind kind)
+        {
+            return kind == BaseSlotKind.Corridor || kind == BaseSlotKind.Elevator || kind == BaseSlotKind.Stairs;
+        }
+
+        /// <summary>Salles qu'on ne peut avoir qu'une fois (validé le 2026-12-22) : la salle de la porte et la salle de commandement.</summary>
+        public static bool IsUnique(RoomType type)
+        {
+            return type == RoomType.GateRoom || type == RoomType.CommandCenter;
         }
 
         /// <summary>Ce qui occupe l'emplacement : circulation, salle ou roche.</summary>

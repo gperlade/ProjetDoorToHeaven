@@ -30,6 +30,8 @@ namespace DoorToHeaven.EditorTools
             public GameObject Corridor;
             public GameObject Elevator;
             public GameObject Stairs;
+            public GameObject Excavated;
+            public GameObject Site;
         }
 
         private sealed class Palette
@@ -46,6 +48,14 @@ namespace DoorToHeaven.EditorTools
                 CombatTestSceneBuilder.FindShaderOrThrow("Universal Render Pipeline/Unlit"), new Color(1f, 0.82f, 0.25f));
         }
 
+        /// <summary>Matériaux de l'aperçu de construction : vert (possible) et rouge (impossible).</summary>
+        internal static (Material valid, Material invalid) GetOrCreatePreviewMaterials()
+        {
+            Shader unlit = CombatTestSceneBuilder.FindShaderOrThrow("Universal Render Pipeline/Unlit");
+            return (CombatTestSceneBuilder.GetOrCreateMaterial("M_Base_PreviewValid", unlit, new Color(0.30f, 0.95f, 0.40f)),
+                CombatTestSceneBuilder.GetOrCreateMaterial("M_Base_PreviewInvalid", unlit, new Color(0.95f, 0.25f, 0.20f)));
+        }
+
         internal static SlotPrefabs GetOrCreateSlotPrefabs()
         {
             EnsureFolders();
@@ -55,11 +65,17 @@ namespace DoorToHeaven.EditorTools
                 Rock = GetOrCreatePrefab("Slot_Rock", root => Box(root, "Rock", new Vector3(S / 2f, 1.25f, S / 2f), new Vector3(S, 2.5f, S), colors.Rock)),
                 Corridor = GetOrCreatePrefab("Slot_Corridor", root => BuildCorridor(root, colors)),
                 Elevator = GetOrCreatePrefab("Slot_Elevator", root => BuildElevator(root, colors)),
-                Stairs = GetOrCreatePrefab("Slot_Stairs", root => BuildStairs(root, colors))
+                Stairs = GetOrCreatePrefab("Slot_Stairs", root => BuildStairs(root, colors)),
+                Excavated = GetOrCreatePrefab("Slot_Excavated", root => BuildExcavated(root, colors)),
+                Site = GetOrCreatePrefab("Slot_Site", root => BuildSite(root, colors))
             };
         }
 
-        /// <summary>Les 6 fiches de salles (valeurs proposées le 2026-12-22, modifiables dans l'Inspector).</summary>
+        /// <summary>
+        /// Les 6 fiches de salles (valeurs proposées le 2026-12-22, modifiables dans l'Inspector).
+        /// Prix et durées de construction (étape 28) : caserne 150 000 $ / 5 j, armurerie 120 000 $ / 4 j,
+        /// infirmerie 180 000 $ / 6 j, générateur 200 000 $ / 6 j ; la porte et le commandement ne se construisent pas.
+        /// </summary>
         internal static RoomData[] GetOrCreateRooms()
         {
             EnsureFolders();
@@ -68,22 +84,22 @@ namespace DoorToHeaven.EditorTools
             {
                 GetOrCreateRoom(RoomType.Barracks, "Caserne",
                     "Logement des soldats. Le nombre de lits limite le nombre de soldats de la base (recrutement).",
-                    8, "lits", -2, new Color(0.36f, 0.40f, 0.32f), root => BuildBarracks(root, colors)),
+                    8, "lits", -2, 150000, 5, new Color(0.36f, 0.40f, 0.32f), root => BuildBarracks(root, colors)),
                 GetOrCreateRoom(RoomType.Armory, "Armurerie",
                     "Stock des armes, armures et grenades. Les soldats y sont équipés avant une mission.",
-                    0, string.Empty, -2, new Color(0.42f, 0.36f, 0.30f), root => BuildArmory(root, colors)),
+                    0, string.Empty, -2, 120000, 4, new Color(0.42f, 0.36f, 0.30f), root => BuildArmory(root, colors)),
                 GetOrCreateRoom(RoomType.Infirmary, "Infirmerie",
                     "Soins des soldats blessés au retour de mission.",
-                    2, "lits", -2, new Color(0.55f, 0.62f, 0.66f), root => BuildInfirmary(root, colors)),
+                    2, "lits", -2, 180000, 6, new Color(0.55f, 0.62f, 0.66f), root => BuildInfirmary(root, colors)),
                 GetOrCreateRoom(RoomType.Generator, "Générateur",
                     "Produit l'énergie de la base. Chaque salle en consomme.",
-                    0, string.Empty, 12, new Color(0.40f, 0.34f, 0.22f), root => BuildGenerator(root, colors)),
+                    0, string.Empty, 12, 200000, 6, new Color(0.40f, 0.34f, 0.22f), root => BuildGenerator(root, colors)),
                 GetOrCreateRoom(RoomType.GateRoom, "Salle de la porte",
                     "La porte des étoiles : départ et retour des missions.",
-                    0, string.Empty, -4, new Color(0.30f, 0.33f, 0.40f), root => BuildGateRoom(root, colors)),
+                    0, string.Empty, -4, 0, 0, new Color(0.30f, 0.33f, 0.40f), root => BuildGateRoom(root, colors)),
                 GetOrCreateRoom(RoomType.CommandCenter, "Salle de commandement",
                     "Composition des adresses, suivi des missions, rapports et budget.",
-                    0, string.Empty, -1, new Color(0.25f, 0.32f, 0.38f), root => BuildCommandCenter(root, colors))
+                    0, string.Empty, -1, 0, 0, new Color(0.25f, 0.32f, 0.38f), root => BuildCommandCenter(root, colors))
             };
         }
 
@@ -92,7 +108,7 @@ namespace DoorToHeaven.EditorTools
         // ------------------------------------------------------------------
 
         private static RoomData GetOrCreateRoom(RoomType type, string name, string description, int capacity, string capacityLabel,
-            int energy, Color floorColor, Action<GameObject> buildInterior)
+            int energy, long buildCost, int buildDays, Color floorColor, Action<GameObject> buildInterior)
         {
             string path = RoomsDataFolder + "/Room_" + type + ".asset";
             var room = AssetDatabase.LoadAssetAtPath<RoomData>(path);
@@ -112,11 +128,18 @@ namespace DoorToHeaven.EditorTools
                     room.SetInteriorPrefab(interior);
                     EditorUtility.SetDirty(room);
                 }
+                // Fiche créée avant l'étape 28 : on ajoute le prix de construction (un prix déjà réglé est gardé).
+                if (room.BuildCost <= 0 && buildCost > 0)
+                {
+                    room.SetConstruction(buildCost, buildDays);
+                    EditorUtility.SetDirty(room);
+                }
                 return room;
             }
 
             room = ScriptableObject.CreateInstance<RoomData>();
             room.Configure(type, name, description, capacity, capacityLabel, energy, floorColor, interior);
+            room.SetConstruction(buildCost, buildDays);
             AssetDatabase.CreateAsset(room, path);
             Debug.Log(LogPrefix + "Fiche de salle créée : " + path);
             return room;
@@ -247,6 +270,48 @@ namespace DoorToHeaven.EditorTools
             Box(root, "Stripe_S", new Vector3(S / 2f, FloorTop + 0.01f, 1.2f), new Vector3(S, 0.02f, 0.12f), colors.Stripe);
             Box(root, "Stripe_N", new Vector3(S / 2f, FloorTop + 0.01f, S - 1.2f), new Vector3(S, 0.02f, 0.12f), colors.Stripe);
             Box(root, "Lamp", new Vector3(S / 2f, 2.6f, S / 2f), new Vector3(1.6f, 0.08f, 0.3f), colors.Glow);
+        }
+
+        /// <summary>Emplacement creusé, encore vide : sol de roche brute, gravats dans les coins, bord de roche bas.</summary>
+        private static void BuildExcavated(GameObject root, Palette colors)
+        {
+            Box(root, "Ground", new Vector3(S / 2f, 0.05f, S / 2f), new Vector3(S, 0.1f, S), colors.Rock);
+            foreach ((float x, float z, float size) in new[] { (0.8f, 0.9f, 0.9f), (5.1f, 0.7f, 0.6f), (5.2f, 5.0f, 1.0f), (1.0f, 5.2f, 0.5f), (1.6f, 1.5f, 0.4f) })
+            {
+                GameObject rubble = Box(root, "Rubble", new Vector3(x, size / 2f, z), new Vector3(size, size, size * 0.8f), colors.Rock);
+                rubble.transform.localRotation = Quaternion.Euler(0f, x * 40f, 12f);
+            }
+            // Projecteur de chantier : on voit que l'emplacement est prêt.
+            Box(root, "LightPost", new Vector3(0.4f, 1f, 3f), new Vector3(0.12f, 2f, 0.12f), colors.DarkMetal);
+            Box(root, "LightLamp", new Vector3(0.55f, 2f, 3f), new Vector3(0.3f, 0.2f, 0.4f), colors.Glow);
+        }
+
+        /// <summary>Chantier en cours : dalle, bordure jaune et noire, échafaudage, caisses et projecteur.</summary>
+        private static void BuildSite(GameObject root, Palette colors)
+        {
+            Box(root, "Ground", new Vector3(S / 2f, 0.05f, S / 2f), new Vector3(S, 0.1f, S), colors.Concrete);
+            // Bordure de balisage : alternance jaune / noir.
+            const int segments = 6;
+            float segment = S / segments;
+            for (int i = 0; i < segments; i++)
+            {
+                Material color = i % 2 == 0 ? colors.Stripe : colors.DarkMetal;
+                float offset = segment * (i + 0.5f);
+                Box(root, "Barrier_S" + i, new Vector3(offset, 0.5f, 0.15f), new Vector3(segment, 0.15f, 0.08f), color);
+                Box(root, "Barrier_N" + i, new Vector3(offset, 0.5f, S - 0.15f), new Vector3(segment, 0.15f, 0.08f), color);
+                Box(root, "Barrier_W" + i, new Vector3(0.15f, 0.5f, offset), new Vector3(0.08f, 0.15f, segment), color);
+                Box(root, "Barrier_E" + i, new Vector3(S - 0.15f, 0.5f, offset), new Vector3(0.08f, 0.15f, segment), color);
+            }
+            // Échafaudage : 4 poteaux et 2 planchers.
+            foreach ((float x, float z) in new[] { (1.5f, 1.5f), (4.5f, 1.5f), (1.5f, 4.5f), (4.5f, 4.5f) })
+            {
+                Box(root, "ScaffoldPost", new Vector3(x, 1.25f, z), new Vector3(0.1f, 2.5f, 0.1f), colors.Metal);
+            }
+            Box(root, "ScaffoldDeck", new Vector3(3f, 1.2f, 3f), new Vector3(3.1f, 0.08f, 3.1f), colors.Wood);
+            Box(root, "ScaffoldTop", new Vector3(3f, 2.4f, 3f), new Vector3(3.1f, 0.08f, 3.1f), colors.Wood);
+            Box(root, "Crate1", new Vector3(0.9f, 0.35f, 4.9f), new Vector3(0.7f, 0.6f, 0.7f), colors.Olive);
+            Box(root, "Crate2", new Vector3(5.0f, 0.35f, 1.0f), new Vector3(0.8f, 0.6f, 0.6f), colors.Olive);
+            Box(root, "WarningLight", new Vector3(1.5f, 2.6f, 1.5f), new Vector3(0.3f, 0.3f, 0.3f), colors.Glow); // dans un coin : pas derrière le texte du chantier
         }
 
         private static void BuildElevator(GameObject root, Palette colors)

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace DoorToHeaven.BaseManagement
@@ -30,6 +31,13 @@ namespace DoorToHeaven.BaseManagement
         [SerializeField] private string capacityLabel = string.Empty;
         [Tooltip("Énergie : positive si la salle en produit (générateur), négative si elle en consomme.")]
         [SerializeField] private int energy;
+        [Header("Construction")]
+        [Tooltip("Prix de construction, en dollars (sur des emplacements déjà creusés).")]
+        [SerializeField, Min(0)] private long buildCost;
+        [Tooltip("Durée de construction, en jours.")]
+        [SerializeField, Min(0)] private int buildDays;
+
+        [Header("Présentation")]
         [Tooltip("Couleur du sol de la salle.")]
         [SerializeField] private Color floorColor = Color.gray;
         [Tooltip("Intérieur de la salle (prefab posé par BaseView, origine au coin de la salle).")]
@@ -43,6 +51,9 @@ namespace DoorToHeaven.BaseManagement
         public int Energy => energy;
         public Color FloorColor => floorColor;
         public GameObject InteriorPrefab => interiorPrefab;
+        public long BuildCost => buildCost;
+        public int BuildDays => buildDays;
+        public bool IsUnique => BaseLayout.IsUnique(type);
         public Vector2Int Size => BaseLayout.GetRoomSize(type);
 
         /// <summary>Réglages appliqués par les outils d'éditeur (création automatique des salles).</summary>
@@ -62,6 +73,13 @@ namespace DoorToHeaven.BaseManagement
         public void SetInteriorPrefab(GameObject interior)
         {
             interiorPrefab = interior;
+        }
+
+        /// <summary>Outils d'éditeur et tests : prix et durée de construction.</summary>
+        public void SetConstruction(long cost, int days)
+        {
+            buildCost = Math.Max(0, cost);
+            buildDays = Math.Max(0, days);
         }
     }
 }

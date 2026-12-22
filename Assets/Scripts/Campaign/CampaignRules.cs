@@ -50,7 +50,8 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>
-        /// Base de départ (3 étages, 6 salles) pour une nouvelle partie, ou pour une sauvegarde plus ancienne que la vue de la base.
+        /// Base de départ (3 étages, 6 salles) pour une nouvelle partie. Une sauvegarde de la livraison 27 (salles rangées
+        /// directement dans la campagne) est reprise dans facility ; une sauvegarde plus ancienne reçoit la base de départ.
         /// Une base qui a déjà des salles n'est pas modifiée.
         /// </summary>
         public static void EnsureBaseLayout(CampaignState state)
@@ -59,15 +60,41 @@ namespace DoorToHeaven.Campaign
             {
                 return;
             }
-            state.rooms ??= new List<BaseRoomRecord>();
-            if (state.floorCount < 1)
+            state.facility ??= new BaseFacility();
+            BaseFacility facility = state.facility;
+            facility.EnsureLists();
+            state.hour = Math.Clamp(state.hour, 0, BaseConstruction.HoursPerDay - 1);
+
+            if (facility.floorCount < 1)
             {
-                state.floorCount = BaseLayout.StartingFloorCount;
+                facility.floorCount = state.floorCount > 0 ? state.floorCount : BaseLayout.StartingFloorCount;
             }
-            if (state.rooms.Count == 0)
+            if (facility.rooms.Count == 0)
             {
-                state.rooms.AddRange(BaseLayout.CreateStartingRooms());
+                bool hasOldRooms = state.rooms != null && state.rooms.Count > 0;
+                facility.rooms.AddRange(hasOldRooms ? state.rooms : BaseLayout.CreateStartingRooms());
             }
+            // L'ancien format n'est plus utilisé : il est vidé pour ne pas être repris deux fois.
+            state.rooms = new List<BaseRoomRecord>();
+            state.floorCount = 0;
+        }
+
+        /// <summary>
+        /// Fait passer le temps (heures) : la date avance, les chantiers progressent, les démolitions terminées sont remboursées.
+        /// Les chantiers terminés sont ajoutés à completed (peut être null).
+        /// </summary>
+        public static void AdvanceHours(CampaignState state, int hours, List<BaseProject> completed)
+        {
+            if (state == null || hours <= 0)
+            {
+                return;
+            }
+            EnsureBaseLayout(state);
+            // Les démolitions terminées rapportent leur remboursement.
+            state.budget += BaseConstruction.Progress(state.facility, hours, completed);
+            int totalHours = state.hour + hours;
+            state.day += totalHours / BaseConstruction.HoursPerDay;
+            state.hour = totalHours % BaseConstruction.HoursPerDay;
         }
 
         public static SoldierRecord AddSoldier(CampaignState state, string name, string classId)
@@ -132,7 +159,8 @@ namespace DoorToHeaven.Campaign
                 }
             }
 
-            state.day += Math.Max(0, durationDays);
+            // Les chantiers continuent pendant la mission.
+            AdvanceHours(state, Math.Max(0, durationDays) * BaseConstruction.HoursPerDay, null);
             if (report.victory)
             {
                 state.missionsWon++;
@@ -142,6 +170,12 @@ namespace DoorToHeaven.Campaign
                 state.missionsLost++;
             }
             state.lastMission = report;
+        }
+
+        /// <summary>Heure affichée : « 14 h 00 ».</summary>
+        public static string FormatTime(DateTime date)
+        {
+            return $"{date.Hour} h 00";
         }
 
         /// <summary>Date affichée : « 1 janvier 2027 ».</summary>

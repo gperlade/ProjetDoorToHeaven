@@ -378,11 +378,34 @@ Changements :
 - `EnemyActionAnnouncer` : annonce « Garde A recharge » (`FormatReload`).
 - `TacticalHud` : ligne « Munitions : 3/4 » (`FormatAmmo`), avec « VIDE — rechargez (4) » en rouge quand le chargeur est vide. Panneau du soldat agrandi (480 × 150).
 
+### Arsenal — livraison 13b : grenades du joueur
+
+| Script | Rôle |
+|---|---|
+| `Combat/GrenadeData` | ScriptableObject `Assets/Data/Weapons/Grenade.asset` : dégâts (3), rayon (1 = 3 × 3), portée (10), grenades par personnage (1). `Default` et `OrDefault()` sans fichier |
+| `Combat/UnitGrenades` | Sur chaque soldat et chaque garde : grenades restantes (`Remaining`, `TrySpend()`, événement `Changed`) |
+| `Combat/GrenadeRules` | Logique pure, testée : `IsInBlast`, `GetBlastCells` (carré, limité à la grille, quel que soit le niveau), `IsInThrowRange`, `CheckTarget` (`Valid`, `NoGround`, `OutOfRange`, `NotVisible` avec `LineOfSight`), `Describe` |
+| `Combat/GrenadeThrower` | Sur `Squad`, utilisable aussi par l'IA (13c). `StartThrow` / `Throw` (coroutine) : 1 point (`ThrowActionCost`) et 1 grenade dépensés, `ThrowStarted` (vol), puis explosion : rochers détruits (`DestructibleCover.DestroyCover`) et cases relues (`GridManager.RescanCell`), 3 dégâts à chaque personnage en jeu de la zone (`Health.TakeDamage`), `Exploded(GrenadeExplosion)`. Bloque la fin du tour pendant le lancer (`ITurnEndBlocker`) |
+| `Combat/GrenadeController` | Sur `Squad`. Touche 5 (action `Grenade`) ou bouton : mode `TacticalMode.Grenade`, la souris vise une case du sol ; aperçu (`BlastCells`, `PreviewUnits`, `PreviewCovers`, `TargetStatus`, événement `PreviewChanged`) ; clic gauche pour lancer, Échap / clic droit / touche 5 pour annuler |
+| `Grid/DestructibleCover` | Sur le prefab du rocher : l'explosion peut le détruire (désactivé tout de suite, puis détruit) |
+| `UI/GrenadeTargetView` | Carrés de la zone posés sur le sol de chaque case (`M_GrenadeBlast` orange, `M_GrenadeBlast_Invalid` gris), croix (`Mesh_GrenadeCoverMarker`) au-dessus des rochers détruits |
+| `UI/GrenadeEffectView` | Grenade en vol (arc en parabole) puis éclair qui grossit et s'efface (`M_GrenadeProjectile`, `M_GrenadeFlash`) |
+| `UI/GrenadeHud` | Bouton « GRENADE ×1 (5) » au-dessus de « RECHARGER » (« ANNULER » pendant la visée) et panneau d'aide (touchés, tir ami, rochers détruits, raison d'un refus) |
+
+Changements :
+
+- `GridManager` : lecture d'une case extraite dans `ScanCell` ; `RescanCell(case)` (garde l'occupant), `CollectObstacles(case, liste)`, événement `CellChanged`.
+- `TacticalModeState` : mode `Grenade` et propriété `Previous`. `UnitSelectionController` ignore le clic gauche en visée de grenade (et pendant l'image où le lancer est validé).
+- `TargetMarkersView` : cercles sous les personnages qui seraient touchés (`GrenadeController.PreviewUnits`).
+- `FloatingTextView` : « −3 » au-dessus de chaque victime (`GrenadeThrower.Exploded`).
+- `EnemyAwareness` : toute explosion alerte tous les gardes.
+- `CombatTestSceneBuilder` : fichier `Grenade.asset`, `UnitGrenades` sur les prefabs des soldats et des gardes, `DestructibleCover` sur le prefab du rocher, objets `GrenadeBlastArea` et `GrenadeEffect`, bouton et panneau.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.
 - Les outils d'éditeur (`Assets/Editor/`) restent dans l'assembly d'éditeur par défaut, qui voit automatiquement DoorToHeaven.
-- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 16 tests), points de vie (`HealthTests`, 5 tests), couverture et chance de toucher (`CoverAndHitChanceTests`, 20 tests : dont abri, réglages de l'abri et prise de flanc), résolution des tirs, coups critiques et fin de mission (`ShotResolutionTests`, 13 tests), IA ennemie (`EnemyAiTests`, 20 tests : choix de la cible, prochaine action, choix des cases de couverture et d'avancée, réglages, phase ennemie déroulée par l'IA, élimination), vigilance et abri (`OverwatchTests`, 15 tests : cône, malus du tir de réaction, réglages, textes des annonces, état de vigilance et d'abri), munitions et rechargement (`AmmoTests`, 7 tests : chargeur, tirs, rechargement, gardes qui rechargent, textes). Total : 109 tests.
+- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 16 tests), points de vie (`HealthTests`, 5 tests), couverture et chance de toucher (`CoverAndHitChanceTests`, 20 tests : dont abri, réglages de l'abri et prise de flanc), résolution des tirs, coups critiques et fin de mission (`ShotResolutionTests`, 13 tests), IA ennemie (`EnemyAiTests`, 20 tests : choix de la cible, prochaine action, choix des cases de couverture et d'avancée, réglages, phase ennemie déroulée par l'IA, élimination), vigilance et abri (`OverwatchTests`, 15 tests : cône, malus du tir de réaction, réglages, textes des annonces, état de vigilance et d'abri), munitions et rechargement (`AmmoTests`, 7 tests : chargeur, tirs, rechargement, gardes qui rechargent, textes), grenades (`GrenadeTests`, 8 tests : valeurs par défaut, zone, portée, cases refusées, nombre de grenades, mode précédent, bouton). Total : 117 tests.
 - Paquet `com.unity.test-framework` 1.9.0 (version fournie avec Unity 6000.7.1f1).
 
 Lancer les tests :

@@ -48,7 +48,7 @@
 | # | Livraison | État |
 |---|---|---|
 | 13a | Rechargement : munitions des soldats et des gardes, touche et bouton, affichage, IA qui recharge | Fait |
-| 13b | Grenades du joueur : mode visée, zone, dégâts, tir ami, destruction des rochers, trajectoire et explosion | À faire |
+| 13b | Grenades du joueur : mode visée, zone, dégâts, tir ami, destruction des rochers, trajectoire et explosion | Fait |
 | 13c | Grenades des gardes : décision de l'IA, annonce et caméra, réglages | À faire |
 
 ## Étapes ultérieures
@@ -80,3 +80,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-22 | Couverture avancée 12a : coups critiques (10 %, +2 dégâts), se mettre à l'abri (touche 3), prise de flanc et critique dans le panneau de visée ; 99 tests automatiques |
 | 2026-12-22 | Couverture avancée 12b : boucliers de couverture au survol d'une case, fichier de réglages HunkerSettings ; 102 tests automatiques |
 | 2026-12-22 | Arsenal 13a : chargeur de 4 tirs, recharger (touche 4, 1 point), ligne Munitions, gardes qui rechargent ; 109 tests automatiques |
+| 2026-12-22 | Arsenal 13b : grenade du joueur (touche 5), zone 3 × 3, tir ami, rochers détruits, trajectoire et explosion, alerte des gardes ; 117 tests automatiques |

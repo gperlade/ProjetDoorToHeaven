@@ -49,6 +49,7 @@ namespace DoorToHeaven.EditorTools
         private const string WeaponsDataFolder = "Assets/Data/Weapons";
         private const string StandardRiflePath = WeaponsDataFolder + "/Weapon_StandardRifle.asset";
         private const string GuardRiflePath = WeaponsDataFolder + "/Weapon_GuardRifle.asset";
+        private const string GrenadePath = WeaponsDataFolder + "/Grenade.asset";
         private const string EnemiesDataFolder = "Assets/Data/Enemies";
         private const string SoldiersDataFolder = "Assets/Data/Soldiers";
         private const string OverwatchSettingsPath = SoldiersDataFolder + "/OverwatchSettings.asset";
@@ -100,6 +101,12 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color TargetMarkerColor = new Color(1.6f, 0.22f, 0.15f); // rouge lumineux
         private static readonly Color OverwatchMarkerColor = new Color(0.45f, 1.9f, 0.75f); // vert lumineux, au-delà de 1 pour briller
         private static readonly Color CoverShieldColor = new Color(0.55f, 0.95f, 1.6f);   // bleu clair lumineux
+        private static readonly Color GrenadeBlastColor = new Color(1f, 0.45f, 0.1f, 0.42f);          // orange translucide : lancer possible
+        private static readonly Color GrenadeBlastInvalidColor = new Color(0.6f, 0.6f, 0.6f, 0.28f);  // gris : lancer impossible
+        private static readonly Color GrenadeCoverMarkerColor = new Color(1.9f, 0.35f, 0.2f);         // rouge lumineux : rocher détruit
+        private static readonly Color GrenadeProjectileColor = new Color(0.22f, 0.26f, 0.18f);         // vert kaki
+        private static readonly Color GrenadeFlashColor = new Color(2.4f, 1.1f, 0.3f, 0.6f);           // éclair orange
+        private static readonly Color GrenadeButtonColor = new Color(0.40f, 0.20f, 0.10f, 0.95f);
         private const float TargetMarkerScale = 1.3f;
 
         // Déplacements : zone accessible (semi-transparente) et aperçu du trajet
@@ -198,7 +205,8 @@ namespace DoorToHeaven.EditorTools
 
             // Couvertures (GameDesign) : arbre = totale, rocher = partielle. Le scan de la grille les lit.
             GameObject treePrefab = EnsureObstacleCover(GetOrCreateTreePrefab(obstacleLayer, trunkMaterial, foliageMaterial), CoverLevel.Full);
-            GameObject rockPrefab = EnsureObstacleCover(GetOrCreateRockPrefab(obstacleLayer, rockMaterial), CoverLevel.Partial);
+            // Les rochers peuvent être détruits par une grenade (GameDesign, « Arsenal ») ; les arbres résistent.
+            GameObject rockPrefab = EnsureDestructible(EnsureObstacleCover(GetOrCreateRockPrefab(obstacleLayer, rockMaterial), CoverLevel.Partial));
             PlaceObstacles(layout, treePrefab, rockPrefab);
 
             GridManager gridManager = CreateGrid(layout, groundLayer, obstacleLayer);
@@ -212,8 +220,9 @@ namespace DoorToHeaven.EditorTools
             Material characterMaterial = GetOrCreateMaterial("M_Soldier", litShader, Color.white);
             Material healthBarMaterial = GetOrCreateMaterial("M_HealthBar", FindShaderOrThrow("Universal Render Pipeline/Unlit"), Color.white);
             WeaponData rifle = GetOrCreateStandardRifle();
-            GameObject soldierPrefab = GetOrCreateSoldierPrefab(unitLayer, characterMaterial, healthBarMaterial, rifle, GetOrCreateHunkerSettings());
-            GameObject enemyPrefab = GetOrCreateEnemyPrefab(unitLayer, characterMaterial, healthBarMaterial, GetOrCreateGuardRifle());
+            GrenadeData grenadeData = GetOrCreateGrenade();
+            GameObject soldierPrefab = GetOrCreateSoldierPrefab(unitLayer, characterMaterial, healthBarMaterial, rifle, GetOrCreateHunkerSettings(), grenadeData);
+            GameObject enemyPrefab = GetOrCreateEnemyPrefab(unitLayer, characterMaterial, healthBarMaterial, GetOrCreateGuardRifle(), grenadeData);
             TurnManager turnManager = new GameObject("TurnManager").AddComponent<TurnManager>();
             UnitSelectionController selection = CreateSquad(layout, gridManager, soldierPrefab, mainCamera, unitLayer);
             CreateEnemies(layout, gridManager, enemyPrefab);
@@ -238,7 +247,14 @@ namespace DoorToHeaven.EditorTools
             overwatch.Configure(gridManager, turnManager, mainCamera, 1 << groundLayer, (1 << groundLayer) | (1 << obstacleLayer), overwatchSettings);
             CreateOverwatchMarkers();
             CreateOverwatchConeView(overwatch, gridManager, (1 << groundLayer) | (1 << obstacleLayer));
-            CreateTargetMarkers(targeting, overwatch);
+
+            // Grenade (touche 5) : la souris vise une case du sol ; le lancer exige de voir la case.
+            var grenadeThrower = selection.gameObject.AddComponent<GrenadeThrower>();
+            grenadeThrower.Configure(gridManager, turnManager);
+            var grenade = selection.gameObject.AddComponent<GrenadeController>();
+            grenade.Configure(gridManager, turnManager, mainCamera, 1 << groundLayer, (1 << groundLayer) | (1 << obstacleLayer));
+            CreateGrenadeViews(grenade, grenadeThrower);
+            CreateTargetMarkers(targeting, overwatch, grenade);
 
             // Tir : le tir confirmé est résolu (tirage, dégâts), puis affiché par le trait lumineux.
             var shots = selection.gameObject.AddComponent<ShotController>();
@@ -269,7 +285,7 @@ namespace DoorToHeaven.EditorTools
             enemyTurn.Configure(turnManager, shots, gridManager, cameraController, sightBlockers, guardBehavior, reactionFire);
 
             cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection, turnManager);
-            CreateHud(turnManager, selection, targeting, overwatch, hunker, reload, shots, mission, enemyTurn, reactionFire);
+            CreateHud(turnManager, selection, targeting, overwatch, hunker, reload, grenade, grenadeThrower, shots, mission, enemyTurn, reactionFire);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -754,7 +770,7 @@ namespace DoorToHeaven.EditorTools
         /// Un prefab créé lors d'une étape précédente est complété avec les composants qui lui manquent.
         /// </summary>
         private static GameObject GetOrCreateSoldierPrefab(int unitLayer, Material soldierMaterial, Material healthBarMaterial, WeaponData weapon,
-            HunkerSettings hunkerSettings)
+            HunkerSettings hunkerSettings, GrenadeData grenade)
         {
             return GetOrCreateCharacterPrefab(UnitPrefabsFolder + "/Soldier_Placeholder.prefab", unitLayer, soldierMaterial,
                 root =>
@@ -769,6 +785,7 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<UnitOverwatch>(root);
                     EnsureComponent<UnitHunker>(root).Configure(hunkerSettings);
                     EnsureComponent<UnitAmmo>(root);
+                    EnsureComponent<UnitGrenades>(root).Configure(grenade);
                 },
                 existing => existing.GetComponent<UnitMovement>() != null && existing.GetComponent<UnitActionPoints>() != null
                     && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
@@ -776,6 +793,7 @@ namespace DoorToHeaven.EditorTools
                     && existing.GetComponent<UnitOverwatch>() != null
                     && existing.TryGetComponent(out UnitHunker hunker) && hunker.Settings == hunkerSettings
                     && existing.GetComponent<UnitAmmo>() != null
+                    && existing.TryGetComponent(out UnitGrenades grenades) && grenades.Grenade == grenade
                     && HasWeapon(existing));
         }
 
@@ -783,7 +801,8 @@ namespace DoorToHeaven.EditorTools
         /// Prefab provisoire d'un garde : même capsule, avec déplacement, points de vie, 2 points d'action, fusil de garde
         /// et précision propre (GameDesign).
         /// </summary>
-        private static GameObject GetOrCreateEnemyPrefab(int unitLayer, Material bodyMaterial, Material healthBarMaterial, WeaponData weapon)
+        private static GameObject GetOrCreateEnemyPrefab(int unitLayer, Material bodyMaterial, Material healthBarMaterial, WeaponData weapon,
+            GrenadeData grenade)
         {
             return GetOrCreateCharacterPrefab(UnitPrefabsFolder + "/Enemy_Placeholder.prefab", unitLayer, bodyMaterial,
                 root =>
@@ -796,10 +815,12 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<Combatant>(root).Configure(weapon, GuardAim);
                     EnsureComponent<EliminationHandler>(root);
                     EnsureComponent<UnitAmmo>(root);
+                    EnsureComponent<UnitGrenades>(root).Configure(grenade);
                 },
                 existing => existing.GetComponent<UnitMovement>() != null && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
                     && existing.GetComponent<EliminationHandler>() != null && existing.GetComponent<UnitActionPoints>() != null
                     && existing.GetComponent<UnitAmmo>() != null
+                    && existing.TryGetComponent(out UnitGrenades grenades) && grenades.Grenade == grenade
                     && existing.TryGetComponent(out Combatant combatant) && combatant.Weapon == weapon && combatant.Aim == GuardAim);
         }
 
@@ -877,6 +898,115 @@ namespace DoorToHeaven.EditorTools
             weapon = ScriptableObject.CreateInstance<WeaponData>(); // valeurs par défaut de WeaponData : fusil standard
             AssetDatabase.CreateAsset(weapon, StandardRiflePath);
             return weapon;
+        }
+
+        /// <summary>Ajoute DestructibleCover à un prefab d'obstacle (rocher) s'il ne l'a pas, et retourne le prefab à jour.</summary>
+        private static GameObject EnsureDestructible(GameObject prefab)
+        {
+            if (prefab.GetComponent<DestructibleCover>() != null)
+            {
+                return prefab;
+            }
+
+            string path = AssetDatabase.GetAssetPath(prefab);
+            GameObject contents = PrefabUtility.LoadPrefabContents(path);
+            EnsureComponent<DestructibleCover>(contents);
+            PrefabUtility.SaveAsPrefabAsset(contents, path);
+            PrefabUtility.UnloadPrefabContents(contents);
+            return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        }
+
+        /// <summary>Fichier de la grenade, créé avec les valeurs par défaut (validées) s'il n'existe pas.</summary>
+        private static GrenadeData GetOrCreateGrenade()
+        {
+            var grenade = AssetDatabase.LoadAssetAtPath<GrenadeData>(GrenadePath);
+            if (grenade != null)
+            {
+                return grenade; // fichier existant : ses réglages (peut-être modifiés à la main) sont gardés
+            }
+
+            grenade = ScriptableObject.CreateInstance<GrenadeData>();
+            AssetDatabase.CreateAsset(grenade, GrenadePath);
+            return grenade;
+        }
+
+        /// <summary>
+        /// Affichages de la grenade : zone d'explosion sous la souris (avec les croix des rochers détruits),
+        /// et effet du lancer (grenade en vol, éclair de l'explosion).
+        /// </summary>
+        private static void CreateGrenadeViews(GrenadeController grenade, GrenadeThrower thrower)
+        {
+            var area = new GameObject("GrenadeBlastArea");
+            area.AddComponent<MeshFilter>();
+            area.AddComponent<MeshRenderer>();
+            GameObject coverMarker = CreateMeshTemplate("CoverDestroyedMarkerTemplate", area.transform, GetOrCreateCrossMesh(),
+                GetOrCreateDoubleSidedUnlitMaterial("M_GrenadeCoverMarker", GrenadeCoverMarkerColor));
+            area.AddComponent<GrenadeTargetView>().Configure(grenade,
+                GetOrCreateTransparentUnlitMaterial("M_GrenadeBlast", GrenadeBlastColor),
+                GetOrCreateTransparentUnlitMaterial("M_GrenadeBlast_Invalid", GrenadeBlastInvalidColor),
+                coverMarker);
+
+            var effect = new GameObject("GrenadeEffect");
+            Transform projectile = CreateEffectSphere("GrenadeProjectile", effect.transform, 0.18f,
+                GetOrCreateMaterial("M_GrenadeProjectile", FindShaderOrThrow("Universal Render Pipeline/Unlit"), GrenadeProjectileColor));
+            Transform flash = CreateEffectSphere("GrenadeFlash", effect.transform, 1f,
+                GetOrCreateTransparentUnlitMaterial("M_GrenadeFlash", GrenadeFlashColor));
+            effect.AddComponent<GrenadeEffectView>().Configure(thrower, projectile, flash);
+        }
+
+        /// <summary>Sphère d'effet (sans collider ni ombre), enfant désactivé de parent.</summary>
+        private static Transform CreateEffectSphere(string objectName, Transform parent, float diameter, Material material)
+        {
+            GameObject sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            sphere.name = objectName;
+            UnityEngine.Object.DestroyImmediate(sphere.GetComponent<Collider>());
+            sphere.transform.SetParent(parent, false);
+            sphere.transform.localScale = Vector3.one * diameter;
+            var sphereRenderer = sphere.GetComponent<MeshRenderer>();
+            sphereRenderer.sharedMaterial = material;
+            sphereRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            sphereRenderer.receiveShadows = false;
+            sphere.SetActive(false);
+            return sphere.transform;
+        }
+
+        /// <summary>Maillage d'une croix plate (horizontale, 0,5 m), centrée sur l'origine : rocher qui sera détruit.</summary>
+        private static Mesh GetOrCreateCrossMesh()
+        {
+            string path = EffectsArtFolder + "/Mesh_GrenadeCoverMarker.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (mesh != null)
+            {
+                return mesh;
+            }
+
+            const float halfLength = 0.25f;
+            const float halfWidth = 0.05f;
+            var vertices = new Vector3[8];
+            var triangles = new int[12];
+            for (int bar = 0; bar < 2; bar++)
+            {
+                // Deux barres tournées de +45° et −45° autour de l'axe vertical.
+                Quaternion rotation = Quaternion.Euler(0f, bar == 0 ? 45f : -45f, 0f);
+                int v = bar * 4;
+                vertices[v] = rotation * new Vector3(-halfWidth, 0f, -halfLength);
+                vertices[v + 1] = rotation * new Vector3(-halfWidth, 0f, halfLength);
+                vertices[v + 2] = rotation * new Vector3(halfWidth, 0f, halfLength);
+                vertices[v + 3] = rotation * new Vector3(halfWidth, 0f, -halfLength);
+                int t = bar * 6;
+                triangles[t] = v;
+                triangles[t + 1] = v + 1;
+                triangles[t + 2] = v + 2;
+                triangles[t + 3] = v;
+                triangles[t + 4] = v + 2;
+                triangles[t + 5] = v + 3;
+            }
+
+            mesh = new Mesh { name = "Mesh_GrenadeCoverMarker", vertices = vertices, triangles = triangles };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            AssetDatabase.CreateAsset(mesh, path);
+            return mesh;
         }
 
         /// <summary>Ajoute ou règle la couverture (CoverProvider) d'un prefab d'obstacle, et retourne le prefab à jour.</summary>
@@ -1060,7 +1190,7 @@ namespace DoorToHeaven.EditorTools
         /// Objet qui affiche un cercle rouge sous chaque ennemi qu'on peut viser.
         /// Le modèle de cercle (réutilisant l'anneau du cercle de sélection) est un enfant désactivé, copié à la demande.
         /// </summary>
-        private static void CreateTargetMarkers(TargetingController targeting, OverwatchController overwatch)
+        private static void CreateTargetMarkers(TargetingController targeting, OverwatchController overwatch, GrenadeController grenade)
         {
             var markers = new GameObject("TargetMarkers");
 
@@ -1075,7 +1205,7 @@ namespace DoorToHeaven.EditorTools
             template.transform.localScale = new Vector3(TargetMarkerScale, 1f, TargetMarkerScale);
             template.SetActive(false);
 
-            markers.AddComponent<TargetMarkersView>().Configure(targeting, template, overwatch);
+            markers.AddComponent<TargetMarkersView>().Configure(targeting, template, overwatch, grenade);
         }
 
         /// <summary>
@@ -1322,7 +1452,8 @@ namespace DoorToHeaven.EditorTools
         /// panneaux de visée et de vigilance en bas au centre.
         /// </summary>
         private static void CreateHud(TurnManager turnManager, UnitSelectionController selection, TargetingController targeting,
-            OverwatchController overwatch, HunkerController hunker, ReloadController reload, ShotController shots, MissionController mission, EnemyTurnController enemyTurn, ReactionFireController reactionFire)
+            OverwatchController overwatch, HunkerController hunker, ReloadController reload, GrenadeController grenade, GrenadeThrower grenadeThrower,
+            ShotController shots, MissionController mission, EnemyTurnController enemyTurn, ReactionFireController reactionFire)
         {
             // Le projet n'utilise que le nouvel Input System : il faut son module d'interface,
             // pas le StandaloneInputModule classique (qui provoquerait des erreurs).
@@ -1378,7 +1509,7 @@ namespace DoorToHeaven.EditorTools
             StretchInParent(announceText.rectTransform, Vector2.zero, Vector2.zero);
             announcePanel.gameObject.SetActive(false);
 
-            // Bas, à droite : bouton "Fin de tour", au-dessus le bouton "Tirer", puis le bouton "Vigilance", puis "Abri", puis "Recharger"
+            // Bas, à droite : bouton "Fin de tour", au-dessus le bouton "Tirer", puis le bouton "Vigilance", puis "Abri", puis "Recharger", puis "Grenade"
             const float endTurnButtonHeight = 96f;
             Button endTurnButton = CreateUiButton("EndTurnButton", root, uiLayer, font, new Vector2(1f, 0f),
                 new Vector2(-HudMargin, HudMargin), new Vector2(300f, endTurnButtonHeight), EndTurnButtonColor,
@@ -1395,6 +1526,9 @@ namespace DoorToHeaven.EditorTools
             Button reloadButton = CreateUiButton("ReloadButton", root, uiLayer, font, new Vector2(1f, 0f),
                 new Vector2(-HudMargin, HudMargin + endTurnButtonHeight + 16f + (80f + 12f) * 3f), new Vector2(300f, 80f), ReloadButtonColor,
                 "RECHARGER\n<size=20>(4)</size>", out _);
+            Button grenadeButton = CreateUiButton("GrenadeButton", root, uiLayer, font, new Vector2(1f, 0f),
+                new Vector2(-HudMargin, HudMargin + endTurnButtonHeight + 16f + (80f + 12f) * 4f), new Vector2(300f, 80f), GrenadeButtonColor,
+                GrenadeHud.FormatButtonLabel(1), out Text grenadeButtonText);
 
             // Bas, au centre : panneau de visée, caché hors du mode visée
             const float panelHeight = 300f; // assez haut pour le détail complet (abri, flanc, critique)
@@ -1425,6 +1559,19 @@ namespace DoorToHeaven.EditorTools
             StretchInParent(overwatchHint.rectTransform, new Vector2(22f, 8f), new Vector2(-22f, -(overwatchPanelHeight - 40f)));
             overwatchPanel.gameObject.SetActive(false);
 
+            // Bas, au centre (même place) : aide pendant la visée de la grenade
+            const float grenadePanelHeight = 210f;
+            RectTransform grenadePanel = CreateUiPanel("GrenadePanel", root, uiLayer, new Vector2(0.5f, 0f),
+                new Vector2(0f, HudMargin), new Vector2(580f, grenadePanelHeight), HudPanelColor);
+            Text grenadeTitle = CreateUiText("TitleLabel", grenadePanel, uiLayer, font, 30, FontStyle.Bold, TextAnchor.UpperLeft, "GRENADE");
+            StretchInParent(grenadeTitle.rectTransform, new Vector2(22f, grenadePanelHeight - 56f), new Vector2(-22f, -14f));
+            Text grenadeDetails = CreateUiText("DetailsLabel", grenadePanel, uiLayer, font, 24, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            StretchInParent(grenadeDetails.rectTransform, new Vector2(22f, 46f), new Vector2(-22f, -66f));
+            Text grenadeHint = CreateUiText("HintLabel", grenadePanel, uiLayer, font, 19, FontStyle.Normal, TextAnchor.MiddleLeft, string.Empty);
+            grenadeHint.color = HintTextColor;
+            StretchInParent(grenadeHint.rectTransform, new Vector2(22f, 8f), new Vector2(-22f, -(grenadePanelHeight - 40f)));
+            grenadePanel.gameObject.SetActive(false);
+
             // Textes flottants des tirs (« −4 », « Raté ») : modèle désactivé, copié à chaque tir.
             Text floatingTemplate = CreateUiText("FloatingTextTemplate", root, uiLayer, font, 40, FontStyle.Bold, TextAnchor.MiddleCenter, string.Empty);
             floatingTemplate.rectTransform.sizeDelta = new Vector2(200f, 60f);
@@ -1452,9 +1599,11 @@ namespace DoorToHeaven.EditorTools
             canvasObject.AddComponent<TargetingHud>().Configure(targeting, aimPanel.gameObject, aimTitle, hitChance, aimDetails, aimHint, aimButton, aimButtonText);
             canvasObject.AddComponent<HunkerHud>().Configure(hunker, hunkerButton);
             canvasObject.AddComponent<ReloadHud>().Configure(reload, reloadButton);
+            canvasObject.AddComponent<GrenadeHud>().Configure(grenade, grenadePanel.gameObject, grenadeTitle, grenadeDetails, grenadeHint,
+                grenadeButton, grenadeButtonText);
             canvasObject.AddComponent<OverwatchHud>().Configure(overwatch, overwatchPanel.gameObject, overwatchTitle, overwatchDetails, overwatchHint,
                 overwatchButton, overwatchButtonText);
-            canvasObject.AddComponent<FloatingTextView>().Configure(shots, floatingTemplate);
+            canvasObject.AddComponent<FloatingTextView>().Configure(shots, floatingTemplate, grenadeThrower);
             canvasObject.AddComponent<MissionResultView>().Configure(mission, turnManager, resultPanel, resultTitle, resultSubtitle, restartButton);
             canvasObject.AddComponent<EnemyActionAnnouncer>().Configure(enemyTurn, turnManager, announcePanel.gameObject, announceText, reactionFire);
         }

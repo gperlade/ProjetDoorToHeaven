@@ -1,0 +1,210 @@
+using System.Collections.Generic;
+using System.Text;
+using DoorToHeaven.Combat;
+using DoorToHeaven.Units;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace DoorToHeaven.UI
+{
+    /// <summary>
+    /// Interface de la grenade, placée sur le Canvas "TacticalHud" :
+    /// - bouton "GRENADE (5)" avec le nombre de grenades restantes (il devient "ANNULER (Échap)" pendant la visée) ;
+    /// - panneau d'aide en bas au centre pendant la visée : personnages touchés (tir ami signalé), rochers détruits,
+    ///   ou raison pour laquelle le lancer est impossible.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class GrenadeHud : MonoBehaviour
+    {
+        private const string CancelButtonLabel = "ANNULER\n<size=20>(Échap)</size>";
+        private const string WarningColor = "#FF8A70";
+
+        [Tooltip("Visée de la grenade. Si vide, celle de la scène est recherchée.")]
+        [SerializeField] private GrenadeController grenade;
+
+        [Header("Panneau d'aide")]
+        [SerializeField] private GameObject panel;
+        [SerializeField] private Text titleLabel;
+        [SerializeField] private Text detailsLabel;
+        [SerializeField] private Text hintLabel;
+
+        [Header("Bouton")]
+        [SerializeField] private Button grenadeButton;
+        [SerializeField] private Text grenadeButtonText;
+
+        private readonly StringBuilder builder = new StringBuilder();
+        private int shownGrenades = -1;
+        private bool shownChoosing;
+
+        /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
+        public void Configure(GrenadeController controller, GameObject panelRoot, Text title, Text details, Text hint,
+            Button button, Text buttonText)
+        {
+            grenade = controller;
+            panel = panelRoot;
+            titleLabel = title;
+            detailsLabel = details;
+            hintLabel = hint;
+            grenadeButton = button;
+            grenadeButtonText = buttonText;
+        }
+
+        /// <summary>Texte du bouton hors visée : « GRENADE (5) ×1 » (public pour les tests).</summary>
+        public static string FormatButtonLabel(int remainingGrenades)
+        {
+            return "GRENADE ×" + Mathf.Max(0, remainingGrenades) + "\n<size=20>(5)</size>";
+        }
+
+        private void Awake()
+        {
+            if (grenade == null)
+            {
+                grenade = FindAnyObjectByType<GrenadeController>();
+            }
+            if (grenade == null)
+            {
+                Debug.LogError("[GrenadeHud] Aucun GrenadeController trouvé : l'interface de la grenade est désactivée.", this);
+                enabled = false;
+            }
+        }
+
+        private void OnEnable()
+        {
+            grenade.ChoiceStarted += RefreshPanel;
+            grenade.ChoiceEnded += RefreshPanel;
+            grenade.PreviewChanged += RefreshPanel;
+            if (grenadeButton != null)
+            {
+                grenadeButton.onClick.AddListener(OnGrenadeButtonClicked);
+            }
+            RefreshPanel();
+        }
+
+        private void OnDisable()
+        {
+            grenade.ChoiceStarted -= RefreshPanel;
+            grenade.ChoiceEnded -= RefreshPanel;
+            grenade.PreviewChanged -= RefreshPanel;
+            if (grenadeButton != null)
+            {
+                grenadeButton.onClick.RemoveListener(OnGrenadeButtonClicked);
+            }
+        }
+
+        private void Update()
+        {
+            bool interactable = grenade.IsChoosing || grenade.CanStartGrenade;
+            if (grenadeButton != null && grenadeButton.interactable != interactable)
+            {
+                grenadeButton.interactable = interactable;
+            }
+
+            // Le texte du bouton n'est réécrit que si le nombre de grenades ou la visée change.
+            int remaining = grenade.SelectedUnitGrenades;
+            if (remaining != shownGrenades || grenade.IsChoosing != shownChoosing)
+            {
+                shownGrenades = remaining;
+                shownChoosing = grenade.IsChoosing;
+                if (grenadeButtonText != null)
+                {
+                    grenadeButtonText.text = shownChoosing ? CancelButtonLabel : FormatButtonLabel(remaining);
+                }
+            }
+        }
+
+        private void OnGrenadeButtonClicked()
+        {
+            if (grenade.IsChoosing)
+            {
+                grenade.CancelGrenade();
+            }
+            else
+            {
+                grenade.TryStartGrenade();
+            }
+
+            // Sinon la touche Entrée (« Submit » de l'interface) cliquerait à nouveau sur le bouton.
+            if (EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+            }
+        }
+
+        private void RefreshPanel()
+        {
+            if (panel != null)
+            {
+                panel.SetActive(grenade.IsChoosing);
+            }
+            if (!grenade.IsChoosing)
+            {
+                return;
+            }
+
+            SetText(titleLabel, "GRENADE");
+            SetText(detailsLabel, BuildDetails());
+            SetText(hintLabel, "Clic gauche : lancer   ·   Échap ou clic droit : annuler");
+        }
+
+        private string BuildDetails()
+        {
+            builder.Clear();
+            if (!grenade.HasTarget)
+            {
+                builder.Append("Visez une case avec la souris.");
+            }
+            else if (grenade.TargetStatus != GrenadeTargetStatus.Valid)
+            {
+                builder.Append("<color=").Append(WarningColor).Append('>')
+                    .Append(GrenadeRules.Describe(grenade.TargetStatus)).Append("</color> : lancer impossible.");
+            }
+            else
+            {
+                IReadOnlyList<Unit> victims = grenade.PreviewUnits;
+                if (victims.Count == 0)
+                {
+                    builder.Append("Aucun personnage touché.");
+                }
+                else
+                {
+                    builder.Append("Touchés : ");
+                    for (int i = 0; i < victims.Count; i++)
+                    {
+                        if (i > 0)
+                        {
+                            builder.Append(", ");
+                        }
+                        Unit victim = victims[i];
+                        if (victim.Team == UnitTeam.Player)
+                        {
+                            builder.Append("<color=").Append(WarningColor).Append('>').Append(victim.DisplayName).Append(" (tir ami)</color>");
+                        }
+                        else
+                        {
+                            builder.Append(victim.DisplayName);
+                        }
+                    }
+                }
+
+                int covers = grenade.PreviewCovers.Count;
+                if (covers > 0)
+                {
+                    builder.Append("\nRochers détruits : ").Append(covers);
+                }
+            }
+
+            int damage = grenade.Thrower != null && grenade.Thrower.TryGetComponent(out UnitGrenades grenades) ? grenades.Data.Damage : 0;
+            builder.Append("\nDégâts : ").Append(damage).Append("   ·   Coût : 1 point d'action.");
+            return builder.ToString();
+        }
+
+        private static void SetText(Text label, string value)
+        {
+            if (label != null)
+            {
+                label.text = value;
+            }
+        }
+    }
+}

@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace DoorToHeaven.UI
 {
     /// <summary>
-    /// Textes flottants des tirs (« −4 », « CRITIQUE −6 » en orange, « Raté »), placé sur le Canvas de l'interface.
+    /// Textes flottants des tirs (« −4 », « CRITIQUE −6 » en orange, « Raté ») et des grenades (« −3 » sur chaque personnage touché), placé sur le Canvas de l'interface.
     /// Chaque texte apparaît au-dessus de la cible, monte puis s'efface. Les textes sont des copies
     /// d'un modèle désactivé, réutilisées d'un tir à l'autre.
     /// </summary>
@@ -24,6 +24,8 @@ namespace DoorToHeaven.UI
 
         [Tooltip("Contrôleur des tirs à écouter. Si vide, celui de la scène est recherché.")]
         [SerializeField] private ShotController shots;
+        [Tooltip("Lanceur de grenades à écouter (facultatif). Si vide, il est recherché.")]
+        [SerializeField] private GrenadeThrower grenades;
         [Tooltip("Modèle de texte (objet désactivé, enfant du Canvas).")]
         [SerializeField] private Text template;
         [Tooltip("Hauteur de départ au-dessus des pieds de la cible, en mètres.")]
@@ -42,9 +44,10 @@ namespace DoorToHeaven.UI
         private Camera mainCamera;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(ShotController shotController, Text textTemplate)
+        public void Configure(ShotController shotController, Text textTemplate, GrenadeThrower grenadeThrower = null)
         {
             shots = shotController;
+            grenades = grenadeThrower;
             template = textTemplate;
         }
 
@@ -53,6 +56,10 @@ namespace DoorToHeaven.UI
             if (shots == null)
             {
                 shots = FindAnyObjectByType<ShotController>();
+            }
+            if (grenades == null)
+            {
+                grenades = FindAnyObjectByType<GrenadeThrower>();
             }
             if (template != null)
             {
@@ -66,6 +73,10 @@ namespace DoorToHeaven.UI
             {
                 shots.ShotResolved += OnShotResolved;
             }
+            if (grenades != null)
+            {
+                grenades.Exploded += OnGrenadeExploded;
+            }
         }
 
         private void OnDisable()
@@ -74,9 +85,31 @@ namespace DoorToHeaven.UI
             {
                 shots.ShotResolved -= OnShotResolved;
             }
+            if (grenades != null)
+            {
+                grenades.Exploded -= OnGrenadeExploded;
+            }
         }
 
         private void OnShotResolved(Unit shooter, Unit target, ShotResult result)
+        {
+            string text = result.IsCritical ? "CRITIQUE −" + result.Damage : result.IsHit ? "−" + result.Damage : "Raté";
+            Show(text, target.transform.position, result.IsCritical ? criticalColor : result.IsHit ? damageColor : missColor);
+        }
+
+        private void OnGrenadeExploded(GrenadeExplosion explosion)
+        {
+            for (int i = 0; i < explosion.Victims.Count; i++)
+            {
+                Unit victim = explosion.Victims[i];
+                if (victim != null)
+                {
+                    Show("−" + explosion.Damage, victim.transform.position, damageColor);
+                }
+            }
+        }
+
+        private void Show(string text, Vector3 worldPosition, Color color)
         {
             if (template == null)
             {
@@ -85,13 +118,13 @@ namespace DoorToHeaven.UI
 
             Text label = pool.Count > 0 ? pool.Pop() : Instantiate(template, template.transform.parent);
             label.horizontalOverflow = HorizontalWrapMode.Overflow; // « CRITIQUE −6 » est plus large que le modèle
-            label.text = result.IsCritical ? "CRITIQUE −" + result.Damage : result.IsHit ? "−" + result.Damage : "Raté";
+            label.text = text;
             var entry = new Entry
             {
                 Label = label,
-                WorldPosition = target.transform.position,
+                WorldPosition = worldPosition,
                 Age = 0f,
-                Color = result.IsCritical ? criticalColor : result.IsHit ? damageColor : missColor
+                Color = color
             };
             label.color = entry.Color;
             label.gameObject.SetActive(true);

@@ -1,0 +1,145 @@
+using DoorToHeaven.Combat;
+using DoorToHeaven.Units;
+using UnityEngine;
+
+namespace DoorToHeaven.UI
+{
+    /// <summary>
+    /// Effet visuel de la grenade (provisoire, sans son) : une petite sphère suit une trajectoire en arc
+    /// jusqu'au point d'impact, puis une boule lumineuse grossit et s'efface à l'explosion.
+    /// Les deux objets sont des enfants désactivés de cet objet, réutilisés à chaque lancer.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class GrenadeEffectView : MonoBehaviour
+    {
+        [Tooltip("Lanceur de grenades à suivre. Si vide, il est recherché.")]
+        [SerializeField] private GrenadeThrower thrower;
+        [Tooltip("Objet de la grenade en vol (enfant désactivé).")]
+        [SerializeField] private Transform projectile;
+        [Tooltip("Objet de l'explosion (enfant désactivé), une sphère de 1 m de diamètre.")]
+        [SerializeField] private Transform blast;
+        [Tooltip("Hauteur du sommet de la trajectoire au-dessus du plus haut des deux points, en mètres.")]
+        [SerializeField, Min(0f)] private float arcHeight = 2.5f;
+        [Tooltip("Diamètre final de l'explosion, en mètres (le carré de 3 × 3 cases en fait environ 3).")]
+        [SerializeField, Min(0.1f)] private float blastDiameter = 3.4f;
+        [Tooltip("Durée de l'explosion, en secondes.")]
+        [SerializeField, Min(0.05f)] private float blastDuration = 0.45f;
+
+        private Vector3 flightStart;
+        private Vector3 flightEnd;
+        private float flightDuration;
+        private float flightTime = -1f;
+        private float blastTime = -1f;
+
+        /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
+        public void Configure(GrenadeThrower grenadeThrower, Transform projectileObject, Transform blastObject)
+        {
+            thrower = grenadeThrower;
+            projectile = projectileObject;
+            blast = blastObject;
+        }
+
+        private void Awake()
+        {
+            if (thrower == null)
+            {
+                thrower = FindAnyObjectByType<GrenadeThrower>();
+            }
+            SetActive(projectile, false);
+            SetActive(blast, false);
+        }
+
+        private void OnEnable()
+        {
+            if (thrower != null)
+            {
+                thrower.ThrowStarted += OnThrowStarted;
+                thrower.Exploded += OnExploded;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (thrower != null)
+            {
+                thrower.ThrowStarted -= OnThrowStarted;
+                thrower.Exploded -= OnExploded;
+            }
+        }
+
+        private void OnThrowStarted(Unit unit, Vector3 from, Vector3 to, float duration)
+        {
+            flightStart = from;
+            flightEnd = to;
+            flightDuration = Mathf.Max(0.01f, duration);
+            flightTime = 0f;
+            SetActive(projectile, true);
+            UpdateProjectile();
+        }
+
+        private void OnExploded(GrenadeExplosion explosion)
+        {
+            flightTime = -1f;
+            SetActive(projectile, false);
+            if (blast != null)
+            {
+                blast.position = explosion.WorldCenter + Vector3.up * 0.5f;
+                blastTime = 0f;
+                SetActive(blast, true);
+                UpdateBlast();
+            }
+        }
+
+        private void Update()
+        {
+            if (flightTime >= 0f)
+            {
+                flightTime += Time.deltaTime;
+                UpdateProjectile();
+            }
+            if (blastTime >= 0f)
+            {
+                blastTime += Time.deltaTime;
+                UpdateBlast();
+            }
+        }
+
+        /// <summary>Position sur l'arc : ligne droite de départ à arrivée, plus une bosse en parabole.</summary>
+        private void UpdateProjectile()
+        {
+            if (projectile == null)
+            {
+                return;
+            }
+
+            float t = Mathf.Clamp01(flightTime / flightDuration);
+            float peak = Mathf.Max(flightStart.y, flightEnd.y) + arcHeight - Mathf.Lerp(flightStart.y, flightEnd.y, 0.5f);
+            Vector3 position = Vector3.Lerp(flightStart, flightEnd, t) + Vector3.up * (4f * peak * t * (1f - t));
+            projectile.position = position;
+        }
+
+        /// <summary>La boule grossit vite puis disparaît.</summary>
+        private void UpdateBlast()
+        {
+            float t = blastTime / blastDuration;
+            if (t >= 1f)
+            {
+                blastTime = -1f;
+                SetActive(blast, false);
+                return;
+            }
+
+            float grow = 1f - (1f - t) * (1f - t); // rapide au début, plus lent à la fin
+            float size = blastDiameter * Mathf.Lerp(0.2f, 1f, grow) * (t > 0.6f ? Mathf.Lerp(1f, 0.85f, (t - 0.6f) / 0.4f) : 1f);
+            blast.localScale = Vector3.one * size;
+        }
+
+        private static void SetActive(Transform target, bool active)
+        {
+            if (target != null && target.gameObject.activeSelf != active)
+            {
+                target.gameObject.SetActive(active);
+            }
+        }
+    }
+}

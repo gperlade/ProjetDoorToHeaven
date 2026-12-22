@@ -32,6 +32,7 @@ namespace DoorToHeaven.Units
         private InputAction selectAction;
         private InputAction nextUnitAction;
         private InputAction pointerPositionAction;
+        private TacticalModeState modeState;
 
         /// <summary>
         /// Prévient qu'un soldat vient d'être sélectionné. Aussi déclenché quand on resélectionne
@@ -83,6 +84,10 @@ namespace DoorToHeaven.Units
         }
 
         /// <summary>Un soldat éliminé (ou désactivé) ne peut plus être sélectionné.</summary>
+        // Aussi vrai pendant l'image où le lancer vient d'être validé (le mode est déjà revenu au déplacement).
+        private bool IsChoosingGrenadeTarget => modeState != null
+            && (modeState.Current == TacticalMode.Grenade || (modeState.ChangedThisFrame && modeState.Previous == TacticalMode.Grenade));
+
         private static bool IsSelectable(Unit unit)
         {
             return unit != null && unit.isActiveAndEnabled && !unit.IsEliminated;
@@ -91,6 +96,7 @@ namespace DoorToHeaven.Units
         private void Awake()
         {
             GetComponentsInChildren(false, units);
+            modeState = GetComponent<TacticalModeState>(); // facultatif
             if (units.Count == 0)
             {
                 Debug.LogWarning(LogPrefix + "Aucun soldat (composant Unit) en enfant de " + name + ".", this);
@@ -153,8 +159,9 @@ namespace DoorToHeaven.Units
                 SelectNext();
             }
 
+            // En visée de grenade, le clic gauche lance la grenade : il ne sélectionne pas le soldat visé.
             // Un clic sur l'interface (ex. bouton "Fin de tour") ne doit pas sélectionner le soldat situé "derrière".
-            if (selectAction.WasPressedThisFrame() && !UiPointerGuard.IsPointerOverUi())
+            if (selectAction.WasPressedThisFrame() && !UiPointerGuard.IsPointerOverUi() && !IsChoosingGrenadeTarget)
             {
                 TrySelectUnderPointer();
             }

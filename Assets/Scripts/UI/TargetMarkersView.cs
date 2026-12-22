@@ -10,6 +10,7 @@ namespace DoorToHeaven.UI
     /// Cercles rouges posés au sol sous les ennemis :
     /// - en mode visée, sous les ennemis qu'on peut viser (la cible choisie a un cercle plus grand qui pulse) ;
     /// - pendant le choix de la vigilance, sous les gardes qui seraient surveillés depuis la direction proposée.
+    /// - pendant la visée de la grenade, sous tous les personnages qui seraient touchés (soldats compris).
     /// Les cercles sont des copies d'un modèle (enfant désactivé), créées à la demande puis réutilisées.
     /// </summary>
     [DisallowMultipleComponent]
@@ -19,6 +20,8 @@ namespace DoorToHeaven.UI
         [SerializeField] private TargetingController targeting;
         [Tooltip("Contrôleur de vigilance à suivre (facultatif). Si vide, celui de la scène est recherché.")]
         [SerializeField] private OverwatchController overwatch;
+        [Tooltip("Visée de la grenade à suivre (facultatif). Si vide, celle de la scène est recherchée.")]
+        [SerializeField] private GrenadeController grenade;
         [Tooltip("Modèle de cercle (objet désactivé), copié pour chaque cible.")]
         [SerializeField] private GameObject markerTemplate;
         [Tooltip("Hauteur au-dessus du sol, pour que le cercle ne soit pas caché par la surface.")]
@@ -34,11 +37,13 @@ namespace DoorToHeaven.UI
         private int activeCount;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(TargetingController targetingToFollow, GameObject template, OverwatchController overwatchToFollow = null)
+        public void Configure(TargetingController targetingToFollow, GameObject template, OverwatchController overwatchToFollow = null,
+            GrenadeController grenadeToFollow = null)
         {
             targeting = targetingToFollow;
             markerTemplate = template;
             overwatch = overwatchToFollow;
+            grenade = grenadeToFollow;
         }
 
         private void Awake()
@@ -50,6 +55,10 @@ namespace DoorToHeaven.UI
             if (overwatch == null)
             {
                 overwatch = FindAnyObjectByType<OverwatchController>();
+            }
+            if (grenade == null)
+            {
+                grenade = FindAnyObjectByType<GrenadeController>();
             }
             if (markerTemplate != null)
             {
@@ -70,6 +79,12 @@ namespace DoorToHeaven.UI
                 overwatch.ChoiceEnded += Refresh;
                 overwatch.DirectionChanged += Refresh;
             }
+            if (grenade != null)
+            {
+                grenade.ChoiceStarted += Refresh;
+                grenade.ChoiceEnded += Refresh;
+                grenade.PreviewChanged += Refresh;
+            }
         }
 
         private void OnDisable()
@@ -85,9 +100,15 @@ namespace DoorToHeaven.UI
                 overwatch.ChoiceEnded -= Refresh;
                 overwatch.DirectionChanged -= Refresh;
             }
+            if (grenade != null)
+            {
+                grenade.ChoiceStarted -= Refresh;
+                grenade.ChoiceEnded -= Refresh;
+                grenade.PreviewChanged -= Refresh;
+            }
         }
 
-        /// <summary>Ennemis à entourer en ce moment (liste vide si ni visée ni choix de vigilance).</summary>
+        /// <summary>Personnages à entourer en ce moment (liste vide hors visée, choix de vigilance et visée de grenade).</summary>
         private IReadOnlyList<Unit> CurrentTargets
         {
             get
@@ -99,6 +120,10 @@ namespace DoorToHeaven.UI
                 if (overwatch != null && overwatch.IsChoosing)
                 {
                     return overwatch.WatchedEnemies;
+                }
+                if (grenade != null && grenade.IsChoosing)
+                {
+                    return grenade.PreviewUnits;
                 }
                 return NoUnits;
             }

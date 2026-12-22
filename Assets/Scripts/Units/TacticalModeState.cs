@@ -13,7 +13,10 @@ namespace DoorToHeaven.Units
         Aim,
 
         /// <summary>Choix de la vigilance : le cône suit la souris, clic gauche pour valider, Échap ou clic droit pour abandonner.</summary>
-        Overwatch
+        Overwatch,
+
+        /// <summary>Visée de la grenade : la zone d'explosion suit la souris, clic gauche pour lancer, Échap ou clic droit pour annuler.</summary>
+        Grenade
     }
 
     /// <summary>
@@ -30,6 +33,9 @@ namespace DoorToHeaven.Units
 
         public TacticalMode Current { get; private set; } = TacticalMode.Move;
 
+        /// <summary>Mode d'avant le dernier changement.</summary>
+        public TacticalMode Previous { get; private set; } = TacticalMode.Move;
+
         /// <summary>
         /// Vrai si le mode a changé pendant l'image en cours. Une même touche (Entrée, clic droit) peut servir
         /// dans les deux modes : un script qui la lit après le changement doit l'ignorer pour ne pas agir deux fois.
@@ -43,6 +49,7 @@ namespace DoorToHeaven.Units
                 return;
             }
 
+            Previous = Current;
             Current = mode;
             lastChangeFrame = Time.frameCount;
             ModeChanged?.Invoke(mode);

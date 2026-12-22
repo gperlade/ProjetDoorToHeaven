@@ -28,6 +28,8 @@ namespace DoorToHeaven.AI
         [SerializeField] private LayerMask sightBlockingLayers;
         [Tooltip("Réglages des gardes (distance de repérage). Si vide, valeurs par défaut.")]
         [SerializeField] private EnemyBehaviorData behavior;
+        [Tooltip("Lanceur de grenades (une explosion alerte tous les gardes). Si vide, il est recherché.")]
+        [SerializeField] private GrenadeThrower grenades;
 
         private readonly List<Unit> enemies = new List<Unit>();
         private readonly List<Unit> soldiers = new List<Unit>();
@@ -102,6 +104,10 @@ namespace DoorToHeaven.AI
             {
                 shots = FindAnyObjectByType<ShotController>();
             }
+            if (grenades == null)
+            {
+                grenades = FindAnyObjectByType<GrenadeThrower>();
+            }
         }
 
         private void Start()
@@ -127,6 +133,10 @@ namespace DoorToHeaven.AI
             {
                 shots.ShotResolved += OnShotResolved;
             }
+            if (grenades != null)
+            {
+                grenades.Exploded += OnGrenadeExploded;
+            }
             else
             {
                 Debug.LogWarning(LogPrefix + "Aucun ShotController : un tir sur un garde ne déclenchera pas l'alerte.", this);
@@ -146,6 +156,10 @@ namespace DoorToHeaven.AI
             {
                 shots.ShotResolved -= OnShotResolved;
             }
+            if (grenades != null)
+            {
+                grenades.Exploded -= OnGrenadeExploded;
+            }
         }
 
         private void OnSoldierMovementFinished(UnitMovement movement)
@@ -158,6 +172,15 @@ namespace DoorToHeaven.AI
             if (!IsAlerted && target != null && target.Team == UnitTeam.Enemy)
             {
                 Alert($"{target.DisplayName} est pris pour cible par {shooter.DisplayName}");
+            }
+        }
+
+        // GameDesign, « Arsenal » : toute explosion alerte tous les gardes (le bruit).
+        private void OnGrenadeExploded(GrenadeExplosion explosion)
+        {
+            if (!IsAlerted)
+            {
+                Alert($"Explosion d'une grenade en {explosion.Center}");
             }
         }
 

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace DoorToHeaven.Grid
@@ -45,6 +47,9 @@ namespace DoorToHeaven.Grid
         /// <summary>La grille construite par le dernier scan. Null tant qu'aucun scan n'a eu lieu.</summary>
         public TacticalGrid Grid { get; private set; }
 
+        /// <summary>Prévient qu'une case a été relue après un changement du décor (RescanCell).</summary>
+        public event Action<GridPosition> CellChanged;
+
         private void Awake()
         {
             Scan();
@@ -79,9 +84,6 @@ namespace DoorToHeaven.Grid
             Physics.SyncTransforms();
 
             var grid = new TacticalGrid(width, depth, cellSize, origin, maxStepHeight);
-            float checkHalfWidth = cellSize * obstacleCheckWidthRatio / 2f;
-            var obstacleHalfExtents = new Vector3(checkHalfWidth, obstacleCheckHeight / 2f, checkHalfWidth);
-            float rayLength = scanStartHeight + 1f;
 
             int walkableCount = 0;
             int obstacleCount = 0;
@@ -93,32 +95,15 @@ namespace DoorToHeaven.Grid
             {
                 for (int x = 0; x < width; x++)
                 {
-                    var position = new GridPosition(x, z);
-                    Vector3 flatCenter = grid.GetFlatCellCenter(position);
-                    Vector3 rayStart = flatCenter + Vector3.up * scanStartHeight;
-
-                    bool hasGround = Physics.Raycast(rayStart, Vector3.down, out RaycastHit hit, rayLength, groundLayers, QueryTriggerInteraction.Ignore);
-                    float surfaceHeight = hasGround ? hit.point.y : origin.y;
-
-                    bool hasObstacle = false;
-                    CoverLevel obstacleCover = CoverLevel.None;
-                    if (hasGround)
-                    {
-                        Vector3 boxCenter = new Vector3(flatCenter.x, surfaceHeight + ObstacleCheckLift + obstacleCheckHeight / 2f, flatCenter.z);
-                        int hitCount = Physics.OverlapBoxNonAlloc(boxCenter, obstacleHalfExtents, obstacleBuffer, Quaternion.identity, obstacleLayers, QueryTriggerInteraction.Ignore);
-                        hasObstacle = hitCount > 0;
-                        obstacleCover = GetBestCover(hitCount);
-                    }
-
-                    var cell = new GridCell(position, hasGround, surfaceHeight, hasObstacle, obstacleCover);
+                    GridCell cell = ScanCell(grid, new GridPosition(x, z));
                     grid.SetCell(cell);
 
-                    if (!hasGround) noGroundCount++;
-                    else if (hasObstacle) obstacleCount++;
+                    if (!cell.HasGround) noGroundCount++;
+                    else if (cell.HasObstacle) obstacleCount++;
                     else walkableCount++;
 
-                    if (obstacleCover == CoverLevel.Partial) partialCoverCount++;
-                    else if (obstacleCover == CoverLevel.Full) fullCoverCount++;
+                    if (cell.ObstacleCover == CoverLevel.Partial) partialCoverCount++;
+                    else if (cell.ObstacleCover == CoverLevel.Full) fullCoverCount++;
                 }
             }
 
@@ -127,6 +112,78 @@ namespace DoorToHeaven.Grid
             Debug.Log(LogPrefix + $"Grille {width} × {depth} : {walkableCount} cases praticables, "
                 + $"{obstacleCount} bloquées par un obstacle ({partialCoverCount} couvertures partielles, {fullCoverCount} totales), "
                 + $"{noGroundCount} sans sol, {CountBlockedPassages(grid)} passages bloqués par une falaise.", this);
+        }
+
+        /// <summary>
+        /// Met à jour une seule case après un changement du décor (rocher détruit par une grenade) :
+        /// sol, obstacle et couverture sont relus dans la scène. L'occupant éventuel est gardé.
+        /// Couvertures, déplacements et IA lisent la grille : ils voient le changement aussitôt.
+        /// </summary>
+        public void RescanCell(GridPosition position)
+        {
+            if (Grid == null || !Grid.TryGetCell(position, out GridCell previous))
+            {
+                return;
+            }
+
+            GridCell cell = ScanCell(Grid, position);
+            if (previous.IsOccupied && cell.IsWalkable)
+            {
+                cell.Occupant = previous.Occupant;
+            }
+            Grid.SetCell(cell);
+            CellChanged?.Invoke(position);
+        }
+
+        /// <summary>
+        /// Remplit results (vidée d'abord) avec les colliders d'obstacles présents dans la case
+        /// (même boîte de détection que le scan).
+        /// </summary>
+        public void CollectObstacles(GridPosition position, List<Collider> results)
+        {
+            results.Clear();
+            if (Grid == null || !Grid.TryGetCell(position, out GridCell cell) || !cell.HasGround)
+            {
+                return;
+            }
+
+            int hitCount = OverlapObstacles(Grid, position, cell.SurfaceHeight);
+            for (int i = 0; i < hitCount; i++)
+            {
+                results.Add(obstacleBuffer[i]);
+            }
+        }
+
+        /// <summary>Lit une case dans la scène : hauteur du sol (rayon vertical), puis obstacle et couverture (boîte).</summary>
+        private GridCell ScanCell(TacticalGrid grid, GridPosition position)
+        {
+            Vector3 flatCenter = grid.GetFlatCellCenter(position);
+            Vector3 rayStart = flatCenter + Vector3.up * scanStartHeight;
+            float rayLength = scanStartHeight + 1f;
+
+            bool hasGround = Physics.Raycast(rayStart, Vector3.down, out RaycastHit hit, rayLength, groundLayers, QueryTriggerInteraction.Ignore);
+            float surfaceHeight = hasGround ? hit.point.y : origin.y;
+
+            bool hasObstacle = false;
+            CoverLevel obstacleCover = CoverLevel.None;
+            if (hasGround)
+            {
+                int hitCount = OverlapObstacles(grid, position, surfaceHeight);
+                hasObstacle = hitCount > 0;
+                obstacleCover = GetBestCover(hitCount);
+            }
+
+            return new GridCell(position, hasGround, surfaceHeight, hasObstacle, obstacleCover);
+        }
+
+        /// <summary>Colliders d'obstacles dans la boîte de détection de la case, rangés dans obstacleBuffer.</summary>
+        private int OverlapObstacles(TacticalGrid grid, GridPosition position, float surfaceHeight)
+        {
+            Vector3 flatCenter = grid.GetFlatCellCenter(position);
+            float checkHalfWidth = cellSize * obstacleCheckWidthRatio / 2f;
+            var halfExtents = new Vector3(checkHalfWidth, obstacleCheckHeight / 2f, checkHalfWidth);
+            var boxCenter = new Vector3(flatCenter.x, surfaceHeight + ObstacleCheckLift + obstacleCheckHeight / 2f, flatCenter.z);
+            return Physics.OverlapBoxNonAlloc(boxCenter, halfExtents, obstacleBuffer, Quaternion.identity, obstacleLayers, QueryTriggerInteraction.Ignore);
         }
 
         /// <summary>

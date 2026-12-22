@@ -1,0 +1,96 @@
+using System.Collections.Generic;
+using DoorToHeaven.Grid;
+using UnityEngine;
+
+namespace DoorToHeaven.Combat
+{
+    /// <summary>Ce qui empêche de lancer une grenade sur une case.</summary>
+    public enum GrenadeTargetStatus
+    {
+        /// <summary>Lancer possible.</summary>
+        Valid,
+
+        /// <summary>Case hors de la grille ou sans sol.</summary>
+        NoGround,
+
+        /// <summary>Case trop loin (au-delà de la portée du lancer).</summary>
+        OutOfRange,
+
+        /// <summary>Le lanceur ne voit pas la case (pas de lancer par-dessus un mur).</summary>
+        NotVisible
+    }
+
+    /// <summary>
+    /// Règles de la grenade (logique pure, testée automatiquement). GameDesign, section « Arsenal » :
+    /// lancer sur une case visible à portée, explosion en carré autour du point d'impact, quel que soit le niveau des cases.
+    /// </summary>
+    public static class GrenadeRules
+    {
+        /// <summary>Petite marge pour les arrondis : une case à exactement 10 cases est à portée.</summary>
+        private const float RangeTolerance = 0.01f;
+
+        /// <summary>Vrai si la case fait partie du carré d'explosion (rayon 1 : 3 × 3 cases).</summary>
+        public static bool IsInBlast(GridPosition center, int radius, GridPosition cell)
+        {
+            return Mathf.Abs(cell.X - center.X) <= radius && Mathf.Abs(cell.Z - center.Z) <= radius;
+        }
+
+        /// <summary>Remplit results (vidée d'abord) avec les cases de la grille comprises dans l'explosion.</summary>
+        public static void GetBlastCells(TacticalGrid grid, GridPosition center, int radius, List<GridPosition> results)
+        {
+            results.Clear();
+            radius = Mathf.Max(0, radius);
+            for (int dz = -radius; dz <= radius; dz++)
+            {
+                for (int dx = -radius; dx <= radius; dx++)
+                {
+                    var cell = new GridPosition(center.X + dx, center.Z + dz);
+                    if (grid.IsInside(cell))
+                    {
+                        results.Add(cell);
+                    }
+                }
+            }
+        }
+
+        /// <summary>Vrai si la case est à portée de lancer (distance à vol d'oiseau entre les centres des cases).</summary>
+        public static bool IsInThrowRange(TacticalGrid grid, GridPosition from, GridPosition to, float rangeInCells)
+        {
+            Vector3 offset = grid.GetFlatCellCenter(to) - grid.GetFlatCellCenter(from);
+            offset.y = 0f;
+            float maxDistance = rangeInCells * grid.CellSize + RangeTolerance;
+            return offset.sqrMagnitude <= maxDistance * maxDistance;
+        }
+
+        /// <summary>Peut-on lancer depuis la case "from" sur la case "target" ? Sinon, pourquoi.</summary>
+        public static GrenadeTargetStatus CheckTarget(TacticalGrid grid, GridPosition from, GridPosition target, float rangeInCells,
+            LayerMask sightBlockingLayers)
+        {
+            if (!grid.TryGetCell(target, out GridCell cell) || !cell.HasGround)
+            {
+                return GrenadeTargetStatus.NoGround;
+            }
+            if (!IsInThrowRange(grid, from, target, rangeInCells))
+            {
+                return GrenadeTargetStatus.OutOfRange;
+            }
+            if (target != from && !LineOfSight.HasLineOfSight(grid.GridToWorld(from), grid.GridToWorld(target), sightBlockingLayers))
+            {
+                return GrenadeTargetStatus.NotVisible;
+            }
+            return GrenadeTargetStatus.Valid;
+        }
+
+        /// <summary>Texte affiché quand le lancer est impossible (vide si le lancer est possible).</summary>
+        public static string Describe(GrenadeTargetStatus status)
+        {
+            switch (status)
+            {
+                case GrenadeTargetStatus.NoGround: return "Case impossible";
+                case GrenadeTargetStatus.OutOfRange: return "Hors de portée";
+                case GrenadeTargetStatus.NotVisible: return "Case non visible";
+                default: return string.Empty;
+            }
+        }
+    }
+}

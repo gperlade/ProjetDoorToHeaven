@@ -332,7 +332,7 @@ Réglage : le malus de l'abri (20 par défaut) se modifie dans `Assets/Data/Sold
 ### Grenades
 
 - 1 grenade par soldat et par mission, 1 par garde.
-- Touche **5** ou bouton « GRENADE (5) » : coûte 1 point d'action.
+- Touche **5** ou bouton « GRENADE ×1 (5) » (nombre de grenades restantes), au-dessus de « RECHARGER » : coûte 1 point d'action.
 - Portée : 10 cases, sur une case visible par le lanceur (pas de lancer par-dessus un mur).
 - Explosion en carré de 3 × 3 cases autour du point d'impact, quel que soit le niveau des cases.
 - 3 dégâts fixes à chaque personnage dans la zone : la grenade touche toujours et ignore la couverture.
@@ -340,6 +340,8 @@ Réglage : le malus de l'abri (20 par défaut) se modifie dans `Assets/Data/Sold
 - Destruction : les rochers (couvertures partielles) de la zone sont détruits ; les arbres et le relief résistent.
 - Une explosion alerte tous les gardes.
 - Visée : la zone d'explosion suit la souris, les personnages qui seront touchés et les rochers qui seront détruits sont signalés ; clic gauche pour lancer, clic droit ou Échap pour annuler.
+- Affichage de la visée : carrés orange sur les 9 cases (gris si le lancer est impossible, avec la raison : « Hors de portée », « Case non visible »), cercles rouges sous les personnages touchés, croix rouge au-dessus des rochers détruits ; panneau « GRENADE » avec la liste des touchés (tir ami en orange).
+- Lancer : petite grenade en arc, puis éclair orange et textes « −3 » au-dessus des personnages touchés.
 - Réglages (dégâts, rayon, portée, nombre) dans un fichier de données.
 
 ### Grenades des gardes

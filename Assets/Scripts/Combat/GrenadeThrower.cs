@@ -1,0 +1,257 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using DoorToHeaven.Core;
+using DoorToHeaven.Grid;
+using DoorToHeaven.Units;
+using UnityEngine;
+
+namespace DoorToHeaven.Combat
+{
+    /// <summary>Résultat d'une explosion, transmis aux affichages (texte flottant, effet) et à l'alerte des gardes.</summary>
+    public sealed class GrenadeExplosion
+    {
+        public GrenadeExplosion(Unit thrower, GridPosition center, Vector3 worldCenter, int damage, List<Unit> victims, int destroyedCovers)
+        {
+            Thrower = thrower;
+            Center = center;
+            WorldCenter = worldCenter;
+            Damage = damage;
+            Victims = victims;
+            DestroyedCovers = destroyedCovers;
+        }
+
+        public Unit Thrower { get; }
+        public GridPosition Center { get; }
+        public Vector3 WorldCenter { get; }
+
+        /// <summary>Dégâts infligés à chaque victime.</summary>
+        public int Damage { get; }
+
+        /// <summary>Personnages touchés (soldats et gardes).</summary>
+        public IReadOnlyList<Unit> Victims { get; }
+
+        /// <summary>Nombre de rochers détruits.</summary>
+        public int DestroyedCovers { get; }
+    }
+
+    /// <summary>
+    /// Exécute les lancers de grenade, placé sur "Squad" (GameDesign, section « Arsenal »).
+    /// Utilisé par la visée du joueur (GrenadeController) et, plus tard, par les gardes.
+    /// Déroulé : 1 point d'action et 1 grenade dépensés, vol de la grenade (ThrowStarted, pour l'affichage),
+    /// puis explosion : rochers de la zone détruits (cases relues dans la grille), dégâts à chaque personnage
+    /// de la zone, et Exploded prévient les affichages et l'alerte des gardes.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class GrenadeThrower : MonoBehaviour, ITurnEndBlocker
+    {
+        private const string LogPrefix = "[GrenadeThrower] ";
+
+        /// <summary>Coût d'un lancer en points d'action (GameDesign).</summary>
+        public const int ThrowActionCost = 1;
+
+        [Tooltip("Grille de la scène. Si vide, elle est recherchée.")]
+        [SerializeField] private GridManager gridManager;
+        [Tooltip("Gestionnaire des tours (la fin du tour attend l'explosion). Si vide, il est recherché.")]
+        [SerializeField] private TurnManager turnManager;
+        [Tooltip("Durée du vol de la grenade, en secondes.")]
+        [SerializeField, Min(0f)] private float flightDuration = 0.8f;
+        [Tooltip("Pause après l'explosion, en secondes, avant de rendre la main.")]
+        [SerializeField, Min(0f)] private float delayAfterExplosion = 0.6f;
+
+        private readonly List<Unit> units = new List<Unit>();
+        private readonly List<GridPosition> blastCells = new List<GridPosition>();
+        private readonly List<Collider> obstacleColliders = new List<Collider>();
+
+        /// <summary>Prévient qu'une grenade part (lanceur, point de départ, point d'impact, durée du vol).</summary>
+        public event Action<Unit, Vector3, Vector3, float> ThrowStarted;
+
+        /// <summary>Prévient qu'une grenade vient d'exploser (dégâts déjà appliqués, rochers déjà détruits).</summary>
+        public event Action<GrenadeExplosion> Exploded;
+
+        /// <summary>Vrai pendant le vol et l'explosion d'une grenade.</summary>
+        public bool IsThrowing { get; private set; }
+
+        public bool IsBlockingTurnEnd => IsThrowing;
+
+        /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
+        public void Configure(GridManager grid, TurnManager turns)
+        {
+            gridManager = grid;
+            turnManager = turns;
+        }
+
+        /// <summary>Remplit results (vidée d'abord) avec les personnages en jeu dans la zone d'explosion.</summary>
+        public void CollectVictims(GridPosition center, int radius, List<Unit> results)
+        {
+            results.Clear();
+            for (int i = 0; i < units.Count; i++)
+            {
+                Unit unit = units[i];
+                if (TargetFinder.IsInPlay(unit) && GrenadeRules.IsInBlast(center, radius, unit.GridPosition))
+                {
+                    results.Add(unit);
+                }
+            }
+        }
+
+        /// <summary>Remplit results (vidée d'abord) avec les obstacles destructibles (rochers) de la zone d'explosion.</summary>
+        public void CollectDestructibleCovers(GridPosition center, int radius, List<DestructibleCover> results)
+        {
+            results.Clear();
+            TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
+            if (grid == null)
+            {
+                return;
+            }
+
+            GrenadeRules.GetBlastCells(grid, center, radius, blastCells);
+            for (int c = 0; c < blastCells.Count; c++)
+            {
+                if (!grid.GetCell(blastCells[c]).HasObstacle)
+                {
+                    continue;
+                }
+
+                gridManager.CollectObstacles(blastCells[c], obstacleColliders);
+                for (int i = 0; i < obstacleColliders.Count; i++)
+                {
+                    DestructibleCover cover = obstacleColliders[i].GetComponentInParent<DestructibleCover>();
+                    if (cover != null && !results.Contains(cover))
+                    {
+                        results.Add(cover);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Lance la grenade du personnage sur la case visée, en tâche de fond. Retourne false, sans rien dépenser,
+        /// si c'est impossible (déjà une grenade en vol, plus de grenade ou de point d'action).
+        /// </summary>
+        public bool StartThrow(Unit thrower, GridPosition target)
+        {
+            if (!CanThrow(thrower))
+            {
+                return false;
+            }
+
+            StartCoroutine(Throw(thrower, target));
+            return true;
+        }
+
+        /// <summary>Vrai si le personnage peut lancer maintenant : en jeu, une grenade, 1 point d'action, aucune grenade en vol.</summary>
+        public bool CanThrow(Unit thrower)
+        {
+            return !IsThrowing && gridManager != null && gridManager.Grid != null && TargetFinder.IsInPlay(thrower)
+                && thrower.TryGetComponent(out UnitGrenades grenades) && grenades.HasGrenade
+                && thrower.TryGetComponent(out UnitActionPoints points) && points.CanSpend(ThrowActionCost);
+        }
+
+        /// <summary>
+        /// Lancer complet (à attendre avec yield return) : dépense, vol, explosion. Ne fait rien si c'est impossible.
+        /// La case visée doit avoir été vérifiée avant (GrenadeRules.CheckTarget).
+        /// </summary>
+        public IEnumerator Throw(Unit thrower, GridPosition target)
+        {
+            if (!CanThrow(thrower))
+            {
+                yield break;
+            }
+
+            var grenades = thrower.GetComponent<UnitGrenades>();
+            if (!thrower.GetComponent<UnitActionPoints>().TrySpend(ThrowActionCost) || !grenades.TrySpend())
+            {
+                yield break;
+            }
+
+            IsThrowing = true;
+            TacticalGrid grid = gridManager.Grid;
+            GrenadeData data = grenades.Data;
+            Vector3 impact = grid.GridToWorld(target);
+            Debug.Log(LogPrefix + $"{thrower.DisplayName} lance une grenade en {target}.", this);
+
+            ThrowStarted?.Invoke(thrower, thrower.transform.position + Vector3.up * 1.4f, impact, flightDuration);
+            if (flightDuration > 0f)
+            {
+                yield return new WaitForSeconds(flightDuration);
+            }
+
+            Explode(thrower, target, impact, data);
+
+            if (delayAfterExplosion > 0f)
+            {
+                yield return new WaitForSeconds(delayAfterExplosion);
+            }
+            IsThrowing = false;
+        }
+
+        private void Explode(Unit thrower, GridPosition target, Vector3 impact, GrenadeData data)
+        {
+            // 1. Rochers : retirés de la scène, puis leurs cases relues (couvertures et passages à jour).
+            var covers = new List<DestructibleCover>();
+            CollectDestructibleCovers(target, data.BlastRadius, covers);
+            for (int i = 0; i < covers.Count; i++)
+            {
+                covers[i].DestroyCover();
+            }
+            if (covers.Count > 0)
+            {
+                GrenadeRules.GetBlastCells(gridManager.Grid, target, data.BlastRadius, blastCells);
+                for (int i = 0; i < blastCells.Count; i++)
+                {
+                    gridManager.RescanCell(blastCells[i]);
+                }
+            }
+
+            // 2. Dégâts : tout personnage de la zone, soldats compris (tir ami), sans tenir compte de la couverture.
+            var victims = new List<Unit>();
+            CollectVictims(target, data.BlastRadius, victims);
+            for (int i = 0; i < victims.Count; i++)
+            {
+                if (victims[i].TryGetComponent(out Health health))
+                {
+                    health.TakeDamage(data.Damage);
+                }
+            }
+
+            Debug.Log(LogPrefix + $"Explosion en {target} : {victims.Count} personnage(s) touché(s) ({data.Damage} dégâts), "
+                + $"{covers.Count} rocher(s) détruit(s).", this);
+            Exploded?.Invoke(new GrenadeExplosion(thrower, target, impact, data.Damage, victims, covers.Count));
+        }
+
+        private void Awake()
+        {
+            if (gridManager == null)
+            {
+                gridManager = FindAnyObjectByType<GridManager>();
+            }
+            if (turnManager == null)
+            {
+                turnManager = FindAnyObjectByType<TurnManager>();
+            }
+        }
+
+        private void OnEnable()
+        {
+            if (turnManager != null)
+            {
+                turnManager.RegisterBlocker(this);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (turnManager != null)
+            {
+                turnManager.UnregisterBlocker(this);
+            }
+            IsThrowing = false;
+        }
+
+        private void Start()
+        {
+            units.AddRange(FindObjectsByType<Unit>());
+        }
+    }
+}

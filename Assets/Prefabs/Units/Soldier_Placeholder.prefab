@@ -133,6 +133,7 @@ GameObject:
   - component: {fileID: 2751664183691477714}
   - component: {fileID: 4356532133324054048}
   - component: {fileID: 7463054713026699435}
+  - component: {fileID: 490857788736273408}
   m_Layer: 8
   m_Name: Soldier_Placeholder
   m_TagString: Untagged
@@ -301,3 +302,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77b4e5092538d5d42853aa6bfacb5afe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.UnitAmmo
+--- !u!114 &490857788736273408
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9122787676374325776}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b515fcda2cc6c9b4a9cc3e9af520c5e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.UnitGrenades
+  grenade: {fileID: 11400000, guid: 8dbd918cb8af7ad4fbee142fc4f44093, type: 2}

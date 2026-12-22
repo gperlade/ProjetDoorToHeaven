@@ -171,7 +171,7 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 
 ### Plus tard
 
-- Vigilance (tir de réaction), grenades, compétences, rechargement, coups critiques, armes multiples, brouillard de guerre, décor destructible.
+- Grenades, compétences, rechargement, coups critiques, armes multiples, brouillard de guerre, décor destructible.
 
 ## Intelligence artificielle ennemie (validé le 2026-12-21)
 
@@ -231,6 +231,54 @@ Précisions de mise en œuvre (livraison 10b). Les valeurs chiffrées (précisio
 | 10a | Alerte collective et riposte sur place : 2 tirs par garde sans déplacement, fusil de garde, caméra qui suit, mort des soldats, défaite possible |
 | 10b | Couvert puis tir : déplacements, règles de couverture, avancée vers les soldats |
 | 10c | Finitions : annonce des tirs, réglages d'équilibrage dans un fichier de données, documentation |
+
+## Vigilance (validé le 2026-12-22)
+
+Un soldat en vigilance tire automatiquement sur un garde qui se déplace dans la zone qu'il surveille, pendant le tour ennemi.
+
+### Activation
+
+- Il faut au moins 1 point d'action. La vigilance dépense tous les points restants et termine le tour du soldat.
+- Touche **2**, ou bouton « VIGILANCE (2) » au-dessus du bouton « TIRER ».
+- Le joueur choisit la direction surveillée : un cône partant du soldat (voir « Zone surveillée »).
+- Une fois activée, la vigilance ne peut pas être annulée.
+- Elle dure jusqu'au premier tir de réaction, ou au plus tard jusqu'au début du tour suivant du joueur.
+
+### Zone surveillée
+
+- Un cône orienté par le joueur, partant du soldat, jusqu'à la portée de son arme (20 cases).
+- Un garde est surveillé s'il se trouve dans ce cône et dans la ligne de vue du soldat.
+- Ouverture du cône : 90°.
+- Choix de la direction : après la touche 2, le cône suit la souris autour du soldat ; clic gauche pour valider ; Échap ou clic droit pour abandonner sans rien dépenser.
+- Pendant le choix : éventail translucide au sol sur 20 cases, formé des cases dont le centre est dans le cône, chacune colorée à sa hauteur (la ligne de vue n'est pas dessinée, elle est vérifiée au moment du tir) ; les gardes qui seraient surveillés depuis cette direction sont entourés de rouge.
+- Après validation : le cône reste affiché en plus pâle tant que la vigilance est active, y compris pendant le tour ennemi.
+
+### Déclenchement et tir de réaction
+
+- Déclenché par un garde qui se déplace et entre dans la zone surveillée : le soldat tire sur la première case du trajet où le garde y est.
+- Déclenché aussi par un garde qui tire depuis la zone surveillée (décidé le 2026-12-22) : le tir de réaction a lieu **avant** le tir du garde. Si le garde est éliminé, il ne tire pas.
+- Un seul tir de réaction par vigilance.
+- Chance de toucher : mêmes règles qu'un tir normal (couverture du garde sur la case où il se trouve, bonus de hauteur), avec un malus de −15 pour le tir de réaction (réglable dans un fichier de données).
+- Dégâts de l'arme du soldat, sans changement (3 à 5).
+- Le déplacement du garde s'interrompt le temps du tir. S'il survit, il termine son déplacement (ou tire) et poursuit son tour ; s'il est éliminé, son tour s'arrête.
+- Plusieurs soldats en vigilance : chacun peut tirer une fois, l'un après l'autre, sur le même garde ou sur des gardes différents.
+
+### Les gardes
+
+- Les gardes n'utilisent pas la vigilance (pour l'instant).
+- Ils ignorent la vigilance des soldats : ils n'évitent pas les zones surveillées.
+
+### Présentation
+
+- Soldat en vigilance : marqueur au-dessus de la tête (losange lumineux), mention « Vigilance » dans le panneau du soldat ; ses points d'action sont à 0, son cercle de sélection est donc gris.
+- Tir de réaction : la caméra se centre sur le garde, le bandeau annonce « Bravo : tir de réaction sur Garde A (40 %) », puis même trait lumineux et même texte flottant que les autres tirs.
+
+### Livraisons
+
+| # | Contenu |
+|---|---|
+| 11a | Mécanique : activation (touche 2, bouton), choix du cône, état de vigilance, déclenchement pendant le déplacement des gardes, tir de réaction avec malus, tests automatiques |
+| 11b | Présentation : marqueur au-dessus du soldat, mention dans le panneau, annonce et caméra pendant le tir de réaction, réglages dans un fichier de données |
 
 ## Interface
 

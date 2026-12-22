@@ -100,6 +100,8 @@ namespace DoorToHeaven.EditorTools
         // Déplacements : zone accessible (semi-transparente) et aperçu du trajet
         private static readonly Color OneActionColor = new Color(0.20f, 0.55f, 1.00f, 0.35f);  // bleu
         private static readonly Color TwoActionsColor = new Color(1.00f, 0.80f, 0.15f, 0.35f); // jaune
+        private static readonly Color OverwatchPreviewColor = new Color(0.30f, 1.00f, 0.50f, 0.28f); // vert, choix de la vigilance
+        private static readonly Color OverwatchActiveColor = new Color(0.30f, 1.00f, 0.50f, 0.12f);  // même vert, plus pâle
         private static readonly Color PathColor = new Color(1f, 1f, 1f);
         private const float PathLineWidth = 0.08f;
 
@@ -112,6 +114,7 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color EndTurnButtonColor = new Color(0.12f, 0.30f, 0.42f, 0.95f);
         private static readonly Color EnemyBannerColor = new Color(0.45f, 0.05f, 0.04f, 0.80f);
         private static readonly Color AimButtonColor = new Color(0.42f, 0.14f, 0.10f, 0.95f);
+        private static readonly Color OverwatchButtonColor = new Color(0.10f, 0.32f, 0.20f, 0.95f);
         private static readonly Color HitChanceTextColor = new Color(1.00f, 0.85f, 0.30f);
         private static readonly Color HintTextColor = new Color(0.70f, 0.72f, 0.75f);
         private static readonly Color MissionResultOverlayColor = new Color(0f, 0f, 0f, 0.70f);
@@ -218,11 +221,19 @@ namespace DoorToHeaven.EditorTools
             // Visée : clic sur les personnages (calque Unit) ; la vue est arrêtée par le relief et les obstacles.
             var targeting = selection.gameObject.AddComponent<TargetingController>();
             targeting.Configure(gridManager, turnManager, mainCamera, 1 << unitLayer, (1 << groundLayer) | (1 << obstacleLayer));
-            CreateTargetMarkers(targeting);
+            // Vigilance : la souris oriente le cône sur le sol ; les gardes surveillés sont en ligne de vue.
+            var overwatch = selection.gameObject.AddComponent<OverwatchController>();
+            overwatch.Configure(gridManager, turnManager, mainCamera, 1 << groundLayer, (1 << groundLayer) | (1 << obstacleLayer));
+            CreateOverwatchConeView(overwatch, gridManager);
+            CreateTargetMarkers(targeting, overwatch);
 
             // Tir : le tir confirmé est résolu (tirage, dégâts), puis affiché par le trait lumineux.
             var shots = selection.gameObject.AddComponent<ShotController>();
             CreateShotTracer(shots);
+
+            // Tirs de réaction des soldats en vigilance, pendant le déplacement des gardes.
+            var reactionFire = selection.gameObject.AddComponent<ReactionFireController>();
+            reactionFire.Configure(gridManager, turnManager, shots, (1 << groundLayer) | (1 << obstacleLayer));
 
             // Mission : surveille les éliminations et déclare la victoire ou la défaite.
             var mission = new GameObject("Mission").AddComponent<MissionController>();
@@ -234,10 +245,10 @@ namespace DoorToHeaven.EditorTools
             EnemyBehaviorData guardBehavior = GetOrCreateGuardBehavior();
             enemyForces.AddComponent<EnemyAwareness>().Configure(gridManager, shots, sightBlockers, guardBehavior);
             var enemyTurn = enemyForces.AddComponent<EnemyTurnController>();
-            enemyTurn.Configure(turnManager, shots, gridManager, cameraController, sightBlockers, guardBehavior);
+            enemyTurn.Configure(turnManager, shots, gridManager, cameraController, sightBlockers, guardBehavior, reactionFire);
 
             cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection, turnManager);
-            CreateHud(turnManager, selection, targeting, shots, mission, enemyTurn);
+            CreateHud(turnManager, selection, targeting, overwatch, shots, mission, enemyTurn);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -733,10 +744,12 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<HealthBar>(root).Configure(healthBarMaterial);
                     EnsureComponent<Combatant>(root).Configure(weapon, SoldierAim);
                     EnsureComponent<EliminationHandler>(root);
+                    EnsureComponent<UnitOverwatch>(root);
                 },
                 existing => existing.GetComponent<UnitMovement>() != null && existing.GetComponent<UnitActionPoints>() != null
                     && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
-                    && existing.GetComponent<EliminationHandler>() != null && HasWeapon(existing));
+                    && existing.GetComponent<EliminationHandler>() != null && existing.GetComponent<UnitOverwatch>() != null
+                    && HasWeapon(existing));
         }
 
         /// <summary>
@@ -990,7 +1003,7 @@ namespace DoorToHeaven.EditorTools
         /// Objet qui affiche un cercle rouge sous chaque ennemi qu'on peut viser.
         /// Le modèle de cercle (réutilisant l'anneau du cercle de sélection) est un enfant désactivé, copié à la demande.
         /// </summary>
-        private static void CreateTargetMarkers(TargetingController targeting)
+        private static void CreateTargetMarkers(TargetingController targeting, OverwatchController overwatch)
         {
             var markers = new GameObject("TargetMarkers");
 
@@ -1005,7 +1018,16 @@ namespace DoorToHeaven.EditorTools
             template.transform.localScale = new Vector3(TargetMarkerScale, 1f, TargetMarkerScale);
             template.SetActive(false);
 
-            markers.AddComponent<TargetMarkersView>().Configure(targeting, template);
+            markers.AddComponent<TargetMarkersView>().Configure(targeting, template, overwatch);
+        }
+
+        /// <summary>Objet qui affiche les éventails de vigilance au sol (choix de la direction, puis soldats en vigilance).</summary>
+        private static void CreateOverwatchConeView(OverwatchController overwatch, GridManager gridManager)
+        {
+            var view = new GameObject("OverwatchCones");
+            view.AddComponent<OverwatchConeView>().Configure(overwatch, gridManager,
+                GetOrCreateTransparentUnlitMaterial("M_OverwatchCone", OverwatchPreviewColor),
+                GetOrCreateTransparentUnlitMaterial("M_OverwatchConeActive", OverwatchActiveColor));
         }
 
         /// <summary>Objet qui affiche le trait lumineux d'un tir (LineRenderer, invisible entre deux tirs).</summary>
@@ -1104,11 +1126,11 @@ namespace DoorToHeaven.EditorTools
 
         /// <summary>
         /// Crée l'EventSystem (indispensable pour que les boutons réagissent) et le Canvas "TacticalHud" :
-        /// numéro du tour en haut, soldat sélectionné en bas à gauche, boutons "Tirer" et "Fin de tour" en bas à droite,
-        /// panneau de visée en bas au centre.
+        /// numéro du tour en haut, soldat sélectionné en bas à gauche, boutons "Vigilance", "Tirer" et "Fin de tour" en bas à droite,
+        /// panneaux de visée et de vigilance en bas au centre.
         /// </summary>
         private static void CreateHud(TurnManager turnManager, UnitSelectionController selection, TargetingController targeting,
-            ShotController shots, MissionController mission, EnemyTurnController enemyTurn)
+            OverwatchController overwatch, ShotController shots, MissionController mission, EnemyTurnController enemyTurn)
         {
             // Le projet n'utilise que le nouvel Input System : il faut son module d'interface,
             // pas le StandaloneInputModule classique (qui provoquerait des erreurs).
@@ -1162,7 +1184,7 @@ namespace DoorToHeaven.EditorTools
             StretchInParent(announceText.rectTransform, Vector2.zero, Vector2.zero);
             announcePanel.gameObject.SetActive(false);
 
-            // Bas, à droite : bouton "Fin de tour", et juste au-dessus le bouton "Tirer"
+            // Bas, à droite : bouton "Fin de tour", au-dessus le bouton "Tirer", puis le bouton "Vigilance"
             const float endTurnButtonHeight = 96f;
             Button endTurnButton = CreateUiButton("EndTurnButton", root, uiLayer, font, new Vector2(1f, 0f),
                 new Vector2(-HudMargin, HudMargin), new Vector2(300f, endTurnButtonHeight), EndTurnButtonColor,
@@ -1170,6 +1192,9 @@ namespace DoorToHeaven.EditorTools
             Button aimButton = CreateUiButton("AimButton", root, uiLayer, font, new Vector2(1f, 0f),
                 new Vector2(-HudMargin, HudMargin + endTurnButtonHeight + 16f), new Vector2(300f, 80f), AimButtonColor,
                 "TIRER\n<size=20>(1)</size>", out Text aimButtonText);
+            Button overwatchButton = CreateUiButton("OverwatchButton", root, uiLayer, font, new Vector2(1f, 0f),
+                new Vector2(-HudMargin, HudMargin + endTurnButtonHeight + 16f + 80f + 12f), new Vector2(300f, 80f), OverwatchButtonColor,
+                "VIGILANCE\n<size=20>(2)</size>", out Text overwatchButtonText);
 
             // Bas, au centre : panneau de visée, caché hors du mode visée
             const float panelHeight = 250f;
@@ -1186,6 +1211,19 @@ namespace DoorToHeaven.EditorTools
             aimHint.color = HintTextColor;
             StretchInParent(aimHint.rectTransform, new Vector2(22f, 8f), new Vector2(-22f, -(panelHeight - 40f)));
             aimPanel.gameObject.SetActive(false);
+
+            // Bas, au centre (même place que le panneau de visée) : aide pendant le choix de la vigilance
+            const float overwatchPanelHeight = 190f;
+            RectTransform overwatchPanel = CreateUiPanel("OverwatchPanel", root, uiLayer, new Vector2(0.5f, 0f),
+                new Vector2(0f, HudMargin), new Vector2(580f, overwatchPanelHeight), HudPanelColor);
+            Text overwatchTitle = CreateUiText("TitleLabel", overwatchPanel, uiLayer, font, 30, FontStyle.Bold, TextAnchor.UpperLeft, "VIGILANCE");
+            StretchInParent(overwatchTitle.rectTransform, new Vector2(22f, overwatchPanelHeight - 56f), new Vector2(-22f, -14f));
+            Text overwatchDetails = CreateUiText("DetailsLabel", overwatchPanel, uiLayer, font, 24, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            StretchInParent(overwatchDetails.rectTransform, new Vector2(22f, 46f), new Vector2(-22f, -66f));
+            Text overwatchHint = CreateUiText("HintLabel", overwatchPanel, uiLayer, font, 19, FontStyle.Normal, TextAnchor.MiddleLeft, string.Empty);
+            overwatchHint.color = HintTextColor;
+            StretchInParent(overwatchHint.rectTransform, new Vector2(22f, 8f), new Vector2(-22f, -(overwatchPanelHeight - 40f)));
+            overwatchPanel.gameObject.SetActive(false);
 
             // Textes flottants des tirs (« −4 », « Raté ») : modèle désactivé, copié à chaque tir.
             Text floatingTemplate = CreateUiText("FloatingTextTemplate", root, uiLayer, font, 40, FontStyle.Bold, TextAnchor.MiddleCenter, string.Empty);
@@ -1212,6 +1250,8 @@ namespace DoorToHeaven.EditorTools
 
             canvasObject.AddComponent<TacticalHud>().Configure(turnManager, selection, turnText, unitNameText, actionPointsText, endTurnButton, enemyBanner.gameObject);
             canvasObject.AddComponent<TargetingHud>().Configure(targeting, aimPanel.gameObject, aimTitle, hitChance, aimDetails, aimHint, aimButton, aimButtonText);
+            canvasObject.AddComponent<OverwatchHud>().Configure(overwatch, overwatchPanel.gameObject, overwatchTitle, overwatchDetails, overwatchHint,
+                overwatchButton, overwatchButtonText);
             canvasObject.AddComponent<FloatingTextView>().Configure(shots, floatingTemplate);
             canvasObject.AddComponent<MissionResultView>().Configure(mission, turnManager, resultPanel, resultTitle, resultSubtitle, restartButton);
             canvasObject.AddComponent<EnemyActionAnnouncer>().Configure(enemyTurn, turnManager, announcePanel.gameObject, announceText);

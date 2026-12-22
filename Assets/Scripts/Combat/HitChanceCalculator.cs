@@ -39,6 +39,7 @@ namespace DoorToHeaven.Combat
         public const string PartialCoverLabel = "Couverture partielle";
         public const string FullCoverLabel = "Couverture totale";
         public const string HeightLabel = "Position en hauteur";
+        public const string ReactionShotLabel = "Tir de réaction";
 
         /// <summary>
         /// Retourne la chance de toucher, en pourcentage.
@@ -47,7 +48,9 @@ namespace DoorToHeaven.Combat
         /// <param name="aim">Précision du tireur (70 par défaut).</param>
         /// <param name="targetCover">Couverture de la cible face au tireur.</param>
         /// <param name="heightAboveTarget">Hauteur du sol du tireur moins celle du sol de la cible, en mètres.</param>
-        public static int Calculate(int aim, CoverLevel targetCover, float heightAboveTarget, List<HitModifier> modifiers = null)
+        /// <param name="reactionPenalty">Malus du tir de réaction (vigilance), 0 pour un tir normal.</param>
+        public static int Calculate(int aim, CoverLevel targetCover, float heightAboveTarget, List<HitModifier> modifiers = null,
+            int reactionPenalty = 0)
         {
             modifiers?.Clear();
             int chance = aim;
@@ -68,6 +71,12 @@ namespace DoorToHeaven.Combat
             {
                 chance += HeightBonus;
                 modifiers?.Add(new HitModifier(HeightLabel, HeightBonus));
+            }
+
+            if (reactionPenalty > 0)
+            {
+                chance -= reactionPenalty;
+                modifiers?.Add(new HitModifier(ReactionShotLabel, -reactionPenalty));
             }
 
             return Mathf.Clamp(chance, MinHitChance, MaxHitChance);

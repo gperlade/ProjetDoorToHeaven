@@ -7,8 +7,9 @@ using UnityEngine;
 namespace DoorToHeaven.UI
 {
     /// <summary>
-    /// Cercles rouges posés au sol sous les ennemis qu'on peut viser, en mode visée.
-    /// La cible choisie a un cercle plus grand qui pulse.
+    /// Cercles rouges posés au sol sous les ennemis :
+    /// - en mode visée, sous les ennemis qu'on peut viser (la cible choisie a un cercle plus grand qui pulse) ;
+    /// - pendant le choix de la vigilance, sous les gardes qui seraient surveillés depuis la direction proposée.
     /// Les cercles sont des copies d'un modèle (enfant désactivé), créées à la demande puis réutilisées.
     /// </summary>
     [DisallowMultipleComponent]
@@ -16,6 +17,8 @@ namespace DoorToHeaven.UI
     {
         [Tooltip("Contrôleur de visée à suivre. Si vide, celui de la scène est recherché.")]
         [SerializeField] private TargetingController targeting;
+        [Tooltip("Contrôleur de vigilance à suivre (facultatif). Si vide, celui de la scène est recherché.")]
+        [SerializeField] private OverwatchController overwatch;
         [Tooltip("Modèle de cercle (objet désactivé), copié pour chaque cible.")]
         [SerializeField] private GameObject markerTemplate;
         [Tooltip("Hauteur au-dessus du sol, pour que le cercle ne soit pas caché par la surface.")]
@@ -25,14 +28,17 @@ namespace DoorToHeaven.UI
         [SerializeField, Min(0f)] private float pulseSpeed = 2f;
         [SerializeField, Range(0f, 0.5f)] private float pulseAmplitude = 0.08f;
 
+        private static readonly List<Unit> NoUnits = new List<Unit>();
+
         private readonly List<Transform> markers = new List<Transform>();
         private int activeCount;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(TargetingController targetingToFollow, GameObject template)
+        public void Configure(TargetingController targetingToFollow, GameObject template, OverwatchController overwatchToFollow = null)
         {
             targeting = targetingToFollow;
             markerTemplate = template;
+            overwatch = overwatchToFollow;
         }
 
         private void Awake()
@@ -40,6 +46,10 @@ namespace DoorToHeaven.UI
             if (targeting == null)
             {
                 targeting = FindAnyObjectByType<TargetingController>();
+            }
+            if (overwatch == null)
+            {
+                overwatch = FindAnyObjectByType<OverwatchController>();
             }
             if (markerTemplate != null)
             {
@@ -54,6 +64,12 @@ namespace DoorToHeaven.UI
                 targeting.AimStarted += Refresh;
                 targeting.AimEnded += Refresh;
             }
+            if (overwatch != null)
+            {
+                overwatch.ChoiceStarted += Refresh;
+                overwatch.ChoiceEnded += Refresh;
+                overwatch.DirectionChanged += Refresh;
+            }
         }
 
         private void OnDisable()
@@ -63,12 +79,35 @@ namespace DoorToHeaven.UI
                 targeting.AimStarted -= Refresh;
                 targeting.AimEnded -= Refresh;
             }
+            if (overwatch != null)
+            {
+                overwatch.ChoiceStarted -= Refresh;
+                overwatch.ChoiceEnded -= Refresh;
+                overwatch.DirectionChanged -= Refresh;
+            }
         }
 
-        /// <summary>Affiche un cercle par cible visible et cache les autres.</summary>
+        /// <summary>Ennemis à entourer en ce moment (liste vide si ni visée ni choix de vigilance).</summary>
+        private IReadOnlyList<Unit> CurrentTargets
+        {
+            get
+            {
+                if (targeting != null && targeting.IsAiming)
+                {
+                    return targeting.VisibleTargets;
+                }
+                if (overwatch != null && overwatch.IsChoosing)
+                {
+                    return overwatch.WatchedEnemies;
+                }
+                return NoUnits;
+            }
+        }
+
+        /// <summary>Affiche un cercle par cible et cache les autres.</summary>
         private void Refresh()
         {
-            int needed = targeting != null && targeting.IsAiming ? targeting.VisibleTargets.Count : 0;
+            int needed = CurrentTargets.Count;
             while (markers.Count < needed && markerTemplate != null)
             {
                 GameObject copy = Instantiate(markerTemplate, transform);
@@ -90,7 +129,8 @@ namespace DoorToHeaven.UI
                 return;
             }
 
-            IReadOnlyList<Unit> targets = targeting.VisibleTargets;
+            IReadOnlyList<Unit> targets = CurrentTargets;
+            Unit selectedTarget = targeting != null && targeting.IsAiming ? targeting.CurrentTarget : null;
             Vector3 baseScale = markerTemplate.transform.localScale;
             float pulse = 1f + Mathf.Sin(Time.unscaledTime * pulseSpeed * 2f * Mathf.PI) * pulseAmplitude;
 
@@ -102,7 +142,7 @@ namespace DoorToHeaven.UI
                     continue;
                 }
 
-                bool isSelected = target == targeting.CurrentTarget;
+                bool isSelected = target == selectedTarget;
                 markers[i].SetPositionAndRotation(target.transform.position + Vector3.up * heightOffset, Quaternion.identity);
                 markers[i].localScale = isSelected ? baseScale * (selectedScale * pulse) : baseScale;
             }

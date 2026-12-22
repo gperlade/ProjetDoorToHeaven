@@ -1,0 +1,104 @@
+using System;
+using DoorToHeaven.Core;
+using DoorToHeaven.Units;
+using UnityEngine;
+
+namespace DoorToHeaven.Combat
+{
+    /// <summary>
+    /// Vigilance d'un soldat, placée sur chaque soldat.
+    /// Active : le soldat surveille un cône (Direction) et tirera une fois sur le premier garde qui s'y déplace.
+    /// Elle se termine après ce tir de réaction, ou au plus tard au début du tour suivant du joueur.
+    /// </summary>
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(Unit))]
+    public sealed class UnitOverwatch : MonoBehaviour
+    {
+        private const string LogPrefix = "[UnitOverwatch] ";
+
+        [Tooltip("Gestionnaire des tours (fin de la vigilance au début du tour du joueur). Si vide, il est recherché.")]
+        [SerializeField] private TurnManager turnManager;
+
+        private Unit unit;
+
+        /// <summary>Prévient que la vigilance a commencé ou s'est terminée.</summary>
+        public event Action<UnitOverwatch> Changed;
+
+        public bool IsActive { get; private set; }
+
+        /// <summary>Direction surveillée, à plat et normalisée (valable seulement si IsActive).</summary>
+        public Vector3 Direction { get; private set; }
+
+        public Unit Unit => unit != null ? unit : GetComponent<Unit>();
+
+        /// <summary>Active la vigilance dans une direction. Les points d'action sont dépensés par l'appelant.</summary>
+        public void Activate(Vector3 direction)
+        {
+            direction.y = 0f;
+            if (direction.sqrMagnitude < 0.0001f)
+            {
+                Debug.LogWarning(LogPrefix + "Direction de vigilance nulle : ignorée.", this);
+                return;
+            }
+
+            Direction = direction.normalized;
+            IsActive = true;
+            Changed?.Invoke(this);
+        }
+
+        /// <summary>Termine la vigilance (après le tir de réaction, ou au début du tour du joueur).</summary>
+        public void End()
+        {
+            if (!IsActive)
+            {
+                return;
+            }
+
+            IsActive = false;
+            Changed?.Invoke(this);
+        }
+
+        private void Awake()
+        {
+            unit = GetComponent<Unit>();
+            if (turnManager == null)
+            {
+                turnManager = FindAnyObjectByType<TurnManager>();
+            }
+        }
+
+        private void OnEnable()
+        {
+            if (unit != null)
+            {
+                unit.Eliminated += OnEliminated;
+            }
+            if (turnManager != null)
+            {
+                turnManager.TurnStarted += OnTurnStarted;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (unit != null)
+            {
+                unit.Eliminated -= OnEliminated;
+            }
+            if (turnManager != null)
+            {
+                turnManager.TurnStarted -= OnTurnStarted;
+            }
+        }
+
+        private void OnTurnStarted(int turnNumber)
+        {
+            End();
+        }
+
+        private void OnEliminated(Unit eliminatedUnit)
+        {
+            End(); // un soldat éliminé ne surveille plus rien
+        }
+    }
+}

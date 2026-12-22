@@ -25,12 +25,21 @@ namespace DoorToHeaven.Combat
         /// <summary>Recalcule la prévision pour un tireur et une cible placés sur la grille.</summary>
         internal void Compute(TacticalGrid grid, Unit shooter, Combatant shooterCombat, Unit target)
         {
+            ComputeAt(grid, shooter, shooterCombat, target, target.GridPosition, 0);
+        }
+
+        /// <summary>
+        /// Recalcule la prévision pour une cible qui se trouve sur une case donnée (par exemple un garde en plein
+        /// déplacement, dont la case réservée est la destination), avec un éventuel malus de tir de réaction.
+        /// </summary>
+        internal void ComputeAt(TacticalGrid grid, Unit shooter, Combatant shooterCombat, Unit target, GridPosition targetCell, int reactionPenalty)
+        {
             Shooter = shooter;
             Target = target;
-            TargetCover = CoverEvaluator.GetCover(grid, target.GridPosition, shooter.GridPosition);
+            TargetCover = CoverEvaluator.GetCover(grid, targetCell, shooter.GridPosition);
 
-            float heightAboveTarget = grid.GetCell(shooter.GridPosition).SurfaceHeight - grid.GetCell(target.GridPosition).SurfaceHeight;
-            HitChance = HitChanceCalculator.Calculate(shooterCombat.Aim, TargetCover, heightAboveTarget, modifiers);
+            float heightAboveTarget = grid.GetCell(shooter.GridPosition).SurfaceHeight - grid.GetCell(targetCell).SurfaceHeight;
+            HitChance = HitChanceCalculator.Calculate(shooterCombat.Aim, TargetCover, heightAboveTarget, modifiers, reactionPenalty);
 
             WeaponData weapon = shooterCombat.Weapon;
             MinDamage = weapon != null ? weapon.MinDamage : 0;

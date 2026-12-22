@@ -10,7 +10,10 @@ namespace DoorToHeaven.Units
         Move,
 
         /// <summary>Mode visée : choix d'une cible, Entrée pour tirer, Échap ou clic droit pour annuler.</summary>
-        Aim
+        Aim,
+
+        /// <summary>Choix de la vigilance : le cône suit la souris, clic gauche pour valider, Échap ou clic droit pour abandonner.</summary>
+        Overwatch
     }
 
     /// <summary>

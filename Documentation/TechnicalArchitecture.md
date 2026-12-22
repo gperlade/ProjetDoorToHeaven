@@ -288,11 +288,34 @@ Changements :
 - `EnemyAwareness` : distance de repérage lue dans le même fichier.
 - Les champs de réglage qui étaient sur `EnemyTurnController` et `EnemyAwareness` ont été déplacés dans le fichier (seule la case « Log Search Timings » reste sur `EnemyTurnController`).
 
+### Vigilance — livraison 11a : activation, cône, tir de réaction
+
+| Script | Rôle |
+|---|---|
+| `Combat/OverwatchRules` | Règles pures : ouverture du cône (90°), malus du tir de réaction (15), `IsInCone` (à plat, portée, demi-angle), `IsCellWatched` (cône + ligne de vue des pieds du soldat aux pieds d'un personnage sur la case) |
+| `Combat/UnitOverwatch` | Sur chaque soldat. État de vigilance (`IsActive`, `Direction`, événement `Changed`). `Activate(direction)`, `End()`. Se termine au début du tour du joueur (`TurnStarted`) ou si le soldat est éliminé |
+| `Combat/OverwatchController` | Sur `Squad`. Touche 2 / bouton : mode `TacticalMode.Overwatch`, le cône suit le point du sol visé par la souris ; `WatchedEnemies` recalculé quand la direction change de plus de 0,5°. Clic gauche : `SpendAll()` puis `Activate`. Échap, clic droit ou touche 2 : abandon. Annulé au changement de soldat ou de phase |
+| `Combat/ReactionFireController` | Sur `Squad`. Abonné à `UnitMovement.CellReached` des gardes ; pendant la phase ennemie, si un soldat en vigilance surveille la case atteinte : `Pause()` du garde, tirs de réaction l'un après l'autre (`ShotPrediction.ComputeAt` sur la case atteinte, malus, `ShotController.Fire(prediction, false)` sans coût), puis `Resume()` ou `Interrupt()` si le garde est éliminé  Avant chaque tir de garde, `EnemyTurnController` attend `ReactBeforeShot(garde)` : même règle sur la case du garde, qui ne tire pas s'il est éliminé |
+| `UI/OverwatchConeView` | Éventails au sol (maillage calculé case par case : un carré par case dont le centre est dans le cône, posé sur sa surface + `GroundOverlay.AreaHeight`, comme la zone de déplacement ; une première version en anneaux passait sous les plateaux). Aperçu vif pendant le choix (`M_OverwatchCone`), éventail pâle pour chaque soldat en vigilance (`M_OverwatchConeActive`). Recalculé seulement quand la direction ou l'état change |
+| `UI/OverwatchHud` | Sur le Canvas. Bouton « VIGILANCE (2) » au-dessus de « TIRER » (« ANNULER (Échap) » pendant le choix) et panneau d'aide en bas au centre (consignes, nombre de gardes visibles dans la zone) |
+
+Changements :
+
+- `UnitMovement` : chemin mémorisé case par case ; événement `CellReached(movement, case)` à chaque case atteinte ; `Pause()`, `Resume()`, `Interrupt()` (termine le déplacement sur place et prévient `MovementFinished`). `IsMoving` reste vrai pendant une pause : le tour ennemi attend donc la fin des tirs de réaction sans changement.
+- `ShotPrediction.ComputeAt(grille, tireur, combattant, cible, case, malus)` : couverture et hauteur évaluées sur une case donnée (le garde arrêté en chemin a déjà réservé sa destination).
+- `HitChanceCalculator.Calculate(..., reactionPenalty)` : malus « Tir de réaction » ajouté au détail, avant la limite 5–95 %.
+- `ShotController.Fire(prediction, spendActionPoint = true)` : un tir de réaction ne dépense pas de point (ils ont été dépensés à l'activation).
+- `EnemyTurnController.Configure(..., reactionFireController)` : référence facultative (recherchée si vide) vers `ReactionFireController`.
+- `TargetMarkersView` : entoure aussi de rouge les gardes de `OverwatchController.WatchedEnemies` pendant le choix.
+- Carte de touches « Tactical » : action `Overwatch` (touches 2 et 2 du pavé numérique).
+
+Limites (11a) : pas de marqueur au-dessus du soldat, ni de mention dans le panneau, ni d'annonce ou de recentrage de la caméra pendant le tir de réaction (11b) ; malus et ouverture du cône en constantes (fichier de données en 11b).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.
 - Les outils d'éditeur (`Assets/Editor/`) restent dans l'assembly d'éditeur par défaut, qui voit automatiquement DoorToHeaven.
-- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 16 tests), points de vie (`HealthTests`, 5 tests), couverture et chance de toucher (`CoverAndHitChanceTests`, 14 tests), résolution des tirs et fin de mission (`ShotResolutionTests`, 8 tests), IA ennemie (`EnemyAiTests`, 20 tests : choix de la cible, prochaine action, choix des cases de couverture et d'avancée, réglages, phase ennemie déroulée par l'IA, élimination). Total : 76 tests.
+- `Assets/Tests/EditMode/` : assembly **DoorToHeaven.Tests.EditMode** (éditeur uniquement, non inclus dans le jeu). Tests NUnit : recherche de chemin sur de petites grilles construites à la main (`GridPathfinderTests`, 13 tests), points d'action et tours (`ActionPointsTests`, 16 tests), points de vie (`HealthTests`, 5 tests), couverture et chance de toucher (`CoverAndHitChanceTests`, 14 tests), résolution des tirs et fin de mission (`ShotResolutionTests`, 8 tests), IA ennemie (`EnemyAiTests`, 20 tests : choix de la cible, prochaine action, choix des cases de couverture et d'avancée, réglages, phase ennemie déroulée par l'IA, élimination), vigilance (`OverwatchTests`, 11 tests : cône, malus du tir de réaction, état de vigilance). Total : 87 tests.
 - Paquet `com.unity.test-framework` 1.9.0 (version fournie avec Unity 6000.7.1f1).
 
 Lancer les tests :

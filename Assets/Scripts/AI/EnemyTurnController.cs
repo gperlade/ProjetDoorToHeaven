@@ -39,6 +39,8 @@ namespace DoorToHeaven.AI
         [SerializeField] private LayerMask sightBlockingLayers;
         [Tooltip("Réglages d'équilibrage des gardes (Assets/Data/Enemies/). Si vide, valeurs par défaut.")]
         [SerializeField] private EnemyBehaviorData behavior;
+        [Tooltip("Tirs de réaction des soldats en vigilance, résolus avant chaque tir de garde. Si vide, il est recherché.")]
+        [SerializeField] private ReactionFireController reactionFire;
         [Tooltip("Écrit dans la console la durée de chaque recherche de case (couverture, avancée).")]
         [SerializeField] private bool logSearchTimings = true;
 
@@ -68,8 +70,9 @@ namespace DoorToHeaven.AI
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(TurnManager turns, ShotController shotController, GridManager grid, CameraController cameraToFocus,
-            LayerMask sightBlockers, EnemyBehaviorData behaviorData)
+            LayerMask sightBlockers, EnemyBehaviorData behaviorData, ReactionFireController reactionFireController = null)
         {
+            reactionFire = reactionFireController;
             turnManager = turns;
             shots = shotController;
             gridManager = grid;
@@ -111,6 +114,10 @@ namespace DoorToHeaven.AI
             if (cameraController == null)
             {
                 cameraController = FindAnyObjectByType<CameraController>();
+            }
+            if (reactionFire == null)
+            {
+                reactionFire = FindAnyObjectByType<ReactionFireController>(); // facultatif : sans lui, pas de tir de réaction
             }
         }
 
@@ -260,6 +267,17 @@ namespace DoorToHeaven.AI
                     if (shot == null || shots == null)
                     {
                         break;
+                    }
+
+                    // Vigilance (GameDesign) : un garde qui tire dans une zone surveillée subit d'abord les tirs de réaction.
+                    // S'il est éliminé, il ne tire pas.
+                    if (reactionFire != null)
+                    {
+                        yield return reactionFire.ReactBeforeShot(enemy);
+                        if (!IsEnemyPhase || !TargetFinder.IsInPlay(enemy))
+                        {
+                            yield break;
+                        }
                     }
 
                     // Annonce (« Garde A tire sur Bravo (55 %) »), le temps de la lire, puis le tir.

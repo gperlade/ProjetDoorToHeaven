@@ -29,6 +29,13 @@
 | 10b | Couvert puis tir : déplacements, règles de couverture, avancée vers les soldats | Fait |
 | 10c | Finitions : annonce des tirs, réglages d'équilibrage, documentation | Fait |
 
+## Phase 4 — Vigilance (règles dans GameDesign.md, section « Vigilance »)
+
+| # | Livraison | État |
+|---|---|---|
+| 11a | Mécanique : activation, choix du cône, déclenchement pendant le déplacement des gardes, tir de réaction | Fait |
+| 11b | Présentation : marqueur, mention dans le panneau, annonce et caméra, réglages dans un fichier de données | À faire |
+
 ## Étapes ultérieures
 
 Elles ne seront pas commencées sans validation du Game Director :
@@ -54,3 +61,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-21 | Tir à 1 point d'action (2 tirs par tour) ; IA 10a : alerte collective, riposte des gardes sur place (fusil de garde 1 à 3), mort des soldats, défaite possible ; 64 tests automatiques |
 | 2026-12-22 | IA 10b : gardes qui se mettent à couvert puis tirent, sprint vers une couverture, avancée vers les soldats ; 73 tests automatiques |
 | 2026-12-22 | IA 10c : annonce des tirs des gardes, fichier de réglages d'équilibrage EnemyBehavior_Guard ; 76 tests automatiques |
+| 2026-12-22 | Vigilance 11a : touche 2 et bouton, choix du cône à la souris, tir de réaction pendant le déplacement des gardes (malus −15) ; 87 tests automatiques |

@@ -36,7 +36,10 @@ namespace DoorToHeaven.Combat
         /// Exécute un tir préparé (prévision calculée juste avant : tireur, cible, chance, dégâts).
         /// Retourne false, sans rien faire, si le tir est impossible (prévision incomplète, plus de point d'action).
         /// </summary>
-        public bool Fire(ShotPrediction prediction)
+        /// <param name="spendActionPoint">
+        /// Faux pour un tir de réaction (vigilance) : les points ont déjà été dépensés à l'activation.
+        /// </param>
+        public bool Fire(ShotPrediction prediction, bool spendActionPoint = true)
         {
             Unit shooter = prediction != null ? prediction.Shooter : null;
             Unit target = prediction != null ? prediction.Target : null;
@@ -47,7 +50,7 @@ namespace DoorToHeaven.Combat
 
             // Le tir coûte 1 point d'action. Sans point, le tir est refusé par sécurité
             // (le mode visée et l'intelligence artificielle vérifient déjà qu'il en reste un).
-            if (shooter.TryGetComponent(out UnitActionPoints points) && !points.TrySpend(ShotActionCost))
+            if (spendActionPoint && shooter.TryGetComponent(out UnitActionPoints points) && !points.TrySpend(ShotActionCost))
             {
                 Debug.LogWarning(LogPrefix + $"{shooter.DisplayName} n'a plus de point d'action : tir annulé.", this);
                 return false;

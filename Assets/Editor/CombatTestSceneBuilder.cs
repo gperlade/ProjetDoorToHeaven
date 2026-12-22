@@ -151,6 +151,8 @@ namespace DoorToHeaven.EditorTools
         // Trait lumineux des tirs (couleur au-delà de 1 pour briller)
         private static readonly Color ShotTracerColor = new Color(2.2f, 1.6f, 0.6f);
         private const float ShotTracerWidth = 0.05f;
+        private static readonly Color SightLineColor = new Color(1.3f, 1.3f, 1.3f); // blanc légèrement lumineux
+        private const float SightLineWidth = 0.025f;
         private static readonly Color SuppressionBoltColor = new Color(2.4f, 0.9f, 0.25f); // orange vif (tir de la lance Jaffa)
 
         [MenuItem("Door to Heaven/Build Combat Test Scene")]
@@ -254,6 +256,7 @@ namespace DoorToHeaven.EditorTools
             CreateMovementRangeView(moveController);
             CreatePathPreview(moveController);
             CreateCoverPreview(moveController, selection);
+            CreateLineOfSightPreview(moveController, selection, (1 << groundLayer) | (1 << obstacleLayer));
 
             // Visée : clic sur les personnages (calque Unit) ; la vue est arrêtée par le relief et les obstacles.
             var targeting = selection.gameObject.AddComponent<TargetingController>();
@@ -1436,6 +1439,24 @@ namespace DoorToHeaven.EditorTools
             Mesh fullShield = GetOrCreateShieldMesh(false);
             GameObject shieldTemplate = CreateMeshTemplate("CoverShieldTemplate", shields.transform, fullShield, shieldMaterial);
             shields.AddComponent<CoverPreviewView>().Configure(moveController, shieldTemplate, fullShield, GetOrCreateShieldMesh(true), selection);
+        }
+
+        /// <summary>Traits blancs entre la case de destination survolée et les gardes visibles depuis cette case.</summary>
+        private static void CreateLineOfSightPreview(UnitMoveController moveController, UnitSelectionController selection, LayerMask sightBlockers)
+        {
+            var view = new GameObject("LineOfSightPreview");
+            var template = new GameObject("SightLineTemplate");
+            template.transform.SetParent(view.transform, false);
+            var line = template.AddComponent<LineRenderer>();
+            line.sharedMaterial = GetOrCreateMaterial("M_SightLine", FindShaderOrThrow("Universal Render Pipeline/Unlit"), SightLineColor);
+            line.useWorldSpace = true;
+            line.widthMultiplier = SightLineWidth;
+            line.numCapVertices = 2;
+            line.positionCount = 2;
+            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            line.receiveShadows = false;
+            template.SetActive(false);
+            view.AddComponent<LineOfSightPreviewView>().Configure(moveController, selection, line, sightBlockers);
         }
 
         /// <summary>Modèle désactivé (maillage + matériau, sans ombre), enfant de parent, copié à la demande par un affichage.</summary>

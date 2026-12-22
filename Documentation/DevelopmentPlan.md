@@ -64,12 +64,13 @@
 | # | Livraison | État |
 |---|---|---|
 | 15 | Vitesse du jeu : boutons ×1, ×2, ×4 (règles dans GameDesign.md, section « Vitesse du jeu ») | Fait |
+| 16 | Prévisualisation des lignes de vue pendant les déplacements (règles dans GameDesign.md, section « Prévisualisation des lignes de vue ») | Fait |
 
 ## Étapes ultérieures
 
 Elles ne seront pas commencées sans validation du Game Director :
 
-- prévisualisation des lignes de vue avec un trait visuel lors des déplacements
+- Ciblage rapide : raccourci pour cibler les ennemis directement depuis des icônes au-dessus des boutons d'actions, avec leurs chances de toucher (demandé le 2026-12-22).
 - Fenêtre de détail du personnage (F1) : à travailler (caractéristiques, arme, compétences, état ; pour l'instant elle n'affiche que le passif).
 - Types d'ennemis : d'autres adversaires que le « Garde » (décidé le 2026-12-22 : à traiter plus tard).
 - Armures et protections (avec l'effet de la lance Jaffa sur les armures).
@@ -106,3 +107,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-22 | Classes 14b : compétences actives (touche 6) — Assaut éclair, Soins ×2, Tir de suppression (IA qui reste à couvert), Coordination gratuite à 5 cases ; repos en tours, cercles verts, losange de suppression ; 140 tests automatiques |
 | 2026-12-22 | Vitesse du jeu : boutons ×1, ×2, ×4 en haut à droite, tout le jeu accéléré, annonces lisibles au moins 0,4 s, retour à ×1 à chaque lancement ; 144 tests automatiques |
 | 2026-12-22 | Classes 14c : passifs Discipline, Gadgets, Symbiote, Observateur ; fenêtre de détail F1 (passif) ; personnage sous suppression qui ne peut plus se déplacer ; réglages de l'animation de suppression ; 152 tests automatiques |
+| 2026-12-22 | Prévisualisation des lignes de vue : traits blancs de la case survolée vers les gardes visibles et à portée, pour tous les déplacements ; 154 tests automatiques |

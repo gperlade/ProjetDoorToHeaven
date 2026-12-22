@@ -441,6 +441,13 @@ Une compétence active et une passive par classe. Chaque compétence active a so
 - Les annonces (« Garde A tire sur Bravo (55 %) ») accélèrent aussi, mais restent affichées au moins 0,4 seconde avant l'action.
 - La vitesse n'est pas enregistrée : chaque lancement, et chaque « Recommencer », repart à ×1.
 
+## Prévisualisation des lignes de vue (validé le 2026-12-22)
+
+- Pendant le survol d'une case de destination, un trait blanc fin et droit relie les yeux du soldat (sur cette case) au torse de chaque garde qu'il pourrait viser depuis là : ligne de vue **et** portée de son arme, exactement la règle du tir.
+- Les gardes qu'on ne verrait pas n'ont pas de trait ni de marqueur. Pas de chance de toucher affichée.
+- Actif pour tous les déplacements (normal, Assaut éclair, approche des Soins), pour que le joueur anticipe ses mouvements.
+- La ligne de vue étant symétrique, un garde relié par un trait pourra aussi voir le soldat sur cette case.
+
 ## Interface
 
 - Informations affichées : nom du soldat sélectionné, ses points d'action restants, numéro du tour, bouton « Fin de tour ».

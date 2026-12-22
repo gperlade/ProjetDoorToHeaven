@@ -25,8 +25,17 @@ namespace DoorToHeaven.Combat
         /// <summary>Vrai si l'observateur voit la cible à moins de rangeInCells cases.</summary>
         public static bool CanSee(TacticalGrid grid, Unit observer, Unit target, float rangeInCells, LayerMask sightBlockingLayers)
         {
-            Vector3 observerFeet = grid.GridToWorld(observer.GridPosition);
-            Vector3 targetFeet = grid.GridToWorld(target.GridPosition);
+            return CanSeeFrom(grid, observer.GridPosition, target.GridPosition, rangeInCells, sightBlockingLayers);
+        }
+
+        /// <summary>
+        /// Vrai si un personnage placé sur observerCell verrait targetCell à moins de rangeInCells cases
+        /// (sert aussi à l'aperçu des lignes de vue depuis une case de destination).
+        /// </summary>
+        public static bool CanSeeFrom(TacticalGrid grid, GridPosition observerCell, GridPosition targetCell, float rangeInCells, LayerMask sightBlockingLayers)
+        {
+            Vector3 observerFeet = grid.GridToWorld(observerCell);
+            Vector3 targetFeet = grid.GridToWorld(targetCell);
 
             Vector3 flatOffset = targetFeet - observerFeet;
             flatOffset.y = 0f;
@@ -37,6 +46,21 @@ namespace DoorToHeaven.Combat
             }
 
             return LineOfSight.HasLineOfSight(observerFeet, targetFeet, sightBlockingLayers);
+        }
+
+        /// <summary>Remplit results (vidée d'abord) avec les candidats en jeu qu'un personnage placé sur observerCell verrait.</summary>
+        public static void FindVisibleTargetsFrom(TacticalGrid grid, GridPosition observerCell, IReadOnlyList<Unit> candidates,
+            float rangeInCells, LayerMask sightBlockingLayers, List<Unit> results)
+        {
+            results.Clear();
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                Unit candidate = candidates[i];
+                if (IsInPlay(candidate) && CanSeeFrom(grid, observerCell, candidate.GridPosition, rangeInCells, sightBlockingLayers))
+                {
+                    results.Add(candidate);
+                }
+            }
         }
 
         /// <summary>Remplit results (vidée d'abord) avec les candidats en jeu que l'observateur voit.</summary>

@@ -124,8 +124,9 @@ namespace DoorToHeaven.Campaign
         [SerializeField] private string baseScene = "Base";
         [SerializeField] private string missionScene = "CombatTest";
 
-        [Header("Sauvegarde")]
-        [SerializeField, Range(1, 9)] private int saveSlotCount = 3;
+        [Header("Sauvegarde (étape 36)")]
+        [Tooltip("Sauvegardes automatiques gardées par campagne (les plus anciennes sont effacées).")]
+        [SerializeField, Range(1, 10)] private int maxAutosaves = 3;
 
         public long StartingBudget => startingBudget;
         public int StartYear => startYear;
@@ -137,7 +138,7 @@ namespace DoorToHeaven.Campaign
         public string MainMenuScene => mainMenuScene;
         public string BaseScene => baseScene;
         public string MissionScene => missionScene;
-        public int SaveSlotCount => saveSlotCount;
+        public int MaxAutosaves => maxAutosaves;
         public RoomData[] Rooms => rooms;
 
         /// <summary>Prix et durées du creusement et des couloirs, remboursement et durée des démolitions.</summary>

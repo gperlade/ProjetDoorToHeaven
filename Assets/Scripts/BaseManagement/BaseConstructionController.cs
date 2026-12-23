@@ -221,12 +221,14 @@ namespace DoorToHeaven.BaseManagement
                 HidePreview();
                 if (cancelAction != null && cancelAction.WasPressedThisFrame())
                 {
+                    DoorToHeaven.Core.UiEscape.Consume(); // Échap a servi : le menu pause ne s'ouvre pas
                     CancelConfirmation();
                 }
                 return;
             }
             if (cancelPressed && Mode != PlacementMode.None)
             {
+                DoorToHeaven.Core.UiEscape.Consume(); // Échap a servi : le menu pause ne s'ouvre pas
                 CancelPlacement();
             }
 
@@ -333,7 +335,7 @@ namespace DoorToHeaven.BaseManagement
                 Debug.LogWarning(LogPrefix + "Action refusée : " + BaseConstruction.FormatCheck(result), this);
                 return;
             }
-            if (CampaignSession.ActiveSlot > 0 && !CampaignSession.Save(settings.SaveSlotCount))
+            if (!CampaignSession.Checkpoint(SaveTrigger.Change, settings))
             {
                 Debug.LogWarning(LogPrefix + "La sauvegarde automatique a échoué.", this);
             }

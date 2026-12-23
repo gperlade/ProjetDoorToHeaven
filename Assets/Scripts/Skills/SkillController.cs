@@ -367,6 +367,7 @@ namespace DoorToHeaven.Skills
             bool pointerOverUi = UiPointerGuard.IsPointerOverUi();
             if (cancelAction.WasPressedThisFrame())
             {
+                UiEscape.Consume(); // Échap a servi : le menu pause ne s'ouvre pas
                 CancelSkill();
                 return;
             }

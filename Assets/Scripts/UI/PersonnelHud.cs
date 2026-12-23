@@ -206,6 +206,7 @@ namespace DoorToHeaven.UI
             }
             else if (Keyboard.current.escapeKey.wasPressedThisFrame)
             {
+                DoorToHeaven.Core.UiEscape.Consume(); // Échap a servi : le menu pause ne s'ouvre pas
                 if (promotionPanel != null && promotionPanel.activeSelf)
                 {
                     ClosePromotion();
@@ -610,7 +611,7 @@ namespace DoorToHeaven.UI
 
         private void SaveAndNotify()
         {
-            if (CampaignSession.ActiveSlot > 0 && !CampaignSession.Save(settings.SaveSlotCount))
+            if (!CampaignSession.Checkpoint(SaveTrigger.Change, settings))
             {
                 Debug.LogWarning(LogPrefix + "La sauvegarde automatique a échoué.", this);
             }

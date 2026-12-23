@@ -100,6 +100,7 @@ namespace DoorToHeaven.UI
         {
             if (IsOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
+                DoorToHeaven.Core.UiEscape.Consume(); // Échap a servi : le menu pause ne s'ouvre pas
                 Close();
             }
         }

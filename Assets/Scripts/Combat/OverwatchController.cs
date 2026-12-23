@@ -228,6 +228,7 @@ namespace DoorToHeaven.Combat
                 || (overwatchAction.WasPressedThisFrame() && !modeState.ChangedThisFrame)
                 || (moveOrderAction.WasPressedThisFrame() && !pointerOverUi))
             {
+                UiEscape.Consume(); // Échap a servi : le menu pause ne s'ouvre pas
                 StopChoosing();
                 return;
             }

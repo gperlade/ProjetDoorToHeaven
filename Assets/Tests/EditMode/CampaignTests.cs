@@ -94,30 +94,33 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
-        public void SaveSystem_SlotsRoundTripAndMostRecent()
+        public void SaveSystem_RoundTripAndMostRecent()
         {
             string folder = Path.Combine(Path.GetTempPath(), "DoorToHeavenTests_" + Guid.NewGuid().ToString("N"));
             try
             {
-                var saves = new CampaignSaveSystem(folder, 3);
-                Assert.AreEqual(0, saves.GetMostRecentSlot(), "Aucune sauvegarde.");
-                Assert.AreEqual("Emplacement 2 : vide", saves.GetSummary(2).Format());
+                var saves = new CampaignSaveSystem(folder);
+                Assert.IsNull(saves.GetMostRecent(), "Aucune sauvegarde.");
 
                 CampaignState first = NewCampaign();
+                first.campaignId = 1;
                 CampaignState second = NewCampaign();
+                second.campaignId = 2;
                 second.budget = 1200000;
                 second.soldiers[0].status = SoldierStatus.Dead;
-                Assert.IsTrue(saves.Save(1, first));
-                Assert.IsTrue(saves.Save(3, second));
-                Assert.IsFalse(saves.Save(4, first), "Emplacement inexistant.");
+                Assert.IsNotNull(saves.Save(first, SaveKind.Manual, "Première"));
+                SaveHeader written = saves.Save(second, SaveKind.Manual, "Seconde");
+                Assert.IsNotNull(written);
+                Assert.IsNull(saves.Save(NewCampaign(), SaveKind.Manual, "Sans numéro"), "Une partie d'essai (sans numéro de campagne) n'est pas écrite.");
 
-                Assert.IsTrue(saves.TryLoad(3, out CampaignState loaded));
+                Assert.IsTrue(saves.TryLoad(written.id, out CampaignState loaded, out SaveHeader header));
                 Assert.AreEqual(1200000, loaded.budget);
                 Assert.AreEqual(SoldierStatus.Dead, loaded.soldiers[0].status);
                 Assert.AreEqual("Echo", loaded.soldiers[4].name);
-                Assert.IsFalse(saves.TryLoad(2, out _));
-                Assert.AreEqual(3, saves.GetMostRecentSlot(), "Le dernier sauvegardé.");
-                Assert.AreEqual("Emplacement 3 : 1 janvier 2027 · 1 200 000 $ · 5 soldats", saves.GetSummary(3).Format());
+                Assert.AreEqual("Seconde", header.name);
+                Assert.IsFalse(saves.TryLoad("inexistante", out _, out _));
+                Assert.AreEqual(written.id, saves.GetMostRecent().id, "La dernière écrite.");
+                Assert.AreEqual("Campagne 2 · Base · 1 janvier 2027 — 0 h 00 · 1 200 000 $ · 5 soldats", SavePolicy.FormatSummary(saves.GetMostRecent()));
             }
             finally
             {
@@ -136,7 +139,8 @@ namespace DoorToHeaven.Tests
             Assert.IsFalse(CampaignSession.IsMissionInProgress, "Pas de mission sans campagne.");
 
             CampaignState state = NewCampaign();
-            CampaignSession.Begin(state, 2);
+            state.campaignId = 2;
+            CampaignSession.Begin(state);
             CampaignSession.BeginMission(CampaignRules.ChooseMissionSquad(state, 4));
             Assert.IsTrue(CampaignSession.IsMissionInProgress);
             Assert.AreEqual(4, CampaignSession.PendingSquad.Count);
@@ -148,7 +152,8 @@ namespace DoorToHeaven.Tests
             Assert.IsFalse(CampaignSession.CompleteMission(report, 1), "Un bilan n'est appliqué qu'une fois.");
             Assert.AreEqual(1, state.missionsLost);
             Assert.AreEqual(1, state.day);
-            Assert.AreEqual(2, CampaignSession.ActiveSlot);
+            Assert.AreEqual(2, CampaignSession.Current.campaignId);
+            Assert.AreEqual(0, CampaignSession.PendingSquad.Count, "Mission terminée : plus d'équipe en cours.");
         }
     }
 }

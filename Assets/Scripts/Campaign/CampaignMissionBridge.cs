@@ -218,11 +218,11 @@ namespace DoorToHeaven.Campaign
                 return;
             }
 
-            // Sauvegarde immédiate : quitter le jeu maintenant ne permet pas d'annuler les pertes.
-            int slot = CampaignSession.ActiveSlot;
-            if (slot > 0)
+            // Sauvegarde automatique « Retour de mission » (étape 36) ; en Ironman, quitter maintenant ne permet pas d'annuler les pertes.
+            if (!CampaignSession.Checkpoint(SaveTrigger.MissionEnd, settings, (report.victory ? "Victoire" : "Défaite")
+                + (string.IsNullOrEmpty(report.destination) ? string.Empty : " (" + report.destination + ")")))
             {
-                CampaignSaveSystem.CreateDefault(settings.SaveSlotCount).Save(slot, CampaignSession.Current);
+                Debug.LogWarning(LogPrefix + "La sauvegarde du retour de mission a échoué.", this);
             }
             Debug.Log(LogPrefix + CampaignRules.FormatMissionReport(CampaignSession.Current, report), this);
         }

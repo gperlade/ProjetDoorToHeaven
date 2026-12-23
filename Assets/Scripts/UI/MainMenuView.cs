@@ -1,52 +1,65 @@
 using DoorToHeaven.Campaign;
+using DoorToHeaven.Core;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace DoorToHeaven.UI
 {
     /// <summary>
-    /// Menu principal (scène MainMenu) : Continuer, Nouvelle partie, Charger, Quitter.
-    /// « Nouvelle partie » et « Charger » ouvrent la liste des emplacements de sauvegarde.
-    /// Écraser une partie existante demande un second clic sur le même emplacement.
+    /// Menu principal (scène MainMenu, étape 36, sur le modèle de XCOM 2) :
+    /// CONTINUER (la sauvegarde la plus récente, résumée sous le bouton), NOUVELLE CAMPAGNE (avec le choix du mode Ironman),
+    /// CHARGER (fenêtre des sauvegardes, SaveLoadPanel), OPTIONS (à venir) et QUITTER.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class MainMenuView : MonoBehaviour
     {
         private const string LogPrefix = "[MainMenuView] ";
 
-        private enum SlotMode { None, NewGame, Load }
-
         [SerializeField] private CampaignSettings settings;
         [SerializeField] private Button continueButton;
+        [Tooltip("Résumé de la sauvegarde reprise par CONTINUER.")]
+        [SerializeField] private Text continueDetails;
         [SerializeField] private Button newGameButton;
         [SerializeField] private Button loadButton;
+        [SerializeField] private Button optionsButton;
         [SerializeField] private Button quitButton;
-        [SerializeField] private GameObject slotPanel;
-        [SerializeField] private Text slotTitle;
-        [SerializeField] private Button[] slotButtons;
-        [SerializeField] private Text[] slotLabels;
-        [SerializeField] private Button slotBackButton;
+        [SerializeField] private SaveLoadPanel saveLoad;
+        [Header("Nouvelle campagne")]
+        [SerializeField] private GameObject newCampaignPanel;
+        [SerializeField] private Button ironmanButton;
+        [SerializeField] private Text ironmanLabel;
+        [SerializeField] private Text ironmanDescription;
+        [SerializeField] private Button startButton;
+        [SerializeField] private Button newCampaignBackButton;
         [SerializeField] private Text messageLabel;
+        [SerializeField] private Color ironmanOffColor = new Color(0.22f, 0.24f, 0.27f, 0.95f);
+        [SerializeField] private Color ironmanOnColor = new Color(0.55f, 0.16f, 0.12f, 0.95f);
 
         private CampaignSaveSystem saves;
-        private SlotMode mode;
-        private int overwriteSlot;
+        private SaveHeader mostRecent;
+        private bool ironman;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(CampaignSettings campaignSettings, Button continueGame, Button newGame, Button load, Button quit,
-            GameObject slotsRoot, Text slotsTitle, Button[] slots, Text[] slotTexts, Button slotsBack, Text message)
+        public void Configure(CampaignSettings campaignSettings, Button continueGame, Text continueText, Button newGame, Button load,
+            Button options, Button quit, SaveLoadPanel saveLoadPanel, GameObject newCampaignRoot, Button ironmanToggle, Text ironmanText,
+            Text ironmanHelp, Button start, Button newCampaignBack, Text message)
         {
             settings = campaignSettings;
             continueButton = continueGame;
+            continueDetails = continueText;
             newGameButton = newGame;
             loadButton = load;
+            optionsButton = options;
             quitButton = quit;
-            slotPanel = slotsRoot;
-            slotTitle = slotsTitle;
-            slotButtons = slots;
-            slotLabels = slotTexts;
-            slotBackButton = slotsBack;
+            saveLoad = saveLoadPanel;
+            newCampaignPanel = newCampaignRoot;
+            ironmanButton = ironmanToggle;
+            ironmanLabel = ironmanText;
+            ironmanDescription = ironmanHelp;
+            startButton = start;
+            newCampaignBackButton = newCampaignBack;
             messageLabel = message;
         }
 
@@ -58,147 +71,141 @@ namespace DoorToHeaven.UI
                 enabled = false;
                 return;
             }
-            saves = CampaignSaveSystem.CreateDefault(settings.SaveSlotCount);
+            saves = CampaignSaveSystem.CreateDefault();
             CampaignSession.End(); // revenir au menu quitte la partie en cours
+            Time.timeScale = 1f;
         }
 
         private void OnEnable()
         {
             continueButton?.onClick.AddListener(ContinueGame);
-            newGameButton?.onClick.AddListener(OpenNewGame);
+            newGameButton?.onClick.AddListener(OpenNewCampaign);
             loadButton?.onClick.AddListener(OpenLoad);
             quitButton?.onClick.AddListener(Quit);
-            slotBackButton?.onClick.AddListener(CloseSlots);
-            for (int i = 0; slotButtons != null && i < slotButtons.Length; i++)
+            ironmanButton?.onClick.AddListener(ToggleIronman);
+            startButton?.onClick.AddListener(StartCampaign);
+            newCampaignBackButton?.onClick.AddListener(CloseNewCampaign);
+            if (saveLoad != null)
             {
-                int slot = i + 1;
-                slotButtons[i].onClick.AddListener(() => OnSlotClicked(slot));
+                saveLoad.InGame = false;
+                saveLoad.Closed += RefreshContinue;
             }
         }
 
         private void OnDisable()
         {
             continueButton?.onClick.RemoveListener(ContinueGame);
-            newGameButton?.onClick.RemoveListener(OpenNewGame);
+            newGameButton?.onClick.RemoveListener(OpenNewCampaign);
             loadButton?.onClick.RemoveListener(OpenLoad);
             quitButton?.onClick.RemoveListener(Quit);
-            slotBackButton?.onClick.RemoveListener(CloseSlots);
-            for (int i = 0; slotButtons != null && i < slotButtons.Length; i++)
+            ironmanButton?.onClick.RemoveListener(ToggleIronman);
+            startButton?.onClick.RemoveListener(StartCampaign);
+            newCampaignBackButton?.onClick.RemoveListener(CloseNewCampaign);
+            if (saveLoad != null)
             {
-                slotButtons[i].onClick.RemoveAllListeners();
+                saveLoad.Closed -= RefreshContinue;
             }
         }
 
         private void Start()
         {
-            CloseSlots();
+            if (optionsButton != null)
+            {
+                optionsButton.interactable = false; // menu des options : étape à venir
+            }
+            newCampaignPanel?.SetActive(false);
+            SetText(messageLabel, string.Empty);
+            RefreshContinue();
+        }
+
+        private void Update()
+        {
+            // Échap ferme la fenêtre de nouvelle campagne (la fenêtre des sauvegardes gère la sienne).
+            if (newCampaignPanel != null && newCampaignPanel.activeSelf && Keyboard.current != null
+                && Keyboard.current.escapeKey.wasPressedThisFrame && !UiEscape.ConsumedThisFrame)
+            {
+                UiEscape.Consume();
+                CloseNewCampaign();
+            }
+        }
+
+        /// <summary>CONTINUER : actif s'il existe une sauvegarde ; son résumé est affiché sous le bouton.</summary>
+        private void RefreshContinue()
+        {
+            mostRecent = saves != null ? saves.GetMostRecent() : null;
+            if (continueButton != null)
+            {
+                continueButton.interactable = mostRecent != null;
+            }
+            SetText(continueDetails, mostRecent == null ? "Aucune sauvegarde"
+                : mostRecent.name + " — " + SavePolicy.FormatSummary(mostRecent));
         }
 
         private void ContinueGame()
         {
-            int slot = saves.GetMostRecentSlot();
-            if (slot > 0)
+            mostRecent = saves.GetMostRecent();
+            if (mostRecent == null)
             {
-                LoadSlot(slot);
+                RefreshContinue();
+                return;
             }
-        }
-
-        private void OpenNewGame()
-        {
-            OpenSlots(SlotMode.NewGame, "NOUVELLE PARTIE : choisissez un emplacement");
+            if (!CampaignSession.Load(saves, mostRecent.id))
+            {
+                SetText(messageLabel, "La dernière sauvegarde est illisible (voir la console).");
+                return;
+            }
+            Debug.Log(LogPrefix + $"Continuer : {mostRecent.name} ({mostRecent.id}).", this);
+            SceneManager.LoadScene(CampaignSession.GetSceneToLoad(settings));
         }
 
         private void OpenLoad()
         {
-            OpenSlots(SlotMode.Load, "CHARGER UNE PARTIE");
+            SetText(messageLabel, string.Empty);
+            saveLoad?.OpenLoad();
         }
 
-        private void OpenSlots(SlotMode slotMode, string title)
+        private void OpenNewCampaign()
         {
-            mode = slotMode;
-            overwriteSlot = 0;
-            if (slotTitle != null)
-            {
-                slotTitle.text = title;
-            }
-            SetMessage(string.Empty);
-            RefreshSlots();
-            slotPanel?.SetActive(true);
+            ironman = false;
+            RefreshIronman();
+            SetText(messageLabel, string.Empty);
+            newCampaignPanel?.SetActive(true);
+            newCampaignPanel?.transform.SetAsLastSibling();
         }
 
-        private void CloseSlots()
+        private void CloseNewCampaign()
         {
-            mode = SlotMode.None;
-            overwriteSlot = 0;
-            slotPanel?.SetActive(false);
-            SetMessage(string.Empty);
-            if (continueButton != null)
-            {
-                continueButton.interactable = saves != null && saves.GetMostRecentSlot() > 0;
-            }
+            newCampaignPanel?.SetActive(false);
         }
 
-        private void RefreshSlots()
+        private void ToggleIronman()
         {
-            for (int i = 0; slotButtons != null && i < slotButtons.Length; i++)
-            {
-                int slot = i + 1;
-                bool exists = slot <= saves.SlotCount;
-                slotButtons[i].gameObject.SetActive(exists);
-                if (!exists)
-                {
-                    continue;
-                }
-
-                SaveSlotSummary summary = saves.GetSummary(slot);
-                slotButtons[i].interactable = mode == SlotMode.NewGame || !summary.IsEmpty;
-                if (slotLabels != null && i < slotLabels.Length && slotLabels[i] != null)
-                {
-                    slotLabels[i].text = summary.Format();
-                }
-            }
+            ironman = !ironman;
+            RefreshIronman();
         }
 
-        private void OnSlotClicked(int slot)
+        private void RefreshIronman()
         {
-            if (mode == SlotMode.Load)
+            SetText(ironmanLabel, ironman ? "MODE IRONMAN : OUI" : "MODE IRONMAN : NON");
+            if (ironmanButton != null && ironmanButton.targetGraphic != null)
             {
-                LoadSlot(slot);
-                return;
+                ironmanButton.targetGraphic.color = ironman ? ironmanOnColor : ironmanOffColor;
             }
-            if (mode != SlotMode.NewGame)
-            {
-                return;
-            }
+            SetText(ironmanDescription, ironman
+                ? "Une seule sauvegarde, écrite automatiquement après chaque action.\nImpossible de recharger une partie : chaque décision est définitive."
+                : "Sauvegardes libres depuis le menu pause (Échap), sauvegarde rapide F5 / F9,\net sauvegardes automatiques au départ et au retour de mission.");
+        }
 
-            // Une partie existe déjà : il faut cliquer une seconde fois pour l'écraser.
-            if (!saves.GetSummary(slot).IsEmpty && overwriteSlot != slot)
-            {
-                overwriteSlot = slot;
-                SetMessage($"L'emplacement {slot} contient une partie : cliquez à nouveau dessus pour l'écraser.");
-                return;
-            }
-
+        private void StartCampaign()
+        {
             CampaignState state = CampaignRules.CreateNew(settings);
-            if (!saves.Save(slot, state))
+            if (!CampaignSession.StartNewCampaign(state, ironman, saves, settings.MaxAutosaves))
             {
-                SetMessage("Impossible de créer la sauvegarde (voir la console).");
+                CampaignSession.End();
+                SetText(messageLabel, "Impossible de créer la sauvegarde (voir la console).");
                 return;
             }
-            Debug.Log(LogPrefix + $"Nouvelle partie dans l'emplacement {slot}.", this);
-            CampaignSession.Begin(state, slot);
-            SceneManager.LoadScene(settings.BaseScene);
-        }
-
-        private void LoadSlot(int slot)
-        {
-            if (!saves.TryLoad(slot, out CampaignState state))
-            {
-                SetMessage($"L'emplacement {slot} est vide ou illisible.");
-                return;
-            }
-            Debug.Log(LogPrefix + $"Partie de l'emplacement {slot} chargée.", this);
-            CampaignSession.Begin(state, slot);
+            Debug.Log(LogPrefix + $"Nouvelle campagne {state.campaignId}{(ironman ? " (Ironman)" : string.Empty)}.", this);
             SceneManager.LoadScene(settings.BaseScene);
         }
 
@@ -208,11 +215,11 @@ namespace DoorToHeaven.UI
             Application.Quit();
         }
 
-        private void SetMessage(string message)
+        private static void SetText(Text label, string value)
         {
-            if (messageLabel != null)
+            if (label != null)
             {
-                messageLabel.text = message;
+                label.text = value;
             }
         }
     }

@@ -229,6 +229,7 @@ namespace DoorToHeaven.UI
             }
             if (IsOpen && closeAction != null && closeAction.WasPressedThisFrame())
             {
+                UiEscape.Consume(); // Échap a servi : le menu pause ne s'ouvre pas
                 Close();
             }
         }

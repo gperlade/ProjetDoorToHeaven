@@ -251,6 +251,7 @@ namespace DoorToHeaven.Combat
             if (cancelAction.WasPressedThisFrame() || aimKeyCancels
                 || (moveOrderAction.WasPressedThisFrame() && !pointerOverUi))
             {
+                UiEscape.Consume(); // Échap a servi : le menu pause ne s'ouvre pas
                 StopAiming();
                 return;
             }

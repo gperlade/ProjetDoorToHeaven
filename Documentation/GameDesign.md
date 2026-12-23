@@ -526,8 +526,8 @@ Une compétence active et une passive par classe. Chaque compétence active a so
 Vision d'ensemble et étapes : DevelopmentPlan.md, Phase 8.
 
 - Temps : des jours qui passent, avec un calendrier (comme XCOM). Départ le 1 janvier 2027. Une mission dure 1 jour pour l'instant ; la construction, les soins et le financement compteront en jours.
-- Sauvegarde : 3 emplacements. La partie est sauvegardée automatiquement dans son emplacement (nouvelle partie, fin de mission). La fin de mission est sauvegardée tout de suite : quitter le jeu ne permet pas d'annuler les pertes.
-- Menu principal au démarrage : Continuer (dernière partie sauvegardée), Nouvelle partie (choix de l'emplacement ; écraser une partie demande un second clic), Charger, Quitter.
+- (Remplacé à l'étape 36, voir « Sauvegarde et chargement ».) Sauvegarde : 3 emplacements. La partie est sauvegardée automatiquement dans son emplacement (nouvelle partie, fin de mission). La fin de mission est sauvegardée tout de suite : quitter le jeu ne permet pas d'annuler les pertes.
+- (Remplacé à l'étape 36.) Menu principal au démarrage : Continuer (dernière partie sauvegardée), Nouvelle partie (choix de l'emplacement ; écraser une partie demande un second clic), Charger, Quitter.
 - Soldats de départ : 6 soldats, un de chaque classe plus un Soldat (Assaut éclair) et un Scientifique : Alpha (Soldat), Bravo (Scientifique), Charlie (Jaffa), Delta (Archéologue), Echo (Soldat), Foxtrot (Scientifique). Depuis l'étape 30 (validé le 2026-12-22), ces noms ne servent plus : à chaque nouvelle partie, les soldats de départ gardent leur classe mais reçoivent un nom et une nationalité au hasard, comme des recrues.
 - Mort définitive : un soldat éliminé en mission disparaît de la campagne (affiché « Mort au combat » dans la liste).
 - Monnaie : dollars (« Budget : 1 000 000 $ » au départ).
@@ -560,7 +560,7 @@ Vision d'ensemble et étapes : DevelopmentPlan.md, Phase 8.
 - Interface : bouton **CONSTRUIRE** en bas au milieu, qui ouvre la liste (couloir, puis chaque salle avec prix, durée et énergie). Un choix affiche un cadre vert (possible) ou rouge (impossible, avec la raison) sous la souris ; clic gauche pour lancer le chantier, clic droit ou Échap pour annuler (le bouton devient ANNULER). Le mode couloir reste actif après un clic, pour en poser plusieurs ; une salle posée termine le placement. Pas de validation pour un couloir ou une salle (seulement pour creuser et démolir).
 - Chantiers : affichés dans la base (balisage, échafaudage) avec leur nom et le temps restant ; liste « CHANTIERS » à gauche (nom, étage, temps restant).
 - Temps (comme XCOM) : à la base, le temps passe heure par heure ; boutons PAUSE, ×1 (1 heure par seconde), ×6, ×24 (1 jour par seconde) ; ×1 au départ. Quand un chantier se termine, le temps se met en pause avec un message. La date affiche l'heure (« 1 janvier 2027 — 14 h 00 »). Les chantiers avancent aussi pendant les missions (1 jour par mission).
-- Sauvegarde automatique : en plus de la nouvelle partie et de la fin de mission, à chaque chantier lancé ou terminé, démolition, départ en mission, retour au menu et fermeture du jeu.
+- (Remplacé à l'étape 36 : en partie normale, sauvegardes automatiques seulement aux moments clés ; en Ironman, après chaque action.) Sauvegarde automatique : en plus de la nouvelle partie et de la fin de mission, à chaque chantier lancé ou terminé, démolition, départ en mission, retour au menu et fermeture du jeu.
 - Valeurs proposées (modifiables : `Assets/Data/Campaign/CampaignSettings.asset` pour le creusement, les couloirs et le remboursement ; fiches `Assets/Data/Rooms` pour les salles) :
 
 | Construction | Prix | Durée |
@@ -732,6 +732,26 @@ Au départ : 360 000 $ − 145 000 $ d'entretien − 30 000 $ de solde = **+185 
 - Dans PERSONNEL, la ligne du soldat montre son grade, son XP (« Sergent — XP 130 / 200 »), ses ennemis éliminés, ses compétences et « PROMOTION À CHOISIR ». Le bouton **PROMOTION** ouvre une fenêtre avec les améliorations gagnées et les 2 compétences proposées (ou PLUS TARD). Avec plusieurs promotions en attente, elles s'enchaînent.
 - Un soldat blessé peut être promu et choisir sa compétence ; il en profitera en mission une fois guéri (un blessé ne part pas en mission).
 - La mort d'un soldat gradé n'entraîne pas de perte de confiance supplémentaire.
+
+### Sauvegarde et chargement (mis en place le 2026-12-23, sur le modèle de XCOM 2 ; à valider)
+
+Le Game Director a demandé un système « comme dans les jeux du même type », sans questions préalables : les choix ci-dessous sont des propositions, à ajuster.
+
+- **Plus d'emplacements** : autant de sauvegardes que voulu, chacune avec un nom. Chaque partie appartient à une **campagne numérotée** (Campagne 1, 2, 3…) qui regroupe ses sauvegardes.
+- **Quatre sortes de sauvegardes** :
+  - **Manuelle** : depuis le menu pause, bouton SAUVEGARDER. Nom proposé « Sauvegarde du 4 janvier 2027 », modifiable (40 caractères). On peut aussi **écraser** une sauvegarde manuelle de la même campagne (confirmation demandée).
+  - **Rapide** : **F5** à la base (une par campagne, remplacée à chaque fois), **F9** pour la recharger aussitôt. Un message bref le confirme en bas de l'écran.
+  - **Automatique** : au début de la campagne, au **départ en mission**, au **retour de mission** (victoire ou défaite) et au **bilan mensuel**. Les **3 plus récentes** de chaque campagne sont gardées (réglage `maxAutosaves`), les plus anciennes sont effacées. Les actions à la base (construire, acheter, recruter, laisser passer le temps) ne créent pas de sauvegarde : comme dans XCOM 2, il faut sauvegarder soi-même.
+  - **Ironman** : choisi en créant la campagne. Une **seule** sauvegarde, réécrite **après chaque action** (et en quittant). Pas de sauvegarde manuelle, pas de F5 / F9, pas de chargement en cours de partie, pas de « Recommencer la mission ». Les boutons de quitter deviennent « SAUVEGARDER ET QUITTER ».
+- **Sauvegarde du départ en mission** : elle garde la mission en cours ; la charger relance directement la mission (mêmes soldats, même équipement, même destination). Le combat lui-même n'est pas sauvegardé (pas de sauvegarde en plein combat pour l'instant).
+- **Menu principal** : CONTINUER (la sauvegarde la plus récente, toutes campagnes confondues ; son résumé est écrit sous le bouton), NOUVELLE CAMPAGNE (bouton « MODE IRONMAN : NON / OUI » avec son explication, puis COMMENCER), CHARGER, OPTIONS (à venir, grisé), QUITTER.
+- **Fenêtre des sauvegardes** (CHARGER et SAUVEGARDER) : liste à gauche, la plus récente en haut. Chaque ligne : nom, type (Manuelle, Automatique, Rapide, Ironman), campagne, lieu (« Base » ou « En mission : P3X-774 »), date du jeu, budget, soldats en vie, et « Enregistrée le 23/12/2026 à 22:23 » (heure du PC). À droite : le détail de la sauvegarde choisie, les boutons CHARGER (ou ÉCRASER) et SUPPRIMER (confirmation demandée ; supprimer une sauvegarde Ironman prévient que la campagne sera perdue). En sauvegardant, seules les sauvegardes de la campagne en cours sont montrées. RETOUR ou Échap ferme la fenêtre.
+- **Menu pause** (à la base et en mission) : touche **Échap** ou bouton **MENU (Échap)** (en bas à gauche à la base, en haut à droite sous la vitesse en mission). Échap ferme d'abord ce qui est ouvert (fenêtre, visée, construction en cours…) ; c'est quand il n'y a plus rien à fermer qu'il ouvre le menu pause. Le jeu est arrêté pendant le menu (temps de la base en pause, combat figé, touches du jeu coupées). Boutons : REPRENDRE, SAUVEGARDER (grisé en mission), CHARGER, RECOMMENCER LA MISSION (en mission seulement : retour à l'état du départ en mission, confirmation demandée), OPTIONS (à venir), MENU PRINCIPAL, QUITTER LE JEU. Un texte indique la campagne et si des progrès ne sont pas sauvegardés.
+- **Progrès non sauvegardés** : quitter (menu principal, quitter le jeu, charger une autre partie) demande une confirmation s'il y a des progrès non sauvegardés ou une mission en cours. La ligne en bas à droite de la base l'indique aussi (« Campagne 1 — progrès non sauvegardés · F5 : sauvegarde rapide · F9 : chargement rapide · Échap : menu »).
+- **Anciennes sauvegardes** (emplacements 1 à 3) : converties automatiquement en sauvegardes manuelles « Ancienne sauvegarde (emplacement N) », chacune dans sa propre campagne. L'ancien fichier est gardé, renommé en `.bak`.
+- **Partie d'essai** (scène Base lancée directement dans l'éditeur) : rien n'est sauvegardé automatiquement ; SAUVEGARDER en fait une campagne.
+- Emplacement des fichiers : `%USERPROFILE%\AppData\LocalLow\<société>\<jeu>\Saves` (un fichier `.json` par sauvegarde).
+- Plus tard : le menu des **options** ; la sauvegarde en plein combat (XCOM 2 la permet) ; l'Ironman qui reprend la mission au tour où on l'a quittée (aujourd'hui elle reprend depuis son départ).
 
 ## Interface
 

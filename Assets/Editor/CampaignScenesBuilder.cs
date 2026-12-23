@@ -420,44 +420,47 @@ namespace DoorToHeaven.EditorTools
             Transform root = CreateCanvas("MainMenuCanvas", out Font font, out int uiLayer);
 
             Text title = CombatTestSceneBuilder.CreateUiText("TitleLabel", root, uiLayer, font, 84, FontStyle.Bold, TextAnchor.MiddleCenter, "PROJECT DOOR TO HEAVEN");
-            title.rectTransform.anchoredPosition = new Vector2(0f, 300f);
+            title.rectTransform.anchoredPosition = new Vector2(0f, 330f);
 
+            // Étape 36 : CONTINUER (résumé de la dernière sauvegarde dessous), NOUVELLE CAMPAGNE, CHARGER, OPTIONS, QUITTER.
             var center = new Vector2(0.5f, 0.5f);
-            var buttonSize = new Vector2(520f, 84f);
-            Button continueButton = CombatTestSceneBuilder.CreateUiButton("ContinueButton", root, uiLayer, font, center, new Vector2(0f, 110f), buttonSize, MenuButtonColor, "CONTINUER", out _);
-            Button newGameButton = CombatTestSceneBuilder.CreateUiButton("NewGameButton", root, uiLayer, font, center, new Vector2(0f, 10f), buttonSize, MenuButtonColor, "NOUVELLE PARTIE", out _);
-            Button loadButton = CombatTestSceneBuilder.CreateUiButton("LoadButton", root, uiLayer, font, center, new Vector2(0f, -90f), buttonSize, MenuButtonColor, "CHARGER", out _);
-            Button quitButton = CombatTestSceneBuilder.CreateUiButton("QuitButton", root, uiLayer, font, center, new Vector2(0f, -190f), buttonSize, SecondaryButtonColor, "QUITTER", out _);
+            var buttonSize = new Vector2(520f, 80f);
+            Button continueButton = CombatTestSceneBuilder.CreateUiButton("ContinueButton", root, uiLayer, font, center, new Vector2(0f, 180f), buttonSize, MenuButtonColor, "CONTINUER", out _);
+            Text continueDetails = CombatTestSceneBuilder.CreateUiText("ContinueDetails", root, uiLayer, font, 20, FontStyle.Normal, TextAnchor.MiddleCenter, string.Empty);
+            continueDetails.color = CombatTestSceneBuilder.HintTextColor;
+            PlaceText(continueDetails, center, new Vector2(0f, 118f), new Vector2(1500f, 30f));
+            Button newGameButton = CombatTestSceneBuilder.CreateUiButton("NewGameButton", root, uiLayer, font, center, new Vector2(0f, 40f), buttonSize, MenuButtonColor, "NOUVELLE CAMPAGNE", out _);
+            Button loadButton = CombatTestSceneBuilder.CreateUiButton("LoadButton", root, uiLayer, font, center, new Vector2(0f, -60f), buttonSize, MenuButtonColor, "CHARGER", out _);
+            Button optionsButton = CombatTestSceneBuilder.CreateUiButton("OptionsButton", root, uiLayer, font, center, new Vector2(0f, -160f), buttonSize, SecondaryButtonColor, "OPTIONS (à venir)", out _);
+            Button quitButton = CombatTestSceneBuilder.CreateUiButton("QuitButton", root, uiLayer, font, center, new Vector2(0f, -260f), buttonSize, SecondaryButtonColor, "QUITTER", out _);
+            Text message = CombatTestSceneBuilder.CreateUiText("MessageLabel", root, uiLayer, font, 24, FontStyle.Normal, TextAnchor.MiddleCenter, string.Empty);
+            message.color = SaveMenusBuilder.MessageColor;
+            PlaceText(message, center, new Vector2(0f, -350f), new Vector2(1200f, 40f));
 
-            // Emplacements de sauvegarde : fenêtre par-dessus le menu, cachée au départ.
-            var slotPanel = new GameObject("SlotPanel", typeof(RectTransform)) { layer = uiLayer };
-            var slotRect = (RectTransform)slotPanel.transform;
-            slotRect.SetParent(root, false);
-            CombatTestSceneBuilder.StretchInParent(slotRect, Vector2.zero, Vector2.zero);
-            slotPanel.AddComponent<Image>().color = OverlayColor;
+            // Nouvelle campagne : choix du mode Ironman, puis COMMENCER. Fenêtre par-dessus le menu, cachée au départ.
+            var newPanel = new GameObject("NewCampaignPanel", typeof(RectTransform)) { layer = uiLayer };
+            var newRect = (RectTransform)newPanel.transform;
+            newRect.SetParent(root, false);
+            CombatTestSceneBuilder.StretchInParent(newRect, Vector2.zero, Vector2.zero);
+            newPanel.AddComponent<Image>().color = OverlayColor;
+            Text newTitle = CombatTestSceneBuilder.CreateUiText("NewCampaignTitle", newRect, uiLayer, font, 52, FontStyle.Bold, TextAnchor.MiddleCenter, "NOUVELLE CAMPAGNE");
+            newTitle.rectTransform.anchoredPosition = new Vector2(0f, 260f);
+            Button ironman = CombatTestSceneBuilder.CreateUiButton("IronmanButton", newRect, uiLayer, font, center, new Vector2(0f, 120f),
+                new Vector2(640f, 84f), SecondaryButtonColor, "MODE IRONMAN : NON", out Text ironmanLabel);
+            Text ironmanHelp = CombatTestSceneBuilder.CreateUiText("IronmanDescription", newRect, uiLayer, font, 24, FontStyle.Normal, TextAnchor.MiddleCenter, string.Empty);
+            ironmanHelp.horizontalOverflow = HorizontalWrapMode.Wrap;
+            PlaceText(ironmanHelp, center, new Vector2(0f, 0f), new Vector2(1100f, 110f));
+            Button start = CombatTestSceneBuilder.CreateUiButton("StartCampaignButton", newRect, uiLayer, font, center, new Vector2(0f, -140f),
+                new Vector2(460f, 84f), MenuButtonColor, "COMMENCER", out _);
+            Button newBack = CombatTestSceneBuilder.CreateUiButton("NewCampaignBackButton", newRect, uiLayer, font, center, new Vector2(0f, -240f),
+                new Vector2(360f, 76f), SecondaryButtonColor, "RETOUR", out _, 26);
+            newPanel.SetActive(false);
 
-            Text slotTitle = CombatTestSceneBuilder.CreateUiText("SlotTitle", slotRect, uiLayer, font, 48, FontStyle.Bold, TextAnchor.MiddleCenter, "EMPLACEMENTS");
-            slotTitle.rectTransform.anchoredPosition = new Vector2(0f, 260f);
+            // Fenêtre des sauvegardes (CHARGER), par-dessus tout.
+            SaveLoadPanel saveLoad = SaveMenusBuilder.BuildSaveLoadPanel(root, uiLayer, font, settings);
 
-            int slotCount = settings.SaveSlotCount;
-            var slotButtons = new Button[slotCount];
-            var slotLabels = new Text[slotCount];
-            for (int i = 0; i < slotCount; i++)
-            {
-                slotButtons[i] = CombatTestSceneBuilder.CreateUiButton("SlotButton_" + (i + 1), slotRect, uiLayer, font, center,
-                    new Vector2(0f, 140f - i * 110f), new Vector2(1100f, 90f), SecondaryButtonColor, "Emplacement " + (i + 1), out slotLabels[i], 30);
-                slotLabels[i].fontStyle = FontStyle.Normal;
-            }
-
-            Text message = CombatTestSceneBuilder.CreateUiText("MessageLabel", slotRect, uiLayer, font, 26, FontStyle.Normal, TextAnchor.MiddleCenter, string.Empty);
-            message.color = new Color(1f, 0.8f, 0.4f);
-            message.rectTransform.anchoredPosition = new Vector2(0f, 140f - slotCount * 110f);
-            Button slotBack = CombatTestSceneBuilder.CreateUiButton("SlotBackButton", slotRect, uiLayer, font, center,
-                new Vector2(0f, 40f - slotCount * 110f - 60f), new Vector2(360f, 80f), MenuButtonColor, "RETOUR", out _);
-            slotPanel.SetActive(false);
-
-            root.gameObject.AddComponent<MainMenuView>().Configure(settings, continueButton, newGameButton, loadButton, quitButton,
-                slotPanel, slotTitle, slotButtons, slotLabels, slotBack, message);
+            root.gameObject.AddComponent<MainMenuView>().Configure(settings, continueButton, continueDetails, newGameButton, loadButton,
+                optionsButton, quitButton, saveLoad, newPanel, ironman, ironmanLabel, ironmanHelp, start, newBack, message);
 
             SaveScene(scene, MainMenuScenePath);
         }
@@ -574,9 +577,9 @@ namespace DoorToHeaven.EditorTools
             save.color = CombatTestSceneBuilder.HintTextColor;
             PlaceText(save, new Vector2(1f, 0f), new Vector2(-margin, margin), new Vector2(700f, 32f));
 
-            // Bas, à gauche : retour au menu.
-            Button menu = CombatTestSceneBuilder.CreateUiButton("MainMenuButton", root, uiLayer, font, new Vector2(0f, 0f),
-                new Vector2(margin, margin), new Vector2(320f, 70f), SecondaryButtonColor, "MENU PRINCIPAL", out _, 24);
+            // Bas, à gauche : menu pause (étape 36 : sauvegarder, charger, menu principal…), aussi ouvert par Échap.
+            Button menu = CombatTestSceneBuilder.CreateUiButton("MenuButton", root, uiLayer, font, new Vector2(0f, 0f),
+                new Vector2(margin, margin), new Vector2(320f, 70f), SecondaryButtonColor, "MENU (Échap)", out _, 24);
 
             // Gauche, sous les informations : vitesse du temps (étape 28).
             RectTransform clockPanel = CombatTestSceneBuilder.CreateUiPanel("ClockPanel", root, uiLayer, new Vector2(0f, 1f),
@@ -650,7 +653,7 @@ namespace DoorToHeaven.EditorTools
             SquadPreparationHud preparation = BuildPreparationWindow(root, uiLayer, font, settings, clock, null);
             BuildGateWindow(root, uiLayer, font, settings, clock, launch, preparation);
 
-            root.gameObject.AddComponent<BaseScreenView>().Configure(settings, date, budget, baseStats, report, squad, save, launch, menu,
+            root.gameObject.AddComponent<BaseScreenView>().Configure(settings, date, budget, baseStats, report, squad, save, launch,
                 clock, construction, personnel, preparation);
             root.gameObject.AddComponent<BaseFloorHud>().Configure(floors, floorLabel, upButton, downButton);
             root.gameObject.AddComponent<RoomDetailsHud>().Configure(selection, roomPanel.gameObject, roomTitle, roomDetails,
@@ -685,6 +688,10 @@ namespace DoorToHeaven.EditorTools
                 fundingContinue, fundingContinueLabel, missionReport);
             // La fenêtre de validation doit être dessinée en dernier (par-dessus les autres panneaux).
             confirmRect.SetAsLastSibling();
+
+            // Menu pause et fenêtre des sauvegardes (étape 36) : cachés, ils passent par-dessus tout quand ils s'ouvrent.
+            SaveLoadPanel saveLoad = SaveMenusBuilder.BuildSaveLoadPanel(root, uiLayer, font, settings);
+            SaveMenusBuilder.BuildPauseMenu(root, uiLayer, font, settings, saveLoad, menu, clock, false, true);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -1019,7 +1026,7 @@ namespace DoorToHeaven.EditorTools
         /// Liste défilante (molette ou barre à droite) étirée sur son parent avec des marges.
         /// Retourne le contenu, où ajouter les lignes : il grandit avec elles.
         /// </summary>
-        private static RectTransform CreateScrollList(string name, Transform parent, int uiLayer, Vector2 offsetMin, Vector2 offsetMax)
+        internal static RectTransform CreateScrollList(string name, Transform parent, int uiLayer, Vector2 offsetMin, Vector2 offsetMax)
         {
             const float scrollbarWidth = 16f;
             RectTransform scroll = CreateUiGroup(name, parent, uiLayer);
@@ -1114,7 +1121,7 @@ namespace DoorToHeaven.EditorTools
         }
 
         /// <summary>Champ de saisie d'une ligne (fond sombre, texte d'exemple en gris quand il est vide).</summary>
-        private static InputField CreateInputField(string name, Transform parent, int uiLayer, Font font, Vector2 position, Vector2 size, string placeholderText)
+        internal static InputField CreateInputField(string name, Transform parent, int uiLayer, Font font, Vector2 position, Vector2 size, string placeholderText)
         {
             RectTransform rect = CombatTestSceneBuilder.CreateUiPanel(name, parent, uiLayer, new Vector2(0.5f, 0.5f), position, size,
                 new Color(0.08f, 0.09f, 0.11f, 1f));

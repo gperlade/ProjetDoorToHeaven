@@ -133,7 +133,7 @@ namespace DoorToHeaven.Tests
         {
             var soldiers = new List<(string, string)> { ("Alpha", "Class_Soldat"), ("Bravo", "Class_Soldat") };
             CampaignState state = CampaignRules.CreateNew(1000000, 2027, 1, 1, soldiers);
-            CampaignSession.Begin(state, 0);
+            CampaignSession.Begin(state);
             CampaignSession.BeginMission(new[] { state.soldiers[0].id }, "G3X-219");
             Assert.AreEqual("G3X-219", CampaignSession.PendingDestination);
 

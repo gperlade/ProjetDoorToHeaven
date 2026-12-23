@@ -142,6 +142,7 @@ namespace DoorToHeaven.UI
         {
             if (IsOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
+                DoorToHeaven.Core.UiEscape.Consume(); // Échap a servi : le menu pause ne s'ouvre pas
                 if (choosing)
                 {
                     OnBack();
@@ -210,9 +211,15 @@ namespace DoorToHeaven.UI
             {
                 return;
             }
-            Save();
-            CampaignSession.BeginMission(squad, destination != null ? destination.Designation : string.Empty);
-            SceneManager.LoadScene(settings.GetMissionScene(destination));
+            // Départ : la partie est sauvegardée avec la mission en cours (charger cette sauvegarde relance la mission).
+            string designation = destination != null ? destination.Designation : string.Empty;
+            string scene = settings.GetMissionScene(destination);
+            CampaignSession.BeginMission(squad, designation, scene);
+            if (!CampaignSession.Checkpoint(SaveTrigger.MissionStart, settings, designation))
+            {
+                Debug.LogWarning(LogPrefix + "La sauvegarde du départ en mission a échoué.", this);
+            }
+            SceneManager.LoadScene(scene);
         }
 
         private void SelectSlot(int slot)
@@ -490,7 +497,7 @@ namespace DoorToHeaven.UI
 
         private void Save()
         {
-            if (settings != null && CampaignSession.ActiveSlot > 0 && !CampaignSession.Save(settings.SaveSlotCount))
+            if (!CampaignSession.Checkpoint(SaveTrigger.Change, settings))
             {
                 Debug.LogWarning(LogPrefix + "La sauvegarde automatique a échoué.", this);
             }

@@ -100,7 +100,7 @@ namespace DoorToHeaven.UI
             if (state != null)
             {
                 state.missionReportPending = false;
-                if (CampaignSession.ActiveSlot > 0 && settings != null && !CampaignSession.Save(settings.SaveSlotCount))
+                if (!CampaignSession.Checkpoint(SaveTrigger.Change, settings))
                 {
                     Debug.LogWarning(LogPrefix + "La sauvegarde automatique a échoué.", this);
                 }

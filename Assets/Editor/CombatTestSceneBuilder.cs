@@ -367,7 +367,7 @@ namespace DoorToHeaven.EditorTools
 
             cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection, turnManager);
             CreateHud(turnManager, selection, targeting, overwatch, hunker, reload, grenade, grenadeThrower, shots, mission, enemyTurn, reactionFire,
-                skills, passiveEffects, deployment, stabilize);
+                skills, passiveEffects, deployment, stabilize, campaignSettings);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -1854,7 +1854,7 @@ namespace DoorToHeaven.EditorTools
         private static void CreateHud(TurnManager turnManager, UnitSelectionController selection, TargetingController targeting,
             OverwatchController overwatch, HunkerController hunker, ReloadController reload, GrenadeController grenade, GrenadeThrower grenadeThrower,
             ShotController shots, MissionController mission, EnemyTurnController enemyTurn, ReactionFireController reactionFire, SkillController skills, PassiveEffectsController passiveEffects, DeploymentController deployment,
-            StabilizeController stabilize)
+            StabilizeController stabilize, CampaignSettings campaignSettings)
         {
             // Le projet n'utilise que le nouvel Input System : il faut son module d'interface,
             // pas le StandaloneInputModule classique (qui provoquerait des erreurs).
@@ -2114,6 +2114,12 @@ namespace DoorToHeaven.EditorTools
             canvasObject.AddComponent<EnemyActionAnnouncer>().Configure(enemyTurn, turnManager, announcePanel.gameObject, announceText, reactionFire,
                 enemyTurn.GetComponent<EnemyAlertReaction>());
             canvasObject.AddComponent<InterruptionBlocker>().Configure(enemyTurn.GetComponent<EnemyAlertReaction>(), interruptionBlocker);
+
+            // Haut, à droite, sous la vitesse : menu pause (étape 36), aussi ouvert par Échap. Combat figé pendant le menu.
+            Button menuButton = CreateUiButton("MenuButton", root, uiLayer, font, new Vector2(1f, 1f), new Vector2(-HudMargin, -HudMargin - 52f - 10f),
+                new Vector2(240f, 48f), SpeedButtonColor, "MENU (Échap)", out _, 22);
+            SaveLoadPanel saveLoad = SaveMenusBuilder.BuildSaveLoadPanel(root, uiLayer, font, campaignSettings);
+            SaveMenusBuilder.BuildPauseMenu(root, uiLayer, font, campaignSettings, saveLoad, menuButton, null, true, false);
         }
 
         /// <summary>Bouton : panneau coloré cliquable avec un texte centré (texte enrichi accepté, ex. &lt;size=20&gt;).</summary>

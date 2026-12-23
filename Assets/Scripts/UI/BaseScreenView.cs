@@ -5,18 +5,16 @@ using DoorToHeaven.BaseManagement;
 using DoorToHeaven.Campaign;
 using DoorToHeaven.Units;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace DoorToHeaven.UI
 {
     /// <summary>
     /// Panneaux d'information de la base (scène Base), par-dessus la vue 3D : date, budget, énergie et lits,
-    /// bilan de la dernière mission, équipe préparée, bouton « Composer la porte » et retour au menu.
+    /// bilan de la dernière mission, équipe préparée, bouton « Composer la porte » et état de la sauvegarde.
     /// « Composer la porte » ouvre la fenêtre de préparation de l'équipe (SquadPreparationHud, étape 31), qui lance la mission.
     /// Les soldats sont gérés dans la fenêtre PERSONNEL (PersonnelHud, étape 30).
-    /// La partie est sauvegardée automatiquement (nouvelle partie, construction, fin de chantier, départ en mission, retour au menu) :
-    /// il n'y a pas de bouton « Sauvegarder ».
+    /// Sauvegarde et chargement (étape 36) : menu pause (bouton MENU ou Échap, PauseMenuHud), F5 / F9, sauvegardes automatiques.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class BaseScreenView : MonoBehaviour
@@ -32,7 +30,6 @@ namespace DoorToHeaven.UI
         [SerializeField] private Text squadLabel;
         [SerializeField] private Text saveLabel;
         [SerializeField] private Button launchButton;
-        [SerializeField] private Button menuButton;
         [SerializeField] private BaseClock clock;
         [SerializeField] private BaseConstructionController construction;
         [SerializeField] private PersonnelHud personnel;
@@ -41,10 +38,11 @@ namespace DoorToHeaven.UI
         private readonly List<int> nextSquad = new List<int>();
         private readonly List<BaseRoomRecord> disabledRooms = new List<BaseRoomRecord>();
         private bool gateOperational = true;
+        private bool shownUnsavedChanges;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(CampaignSettings campaignSettings, Text date, Text budget, Text baseStats, Text report, Text squad, Text save,
-            Button launch, Button menu, BaseClock baseClock, BaseConstructionController constructionController, PersonnelHud personnelHud,
+            Button launch, BaseClock baseClock, BaseConstructionController constructionController, PersonnelHud personnelHud,
             SquadPreparationHud preparationHud)
         {
             preparation = preparationHud;
@@ -59,7 +57,6 @@ namespace DoorToHeaven.UI
             squadLabel = squad;
             saveLabel = save;
             launchButton = launch;
-            menuButton = menu;
         }
 
         /// <summary>« Équipe : Alpha, Bravo, Charlie, Delta » ou un message si plus aucun soldat ne peut partir.</summary>
@@ -92,7 +89,7 @@ namespace DoorToHeaven.UI
             if (!CampaignSession.HasCampaign)
             {
                 Debug.LogWarning(LogPrefix + "Aucune partie chargée : partie d'essai non sauvegardée (lancez le jeu depuis la scène MainMenu).", this);
-                CampaignSession.Begin(CampaignRules.CreateNew(settings), 0);
+                CampaignSession.Begin(CampaignRules.CreateNew(settings));
             }
             // Sauvegarde d'avant l'étape 29 : confiance de départ, premier bilan le mois suivant.
             CampaignFunding.EnsureFunding(CampaignSession.Current, settings.FundingRules);
@@ -106,7 +103,6 @@ namespace DoorToHeaven.UI
 
         private void OnEnable()
         {
-            menuButton?.onClick.AddListener(BackToMenu);
             if (clock != null)
             {
                 clock.TimeAdvanced += Refresh;
@@ -127,7 +123,6 @@ namespace DoorToHeaven.UI
 
         private void OnDisable()
         {
-            menuButton?.onClick.RemoveListener(BackToMenu);
             if (clock != null)
             {
                 clock.TimeAdvanced -= Refresh;
@@ -149,6 +144,16 @@ namespace DoorToHeaven.UI
         private void Start()
         {
             Refresh();
+        }
+
+        private void Update()
+        {
+            // La ligne de sauvegarde suit les sauvegardes faites depuis le menu pause ou par F5.
+            if (CampaignSession.HasUnsavedChanges != shownUnsavedChanges)
+            {
+                shownUnsavedChanges = CampaignSession.HasUnsavedChanges;
+                SetText(saveLabel, FormatSaveStatus(CampaignSession.Current, shownUnsavedChanges));
+            }
         }
 
         private void Refresh()
@@ -180,28 +185,26 @@ namespace DoorToHeaven.UI
             SetText(squadLabel, !gateOperational ? "Salle de la porte désactivée : énergie insuffisante."
                 : nextSquad.Count == 0 && anyAvailable ? "Équipe vide : composez la porte pour choisir les soldats."
                 : FormatSquad(state, nextSquad, settings != null ? settings.ProgressionRules : null));
-            SetText(saveLabel, CampaignSession.ActiveSlot > 0
-                ? $"Sauvegarde automatique : emplacement {CampaignSession.ActiveSlot}"
-                : "Partie d'essai : non sauvegardée");
+            shownUnsavedChanges = CampaignSession.HasUnsavedChanges;
+            SetText(saveLabel, FormatSaveStatus(state, shownUnsavedChanges));
             if (launchButton != null)
             {
                 launchButton.interactable = anyAvailable && gateOperational;
             }
         }
 
-        private void BackToMenu()
+        /// <summary>Ligne d'état de la sauvegarde, en bas à droite (étape 36).</summary>
+        public static string FormatSaveStatus(CampaignState state, bool unsavedChanges)
         {
-            SaveNow();
-            CampaignSession.End();
-            SceneManager.LoadScene(settings.MainMenuScene);
-        }
-
-        private void SaveNow()
-        {
-            if (CampaignSession.ActiveSlot > 0 && !CampaignSession.Save(settings.SaveSlotCount))
+            if (state == null || state.campaignId <= 0)
             {
-                Debug.LogWarning(LogPrefix + "La sauvegarde automatique a échoué.", this);
+                return "Partie d'essai : non sauvegardée · Échap : menu";
             }
+            if (state.ironman)
+            {
+                return $"Campagne {state.campaignId} — Ironman : sauvegarde automatique · Échap : menu";
+            }
+            return $"Campagne {state.campaignId}{(unsavedChanges ? " — progrès non sauvegardés" : string.Empty)} · F5 : sauvegarde rapide · F9 : chargement rapide · Échap : menu";
         }
 
         private static void SetText(Text label, string value)

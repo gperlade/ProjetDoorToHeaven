@@ -80,4 +80,4 @@ MonoBehaviour:
   mainMenuScene: MainMenu
   baseScene: Base
   missionScene: CombatTest
-  saveSlotCount: 3
+  maxAutosaves: 3

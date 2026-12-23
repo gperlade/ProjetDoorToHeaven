@@ -163,6 +163,26 @@ namespace DoorToHeaven.Campaign
         /// <summary>Moment de la dernière sauvegarde (heure réelle, en ticks UTC) : sert à « Continuer ».</summary>
         public long savedAtUtcTicks;
 
+        // --- Sauvegarde et chargement (étape 36) ---
+
+        /// <summary>Numéro de la campagne (1, 2, 3…) : regroupe ses sauvegardes. 0 : partie d'essai jamais sauvegardée.</summary>
+        public int campaignId;
+
+        /// <summary>Mode Ironman : une seule sauvegarde, écrite automatiquement à chaque action ; pas de chargement en cours de partie.</summary>
+        public bool ironman;
+
+        /// <summary>Vrai entre le départ en mission et le bilan : une sauvegarde faite à ce moment recharge directement la mission.</summary>
+        public bool missionInProgress;
+
+        /// <summary>Soldats envoyés dans la mission en cours (identifiants, dans l'ordre des positions de départ).</summary>
+        public List<int> missionSquad = new List<int>();
+
+        /// <summary>Désignation de la destination de la mission en cours.</summary>
+        public string missionDestination = string.Empty;
+
+        /// <summary>Scène de la mission en cours (vide : scène de mission des réglages).</summary>
+        public string missionScene = string.Empty;
+
         /// <summary>Date du jour dans la campagne.</summary>
         public DateTime CurrentDate => new DateTime(startYear, startMonth, startDay).AddDays(day).AddHours(hour);
 

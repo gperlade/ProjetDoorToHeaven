@@ -130,12 +130,13 @@ namespace DoorToHeaven.BaseManagement
             {
                 CampaignRules.AdvanceHours(state, 1, completedBuffer, funding, arrivedBuffer, medical, healedBuffer, discovery, discoveredBuffer);
             }
+            CampaignSession.MarkDirty(); // le temps a passé
             TimeAdvanced?.Invoke();
 
             if (IsBlocked(state))
             {
                 Pause();
-                Save();
+                Save(state.pendingReports != null && state.pendingReports.Count > 0 ? SaveTrigger.MonthlyReport : SaveTrigger.Change);
                 FundingReportReady?.Invoke();
             }
 
@@ -180,12 +181,13 @@ namespace DoorToHeaven.BaseManagement
 
         private void OnApplicationQuit()
         {
-            Save();
+            Save(SaveTrigger.Exit); // Ironman : la partie est écrite ; partie normale : rien (comme dans XCOM 2)
         }
 
-        private void Save()
+        /// <summary>Moment de sauvegarde (étape 36) : écrit en Ironman, ou en partie normale pour les moments clés.</summary>
+        private void Save(SaveTrigger trigger = SaveTrigger.Change)
         {
-            if (settings != null && CampaignSession.ActiveSlot > 0 && !CampaignSession.Save(settings.SaveSlotCount))
+            if (!CampaignSession.Checkpoint(trigger, settings))
             {
                 Debug.LogWarning(LogPrefix + "La sauvegarde automatique a échoué.", this);
             }

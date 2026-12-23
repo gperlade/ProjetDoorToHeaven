@@ -86,6 +86,10 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Catalogue de l'armurerie : armes, armures et objets, prix et stock de départ.")]
         [SerializeField] private ArmoryCatalog armoryCatalog;
 
+        [Header("Porte des étoiles (étape 32)")]
+        [Tooltip("Destinations proposées par l'écran de la porte. Pour l'instant une liste fixe ; une mécanique de découverte des adresses viendra plus tard.")]
+        [SerializeField] private GateDestination[] destinations = Array.Empty<GateDestination>();
+
         [Header("Missions")]
         [Tooltip("Jours qui passent pendant une mission.")]
         [SerializeField, Min(0)] private int missionDurationDays = 1;
@@ -143,6 +147,37 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>Outils d'éditeur : catalogue de l'armurerie.</summary>
+        public GateDestination[] Destinations => destinations;
+
+        /// <summary>Destination de cette désignation (null si elle n'est pas dans la liste).</summary>
+        public GateDestination FindDestination(string designation)
+        {
+            if (string.IsNullOrEmpty(designation))
+            {
+                return null;
+            }
+            foreach (GateDestination destination in destinations)
+            {
+                if (destination != null && destination.Designation == designation)
+                {
+                    return destination;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Scène de la mission d'une destination (celle des réglages si la destination n'en précise pas).</summary>
+        public string GetMissionScene(GateDestination destination)
+        {
+            return destination != null && !string.IsNullOrEmpty(destination.SceneName) ? destination.SceneName : missionScene;
+        }
+
+        /// <summary>Réglage appliqué par les outils d'éditeur.</summary>
+        public void SetDestinations(GateDestination[] list)
+        {
+            destinations = list ?? Array.Empty<GateDestination>();
+        }
+
         public void SetArmoryCatalog(ArmoryCatalog catalog)
         {
             armoryCatalog = catalog;

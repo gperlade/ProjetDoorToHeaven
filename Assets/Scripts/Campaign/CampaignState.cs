@@ -181,6 +181,8 @@ namespace DoorToHeaven.Campaign
         public List<int> deadSoldierIds = new List<int>();
         /// <summary>Soldats qui ont lancé au moins une grenade : leur objet est consommé.</summary>
         public List<int> grenadeUserIds = new List<int>();
+        /// <summary>Désignation de la planète visitée (étape 32 ; vide pour les missions plus anciennes).</summary>
+        public string destination = string.Empty;
 
         /// <summary>Vrai si ce bilan décrit une vraie mission (JsonUtility recrée un objet vide sinon).</summary>
         public bool IsValid => sentSoldierIds != null && sentSoldierIds.Count > 0;

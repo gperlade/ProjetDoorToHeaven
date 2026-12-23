@@ -67,6 +67,7 @@ namespace DoorToHeaven.EditorTools
                 int squadSize = MapLayout.Parse(File.ReadAllLines(mapPath), mapPath).SoldierStarts.Count;
                 CampaignSettings settings = GetOrCreateSettings(classes, squadSize);
                 EnsureArmoryCatalog(settings, classes);
+                EnsureDestinations(settings);
 
                 bool built = false;
                 if (AssetDatabase.LoadAssetAtPath<SceneAsset>(MainMenuScenePath) == null)
@@ -184,6 +185,49 @@ namespace DoorToHeaven.EditorTools
         }
 
         private const string ArmoryCatalogPath = SettingsFolder + "/ArmoryCatalog.asset";
+        private const string DestinationsFolder = "Assets/Data/Destinations";
+
+        /// <summary>
+        /// Destinations de la porte (étape 32) : pour l'instant toujours les 3 mêmes, qui mènent à la scène CombatTest.
+        /// Créées si la liste des réglages est vide (une liste remplie à la main est gardée ; un fichier existant n'est pas écrasé).
+        /// </summary>
+        private static void EnsureDestinations(CampaignSettings settings)
+        {
+            if (settings.Destinations != null && settings.Destinations.Length > 0)
+            {
+                return;
+            }
+            if (!AssetDatabase.IsValidFolder(DestinationsFolder))
+            {
+                AssetDatabase.CreateFolder("Assets/Data", "Destinations");
+            }
+            settings.SetDestinations(new[]
+            {
+                GetOrCreateDestination("G3X-219", "Forêt tempérée autour d'un ancien poste avancé. Les relevés de la sonde montrent des gardes qui patrouillent près de la porte.",
+                    new[] { 30, 12, 25, 4, 33, 17 }),
+                GetOrCreateDestination("G2R-604", "Vallée boisée et brumeuse. Des ruines couvertes d'inscriptions inconnues, surveillées par une petite garnison.",
+                    new[] { 19, 6, 28, 36, 11, 22 }),
+                GetOrCreateDestination("G5C-118", "Forêt dense ; relevés d'énergie anormaux au nord de la porte. Présence ennemie probable.",
+                    new[] { 39, 14, 3, 26, 31, 8 })
+            });
+            EditorUtility.SetDirty(settings);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static GateDestination GetOrCreateDestination(string designation, string description, int[] address)
+        {
+            string path = DestinationsFolder + "/Destination_" + designation + ".asset";
+            var destination = AssetDatabase.LoadAssetAtPath<GateDestination>(path);
+            if (destination != null)
+            {
+                return destination;
+            }
+            destination = ScriptableObject.CreateInstance<GateDestination>();
+            destination.Configure(designation, description, address, string.Empty);
+            AssetDatabase.CreateAsset(destination, path);
+            Debug.Log(LogPrefix + "Destination créée : " + path);
+            return destination;
+        }
         private const string WeaponsFolder = "Assets/Data/Weapons";
         private const string ArmorsFolder = "Assets/Data/Armors";
 
@@ -529,8 +573,9 @@ namespace DoorToHeaven.EditorTools
 
             // Fenêtre PERSONNEL (étape 30) : sous le bilan mensuel et la fenêtre de validation, créés après elle.
             PersonnelHud personnel = BuildPersonnelWindow(root, uiLayer, font, settings, clock, personnelButton);
-            // Préparation de l'équipe (étape 31) : ouverte par COMPOSER LA PORTE, elle lance la mission.
-            SquadPreparationHud preparation = BuildPreparationWindow(root, uiLayer, font, settings, clock, launch);
+            // Porte des étoiles (étape 32) : ouverte par COMPOSER LA PORTE ; elle ouvre la préparation de l'équipe (étape 31), qui lance la mission.
+            SquadPreparationHud preparation = BuildPreparationWindow(root, uiLayer, font, settings, clock, null);
+            BuildGateWindow(root, uiLayer, font, settings, clock, launch, preparation);
 
             root.gameObject.AddComponent<BaseScreenView>().Configure(settings, date, budget, baseStats, report, squad, save, launch, menu,
                 clock, construction, personnel, preparation);
@@ -734,6 +779,97 @@ namespace DoorToHeaven.EditorTools
             preparation.ConfigureLists(soldiersContent, soldierRow, soldiersLine, equipmentHeader, equipmentContent, equipmentRow, equipmentLine,
                 message, back, backLabel);
             return preparation;
+        }
+
+        /// <summary>
+        /// Fenêtre PORTE DES ÉTOILES (étape 32), cachée au départ : destinations à gauche, destination choisie à droite
+        /// (désignation, description, adresse en 7 symboles dessinés), PRÉPARER L'ÉQUIPE en bas.
+        /// </summary>
+        private static GateScreenHud BuildGateWindow(Transform root, int uiLayer, Font font, CampaignSettings settings, BaseClock clock,
+            Button openButton, SquadPreparationHud preparation)
+        {
+            var rowColor = new Color(0.15f, 0.16f, 0.19f, 0.95f);
+            var glyphColor = new Color(0.86f, 0.80f, 0.62f);
+            const float boxWidth = 1500f;
+            const float sideMargin = 30f;
+            const float listWidth = 440f;
+
+            var window = new GameObject("GatePanel", typeof(RectTransform)) { layer = uiLayer };
+            var windowRect = (RectTransform)window.transform;
+            windowRect.SetParent(root, false);
+            CombatTestSceneBuilder.StretchInParent(windowRect, Vector2.zero, Vector2.zero);
+            window.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.6f);
+            RectTransform box = CombatTestSceneBuilder.CreateUiPanel("GateBox", windowRect, uiLayer, new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(boxWidth, 860f), OverlayColor);
+
+            Text title = CombatTestSceneBuilder.CreateUiText("GateTitle", box, uiLayer, font, 36, FontStyle.Bold, TextAnchor.UpperLeft, "PORTE DES ÉTOILES");
+            CombatTestSceneBuilder.StretchInParent(title.rectTransform, new Vector2(sideMargin, 0f), new Vector2(-sideMargin, -24f));
+            Button close = CombatTestSceneBuilder.CreateUiButton("GateCloseButton", box, uiLayer, font, new Vector2(1f, 1f),
+                new Vector2(-24f, -20f), new Vector2(200f, 56f), SecondaryButtonColor, "FERMER", out _, 22);
+
+            // Gauche : destinations.
+            RectTransform listPanel = CombatTestSceneBuilder.CreateUiPanel("GateDestinationsPanel", box, uiLayer, new Vector2(0f, 1f),
+                new Vector2(sideMargin, -100f), new Vector2(listWidth, 620f), new Color(1f, 1f, 1f, 0.03f));
+            Text listTitle = CombatTestSceneBuilder.CreateUiText("GateDestinationsTitle", listPanel, uiLayer, font, 24, FontStyle.Bold, TextAnchor.UpperLeft, "DESTINATIONS");
+            CombatTestSceneBuilder.StretchInParent(listTitle.rectTransform, new Vector2(16f, 0f), new Vector2(-16f, -12f));
+            RectTransform destinationsContent = CreateScrollList("GateDestinationsScroll", listPanel, uiLayer, new Vector2(8f, 8f), new Vector2(-8f, -52f));
+            PersonnelRow destinationRow = CreatePersonnelRow("GateDestinationRowTemplate", destinationsContent, uiLayer, font, rowColor,
+                "CHOISIR", MenuButtonColor, null, Color.clear, 64f, 24);
+
+            // Droite : destination choisie.
+            float detailWidth = boxWidth - 2f * sideMargin - listWidth - 20f;
+            RectTransform detail = CombatTestSceneBuilder.CreateUiPanel("GateDetailPanel", box, uiLayer, new Vector2(1f, 1f),
+                new Vector2(-sideMargin, -100f), new Vector2(detailWidth, 620f), new Color(1f, 1f, 1f, 0.03f));
+            Text designation = CombatTestSceneBuilder.CreateUiText("GateDesignation", detail, uiLayer, font, 40, FontStyle.Bold, TextAnchor.UpperLeft, string.Empty);
+            CombatTestSceneBuilder.StretchInParent(designation.rectTransform, new Vector2(24f, 0f), new Vector2(-24f, -16f));
+            Text description = CombatTestSceneBuilder.CreateUiText("GateDescription", detail, uiLayer, font, 24, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            description.horizontalOverflow = HorizontalWrapMode.Wrap;
+            description.lineSpacing = 1.15f;
+            CombatTestSceneBuilder.StretchInParent(description.rectTransform, new Vector2(24f, 0f), new Vector2(-24f, -80f));
+            Text addressTitle = CombatTestSceneBuilder.CreateUiText("GateAddressTitle", detail, uiLayer, font, 22, FontStyle.Bold, TextAnchor.UpperLeft, "ADRESSE");
+            CombatTestSceneBuilder.StretchInParent(addressTitle.rectTransform, new Vector2(24f, 0f), new Vector2(-24f, -236f));
+
+            // 7 cases : les 6 symboles de la destination, puis le point d'origine (case dorée).
+            const int cellCount = GateGlyphs.AddressLength + 1;
+            const float cellSpacing = 12f;
+            float cellWidth = (detailWidth - 48f - (cellCount - 1) * cellSpacing) / cellCount;
+            var icons = new GlyphIcon[cellCount];
+            var names = new Text[cellCount];
+            for (int i = 0; i < cellCount; i++)
+            {
+                bool origin = i == cellCount - 1;
+                float x = 24f + i * (cellWidth + cellSpacing);
+                RectTransform cell = CombatTestSceneBuilder.CreateUiPanel("GlyphCell" + (i + 1), detail, uiLayer, new Vector2(0f, 1f),
+                    new Vector2(x, -276f), new Vector2(cellWidth, cellWidth),
+                    origin ? new Color(0.30f, 0.22f, 0.06f, 0.95f) : new Color(0.08f, 0.10f, 0.13f, 0.95f));
+                var iconObject = new GameObject("GlyphIcon", typeof(RectTransform)) { layer = uiLayer };
+                var iconRect = (RectTransform)iconObject.transform;
+                iconRect.SetParent(cell, false);
+                CombatTestSceneBuilder.StretchInParent(iconRect, Vector2.zero, Vector2.zero);
+                GlyphIcon icon = iconObject.AddComponent<GlyphIcon>();
+                icon.color = glyphColor;
+                icon.raycastTarget = false;
+                icons[i] = icon;
+
+                Text glyphName = CombatTestSceneBuilder.CreateUiText("GlyphName" + (i + 1), detail, uiLayer, font, 18, FontStyle.Normal, TextAnchor.UpperCenter, string.Empty);
+                glyphName.horizontalOverflow = HorizontalWrapMode.Wrap;
+                PlaceText(glyphName, new Vector2(0f, 1f), new Vector2(x, -276f - cellWidth - 8f), new Vector2(cellWidth, 60f));
+                names[i] = glyphName;
+            }
+
+            Text message = CombatTestSceneBuilder.CreateUiText("GateMessage", detail, uiLayer, font, 22, FontStyle.Normal, TextAnchor.LowerLeft, string.Empty);
+            message.horizontalOverflow = HorizontalWrapMode.Wrap;
+            CombatTestSceneBuilder.StretchInParent(message.rectTransform, new Vector2(24f, 20f), new Vector2(-24f, 0f));
+
+            Button confirm = CombatTestSceneBuilder.CreateUiButton("GateConfirmButton", box, uiLayer, font, new Vector2(1f, 0f),
+                new Vector2(-sideMargin, 30f), new Vector2(460f, 84f), MenuButtonColor, "PRÉPARER L'ÉQUIPE", out _, 30);
+
+            window.SetActive(false);
+
+            GateScreenHud gate = root.gameObject.AddComponent<GateScreenHud>();
+            gate.Configure(settings, clock, openButton, window, close, confirm, preparation);
+            gate.ConfigureDetails(destinationsContent, destinationRow, designation, description, icons, names, message);
+            return gate;
         }
 
         /// <summary>Objet d'interface vide (un simple rectangle), pour regrouper d'autres éléments.</summary>

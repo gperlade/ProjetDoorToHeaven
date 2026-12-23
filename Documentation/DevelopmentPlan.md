@@ -97,7 +97,7 @@ Inspiration (recherches du 2026-12-22, base de la série dans la montagne de Che
 Porte des étoiles (recherches du 2026-12-22) :
 - 39 symboles sur l'anneau, inspirés de constellations.
 - Une adresse de 7 symboles : les 6 premiers désignent la destination, le 7e est le point d'origine (propre à la planète de départ).
-- Les icônes des symboles seront dessinées pour le jeu (icônes originales inspirées des constellations). La liste exacte des 39 constellations sera établie au moment de l'étape 32.
+- Les icônes des symboles sont dessinées pour le jeu (étoiles des constellations reliées par des traits). Les 39 symboles et leur ordre sont ceux de la série (établis à l'étape 32).
 
 Étapes proposées (ordre recommandé, chacune validée avant d'être commencée) :
 
@@ -109,7 +109,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 29 | Budget : argent, financement périodique selon les résultats des missions, dépenses (construction, recrutement, entretien), écran de bilan | Fait (dépenses de recrutement à l'étape 30) |
 | 30 | Recrutement : capacité de la caserne, recrutement de soldats (coût, classe, nom), liste des soldats de la base | Fait |
 | 31 | Préparation de l'équipe : choix des soldats qui partent (nombre maximum), équipement depuis l'armurerie (armes, armures, grenades), soldats blessés indisponibles | Fait |
-| 32 | Composer une adresse : écran de la porte avec les 39 symboles, adresses connues ou découvertes, choix de la mission, lancement vers la scène de combat | À valider |
+| 32 | Composer une adresse : écran de la porte avec les 39 symboles, adresses connues ou découvertes, choix de la mission, lancement vers la scène de combat | Fait (3 destinations fixes, composition automatique, sans animation) |
 | 33 | Retour de mission : bilan, blessés envoyés à l'infirmerie (durée de soins), soldats perdus, effets sur le financement | À valider |
 
 Questions de game design à trancher au fil des étapes :
@@ -123,6 +123,9 @@ Questions de game design à trancher au fil des étapes :
 
 Elles ne seront pas commencées sans validation du Game Director :
 
+- Découverte des adresses de la porte (demandé le 2026-12-23) : les destinations possibles seront calculées par une mécanique propre, comme dans la série. Pistes retenues : quelques adresses connues au départ, et de nouvelles adresses transmises par le commandement chaque mois. Pour l'instant, la liste contient toujours les 3 mêmes destinations.
+- Animation de composition de la porte (demandé le 2026-12-23) : symboles qui s'allument et chevrons qui se verrouillent, ouverture du vortex, puis éventuellement une petite cinématique.
+- Missions des adresses (demandé le 2026-12-23) : une adresse reste disponible et sa mission change à chaque visite ; à préciser plus tard, avec les cartes générées.
 - Comportements différents selon les groupes d'ennemis (demandé le 2026-12-22 ; pour l'instant tous les groupes sont en Assaut). Pistes proposées : Poste (rester à N cases de sa position de départ), Patrouille (trajet du plan, au repos), Sentinelle (alerte radio de tous les groupes), Renforts (alertés quand un autre groupe l'est). Décidé : un garde en patrouille déclenchera les tirs de vigilance.
 - Types d'ennemis : d'autres adversaires que le « Garde » (décidé le 2026-12-22 : à traiter plus tard).
 - Campagne : gestion des soldats (noms, choix de ceux qui partent en mission).
@@ -181,3 +184,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-22 | Budget : bilan le 1er de chaque mois (financement selon la confiance du gouvernement, entretien des salles, solde des soldats), fenêtre de bilan, confiance qui suit les missions, budget négatif qui bloque les constructions, campagne perdue après deux bilans négatifs ; 222 tests automatiques |
 | 2026-12-22 | Personnel : fenêtre PERSONNEL à deux onglets (soldats à renommer ou renvoyer, recrues en route, mémorial ; recrutement parmi 4 candidats renouvelés chaque mois, 25 000 $, arrivée en 3 jours, lits des casernes), liste des soldats retirée de l'écran de la base ; noms et nationalités au hasard (13 pays ; pour le Jaffa, un nom jaffa et le dieu qu'il servait), aussi pour les soldats de départ ; 234 tests automatiques |
 | 2026-12-22 | Préparation de l'équipe : COMPOSER LA PORTE ouvre la fenêtre PRÉPARATION DE L'ÉQUIPE (4 emplacements, 1 à 4 soldats, statut blessé grisé), équipement par soldat (arme d'une catégorie autorisée par sa classe, armure, objet), armurerie à stock limité et achats sur le budget, équipement gardé entre les missions, grenade lancée consommée ; 248 tests automatiques |
+| 2026-12-23 | Porte des étoiles : COMPOSER LA PORTE ouvre la fenêtre PORTE DES ÉTOILES (3 destinations fixes au format « G3X-219 », adresse de 6 symboles et point d'origine composée automatiquement, 39 symboles de la série dessinés par le jeu), puis la préparation de l'équipe ; destination indiquée dans le bilan de mission ; 256 tests automatiques |

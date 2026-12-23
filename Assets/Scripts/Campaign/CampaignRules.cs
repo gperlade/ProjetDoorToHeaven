@@ -249,6 +249,10 @@ namespace DoorToHeaven.Campaign
             }
 
             var builder = new StringBuilder();
+            if (!string.IsNullOrEmpty(report.destination))
+            {
+                builder.Append(report.destination).Append(" : ");
+            }
             builder.Append(report.victory ? "VICTOIRE" : "DÉFAITE");
             if (report.turns > 0)
             {

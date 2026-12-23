@@ -1,0 +1,46 @@
+using System;
+using UnityEngine;
+
+namespace DoorToHeaven.Campaign
+{
+    /// <summary>
+    /// Destination de la porte (étape 32) : désignation de la planète (« G3X-219 »), description, adresse de 6 symboles
+    /// et scène de la mission. Pour l'instant, la liste des destinations est fixe (3 destinations dans CampaignSettings) ;
+    /// une mécanique de découverte des adresses viendra plus tard.
+    /// </summary>
+    [CreateAssetMenu(fileName = "Destination", menuName = "Door to Heaven/Campaign/Gate Destination")]
+    public sealed class GateDestination : ScriptableObject
+    {
+        [Tooltip("Désignation de la planète, sur le modèle « G3X-219 ».")]
+        [SerializeField] private string designation = "G0X-000";
+        [TextArea(2, 5)]
+        [SerializeField] private string description = string.Empty;
+        [Tooltip("6 symboles de destination, de 2 à 39 (le point d'origine de la Terre, le 1, est ajouté à la composition).")]
+        [SerializeField] private int[] address = Array.Empty<int>();
+        [Tooltip("Scène de la mission (vide : celle des réglages de la campagne).")]
+        [SerializeField] private string sceneName = string.Empty;
+
+        public string Designation => designation;
+        public string Description => description;
+        public int[] Address => address;
+        public string SceneName => sceneName;
+
+        /// <summary>Réglage appliqué par les outils d'éditeur.</summary>
+        public void Configure(string planetDesignation, string text, int[] glyphs, string scene)
+        {
+            designation = planetDesignation;
+            description = text;
+            address = glyphs ?? Array.Empty<int>();
+            sceneName = scene ?? string.Empty;
+        }
+
+        private void OnValidate()
+        {
+            GateAddressCheck check = GateGlyphs.CheckAddress(address);
+            if (check != GateAddressCheck.Ok)
+            {
+                Debug.LogWarning($"[GateDestination] {name} : {GateGlyphs.FormatCheck(check)}", this);
+            }
+        }
+    }
+}

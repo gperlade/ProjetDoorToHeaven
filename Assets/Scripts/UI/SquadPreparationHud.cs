@@ -11,10 +11,11 @@ using UnityEngine.UI;
 namespace DoorToHeaven.UI
 {
     /// <summary>
-    /// Fenêtre PRÉPARATION DE L'ÉQUIPE (étape 31, validé le 2026-12-22), ouverte par « COMPOSER LA PORTE ».
+    /// Fenêtre PRÉPARATION DE L'ÉQUIPE (étape 31, validé le 2026-12-22), ouverte depuis la fenêtre de la porte (étape 32),
+    /// une fois la destination choisie.
     /// En haut, les emplacements de l'équipe (1 à 4 soldats) : on en choisit un, puis un soldat dans la liste de gauche.
     /// À droite, l'équipement du soldat choisi : arme (catégorie autorisée par sa classe), armure, objet ; on change un objet
-    /// en le prenant dans le stock de l'armurerie, ou on l'achète. « LANCER LA MISSION » part vers la scène de combat.
+    /// en le prenant dans le stock de l'armurerie, ou on l'achète. « LANCER LA MISSION » part vers la scène de la destination.
     /// Le temps est en pause tant que la fenêtre est ouverte.
     /// </summary>
     [DisallowMultipleComponent]
@@ -63,6 +64,7 @@ namespace DoorToHeaven.UI
         private bool choosing;
         private EquipmentSlot choosingSlot;
         private string lastMessage = string.Empty;
+        private GateDestination destination;
 
         /// <summary>Prévient que l'équipe, l'équipement ou le budget ont changé.</summary>
         public event Action Changed;
@@ -153,14 +155,24 @@ namespace DoorToHeaven.UI
 
         public void Open()
         {
+            Open(null, -1);
+        }
+
+        /// <summary>
+        /// Ouvre la fenêtre pour partir vers cette destination. speedToResume : vitesse du temps à rendre à la fermeture
+        /// (celle d'avant la fenêtre de la porte, qui a déjà mis le temps en pause) ; −1 pour lire la vitesse actuelle.
+        /// </summary>
+        public void Open(GateDestination target, int speedToResume)
+        {
             CampaignState state = CampaignSession.Current;
             if (state == null || settings == null || panel == null || BaseClock.IsBlocked(state))
             {
                 return;
             }
+            destination = target;
             if (clock != null)
             {
-                resumeSpeed = clock.SpeedIndex;
+                resumeSpeed = speedToResume >= 0 ? speedToResume : clock.SpeedIndex;
                 clock.Pause();
             }
             CampaignArmory.EnsureArmory(state, settings.ArmoryRules);
@@ -199,8 +211,8 @@ namespace DoorToHeaven.UI
                 return;
             }
             Save();
-            CampaignSession.BeginMission(squad);
-            SceneManager.LoadScene(settings.MissionScene);
+            CampaignSession.BeginMission(squad, destination != null ? destination.Designation : string.Empty);
+            SceneManager.LoadScene(settings.GetMissionScene(destination));
         }
 
         private void SelectSlot(int slot)
@@ -251,7 +263,8 @@ namespace DoorToHeaven.UI
 
             CampaignArmory.GetSquad(state, squad);
             bool gate = IsGateOperational(state);
-            SetText(infoLabel, $"Budget : {CampaignRules.FormatBudget(state.budget)}     Équipe : {squad.Count} / {state.squadSlots.Count}"
+            string target = destination != null ? $"Destination : <color={HighlightColor}>{destination.Designation}</color>     " : string.Empty;
+            SetText(infoLabel, $"{target}Budget : {CampaignRules.FormatBudget(state.budget)}     Équipe : {squad.Count} / {state.squadSlots.Count}"
                 + (armoryActive ? string.Empty : $"\n<color={ErrorColor}>Armurerie absente ou désactivée : équipement et achats impossibles.</color>")
                 + (gate ? string.Empty : $"\n<color={ErrorColor}>Salle de la porte désactivée : départ impossible.</color>"));
             if (launchButton != null)

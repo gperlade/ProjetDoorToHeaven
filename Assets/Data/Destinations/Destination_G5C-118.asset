@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63f2b199d72fe734b97d7721d4314d03, type: 3}
+  m_Name: Destination_G5C-118
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.GateDestination
+  designation: G5C-118
+  description: "For\xEAt dense ; relev\xE9s d'\xE9nergie anormaux au nord de la porte. Pr\xE9sence ennemie probable."
+  address: 270000000e000000030000001a0000001f00000008000000i
+  sceneName: 

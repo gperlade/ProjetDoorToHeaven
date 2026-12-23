@@ -1,0 +1,234 @@
+using System;
+using System.Collections.Generic;
+using DoorToHeaven.BaseManagement;
+using DoorToHeaven.Campaign;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace DoorToHeaven.UI
+{
+    /// <summary>
+    /// Fenêtre PORTE DES ÉTOILES (étape 32, validé le 2026-12-23), ouverte par « COMPOSER LA PORTE ».
+    /// À gauche, les destinations disponibles (pour l'instant une liste fixe de 3) ; à droite, la destination choisie :
+    /// désignation, description et adresse (6 symboles et le point d'origine de la Terre, composés automatiquement).
+    /// « PRÉPARER L'ÉQUIPE » ouvre ensuite la préparation de l'équipe, qui lance la mission.
+    /// Le temps est en pause tant que la fenêtre (puis la préparation) est ouverte.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class GateScreenHud : MonoBehaviour
+    {
+        private const string MutedColor = "#8A8A8A";
+        private const string HighlightColor = "#E0B45A";
+        private const string ErrorColor = "#FF7F6E";
+
+        [SerializeField] private CampaignSettings settings;
+        [SerializeField] private BaseClock clock;
+        [SerializeField] private Button openButton;
+        [SerializeField] private GameObject panel;
+        [SerializeField] private Button closeButton;
+        [SerializeField] private Button confirmButton;
+        [SerializeField] private SquadPreparationHud preparation;
+
+        [Header("Destinations")]
+        [SerializeField] private RectTransform destinationsContent;
+        [SerializeField] private PersonnelRow destinationTemplate;
+
+        [Header("Destination choisie")]
+        [SerializeField] private Text designationLabel;
+        [SerializeField] private Text descriptionLabel;
+        [SerializeField] private GlyphIcon[] glyphIcons = Array.Empty<GlyphIcon>();
+        [SerializeField] private Text[] glyphNames = Array.Empty<Text>();
+        [SerializeField] private Text messageLabel;
+
+        private readonly List<GameObject> destinationLines = new List<GameObject>();
+        private readonly List<BaseRoomRecord> disabledRooms = new List<BaseRoomRecord>();
+        private readonly List<int> dialSequence = new List<int>(GateGlyphs.AddressLength + 1);
+        private int selectedIndex;
+        private int resumeSpeed = -1;
+
+        public bool IsOpen => panel != null && panel.activeSelf;
+
+        /// <summary>Réglages appliqués par les outils d'éditeur.</summary>
+        public void Configure(CampaignSettings campaignSettings, BaseClock baseClock, Button open, GameObject panelRoot, Button close,
+            Button confirm, SquadPreparationHud preparationHud)
+        {
+            settings = campaignSettings;
+            clock = baseClock;
+            openButton = open;
+            panel = panelRoot;
+            closeButton = close;
+            confirmButton = confirm;
+            preparation = preparationHud;
+        }
+
+        public void ConfigureDetails(RectTransform destinationsParent, PersonnelRow destinationRow, Text designation, Text description,
+            GlyphIcon[] icons, Text[] names, Text message)
+        {
+            destinationsContent = destinationsParent;
+            destinationTemplate = destinationRow;
+            designationLabel = designation;
+            descriptionLabel = description;
+            glyphIcons = icons ?? Array.Empty<GlyphIcon>();
+            glyphNames = names ?? Array.Empty<Text>();
+            messageLabel = message;
+        }
+
+        private void Awake()
+        {
+            panel?.SetActive(false);
+            destinationTemplate?.gameObject.SetActive(false);
+        }
+
+        private void OnEnable()
+        {
+            openButton?.onClick.AddListener(Open);
+            closeButton?.onClick.AddListener(Close);
+            confirmButton?.onClick.AddListener(Confirm);
+        }
+
+        private void OnDisable()
+        {
+            openButton?.onClick.RemoveListener(Open);
+            closeButton?.onClick.RemoveListener(Close);
+            confirmButton?.onClick.RemoveListener(Confirm);
+        }
+
+        private void Update()
+        {
+            if (IsOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                Close();
+            }
+        }
+
+        public void Open()
+        {
+            CampaignState state = CampaignSession.Current;
+            if (state == null || settings == null || panel == null || BaseClock.IsBlocked(state))
+            {
+                return;
+            }
+            if (clock != null)
+            {
+                resumeSpeed = clock.SpeedIndex;
+                clock.Pause();
+            }
+            int count = settings.Destinations.Length;
+            selectedIndex = count > 0 ? Mathf.Clamp(selectedIndex, 0, count - 1) : 0;
+            panel.SetActive(true);
+            panel.transform.SetAsLastSibling();
+            Refresh();
+        }
+
+        /// <summary>Ferme la fenêtre et rend au temps sa vitesse d'avant.</summary>
+        public void Close()
+        {
+            panel?.SetActive(false);
+            if (clock != null && resumeSpeed > 0)
+            {
+                clock.SetSpeed(resumeSpeed);
+            }
+            resumeSpeed = -1;
+        }
+
+        /// <summary>PRÉPARER L'ÉQUIPE : la préparation de l'équipe prend le relais (le temps reste en pause).</summary>
+        private void Confirm()
+        {
+            CampaignState state = CampaignSession.Current;
+            GateDestination destination = GetSelected();
+            if (state == null || destination == null || !IsGateOperational(state) || preparation == null)
+            {
+                return;
+            }
+            panel?.SetActive(false);
+            preparation.Open(destination, resumeSpeed);
+            resumeSpeed = -1;
+        }
+
+        private void Select(int index)
+        {
+            selectedIndex = index;
+            Refresh();
+        }
+
+        private GateDestination GetSelected()
+        {
+            GateDestination[] destinations = settings != null ? settings.Destinations : null;
+            return destinations != null && selectedIndex >= 0 && selectedIndex < destinations.Length ? destinations[selectedIndex] : null;
+        }
+
+        private void Refresh()
+        {
+            CampaignState state = CampaignSession.Current;
+            if (state == null || settings == null || !IsOpen)
+            {
+                return;
+            }
+
+            UiList.Clear(destinationLines);
+            GateDestination[] destinations = settings.Destinations;
+            for (int i = 0; i < destinations.Length; i++)
+            {
+                GateDestination destination = destinations[i];
+                if (destination == null)
+                {
+                    continue;
+                }
+                int index = i;
+                bool selected = i == selectedIndex;
+                string text = selected
+                    ? $"<color={HighlightColor}><b>{destination.Designation}</b> — choisie</color>"
+                    : $"<b>{destination.Designation}</b>";
+                UiList.AddRow(destinationLines, destinationTemplate, destinationsContent, text, selected ? null : () => Select(index), null);
+            }
+
+            GateDestination chosen = GetSelected();
+            SetText(designationLabel, chosen != null ? chosen.Designation : "Aucune destination");
+            SetText(descriptionLabel, chosen != null ? chosen.Description : string.Empty);
+            GateGlyphs.GetDialSequence(chosen != null ? chosen.Address : null, dialSequence);
+            for (int i = 0; i < glyphIcons.Length; i++)
+            {
+                // Les 6 symboles de destination, puis le point d'origine en 7e position.
+                int glyph = chosen != null && i < dialSequence.Count ? dialSequence[i] : 0;
+                if (glyphIcons[i] != null)
+                {
+                    glyphIcons[i].SetGlyph(glyph);
+                }
+                if (i < glyphNames.Length)
+                {
+                    bool origin = i == glyphIcons.Length - 1;
+                    SetText(glyphNames[i], glyph > 0
+                        ? $"{i + 1}. {GateGlyphs.GetName(glyph)}" + (origin ? $"\n<color={MutedColor}>point d'origine</color>" : string.Empty)
+                        : string.Empty);
+                }
+            }
+
+            bool gate = IsGateOperational(state);
+            GateAddressCheck check = chosen != null ? GateGlyphs.CheckAddress(chosen.Address) : GateAddressCheck.WrongLength;
+            string message = !gate ? $"<color={ErrorColor}>Salle de la porte absente ou désactivée : départ impossible.</color>"
+                : chosen == null ? $"<color={ErrorColor}>Aucune destination disponible.</color>"
+                : check != GateAddressCheck.Ok ? $"<color={ErrorColor}>Adresse invalide : {GateGlyphs.FormatCheck(check)}</color>"
+                : $"<color={MutedColor}>L'adresse sera composée automatiquement.</color>";
+            SetText(messageLabel, message);
+            if (confirmButton != null)
+            {
+                confirmButton.interactable = gate && chosen != null && check == GateAddressCheck.Ok;
+            }
+        }
+
+        private bool IsGateOperational(CampaignState state)
+        {
+            BaseRules.GetDisabledRooms(state.facility.rooms, settings.FindRoom, disabledRooms);
+            return BaseRules.HasActiveRoom(state.facility.rooms, RoomType.GateRoom, disabledRooms);
+        }
+
+        private static void SetText(Text label, string value)
+        {
+            if (label != null)
+            {
+                label.text = value;
+            }
+        }
+    }
+}

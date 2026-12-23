@@ -138,7 +138,8 @@ namespace DoorToHeaven.Campaign
             var report = new MissionReport
             {
                 victory = outcome == MissionOutcome.Victory,
-                turns = turnManager != null ? turnManager.TurnNumber : 0
+                turns = turnManager != null ? turnManager.TurnNumber : 0,
+                destination = CampaignSession.PendingDestination
             };
             report.sentSoldierIds.AddRange(sentIds);
             foreach (KeyValuePair<Unit, int> pair in soldierIds)

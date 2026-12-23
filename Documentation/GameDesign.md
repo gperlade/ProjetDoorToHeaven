@@ -609,7 +609,7 @@ Au départ : 360 000 $ − 130 000 $ d'entretien − 30 000 $ de solde = **+200 
 
 ### Préparation de l'équipe et armurerie (validé le 2026-12-22)
 
-- **COMPOSER LA PORTE** ouvre la fenêtre **PRÉPARATION DE L'ÉQUIPE** ; le temps est en pause tant qu'elle est ouverte. **LANCER LA MISSION** (dans la fenêtre) part en mission ; **ANNULER** ou Échap referme la fenêtre en gardant les choix.
+- La fenêtre **PRÉPARATION DE L'ÉQUIPE** s'ouvre après le choix de la destination dans la fenêtre de la porte (étape 32) ; le temps est en pause tant qu'elle est ouverte. **LANCER LA MISSION** (dans la fenêtre) part en mission ; **ANNULER** ou Échap referme la fenêtre en gardant les choix.
 - **1 à 4 soldats** partent en mission. En haut, 4 emplacements à la manière de XCOM (nom, classe, équipement) : on clique sur un emplacement, puis on choisit un soldat dans la liste de gauche (**CHOISIR**). Un soldat déjà dans un autre emplacement change de place ; celui qui occupait l'emplacement en sort. **RETIRER DE L'ÉQUIPE** vide l'emplacement. À la première ouverture, l'équipe est formée des 4 premiers soldats disponibles ; ensuite, elle est gardée d'une mission à l'autre (un soldat mort, blessé ou renvoyé libère sa place).
 - Statut **Blessé** : le soldat est grisé et ne peut pas partir. Les blessures elles-mêmes (qui les donne, durée, infirmerie) viendront à l'étape 33 : pour l'instant, aucun soldat n'est blessé.
 - **Équipement** de chaque soldat : une **arme**, une **armure** (ou aucune) et un **objet** (pour l'instant la grenade, ou rien). À droite de la fenêtre, **CHANGER** propose les articles de l'armurerie pour cet emplacement, avec leurs caractéristiques et le stock : **ÉQUIPER** (si un exemplaire est en stock) et **ACHETER** (ajoute un exemplaire au stock, payé sur le budget). L'objet retiré retourne en stock. Un soldat garde toujours une arme.
@@ -629,6 +629,18 @@ Au départ : 360 000 $ − 130 000 $ d'entretien − 30 000 $ de solde = **+200 
 - L'équipement **reste sur le soldat** entre les missions. Une **grenade lancée** en mission est consommée : l'emplacement d'objet est vide au retour. Un soldat **mort** perd son équipement ; un soldat **renvoyé** rend le sien à l'armurerie.
 - Les soldats de départ (et ceux des sauvegardes plus anciennes) reçoivent gratuitement l'arme et l'armure de leur classe et une grenade. Une recrue arrive avec l'arme de sa classe, sans armure ni objet.
 - Valeurs modifiables : `Assets/Data/Campaign/ArmoryCatalog.asset` (articles, prix — 0 = pas en vente —, stock de départ, objet de départ), catégorie de chaque arme dans sa fiche (`Assets/Data/Weapons`), armes autorisées dans la fiche de chaque classe (`Assets/Data/Classes`), nombre de soldats dans `CampaignSettings.asset`.
+
+### Porte des étoiles (validé le 2026-12-23)
+
+- **COMPOSER LA PORTE** ouvre la fenêtre **PORTE DES ÉTOILES** ; le temps est en pause. Ordre : choix de la destination, puis **PRÉPARER L'ÉQUIPE** (fenêtre de préparation de l'équipe), puis **LANCER LA MISSION**. **FERMER** ou Échap referme la fenêtre.
+- On choisit une destination dans la **liste des missions disponibles**. Le joueur ne compose pas l'adresse lui-même : elle est composée automatiquement. Pour l'instant, la liste contient **toujours les 3 mêmes destinations**. Plus tard, les destinations possibles seront calculées par une autre mécanique, comme dans la série : quelques adresses connues au départ et de nouvelles adresses transmises par le commandement chaque mois (voir le plan de développement).
+- Chaque destination a une **désignation** au format de la série, avec un **G** à la place du P (« G3X-219 »), une description et une **adresse** : 6 symboles, puis le **point d'origine de la Terre** en 7e position (case dorée).
+- Les **39 symboles** sont ceux de la porte de la Voie lactée dans la série, dans le même ordre : 1 Terre (point d'origine), 2 Coupe, 3 Vierge, 4 Bouvier, 5 Centaure, 6 Balance, 7 Tête du Serpent, 8 Règle, 9 Scorpion, 10 Couronne australe, 11 Écu de Sobieski, 12 Sagittaire, 13 Aigle, 14 Microscope, 15 Capricorne, 16 Poisson austral, 17 Petit Cheval, 18 Verseau, 19 Pégase, 20 Sculpteur, 21 Poissons, 22 Andromède, 23 Triangle, 24 Bélier, 25 Persée, 26 Baleine, 27 Taureau, 28 Cocher, 29 Éridan, 30 Orion, 31 Petit Chien, 32 Licorne, 33 Gémeaux, 34 Hydre, 35 Lynx, 36 Cancer, 37 Sextant, 38 Petit Lion, 39 Lion. Leurs icônes sont dessinées par le jeu : les étoiles de chaque constellation reliées par des traits, et une pyramide surmontée d'un soleil pour la Terre.
+- Les 3 destinations actuelles : **G3X-219** (forêt tempérée, ancien poste avancé), **G2R-604** (vallée boisée, ruines), **G5C-118** (forêt dense, relevés d'énergie anormaux). Elles mènent toutes, pour l'instant, à la même carte (CombatTest). Une adresse reste disponible après la mission ; plus tard, sa mission changera à chaque visite (à traiter plus tard).
+- Pas d'animation de composition pour l'instant : la mission démarre directement. Une animation (symboles qui s'allument, chevrons, ouverture du vortex), voire une petite cinématique, viendra plus tard.
+- Le bilan de la dernière mission indique la planète visitée (« G3X-219 : VICTOIRE en 6 tours. Aucune perte. »).
+- Sans salle de la porte active, PRÉPARER L'ÉQUIPE est grisé et la raison est affichée.
+- Valeurs modifiables : fichiers `Assets/Data/Destinations` (désignation, description, adresse de 6 symboles de 2 à 39, scène de la mission ; vide = celle des réglages) et liste des destinations dans `CampaignSettings.asset`.
 
 ## Interface
 

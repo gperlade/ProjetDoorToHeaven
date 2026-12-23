@@ -23,6 +23,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Soldats envoyés dans la mission en cours (identifiants, dans l'ordre des positions de départ).</summary>
         public static IReadOnlyList<int> PendingSquad => pendingSquad;
 
+        /// <summary>Désignation de la destination de la mission en cours (vide si inconnue).</summary>
+        public static string PendingDestination { get; private set; } = string.Empty;
+
         public static bool HasCampaign => Current != null;
 
         /// <summary>Démarre (nouvelle partie) ou reprend (chargement) une campagne.</summary>
@@ -33,6 +36,7 @@ namespace DoorToHeaven.Campaign
             ActiveSlot = slot;
             IsMissionInProgress = false;
             pendingSquad.Clear();
+            PendingDestination = string.Empty;
         }
 
         /// <summary>Sauvegarde la partie dans son emplacement (rien pour une partie d'essai). Retourne false si rien n'est écrit.</summary>
@@ -52,11 +56,13 @@ namespace DoorToHeaven.Campaign
             ActiveSlot = 0;
             IsMissionInProgress = false;
             pendingSquad.Clear();
+            PendingDestination = string.Empty;
         }
 
         /// <summary>Départ en mission avec ces soldats.</summary>
-        public static void BeginMission(IEnumerable<int> squad)
+        public static void BeginMission(IEnumerable<int> squad, string destination = "")
         {
+            PendingDestination = destination ?? string.Empty;
             pendingSquad.Clear();
             pendingSquad.AddRange(squad);
             IsMissionInProgress = Current != null && pendingSquad.Count > 0;
@@ -72,6 +78,7 @@ namespace DoorToHeaven.Campaign
             CampaignRules.ApplyMissionResult(Current, report, durationDays, funding);
             IsMissionInProgress = false;
             pendingSquad.Clear();
+            PendingDestination = string.Empty;
             return true;
         }
     }

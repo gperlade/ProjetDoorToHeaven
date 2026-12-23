@@ -11,6 +11,8 @@ namespace DoorToHeaven.BaseManagement
     /// Le temps se met en pause tout seul quand un chantier se termine ou qu'une recrue arrive, pour que le joueur le remarque.
     /// Le 1er de chaque mois, le bilan mensuel est fait (CampaignFunding) : le temps se met en pause et reste arrêté
     /// tant que le bilan n'a pas été lu, ou si la campagne est perdue.
+    /// Les blessés guérissent avec le temps (étape 33) : un message s'affiche, sans pause (réglage pauseOnHealed des réglages de campagne).
+    /// Au retour de mission, le temps reste arrêté tant que le rapport de mission n'a pas été lu.
     /// La partie est sauvegardée à chaque chantier terminé, à chaque bilan et quand le jeu est quitté.
     /// </summary>
     [DisallowMultipleComponent]
@@ -32,6 +34,7 @@ namespace DoorToHeaven.BaseManagement
 
         private readonly List<BaseProject> completedBuffer = new List<BaseProject>();
         private readonly List<SoldierRecord> arrivedBuffer = new List<SoldierRecord>();
+        private readonly List<SoldierRecord> healedBuffer = new List<SoldierRecord>();
         private float pendingHours;
 
         /// <summary>Vitesse choisie (index dans HoursPerSecond).</summary>
@@ -47,13 +50,17 @@ namespace DoorToHeaven.BaseManagement
         /// <summary>Prévient que des recrues viennent d'arriver à la base (la liste n'est valable que pendant l'appel).</summary>
         public event Action<IReadOnlyList<SoldierRecord>> RecruitsArrived;
 
+        /// <summary>Prévient que des soldats viennent de guérir (la liste n'est valable que pendant l'appel).</summary>
+        public event Action<IReadOnlyList<SoldierRecord>> SoldiersHealed;
+
         /// <summary>Prévient qu'un bilan mensuel attend d'être lu (CampaignState.pendingReports).</summary>
         public event Action FundingReportReady;
 
-        /// <summary>Vrai quand le temps ne peut pas avancer : bilan à lire ou campagne perdue.</summary>
+        /// <summary>Vrai quand le temps ne peut pas avancer : rapport de mission ou bilan à lire, ou campagne perdue.</summary>
         public static bool IsBlocked(CampaignState state)
         {
-            return state != null && (state.campaignLost || (state.pendingReports != null && state.pendingReports.Count > 0));
+            return state != null && (state.campaignLost || state.missionReportPending
+                || (state.pendingReports != null && state.pendingReports.Count > 0));
         }
 
         /// <summary>Prévient que la vitesse a changé.</summary>
@@ -106,10 +113,12 @@ namespace DoorToHeaven.BaseManagement
             // Heure par heure : on s'arrête à la première heure où un chantier se termine, une recrue arrive ou un bilan tombe.
             completedBuffer.Clear();
             arrivedBuffer.Clear();
+            healedBuffer.Clear();
             FundingRules funding = settings != null ? settings.FundingRules : null;
-            for (int i = 0; i < hours && completedBuffer.Count == 0 && arrivedBuffer.Count == 0 && !IsBlocked(state); i++)
+            MedicalRules medical = settings != null ? settings.MedicalRules : null;
+            for (int i = 0; i < hours && completedBuffer.Count == 0 && arrivedBuffer.Count == 0 && healedBuffer.Count == 0 && !IsBlocked(state); i++)
             {
-                CampaignRules.AdvanceHours(state, 1, completedBuffer, funding, arrivedBuffer);
+                CampaignRules.AdvanceHours(state, 1, completedBuffer, funding, arrivedBuffer, medical, healedBuffer);
             }
             TimeAdvanced?.Invoke();
 
@@ -118,6 +127,16 @@ namespace DoorToHeaven.BaseManagement
                 Pause();
                 Save();
                 FundingReportReady?.Invoke();
+            }
+
+            if (healedBuffer.Count > 0)
+            {
+                if (settings != null && settings.PauseOnHealed)
+                {
+                    Pause();
+                }
+                Save();
+                SoldiersHealed?.Invoke(healedBuffer);
             }
 
             if (completedBuffer.Count == 0 && arrivedBuffer.Count == 0)

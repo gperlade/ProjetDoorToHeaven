@@ -1,0 +1,165 @@
+using System;
+using DoorToHeaven.Core;
+using DoorToHeaven.Units;
+using UnityEngine;
+
+namespace DoorToHeaven.Combat
+{
+    /// <summary>
+    /// Soldat à terre (étape 33, validé le 2026-12-23), placé sur chaque soldat (pas sur les gardes) :
+    /// à 0 point de vie, il ne meurt pas tout de suite. Il reste couché sur sa case, ne peut plus agir et est ignoré des gardes.
+    /// Il a 3 tours du joueur pour être secouru (Soins, ou STABILISER par un soldat voisin) : il se relève alors
+    /// et reprend le combat au tour suivant. Sinon il meurt ; il meurt aussi si la mission est perdue.
+    /// Si la mission est gagnée pendant qu'il est à terre, il survit (il revient gravement blessé).
+    /// </summary>
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(Unit), typeof(Health))]
+    public sealed class UnitDowned : MonoBehaviour
+    {
+        private const string LogPrefix = "[UnitDowned] ";
+
+        [Tooltip("Tours du joueur pour secourir le soldat à terre (validé : 3).")]
+        [SerializeField, Min(1)] private int bleedOutTurns = BleedOutTimer.DefaultTurns;
+        [Tooltip("Gestionnaire des tours. Si vide, celui de la scène est recherché.")]
+        [SerializeField] private TurnManager turnManager;
+        [Tooltip("Gestion de la mission (victoire ou défaite). Si vide, celle de la scène est recherchée.")]
+        [SerializeField] private MissionController mission;
+
+        private readonly BleedOutTimer timer = new BleedOutTimer();
+        private Unit unit;
+        private Health health;
+        private EliminationHandler elimination;
+
+        /// <summary>Prévient que l'état a changé (chute, tour perdu, sauvetage, mort).</summary>
+        public event Action<UnitDowned> Changed;
+
+        /// <summary>Vrai si le soldat est à terre et peut encore être secouru.</summary>
+        public bool CanBeRescued => unit != null && unit.IsDowned && timer.IsBleeding;
+
+        /// <summary>Tours du joueur restants pour le secourir (0 hors compte à rebours).</summary>
+        public int TurnsLeft => timer.TurnsLeft;
+
+        /// <summary>Vrai si le soldat est tombé à terre pendant la mission (même s'il a été secouru ensuite).</summary>
+        public bool WasDowned { get; private set; }
+
+        public int BleedOutTurns => bleedOutTurns;
+
+        private void Awake()
+        {
+            unit = GetComponent<Unit>();
+            health = GetComponent<Health>();
+            elimination = GetComponent<EliminationHandler>();
+            if (turnManager == null)
+            {
+                turnManager = FindAnyObjectByType<TurnManager>();
+            }
+            if (mission == null)
+            {
+                mission = FindAnyObjectByType<MissionController>();
+            }
+        }
+
+        private void OnEnable()
+        {
+            health.Died += OnDied;
+            if (turnManager != null)
+            {
+                turnManager.PhaseChanged += OnPhaseChanged;
+            }
+        }
+
+        private void OnDisable()
+        {
+            health.Died -= OnDied;
+            if (turnManager != null)
+            {
+                turnManager.PhaseChanged -= OnPhaseChanged;
+            }
+        }
+
+        /// <summary>
+        /// Secourt le soldat à terre : il se relève avec ce nombre de points de vie (STABILISER : 1 ; Soins : les points de la compétence)
+        /// et n'agit qu'au tour suivant. Retourne false s'il ne peut pas être secouru.
+        /// </summary>
+        public bool Rescue(int healthPoints, Unit rescuer)
+        {
+            if (!CanBeRescued || health.Revive(healthPoints) <= 0)
+            {
+                return false;
+            }
+            timer.Stop();
+            unit.SetDowned(false);
+            if (TryGetComponent(out UnitActionPoints points))
+            {
+                points.SpendAll(); // il reprend le combat au tour suivant
+            }
+            elimination?.GetUp();
+            Debug.Log(LogPrefix + $"{(rescuer != null ? rescuer.DisplayName : "?")} secourt {unit.DisplayName} : il se relève avec {health.Current} PV.", this);
+            Changed?.Invoke(this);
+            return true;
+        }
+
+        private void OnDied(Health deadHealth)
+        {
+            WasDowned = true;
+            if (IsMissionLost())
+            {
+                Die();
+                return;
+            }
+            timer.Start(bleedOutTurns);
+            unit.SetDowned(true);
+            elimination?.LieDown();
+            Debug.Log(LogPrefix + $"{unit.DisplayName} est à terre : {bleedOutTurns} tour(s) pour le secourir.", this);
+            Changed?.Invoke(this);
+        }
+
+        private void OnPhaseChanged(TurnPhase phase)
+        {
+            if (phase == TurnPhase.Enemy)
+            {
+                // Fin du tour du joueur : un tour de moins.
+                if (timer.Tick())
+                {
+                    Debug.Log(LogPrefix + $"{unit.DisplayName} n'a pas été secouru à temps.", this);
+                    Die();
+                }
+                else if (timer.IsBleeding)
+                {
+                    Changed?.Invoke(this);
+                }
+            }
+            else if (phase == TurnPhase.MissionOver && unit.IsDowned)
+            {
+                if (IsMissionLost())
+                {
+                    Die(); // mission perdue : personne ne vient le chercher
+                }
+                else
+                {
+                    timer.Stop(); // victoire : il est ramené à la base
+                    Changed?.Invoke(this);
+                }
+            }
+        }
+
+        private bool IsMissionLost()
+        {
+            return mission != null && mission.Outcome == MissionOutcome.Defeat;
+        }
+
+        private void Die()
+        {
+            timer.Stop();
+            if (elimination != null)
+            {
+                elimination.Eliminate();
+            }
+            else
+            {
+                unit.MarkEliminated();
+            }
+            Changed?.Invoke(this);
+        }
+    }
+}

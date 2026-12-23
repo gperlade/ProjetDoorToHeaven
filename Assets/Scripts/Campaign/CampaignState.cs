@@ -37,6 +37,10 @@ namespace DoorToHeaven.Campaign
         public string weaponId = string.Empty;
         public string armorId = string.Empty;
         public string itemId = string.Empty;
+        /// <summary>Soins restants d'un blessé (étape 33), en « points » : un lit d'infirmerie en retire 2 par heure, sinon 1.</summary>
+        public int woundPoints;
+        /// <summary>Ennemis éliminés depuis son arrivée à la base (étape 33).</summary>
+        public int kills;
 
         public bool IsAlive => status != SoldierStatus.Dead;
 
@@ -136,6 +140,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Bilan de la dernière mission (vide avant la première).</summary>
         public MissionReport lastMission;
 
+        /// <summary>Vrai tant que le RAPPORT DE MISSION n'a pas été lu à la base (le temps reste arrêté, étape 33).</summary>
+        public bool missionReportPending;
+
         /// <summary>Moment de la dernière sauvegarde (heure réelle, en ticks UTC) : sert à « Continuer ».</summary>
         public long savedAtUtcTicks;
 
@@ -183,8 +190,44 @@ namespace DoorToHeaven.Campaign
         public List<int> grenadeUserIds = new List<int>();
         /// <summary>Désignation de la planète visitée (étape 32 ; vide pour les missions plus anciennes).</summary>
         public string destination = string.Empty;
+        /// <summary>Détail par soldat envoyé (étape 33) : points de vie perdus, ennemis éliminés, chute à terre.</summary>
+        public List<SoldierMissionResult> soldierResults = new List<SoldierMissionResult>();
+        /// <summary>Confiance du gouvernement avant et après la mission (étape 33).</summary>
+        public int confidenceBefore;
+        public int confidenceAfter;
+
+        /// <summary>Résultat d'un soldat (null s'il n'est pas dans le détail).</summary>
+        public SoldierMissionResult FindResult(int soldierId)
+        {
+            if (soldierResults == null)
+            {
+                return null;
+            }
+            foreach (SoldierMissionResult result in soldierResults)
+            {
+                if (result.soldierId == soldierId)
+                {
+                    return result;
+                }
+            }
+            return null;
+        }
 
         /// <summary>Vrai si ce bilan décrit une vraie mission (JsonUtility recrée un objet vide sinon).</summary>
         public bool IsValid => sentSoldierIds != null && sentSoldierIds.Count > 0;
+    }
+
+    /// <summary>Résultat d'un soldat à la fin d'une mission (étape 33).</summary>
+    [Serializable]
+    public sealed class SoldierMissionResult
+    {
+        public int soldierId;
+        /// <summary>Points de vie perdus à la fin de la mission (tous, s'il est revenu à terre).</summary>
+        public int missingHealth;
+        public int maxHealth;
+        /// <summary>Ennemis éliminés pendant la mission.</summary>
+        public int kills;
+        /// <summary>Vrai s'il est tombé à terre pendant la mission (et a survécu).</summary>
+        public bool downed;
     }
 }

@@ -5,7 +5,8 @@ namespace DoorToHeaven.UI
 {
     /// <summary>
     /// Vignette d'un soldat dans la liste des personnages (SquadListHud) : portrait (ou, sans portrait, l'initiale du nom),
-    /// cadre lumineux quand il est sélectionné, voile gris et mention « ÉLIMINÉ » s'il est mort.
+    /// cadre lumineux quand il est sélectionné, voile gris et mention « ÉLIMINÉ » s'il est mort,
+    /// ou « À TERRE » et les tours restants pour le secourir (étape 33).
     /// Placée sur le modèle de vignette créé par l'outil de construction de scène.
     /// </summary>
     [DisallowMultipleComponent]
@@ -18,6 +19,9 @@ namespace DoorToHeaven.UI
         [SerializeField] private Outline selectedOutline;
         [Tooltip("Voile et mention affichés quand le soldat est éliminé.")]
         [SerializeField] private GameObject eliminatedOverlay;
+
+        private Text overlayLabel;
+        private string eliminatedText;
 
         public Button Button => GetComponent<Button>();
 
@@ -56,11 +60,47 @@ namespace DoorToHeaven.UI
 
         public void SetEliminated(bool eliminated)
         {
+            SetOverlayText(eliminatedText);
             if (eliminatedOverlay != null && eliminatedOverlay.activeSelf != eliminated)
             {
                 eliminatedOverlay.SetActive(eliminated);
             }
             Button.interactable = !eliminated;
+        }
+
+        /// <summary>Soldat à terre : voile et « À TERRE », avec les tours restants pour le secourir (0 : hors compte à rebours).</summary>
+        public void SetDowned(int turnsLeft)
+        {
+            if (eliminatedOverlay != null && !eliminatedOverlay.activeSelf)
+            {
+                eliminatedOverlay.SetActive(true);
+            }
+            SetOverlayText(FormatDowned(turnsLeft));
+            Button.interactable = false;
+        }
+
+        /// <summary>« À TERRE\n3 tours » (« À TERRE » seul hors compte à rebours).</summary>
+        public static string FormatDowned(int turnsLeft)
+        {
+            return turnsLeft > 0 ? $"À TERRE\n{turnsLeft} tour{(turnsLeft > 1 ? "s" : string.Empty)}" : "À TERRE";
+        }
+
+        private void SetOverlayText(string text)
+        {
+            if (eliminatedOverlay == null)
+            {
+                return;
+            }
+            if (overlayLabel == null)
+            {
+                overlayLabel = eliminatedOverlay.GetComponentInChildren<Text>(true);
+                eliminatedText = overlayLabel != null ? overlayLabel.text : string.Empty;
+                text ??= eliminatedText;
+            }
+            if (overlayLabel != null && text != null)
+            {
+                overlayLabel.text = text;
+            }
         }
     }
 }

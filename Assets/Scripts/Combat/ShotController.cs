@@ -78,7 +78,7 @@ namespace DoorToHeaven.Combat
             {
                 // L'armure encaisse d'abord (destructrice selon l'arme) ; un coup critique l'ignore.
                 bool destroysArmor = shooter.TryGetComponent(out Combatant shooterCombat) && shooterCombat.Weapon != null && shooterCombat.Weapon.DestroysArmor;
-                ArmorHit armorHit = DamageRules.ApplyDamage(target, result.Damage, destroysArmor, result.IsCritical);
+                ArmorHit armorHit = DamageRules.ApplyDamage(target, result.Damage, destroysArmor, result.IsCritical, shooter);
                 result = result.WithArmorAbsorbed(armorHit.Absorbed);
                 if (armorHit.Absorbed > 0)
                 {

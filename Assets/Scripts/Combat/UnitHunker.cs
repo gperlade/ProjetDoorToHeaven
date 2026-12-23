@@ -83,6 +83,7 @@ namespace DoorToHeaven.Combat
             if (unit != null)
             {
                 unit.Eliminated += OnEliminated;
+                unit.DownedChanged += OnDownedChanged;
             }
             if (turnManager != null)
             {
@@ -95,6 +96,7 @@ namespace DoorToHeaven.Combat
             if (unit != null)
             {
                 unit.Eliminated -= OnEliminated;
+                unit.DownedChanged -= OnDownedChanged;
             }
             if (turnManager != null)
             {
@@ -105,6 +107,15 @@ namespace DoorToHeaven.Combat
         private void OnTurnStarted(int turnNumber)
         {
             End();
+        }
+
+        /// <summary>Un soldat à terre (étape 33) ne garde ni sa vigilance ni son abri.</summary>
+        private void OnDownedChanged(Unit changed)
+        {
+            if (changed.IsDowned)
+            {
+                OnEliminated(changed);
+            }
         }
 
         private void OnEliminated(Unit eliminatedUnit)

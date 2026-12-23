@@ -24,11 +24,14 @@ namespace DoorToHeaven.UI
         [SerializeField] private Text bodyLabel;
         [SerializeField] private Button continueButton;
         [SerializeField] private Text continueLabel;
+        [Tooltip("Rapport de mission (étape 33) : il est montré avant le bilan mensuel.")]
+        [SerializeField] private MissionReportHud missionReport;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(CampaignSettings campaignSettings, BaseClock baseClock, GameObject panelRoot, Text title, Text body,
-            Button continueAction, Text continueText)
+            Button continueAction, Text continueText, MissionReportHud missionReportHud = null)
         {
+            missionReport = missionReportHud;
             settings = campaignSettings;
             clock = baseClock;
             panel = panelRoot;
@@ -58,6 +61,10 @@ namespace DoorToHeaven.UI
             {
                 clock.FundingReportReady += Show;
             }
+            if (missionReport != null)
+            {
+                missionReport.Closed += Show;
+            }
         }
 
         private void OnDisable()
@@ -66,6 +73,10 @@ namespace DoorToHeaven.UI
             if (clock != null)
             {
                 clock.FundingReportReady -= Show;
+            }
+            if (missionReport != null)
+            {
+                missionReport.Closed -= Show;
             }
         }
 
@@ -78,9 +89,9 @@ namespace DoorToHeaven.UI
         private void Show()
         {
             CampaignState state = CampaignSession.Current;
-            if (state == null || settings == null)
+            if (state == null || settings == null || state.missionReportPending)
             {
-                panel?.SetActive(false);
+                panel?.SetActive(false); // le rapport de mission passe d'abord
                 return;
             }
 

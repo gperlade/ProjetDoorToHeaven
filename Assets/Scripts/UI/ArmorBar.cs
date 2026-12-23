@@ -71,6 +71,7 @@ namespace DoorToHeaven.UI
             if (health != null)
             {
                 health.Died += OnDied;
+                health.Revived += OnRevived;
             }
             Refresh();
         }
@@ -81,6 +82,7 @@ namespace DoorToHeaven.UI
             if (health != null)
             {
                 health.Died -= OnDied;
+                health.Revived -= OnRevived;
             }
         }
 
@@ -108,6 +110,16 @@ namespace DoorToHeaven.UI
             {
                 barRoot.gameObject.SetActive(false);
             }
+        }
+
+        /// <summary>Soldat à terre secouru (étape 33) : la barre réapparaît.</summary>
+        private void OnRevived(Health revived)
+        {
+            if (barRoot != null)
+            {
+                barRoot.gameObject.SetActive(true);
+            }
+            Refresh();
         }
 
         private void OnArmorChanged(UnitArmor changed)

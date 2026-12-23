@@ -148,6 +148,7 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color OverwatchButtonColor = new Color(0.10f, 0.32f, 0.20f, 0.95f);
         private static readonly Color HunkerButtonColor = new Color(0.20f, 0.27f, 0.36f, 0.95f);
         private static readonly Color ReloadButtonColor = new Color(0.34f, 0.28f, 0.14f, 0.95f);
+        private static readonly Color StabilizeButtonColor = new Color(0.45f, 0.14f, 0.14f, 0.95f);
         private static readonly Color HitChanceTextColor = new Color(1.00f, 0.85f, 0.30f);
         internal static readonly Color HintTextColor = new Color(0.70f, 0.72f, 0.75f);
         private static readonly Color MissionResultOverlayColor = new Color(0f, 0f, 0f, 0.70f);
@@ -314,6 +315,10 @@ namespace DoorToHeaven.EditorTools
             var reload = selection.gameObject.AddComponent<ReloadController>();
             reload.Configure(turnManager);
 
+            // Action « Stabiliser » (touche 7, étape 33) : relever un soldat à terre voisin.
+            var stabilize = selection.gameObject.AddComponent<StabilizeController>();
+            stabilize.Configure(turnManager);
+
             // Compétences actives des classes (touche 6) : cercles verts sous les alliés possibles, losange orange
             // au-dessus des gardes sous suppression.
             var skills = selection.gameObject.AddComponent<SkillController>();
@@ -360,7 +365,7 @@ namespace DoorToHeaven.EditorTools
 
             cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection, turnManager);
             CreateHud(turnManager, selection, targeting, overwatch, hunker, reload, grenade, grenadeThrower, shots, mission, enemyTurn, reactionFire,
-                skills, passiveEffects, deployment);
+                skills, passiveEffects, deployment, stabilize);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -857,6 +862,7 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<HealthBar>(root).Configure(healthBarMaterial);
                     EnsureComponent<Combatant>(root).Configure(weapon, SoldierAim);
                     EnsureComponent<EliminationHandler>(root);
+                    EnsureComponent<UnitDowned>(root); // à 0 PV : à terre, 3 tours pour être secouru (étape 33)
                     EnsureComponent<UnitOverwatch>(root);
                     EnsureComponent<UnitHunker>(root).Configure(hunkerSettings);
                     EnsureComponent<UnitAmmo>(root);
@@ -874,6 +880,7 @@ namespace DoorToHeaven.EditorTools
                     && existing.GetComponent<UnitArmor>() != null && existing.GetComponent<ArmorBar>() != null
                     && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
                     && existing.GetComponent<EliminationHandler>() != null
+                    && existing.GetComponent<UnitDowned>() != null
                     && existing.GetComponent<UnitOverwatch>() != null
                     && existing.TryGetComponent(out UnitHunker hunker) && hunker.Settings == hunkerSettings
                     && existing.GetComponent<UnitAmmo>() != null
@@ -1844,7 +1851,8 @@ namespace DoorToHeaven.EditorTools
         /// </summary>
         private static void CreateHud(TurnManager turnManager, UnitSelectionController selection, TargetingController targeting,
             OverwatchController overwatch, HunkerController hunker, ReloadController reload, GrenadeController grenade, GrenadeThrower grenadeThrower,
-            ShotController shots, MissionController mission, EnemyTurnController enemyTurn, ReactionFireController reactionFire, SkillController skills, PassiveEffectsController passiveEffects, DeploymentController deployment)
+            ShotController shots, MissionController mission, EnemyTurnController enemyTurn, ReactionFireController reactionFire, SkillController skills, PassiveEffectsController passiveEffects, DeploymentController deployment,
+            StabilizeController stabilize)
         {
             // Le projet n'utilise que le nouvel Input System : il faut son module d'interface,
             // pas le StandaloneInputModule classique (qui provoquerait des erreurs).
@@ -1945,6 +1953,11 @@ namespace DoorToHeaven.EditorTools
             Button skillButton = CreateUiButton("SkillButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
                 Vector2.zero, new Vector2(240f, actionButtonHeight), SkillButtonColor,
                 SkillHud.FormatButtonLabel("Compétence", -1, 0), out Text skillButtonText, ActionButtonFontSize - 2);
+            // Stabiliser (touche 7, étape 33) : visible seulement quand un soldat est à terre.
+            Button stabilizeButton = CreateUiButton("StabilizeButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
+                Vector2.zero, actionSize, StabilizeButtonColor,
+                "STABILISER\n<size=16>(7)</size>", out _, ActionButtonFontSize - 2);
+            stabilizeButton.gameObject.SetActive(false);
             // Ciblage rapide : rangée d'icônes de cibles juste au-dessus de la ligne d'actions (visible pendant la visée).
             const float targetIconsBottom = HudMargin + actionButtonHeight + 10f;
             TargetIcon targetIconTemplate = CreateTargetIconsTemplate(root, uiLayer, font, targetIconsBottom, out float targetIconsHeight);
@@ -2015,6 +2028,16 @@ namespace DoorToHeaven.EditorTools
             outline.effectDistance = new Vector2(2f, -2f);
             floatingTemplate.gameObject.SetActive(false);
 
+            // Soldats à terre (étape 33) : « À TERRE » et les tours restants au-dessus du corps, anneau rouge sur sa case.
+            Text downedTemplate = CreateUiText("DownedLabelTemplate", root, uiLayer, font, 30, FontStyle.Bold, TextAnchor.MiddleCenter, string.Empty);
+            downedTemplate.rectTransform.sizeDelta = new Vector2(220f, 80f);
+            downedTemplate.lineSpacing = 0.9f;
+            var downedOutline = downedTemplate.gameObject.AddComponent<Outline>();
+            downedOutline.effectColor = new Color(0f, 0f, 0f, 0.9f);
+            downedOutline.effectDistance = new Vector2(2f, -2f);
+            downedTemplate.gameObject.SetActive(false);
+            Material downedRingMaterial = GetOrCreateMaterial("M_HealthBar", FindShaderOrThrow("Universal Render Pipeline/Unlit"), Color.white);
+
             // Haut, à gauche : colonne de la liste des personnages (avant l'écran de fin, qui doit rester par-dessus).
             SquadListTile squadTileTemplate = CreateSquadListTemplate(root, uiLayer, font);
 
@@ -2053,10 +2076,12 @@ namespace DoorToHeaven.EditorTools
             canvasObject.AddComponent<TargetIconsHud>().Configure(targeting, targetIconTemplate);
             canvasObject.AddComponent<HunkerHud>().Configure(hunker, hunkerButton);
             canvasObject.AddComponent<ReloadHud>().Configure(reload, reloadButton);
+            canvasObject.AddComponent<StabilizeHud>().Configure(stabilize, stabilizeButton);
             canvasObject.AddComponent<GrenadeHud>().Configure(grenade, grenadePanel.gameObject, grenadeTitle, grenadeDetails, grenadeHint,
                 grenadeButton, grenadeButtonText);
             canvasObject.AddComponent<OverwatchHud>().Configure(overwatch, overwatchPanel.gameObject, overwatchTitle, overwatchDetails, overwatchHint,
                 overwatchButton, overwatchButtonText);
+            canvasObject.AddComponent<DownedMarkersView>().Configure(downedTemplate, downedRingMaterial);
             canvasObject.AddComponent<FloatingTextView>().Configure(shots, floatingTemplate, grenadeThrower, skills, passiveEffects);
             canvasObject.AddComponent<SkillHud>().Configure(skills, skillPanel.gameObject, skillTitle, skillDetails, skillHint, skillButton, skillButtonText);
             canvasObject.AddComponent<UnitDetailsHud>().Configure(selection, targeting, selection.GetComponent<EnemyInspectionController>(), turnManager,

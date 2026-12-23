@@ -146,6 +146,8 @@ namespace DoorToHeaven.UI
             if (clock != null)
             {
                 clock.RecruitsArrived += OnRecruitsArrived;
+                clock.SoldiersHealed += OnRecruitsArrived;
+                clock.TimeAdvanced += OnTimeAdvanced;
             }
         }
 
@@ -160,6 +162,8 @@ namespace DoorToHeaven.UI
             if (clock != null)
             {
                 clock.RecruitsArrived -= OnRecruitsArrived;
+                clock.SoldiersHealed -= OnRecruitsArrived;
+                clock.TimeAdvanced -= OnTimeAdvanced;
             }
         }
 
@@ -248,6 +252,16 @@ namespace DoorToHeaven.UI
             }
         }
 
+        /// <summary>Durées des soins et des arrivées mises à jour quand le temps passe, fenêtre ouverte.</summary>
+        private void OnTimeAdvanced()
+        {
+            if (IsOpen)
+            {
+                Refresh();
+            }
+        }
+
+        /// <summary>Recrues arrivées ou soldats guéris : la liste change.</summary>
         private void OnRecruitsArrived(IReadOnlyList<SoldierRecord> arrived)
         {
             if (IsOpen)
@@ -292,6 +306,8 @@ namespace DoorToHeaven.UI
                 + $"\nSolde : {CampaignRules.FormatBudget(settings.FundingRules.SoldierPay)} par soldat et par mois");
 
             int living = 0;
+            MedicalRules medical = settings.MedicalRules;
+            int infirmaryBeds = CampaignMedical.GetBeds(state, medical);
             foreach (SoldierRecord soldier in state.soldiers)
             {
                 if (!soldier.IsAlive)
@@ -300,7 +316,10 @@ namespace DoorToHeaven.UI
                 }
                 living++;
                 int id = soldier.id;
-                UiList.AddRow(soldierLines, soldierTemplate, soldiersContent, CampaignRecruitment.FormatSoldier(soldier, GetClassName),
+                string wound = soldier.status == SoldierStatus.Wounded
+                    ? CampaignMedical.FormatWound(soldier, CampaignMedical.HasBed(state, soldier, infirmaryBeds), medical)
+                    : null;
+                UiList.AddRow(soldierLines, soldierTemplate, soldiersContent, CampaignRecruitment.FormatSoldier(soldier, GetClassName, wound),
                     () => RequestRename(id), () => RequestDismiss(id));
             }
             if (living == 0)

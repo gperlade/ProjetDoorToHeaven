@@ -1,4 +1,5 @@
 using System;
+using DoorToHeaven.Units;
 using UnityEngine;
 
 namespace DoorToHeaven.Combat
@@ -24,6 +25,12 @@ namespace DoorToHeaven.Combat
 
         /// <summary>Prévient qu'un personnage a été soigné (le deuxième paramètre est le nombre de points rendus).</summary>
         public event Action<Health, int> Healed;
+
+        /// <summary>Prévient qu'un personnage à 0 point s'est relevé (soldat à terre secouru, étape 33).</summary>
+        public event Action<Health> Revived;
+
+        /// <summary>Auteur des derniers dégâts (null : inconnu) : sert à compter les ennemis éliminés par chaque soldat.</summary>
+        public Unit LastAttacker { get; private set; }
 
         public int Max => Points.Max;
         public int Current => Points.Current;
@@ -65,13 +72,31 @@ namespace DoorToHeaven.Combat
             return healed;
         }
 
+        /// <summary>Relève un personnage à 0 point avec ce nombre de points. Retourne les points rendus (0 s'il n'était pas à 0).</summary>
+        public int Revive(int amount)
+        {
+            int revived = Points.Revive(amount);
+            if (revived > 0)
+            {
+                Revived?.Invoke(this);
+            }
+            return revived;
+        }
+
         /// <summary>Inflige des dégâts. Sans effet sur un personnage déjà éliminé.</summary>
         public void TakeDamage(int amount)
+        {
+            TakeDamage(amount, null);
+        }
+
+        /// <summary>Inflige des dégâts en notant leur auteur (tireur ou lanceur de grenade).</summary>
+        public void TakeDamage(int amount, Unit attacker)
         {
             if (IsDead || amount <= 0)
             {
                 return;
             }
+            LastAttacker = attacker;
 
             int taken = Points.ApplyDamage(amount);
             Damaged?.Invoke(this, taken);

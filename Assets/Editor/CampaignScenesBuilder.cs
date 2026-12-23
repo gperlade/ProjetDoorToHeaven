@@ -583,10 +583,13 @@ namespace DoorToHeaven.EditorTools
             root.gameObject.AddComponent<RoomDetailsHud>().Configure(selection, roomPanel.gameObject, roomTitle, roomDetails,
                 settings, construction, demolish, demolishLabel);
             root.gameObject.AddComponent<ClockHud>().Configure(clock, speedButtons, SecondaryButtonColor, ActiveSpeedColor);
-            root.gameObject.AddComponent<ProjectsHud>().Configure(clock, construction, baseView, projects, projectMessage, personnel);
+            root.gameObject.AddComponent<ProjectsHud>().Configure(clock, construction, baseView, projects, projectMessage, personnel, settings);
             root.gameObject.AddComponent<BuildMenuHud>().Configure(settings, construction, build, buildLabel, buildList.gameObject,
                 entriesRect, entryTemplate, buildHint);
             root.gameObject.AddComponent<ConfirmDialogHud>().Configure(construction, confirmPanel, confirmMessage, confirmButton, cancelButton);
+
+            // Rapport de mission (étape 33) : montré à l'arrivée à la base, avant le bilan mensuel.
+            MissionReportHud missionReport = BuildMissionReportWindow(root, uiLayer, font, settings);
 
             // Bilan mensuel (étape 29) et fin de campagne : fenêtre par-dessus tout, cachée au départ.
             var reportWindow = new GameObject("FundingReportPanel", typeof(RectTransform)) { layer = uiLayer };
@@ -606,7 +609,7 @@ namespace DoorToHeaven.EditorTools
                 new Vector2(0f, 26f), new Vector2(360f, 70f), MenuButtonColor, "CONTINUER", out Text fundingContinueLabel, 26);
             reportWindow.SetActive(false);
             root.gameObject.AddComponent<FundingReportHud>().Configure(settings, clock, reportWindow, fundingTitle, fundingBody,
-                fundingContinue, fundingContinueLabel);
+                fundingContinue, fundingContinueLabel, missionReport);
             // La fenêtre de validation doit être dessinée en dernier (par-dessus les autres panneaux).
             confirmRect.SetAsLastSibling();
 
@@ -616,6 +619,30 @@ namespace DoorToHeaven.EditorTools
                 throw new InvalidOperationException("Impossible d'enregistrer la scène " + BaseScenePath);
             }
             Debug.Log(LogPrefix + "Scène créée : " + BaseScenePath);
+        }
+
+        /// <summary>Fenêtre RAPPORT DE MISSION (étape 33), cachée au départ.</summary>
+        private static MissionReportHud BuildMissionReportWindow(Transform root, int uiLayer, Font font, CampaignSettings settings)
+        {
+            var window = new GameObject("MissionReportPanel", typeof(RectTransform)) { layer = uiLayer };
+            var windowRect = (RectTransform)window.transform;
+            windowRect.SetParent(root, false);
+            CombatTestSceneBuilder.StretchInParent(windowRect, Vector2.zero, Vector2.zero);
+            window.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.6f);
+            RectTransform box = CombatTestSceneBuilder.CreateUiPanel("MissionReportBox", windowRect, uiLayer, new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(1100f, 760f), OverlayColor);
+            Text title = CombatTestSceneBuilder.CreateUiText("MissionReportTitle", box, uiLayer, font, 34, FontStyle.Bold, TextAnchor.UpperCenter, "RAPPORT DE MISSION");
+            CombatTestSceneBuilder.StretchInParent(title.rectTransform, new Vector2(30f, 0f), new Vector2(-30f, -24f));
+            Text body = CombatTestSceneBuilder.CreateUiText("MissionReportBody", box, uiLayer, font, 24, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            body.lineSpacing = 1.15f;
+            CombatTestSceneBuilder.StretchInParent(body.rectTransform, new Vector2(50f, 110f), new Vector2(-50f, -90f));
+            Button continueButton = CombatTestSceneBuilder.CreateUiButton("MissionReportContinueButton", box, uiLayer, font, new Vector2(0.5f, 0f),
+                new Vector2(0f, 26f), new Vector2(360f, 70f), MenuButtonColor, "CONTINUER", out _, 26);
+            window.SetActive(false);
+            MissionReportHud hud = root.gameObject.AddComponent<MissionReportHud>();
+            hud.Configure(settings, window, title, body, continueButton);
+            return hud;
         }
 
         /// <summary>

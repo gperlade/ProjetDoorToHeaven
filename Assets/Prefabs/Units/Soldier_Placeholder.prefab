@@ -80,6 +80,7 @@ GameObject:
   - component: {fileID: 7650660018447767518}
   - component: {fileID: 2345343509769019087}
   - component: {fileID: 647136812356341631}
+  - component: {fileID: 3036691033433117162}
   m_Layer: 8
   m_Name: Soldier_Placeholder
   m_TagString: Untagged
@@ -335,6 +336,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.UnitAnimator
   turnSpeed: 720
   fallbackDeathDuration: 2
+--- !u!114 &3036691033433117162
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9122787676374325776}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7bee2e75ba0d71a4689dd68adaa8fce1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.UnitDowned
+  bleedOutTurns: 3
+  turnManager: {fileID: 0}
+  mission: {fileID: 0}
 --- !u!1001 &5012679022035111535
 PrefabInstance:
   m_ObjectHideFlags: 0

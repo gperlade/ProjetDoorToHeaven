@@ -209,7 +209,7 @@ namespace DoorToHeaven.Skills
 
         /// <summary>
         /// Remplit results (vidée d'abord) avec les alliés qu'on peut choisir pour une compétence de soutien :
-        /// Soins : soldat blessé sur la case du soigneur ou l'une des 8 cases autour ;
+        /// Soins : soldat blessé (ou à terre, étape 33) sur la case du soigneur ou l'une des 8 cases autour ;
         /// Coordination : autre soldat en vue, à RangeInCells cases ou moins, à qui il manque au moins 1 point,
         /// ni en vigilance ni à l'abri.
         /// </summary>
@@ -226,6 +226,15 @@ namespace DoorToHeaven.Skills
             for (int i = 0; i < squad.Count; i++)
             {
                 Unit ally = squad[i];
+                if (skill.Kind == SkillKind.Heal && IsRescuable(ally))
+                {
+                    // Soldat à terre : Soins le relève.
+                    if (SkillRules.IsHealNeighbor(user.GridPosition, ally.GridPosition))
+                    {
+                        results.Add(ally);
+                    }
+                    continue;
+                }
                 if (!TargetFinder.IsInPlay(ally))
                 {
                     continue;
@@ -529,7 +538,13 @@ namespace DoorToHeaven.Skills
             Unit user = User;
             SkillData skill = ChoosingSkill;
             int effect = 0;
-            if (skill.Kind == SkillKind.Heal && clicked.TryGetComponent(out Health health))
+            if (skill.Kind == SkillKind.Heal && clicked.TryGetComponent(out UnitDowned downed) && downed.CanBeRescued)
+            {
+                // Soldat à terre : il se relève avec les points de la compétence.
+                effect = downed.Rescue(skill.Power, user) ? clicked.GetComponent<Health>().Current : 0;
+                Debug.Log(LogPrefix + $"{user.DisplayName} relève {clicked.DisplayName} : {effect} point(s) de vie.", this);
+            }
+            else if (skill.Kind == SkillKind.Heal && clicked.TryGetComponent(out Health health))
             {
                 effect = health.Heal(skill.Power);
                 Debug.Log(LogPrefix + $"{user.DisplayName} soigne {clicked.DisplayName} : +{effect} points de vie.", this);
@@ -571,12 +586,18 @@ namespace DoorToHeaven.Skills
             IReadOnlyList<Unit> squad = selection.Units;
             for (int i = 0; i < squad.Count; i++)
             {
-                if (TargetFinder.IsInPlay(squad[i]) && squad[i].TryGetComponent(out Health health) && health.IsWounded)
+                if ((TargetFinder.IsInPlay(squad[i]) && squad[i].TryGetComponent(out Health health) && health.IsWounded) || IsRescuable(squad[i]))
                 {
                     return true;
                 }
             }
             return false;
+        }
+
+        /// <summary>Soldat à terre qui peut encore être secouru (étape 33).</summary>
+        private static bool IsRescuable(Unit unit)
+        {
+            return unit != null && unit.TryGetComponent(out UnitDowned downed) && downed.CanBeRescued;
         }
 
         private static bool HasWeaponAndAmmo(Unit unit)

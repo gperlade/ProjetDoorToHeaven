@@ -96,7 +96,7 @@ namespace DoorToHeaven.Units
 
         private static bool IsSelectable(Unit unit)
         {
-            return unit != null && unit.isActiveAndEnabled && !unit.IsEliminated;
+            return unit != null && unit.isActiveAndEnabled && !unit.IsEliminated && !unit.IsDowned;
         }
 
         private void Awake()
@@ -127,6 +127,7 @@ namespace DoorToHeaven.Units
             foreach (Unit unit in units)
             {
                 unit.Eliminated += OnUnitEliminated;
+                unit.DownedChanged += OnUnitDownedChanged;
             }
         }
 
@@ -137,6 +138,7 @@ namespace DoorToHeaven.Units
                 if (unit != null)
                 {
                     unit.Eliminated -= OnUnitEliminated;
+                    unit.DownedChanged -= OnUnitDownedChanged;
                 }
             }
         }
@@ -145,6 +147,15 @@ namespace DoorToHeaven.Units
         private void OnUnitEliminated(Unit unit)
         {
             if (unit == SelectedUnit)
+            {
+                SelectNext();
+            }
+        }
+
+        /// <summary>Un soldat à terre (étape 33) ne peut plus être sélectionné : la sélection passe au suivant.</summary>
+        private void OnUnitDownedChanged(Unit unit)
+        {
+            if (unit.IsDowned && unit == SelectedUnit)
             {
                 SelectNext();
             }

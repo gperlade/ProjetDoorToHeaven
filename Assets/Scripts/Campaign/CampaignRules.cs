@@ -99,7 +99,7 @@ namespace DoorToHeaven.Campaign
         /// Les recrues en route avancent ; celles qui arrivent sont ajoutées à arrived (peut être null).
         /// </summary>
         public static void AdvanceHours(CampaignState state, int hours, List<BaseProject> completed, FundingRules funding = null,
-            List<SoldierRecord> arrived = null)
+            List<SoldierRecord> arrived = null, MedicalRules medical = null, List<SoldierRecord> healed = null)
         {
             if (state == null || hours <= 0)
             {
@@ -109,6 +109,7 @@ namespace DoorToHeaven.Campaign
             // Les démolitions terminées rapportent leur remboursement.
             state.budget += BaseConstruction.Progress(state.facility, hours, completed);
             CampaignRecruitment.Progress(state, hours, arrived);
+            CampaignMedical.Progress(state, hours, medical, healed);
             int totalHours = state.hour + hours;
             state.day += totalHours / BaseConstruction.HoursPerDay;
             state.hour = totalHours % BaseConstruction.HoursPerDay;
@@ -155,7 +156,8 @@ namespace DoorToHeaven.Campaign
         /// Applique le bilan d'une mission : les morts le sont définitivement, les survivants gagnent une mission,
         /// les jours passent, le compteur de victoires ou de défaites avance.
         /// </summary>
-        public static void ApplyMissionResult(CampaignState state, MissionReport report, int durationDays, FundingRules funding = null)
+        public static void ApplyMissionResult(CampaignState state, MissionReport report, int durationDays, FundingRules funding = null,
+            MedicalRules medical = null)
         {
             if (state == null || report == null)
             {
@@ -192,10 +194,29 @@ namespace DoorToHeaven.Campaign
                 SoldierRecord soldier = state.FindSoldier(id);
                 deaths += soldier != null && !soldier.IsAlive && report.sentSoldierIds.Contains(id) ? 1 : 0;
             }
+            report.confidenceBefore = state.confidence;
             CampaignFunding.RecordMission(state, report.victory, deaths, funding);
+            report.confidenceAfter = state.confidence;
 
-            // Les chantiers continuent pendant la mission ; un bilan mensuel peut tomber pendant ce temps.
-            AdvanceHours(state, Math.Max(0, durationDays) * BaseConstruction.HoursPerDay, null, funding);
+            // Les chantiers (et les soins des blessés restés à la base) continuent pendant la mission ;
+            // un bilan mensuel peut tomber pendant ce temps.
+            AdvanceHours(state, Math.Max(0, durationDays) * BaseConstruction.HoursPerDay, null, funding, null, medical);
+
+            // Blessures et ennemis éliminés (étape 33) : les soins commencent au retour.
+            foreach (int id in report.sentSoldierIds)
+            {
+                SoldierRecord soldier = state.FindSoldier(id);
+                SoldierMissionResult result = report.FindResult(id);
+                if (soldier == null || result == null)
+                {
+                    continue;
+                }
+                soldier.kills += Math.Max(0, result.kills);
+                if (soldier.IsAlive)
+                {
+                    CampaignMedical.ApplyWound(soldier, result.missingHealth, medical);
+                }
+            }
             if (report.victory)
             {
                 state.missionsWon++;
@@ -205,6 +226,7 @@ namespace DoorToHeaven.Campaign
                 state.missionsLost++;
             }
             state.lastMission = report;
+            state.missionReportPending = true;
         }
 
         /// <summary>Heure affichée : « 14 h 00 ».</summary>

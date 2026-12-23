@@ -8,7 +8,7 @@ namespace DoorToHeaven.Combat
     /// </summary>
     public static class DamageRules
     {
-        public static ArmorHit ApplyDamage(Unit target, int damage, bool destroysArmor, bool ignoresArmor)
+        public static ArmorHit ApplyDamage(Unit target, int damage, bool destroysArmor, bool ignoresArmor, Unit attacker = null)
         {
             if (target == null || damage <= 0)
             {
@@ -22,7 +22,7 @@ namespace DoorToHeaven.Combat
             // Un tir entièrement absorbé ne touche pas les points de vie (pas d'événement de dégâts à 0).
             if (hit.HealthDamage > 0 && target.TryGetComponent(out Health health))
             {
-                health.TakeDamage(hit.HealthDamage);
+                health.TakeDamage(hit.HealthDamage, attacker);
             }
             return hit;
         }

@@ -1,0 +1,109 @@
+using System.Text;
+
+namespace DoorToHeaven.Campaign
+{
+    /// <summary>
+    /// Texte de la fenêtre RAPPORT DE MISSION (étape 33, validé le 2026-12-23) : logique pure, testable.
+    /// Résultat et nombre de tours, puis une ligne par soldat envoyé (indemne, blessé avec la durée des soins,
+    /// tombé à terre, mort au combat ; ennemis éliminés), puis l'évolution de la confiance du gouvernement.
+    /// </summary>
+    public static class MissionReportText
+    {
+        /// <summary>« RAPPORT DE MISSION — G3X-219 » (sans désignation : « RAPPORT DE MISSION »).</summary>
+        public static string FormatTitle(MissionReport report)
+        {
+            return report != null && !string.IsNullOrEmpty(report.destination)
+                ? $"RAPPORT DE MISSION — {report.destination}"
+                : "RAPPORT DE MISSION";
+        }
+
+        /// <summary>« aucun ennemi éliminé », « 1 ennemi éliminé », « 3 ennemis éliminés ».</summary>
+        public static string FormatKills(int kills)
+        {
+            if (kills <= 0)
+            {
+                return "aucun ennemi éliminé";
+            }
+            return kills == 1 ? "1 ennemi éliminé" : $"{kills} ennemis éliminés";
+        }
+
+        /// <summary>« Confiance du gouvernement : 60 % → 65 % (+5) ».</summary>
+        public static string FormatConfidence(MissionReport report)
+        {
+            int change = report.confidenceAfter - report.confidenceBefore;
+            string sign = change > 0 ? "+" : string.Empty;
+            string delta = change == 0 ? "inchangée" : $"{sign}{change}";
+            return $"Confiance du gouvernement : {report.confidenceBefore} % → {report.confidenceAfter} % ({delta})";
+        }
+
+        /// <summary>
+        /// Ligne d'un soldat : « Nom — blessé : 3 PV à soigner (6 j) — 2 ennemis éliminés ».
+        /// La durée des soins est celle qui reste au moment de l'affichage (dans un lit ou non).
+        /// </summary>
+        public static string FormatSoldier(CampaignState state, MissionReport report, int soldierId, MedicalRules rules, int beds)
+        {
+            SoldierRecord soldier = state?.FindSoldier(soldierId);
+            SoldierMissionResult result = report.FindResult(soldierId);
+            var builder = new StringBuilder();
+            builder.Append(soldier != null ? soldier.name : "?").Append(" — ");
+
+            bool dead = report.deadSoldierIds.Contains(soldierId) || (soldier != null && !soldier.IsAlive);
+            if (dead)
+            {
+                builder.Append("mort au combat");
+            }
+            else
+            {
+                if (result != null && result.downed)
+                {
+                    builder.Append("tombé à terre, ");
+                }
+                if (result != null && result.missingHealth > 0)
+                {
+                    builder.Append($"blessé : {result.missingHealth} PV à soigner");
+                    if (soldier != null && soldier.status == SoldierStatus.Wounded)
+                    {
+                        bool hasBed = CampaignMedical.HasBed(state, soldier, beds);
+                        builder.Append($" ({CampaignMedical.FormatDuration(CampaignMedical.GetRemainingHours(soldier, hasBed, rules))}");
+                        builder.Append(hasBed ? ")" : ", sans lit)");
+                    }
+                }
+                else
+                {
+                    builder.Append("indemne");
+                }
+            }
+            if (result != null)
+            {
+                builder.Append(" — ").Append(FormatKills(result.kills));
+            }
+            return builder.ToString();
+        }
+
+        /// <summary>Texte complet de la fenêtre (vide si le rapport est absent).</summary>
+        public static string FormatBody(CampaignState state, MissionReport report, MedicalRules rules)
+        {
+            if (report == null || !report.IsValid)
+            {
+                return string.Empty;
+            }
+            rules ??= MedicalRules.Default;
+            int beds = CampaignMedical.GetBeds(state, rules);
+
+            var builder = new StringBuilder();
+            builder.Append(report.victory ? "VICTOIRE" : "DÉFAITE");
+            if (report.turns > 0)
+            {
+                builder.Append($" en {report.turns} tour{(report.turns > 1 ? "s" : string.Empty)}");
+            }
+            builder.Append(".\n\n");
+
+            foreach (int id in report.sentSoldierIds)
+            {
+                builder.Append("• ").Append(FormatSoldier(state, report, id, rules, beds)).Append('\n');
+            }
+            builder.Append('\n').Append(FormatConfidence(report));
+            return builder.ToString();
+        }
+    }
+}

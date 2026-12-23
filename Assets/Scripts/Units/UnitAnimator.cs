@@ -19,6 +19,8 @@ namespace DoorToHeaven.Units
     /// Ne change aucune règle : il écoute le déplacement (marche ou course), les tirs, les blessures et la mort,
     /// et oriente le modèle (sens de la marche, cible visée, couverture).
     /// Sans Animator dans les enfants (capsule provisoire), il ne fait rien.
+    /// Chute (mort ou soldat à terre) : le corps reste centré sur sa case pendant toute l'animation, couché dans
+    /// la direction choisie par LyingPlacement (diagonale de la case de préférence, jamais dans un mur), au-dessus du sol.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Unit))]
@@ -51,6 +53,32 @@ namespace DoorToHeaven.Units
         private bool inCover;
         private bool isDead;
         private UnitMoveState currentState = (UnitMoveState)(-1);
+
+        // Corps couché (étape 33).
+        /// <summary>
+        /// Pose de fin de l'animation de mort mesurée sur le modèle des personnages du projet (repère du modèle) :
+        /// tête, milieu des pieds, mains, bassin. Utilisée si la mesure au démarrage échoue.
+        /// </summary>
+        private static readonly Vector3[] DefaultLyingPoints =
+        {
+            new Vector3(-0.14f, 0.17f, 1.73f), new Vector3(0.05f, 0.05f, 0.41f),
+            new Vector3(-0.61f, 0.04f, 1.93f), new Vector3(0.35f, 0.11f, 1.88f), new Vector3(-0.08f, 0.12f, 1.16f)
+        };
+
+        private static readonly HumanBodyBones[] LyingBones =
+        {
+            HumanBodyBones.Head, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot,
+            HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.Hips
+        };
+
+        private readonly Vector3[] lyingPoints = new Vector3[5];
+        private Vector3 modelLocalPosition;
+        private bool placingBody;
+        private float bodyStartYaw;
+        private LyingPlacement.Result bodyPlacement;
+        private Transform headBone;
+        private Transform leftFootBone;
+        private Transform rightFootBone;
 
         /// <summary>Vrai si le personnage a un modèle animé (sinon : capsule provisoire).</summary>
         public bool HasAnimatedModel => animator != null && animator.runtimeAnimatorController != null;
@@ -107,6 +135,13 @@ namespace DoorToHeaven.Units
                 animator.applyRootMotion = false; // la position est pilotée par UnitMovement, pas par l'animation
                 model = animator.transform;
                 targetRotation = model.rotation;
+                modelLocalPosition = model.localPosition;
+                if (animator.isHuman)
+                {
+                    headBone = animator.GetBoneTransform(HumanBodyBones.Head);
+                    leftFootBone = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+                    rightFootBone = animator.GetBoneTransform(HumanBodyBones.RightFoot);
+                }
             }
             DeathDuration = FindClipLength(DeathClipName, fallbackDeathDuration);
             shots = FindAnyObjectByType<ShotController>();
@@ -123,6 +158,7 @@ namespace DoorToHeaven.Units
             {
                 health.Damaged += OnDamaged;
                 health.Died += OnDied;
+                health.Revived += OnRevived;
             }
             if (shots != null)
             {
@@ -141,6 +177,7 @@ namespace DoorToHeaven.Units
             {
                 health.Damaged -= OnDamaged;
                 health.Died -= OnDied;
+                health.Revived -= OnRevived;
             }
             if (shots != null)
             {
@@ -152,7 +189,48 @@ namespace DoorToHeaven.Units
         {
             // Start : le personnage est posé sur sa case (Unit.Start est passé ou passera avant la première image).
             lastPosition = transform.position;
+            MeasureLyingPose();
             RefreshCover(true);
+        }
+
+        /// <summary>
+        /// Mesure la pose de fin de l'animation de mort (une fois, au démarrage) : l'animation est jouée à sa fin,
+        /// les os sont relevés, puis l'Animator revient à son état de départ. Sinon : la pose mesurée sur les modèles du projet.
+        /// </summary>
+        private void MeasureLyingPose()
+        {
+            System.Array.Copy(DefaultLyingPoints, lyingPoints, lyingPoints.Length);
+            if (!HasAnimatedModel || headBone == null || leftFootBone == null || rightFootBone == null)
+            {
+                return;
+            }
+
+            animator.Play(DeathClipName, 0, 1f);
+            animator.Update(0f);
+            var measured = new Vector3[LyingBones.Length];
+            bool complete = animator.GetCurrentAnimatorStateInfo(0).IsName(DeathClipName);
+            for (int i = 0; i < LyingBones.Length && complete; i++)
+            {
+                Transform bone = animator.GetBoneTransform(LyingBones[i]);
+                complete = bone != null;
+                if (complete)
+                {
+                    measured[i] = model.InverseTransformPoint(bone.position);
+                }
+            }
+            animator.Rebind();
+            animator.Update(0f);
+
+            // Une tête encore en hauteur : la mesure n'a pas pris la pose couchée, on garde les valeurs par défaut.
+            if (!complete || measured[0].y > 0.8f)
+            {
+                return;
+            }
+            lyingPoints[0] = measured[0];
+            lyingPoints[1] = (measured[1] + measured[2]) * 0.5f;
+            lyingPoints[2] = measured[3];
+            lyingPoints[3] = measured[4];
+            lyingPoints[4] = measured[5];
         }
 
         private void Update()
@@ -177,6 +255,33 @@ namespace DoorToHeaven.Units
 
             model.rotation = Quaternion.RotateTowards(model.rotation, targetRotation, turnSpeed * Time.deltaTime);
             ApplyMoveState();
+        }
+
+        /// <summary>Pendant la chute : le corps reste centré sur la case, tourne vers la direction choisie et se pose au-dessus du sol.</summary>
+        private void LateUpdate()
+        {
+            if (!placingBody || model == null)
+            {
+                return;
+            }
+
+            AnimatorStateInfo info = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0) : animator.GetCurrentAnimatorStateInfo(0);
+            float progress = info.IsName(DeathClipName) ? Mathf.Clamp01(info.normalizedTime) : 0f;
+
+            float yaw = Mathf.LerpAngle(bodyStartYaw, bodyPlacement.Yaw, Mathf.SmoothStep(0f, 1f, progress / 0.2f));
+            model.rotation = Quaternion.Euler(0f, yaw, 0f);
+
+            // Milieu du corps en ce moment (entre la tête et les pieds), ramené au-dessus des pieds du personnage.
+            Vector3 head = model.InverseTransformPoint(headBone.position);
+            Vector3 feet = model.InverseTransformPoint((leftFootBone.position + rightFootBone.position) * 0.5f);
+            Vector3 center = model.rotation * ((head + feet) * 0.5f);
+            Vector3 offset = new Vector3(-center.x, bodyPlacement.Offset.y * progress, -center.z);
+            model.position = transform.position + offset;
+
+            if (progress >= 1f)
+            {
+                placingBody = false; // couché : la pose ne bouge plus
+            }
         }
 
         private void OnMovementChanged(UnitMovement moved)
@@ -221,7 +326,31 @@ namespace DoorToHeaven.Units
                 animator.ResetTrigger(HitId);
                 animator.ResetTrigger(ShootId);
                 animator.SetTrigger(DieId);
+                if (headBone != null && leftFootBone != null && rightFootBone != null)
+                {
+                    bodyStartYaw = model.eulerAngles.y;
+                    bodyPlacement = LyingPlacement.Choose(unit.Grid, transform.position, bodyStartYaw, lyingPoints);
+                    placingBody = true;
+                }
             }
+        }
+
+        /// <summary>Soldat à terre secouru (étape 33) : le modèle est remis debout, dans sa posture normale.</summary>
+        private void OnRevived(Health revived)
+        {
+            isDead = false;
+            placingBody = false;
+            if (!HasAnimatedModel)
+            {
+                return;
+            }
+            model.localPosition = modelLocalPosition;
+            model.rotation = targetRotation;
+            animator.Rebind(); // revient à l'état de départ (debout), sans animation pour se relever
+            animator.Update(0f);
+            currentState = (UnitMoveState)(-1);
+            RefreshCover(true);
+            ApplyMoveState();
         }
 
         /// <summary>Recalcule la couverture de la case : posture accroupie et orientation vers l'abri.</summary>

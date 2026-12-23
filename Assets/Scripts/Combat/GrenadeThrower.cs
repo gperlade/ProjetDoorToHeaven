@@ -222,7 +222,7 @@ namespace DoorToHeaven.Combat
             var healthDamages = new List<int>(victims.Count);
             for (int i = 0; i < victims.Count; i++)
             {
-                healthDamages.Add(DamageRules.ApplyDamage(victims[i], data.Damage, true, false).HealthDamage);
+                healthDamages.Add(DamageRules.ApplyDamage(victims[i], data.Damage, true, false, thrower).HealthDamage);
             }
 
             Debug.Log(LogPrefix + $"Explosion en {target} : {victims.Count} personnage(s) touché(s) ({data.Damage} dégâts), "

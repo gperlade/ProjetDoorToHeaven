@@ -90,6 +90,14 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Destinations proposées par l'écran de la porte. Pour l'instant une liste fixe ; une mécanique de découverte des adresses viendra plus tard.")]
         [SerializeField] private GateDestination[] destinations = Array.Empty<GateDestination>();
 
+        [Header("Soins (étape 33)")]
+        [Tooltip("Durée des soins par PV manquant au retour de mission, en heures (avec un lit d'infirmerie).")]
+        [SerializeField, Min(1)] private int hoursPerMissingHealth = 48;
+        [Tooltip("Les blessés sans lit d'infirmerie guérissent ce nombre de fois plus lentement.")]
+        [SerializeField, Range(1, 5)] private int noBedSlowdown = 2;
+        [Tooltip("Mettre le temps en pause quand un soldat est guéri. Sera réglable plus tard dans le menu des options.")]
+        [SerializeField] private bool pauseOnHealed = false;
+
         [Header("Missions")]
         [Tooltip("Jours qui passent pendant une mission.")]
         [SerializeField, Min(0)] private int missionDurationDays = 1;
@@ -128,6 +136,13 @@ namespace DoorToHeaven.Campaign
             defeatConfidence, deathConfidence, soldierPay, negativeReportsForDefeat, FindRoom);
 
         private RecruitmentRules recruitmentRules;
+        private MedicalRules medicalRules;
+
+        /// <summary>Règles des soins (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
+        public MedicalRules MedicalRules => medicalRules ??= new MedicalRules(hoursPerMissingHealth, noBedSlowdown, FindRoom);
+
+        /// <summary>Vrai si le temps se met en pause quand un soldat est guéri.</summary>
+        public bool PauseOnHealed => pauseOnHealed;
         private ArmoryRules armoryRules;
 
         public ArmoryCatalog ArmoryCatalog => armoryCatalog;
@@ -214,6 +229,7 @@ namespace DoorToHeaven.Campaign
             fundingRules = null;
             recruitmentRules = null;
             armoryRules = null;
+            medicalRules = null;
         }
 
         /// <summary>Outils d'éditeur : classes des candidats au recrutement.</summary>

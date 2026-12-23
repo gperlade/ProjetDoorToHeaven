@@ -10,7 +10,7 @@ namespace DoorToHeaven.UI
 {
     /// <summary>
     /// Liste des chantiers en cours (nom, étage, temps restant), mise à jour quand le temps passe,
-    /// recrues en route (étape 30), et message quand un chantier se termine ou qu'une recrue arrive (le temps est alors en pause).
+    /// recrues en route (étape 30), soins des blessés (étape 33), et message quand un chantier se termine ou qu'une recrue arrive (le temps est alors en pause).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ProjectsHud : MonoBehaviour
@@ -23,11 +23,13 @@ namespace DoorToHeaven.UI
         [SerializeField] private Text projectsLabel;
         [SerializeField] private Text messageLabel;
         [SerializeField] private PersonnelHud personnel;
+        [SerializeField] private CampaignSettings settings;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(BaseClock baseClock, BaseConstructionController constructionController, BaseView view, Text projects, Text message,
-            PersonnelHud personnelHud)
+            PersonnelHud personnelHud, CampaignSettings campaignSettings = null)
         {
+            settings = campaignSettings;
             personnel = personnelHud;
             clock = baseClock;
             construction = constructionController;
@@ -86,6 +88,7 @@ namespace DoorToHeaven.UI
             {
                 clock.TimeAdvanced += Refresh;
                 clock.RecruitsArrived += OnRecruitsArrived;
+                clock.SoldiersHealed += OnSoldiersHealed;
                 clock.ProjectsCompleted += OnProjectsCompleted;
                 clock.SpeedChanged += OnSpeedChanged;
             }
@@ -105,6 +108,7 @@ namespace DoorToHeaven.UI
             {
                 clock.TimeAdvanced -= Refresh;
                 clock.RecruitsArrived -= OnRecruitsArrived;
+                clock.SoldiersHealed -= OnSoldiersHealed;
                 clock.ProjectsCompleted -= OnProjectsCompleted;
                 clock.SpeedChanged -= OnSpeedChanged;
             }
@@ -126,9 +130,14 @@ namespace DoorToHeaven.UI
             if (projectsLabel != null && state != null && state.facility != null)
             {
                 string projects = FormatProjects(state.facility.projects, baseView != null ? baseView.GetProjectName : null);
-                string recruits = FormatIncomingRecruits(state.incomingRecruits);
+                string others = FormatIncomingRecruits(state.incomingRecruits);
+                string healing = CampaignMedical.FormatHealingLines(state, settings != null ? settings.MedicalRules : null);
+                if (healing.Length > 0)
+                {
+                    others = others.Length == 0 ? healing : others + "\n" + healing;
+                }
                 bool noProject = state.facility.projects == null || state.facility.projects.Count == 0;
-                projectsLabel.text = recruits.Length == 0 ? projects : noProject ? recruits : projects + "\n" + recruits;
+                projectsLabel.text = others.Length == 0 ? projects : noProject ? others : projects + "\n" + others;
             }
         }
 
@@ -140,6 +149,19 @@ namespace DoorToHeaven.UI
                 builder.Append(builder.Length > 0 ? ", " : string.Empty).Append(soldier.name);
             }
             SetMessage($"<color={DoneColor}>Recrue arrivée : {builder}</color>\nTemps en pause.");
+            Refresh();
+        }
+
+        /// <summary>Soldats guéris : message, sans pause sauf si le réglage pauseOnHealed est coché.</summary>
+        private void OnSoldiersHealed(IReadOnlyList<SoldierRecord> healed)
+        {
+            var builder = new StringBuilder();
+            foreach (SoldierRecord soldier in healed)
+            {
+                builder.Append(builder.Length > 0 ? ", " : string.Empty).Append(soldier.name);
+            }
+            bool paused = clock != null && clock.IsPaused;
+            SetMessage($"<color={DoneColor}>Guéri : {builder}</color>" + (paused ? "\nTemps en pause." : string.Empty));
             Refresh();
         }
 

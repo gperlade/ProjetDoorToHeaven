@@ -44,6 +44,20 @@ namespace DoorToHeaven.Combat
         }
 
         /// <summary>
+        /// Relève un personnage à 0 point (soldat à terre secouru, étape 33) avec ce nombre de points (au moins 1, au plus le maximum).
+        /// Retourne les points rendus (0 si le personnage n'est pas à 0).
+        /// </summary>
+        public int Revive(int amount)
+        {
+            if (!IsDead)
+            {
+                return 0;
+            }
+            Current = Math.Max(1, Math.Min(amount, Max));
+            return Current;
+        }
+
+        /// <summary>
         /// Retire des points de vie. Retourne les dégâts réellement subis
         /// (jamais plus que les points restants ; 0 si le personnage est déjà éliminé).
         /// </summary>

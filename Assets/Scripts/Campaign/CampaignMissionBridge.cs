@@ -118,6 +118,30 @@ namespace DoorToHeaven.Campaign
             }
         }
 
+        /// <summary>
+        /// Ennemis éliminés par chaque soldat : l'auteur du dernier coup reçu par chaque ennemi mort (Health.LastAttacker).
+        /// Compté à la fin de la mission, une seule fois (les ennemis disparus sont inclus).
+        /// </summary>
+        private Dictionary<Unit, int> CountKills()
+        {
+            var kills = new Dictionary<Unit, int>();
+            Unit[] units = FindObjectsByType<Unit>(FindObjectsInactive.Include);
+            foreach (Unit unit in units)
+            {
+                if (unit.Team != UnitTeam.Enemy || !unit.TryGetComponent(out Health health) || !health.IsDead)
+                {
+                    continue;
+                }
+                Unit killer = health.LastAttacker;
+                if (killer != null && soldierIds.ContainsKey(killer))
+                {
+                    kills.TryGetValue(killer, out int count);
+                    kills[killer] = count + 1;
+                }
+            }
+            return kills;
+        }
+
         /// <summary>Retour à la base (bouton de l'écran de fin de mission).</summary>
         public void ReturnToBase()
         {
@@ -142,19 +166,36 @@ namespace DoorToHeaven.Campaign
                 destination = CampaignSession.PendingDestination
             };
             report.sentSoldierIds.AddRange(sentIds);
+            Dictionary<Unit, int> kills = CountKills();
             foreach (KeyValuePair<Unit, int> pair in soldierIds)
             {
-                if (pair.Key == null || pair.Key.IsEliminated)
+                var result = new SoldierMissionResult { soldierId = pair.Value };
+                report.soldierResults.Add(result);
+                if (pair.Key == null)
                 {
                     report.deadSoldierIds.Add(pair.Value);
+                    continue;
                 }
-                else if (pair.Key.TryGetComponent(out UnitGrenades grenades) && grenades.HasThrown)
+                kills.TryGetValue(pair.Key, out result.kills);
+                result.downed = pair.Key.TryGetComponent(out UnitDowned downed) && downed.WasDowned;
+                if (pair.Key.IsEliminated)
+                {
+                    report.deadSoldierIds.Add(pair.Value);
+                    continue;
+                }
+                if (pair.Key.TryGetComponent(out Health health))
+                {
+                    // Revenu à terre (victoire) : tous ses points de vie sont à soigner.
+                    result.maxHealth = health.Max;
+                    result.missingHealth = Mathf.Max(0, health.Max - health.Current);
+                }
+                if (pair.Key.TryGetComponent(out UnitGrenades grenades) && grenades.HasThrown)
                 {
                     report.grenadeUserIds.Add(pair.Value);
                 }
             }
 
-            if (!CampaignSession.CompleteMission(report, settings.MissionDurationDays, settings.FundingRules))
+            if (!CampaignSession.CompleteMission(report, settings.MissionDurationDays, settings.FundingRules, settings.MedicalRules))
             {
                 return;
             }

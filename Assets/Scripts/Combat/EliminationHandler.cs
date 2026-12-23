@@ -8,6 +8,8 @@ namespace DoorToHeaven.Combat
     /// Élimination d'un personnage, placé sur chaque personnage (à côté de Health).
     /// À 0 point de vie : la case est libérée tout de suite, les colliders sont coupés (plus de clic possible),
     /// le personnage tombe (animation de mort du modèle, ou bascule de la capsule provisoire), puis disparaît.
+    /// Soldat avec UnitDowned (étape 33) : à 0 point, il se couche seulement (LieDown) ; UnitDowned appelle Eliminate s'il meurt
+    /// pour de bon, ou GetUp s'il est secouru.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Health), typeof(Unit))]
@@ -20,11 +22,16 @@ namespace DoorToHeaven.Combat
 
         private Health health;
         private Unit unit;
+        private UnitDowned downed;
+        private Coroutine fall;
+        private bool lying;
+        private Quaternion standingRotation;
 
         private void Awake()
         {
             health = GetComponent<Health>();
             unit = GetComponent<Unit>();
+            downed = GetComponent<UnitDowned>();
         }
 
         private void OnEnable()
@@ -39,13 +46,65 @@ namespace DoorToHeaven.Combat
 
         private void OnDied(Health deadHealth)
         {
+            if (downed != null && downed.enabled)
+            {
+                return; // soldat à terre : UnitDowned décide (LieDown, puis GetUp ou Eliminate)
+            }
+            Eliminate();
+        }
+
+        /// <summary>Soldat à terre : il se couche sur sa case (la capsule bascule ; le modèle animé joue déjà sa chute).</summary>
+        public void LieDown()
+        {
+            if (lying)
+            {
+                return;
+            }
+            lying = true;
+            standingRotation = transform.rotation;
+            if (!(TryGetComponent(out UnitAnimator animated) && animated.HasAnimatedModel))
+            {
+                fall = StartCoroutine(Fall());
+            }
+        }
+
+        /// <summary>Soldat secouru : il se relève (la capsule reprend sa position ; le modèle animé est remis debout par UnitAnimator).</summary>
+        public void GetUp()
+        {
+            if (!lying)
+            {
+                return;
+            }
+            lying = false;
+            if (fall != null)
+            {
+                StopCoroutine(fall);
+                fall = null;
+            }
+            if (!(TryGetComponent(out UnitAnimator animated) && animated.HasAnimatedModel))
+            {
+                transform.rotation = standingRotation;
+            }
+        }
+
+        /// <summary>Élimination définitive : retiré de la grille, plus de clic, chute (si besoin) puis disparition.</summary>
+        public void Eliminate()
+        {
+            if (unit.IsEliminated)
+            {
+                return;
+            }
             unit.MarkEliminated();
             foreach (Collider bodyCollider in GetComponentsInChildren<Collider>())
             {
                 bodyCollider.enabled = false;
             }
             // Modèle animé : l'animation de mort remplace la bascule de la capsule.
-            if (TryGetComponent(out UnitAnimator animated) && animated.HasAnimatedModel)
+            if (lying)
+            {
+                StartCoroutine(Disappear()); // déjà couché : il disparaît après un moment
+            }
+            else if (TryGetComponent(out UnitAnimator animated) && animated.HasAnimatedModel)
             {
                 StartCoroutine(PlayDeathAndDisappear(animated.DeathDuration));
             }
@@ -61,7 +120,24 @@ namespace DoorToHeaven.Combat
             gameObject.SetActive(false);
         }
 
+        private IEnumerator Disappear()
+        {
+            if (fall != null)
+            {
+                yield return fall;
+            }
+            yield return new WaitForSeconds(lingerDuration);
+            gameObject.SetActive(false);
+        }
+
         private IEnumerator FallAndDisappear()
+        {
+            yield return Fall();
+            yield return new WaitForSeconds(lingerDuration);
+            gameObject.SetActive(false);
+        }
+
+        private IEnumerator Fall()
         {
             // Le pivot du personnage est à ses pieds : une rotation de 90° le couche sur le côté.
             Quaternion start = transform.rotation;
@@ -73,9 +149,6 @@ namespace DoorToHeaven.Combat
                 yield return null;
             }
             transform.rotation = end;
-
-            yield return new WaitForSeconds(lingerDuration);
-            gameObject.SetActive(false);
         }
     }
 }

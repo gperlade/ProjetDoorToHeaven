@@ -42,6 +42,14 @@ namespace DoorToHeaven.Units
         /// <summary>Vrai une fois le personnage éliminé (retiré du jeu) : il ne peut plus être sélectionné ni visé.</summary>
         public bool IsEliminated { get; private set; }
 
+        /// <summary>
+        /// Soldat à terre (étape 33) : à 0 point de vie, il reste sur sa case sans pouvoir agir ; il peut encore être secouru.
+        /// </summary>
+        public bool IsDowned { get; private set; }
+
+        /// <summary>Prévient que le soldat vient de tomber à terre ou de se relever.</summary>
+        public event Action<Unit> DownedChanged;
+
         /// <summary>Prévient que le personnage vient d'être éliminé (ex. la sélection passe au soldat suivant).</summary>
         public event Action<Unit> Eliminated;
 
@@ -118,6 +126,7 @@ namespace DoorToHeaven.Units
             }
 
             IsEliminated = true;
+            IsDowned = false;
             if (IsPlacedOnGrid)
             {
                 TacticalGrid grid = Grid;
@@ -126,6 +135,17 @@ namespace DoorToHeaven.Units
             }
 
             Eliminated?.Invoke(this);
+        }
+
+        /// <summary>Soldat à terre ou relevé (appelé par UnitDowned).</summary>
+        public void SetDowned(bool downed)
+        {
+            if (IsDowned == downed || IsEliminated)
+            {
+                return;
+            }
+            IsDowned = downed;
+            DownedChanged?.Invoke(this);
         }
 
         /// <summary>Change le nom affiché (campagne : le soldat de la base envoyé à cette position de départ).</summary>

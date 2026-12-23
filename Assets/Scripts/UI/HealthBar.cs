@@ -60,6 +60,7 @@ namespace DoorToHeaven.UI
         {
             health.Damaged += OnDamaged;
             health.Healed += OnDamaged;
+            health.Revived += OnRevived;
             Refresh();
         }
 
@@ -67,6 +68,7 @@ namespace DoorToHeaven.UI
         {
             health.Damaged -= OnDamaged;
             health.Healed -= OnDamaged;
+            health.Revived -= OnRevived;
         }
 
         private void LateUpdate()
@@ -86,6 +88,12 @@ namespace DoorToHeaven.UI
         }
 
         private void OnDamaged(Health damaged, int amount)
+        {
+            Refresh();
+        }
+
+        /// <summary>Soldat à terre secouru (étape 33) : la barre réapparaît.</summary>
+        private void OnRevived(Health revived)
         {
             Refresh();
         }

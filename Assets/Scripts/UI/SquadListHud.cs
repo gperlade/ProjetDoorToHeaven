@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DoorToHeaven.Combat;
 using DoorToHeaven.Units;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -72,6 +73,10 @@ namespace DoorToHeaven.UI
                 tile.gameObject.SetActive(true);
                 tile.Button.onClick.AddListener(() => OnTileClicked(unit));
                 unit.Eliminated += OnUnitEliminated;
+                if (unit.TryGetComponent(out UnitDowned downed))
+                {
+                    downed.Changed += OnDownedChanged;
+                }
                 tiles.Add(tile);
                 tileUnits.Add(unit);
             }
@@ -91,6 +96,10 @@ namespace DoorToHeaven.UI
                 if (tileUnits[i] != null)
                 {
                     tileUnits[i].Eliminated -= OnUnitEliminated;
+                    if (tileUnits[i].TryGetComponent(out UnitDowned downed))
+                    {
+                        downed.Changed -= OnDownedChanged;
+                    }
                 }
             }
         }
@@ -110,6 +119,31 @@ namespace DoorToHeaven.UI
             for (int i = 0; i < tiles.Count; i++)
             {
                 tiles[i].SetSelected(tileUnits[i] == selected);
+            }
+        }
+
+        /// <summary>Soldat à terre, secouru ou mort (étape 33) : la vignette suit son état.</summary>
+        private void OnDownedChanged(UnitDowned downed)
+        {
+            int index = tileUnits.IndexOf(downed.GetComponent<Unit>());
+            if (index < 0)
+            {
+                return;
+            }
+            Unit unit = tileUnits[index];
+            if (unit.IsEliminated)
+            {
+                tiles[index].SetEliminated(true);
+            }
+            else if (unit.IsDowned)
+            {
+                tiles[index].SetDowned(downed.TurnsLeft);
+                tiles[index].SetSelected(false);
+            }
+            else
+            {
+                tiles[index].SetEliminated(false);
+                tiles[index].SetSelected(unit == selection.SelectedUnit);
             }
         }
 

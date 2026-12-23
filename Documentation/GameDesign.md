@@ -445,7 +445,7 @@ Une compétence active et une passive par classe. Chaque compétence active a so
 - **Assaut éclair** : la zone bleue s'affiche (toutes ses cases) ; clic droit pour se déplacer. Le point et le repos sont dépensés au départ. À l'arrivée, la visée s'ouvre pour un tir sans coût supplémentaire ; on peut y renoncer (Échap), et s'il n'y a aucun ennemi en vue, le tir est perdu. Avant le déplacement, Échap ou la touche 6 annulent sans rien dépenser.
 - **Tir de suppression** : même choix de cible qu'un tir (ligne de vue, portée de la lance Jaffa) ; pas de jet ni de dégâts, l'effet s'applique toujours. Le garde touché a −30 % sur ses tirs jusqu'à la fin de son prochain tour (losange orange au-dessus de lui, ligne « Sous suppression » dans le détail). Tant que l'effet dure, le Jaffa tire à intervalle régulier un trait orange qui passe juste à côté du garde : simple animation, sans jet ni dégâts (ajouté le 2026-12-22). Les grenades ne sont pas concernées. Un personnage sous suppression **ne peut pas se déplacer** (modifié le 2026-12-22, remplace « préfère se mettre à couvert ») : un garde qui voulait aller à couvert tire depuis sa case avec le malus, un garde qui voulait avancer attend. Les soldats ne pouvant pas encore être mis sous suppression, la règle ne concerne pour l'instant que les gardes. Mettre un garde sous suppression alerte les gardes.
 - **Coordination** : gratuite (seulement le repos de 3 tours). Allié autre que l'Archéologue, en vue, à **5 cases** ou moins, à qui il manque au moins 1 point (le maximum de 2 n'est jamais dépassé), ni en vigilance ni à l'abri. Cercle vert sous les alliés possibles, clic gauche pour choisir.
-- **Soins** : soldat blessé sur la case du Scientifique ou l'une des 8 cases autour (diagonales comprises) ; un soldat à pleine santé ne peut pas être choisi. Cercle vert, clic gauche pour choisir. Avec ses 2 points, le Scientifique peut d'abord se déplacer dans la zone bleue (clic droit) pour s'approcher d'un blessé, puis soigner : 2 points au total, un seul déplacement (modifié le 2026-12-22).
+- **Soins** : soldat blessé (ou **à terre**, étape 33 : il se relève avec les 3 PV des Soins) sur la case du Scientifique ou l'une des 8 cases autour (diagonales comprises) ; un soldat à pleine santé ne peut pas être choisi. Cercle vert, clic gauche pour choisir. Avec ses 2 points, le Scientifique peut d'abord se déplacer dans la zone bleue (clic droit) pour s'approcher d'un blessé, puis soigner : 2 points au total, un seul déplacement (modifié le 2026-12-22).
 - Retours : « +3 PV », « +1 PA » ou « SUPPRESSION » au-dessus de la cible.
 - Pendant la visée d'une compétence (Tir de suppression, tir de l'Assaut éclair), seul le bouton de la compétence devient « ANNULER » (touche 6) ; le bouton TIRER reste « TIRER (1) », grisé, et la touche 1 n'annule pas.
 - Réglages de l'animation du tir de suppression (intervalle, variation, durée d'un trait, écart) dans le fichier `Assets/Data/Skills/SuppressionFireSettings.asset`.
@@ -533,7 +533,7 @@ Vision d'ensemble et étapes : DevelopmentPlan.md, Phase 8.
 - Monnaie : dollars (« Budget : 1 000 000 $ » au départ).
 - (Remplacé par la vue de la base, voir ci-dessous.) - Écran provisoire de la base (en attendant la vue 3D isométrique) : date, budget, liste des soldats, rapport de la dernière mission, équipe de la prochaine mission, bouton « LANCER LA MISSION », retour au menu principal.
 - Mission : pour l'instant la scène CombatTest, avec les 4 premiers soldats vivants (remplacé à l'étape 31 par la préparation de l'équipe, voir plus bas). En fin de mission, « RETOUR À LA BASE » remplace « RECOMMENCER ».
-- Les survivants reviennent en pleine forme jusqu'à l'infirmerie (étape 33).
+- (Remplacé à l'étape 33.) Les survivants reviennent en pleine forme jusqu'à l'infirmerie. Depuis l'étape 33, un survivant qui a perdu des points de vie revient blessé (voir « Retour de mission, blessures et soldats à terre »).
 
 ### Vue de la base (validé le 2026-12-22)
 
@@ -611,7 +611,7 @@ Au départ : 360 000 $ − 130 000 $ d'entretien − 30 000 $ de solde = **+200 
 
 - La fenêtre **PRÉPARATION DE L'ÉQUIPE** s'ouvre après le choix de la destination dans la fenêtre de la porte (étape 32) ; le temps est en pause tant qu'elle est ouverte. **LANCER LA MISSION** (dans la fenêtre) part en mission ; **ANNULER** ou Échap referme la fenêtre en gardant les choix.
 - **1 à 4 soldats** partent en mission. En haut, 4 emplacements à la manière de XCOM (nom, classe, équipement) : on clique sur un emplacement, puis on choisit un soldat dans la liste de gauche (**CHOISIR**). Un soldat déjà dans un autre emplacement change de place ; celui qui occupait l'emplacement en sort. **RETIRER DE L'ÉQUIPE** vide l'emplacement. À la première ouverture, l'équipe est formée des 4 premiers soldats disponibles ; ensuite, elle est gardée d'une mission à l'autre (un soldat mort, blessé ou renvoyé libère sa place).
-- Statut **Blessé** : le soldat est grisé et ne peut pas partir. Les blessures elles-mêmes (qui les donne, durée, infirmerie) viendront à l'étape 33 : pour l'instant, aucun soldat n'est blessé.
+- Statut **Blessé** : le soldat est grisé et ne peut pas partir. Les blessures (qui les donne, durée, infirmerie) sont décrites dans « Retour de mission, blessures et soldats à terre » (étape 33).
 - **Équipement** de chaque soldat : une **arme**, une **armure** (ou aucune) et un **objet** (pour l'instant la grenade, ou rien). À droite de la fenêtre, **CHANGER** propose les articles de l'armurerie pour cet emplacement, avec leurs caractéristiques et le stock : **ÉQUIPER** (si un exemplaire est en stock) et **ACHETER** (ajoute un exemplaire au stock, payé sur le budget). L'objet retiré retourne en stock. Un soldat garde toujours une arme.
 - **Armes autorisées par classe** (catégories) : Soldat — fusil d'assaut, fusil, arme de poing ; Scientifique — fusil, arme de poing ; Archéologue — arme de poing, fusil ; Jaffa — lance jaffa, fusil d'assaut, fusil. Les armes d'une autre catégorie ne sont pas proposées. Les armures ne dépendent pas de la classe.
 - **Armurerie** : stock limité, achats avec le budget. Changer d'équipement ou acheter demande une **armurerie active** (construite et alimentée en énergie) ; sans elle, l'équipe peut quand même partir avec l'équipement actuel.
@@ -642,11 +642,41 @@ Au départ : 360 000 $ − 130 000 $ d'entretien − 30 000 $ de solde = **+200 
 - Sans salle de la porte active, PRÉPARER L'ÉQUIPE est grisé et la raison est affichée.
 - Valeurs modifiables : fichiers `Assets/Data/Destinations` (désignation, description, adresse de 6 symboles de 2 à 39, scène de la mission ; vide = celle des réglages) et liste des destinations dans `CampaignSettings.asset`.
 
+### Retour de mission, blessures et soldats à terre (validé le 2026-12-23)
+
+**En mission : soldats à terre** (comme XCOM)
+
+- Un soldat qui tombe à 0 point de vie ne meurt pas tout de suite : il est **à terre**. Il est couché, ne peut plus être sélectionné ni agir, ne donne plus de vision ; sa vigilance et son abri s'arrêtent. Sa vignette de la liste des personnages affiche « À TERRE » et les tours qui restent.
+- Repères (demandé le 2026-12-23) : un **anneau rouge qui pulse** sur le sol de sa case et, au-dessus du corps, « **À TERRE** » avec le **nombre de tours** avant la mort, toujours lisible ; au dernier tour, la pulsation s'accélère. Le corps est couché **sur sa propre case** (en diagonale, pour tenir dans 1 m), jamais dans un mur ou un rocher, et au-dessus du sol. Les barres de vie et d'armure réapparaissent quand il est secouru.
+- Les gardes l'**ignorent** : ils ne le visent pas et il ne subit plus de dégâts.
+- Il meurt au bout de **3 tours** s'il n'est pas secouru. Le compte baisse à la fin de chaque tour du joueur : un soldat tombé pendant le tour ennemi a donc 3 tours complets du joueur pour être secouru.
+- Deux façons de le secourir, depuis sa case ou l'une des 8 cases autour (diagonales comprises) :
+  - **Soins** du Scientifique : il se relève avec les points de la compétence (3 PV).
+  - **STABILISER** (touche **7**, 1 point d'action), pour n'importe quel soldat : il se relève avec 1 PV. Le bouton n'apparaît que si un soldat est à terre ; il est grisé si aucun soldat à terre n'est à côté. S'il y en a plusieurs, celui qui a le moins de tours devant lui est secouru.
+- Un soldat relevé se bat de nouveau au tour suivant (ses points d'action du tour sont perdus).
+- Victoire avec des soldats encore à terre : ils sont ramenés à la base, avec tous leurs points de vie à soigner. Défaite (tous les soldats morts ou à terre) : les soldats à terre meurent.
+
+**Retour à la base : rapport de mission**
+
+- À l'arrivée à la base, la fenêtre **RAPPORT DE MISSION — désignation** s'ouvre ; le temps reste arrêté tant qu'elle n'a pas été lue (CONTINUER). Un bilan mensuel tombé pendant la mission s'affiche ensuite.
+- Contenu : résultat et nombre de tours ; une ligne par soldat envoyé (indemne, blessé avec les PV à soigner et la durée des soins, tombé à terre, mort au combat ; ennemis éliminés) ; confiance du gouvernement avant → après.
+- Effets sur la confiance inchangés (victoire +5, défaite −10, −3 par mort).
+- Ennemis éliminés : le soldat qui a porté le dernier coup (tir ou grenade) en est crédité ; le total est gardé dans sa fiche.
+
+**Blessures et soins**
+
+- Tout survivant revenu avec des points de vie en moins est **blessé** et ne peut pas partir en mission.
+- Durée des soins : **2 jours par PV manquant** dans un lit d'infirmerie. Chaque infirmerie active a **2 lits** ; les lits vont aux blessés dans l'ordre de la liste des soldats. Les blessés sans lit (en trop, ou sans infirmerie active, par exemple faute d'énergie) guérissent **2 fois plus lentement**.
+- Les soins commencent au retour : les jours de la mission ne comptent pas pour les nouveaux blessés (ceux restés à la base continuent de guérir).
+- Affichage : PERSONNEL (« blessé — 4 j 6 h », « (sans lit : soins 2 fois plus lents) ») et la liste des chantiers (« Soins : Nom — 4 j », « (sans lit) »). Quand un soldat guérit, un message s'affiche (« Guéri : Nom ») sans mettre le temps en pause. La pause à la guérison pourra être activée dans un futur menu des options (réglage `pauseOnHealed`, désactivé pour l'instant).
+- Valeurs modifiables dans `CampaignSettings.asset` (section Soins) : heures de soins par PV manquant (48), ralentissement sans lit (2), pause à la guérison. Délai avant la mort d'un soldat à terre : composant `UnitDowned` du soldat (3 tours).
+- Pas d'évacuation en cours de mission pour l'instant : elle dépendra des types de missions (voir le plan de développement).
+
 ## Interface
 
 - Informations affichées : nom du soldat sélectionné, ses points d'action restants, numéro du tour, bouton « Fin de tour ».
 - Disposition : « TOUR N » en haut au centre ; nom du soldat (dans sa couleur), « Points d'action : X/2 » et « Munitions : X/4 » en bas à gauche ; bouton « FIN DE TOUR (Entrée) » en bas à droite.
-- Actions : une ligne de boutons en bas au centre, dans l'ordre de leurs touches : TIRER (1), VIGILANCE (2), ABRI (3), RECHARGER (4), GRENADE (5), puis la compétence de la classe (6). Un bouton indisponible pour le soldat (RECHARGER avec la lance Jaffa) est caché sans laisser de trou. Texte réduit en attendant des icônes (validé le 2026-12-22). Les panneaux d'aide (visée, vigilance, grenade) s'affichent juste au-dessus.
+- Actions : une ligne de boutons en bas au centre, dans l'ordre de leurs touches : TIRER (1), VIGILANCE (2), ABRI (3), RECHARGER (4), GRENADE (5), puis la compétence de la classe (6), et STABILISER (7) quand un soldat est à terre. Un bouton indisponible pour le soldat (RECHARGER avec la lance Jaffa) est caché sans laisser de trou. Texte réduit en attendant des icônes (validé le 2026-12-22). Les panneaux d'aide (visée, vigilance, grenade) s'affichent juste au-dessus.
 - Liste des personnages (validé le 2026-12-22) : en haut à gauche, une vignette carrée par soldat, dans l'ordre de la touche Tab. Chaque vignette n'affiche qu'une icône : le portrait du soldat (à venir) ou, en attendant, l'initiale de son nom. Fond neutre ; contour cyan lumineux autour du soldat sélectionné. Un clic sélectionne le soldat (la caméra se centre sur lui), y compris pendant le tour ennemi et le déploiement. Un soldat éliminé garde sa vignette, grisée avec la mention « ÉLIMINÉ », et n'est plus cliquable. Pas de nouveau raccourci (Tab suffit).
 - Fenêtre de détail (validé le 2026-12-22) : touche **F1**, fenêtre au milieu de l'écran.
   - Personnage affiché : la cible choisie en visée, sinon le garde sélectionné, sinon le soldat sélectionné. Disponible pendant le tour du joueur et le déploiement ; elle se ferme si la phase change.

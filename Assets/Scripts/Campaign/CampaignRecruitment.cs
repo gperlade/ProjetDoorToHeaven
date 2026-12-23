@@ -321,10 +321,15 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>Ligne d'un soldat de la base : « Lucas Moreau (France) — Soldat — 2 missions ».</summary>
-        public static string FormatSoldier(SoldierRecord soldier, Func<string, string> className)
+        /// <param name="woundText">Texte d'un blessé (« blessé — 4 j 6 h », étape 33) ; « blessé » si vide.</param>
+        public static string FormatSoldier(SoldierRecord soldier, Func<string, string> className, string woundText = null)
         {
             string line = $"{FormatName(soldier.name, soldier.nationality, soldier.formerGod)} — {GetClassName(soldier.classId, className)} — {FormatMissions(soldier.missions)}";
-            return soldier.status == SoldierStatus.Wounded ? line + " — blessé" : line;
+            if (soldier.status != SoldierStatus.Wounded)
+            {
+                return line;
+            }
+            return line + " — " + (string.IsNullOrEmpty(woundText) ? "blessé" : woundText);
         }
 
         /// <summary>Ligne d'une recrue en route : « Lucas Moreau (France) — Soldat — arrive dans 2 j 5 h ».</summary>

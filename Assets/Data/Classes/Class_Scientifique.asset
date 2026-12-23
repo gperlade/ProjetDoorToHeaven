@@ -20,3 +20,24 @@ MonoBehaviour:
   armor: {fileID: 0}
   origin: 0
   allowedWeaponCategories: 0000000002000000i
+  promotions:
+  - healthBonus: 0
+    aimBonus: 3
+    activeChoice: comp_active_scientifique_1
+    passiveChoice: comp_passive_scientifique_1
+  - healthBonus: 0
+    aimBonus: 3
+    activeChoice: comp_active_scientifique_2
+    passiveChoice: comp_passive_scientifique_2
+  - healthBonus: 1
+    aimBonus: 3
+    activeChoice: comp_active_scientifique_3
+    passiveChoice: comp_passive_scientifique_3
+  - healthBonus: 0
+    aimBonus: 3
+    activeChoice: comp_active_scientifique_4
+    passiveChoice: comp_passive_scientifique_4
+  - healthBonus: 1
+    aimBonus: 3
+    activeChoice: comp_active_scientifique_5
+    passiveChoice: comp_passive_scientifique_5

@@ -11,7 +11,8 @@ namespace DoorToHeaven.UI
 {
     /// <summary>
     /// Fenêtre PERSONNEL de la base (étape 30, validé le 2026-12-22), ouverte par le bouton « PERSONNEL ».
-    /// Onglet SOLDATS : soldats de la base (renommer, renvoyer), recrues en route, mémorial des soldats morts.
+    /// Onglet SOLDATS : soldats de la base (grade, expérience, compétences ; renommer, renvoyer), recrues en route, mémorial.
+    /// PROMOTION (étape 34) : choix de la compétence d'une promotion, une active ou une passive, définitif.
     /// Onglet RECRUTEMENT : candidats du mois (nom et classe imposés), bouton RECRUTER.
     /// Le temps est en pause tant que la fenêtre est ouverte ; il reprend à sa vitesse d'avant à la fermeture.
     /// </summary>
@@ -65,6 +66,14 @@ namespace DoorToHeaven.UI
         [SerializeField] private Button dialogConfirm;
         [SerializeField] private Button dialogCancel;
 
+        [Header("Fenêtre de promotion (étape 34)")]
+        [SerializeField] private GameObject promotionPanel;
+        [SerializeField] private Text promotionMessage;
+        [SerializeField] private Button activeChoiceButton;
+        [SerializeField] private Button passiveChoiceButton;
+        [SerializeField] private Button promotionLaterButton;
+
+        private int promotionSoldierId;
         private readonly List<GameObject> soldierLines = new List<GameObject>();
         private readonly List<GameObject> candidateLines = new List<GameObject>();
         private readonly List<BaseRoomRecord> disabledRooms = new List<BaseRoomRecord>();
@@ -121,10 +130,21 @@ namespace DoorToHeaven.UI
             dialogCancel = cancel;
         }
 
+        /// <summary>Réglages appliqués par les outils d'éditeur : fenêtre de promotion.</summary>
+        public void ConfigurePromotion(GameObject promotionRoot, Text message, Button activeChoice, Button passiveChoice, Button later)
+        {
+            promotionPanel = promotionRoot;
+            promotionMessage = message;
+            activeChoiceButton = activeChoice;
+            passiveChoiceButton = passiveChoice;
+            promotionLaterButton = later;
+        }
+
         private void Awake()
         {
             panel?.SetActive(false);
             dialogPanel?.SetActive(false);
+            promotionPanel?.SetActive(false);
             soldierTemplate?.gameObject.SetActive(false);
             candidateTemplate?.gameObject.SetActive(false);
             soldiersLineTemplate?.gameObject.SetActive(false);
@@ -143,6 +163,9 @@ namespace DoorToHeaven.UI
             recruitTab?.onClick.AddListener(ShowRecruitTab);
             dialogConfirm?.onClick.AddListener(ConfirmDialog);
             dialogCancel?.onClick.AddListener(CloseDialog);
+            activeChoiceButton?.onClick.AddListener(ChooseActiveSkill);
+            passiveChoiceButton?.onClick.AddListener(ChoosePassiveSkill);
+            promotionLaterButton?.onClick.AddListener(ClosePromotion);
             if (clock != null)
             {
                 clock.RecruitsArrived += OnRecruitsArrived;
@@ -159,6 +182,9 @@ namespace DoorToHeaven.UI
             recruitTab?.onClick.RemoveListener(ShowRecruitTab);
             dialogConfirm?.onClick.RemoveListener(ConfirmDialog);
             dialogCancel?.onClick.RemoveListener(CloseDialog);
+            activeChoiceButton?.onClick.RemoveListener(ChooseActiveSkill);
+            passiveChoiceButton?.onClick.RemoveListener(ChoosePassiveSkill);
+            promotionLaterButton?.onClick.RemoveListener(ClosePromotion);
             if (clock != null)
             {
                 clock.RecruitsArrived -= OnRecruitsArrived;
@@ -180,7 +206,11 @@ namespace DoorToHeaven.UI
             }
             else if (Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                if (dialogOpen)
+                if (promotionPanel != null && promotionPanel.activeSelf)
+                {
+                    ClosePromotion();
+                }
+                else if (dialogOpen)
                 {
                     CloseDialog();
                 }
@@ -214,6 +244,7 @@ namespace DoorToHeaven.UI
         public void Close()
         {
             dialogPanel?.SetActive(false);
+            promotionPanel?.SetActive(false);
             dialogMode = DialogMode.None;
             panel?.SetActive(false);
             if (clock != null && resumeSpeed > 0)
@@ -306,6 +337,7 @@ namespace DoorToHeaven.UI
                 + $"\nSolde : {CampaignRules.FormatBudget(settings.FundingRules.SoldierPay)} par soldat et par mois");
 
             int living = 0;
+            ProgressionRules progression = settings.ProgressionRules;
             MedicalRules medical = settings.MedicalRules;
             int infirmaryBeds = CampaignMedical.GetBeds(state, medical);
             foreach (SoldierRecord soldier in state.soldiers)
@@ -319,8 +351,11 @@ namespace DoorToHeaven.UI
                 string wound = soldier.status == SoldierStatus.Wounded
                     ? CampaignMedical.FormatWound(soldier, CampaignMedical.HasBed(state, soldier, infirmaryBeds), medical)
                     : null;
-                UiList.AddRow(soldierLines, soldierTemplate, soldiersContent, CampaignRecruitment.FormatSoldier(soldier, GetClassName, wound),
-                    () => RequestRename(id), () => RequestDismiss(id));
+                bool promotion = CampaignProgression.GetPendingChoices(soldier) > 0;
+                string text = CampaignRecruitment.FormatSoldier(soldier, GetClassName, wound, CampaignProgression.GetRankAbbreviation(soldier, progression))
+                    + "\n" + FormatProgressLine(soldier, progression);
+                UiList.AddRow(soldierLines, soldierTemplate, soldiersContent, text,
+                    () => RequestRename(id), () => RequestDismiss(id), promotion ? () => OpenPromotion(id) : null);
             }
             if (living == 0)
             {
@@ -349,7 +384,87 @@ namespace DoorToHeaven.UI
                     memorialTitle = true;
                 }
                 UiList.AddLine(soldierLines, soldiersLineTemplate, soldiersContent,
-                    $"<color={MemorialColor}>{CampaignRecruitment.FormatMemorial(state, soldier, GetClassName)}</color>");
+                    $"<color={MemorialColor}>{CampaignRecruitment.FormatMemorial(state, soldier, GetClassName, CampaignProgression.GetRankAbbreviation(soldier, settings.ProgressionRules))}</color>");
+            }
+        }
+
+        /// <summary>
+        /// Deuxième ligne d'un soldat : « Sergent — XP 75 / 120 — 4 ennemis éliminés — Compétences : … »,
+        /// et « PROMOTION À CHOISIR » si une compétence attend d'être choisie.
+        /// </summary>
+        private static string FormatProgressLine(SoldierRecord soldier, ProgressionRules progression)
+        {
+            string line = $"<size=18>{CampaignProgression.FormatProgress(soldier, progression)} — {MissionReportText.FormatKills(soldier.kills)}";
+            string skills = CampaignProgression.FormatSkills(soldier);
+            if (skills.Length > 0)
+            {
+                line += " — " + skills;
+            }
+            if (CampaignProgression.GetPendingChoices(soldier) > 0)
+            {
+                line += $" — <b><color={HeadingColor}>PROMOTION À CHOISIR</color></b>";
+            }
+            return line + "</size>";
+        }
+
+        // ------------------------------------------------------------------
+        // Promotion (étape 34)
+        // ------------------------------------------------------------------
+
+        private void OpenPromotion(int soldierId)
+        {
+            SoldierRecord soldier = CampaignSession.Current?.FindSoldier(soldierId);
+            ProgressionRules progression = settings.ProgressionRules;
+            if (soldier == null || promotionPanel == null || !CampaignProgression.TryGetNextChoice(soldier, progression, out PromotionStep step))
+            {
+                return;
+            }
+            promotionSoldierId = soldierId;
+            SetText(promotionMessage, CampaignProgression.FormatPromotionChoice(soldier, progression));
+            SetButtonText(activeChoiceButton, $"ACTIVE\n<size=18>{step.activeChoice}</size>");
+            SetButtonText(passiveChoiceButton, $"PASSIVE\n<size=18>{step.passiveChoice}</size>");
+            promotionPanel.SetActive(true);
+            promotionPanel.transform.SetAsLastSibling();
+        }
+
+        private void ChooseActiveSkill()
+        {
+            ChooseSkill(true);
+        }
+
+        private void ChoosePassiveSkill()
+        {
+            ChooseSkill(false);
+        }
+
+        private void ChooseSkill(bool active)
+        {
+            SoldierRecord soldier = CampaignSession.Current?.FindSoldier(promotionSoldierId);
+            if (soldier == null || !CampaignProgression.TryChooseSkill(soldier, active, settings.ProgressionRules))
+            {
+                ClosePromotion();
+                return;
+            }
+            ClosePromotion();
+            SaveAndNotify();
+            // Plusieurs promotions en attente (deux grades d'un coup) : la suivante s'ouvre tout de suite.
+            if (CampaignProgression.GetPendingChoices(soldier) > 0)
+            {
+                OpenPromotion(soldier.id);
+            }
+        }
+
+        private void ClosePromotion()
+        {
+            promotionPanel?.SetActive(false);
+        }
+
+        private static void SetButtonText(Button button, string text)
+        {
+            Text label = button != null ? button.GetComponentInChildren<Text>(true) : null;
+            if (label != null)
+            {
+                label.text = text;
             }
         }
 

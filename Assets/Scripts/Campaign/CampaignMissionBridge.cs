@@ -75,6 +75,7 @@ namespace DoorToHeaven.Campaign
                     Debug.LogWarning(LogPrefix + $"Classe « {record.classId} » inconnue pour {record.name} : la classe de la scène est gardée.", this);
                 }
                 ApplyEquipment(units[i], record);
+                ApplyRank(units[i], record);
                 soldierIds[units[i]] = record.id;
                 sentIds.Add(record.id);
             }
@@ -100,6 +101,22 @@ namespace DoorToHeaven.Campaign
             {
                 grenades.SetLoadout(catalog.FindItem(record.itemId));
             }
+        }
+
+        /// <summary>
+        /// Grade du soldat (étape 34) : points de vie et précision en plus selon sa classe, abréviation devant son nom
+        /// et insigne sur sa vignette.
+        /// </summary>
+        private void ApplyRank(Unit unit, SoldierRecord record)
+        {
+            ProgressionRules rules = settings.ProgressionRules;
+            if (unit.TryGetComponent(out UnitClass unitClass))
+            {
+                unitClass.SetRankBonus(CampaignProgression.GetHealthBonus(record, rules), CampaignProgression.GetAimBonus(record, rules));
+            }
+            RankTitle title = CampaignProgression.GetRankTitle(record, record.rank, rules);
+            UnitRank rank = unit.TryGetComponent(out UnitRank existing) ? existing : unit.gameObject.AddComponent<UnitRank>();
+            rank.Configure(record.rank, CampaignProgression.UsesJaffaRanks(record, rules), title.name, title.abbreviation);
         }
 
         private void OnEnable()
@@ -195,7 +212,8 @@ namespace DoorToHeaven.Campaign
                 }
             }
 
-            if (!CampaignSession.CompleteMission(report, settings.MissionDurationDays, settings.FundingRules, settings.MedicalRules))
+            if (!CampaignSession.CompleteMission(report, settings.MissionDurationDays, settings.FundingRules, settings.MedicalRules,
+                settings.ProgressionRules))
             {
                 return;
             }

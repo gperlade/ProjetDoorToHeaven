@@ -70,6 +70,14 @@ namespace DoorToHeaven.UI
                 tile.name = "SquadTile_" + unit.DisplayName;
                 tile.SetIdentity(unit.Portrait, unit.DisplayName);
                 tile.SetEliminated(unit.IsEliminated);
+                if (unit.TryGetComponent(out UnitRank rank))
+                {
+                    tile.SetRank(rank.Rank, rank.IsJaffa); // étape 34
+                }
+                else
+                {
+                    tile.SetRank(0, false);
+                }
                 tile.gameObject.SetActive(true);
                 tile.Button.onClick.AddListener(() => OnTileClicked(unit));
                 unit.Eliminated += OnUnitEliminated;

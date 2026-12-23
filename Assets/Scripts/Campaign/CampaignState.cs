@@ -41,6 +41,12 @@ namespace DoorToHeaven.Campaign
         public int woundPoints;
         /// <summary>Ennemis éliminés depuis son arrivée à la base (étape 33).</summary>
         public int kills;
+        /// <summary>Expérience totale (étape 34).</summary>
+        public int xp;
+        /// <summary>Grade atteint : 0 = premier grade (Recrue, Novice) … 5 = dernier (Capitaine, Prima).</summary>
+        public int rank;
+        /// <summary>Compétences choisies, une par promotion, dans l'ordre des grades (moins que le grade : choix en attente).</summary>
+        public List<string> skills = new List<string>();
 
         public bool IsAlive => status != SoldierStatus.Dead;
 
@@ -229,5 +235,10 @@ namespace DoorToHeaven.Campaign
         public int kills;
         /// <summary>Vrai s'il est tombé à terre pendant la mission (et a survécu).</summary>
         public bool downed;
+        /// <summary>Expérience gagnée pendant la mission (étape 34).</summary>
+        public int xpGained;
+        /// <summary>Grade avant et après la mission (promu s'ils diffèrent).</summary>
+        public int rankBefore;
+        public int rankAfter;
     }
 }

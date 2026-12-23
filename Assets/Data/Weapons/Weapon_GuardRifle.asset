@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.WeaponData
   displayName: Fusil de garde
   minDamage: 1
-  maxDamage: 3
+  maxDamage: 2
   range: 20

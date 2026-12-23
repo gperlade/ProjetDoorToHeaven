@@ -63,7 +63,7 @@ namespace DoorToHeaven.UI
         }
 
         /// <summary>« Équipe : Alpha, Bravo, Charlie, Delta » ou un message si plus aucun soldat ne peut partir.</summary>
-        public static string FormatSquad(CampaignState state, IReadOnlyList<int> squad)
+        public static string FormatSquad(CampaignState state, IReadOnlyList<int> squad, ProgressionRules progression = null)
         {
             if (squad == null || squad.Count == 0)
             {
@@ -74,7 +74,7 @@ namespace DoorToHeaven.UI
             for (int i = 0; i < squad.Count; i++)
             {
                 SoldierRecord soldier = state.FindSoldier(squad[i]);
-                builder.Append(i > 0 ? ", " : string.Empty).Append(soldier != null ? soldier.name : "?");
+                builder.Append(i > 0 ? ", " : string.Empty).Append(CampaignProgression.FormatRankedName(soldier, progression));
             }
             return builder.ToString();
         }
@@ -178,7 +178,7 @@ namespace DoorToHeaven.UI
             SetText(reportLabel, "Dernière mission : " + CampaignRules.FormatMissionReport(state, state.lastMission));
             SetText(squadLabel, !gateOperational ? "Salle de la porte désactivée : énergie insuffisante."
                 : nextSquad.Count == 0 && anyAvailable ? "Équipe vide : composez la porte pour choisir les soldats."
-                : FormatSquad(state, nextSquad));
+                : FormatSquad(state, nextSquad, settings != null ? settings.ProgressionRules : null));
             SetText(saveLabel, CampaignSession.ActiveSlot > 0
                 ? $"Sauvegarde automatique : emplacement {CampaignSession.ActiveSlot}"
                 : "Partie d'essai : non sauvegardée");

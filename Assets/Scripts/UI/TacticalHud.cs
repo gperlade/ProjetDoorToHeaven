@@ -292,7 +292,7 @@ namespace DoorToHeaven.UI
                 return;
             }
 
-            string unitName = unit != null ? unit.DisplayName.ToUpperInvariant() : "—";
+            string unitName = unit != null ? UnitRank.GetRankedName(unit).ToUpperInvariant() : "—";
             if (unit != null && unit.TryGetComponent(out UnitClass unitClass) && !string.IsNullOrEmpty(unitClass.DisplayName))
             {
                 unitName += FormatClassName(unitClass.DisplayName);

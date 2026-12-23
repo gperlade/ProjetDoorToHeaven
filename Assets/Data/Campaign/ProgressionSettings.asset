@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e2cc513b36ebf40a4b93ed90fcc50d, type: 3}
+  m_Name: ProgressionSettings
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.ProgressionSettings
+  xpPerKill: 10
+  xpPerMission: 10
+  xpVictoryBonus: 5
+  rankThresholds: 140000003c00000078000000c80000002c010000i
+  earthRanks:
+  - name: Recrue
+    abbreviation: Rec
+  - name: Soldat de 1re classe
+    abbreviation: 1CL
+  - name: Caporal
+    abbreviation: Cal
+  - name: Sergent
+    abbreviation: Sgt
+  - name: Lieutenant
+    abbreviation: Lt
+  - name: Capitaine
+    abbreviation: Cne
+  jaffaRanks:
+  - name: Novice
+    abbreviation: Nov
+  - name: Guerrier
+    abbreviation: Gue
+  - name: Garde du temple
+    abbreviation: Gar
+  - name: "Ma\xEEtre d'armes"
+    abbreviation: Mtr
+  - name: Second Prime
+    abbreviation: 2nd
+  - name: Prima
+    abbreviation: Prima

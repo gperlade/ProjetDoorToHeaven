@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using DoorToHeaven.BaseManagement;
 using DoorToHeaven.Units;
 using UnityEngine;
@@ -98,6 +99,10 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Mettre le temps en pause quand un soldat est guéri. Sera réglable plus tard dans le menu des options.")]
         [SerializeField] private bool pauseOnHealed = false;
 
+        [Header("Progression (étape 34)")]
+        [Tooltip("Expérience, seuils et noms des grades. Les améliorations et les compétences de chaque grade sont dans la fiche de chaque classe.")]
+        [SerializeField] private ProgressionSettings progression;
+
         [Header("Missions")]
         [Tooltip("Jours qui passent pendant une mission.")]
         [SerializeField, Min(0)] private int missionDurationDays = 1;
@@ -137,6 +142,31 @@ namespace DoorToHeaven.Campaign
 
         private RecruitmentRules recruitmentRules;
         private MedicalRules medicalRules;
+        private ProgressionRules progressionRules;
+
+        public ProgressionSettings Progression => progression;
+
+        /// <summary>Règles de la progression (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
+        public ProgressionRules ProgressionRules => progressionRules ??= CreateProgressionRules();
+
+        private ProgressionRules CreateProgressionRules()
+        {
+            Func<string, IReadOnlyList<PromotionStep>> promotions =
+                classId => FindClass(classId) is SoldierClassData data ? data.Promotions : Array.Empty<PromotionStep>();
+            if (progression == null)
+            {
+                return ProgressionRules.CreateDefault(GetOrigin, promotions);
+            }
+            return new ProgressionRules(progression.XpPerKill, progression.XpPerMission, progression.XpVictoryBonus,
+                progression.RankThresholds, progression.EarthRanks, progression.JaffaRanks, GetOrigin, promotions);
+        }
+
+        /// <summary>Réglage appliqué par les outils d'éditeur.</summary>
+        public void SetProgression(ProgressionSettings settings)
+        {
+            progression = settings;
+            progressionRules = null;
+        }
 
         /// <summary>Règles des soins (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
         public MedicalRules MedicalRules => medicalRules ??= new MedicalRules(hoursPerMissingHealth, noBedSlowdown, FindRoom);
@@ -230,6 +260,7 @@ namespace DoorToHeaven.Campaign
             recruitmentRules = null;
             armoryRules = null;
             medicalRules = null;
+            progressionRules = null;
         }
 
         /// <summary>Outils d'éditeur : classes des candidats au recrutement.</summary>

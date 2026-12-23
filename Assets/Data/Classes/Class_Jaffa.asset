@@ -20,3 +20,24 @@ MonoBehaviour:
   armor: {fileID: 11400000, guid: c1a8957485573a649b4831a8ccce07c4, type: 2}
   origin: 1
   allowedWeaponCategories: 030000000100000000000000i
+  promotions:
+  - healthBonus: 1
+    aimBonus: 2
+    activeChoice: comp_active_jaffa_1
+    passiveChoice: comp_passive_jaffa_1
+  - healthBonus: 0
+    aimBonus: 2
+    activeChoice: comp_active_jaffa_2
+    passiveChoice: comp_passive_jaffa_2
+  - healthBonus: 1
+    aimBonus: 2
+    activeChoice: comp_active_jaffa_3
+    passiveChoice: comp_passive_jaffa_3
+  - healthBonus: 0
+    aimBonus: 2
+    activeChoice: comp_active_jaffa_4
+    passiveChoice: comp_passive_jaffa_4
+  - healthBonus: 1
+    aimBonus: 2
+    activeChoice: comp_active_jaffa_5
+    passiveChoice: comp_passive_jaffa_5

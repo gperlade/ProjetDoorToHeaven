@@ -14,6 +14,32 @@ namespace DoorToHeaven.Units
     }
 
     /// <summary>
+    /// Une promotion (étape 34) : améliorations automatiques propres à la classe et choix d'une compétence parmi deux
+    /// (une active, une passive). Les compétences sont pour l'instant des emplacements réservés, sans effet
+    /// (« comp_active_soldat_1 ») : l'arbre de compétences viendra plus tard.
+    /// </summary>
+    [System.Serializable]
+    public struct PromotionStep
+    {
+        [Tooltip("Points de vie en plus à partir de ce grade.")]
+        public int healthBonus;
+        [Tooltip("Précision en plus à partir de ce grade (en points de pourcentage).")]
+        public int aimBonus;
+        [Tooltip("Compétence active proposée (identifiant).")]
+        public string activeChoice;
+        [Tooltip("Compétence passive proposée (identifiant).")]
+        public string passiveChoice;
+
+        public PromotionStep(int health, int aim, string active, string passive)
+        {
+            healthBonus = health;
+            aimBonus = aim;
+            activeChoice = active;
+            passiveChoice = passive;
+        }
+    }
+
+    /// <summary>
     /// Classe d'un soldat (GameDesign, section « Classes et compétences »), enregistrée dans un fichier de données
     /// (Assets/Data/Classes/). Modifiable dans l'Inspector. Les compétences s'y ajouteront.
     /// Création d'une nouvelle classe : clic droit dans la fenêtre Project > Create > Door to Heaven > Soldier Class.
@@ -37,6 +63,8 @@ namespace DoorToHeaven.Units
         [SerializeField] private SoldierOrigin origin = SoldierOrigin.Earth;
         [Tooltip("Catégories d'armes que cette classe peut porter (préparation de l'équipe, étape 31).")]
         [SerializeField] private WeaponCategory[] allowedWeaponCategories = System.Array.Empty<WeaponCategory>();
+        [Tooltip("Promotions de la classe (étape 34), dans l'ordre : 2e grade, 3e grade… Améliorations et compétences proposées.")]
+        [SerializeField] private PromotionStep[] promotions = System.Array.Empty<PromotionStep>();
 
         public string DisplayName => displayName;
         public int MaxHealth => maxHealth;
@@ -46,6 +74,13 @@ namespace DoorToHeaven.Units
         public ArmorData Armor => armor;
         public SoldierOrigin Origin => origin;
         public WeaponCategory[] AllowedWeaponCategories => allowedWeaponCategories;
+        public PromotionStep[] Promotions => promotions;
+
+        /// <summary>Promotions appliquées par les outils d'éditeur.</summary>
+        public void SetPromotions(PromotionStep[] steps)
+        {
+            promotions = steps ?? System.Array.Empty<PromotionStep>();
+        }
 
         /// <summary>Catégories d'armes autorisées, appliquées par les outils d'éditeur.</summary>
         public void SetAllowedWeaponCategories(WeaponCategory[] categories)

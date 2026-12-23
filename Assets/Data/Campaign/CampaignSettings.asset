@@ -66,6 +66,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8ea6b34439f5bd84b924e69b11777101, type: 2}
   - {fileID: 11400000, guid: 1d450b18f2a6994498095d5673620fed, type: 2}
   - {fileID: 11400000, guid: fb121a221dc53ee4ebb106cc5463e095, type: 2}
+  hoursPerMissingHealth: 48
+  noBedSlowdown: 2
+  pauseOnHealed: 0
+  progression: {fileID: 11400000, guid: 5d9ce5c2fd1f86c4e9c29f4fb4e0a0e8, type: 2}
   missionDurationDays: 1
   missionSquadSize: 4
   mainMenuScene: MainMenu

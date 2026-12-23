@@ -157,7 +157,7 @@ namespace DoorToHeaven.Campaign
         /// les jours passent, le compteur de victoires ou de défaites avance.
         /// </summary>
         public static void ApplyMissionResult(CampaignState state, MissionReport report, int durationDays, FundingRules funding = null,
-            MedicalRules medical = null)
+            MedicalRules medical = null, ProgressionRules progression = null)
         {
             if (state == null || report == null)
             {
@@ -215,6 +215,7 @@ namespace DoorToHeaven.Campaign
                 if (soldier.IsAlive)
                 {
                     CampaignMedical.ApplyWound(soldier, result.missingHealth, medical);
+                    CampaignProgression.AwardMission(soldier, result, report.victory, progression); // étape 34
                 }
             }
             if (report.victory)

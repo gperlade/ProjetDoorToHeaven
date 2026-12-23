@@ -101,7 +101,7 @@ namespace DoorToHeaven.EditorTools
 
         // Précision de base (GameDesign) : soldats 70, gardes 65.
         private const int SoldierAim = 70;
-        private const int GuardAim = 65;
+        private const int GuardAim = 55; // 65 jusqu'au 2026-12-23
         private static readonly Color EnemyColor = new Color(0.80f, 0.12f, 0.10f);
 
         // Cercle de sélection (anneau au sol)
@@ -260,8 +260,10 @@ namespace DoorToHeaven.EditorTools
             CharacterModelSetup.ConfigureImports();
             RuntimeAnimatorController characterAnimator = CharacterModelSetup.GetOrCreateController();
             GameObject soldierPrefab = GetOrCreateSoldierPrefab(unitLayer, characterMaterial, healthBarMaterial, rifle, GetOrCreateHunkerSettings(), grenadeData, characterAnimator);
-            // Armures (GameDesign, « Armures ») : 2 points pour les gardes ; 1 point pour le Soldat et le Jaffa (classes).
-            ArmorData guardArmor = GetOrCreateArmor("Armor_Guard", "Armure de garde", 2, "Armure lourde des gardes.");
+            // Armures (GameDesign, « Armures ») : 1 point pour le Soldat et le Jaffa (classes).
+            // Les gardes portent l'armure légère (1 point, 2026-12-23) ; l'armure de garde (2 points) reste pour des ennemis plus forts.
+            GetOrCreateArmor("Armor_Guard", "Armure de garde", 2, "Armure lourde des gardes.");
+            ArmorData guardArmor = GetOrCreateArmor("Armor_GuardLight", "Armure légère de garde", 1, "Armure légère des gardes.");
             SoldierClassData[] soldierClasses = GetOrCreateSoldierClasses(rifle);
             GameObject enemyPrefab = GetOrCreateEnemyPrefab(unitLayer, characterMaterial, healthBarMaterial, GetOrCreateGuardRifle(), grenadeData, guardArmor, characterAnimator);
             TurnManager turnManager = new GameObject("TurnManager").AddComponent<TurnManager>();
@@ -980,7 +982,7 @@ namespace DoorToHeaven.EditorTools
             return settings;
         }
 
-        /// <summary>Fichier de données du fusil de garde (dégâts 1 à 3, portée 20 cases), créé s'il n'existe pas.</summary>
+        /// <summary>Fichier de données du fusil de garde (dégâts 1 à 2, portée 20 cases), créé s'il n'existe pas.</summary>
         private static WeaponData GetOrCreateGuardRifle()
         {
             var weapon = AssetDatabase.LoadAssetAtPath<WeaponData>(GuardRiflePath);
@@ -990,7 +992,7 @@ namespace DoorToHeaven.EditorTools
             }
 
             weapon = ScriptableObject.CreateInstance<WeaponData>();
-            weapon.Configure("Fusil de garde", 1, 3, 20f);
+            weapon.Configure("Fusil de garde", 1, 2, 20f);
             AssetDatabase.CreateAsset(weapon, GuardRiflePath);
             return weapon;
         }
@@ -2160,6 +2162,17 @@ namespace DoorToHeaven.EditorTools
             outline.effectDistance = new Vector2(4f, -4f);
             outline.enabled = false;
 
+            // Insigne de grade (étape 34), en haut à droite, sous le voile « ÉLIMINÉ ».
+            var insignia = new GameObject("RankInsignia", typeof(RectTransform)) { layer = layer };
+            var insigniaRect = (RectTransform)insignia.transform;
+            insigniaRect.SetParent(tileButton.transform, false);
+            insigniaRect.anchorMin = insigniaRect.anchorMax = insigniaRect.pivot = new Vector2(1f, 1f);
+            insigniaRect.anchoredPosition = new Vector2(-5f, -5f);
+            insigniaRect.sizeDelta = new Vector2(30f, 30f);
+            var rankInsignia = insignia.AddComponent<RankInsignia>();
+            rankInsignia.raycastTarget = false;
+            rankInsignia.SetRank(0, false);
+
             var eliminated = new GameObject("EliminatedOverlay", typeof(RectTransform)) { layer = layer };
             var eliminatedRect = (RectTransform)eliminated.transform;
             eliminatedRect.SetParent(tileButton.transform, false);
@@ -2173,7 +2186,7 @@ namespace DoorToHeaven.EditorTools
             eliminated.SetActive(false);
 
             var tile = tileButton.gameObject.AddComponent<SquadListTile>();
-            tile.Configure(portraitImage, initial, outline, eliminated);
+            tile.Configure(portraitImage, initial, outline, eliminated, rankInsignia);
             tileButton.gameObject.SetActive(false);
             return tile;
         }

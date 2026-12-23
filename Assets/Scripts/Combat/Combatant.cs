@@ -13,7 +13,19 @@ namespace DoorToHeaven.Combat
         [Tooltip("Arme utilisée (fichier de données dans Assets/Data/Weapons/).")]
         [SerializeField] private WeaponData weapon;
 
-        public int Aim => aim;
+        private int aimBonus;
+
+        /// <summary>Précision utilisée pour les tirs : la précision de base plus le bonus de grade (étape 34), entre 0 et 100.</summary>
+        public int Aim => Mathf.Clamp(aim + aimBonus, 0, 100);
+
+        /// <summary>Précision de base, sans le bonus de grade.</summary>
+        public int BaseAim => aim;
+
+        /// <summary>Bonus de précision du grade du soldat (étape 34).</summary>
+        public void SetAimBonus(int bonus)
+        {
+            aimBonus = bonus;
+        }
         public WeaponData Weapon => weapon;
 
         /// <summary>Réglage appliqué par les outils d'éditeur (construction automatique des prefabs).</summary>

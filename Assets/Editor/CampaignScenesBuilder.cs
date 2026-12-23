@@ -36,6 +36,7 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color MenuButtonColor = new Color(0.12f, 0.30f, 0.42f, 0.95f);
         private static readonly Color SecondaryButtonColor = new Color(0.22f, 0.24f, 0.27f, 0.95f);
         private static readonly Color DemolishButtonColor = new Color(0.45f, 0.14f, 0.10f, 0.95f);
+        private static readonly Color PromotionButtonColor = new Color(0.55f, 0.40f, 0.10f, 0.95f);
         private static readonly Color ActiveSpeedColor = new Color(0.85f, 0.62f, 0.18f, 0.95f);
 
         /// <summary>
@@ -68,6 +69,7 @@ namespace DoorToHeaven.EditorTools
                 CampaignSettings settings = GetOrCreateSettings(classes, squadSize);
                 EnsureArmoryCatalog(settings, classes);
                 EnsureDestinations(settings);
+                EnsureProgression(settings, classes);
 
                 bool built = false;
                 if (AssetDatabase.LoadAssetAtPath<SceneAsset>(MainMenuScenePath) == null)
@@ -185,6 +187,62 @@ namespace DoorToHeaven.EditorTools
         }
 
         private const string ArmoryCatalogPath = SettingsFolder + "/ArmoryCatalog.asset";
+        private const string ProgressionPath = SettingsFolder + "/ProgressionSettings.asset";
+
+        /// <summary>
+        /// Progression (étape 34) : fichier de réglages créé s'il manque (expérience, seuils, noms des grades), relié aux réglages
+        /// de campagne ; promotions des classes qui n'en ont pas encore (améliorations proposées, compétences réservées).
+        /// Un fichier ou une liste déjà remplis sont gardés.
+        /// </summary>
+        private static void EnsureProgression(CampaignSettings settings, SoldierClassData[] classes)
+        {
+            var progression = AssetDatabase.LoadAssetAtPath<ProgressionSettings>(ProgressionPath);
+            if (progression == null)
+            {
+                progression = ScriptableObject.CreateInstance<ProgressionSettings>();
+                AssetDatabase.CreateAsset(progression, ProgressionPath);
+                Debug.Log(LogPrefix + "Réglages de progression créés : " + ProgressionPath);
+            }
+            if (settings.Progression != progression)
+            {
+                settings.SetProgression(progression);
+                EditorUtility.SetDirty(settings);
+            }
+
+            foreach (SoldierClassData classData in classes)
+            {
+                if (classData == null || (classData.Promotions != null && classData.Promotions.Length > 0))
+                {
+                    continue;
+                }
+                classData.SetPromotions(CreateDefaultPromotions(classData.name));
+                EditorUtility.SetDirty(classData);
+            }
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>
+        /// Améliorations proposées pour chaque classe (une valeur par promotion, du 2e au 6e grade) :
+        /// Soldat +4 % de précision par grade et +1 PV aux 3e et 5e grades ; Scientifique +3 % et +1 PV aux 4e et 6e ;
+        /// Jaffa +2 % et +1 PV aux 2e, 4e et 6e ; Archéologue +5 % et +1 PV au 5e.
+        /// </summary>
+        internal static PromotionStep[] CreateDefaultPromotions(string classAsset)
+        {
+            switch (classAsset)
+            {
+                case "Class_Soldat":
+                    return CampaignProgression.CreatePlaceholderPromotions("soldat", new[] { 0, 1, 0, 1, 0 }, new[] { 4, 4, 4, 4, 4 });
+                case "Class_Scientifique":
+                    return CampaignProgression.CreatePlaceholderPromotions("scientifique", new[] { 0, 0, 1, 0, 1 }, new[] { 3, 3, 3, 3, 3 });
+                case "Class_Jaffa":
+                    return CampaignProgression.CreatePlaceholderPromotions("jaffa", new[] { 1, 0, 1, 0, 1 }, new[] { 2, 2, 2, 2, 2 });
+                case "Class_Archeologue":
+                    return CampaignProgression.CreatePlaceholderPromotions("archeologue", new[] { 0, 0, 0, 1, 0 }, new[] { 5, 5, 5, 5, 5 });
+                default:
+                    string key = classAsset.StartsWith("Class_") ? classAsset.Substring(6).ToLowerInvariant() : classAsset.ToLowerInvariant();
+                    return CampaignProgression.CreatePlaceholderPromotions(key, new[] { 0, 1, 0, 1, 0 }, new[] { 3, 3, 3, 3, 3 });
+            }
+        }
         private const string DestinationsFolder = "Assets/Data/Destinations";
 
         /// <summary>
@@ -678,7 +736,7 @@ namespace DoorToHeaven.EditorTools
             CombatTestSceneBuilder.StretchInParent(soldiersHeader.rectTransform, Vector2.zero, Vector2.zero);
             RectTransform soldiersContent = CreateScrollList("SoldiersScroll", soldiersPage, uiLayer, new Vector2(0f, 0f), new Vector2(0f, -84f));
             PersonnelRow soldierRow = CreatePersonnelRow("SoldierRowTemplate", soldiersContent, uiLayer, font, rowColor,
-                "RENOMMER", SecondaryButtonColor, "RENVOYER", DemolishButtonColor);
+                "RENOMMER", SecondaryButtonColor, "RENVOYER", DemolishButtonColor, 96f, 20, "PROMOTION", PromotionButtonColor);
             Text soldiersLine = CreateListLine("SoldiersLineTemplate", soldiersContent, uiLayer, font);
 
             // --- Onglet RECRUTEMENT ---
@@ -713,6 +771,27 @@ namespace DoorToHeaven.EditorTools
                 new Vector2(150f, 24f), new Vector2(260f, 66f), SecondaryButtonColor, "ANNULER", out _, 26);
             dialog.SetActive(false);
 
+            // --- Fenêtre de promotion (étape 34) : choix d'une compétence, active ou passive ---
+            var promotion = new GameObject("PromotionDialog", typeof(RectTransform)) { layer = uiLayer };
+            var promotionRect = (RectTransform)promotion.transform;
+            promotionRect.SetParent(windowRect, false);
+            CombatTestSceneBuilder.StretchInParent(promotionRect, Vector2.zero, Vector2.zero);
+            promotion.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.5f);
+            RectTransform promotionBox = CombatTestSceneBuilder.CreateUiPanel("PromotionDialogBox", promotionRect, uiLayer, center, Vector2.zero,
+                new Vector2(900f, 460f), OverlayColor);
+            Text promotionTitle = CombatTestSceneBuilder.CreateUiText("PromotionTitle", promotionBox, uiLayer, font, 32, FontStyle.Bold, TextAnchor.UpperCenter, "PROMOTION");
+            CombatTestSceneBuilder.StretchInParent(promotionTitle.rectTransform, new Vector2(30f, 0f), new Vector2(-30f, -22f));
+            Text promotionMessage = CombatTestSceneBuilder.CreateUiText("PromotionMessage", promotionBox, uiLayer, font, 24, FontStyle.Normal, TextAnchor.UpperCenter, string.Empty);
+            promotionMessage.horizontalOverflow = HorizontalWrapMode.Wrap;
+            CombatTestSceneBuilder.StretchInParent(promotionMessage.rectTransform, new Vector2(40f, 190f), new Vector2(-40f, -76f));
+            Button activeChoice = CombatTestSceneBuilder.CreateUiButton("ActiveChoiceButton", promotionBox, uiLayer, font, new Vector2(0.5f, 0f),
+                new Vector2(-210f, 100f), new Vector2(390f, 80f), MenuButtonColor, "ACTIVE", out _, 24);
+            Button passiveChoice = CombatTestSceneBuilder.CreateUiButton("PassiveChoiceButton", promotionBox, uiLayer, font, new Vector2(0.5f, 0f),
+                new Vector2(210f, 100f), new Vector2(390f, 80f), MenuButtonColor, "PASSIVE", out _, 24);
+            Button promotionLater = CombatTestSceneBuilder.CreateUiButton("PromotionLaterButton", promotionBox, uiLayer, font, new Vector2(0.5f, 0f),
+                new Vector2(0f, 22f), new Vector2(260f, 60f), SecondaryButtonColor, "PLUS TARD", out _, 22);
+            promotion.SetActive(false);
+
             recruitPage.gameObject.SetActive(false);
             window.SetActive(false);
 
@@ -721,6 +800,7 @@ namespace DoorToHeaven.EditorTools
                 soldiersPage.gameObject, recruitPage.gameObject);
             personnel.ConfigureLists(soldiersHeader, soldiersContent, soldierRow, soldiersLine, recruitHeader, candidates, candidateRow, candidatesLine, recruitMessage);
             personnel.ConfigureDialog(dialog, dialogMessage, nameInput, dialogConfirm, dialogCancel);
+            personnel.ConfigurePromotion(promotion, promotionMessage, activeChoice, passiveChoice, promotionLater);
             return personnel;
         }
 
@@ -979,13 +1059,22 @@ namespace DoorToHeaven.EditorTools
 
         /// <summary>Modèle de ligne de liste : texte à gauche, un ou deux boutons à droite (secondLabel null : un seul bouton).</summary>
         private static PersonnelRow CreatePersonnelRow(string name, Transform parent, int uiLayer, Font font, Color color,
-            string firstLabel, Color firstColor, string secondLabel, Color secondColor, float height = 52f, int fontSize = 22)
+            string firstLabel, Color firstColor, string secondLabel, Color secondColor, float height = 52f, int fontSize = 22,
+            string thirdLabel = null, Color thirdColor = default)
         {
             RectTransform row = CombatTestSceneBuilder.CreateUiPanel(name, parent, uiLayer, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1200f, height), color);
             row.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
             Text label = CombatTestSceneBuilder.CreateUiText("Label", row, uiLayer, font, fontSize, FontStyle.Normal, TextAnchor.MiddleLeft, "—");
             label.horizontalOverflow = HorizontalWrapMode.Wrap; // texte long : sur deux lignes plutôt que sous les boutons
-            CombatTestSceneBuilder.StretchInParent(label.rectTransform, new Vector2(16f, 0f), new Vector2(secondLabel != null ? -390f : -250f, 0f));
+            float labelRight = thirdLabel != null ? -580f : secondLabel != null ? -390f : -250f;
+            CombatTestSceneBuilder.StretchInParent(label.rectTransform, new Vector2(16f, 0f), new Vector2(labelRight, 0f));
+            Button third = null;
+            if (thirdLabel != null)
+            {
+                // Troisième bouton à gauche des deux autres (PROMOTION, étape 34) ; caché quand il n'a rien à faire.
+                third = CombatTestSceneBuilder.CreateUiButton("ThirdButton", row, uiLayer, font, new Vector2(1f, 0.5f),
+                    new Vector2(-390f, 0f), new Vector2(180f, 42f), thirdColor, thirdLabel, out _, 18);
+            }
             Button second = null;
             float firstX = -10f;
             if (secondLabel != null)
@@ -997,7 +1086,7 @@ namespace DoorToHeaven.EditorTools
             Button first = CombatTestSceneBuilder.CreateUiButton("FirstButton", row, uiLayer, font, new Vector2(1f, 0.5f),
                 new Vector2(firstX, 0f), new Vector2(secondLabel != null ? 180f : 220f, 42f), firstColor, firstLabel, out _, 18);
             PersonnelRow component = row.gameObject.AddComponent<PersonnelRow>();
-            component.Configure(label, first, second);
+            component.Configure(label, first, second, third);
             return component;
         }
 

@@ -5,7 +5,8 @@ namespace DoorToHeaven.Campaign
     /// <summary>
     /// Texte de la fenêtre RAPPORT DE MISSION (étape 33, validé le 2026-12-23) : logique pure, testable.
     /// Résultat et nombre de tours, puis une ligne par soldat envoyé (indemne, blessé avec la durée des soins,
-    /// tombé à terre, mort au combat ; ennemis éliminés), puis l'évolution de la confiance du gouvernement.
+    /// tombé à terre, mort au combat ; ennemis éliminés ; expérience gagnée et promotion, étape 34),
+    /// puis l'évolution de la confiance du gouvernement.
     /// </summary>
     public static class MissionReportText
     {
@@ -40,12 +41,13 @@ namespace DoorToHeaven.Campaign
         /// Ligne d'un soldat : « Nom — blessé : 3 PV à soigner (6 j) — 2 ennemis éliminés ».
         /// La durée des soins est celle qui reste au moment de l'affichage (dans un lit ou non).
         /// </summary>
-        public static string FormatSoldier(CampaignState state, MissionReport report, int soldierId, MedicalRules rules, int beds)
+        public static string FormatSoldier(CampaignState state, MissionReport report, int soldierId, MedicalRules rules, int beds,
+            ProgressionRules progression = null)
         {
             SoldierRecord soldier = state?.FindSoldier(soldierId);
             SoldierMissionResult result = report.FindResult(soldierId);
             var builder = new StringBuilder();
-            builder.Append(soldier != null ? soldier.name : "?").Append(" — ");
+            builder.Append(soldier != null ? CampaignProgression.FormatRankedName(soldier, progression) : "?").Append(" — ");
 
             bool dead = report.deadSoldierIds.Contains(soldierId) || (soldier != null && !soldier.IsAlive);
             if (dead)
@@ -76,12 +78,20 @@ namespace DoorToHeaven.Campaign
             if (result != null)
             {
                 builder.Append(" — ").Append(FormatKills(result.kills));
+                if (!dead && result.xpGained > 0)
+                {
+                    builder.Append($" — +{result.xpGained} XP");
+                }
+                if (!dead && progression != null && soldier != null && result.rankAfter > result.rankBefore)
+                {
+                    builder.Append($" — PROMU : {CampaignProgression.GetRankTitle(soldier, result.rankAfter, progression).name}");
+                }
             }
             return builder.ToString();
         }
 
         /// <summary>Texte complet de la fenêtre (vide si le rapport est absent).</summary>
-        public static string FormatBody(CampaignState state, MissionReport report, MedicalRules rules)
+        public static string FormatBody(CampaignState state, MissionReport report, MedicalRules rules, ProgressionRules progression = null)
         {
             if (report == null || !report.IsValid)
             {
@@ -100,7 +110,7 @@ namespace DoorToHeaven.Campaign
 
             foreach (int id in report.sentSoldierIds)
             {
-                builder.Append("• ").Append(FormatSoldier(state, report, id, rules, beds)).Append('\n');
+                builder.Append("• ").Append(FormatSoldier(state, report, id, rules, beds, progression)).Append('\n');
             }
             builder.Append('\n').Append(FormatConfidence(report));
             return builder.ToString();

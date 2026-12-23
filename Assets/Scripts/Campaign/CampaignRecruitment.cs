@@ -322,9 +322,11 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Ligne d'un soldat de la base : « Lucas Moreau (France) — Soldat — 2 missions ».</summary>
         /// <param name="woundText">Texte d'un blessé (« blessé — 4 j 6 h », étape 33) ; « blessé » si vide.</param>
-        public static string FormatSoldier(SoldierRecord soldier, Func<string, string> className, string woundText = null)
+        /// <param name="rankAbbreviation">Abréviation du grade placée devant le nom (« Sgt », étape 34) ; rien si vide.</param>
+        public static string FormatSoldier(SoldierRecord soldier, Func<string, string> className, string woundText = null,
+            string rankAbbreviation = null)
         {
-            string line = $"{FormatName(soldier.name, soldier.nationality, soldier.formerGod)} — {GetClassName(soldier.classId, className)} — {FormatMissions(soldier.missions)}";
+            string line = $"{CampaignProgression.WithRank(rankAbbreviation, FormatName(soldier.name, soldier.nationality, soldier.formerGod))} — {GetClassName(soldier.classId, className)} — {FormatMissions(soldier.missions)}";
             if (soldier.status != SoldierStatus.Wounded)
             {
                 return line;
@@ -340,9 +342,10 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>Ligne du mémorial : « Lena Weber (Allemagne) — Scientifique — 3 missions — mort au combat le 2 janvier 2027 ».</summary>
-        public static string FormatMemorial(CampaignState state, SoldierRecord soldier, Func<string, string> className)
+        public static string FormatMemorial(CampaignState state, SoldierRecord soldier, Func<string, string> className,
+            string rankAbbreviation = null)
         {
-            string line = FormatSoldier(soldier, className) + " — mort au combat";
+            string line = FormatSoldier(soldier, className, null, rankAbbreviation) + " — mort au combat";
             if (soldier.deathDay > 0)
             {
                 DateTime start = new DateTime(state.startYear, state.startMonth, state.startDay);

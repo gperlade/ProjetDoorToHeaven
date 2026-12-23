@@ -129,7 +129,7 @@ namespace DoorToHeaven.UI
                 return;
             }
 
-            UnitName = unit.DisplayName;
+            UnitName = UnitRank.GetRankedName(unit); // « Sgt Ren Nakamura » (étape 34)
             IsEnemy = unit.Team == UnitTeam.Enemy;
             if (unit.TryGetComponent(out UnitClass unitClass) && unitClass.Data != null)
             {
@@ -179,8 +179,14 @@ namespace DoorToHeaven.UI
             if (unit.TryGetComponent(out Combatant combatant))
             {
                 HasAim = true;
-                BaseAim = combatant.Aim;
+                BaseAim = combatant.BaseAim;
                 Weapon = combatant.Weapon;
+                int rankBonus = combatant.Aim - combatant.BaseAim;
+                if (rankBonus != 0)
+                {
+                    string rankName = unit.TryGetComponent(out UnitRank rank) && rank.RankName.Length > 0 ? rank.RankName : "Grade";
+                    AimBonuses.Add(new AimBonusSource(rankName, rankBonus));
+                }
                 if (Weapon != null && Weapon.AimModifier != 0)
                 {
                     AimBonuses.Add(new AimBonusSource(Weapon.DisplayName, Weapon.AimModifier));

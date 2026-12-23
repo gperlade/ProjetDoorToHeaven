@@ -111,7 +111,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef5993269f5a1134d861a93537aa94be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.Combatant
-  aim: 65
+  aim: 55
   weapon: {fileID: 11400000, guid: 1fc502ad4378e3c459cb583cb654abf5, type: 2}
 --- !u!114 &1757281047796265261
 MonoBehaviour:
@@ -217,7 +217,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d53236bfb5b4fb4d975fe5dd040cee7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.UnitArmor
-  armor: {fileID: 11400000, guid: 07f7c3cf3f8379447ba1aedfc531b35f, type: 2}
+  armor: {fileID: 11400000, guid: f93c256106114c44ea4d4c3f07440d66, type: 2}
 --- !u!114 &7041952013762166258
 MonoBehaviour:
   m_ObjectHideFlags: 0

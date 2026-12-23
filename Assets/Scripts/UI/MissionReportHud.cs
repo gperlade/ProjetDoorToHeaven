@@ -87,7 +87,8 @@ namespace DoorToHeaven.UI
             }
             if (bodyLabel != null)
             {
-                bodyLabel.text = MissionReportText.FormatBody(state, state.lastMission, settings != null ? settings.MedicalRules : null);
+                bodyLabel.text = MissionReportText.FormatBody(state, state.lastMission, settings != null ? settings.MedicalRules : null,
+                    settings != null ? settings.ProgressionRules : null);
             }
             panel.SetActive(true);
             panel.transform.SetAsLastSibling(); // par-dessus les autres panneaux

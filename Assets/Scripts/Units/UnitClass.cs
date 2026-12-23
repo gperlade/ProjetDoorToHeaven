@@ -20,6 +20,9 @@ namespace DoorToHeaven.Units
         private bool hasEquipment;
         private WeaponData equippedWeapon;
         private ArmorData equippedArmor;
+        // Bonus du grade (étape 34).
+        private int rankHealthBonus;
+        private int rankAimBonus;
 
         /// <summary>Classe du soldat (null si aucune).</summary>
         public SoldierClassData Data => classData;
@@ -31,6 +34,14 @@ namespace DoorToHeaven.Units
         public void Configure(SoldierClassData data)
         {
             classData = data;
+            Apply();
+        }
+
+        /// <summary>Bonus du grade du soldat en campagne (étape 34) : points de vie et précision en plus. Appliqué tout de suite.</summary>
+        public void SetRankBonus(int healthBonus, int aimBonus)
+        {
+            rankHealthBonus = healthBonus;
+            rankAimBonus = aimBonus;
             Apply();
         }
 
@@ -55,12 +66,16 @@ namespace DoorToHeaven.Units
             }
             if (TryGetComponent(out Health health))
             {
-                health.SetMaxHealth(classData.MaxHealth);
+                health.SetMaxHealth(Mathf.Max(1, classData.MaxHealth + rankHealthBonus));
             }
             WeaponData weapon = hasEquipment && equippedWeapon != null ? equippedWeapon : classData.Weapon;
-            if (weapon != null && TryGetComponent(out Combatant combatant))
+            if (TryGetComponent(out Combatant combatant))
             {
-                combatant.SetWeapon(weapon);
+                if (weapon != null)
+                {
+                    combatant.SetWeapon(weapon);
+                }
+                combatant.SetAimBonus(rankAimBonus);
             }
             if (TryGetComponent(out UnitArmor armor))
             {

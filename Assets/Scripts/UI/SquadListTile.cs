@@ -19,6 +19,8 @@ namespace DoorToHeaven.UI
         [SerializeField] private Outline selectedOutline;
         [Tooltip("Voile et mention affichés quand le soldat est éliminé.")]
         [SerializeField] private GameObject eliminatedOverlay;
+        [Tooltip("Insigne de grade, dans le coin de la vignette (étape 34).")]
+        [SerializeField] private RankInsignia rankInsignia;
 
         private Text overlayLabel;
         private string eliminatedText;
@@ -26,8 +28,9 @@ namespace DoorToHeaven.UI
         public Button Button => GetComponent<Button>();
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(Image portrait, Text initial, Outline outline, GameObject eliminated)
+        public void Configure(Image portrait, Text initial, Outline outline, GameObject eliminated, RankInsignia insignia = null)
         {
+            rankInsignia = insignia;
             portraitImage = portrait;
             initialLabel = initial;
             selectedOutline = outline;
@@ -47,6 +50,15 @@ namespace DoorToHeaven.UI
             {
                 initialLabel.text = SquadListHud.FormatInitial(unitName);
                 initialLabel.enabled = !hasPortrait;
+            }
+        }
+
+        /// <summary>Insigne du grade (0 : pas d'insigne).</summary>
+        public void SetRank(int rank, bool jaffa)
+        {
+            if (rankInsignia != null)
+            {
+                rankInsignia.SetRank(rank, jaffa);
             }
         }
 

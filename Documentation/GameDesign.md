@@ -211,8 +211,8 @@ Ces règles remplacent, pour les gardes, le périmètre « ennemis immobiles, qu
 
 - 2 points d'action, mêmes coûts que les soldats : déplacement bleu 1 point, sprint jaune 2 points, tir 1 point.
 - Un garde peut donc tirer 2 fois par tour.
-- Précision 65 (soldats : 70).
-- Arme « Fusil de garde » : 1 à 3 dégâts par tir réussi, portée 20 cases. Les armes des soldats ne changent pas (3 à 5).
+- Précision 55 (soldats : 70 ; 65 jusqu'au 2026-12-23).
+- Arme « Fusil de garde » : 1 à 2 dégâts par tir réussi (1 à 3 jusqu'au 2026-12-23), portée 20 cases. Les armes des soldats ne changent pas (3 à 5).
 - Règles de tir identiques à celles du joueur : ligne de vue, portée, couverture (−20 / −40), bonus de hauteur, chance de toucher bornée entre 5 et 95 %.
 
 ### Comportement : d'abord se mettre à couvert, ensuite tirer
@@ -416,8 +416,8 @@ Quatre classes inspirées de l'univers Stargate, une par soldat :
 ### Armures (validé le 2026-12-22)
 
 - Points d'armure en plus des points de vie : l'armure encaisse les dégâts en premier, tant qu'il lui reste des points. Détruite, elle ne protège plus jusqu'à la fin de la mission.
-- Porteurs pour l'instant : le Soldat (Gilet tactique) et le Jaffa (Armure Jaffa), 1 point chacun ; tous les gardes, 2 points (Armure de garde). Plus tard, n'importe quel soldat selon l'équipement choisi avant la mission. Chaque armure a son fichier de réglages (Assets/Data/Armors) : nom, points, description.
-- **Armes classiques** (fusils, arme de poing) : l'armure absorbe tous les dégâts jusqu'à sa destruction, mais s'use lentement : 3 dégâts absorbés détruisent 1 point d'armure (l'usure se cumule d'un tir à l'autre). Une armure de 2 points absorbe donc 6 dégâts classiques. Exemple : un tir de 4 sur un garde intact est absorbé ; l'armure passe à 1 point (usure 1/3) ; le tir suivant de 4 finit l'armure (2 dégâts) et retire 2 points de vie.
+- Porteurs pour l'instant : le Soldat (Gilet tactique) et le Jaffa (Armure Jaffa), 1 point chacun ; tous les gardes, 1 point (Armure légère de garde, depuis le 2026-12-23). L'Armure de garde (2 points) est gardée pour des ennemis plus forts. Plus tard, n'importe quel soldat selon l'équipement choisi avant la mission. Chaque armure a son fichier de réglages (Assets/Data/Armors) : nom, points, description.
+- **Armes classiques** (fusils, arme de poing) : l'armure absorbe tous les dégâts jusqu'à sa destruction, mais s'use lentement : 3 dégâts absorbés détruisent 1 point d'armure (l'usure se cumule d'un tir à l'autre). Une armure de 2 points absorbe donc 6 dégâts classiques. Exemple : un tir de 4 sur une armure intacte de 2 points est absorbé ; l'armure passe à 1 point (usure 1/3) ; le tir suivant de 4 finit l'armure (2 dégâts) et retire 2 points de vie.
 - **Armes destructrices** (lance Jaffa, grenades) : chaque dégât absorbé détruit 1 point d'armure. Exemple : 4 dégâts sur une armure de 2 = 2 points d'armure et 2 points de vie.
 - **Coup critique** : il ignore l'armure (tous les dégâts aux points de vie, l'armure n'est pas abîmée).
 - Un tir entièrement arrêté affiche « Absorbé » (en bleu) ; sinon le texte flottant indique les points de vie perdus.
@@ -672,6 +672,52 @@ Au départ : 360 000 $ − 130 000 $ d'entretien − 30 000 $ de solde = **+200 
 - Valeurs modifiables dans `CampaignSettings.asset` (section Soins) : heures de soins par PV manquant (48), ralentissement sans lit (2), pause à la guérison. Délai avant la mort d'un soldat à terre : composant `UnitDowned` du soldat (3 tours).
 - Pas d'évacuation en cours de mission pour l'instant : elle dépendra des types de missions (voir le plan de développement).
 
+### Progression des soldats (validé le 2026-12-23)
+
+**Expérience (XP)**
+
+- Gagnée à chaque mission par les soldats qui en reviennent vivants (même tombés à terre puis ramenés) : **10 XP par ennemi éliminé** (dernier coup), **10 XP** pour la mission, **+5 XP** en cas de victoire. Les morts ne gagnent rien.
+- Exemple : une victoire avec 1 ennemi éliminé rapporte 25 XP.
+
+**Grades** : 6 grades, tout le monde commence au premier.
+
+| Grade | XP | Terriens | Jaffas |
+|---|---|---|---|
+| 1 | 0 | Recrue (Rec) | Novice (Nov) |
+| 2 | 20 | Soldat de 1re classe (1CL) | Guerrier (Gue) |
+| 3 | 60 | Caporal (Cal) | Garde du temple (Gar) |
+| 4 | 120 | Sergent (Sgt) | Maître d'armes (Mtr) |
+| 5 | 200 | Lieutenant (Lt) | Second Prime (2nd) |
+| 6 | 300 | Capitaine (Cne) | Prima (Prima) |
+
+- Seul le **Prima** (First Prime en anglais, le grade de Teal'c) existe dans la série ; les autres grades jaffas sont inventés dans son esprit. Les Jaffas utilisent leurs propres grades.
+- Un grade n'est jamais perdu. Une mission peut faire gagner deux grades d'un coup.
+- Le grade abrégé précède le nom partout (« Sgt Ren Nakamura ») : base, PERSONNEL, préparation de l'équipe, rapport de mission, mémorial, mission (nom du soldat sélectionné, fenêtre F1). Les vignettes de la liste des personnages en mission portent un **insigne** dessiné par le jeu : 1 à 4 chevrons, puis une étoile au dernier grade ; argent pour les Terriens, or pour les Jaffas. Pas d'insigne au premier grade.
+
+**Améliorations à chaque promotion** (automatiques, différentes selon la classe)
+
+| Classe | Précision par promotion | +1 PV aux promotions n° (la 1re mène au 2e grade) |
+|---|---|---|
+| Soldat | +4 % | 2 et 4 |
+| Scientifique | +3 % | 3 et 5 |
+| Jaffa | +2 % | 1, 3 et 5 |
+| Archéologue | +5 % | 4 |
+
+- Les bonus s'additionnent (un Sergent Soldat a +12 % de précision et +1 PV). En mission, la fenêtre F1 détaille le bonus de visée du grade (« +12 (Sergent) »).
+- Valeurs modifiables dans chaque fichier de classe (liste *Promotions*), et XP et seuils dans `ProgressionSettings.asset`.
+
+**Compétences**
+
+- À chaque promotion, le joueur choisit **1 compétence sur 2** propres à la classe : une active et une passive. Le choix est définitif.
+- L'arbre complet des compétences sera conçu plus tard. Pour l'instant ce sont des **emplacements provisoires** sans effet en jeu : `comp_active_<classe>_<n>` et `comp_passive_<classe>_<n>` (par exemple `comp_active_soldat_1`).
+
+**Promotion**
+
+- Le rapport de mission l'annonce sur la ligne du soldat (« +25 XP — PROMU : Soldat de 1re classe »).
+- Dans PERSONNEL, la ligne du soldat montre son grade, son XP (« Sergent — XP 130 / 200 »), ses ennemis éliminés, ses compétences et « PROMOTION À CHOISIR ». Le bouton **PROMOTION** ouvre une fenêtre avec les améliorations gagnées et les 2 compétences proposées (ou PLUS TARD). Avec plusieurs promotions en attente, elles s'enchaînent.
+- Un soldat blessé peut être promu et choisir sa compétence ; il en profitera en mission une fois guéri (un blessé ne part pas en mission).
+- La mort d'un soldat gradé n'entraîne pas de perte de confiance supplémentaire.
+
 ## Interface
 
 - Informations affichées : nom du soldat sélectionné, ses points d'action restants, numéro du tour, bouton « Fin de tour ».
@@ -691,4 +737,5 @@ Au départ : 360 000 $ − 130 000 $ d'entretien − 30 000 $ de solde = **+200 
 ## À définir
 
 - Univers et narration.
-- Couvertures avancées, intelligence artificielle, progression, base : étapes ultérieures.
+- Couvertures avancées, intelligence artificielle, base : étapes ultérieures.
+- Arbre des compétences : les vraies compétences de chaque classe remplaceront les emplacements provisoires.

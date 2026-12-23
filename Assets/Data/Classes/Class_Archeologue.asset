@@ -20,3 +20,24 @@ MonoBehaviour:
   armor: {fileID: 0}
   origin: 0
   allowedWeaponCategories: 0200000000000000i
+  promotions:
+  - healthBonus: 0
+    aimBonus: 5
+    activeChoice: comp_active_archeologue_1
+    passiveChoice: comp_passive_archeologue_1
+  - healthBonus: 0
+    aimBonus: 5
+    activeChoice: comp_active_archeologue_2
+    passiveChoice: comp_passive_archeologue_2
+  - healthBonus: 0
+    aimBonus: 5
+    activeChoice: comp_active_archeologue_3
+    passiveChoice: comp_passive_archeologue_3
+  - healthBonus: 1
+    aimBonus: 5
+    activeChoice: comp_active_archeologue_4
+    passiveChoice: comp_passive_archeologue_4
+  - healthBonus: 0
+    aimBonus: 5
+    activeChoice: comp_active_archeologue_5
+    passiveChoice: comp_passive_archeologue_5

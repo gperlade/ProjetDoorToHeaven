@@ -111,6 +111,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 31 | Préparation de l'équipe : choix des soldats qui partent (nombre maximum), équipement depuis l'armurerie (armes, armures, grenades), soldats blessés indisponibles | Fait |
 | 32 | Composer une adresse : écran de la porte avec les 39 symboles, adresses connues ou découvertes, choix de la mission, lancement vers la scène de combat | Fait (3 destinations fixes, composition automatique, sans animation) |
 | 33 | Retour de mission : bilan, blessés envoyés à l'infirmerie (durée de soins), soldats perdus, effets sur le financement | Fait (soldats à terre et STABILISER, rapport de mission, blessures et lits d'infirmerie ; pas d'évacuation) |
+| 34 | Progression des soldats : expérience, 6 grades (terriens et jaffas), améliorations par classe, choix d'une compétence à chaque promotion | Fait (compétences provisoires sans effet ; arbre complet plus tard) |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -131,7 +132,7 @@ Elles ne seront pas commencées sans validation du Game Director :
 - Comportements différents selon les groupes d'ennemis (demandé le 2026-12-22 ; pour l'instant tous les groupes sont en Assaut). Pistes proposées : Poste (rester à N cases de sa position de départ), Patrouille (trajet du plan, au repos), Sentinelle (alerte radio de tous les groupes), Renforts (alertés quand un autre groupe l'est). Décidé : un garde en patrouille déclenchera les tirs de vigilance.
 - Types d'ennemis : d'autres adversaires que le « Garde » (décidé le 2026-12-22 : à traiter plus tard).
 - Campagne : gestion des soldats (noms, choix de ceux qui partent en mission).
-- Progression : compétences à débloquer (dont le Tir de précision : +20 % pour toucher, +2 dégâts, repos de 2 tours).
+- Arbre des compétences (demandé le 2026-12-23) : remplacer les compétences provisoires `comp_active_<classe>_<n>` / `comp_passive_<classe>_<n>` par de vraies compétences propres à chaque classe (dont le Tir de précision : +20 % pour toucher, +2 dégâts, repos de 2 tours), avec leurs effets en mission et dans la fenêtre F1.
 - Gestion de la base.
 - Base et campagne : détaillées en Phase 8 (demandé le 2026-12-22).
 - Sonde envoyée à travers la porte avant une mission (repérage de la carte, des ennemis ou de l'environnement ; demandé le 2026-12-22).
@@ -188,3 +189,5 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-22 | Préparation de l'équipe : COMPOSER LA PORTE ouvre la fenêtre PRÉPARATION DE L'ÉQUIPE (4 emplacements, 1 à 4 soldats, statut blessé grisé), équipement par soldat (arme d'une catégorie autorisée par sa classe, armure, objet), armurerie à stock limité et achats sur le budget, équipement gardé entre les missions, grenade lancée consommée ; 248 tests automatiques |
 | 2026-12-23 | Porte des étoiles : COMPOSER LA PORTE ouvre la fenêtre PORTE DES ÉTOILES (3 destinations fixes au format « G3X-219 », adresse de 6 symboles et point d'origine composée automatiquement, 39 symboles de la série dessinés par le jeu), puis la préparation de l'équipe ; destination indiquée dans le bilan de mission ; 256 tests automatiques |
 | 2026-12-23 | Retour de mission : soldats à terre (3 tours pour être secourus par les Soins ou STABILISER, touche 7, ignorés par les gardes), fenêtre RAPPORT DE MISSION (résultat, blessés et durée des soins, ennemis éliminés par soldat, confiance avant → après), blessures (2 jours par PV manquant, 2 lits par infirmerie, soins 2 fois plus lents sans lit) affichées dans PERSONNEL et les chantiers ; corps couché sur sa case (en diagonale, hors des obstacles), anneau rouge et compte à rebours au-dessus des soldats à terre ; 274 tests automatiques |
+| 2026-12-23 | Progression des soldats : XP (10 par ennemi éliminé, 10 par mission, +5 en cas de victoire), 6 grades terriens (Recrue → Capitaine) et jaffas (Novice → Prima), améliorations automatiques selon la classe, choix d'une compétence provisoire (active ou passive) à chaque promotion, bouton PROMOTION dans PERSONNEL, grade abrégé devant les noms, insigne sur les vignettes de mission |
+| 2026-12-23 | Équilibrage des gardes : précision 65 → 55, fusil de garde 1-3 → 1-2 dégâts, nouvelle Armure légère de garde (1 point au lieu de 2) portée par tous les gardes |

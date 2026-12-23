@@ -26,9 +26,10 @@ namespace DoorToHeaven.Tests
                 [RoomType.Barracks] = Room(RoomType.Barracks, 8, -2),
                 [RoomType.Armory] = Room(RoomType.Armory, 0, -2),
                 [RoomType.Infirmary] = Room(RoomType.Infirmary, 2, -2),
-                [RoomType.Generator] = Room(RoomType.Generator, 0, 12),
+                [RoomType.Generator] = Room(RoomType.Generator, 0, 14),
                 [RoomType.GateRoom] = Room(RoomType.GateRoom, 0, -4),
-                [RoomType.CommandCenter] = Room(RoomType.CommandCenter, 0, -1)
+                [RoomType.CommandCenter] = Room(RoomType.CommandCenter, 0, -1),
+                [RoomType.Supercomputer] = Room(RoomType.Supercomputer, 0, -2)
             };
             rules = new MedicalRules(48, 2, type => catalog[type]);
         }
@@ -92,7 +93,7 @@ namespace DoorToHeaven.Tests
             catalog[RoomType.Generator] = Room(RoomType.Generator, 0, 8);
             Assert.AreEqual(0, CampaignMedical.GetBeds(state, rules), "Infirmerie désactivée : plus de lits.");
 
-            catalog[RoomType.Generator] = Room(RoomType.Generator, 0, 12);
+            catalog[RoomType.Generator] = Room(RoomType.Generator, 0, 14);
             state.facility.rooms.RemoveAll(room => room.type == RoomType.Infirmary);
             Assert.AreEqual(0, CampaignMedical.GetBeds(state, rules), "Pas d'infirmerie.");
         }

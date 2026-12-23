@@ -149,6 +149,17 @@ namespace DoorToHeaven.Campaign
         /// <summary>Vrai tant que le RAPPORT DE MISSION n'a pas été lu à la base (le temps reste arrêté, étape 33).</summary>
         public bool missionReportPending;
 
+        // --- Découverte des adresses (étape 35) ---
+
+        /// <summary>Adresses trouvées par les super-ordinateurs, dans l'ordre de leur découverte.</summary>
+        public List<DiscoveredAddress> discoveredAddresses = new List<DiscoveredAddress>();
+
+        /// <summary>Calcul accumulé vers la prochaine adresse (1 point par super-ordinateur actif et par heure).</summary>
+        public int discoveryPoints;
+
+        /// <summary>Faux dans les sauvegardes d'avant l'étape 35 : CampaignDiscovery.EnsureDiscovery donne alors le super-ordinateur de départ.</summary>
+        public bool discoveryInitialized;
+
         /// <summary>Moment de la dernière sauvegarde (heure réelle, en ticks UTC) : sert à « Continuer ».</summary>
         public long savedAtUtcTicks;
 
@@ -201,6 +212,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Confiance du gouvernement avant et après la mission (étape 33).</summary>
         public int confidenceBefore;
         public int confidenceAfter;
+        /// <summary>Adresses découvertes par les super-ordinateurs pendant la mission (étape 35), affichées dans le rapport.</summary>
+        public List<string> discoveredAddresses = new List<string>();
 
         /// <summary>Résultat d'un soldat (null s'il n'est pas dans le détail).</summary>
         public SoldierMissionResult FindResult(int soldierId)

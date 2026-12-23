@@ -59,6 +59,11 @@ namespace DoorToHeaven.BaseManagement
         public const int ElevatorColumn = 3;
         public const int StairsColumn = 4;
 
+        /// <summary>Super-ordinateur de départ (étape 35, validé le 2026-12-23) : étage 2, à côté du générateur.</summary>
+        public const int StartingSupercomputerFloor = 1;
+        public const int StartingSupercomputerColumn = 6;
+        public const int StartingSupercomputerRow = 3;
+
         /// <summary>Taille d'une salle en emplacements (colonnes × rangées) : porte 2 × 2, commandement 2 × 1, autres 1 × 1.</summary>
         public static Vector2Int GetRoomSize(RoomType type)
         {
@@ -173,7 +178,8 @@ namespace DoorToHeaven.BaseManagement
 
         /// <summary>
         /// Salles de départ (validé le 2026-12-22, inspiré de la base de la série : la porte tout en bas) :
-        /// étage 1 caserne, armurerie, infirmerie ; étage 2 générateur ; étage 3 salle de la porte et commandement à côté.
+        /// étage 1 caserne, armurerie, infirmerie ; étage 2 générateur et super-ordinateur (étape 35) ; étage 3 salle de la porte
+        /// et commandement à côté.
         /// </summary>
         public static List<BaseRoomRecord> CreateStartingRooms()
         {
@@ -184,7 +190,8 @@ namespace DoorToHeaven.BaseManagement
                 new BaseRoomRecord(RoomType.Infirmary, 0, 2, 3),
                 new BaseRoomRecord(RoomType.Generator, 1, 5, 3),
                 new BaseRoomRecord(RoomType.GateRoom, 2, 1, 3),
-                new BaseRoomRecord(RoomType.CommandCenter, 2, 3, 3)
+                new BaseRoomRecord(RoomType.CommandCenter, 2, 3, 3),
+                new BaseRoomRecord(RoomType.Supercomputer, StartingSupercomputerFloor, StartingSupercomputerColumn, StartingSupercomputerRow)
             };
         }
 

@@ -10,7 +10,8 @@ namespace DoorToHeaven.UI
 {
     /// <summary>
     /// Fenêtre PORTE DES ÉTOILES (étape 32, validé le 2026-12-23), ouverte par « COMPOSER LA PORTE ».
-    /// À gauche, les destinations disponibles (pour l'instant une liste fixe de 3) ; à droite, la destination choisie :
+    /// À gauche, les destinations disponibles (les destinations fixes, puis les adresses découvertes par les super-ordinateurs,
+    /// étape 35) ; à droite, la destination choisie :
     /// désignation, description et adresse (6 symboles et le point d'origine de la Terre, composés automatiquement).
     /// « PRÉPARER L'ÉQUIPE » ouvre ensuite la préparation de l'équipe, qui lance la mission.
     /// Le temps est en pause tant que la fenêtre (puis la préparation) est ouverte.
@@ -44,6 +45,7 @@ namespace DoorToHeaven.UI
         private readonly List<GameObject> destinationLines = new List<GameObject>();
         private readonly List<BaseRoomRecord> disabledRooms = new List<BaseRoomRecord>();
         private readonly List<int> dialSequence = new List<int>(GateGlyphs.AddressLength + 1);
+        private readonly List<IGateDestination> available = new List<IGateDestination>();
         private int selectedIndex;
         private int resumeSpeed = -1;
 
@@ -114,7 +116,8 @@ namespace DoorToHeaven.UI
                 resumeSpeed = clock.SpeedIndex;
                 clock.Pause();
             }
-            int count = settings.Destinations.Length;
+            CampaignDiscovery.GetAvailableDestinations(settings.Destinations, state, available);
+            int count = available.Count;
             selectedIndex = count > 0 ? Mathf.Clamp(selectedIndex, 0, count - 1) : 0;
             panel.SetActive(true);
             panel.transform.SetAsLastSibling();
@@ -136,7 +139,7 @@ namespace DoorToHeaven.UI
         private void Confirm()
         {
             CampaignState state = CampaignSession.Current;
-            GateDestination destination = GetSelected();
+            IGateDestination destination = GetSelected();
             if (state == null || destination == null || !IsGateOperational(state) || preparation == null)
             {
                 return;
@@ -152,10 +155,9 @@ namespace DoorToHeaven.UI
             Refresh();
         }
 
-        private GateDestination GetSelected()
+        private IGateDestination GetSelected()
         {
-            GateDestination[] destinations = settings != null ? settings.Destinations : null;
-            return destinations != null && selectedIndex >= 0 && selectedIndex < destinations.Length ? destinations[selectedIndex] : null;
+            return selectedIndex >= 0 && selectedIndex < available.Count ? available[selectedIndex] : null;
         }
 
         private void Refresh()
@@ -167,10 +169,10 @@ namespace DoorToHeaven.UI
             }
 
             UiList.Clear(destinationLines);
-            GateDestination[] destinations = settings.Destinations;
-            for (int i = 0; i < destinations.Length; i++)
+            CampaignDiscovery.GetAvailableDestinations(settings.Destinations, state, available);
+            for (int i = 0; i < available.Count; i++)
             {
-                GateDestination destination = destinations[i];
+                IGateDestination destination = available[i];
                 if (destination == null)
                 {
                     continue;
@@ -183,7 +185,7 @@ namespace DoorToHeaven.UI
                 UiList.AddRow(destinationLines, destinationTemplate, destinationsContent, text, selected ? null : () => Select(index), null);
             }
 
-            GateDestination chosen = GetSelected();
+            IGateDestination chosen = GetSelected();
             SetText(designationLabel, chosen != null ? chosen.Designation : "Aucune destination");
             SetText(descriptionLabel, chosen != null ? chosen.Description : string.Empty);
             GateGlyphs.GetDialSequence(chosen != null ? chosen.Address : null, dialSequence);

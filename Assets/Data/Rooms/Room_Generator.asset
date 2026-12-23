@@ -17,7 +17,7 @@ MonoBehaviour:
   description: "Produit l'\xE9nergie de la base. Chaque salle en consomme."
   capacity: 0
   capacityLabel: 
-  energy: 12
+  energy: 14
   buildCost: 200000
   buildDays: 6
   upkeep: 20000

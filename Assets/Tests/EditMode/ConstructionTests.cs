@@ -27,9 +27,10 @@ namespace DoorToHeaven.Tests
                 [RoomType.Barracks] = Room(RoomType.Barracks, 8, -2, 150000, 5),
                 [RoomType.Armory] = Room(RoomType.Armory, 0, -2, 120000, 4),
                 [RoomType.Infirmary] = Room(RoomType.Infirmary, 2, -2, 180000, 6),
-                [RoomType.Generator] = Room(RoomType.Generator, 0, 12, 200000, 6),
+                [RoomType.Generator] = Room(RoomType.Generator, 0, 14, 200000, 6),
                 [RoomType.GateRoom] = Room(RoomType.GateRoom, 0, -4, 0, 0),
-                [RoomType.CommandCenter] = Room(RoomType.CommandCenter, 0, -1, 0, 0)
+                [RoomType.CommandCenter] = Room(RoomType.CommandCenter, 0, -1, 0, 0),
+                [RoomType.Supercomputer] = Room(RoomType.Supercomputer, 0, -2, 160000, 5)
             };
         }
 
@@ -181,7 +182,7 @@ namespace DoorToHeaven.Tests
 
             Assert.AreEqual(ConstructionCheck.Ok, CampaignConstruction.TryDemolish(state, barracks, Find(RoomType.Barracks), Prices));
             Assert.AreEqual(1000000, state.budget, "Rien n'est rendu au lancement.");
-            Assert.AreEqual(6, state.facility.rooms.Count, "La salle reste en place pendant la démolition.");
+            Assert.AreEqual(7, state.facility.rooms.Count, "La salle reste en place pendant la démolition.");
             Assert.AreEqual(ConstructionCheck.Busy, CampaignConstruction.TryDemolish(state, barracks, Find(RoomType.Barracks), Prices), "Déjà en démolition.");
             Assert.AreEqual(ConstructionCheck.NotExcavated, CampaignConstruction.CheckCorridor(state, Prices, 0, 2, 1), "Emplacement encore occupé par la salle.");
 
@@ -193,7 +194,7 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual(1, completed.Count);
             Assert.AreEqual(ProjectKind.Demolish, completed[0].kind);
             Assert.AreEqual(1075000, state.budget, "50 % de 150 000 $ rendus à la fin.");
-            Assert.AreEqual(5, state.facility.rooms.Count);
+            Assert.AreEqual(6, state.facility.rooms.Count);
             Assert.AreEqual(BaseSlotKind.Excavated, BaseLayout.GetSlotKind(state.facility, 0, 2, 1), "On peut reconstruire à la place.");
             Assert.AreEqual("6 h", BaseConstruction.FormatDuration(Prices.DemolishHours));
         }
@@ -225,18 +226,18 @@ namespace DoorToHeaven.Tests
             var disabled = new List<BaseRoomRecord>();
 
             BaseRules.GetDisabledRooms(rooms, Find, disabled);
-            Assert.AreEqual(0, disabled.Count, "11 / 12 : tout fonctionne.");
+            Assert.AreEqual(0, disabled.Count, "13 / 14 : tout fonctionne.");
 
-            // Générateur à 8 : 11 consommés, il faut en couper 3 → infirmerie (−2) puis armurerie (−2).
-            catalog[RoomType.Generator] = Room(RoomType.Generator, 0, 8, 200000, 6);
+            // Générateur à 10 : 13 consommés, il faut en couper 3 → infirmerie (−2) puis armurerie (−2).
+            catalog[RoomType.Generator] = Room(RoomType.Generator, 0, 10, 200000, 6);
             BaseRules.GetDisabledRooms(rooms, Find, disabled);
             CollectionAssert.AreEqual(new[] { RoomType.Infirmary, RoomType.Armory }, disabled.ConvertAll(room => room.type));
             Assert.AreEqual(8, BaseRules.GetActiveCapacity(rooms, RoomType.Barracks, Find, disabled), "La caserne fonctionne encore.");
 
-            // Générateur à 4 : infirmerie, armurerie, caserne, commandement ; la porte reste.
+            // Générateur à 4 : infirmerie, armurerie, caserne, super-ordinateur (étape 35), commandement ; la porte reste.
             catalog[RoomType.Generator] = Room(RoomType.Generator, 0, 4, 200000, 6);
             BaseRules.GetDisabledRooms(rooms, Find, disabled);
-            CollectionAssert.AreEqual(new[] { RoomType.Infirmary, RoomType.Armory, RoomType.Barracks, RoomType.CommandCenter },
+            CollectionAssert.AreEqual(new[] { RoomType.Infirmary, RoomType.Armory, RoomType.Barracks, RoomType.Supercomputer, RoomType.CommandCenter },
                 disabled.ConvertAll(room => room.type));
             Assert.AreEqual(0, BaseRules.GetActiveCapacity(rooms, RoomType.Barracks, Find, disabled), "Caserne désactivée : plus de lits.");
             Assert.IsTrue(BaseRules.HasActiveRoom(rooms, RoomType.GateRoom, disabled));
@@ -246,7 +247,7 @@ namespace DoorToHeaven.Tests
             BaseRules.GetDisabledRooms(rooms, Find, disabled);
             Assert.AreEqual(RoomType.GateRoom, disabled[disabled.Count - 1].type);
             Assert.IsFalse(BaseRules.HasActiveRoom(rooms, RoomType.GateRoom, disabled), "Plus de départ en mission.");
-            Assert.AreEqual("<color=#FF7F6E>(5 salles désactivées)</color>", BaseRules.FormatShortage(disabled.Count));
+            Assert.AreEqual("<color=#FF7F6E>(6 salles désactivées)</color>", BaseRules.FormatShortage(disabled.Count));
         }
 
         [Test]
@@ -257,8 +258,8 @@ namespace DoorToHeaven.Tests
             rooms.Add(extraBarracks);
             var disabled = new List<BaseRoomRecord>();
 
-            // 13 consommés, générateur à 8 : infirmerie, armurerie, puis la caserne construite en dernier.
-            catalog[RoomType.Generator] = Room(RoomType.Generator, 0, 8, 200000, 6);
+            // 15 consommés, générateur à 10 : infirmerie, armurerie, puis la caserne construite en dernier.
+            catalog[RoomType.Generator] = Room(RoomType.Generator, 0, 10, 200000, 6);
             BaseRules.GetDisabledRooms(rooms, Find, disabled);
             Assert.AreEqual(3, disabled.Count);
             Assert.AreSame(extraBarracks, disabled[2]);

@@ -39,12 +39,12 @@ namespace DoorToHeaven.BaseManagement
 
         /// <summary>
         /// Ordre d'arrêt des salles quand l'énergie manque (validé le 2026-12-22) : infirmerie, armurerie, caserne,
-        /// salle de commandement, et enfin salle de la porte. Le générateur ne s'arrête jamais.
+        /// super-ordinateur (étape 35), salle de commandement, et enfin salle de la porte. Le générateur ne s'arrête jamais.
         /// Un type de salle absent de cette liste (salles à venir) s'arrête avant l'infirmerie.
         /// </summary>
         public static readonly RoomType[] ShutdownOrder =
         {
-            RoomType.Infirmary, RoomType.Armory, RoomType.Barracks, RoomType.CommandCenter, RoomType.GateRoom
+            RoomType.Infirmary, RoomType.Armory, RoomType.Barracks, RoomType.Supercomputer, RoomType.CommandCenter, RoomType.GateRoom
         };
 
         /// <summary>
@@ -138,6 +138,24 @@ namespace DoorToHeaven.BaseManagement
                 }
             }
             return total;
+        }
+
+        /// <summary>Plus de lettres que ça sur une salle d'une seule case : le nom déborderait sur les salles voisines.</summary>
+        public const int MaxSingleSlotLabelLength = 12;
+
+        /// <summary>
+        /// Nom affiché au-dessus d'une salle, en majuscules. Sur une salle d'une seule case, un nom trop long passe à la ligne
+        /// après le trait d'union (« SUPER-\nORDINATEUR ») pour ne pas déborder sur les salles voisines.
+        /// </summary>
+        public static string FormatRoomLabel(string displayName, int widthInSlots)
+        {
+            string label = (displayName ?? string.Empty).ToUpperInvariant();
+            int hyphen = label.IndexOf('-');
+            if (widthInSlots <= 1 && label.Length > MaxSingleSlotLabelLength && hyphen > 0 && hyphen < label.Length - 1)
+            {
+                return label.Substring(0, hyphen + 1) + "\n" + label.Substring(hyphen + 1);
+            }
+            return label;
         }
 
         /// <summary>« Énergie : 11 / 12 » (consommée / produite).</summary>

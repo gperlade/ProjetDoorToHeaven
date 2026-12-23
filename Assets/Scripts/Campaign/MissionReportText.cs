@@ -113,6 +113,12 @@ namespace DoorToHeaven.Campaign
                 builder.Append("• ").Append(FormatSoldier(state, report, id, rules, beds, progression)).Append('\n');
             }
             builder.Append('\n').Append(FormatConfidence(report));
+            if (report.discoveredAddresses != null && report.discoveredAddresses.Count > 0)
+            {
+                // Étape 35 : adresses trouvées par les super-ordinateurs pendant la mission.
+                builder.Append(report.discoveredAddresses.Count > 1 ? "\nNouvelles adresses : " : "\nNouvelle adresse : ")
+                    .Append(string.Join(", ", report.discoveredAddresses)).Append(" (fenêtre de la porte)");
+            }
             return builder.ToString();
         }
     }

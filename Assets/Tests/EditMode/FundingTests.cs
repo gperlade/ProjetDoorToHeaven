@@ -10,7 +10,7 @@ namespace DoorToHeaven.Tests
     /// <summary>
     /// Tests du budget (étape 29) : confiance du gouvernement, bilan mensuel (financement, entretien, solde),
     /// missions, budget négatif et fin de campagne, bilan pendant une mission, anciennes sauvegardes, textes.
-    /// Base de départ : entretien 130 000 $ par mois ; 6 soldats à 5 000 $ ; financement de base 600 000 $, confiance 60 %.
+    /// Base de départ : entretien 145 000 $ par mois (super-ordinateur de l'étape 35 compris) ; 6 soldats à 5 000 $ ; financement de base 600 000 $, confiance 60 %.
     /// </summary>
     public sealed class FundingTests
     {
@@ -25,9 +25,10 @@ namespace DoorToHeaven.Tests
                 [RoomType.Barracks] = Room(RoomType.Barracks, -2, 10000),
                 [RoomType.Armory] = Room(RoomType.Armory, -2, 10000),
                 [RoomType.Infirmary] = Room(RoomType.Infirmary, -2, 15000),
-                [RoomType.Generator] = Room(RoomType.Generator, 12, 20000),
+                [RoomType.Generator] = Room(RoomType.Generator, 14, 20000),
                 [RoomType.GateRoom] = Room(RoomType.GateRoom, -4, 50000),
-                [RoomType.CommandCenter] = Room(RoomType.CommandCenter, -1, 25000)
+                [RoomType.CommandCenter] = Room(RoomType.CommandCenter, -1, 25000),
+                [RoomType.Supercomputer] = Room(RoomType.Supercomputer, -2, 15000)
             };
         }
 
@@ -94,10 +95,10 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual(2027, report.year);
             Assert.AreEqual(1, report.month);
             Assert.AreEqual(360000, report.funding, "60 % de 600 000 $.");
-            Assert.AreEqual(130000, report.UpkeepTotal);
+            Assert.AreEqual(145000, report.UpkeepTotal);
             Assert.AreEqual(30000, report.pay, "6 soldats à 5 000 $.");
-            Assert.AreEqual(200000, report.Balance);
-            Assert.AreEqual(1200000, state.budget);
+            Assert.AreEqual(185000, report.Balance);
+            Assert.AreEqual(1185000, state.budget);
             Assert.AreEqual("1 mars 2027", CampaignRules.FormatDate(CampaignFunding.GetNextFundingDate(state)));
 
             AdvanceDays(state, 28, rules);
@@ -138,7 +139,7 @@ namespace DoorToHeaven.Tests
             CampaignState state = NewState(100000, rules);
 
             AdvanceDays(state, 31, rules);
-            Assert.AreEqual(-60000, state.budget);
+            Assert.AreEqual(-75000, state.budget);
             Assert.AreEqual(1, state.negativeReports);
             Assert.IsFalse(state.campaignLost);
             var prices = new ConstructionPrices(50000, 48, 25000, 24, 50, 6);
@@ -159,11 +160,11 @@ namespace DoorToHeaven.Tests
             CampaignState state = NewState(0, rules);
             state.budget = -300000; // une nouvelle partie ne peut pas commencer en négatif
             AdvanceDays(state, 31, rules);
-            Assert.AreEqual(-100000, state.budget);
+            Assert.AreEqual(-115000, state.budget);
             Assert.AreEqual(1, state.negativeReports);
 
             AdvanceDays(state, 28, rules);
-            Assert.AreEqual(100000, state.budget);
+            Assert.AreEqual(70000, state.budget);
             Assert.AreEqual(0, state.negativeReports, "Un bilan positif remet le compte à zéro.");
             Assert.IsFalse(state.campaignLost);
         }
@@ -186,7 +187,7 @@ namespace DoorToHeaven.Tests
 
             CampaignState copy = JsonUtility.FromJson<CampaignState>(JsonUtility.ToJson(state));
             Assert.AreEqual(1, copy.pendingReports.Count, "Le bilan non lu est sauvegardé.");
-            Assert.AreEqual(130000, copy.pendingReports[0].UpkeepTotal);
+            Assert.AreEqual(145000, copy.pendingReports[0].UpkeepTotal);
         }
 
         [Test]
@@ -216,8 +217,8 @@ namespace DoorToHeaven.Tests
             StringAssert.Contains("Financement (60 % du financement de base) : +360 000 $", text);
             StringAssert.Contains("GateRoom × 1 : −50 000 $", text);
             StringAssert.Contains("Solde des soldats (6) : −30 000 $", text);
-            StringAssert.Contains("Bilan du mois : +200 000 $", text);
-            StringAssert.Contains("Budget : 1 000 000 $ → 1 200 000 $", text);
+            StringAssert.Contains("Bilan du mois : +185 000 $", text);
+            StringAssert.Contains("Budget : 1 000 000 $ → 1 185 000 $", text);
 
             report.negativeReports = 1;
             StringAssert.Contains("Un nouveau bilan négatif mettra fin à la campagne.", CampaignFunding.FormatReport(report, null, 2));

@@ -11,7 +11,9 @@ namespace DoorToHeaven.BaseManagement
         Infirmary = 2,
         Generator = 3,
         GateRoom = 4,
-        CommandCenter = 5
+        CommandCenter = 5,
+        /// <summary>Super-ordinateur (étape 35) : calcule de nouvelles adresses de la porte.</summary>
+        Supercomputer = 6
     }
 
     /// <summary>

@@ -64,7 +64,7 @@ namespace DoorToHeaven.UI
         private bool choosing;
         private EquipmentSlot choosingSlot;
         private string lastMessage = string.Empty;
-        private GateDestination destination;
+        private IGateDestination destination;
 
         /// <summary>Prévient que l'équipe, l'équipement ou le budget ont changé.</summary>
         public event Action Changed;
@@ -162,7 +162,7 @@ namespace DoorToHeaven.UI
         /// Ouvre la fenêtre pour partir vers cette destination. speedToResume : vitesse du temps à rendre à la fermeture
         /// (celle d'avant la fenêtre de la porte, qui a déjà mis le temps en pause) ; −1 pour lire la vitesse actuelle.
         /// </summary>
-        public void Open(GateDestination target, int speedToResume)
+        public void Open(IGateDestination target, int speedToResume)
         {
             CampaignState state = CampaignSession.Current;
             if (state == null || settings == null || panel == null || BaseClock.IsBlocked(state))

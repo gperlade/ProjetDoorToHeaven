@@ -79,11 +79,13 @@ namespace DoorToHeaven.EditorTools
         }
 
         /// <summary>
-        /// Les 6 fiches de salles (valeurs proposées le 2026-12-22, modifiables dans l'Inspector).
+        /// Les 7 fiches de salles (valeurs proposées le 2026-12-22, modifiables dans l'Inspector).
         /// Prix et durées de construction (étape 28) : caserne 150 000 $ / 5 j, armurerie 120 000 $ / 4 j,
         /// infirmerie 180 000 $ / 6 j, générateur 200 000 $ / 6 j ; la porte et le commandement ne se construisent pas.
         /// Entretien mensuel (étape 29) : caserne et armurerie 10 000 $, infirmerie 15 000 $, générateur 20 000 $,
         /// porte 50 000 $, commandement 25 000 $.
+        /// Étape 35 : super-ordinateur 160 000 $ / 5 j, énergie −2, entretien 15 000 $ ; générateur porté à +14 (au lieu de +12)
+        /// pour que la base de départ, avec son super-ordinateur, ait encore 1 point d'énergie libre (13 / 14).
         /// </summary>
         internal static RoomData[] GetOrCreateRooms()
         {
@@ -102,13 +104,16 @@ namespace DoorToHeaven.EditorTools
                     2, "lits", -2, 180000, 6, 15000, new Color(0.55f, 0.62f, 0.66f), root => BuildInfirmary(root, colors)),
                 GetOrCreateRoom(RoomType.Generator, "Générateur",
                     "Produit l'énergie de la base. Chaque salle en consomme.",
-                    0, string.Empty, 12, 200000, 6, 20000, new Color(0.40f, 0.34f, 0.22f), root => BuildGenerator(root, colors)),
+                    0, string.Empty, 14, 200000, 6, 20000, new Color(0.40f, 0.34f, 0.22f), root => BuildGenerator(root, colors)),
                 GetOrCreateRoom(RoomType.GateRoom, "Salle de la porte",
                     "La porte des étoiles : départ et retour des missions.",
                     0, string.Empty, -4, 0, 0, 50000, new Color(0.30f, 0.33f, 0.40f), root => BuildGateRoom(root, colors)),
                 GetOrCreateRoom(RoomType.CommandCenter, "Salle de commandement",
                     "Composition des adresses, suivi des missions, rapports et budget.",
-                    0, string.Empty, -1, 0, 0, 25000, new Color(0.25f, 0.32f, 0.38f), root => BuildCommandCenter(root, colors))
+                    0, string.Empty, -1, 0, 0, 25000, new Color(0.25f, 0.32f, 0.38f), root => BuildCommandCenter(root, colors)),
+                GetOrCreateRoom(RoomType.Supercomputer, "Super-ordinateur",
+                    "Calcule de nouvelles adresses de la porte. Plusieurs super-ordinateurs calculent plus vite.",
+                    0, string.Empty, -2, 160000, 5, 15000, new Color(0.20f, 0.24f, 0.30f), root => BuildSupercomputer(root, colors))
             };
         }
 
@@ -473,6 +478,26 @@ namespace DoorToHeaven.EditorTools
             {
                 Box(root, "Floodlight", new Vector3(x, FloorTop + 1f, z), new Vector3(0.4f, 2f, 0.4f), colors.DarkMetal);
                 Box(root, "FloodlightLamp", new Vector3(x, FloorTop + 2.05f, z), new Vector3(0.6f, 0.2f, 0.6f), colors.Glow);
+            }
+        }
+
+        /// <summary>Salle de 6 × 6 m : deux rangées de baies de calcul de part et d'autre de l'allée qui relie les deux portes.</summary>
+        private static void BuildSupercomputer(GameObject root, Palette colors)
+        {
+            foreach ((float x, float innerFace) in new[] { (1.3f, 1.77f), (4.7f, 4.23f) })
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    float z = 1.5f + i * 1.5f;
+                    Box(root, "Rack", new Vector3(x, FloorTop + 1.0f, z), new Vector3(0.9f, 2.0f, 1.2f), colors.DarkMetal);
+                    // Voyants lumineux sur la face qui donne sur l'allée.
+                    for (int light = 0; light < 4; light++)
+                    {
+                        Box(root, "RackLights", new Vector3(innerFace, FloorTop + 0.5f + light * 0.4f, z), new Vector3(0.04f, 0.08f, 0.9f),
+                            light % 2 == 0 ? colors.Screen : colors.Glow);
+                    }
+                }
+                Box(root, "CableTray", new Vector3(x, FloorTop + 2.1f, 3f), new Vector3(0.5f, 0.12f, 4.4f), colors.Metal);
             }
         }
 

@@ -13,6 +13,8 @@ namespace DoorToHeaven.BaseManagement
     /// tant que le bilan n'a pas été lu, ou si la campagne est perdue.
     /// Les blessés guérissent avec le temps (étape 33) : un message s'affiche, sans pause (réglage pauseOnHealed des réglages de campagne).
     /// Au retour de mission, le temps reste arrêté tant que le rapport de mission n'a pas été lu.
+    /// Les super-ordinateurs calculent de nouvelles adresses (étape 35) : le temps se met en pause quand une adresse est trouvée
+    /// (réglage pauseOnAddressFound des réglages de campagne).
     /// La partie est sauvegardée à chaque chantier terminé, à chaque bilan et quand le jeu est quitté.
     /// </summary>
     [DisallowMultipleComponent]
@@ -35,6 +37,7 @@ namespace DoorToHeaven.BaseManagement
         private readonly List<BaseProject> completedBuffer = new List<BaseProject>();
         private readonly List<SoldierRecord> arrivedBuffer = new List<SoldierRecord>();
         private readonly List<SoldierRecord> healedBuffer = new List<SoldierRecord>();
+        private readonly List<DiscoveredAddress> discoveredBuffer = new List<DiscoveredAddress>();
         private float pendingHours;
 
         /// <summary>Vitesse choisie (index dans HoursPerSecond).</summary>
@@ -52,6 +55,9 @@ namespace DoorToHeaven.BaseManagement
 
         /// <summary>Prévient que des soldats viennent de guérir (la liste n'est valable que pendant l'appel).</summary>
         public event Action<IReadOnlyList<SoldierRecord>> SoldiersHealed;
+
+        /// <summary>Prévient que des adresses viennent d'être trouvées (la liste n'est valable que pendant l'appel).</summary>
+        public event Action<IReadOnlyList<DiscoveredAddress>> AddressesDiscovered;
 
         /// <summary>Prévient qu'un bilan mensuel attend d'être lu (CampaignState.pendingReports).</summary>
         public event Action FundingReportReady;
@@ -110,15 +116,19 @@ namespace DoorToHeaven.BaseManagement
             }
             pendingHours -= hours;
 
-            // Heure par heure : on s'arrête à la première heure où un chantier se termine, une recrue arrive ou un bilan tombe.
+            // Heure par heure : on s'arrête à la première heure où un chantier se termine, une recrue arrive, un soldat guérit,
+            // une adresse est trouvée ou un bilan tombe.
             completedBuffer.Clear();
             arrivedBuffer.Clear();
             healedBuffer.Clear();
+            discoveredBuffer.Clear();
             FundingRules funding = settings != null ? settings.FundingRules : null;
             MedicalRules medical = settings != null ? settings.MedicalRules : null;
-            for (int i = 0; i < hours && completedBuffer.Count == 0 && arrivedBuffer.Count == 0 && healedBuffer.Count == 0 && !IsBlocked(state); i++)
+            DiscoveryRules discovery = settings != null ? settings.DiscoveryRules : null;
+            for (int i = 0; i < hours && completedBuffer.Count == 0 && arrivedBuffer.Count == 0 && healedBuffer.Count == 0
+                && discoveredBuffer.Count == 0 && !IsBlocked(state); i++)
             {
-                CampaignRules.AdvanceHours(state, 1, completedBuffer, funding, arrivedBuffer, medical, healedBuffer);
+                CampaignRules.AdvanceHours(state, 1, completedBuffer, funding, arrivedBuffer, medical, healedBuffer, discovery, discoveredBuffer);
             }
             TimeAdvanced?.Invoke();
 
@@ -137,6 +147,16 @@ namespace DoorToHeaven.BaseManagement
                 }
                 Save();
                 SoldiersHealed?.Invoke(healedBuffer);
+            }
+
+            if (discoveredBuffer.Count > 0)
+            {
+                if (settings == null || settings.PauseOnAddressFound)
+                {
+                    Pause();
+                }
+                Save();
+                AddressesDiscovered?.Invoke(discoveredBuffer);
             }
 
             if (completedBuffer.Count == 0 && arrivedBuffer.Count == 0)

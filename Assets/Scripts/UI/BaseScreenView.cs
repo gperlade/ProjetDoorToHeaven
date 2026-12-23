@@ -100,6 +100,7 @@ namespace DoorToHeaven.UI
             CampaignRecruitment.EnsureCandidates(CampaignSession.Current, settings.RecruitmentRules);
             // Sauvegarde d'avant l'étape 31 : stock de départ, soldats équipés, équipe remplie.
             CampaignArmory.EnsureArmory(CampaignSession.Current, settings.ArmoryRules);
+            CampaignDiscovery.EnsureDiscovery(CampaignSession.Current); // ancienne sauvegarde : super-ordinateur de départ (étape 35)
             CampaignArmory.EnsureSquad(CampaignSession.Current, settings.MissionSquadSize);
         }
 

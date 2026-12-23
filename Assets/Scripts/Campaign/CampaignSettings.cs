@@ -88,8 +88,18 @@ namespace DoorToHeaven.Campaign
         [SerializeField] private ArmoryCatalog armoryCatalog;
 
         [Header("Porte des étoiles (étape 32)")]
-        [Tooltip("Destinations proposées par l'écran de la porte. Pour l'instant une liste fixe ; une mécanique de découverte des adresses viendra plus tard.")]
+        [Tooltip("Destinations fixes proposées par l'écran de la porte. Les super-ordinateurs en découvrent d'autres (étape 35).")]
         [SerializeField] private GateDestination[] destinations = Array.Empty<GateDestination>();
+
+        [Header("Découverte des adresses (étape 35)")]
+        [Tooltip("Heures de calcul d'un seul super-ordinateur pour trouver une adresse (240 = 10 jours). Avec 2 super-ordinateurs actifs, 2 fois plus vite.")]
+        [SerializeField, Min(1)] private int hoursPerAddress = 240;
+        [Tooltip("Mettre le temps en pause quand une adresse est trouvée. Sera réglable plus tard dans le menu des options.")]
+        [SerializeField] private bool pauseOnAddressFound = true;
+        [Tooltip("Environnements tirés au hasard pour décrire une planète découverte (vide : liste proposée par le jeu).")]
+        [SerializeField] private string[] discoveryEnvironments = Array.Empty<string>();
+        [Tooltip("Détails tirés au hasard pour décrire une planète découverte (vide : liste proposée par le jeu).")]
+        [SerializeField] private string[] discoveryDetails = Array.Empty<string>();
 
         [Header("Soins (étape 33)")]
         [Tooltip("Durée des soins par PV manquant au retour de mission, en heures (avec un lit d'infirmerie).")]
@@ -143,6 +153,14 @@ namespace DoorToHeaven.Campaign
         private RecruitmentRules recruitmentRules;
         private MedicalRules medicalRules;
         private ProgressionRules progressionRules;
+        private DiscoveryRules discoveryRules;
+
+        /// <summary>Règles de la découverte des adresses (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
+        public DiscoveryRules DiscoveryRules => discoveryRules ??= new DiscoveryRules(hoursPerAddress, FindRoom, discoveryEnvironments,
+            discoveryDetails, destinations);
+
+        /// <summary>Mettre le temps en pause quand une adresse est trouvée (réglage du futur menu des options).</summary>
+        public bool PauseOnAddressFound => pauseOnAddressFound;
 
         public ProgressionSettings Progression => progression;
 
@@ -212,7 +230,7 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>Scène de la mission d'une destination (celle des réglages si la destination n'en précise pas).</summary>
-        public string GetMissionScene(GateDestination destination)
+        public string GetMissionScene(IGateDestination destination)
         {
             return destination != null && !string.IsNullOrEmpty(destination.SceneName) ? destination.SceneName : missionScene;
         }
@@ -221,6 +239,7 @@ namespace DoorToHeaven.Campaign
         public void SetDestinations(GateDestination[] list)
         {
             destinations = list ?? Array.Empty<GateDestination>();
+            discoveryRules = null;
         }
 
         public void SetArmoryCatalog(ArmoryCatalog catalog)
@@ -260,6 +279,7 @@ namespace DoorToHeaven.Campaign
             recruitmentRules = null;
             armoryRules = null;
             medicalRules = null;
+            discoveryRules = null;
             progressionRules = null;
         }
 

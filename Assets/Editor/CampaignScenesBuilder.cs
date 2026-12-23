@@ -155,6 +155,21 @@ namespace DoorToHeaven.EditorTools
             RoomData[] rooms = BaseVisualsBuilder.GetOrCreateRooms();
             if (settings.Rooms != null && settings.Rooms.Length > 0)
             {
+                // Types de salles ajoutés depuis (super-ordinateur, étape 35) : ajoutés à la liste, les fiches présentes sont gardées.
+                var list = new List<RoomData>(settings.Rooms);
+                foreach (RoomData room in rooms)
+                {
+                    if (room != null && settings.FindRoom(room.Type) == null)
+                    {
+                        list.Add(room);
+                        Debug.Log(LogPrefix + "Salle ajoutée aux réglages de campagne : " + room.DisplayName);
+                    }
+                }
+                if (list.Count != settings.Rooms.Length)
+                {
+                    settings.SetRooms(list.ToArray());
+                    EditorUtility.SetDirty(settings);
+                }
                 AssetDatabase.SaveAssets();
                 return;
             }
@@ -538,7 +553,7 @@ namespace DoorToHeaven.EditorTools
 
             // Droite : fiche de la salle sélectionnée (cachée sans sélection).
             RectTransform roomPanel = CombatTestSceneBuilder.CreateUiPanel("RoomPanel", root, uiLayer, new Vector2(1f, 1f),
-                new Vector2(-margin, -margin - 166f), new Vector2(430f, 330f), panelColor);
+                new Vector2(-margin, -margin - 166f), new Vector2(430f, 420f), panelColor); // 420 : place pour la fiche du super-ordinateur
             Text roomTitle = CombatTestSceneBuilder.CreateUiText("RoomTitle", roomPanel, uiLayer, font, 26, FontStyle.Bold, TextAnchor.UpperLeft, string.Empty);
             CombatTestSceneBuilder.StretchInParent(roomTitle.rectTransform, new Vector2(22f, 0f), new Vector2(-22f, -14f));
             Text roomDetails = CombatTestSceneBuilder.CreateUiText("RoomDetails", roomPanel, uiLayer, font, 21, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
@@ -639,7 +654,7 @@ namespace DoorToHeaven.EditorTools
                 clock, construction, personnel, preparation);
             root.gameObject.AddComponent<BaseFloorHud>().Configure(floors, floorLabel, upButton, downButton);
             root.gameObject.AddComponent<RoomDetailsHud>().Configure(selection, roomPanel.gameObject, roomTitle, roomDetails,
-                settings, construction, demolish, demolishLabel);
+                settings, construction, demolish, demolishLabel, clock);
             root.gameObject.AddComponent<ClockHud>().Configure(clock, speedButtons, SecondaryButtonColor, ActiveSpeedColor);
             root.gameObject.AddComponent<ProjectsHud>().Configure(clock, construction, baseView, projects, projectMessage, personnel, settings);
             root.gameObject.AddComponent<BuildMenuHud>().Configure(settings, construction, build, buildLabel, buildList.gameObject,

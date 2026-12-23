@@ -6,10 +6,10 @@ namespace DoorToHeaven.Campaign
     /// <summary>
     /// Destination de la porte (étape 32) : désignation de la planète (« G3X-219 »), description, adresse de 6 symboles
     /// et scène de la mission. Pour l'instant, la liste des destinations est fixe (3 destinations dans CampaignSettings) ;
-    /// une mécanique de découverte des adresses viendra plus tard.
+    /// les super-ordinateurs en découvrent d'autres (étape 35, DiscoveredAddress).
     /// </summary>
     [CreateAssetMenu(fileName = "Destination", menuName = "Door to Heaven/Campaign/Gate Destination")]
-    public sealed class GateDestination : ScriptableObject
+    public sealed class GateDestination : ScriptableObject, IGateDestination
     {
         [Tooltip("Désignation de la planète, sur le modèle « G3X-219 ».")]
         [SerializeField] private string designation = "G0X-000";

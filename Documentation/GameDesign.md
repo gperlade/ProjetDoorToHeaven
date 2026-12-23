@@ -541,10 +541,10 @@ Vision d'ensemble et étapes : DevelopmentPlan.md, Phase 8.
 - Caméra : les mêmes touches qu'en combat (ZQSD ou clic molette, molette pour le zoom, A/E pour tourner par quart de tour), limitée à l'étage.
 - Chaque étage : 8 × 5 emplacements. La rangée du milieu est un couloir, avec un ascenseur et un escalier qui relient les étages (l'escalier servira peut-être plus tard). Les emplacements libres sont de la roche à creuser.
 - Tailles des salles : salle de la porte 2 × 2, salle de commandement 2 × 1, les autres 1 × 1.
-- Disposition de départ : étage 1 caserne, armurerie, infirmerie ; étage 2 générateur ; étage 3 salle de la porte et salle de commandement à côté.
+- Disposition de départ : étage 1 caserne, armurerie, infirmerie ; étage 2 générateur et super-ordinateur à côté (étape 35) ; étage 3 salle de la porte et salle de commandement à côté.
 - Intérieurs simplifiés en formes simples : lits superposés, râteliers et caisses, lits médicaux, réacteur, anneau de la porte avec rampe, postes de contrôle et table de briefing. Murs bas pour voir l'intérieur ; nom de la salle au-dessus.
 - Clic sur une salle : cadre lumineux et fiche (rôle, taille, étage, capacité, énergie).
-- Valeurs proposées (modifiables dans les fiches `Assets/Data/Rooms`) : caserne 8 lits, énergie −2 ; armurerie −2 ; infirmerie 2 lits, −2 ; générateur +12 ; salle de la porte −4 ; commandement −1. Total au départ : 11 / 12. L'effet de l'énergie (limite ou simple information) sera décidé avec la construction.
+- Valeurs proposées (modifiables dans les fiches `Assets/Data/Rooms`) : caserne 8 lits, énergie −2 ; armurerie −2 ; infirmerie 2 lits, −2 ; générateur +14 (+12 jusqu'à l'étape 35) ; salle de la porte −4 ; commandement −1 ; super-ordinateur −2. Total au départ : 13 / 14. L'effet de l'énergie (limite ou simple information) sera décidé avec la construction.
 - Interface : la vue 3D remplace l'écran provisoire. En haut au milieu, « COMPOSER LA PORTE » (départ en mission) et l'équipe ; en haut à gauche, date, budget, énergie et lits (« Lits : 6 / 8 ») ; à gauche, les soldats ; en haut à droite, l'étage ; à droite, la fiche de la salle ; en bas à droite, le rapport ; en bas à gauche, le menu principal.
 
 ### Construction (validé le 2026-12-22)
@@ -554,7 +554,7 @@ Vision d'ensemble et étapes : DevelopmentPlan.md, Phase 8.
 - Couloirs : constructibles, sur un emplacement creusé voisin d'un couloir, de l'ascenseur ou de l'escalier. Ils prolongent la circulation.
 - Salles : sur des emplacements creusés, dont au moins un touche un couloir (ou l'ascenseur, l'escalier), ou une salle du même type, construite ou en chantier : deux casernes côte à côte communiquent directement (validé le 2026-12-22). Une même salle peut être construite plusieurs fois ; la salle de la porte et la salle de commandement sont uniques (ni construites une deuxième fois, ni démolies). D'autres types de salles viendront.
 - Énergie : une salle qui consomme de l'énergie est refusée s'il n'en reste pas assez (les salles en chantier comptent déjà) ; le générateur se construit toujours. Un générateur en chantier ne produit rien avant d'être terminé.
-- Manque d'énergie (par exemple après la démolition d'un générateur ; validé le 2026-12-22) : tant que la consommation dépasse la production, des salles sont désactivées dans cet ordre : infirmerie, armurerie, caserne, salle de commandement, et enfin salle de la porte (le générateur ne l'est jamais). Pour un même type, la salle construite en dernier est désactivée la première. Une salle désactivée ne consomme plus et ne fonctionne plus : elle est grisée avec la mention « DÉSACTIVÉE », sa fiche l'indique, les lits d'une caserne désactivée ne comptent pas, et sans salle de la porte active on ne peut pas partir en mission. La ligne d'énergie l'indique en rouge (« (2 salles désactivées) »). Les salles se rallument d'elles-mêmes quand l'énergie revient.
+- Manque d'énergie (par exemple après la démolition d'un générateur ; validé le 2026-12-22) : tant que la consommation dépasse la production, des salles sont désactivées dans cet ordre : infirmerie, armurerie, caserne, super-ordinateur (validé le 2026-12-23), salle de commandement, et enfin salle de la porte (le générateur ne l'est jamais). Pour un même type, la salle construite en dernier est désactivée la première. Une salle désactivée ne consomme plus et ne fonctionne plus : elle est grisée avec la mention « DÉSACTIVÉE », sa fiche l'indique, les lits d'une caserne désactivée ne comptent pas, et sans salle de la porte active on ne peut pas partir en mission. La ligne d'énergie l'indique en rouge (« (2 salles désactivées) »). Les salles se rallument d'elles-mêmes quand l'énergie revient.
 - Pas de limite au nombre de chantiers en même temps. Le prix est payé au lancement du chantier ; un chantier (démolition comprise) ne peut pas être annulé.
 - Démolir une salle (bouton DÉMOLIR de sa fiche, avec validation) prend 6 heures. Pendant ce temps, la salle est remplacée par un chantier « Démolition » (elle compte encore pour l'énergie et les lits) ; à la fin, 50 % de son prix est rendu et ses emplacements redeviennent creusés.
 - Interface : bouton **CONSTRUIRE** en bas au milieu, qui ouvre la liste (couloir, puis chaque salle avec prix, durée et énergie). Un choix affiche un cadre vert (possible) ou rouge (impossible, avec la raison) sous la souris ; clic gauche pour lancer le chantier, clic droit ou Échap pour annuler (le bouton devient ANNULER). Le mode couloir reste actif après un clic, pour en poser plusieurs ; une salle posée termine le placement. Pas de validation pour un couloir ou une salle (seulement pour creuser et démolir).
@@ -571,6 +571,7 @@ Vision d'ensemble et étapes : DevelopmentPlan.md, Phase 8.
 | Armurerie | 120 000 $ | 4 jours |
 | Infirmerie | 180 000 $ | 6 jours |
 | Générateur | 200 000 $ | 6 jours |
+| Super-ordinateur | 160 000 $ | 5 jours |
 | Démolition | rend 50 % du prix (à la fin) | 6 heures |
 
 ### Budget (validé le 2026-12-22)
@@ -593,9 +594,10 @@ Vision d'ensemble et étapes : DevelopmentPlan.md, Phase 8.
 | Entretien : caserne, armurerie | 10 000 $ par mois chacune |
 | Entretien : infirmerie / générateur | 15 000 $ / 20 000 $ par mois |
 | Entretien : salle de la porte / commandement | 50 000 $ / 25 000 $ par mois |
+| Entretien : super-ordinateur (étape 35) | 15 000 $ par mois |
 | Bilans négatifs d'affilée avant la fin | 2 |
 
-Au départ : 360 000 $ − 130 000 $ d'entretien − 30 000 $ de solde = **+200 000 $ par mois**.
+Au départ : 360 000 $ − 145 000 $ d'entretien − 30 000 $ de solde = **+185 000 $ par mois** (+200 000 $ avant le super-ordinateur de l'étape 35).
 
 ### Personnel et recrutement (validé le 2026-12-22)
 
@@ -633,7 +635,7 @@ Au départ : 360 000 $ − 130 000 $ d'entretien − 30 000 $ de solde = **+200 
 ### Porte des étoiles (validé le 2026-12-23)
 
 - **COMPOSER LA PORTE** ouvre la fenêtre **PORTE DES ÉTOILES** ; le temps est en pause. Ordre : choix de la destination, puis **PRÉPARER L'ÉQUIPE** (fenêtre de préparation de l'équipe), puis **LANCER LA MISSION**. **FERMER** ou Échap referme la fenêtre.
-- On choisit une destination dans la **liste des missions disponibles**. Le joueur ne compose pas l'adresse lui-même : elle est composée automatiquement. Pour l'instant, la liste contient **toujours les 3 mêmes destinations**. Plus tard, les destinations possibles seront calculées par une autre mécanique, comme dans la série : quelques adresses connues au départ et de nouvelles adresses transmises par le commandement chaque mois (voir le plan de développement).
+- On choisit une destination dans la **liste des missions disponibles**. Le joueur ne compose pas l'adresse lui-même : elle est composée automatiquement. La liste contient les 3 destinations de départ, puis les adresses découvertes par les super-ordinateurs (voir « Découverte des adresses »).
 - Chaque destination a une **désignation** au format de la série, avec un **G** à la place du P (« G3X-219 »), une description et une **adresse** : 6 symboles, puis le **point d'origine de la Terre** en 7e position (case dorée).
 - Les **39 symboles** sont ceux de la porte de la Voie lactée dans la série, dans le même ordre : 1 Terre (point d'origine), 2 Coupe, 3 Vierge, 4 Bouvier, 5 Centaure, 6 Balance, 7 Tête du Serpent, 8 Règle, 9 Scorpion, 10 Couronne australe, 11 Écu de Sobieski, 12 Sagittaire, 13 Aigle, 14 Microscope, 15 Capricorne, 16 Poisson austral, 17 Petit Cheval, 18 Verseau, 19 Pégase, 20 Sculpteur, 21 Poissons, 22 Andromède, 23 Triangle, 24 Bélier, 25 Persée, 26 Baleine, 27 Taureau, 28 Cocher, 29 Éridan, 30 Orion, 31 Petit Chien, 32 Licorne, 33 Gémeaux, 34 Hydre, 35 Lynx, 36 Cancer, 37 Sextant, 38 Petit Lion, 39 Lion. Leurs icônes sont dessinées par le jeu : les étoiles de chaque constellation reliées par des traits, et une pyramide surmontée d'un soleil pour la Terre.
 - Les 3 destinations actuelles : **G3X-219** (forêt tempérée, ancien poste avancé), **G2R-604** (vallée boisée, ruines), **G5C-118** (forêt dense, relevés d'énergie anormaux). Elles mènent toutes, pour l'instant, à la même carte (CombatTest). Une adresse reste disponible après la mission ; plus tard, sa mission changera à chaque visite (à traiter plus tard).
@@ -641,6 +643,19 @@ Au départ : 360 000 $ − 130 000 $ d'entretien − 30 000 $ de solde = **+200 
 - Le bilan de la dernière mission indique la planète visitée (« G3X-219 : VICTOIRE en 6 tours. Aucune perte. »).
 - Sans salle de la porte active, PRÉPARER L'ÉQUIPE est grisé et la raison est affichée.
 - Valeurs modifiables : fichiers `Assets/Data/Destinations` (désignation, description, adresse de 6 symboles de 2 à 39, scène de la mission ; vide = celle des réglages) et liste des destinations dans `CampaignSettings.asset`.
+
+### Découverte des adresses (validé le 2026-12-23)
+
+- Les nouvelles adresses de la porte sont calculées par le **super-ordinateur**, une salle de 1 × 1 qui se construit comme le générateur et les autres salles (bouton CONSTRUIRE), autant de fois qu'on veut. La base de départ en a **un**, à l'étage 2 à côté du générateur. Une ancienne sauvegarde le reçoit une fois, si l'emplacement est libre.
+- **Une jauge commune** : chaque super-ordinateur actif ajoute 1 point de calcul par heure ; une adresse est trouvée tous les **240 points**. Avec 1 super-ordinateur, une adresse tous les **10 jours** ; avec 2, tous les 5 jours, etc. Le calcul continue pendant les missions.
+- Un super-ordinateur désactivé faute d'énergie ne calcule plus (il s'arrête après la caserne et avant la salle de commandement) ; le calcul déjà fait n'est pas perdu. Un super-ordinateur peut être démoli, même le dernier : la recherche s'arrête alors.
+- Chaque nouvelle adresse est créée au hasard : une désignation au format de la série (« G4K-731 »), 6 symboles différents (jamais le point d'origine), et une courte description (un environnement et un détail, par exemple « Désert de sable rouge. Traces d'un ancien champ de bataille. »). Elle ne reprend jamais une désignation ou une adresse déjà connue. Elle mène, pour l'instant, à la même carte (CombatTest).
+- Les adresses découvertes **restent disponibles** et s'ajoutent à la liste de la fenêtre de la porte, après les 3 destinations de départ.
+- Découverte à la base : le **temps se met en pause** avec le message « Nouvelle adresse : G4K-731 — À choisir dans la fenêtre de la porte ». Cette pause pourra être désactivée dans le futur menu des options (réglage `pauseOnAddressFound`, activé). Découverte pendant une mission : le rapport de mission l'annonce.
+- Affichage : la liste CHANTIERS montre « Recherche d'adresse — 4 j 6 h » (« (2 super-ordinateurs) » s'il y en a plusieurs, « arrêtée » sans super-ordinateur actif). La fiche d'un super-ordinateur indique la prochaine adresse, le nombre de super-ordinateurs actifs et le nombre d'adresses découvertes. Au-dessus de la salle, le nom passe sur deux lignes (« SUPER- / ORDINATEUR »).
+- Les soldats n'influencent pas la recherche pour l'instant (des Scientifiques affectés au calcul, par exemple, pourront venir plus tard).
+- Valeurs proposées, modifiables : fiche `Assets/Data/Rooms/Room_Supercomputer.asset` (prix 160 000 $, 5 jours, énergie −2, entretien 15 000 $ par mois) ; `CampaignSettings.asset`, section « Découverte des adresses » (240 heures de calcul par adresse, pause à la découverte, listes d'environnements et de détails ; vides = listes proposées par le jeu). Le générateur produit maintenant +14 au lieu de +12, pour que la base de départ garde 1 point d'énergie libre.
+- Plus tard (demandé le 2026-12-23) : des **adresses fixes** nécessaires à l'histoire, et des adresses données en **récompense de certaines missions**, comme un chemin de quête.
 
 ### Retour de mission, blessures et soldats à terre (validé le 2026-12-23)
 

@@ -375,7 +375,7 @@ namespace DoorToHeaven.BaseManagement
             root.AddComponent<BaseRoomView>().Configure(room, data, disabled);
 
             CreateLabel(root.transform, "Label", new Vector3(size.x * slotSize / 2f, labelHeight, size.y * slotSize / 2f),
-                disabled ? data.DisplayName.ToUpperInvariant() + "\nDÉSACTIVÉE" : data.DisplayName.ToUpperInvariant(),
+                disabled ? BaseRules.FormatRoomLabel(data.DisplayName, size.x) + "\nDÉSACTIVÉE" : BaseRules.FormatRoomLabel(data.DisplayName, size.x),
                 disabled ? disabledLabelColor : labelColor);
         }
     }

@@ -40,7 +40,11 @@ namespace DoorToHeaven.Tests
                     $"{room.type} (étage {room.floor + 1}) doit pouvoir être placée.");
                 placed.Add(room);
             }
-            Assert.AreEqual(6, starting.Count);
+            Assert.AreEqual(7, starting.Count);
+            BaseRoomRecord computer = starting.Find(room => room.type == RoomType.Supercomputer);
+            BaseRoomRecord generator = starting.Find(room => room.type == RoomType.Generator);
+            Assert.AreEqual(generator.floor, computer.floor, "Le super-ordinateur de départ est à l'étage du générateur (étape 35).");
+            Assert.AreEqual(1, Mathf.Abs(generator.x - computer.x) + Mathf.Abs(generator.z - computer.z), "Juste à côté du générateur.");
             Assert.AreEqual(2, starting.Find(room => room.type == RoomType.GateRoom).floor, "La porte est au dernier étage.");
             Assert.AreEqual(2, starting.Find(room => room.type == RoomType.CommandCenter).floor, "Le commandement est à côté de la porte.");
         }
@@ -81,14 +85,15 @@ namespace DoorToHeaven.Tests
                 [RoomType.Barracks] = Room(RoomType.Barracks, "Caserne", 8, "lits", -2),
                 [RoomType.Armory] = Room(RoomType.Armory, "Armurerie", 0, string.Empty, -2),
                 [RoomType.Infirmary] = Room(RoomType.Infirmary, "Infirmerie", 2, "lits", -2),
-                [RoomType.Generator] = Room(RoomType.Generator, "Générateur", 0, string.Empty, 12),
+                [RoomType.Generator] = Room(RoomType.Generator, "Générateur", 0, string.Empty, 14),
                 [RoomType.GateRoom] = Room(RoomType.GateRoom, "Salle de la porte", 0, string.Empty, -4),
-                [RoomType.CommandCenter] = Room(RoomType.CommandCenter, "Salle de commandement", 0, string.Empty, -1)
+                [RoomType.CommandCenter] = Room(RoomType.CommandCenter, "Salle de commandement", 0, string.Empty, -1),
+                [RoomType.Supercomputer] = Room(RoomType.Supercomputer, "Super-ordinateur", 0, string.Empty, -2)
             };
             List<BaseRoomRecord> rooms = BaseLayout.CreateStartingRooms();
 
             BaseRules.GetEnergy(rooms, type => catalog[type], out int produced, out int consumed);
-            Assert.AreEqual("Énergie : 11 / 12", BaseRules.FormatEnergy(produced, consumed));
+            Assert.AreEqual("Énergie : 13 / 14", BaseRules.FormatEnergy(produced, consumed));
             int beds = BaseRules.GetCapacity(rooms, RoomType.Barracks, type => catalog[type]);
             Assert.AreEqual("Lits : 6 / 8", BaseRules.FormatBeds(6, beds));
 
@@ -97,7 +102,7 @@ namespace DoorToHeaven.Tests
             StringAssert.Contains("Étage : 1", details);
             StringAssert.Contains("Capacité : 8 lits", details);
             StringAssert.Contains("Énergie consommée : 2", details);
-            StringAssert.Contains("Énergie produite : 12", BaseRules.FormatRoomDetails(catalog[RoomType.Generator], rooms[3]));
+            StringAssert.Contains("Énergie produite : 14", BaseRules.FormatRoomDetails(catalog[RoomType.Generator], rooms[3]));
             StringAssert.Contains("Taille : 2 × 2", BaseRules.FormatRoomDetails(catalog[RoomType.GateRoom], rooms[4]));
         }
 
@@ -110,14 +115,14 @@ namespace DoorToHeaven.Tests
 
             CampaignRules.EnsureBaseLayout(old);
             Assert.AreEqual(BaseLayout.StartingFloorCount, old.facility.floorCount);
-            Assert.AreEqual(6, old.facility.rooms.Count);
+            Assert.AreEqual(7, old.facility.rooms.Count);
 
             old.facility.rooms.RemoveAt(1);
             CampaignRules.EnsureBaseLayout(old);
-            Assert.AreEqual(5, old.facility.rooms.Count, "Une base qui a déjà des salles n'est pas modifiée.");
+            Assert.AreEqual(6, old.facility.rooms.Count, "Une base qui a déjà des salles n'est pas modifiée.");
 
             CampaignState copy = JsonUtility.FromJson<CampaignState>(JsonUtility.ToJson(old));
-            Assert.AreEqual(5, copy.facility.rooms.Count);
+            Assert.AreEqual(6, copy.facility.rooms.Count);
             Assert.AreEqual(RoomType.Infirmary, copy.facility.rooms[1].type, "Les salles sont sauvegardées.");
         }
 

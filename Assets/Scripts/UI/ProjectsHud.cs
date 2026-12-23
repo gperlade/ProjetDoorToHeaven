@@ -10,7 +10,8 @@ namespace DoorToHeaven.UI
 {
     /// <summary>
     /// Liste des chantiers en cours (nom, étage, temps restant), mise à jour quand le temps passe,
-    /// recrues en route (étape 30), soins des blessés (étape 33), et message quand un chantier se termine ou qu'une recrue arrive (le temps est alors en pause).
+    /// recrues en route (étape 30), soins des blessés (étape 33), recherche d'adresse des super-ordinateurs (étape 35),
+    /// et message quand un chantier se termine, qu'une recrue arrive ou qu'une adresse est trouvée (le temps est alors en pause).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ProjectsHud : MonoBehaviour
@@ -89,6 +90,7 @@ namespace DoorToHeaven.UI
                 clock.TimeAdvanced += Refresh;
                 clock.RecruitsArrived += OnRecruitsArrived;
                 clock.SoldiersHealed += OnSoldiersHealed;
+                clock.AddressesDiscovered += OnAddressesDiscovered;
                 clock.ProjectsCompleted += OnProjectsCompleted;
                 clock.SpeedChanged += OnSpeedChanged;
             }
@@ -109,6 +111,7 @@ namespace DoorToHeaven.UI
                 clock.TimeAdvanced -= Refresh;
                 clock.RecruitsArrived -= OnRecruitsArrived;
                 clock.SoldiersHealed -= OnSoldiersHealed;
+                clock.AddressesDiscovered -= OnAddressesDiscovered;
                 clock.ProjectsCompleted -= OnProjectsCompleted;
                 clock.SpeedChanged -= OnSpeedChanged;
             }
@@ -136,6 +139,11 @@ namespace DoorToHeaven.UI
                 {
                     others = others.Length == 0 ? healing : others + "\n" + healing;
                 }
+                string discovery = CampaignDiscovery.FormatProgressLine(state, settings != null ? settings.DiscoveryRules : null);
+                if (discovery.Length > 0)
+                {
+                    others = others.Length == 0 ? discovery : others + "\n" + discovery;
+                }
                 bool noProject = state.facility.projects == null || state.facility.projects.Count == 0;
                 projectsLabel.text = others.Length == 0 ? projects : noProject ? others : projects + "\n" + others;
             }
@@ -162,6 +170,15 @@ namespace DoorToHeaven.UI
             }
             bool paused = clock != null && clock.IsPaused;
             SetMessage($"<color={DoneColor}>Guéri : {builder}</color>" + (paused ? "\nTemps en pause." : string.Empty));
+            Refresh();
+        }
+
+        /// <summary>Adresse trouvée : message, avec la pause si le réglage pauseOnAddressFound est coché (par défaut).</summary>
+        private void OnAddressesDiscovered(IReadOnlyList<DiscoveredAddress> found)
+        {
+            bool paused = clock != null && clock.IsPaused;
+            SetMessage($"<color={DoneColor}>{CampaignDiscovery.FormatFound(found)}</color>\nÀ choisir dans la fenêtre de la porte."
+                + (paused ? "\nTemps en pause." : string.Empty));
             Refresh();
         }
 

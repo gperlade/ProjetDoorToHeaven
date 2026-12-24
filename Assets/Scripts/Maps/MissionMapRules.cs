@@ -13,17 +13,6 @@ namespace DoorToHeaven.Maps
         /// <summary>Côtés possibles d'une carte d'élimination, en cases.</summary>
         public static readonly int[] EliminationSides = { 48, 56 };
 
-        /// <summary>
-        /// Groupes provisoires, en attendant l'étape sur la difficulté (ennemis selon l'avancement de la campagne) :
-        /// un groupe de commandement (officier et guerrier), puis des paires de guerriers jaffas et de gardes au zat.
-        /// </summary>
-        private static readonly string[][] ProvisionalGroups =
-        {
-            new[] { "jaffa", "jaffa" },
-            new[] { "jaffa", "zat" },
-            new[] { "zat", "jaffa" }
-        };
-
         /// <summary>Taille de la carte selon le type de mission.</summary>
         public static (int width, int depth) ChooseSize(MissionType type, MapRandom random)
         {
@@ -37,36 +26,25 @@ namespace DoorToHeaven.Maps
         }
 
         /// <summary>
-        /// Groupes d'ennemis provisoires : 3 groupes de 2 (4 groupes sur une carte de 56 × 56), dont un groupe de commandement
-        /// avec l'officier jaffa. Les Unas, Goa'uld et super-soldats ne sont pas encore tirés (étape sur la difficulté).
-        /// </summary>
-        public static List<string[]> CreateProvisionalEnemyGroups(int width, int depth, MapRandom random)
-        {
-            if (random == null)
-            {
-                throw new ArgumentNullException(nameof(random));
-            }
-            int groupCount = width * depth >= 56 * 56 ? 4 : 3;
-            var groups = new List<string[]> { new[] { "officier", "jaffa" } };
-            while (groups.Count < groupCount)
-            {
-                groups.Add((string[])ProvisionalGroups[random.Next(0, ProvisionalGroups.Length)].Clone());
-            }
-            return groups;
-        }
-
-        /// <summary>
         /// Réglages complets d'une carte : ceux de l'environnement, la taille et les ennemis tirés avec la graine,
-        /// le nombre de soldats envoyés.
+        /// le nombre de soldats envoyés. threatLevel et forces (étape 40e) : niveau de menace et groupes d'ennemis possibles
+        /// (null : valeurs de départ). Le niveau change les ennemis, pas la taille ni le site.
         /// </summary>
-        public static MapGenerationSettings CreateSettings(MapGenerationSettings environment, MissionType type, int seed, int squadSize)
+        public static MapGenerationSettings CreateSettings(MapGenerationSettings environment, MissionType type, int seed, int squadSize,
+            int threatLevel = EnemyForceRules.MinLevel, EnemyForceTable forces = null)
         {
             MapGenerationSettings settings = environment != null ? environment.Clone() : new MapGenerationSettings();
             // Suite de tirages à part : changer le relief ou les obstacles ne change pas la taille ni les ennemis.
             var random = new MapRandom(unchecked(seed * 31 + 7919));
             (settings.Width, settings.Depth) = ChooseSize(type, random);
             settings.SquadSize = Math.Max(1, Math.Min(9, squadSize));
-            settings.EnemyGroups = CreateProvisionalEnemyGroups(settings.Width, settings.Depth, random);
+            int cells = settings.Width * settings.Depth;
+            settings.EnemyGroups = EnemyForceRules.Draw(forces, threatLevel, cells, new MapRandom(unchecked(seed * 53 + 101)));
+            // Avant l'étape 40e, les ennemis étaient tirés ici. Ces tirages restent faits : une graine garde le même site.
+            for (int i = cells >= EnemyForceRules.LargeMapCells ? 3 : 2; i > 0; i--)
+            {
+                random.Next(0, 3);
+            }
             // Étape 40b : un site principal tiré parmi les cinq sortes, et quelques éléments isolés.
             // Étape 40c : chances de chaque sorte selon l'environnement (égales en forêt : mêmes tirages qu'avant).
             // Étape 40d : un artefact est plutôt dans un temple, un prisonnier dans un camp… (élimination : tirage inchangé).

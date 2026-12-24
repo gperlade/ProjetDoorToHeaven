@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using DoorToHeaven.Combat;
+using DoorToHeaven.Maps;
 using DoorToHeaven.Units;
 using UnityEditor;
 using UnityEngine;
@@ -94,8 +95,51 @@ namespace DoorToHeaven.EditorTools
                 type.ConfigureMelee(string.Empty, 0, 0);
                 type.ConfigureTraits(false, true, 0, 6, 0, null);
             });
+            // Étape 40e : les gardes personnels des Goa'uld, plus solides et plus précis, à partir du milieu de la campagne.
+            Add(types, "Elite", "JaffaElite", type =>
+            {
+                type.ConfigureIdentity("elite", "Garde d'élite",
+                    "Jaffa de la garde personnelle d'un Goa'uld, en armure lourde. Plus résistant et plus précis qu'un guerrier.",
+                    new Color(0.42f, 0.5f, 0.42f), 1.05f);
+                type.ConfigureStats(8, 65, officerStaff, guardArmor, grenade: true, movement: 7);
+                type.ConfigureMelee("Coup de lance", 2, 4);
+                type.ConfigureTraits(true, false, 0, 6, 0, soldierStaff);
+            });
             AssetDatabase.SaveAssets();
             return types;
+        }
+
+        /// <summary>Groupes d'ennemis selon le niveau de menace (étape 40e) : créés avec les valeurs de départ, puis gardés tels quels.</summary>
+        internal static EnemyForceData EnsureEnemyForces(Dictionary<string, EnemyTypeData> types)
+        {
+            const string path = EnemiesFolder + "/EnemyForces.asset";
+            var forces = AssetDatabase.LoadAssetAtPath<EnemyForceData>(path);
+            if (forces != null)
+            {
+                return forces;
+            }
+            var groups = new List<EnemyForceData.Group>();
+            foreach (EnemyForceGroup source in EnemyForceTable.CreateDefault().Groups)
+            {
+                var members = new EnemyTypeData[source.Members.Length];
+                for (int i = 0; i < members.Length; i++)
+                {
+                    if (!types.TryGetValue(source.Members[i], out members[i]))
+                    {
+                        Debug.LogError(LogPrefix + $"Type d'ennemi inconnu dans les groupes : « {source.Members[i]} ».");
+                    }
+                }
+                groups.Add(new EnemyForceData.Group
+                {
+                    members = members, minLevel = source.MinLevel, maxLevel = source.MaxLevel, weight = source.Weight,
+                    guardsSite = source.GuardsSite, oncePerMission = source.OncePerMission
+                });
+            }
+            forces = ScriptableObject.CreateInstance<EnemyForceData>();
+            forces.Configure(groups.ToArray());
+            AssetDatabase.CreateAsset(forces, path);
+            Debug.Log(LogPrefix + "Groupes d'ennemis créés : " + path);
+            return forces;
         }
 
         /// <summary>Zat'nik'tel : arme des gardes et des Goa'uld, récupérable pour l'armurerie (arme de poing).</summary>

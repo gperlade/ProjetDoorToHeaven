@@ -185,6 +185,38 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual(MissionEndReason.ObjectiveFailed, mission.EndReason);
         }
 
+        /// <summary>Étape 40e : au niveau de menace le plus haut, chaque type d'ennemi est créé et joue son tour sans erreur.</summary>
+        [UnityTest]
+        public IEnumerator HighestThreat_StrongEnemiesAreCreated_AndPlayTheirTurn()
+        {
+            yield return StartMission(MissionType.Elimination, 4248, EnemyForceRules.MaxLevel);
+            var keys = new HashSet<string>();
+            int count = 0;
+            foreach (UnitEnemyType enemy in Object.FindObjectsByType<UnitEnemyType>())
+            {
+                Assert.AreEqual(enemy.Data.MaxHealth, enemy.GetComponent<Health>().Max, enemy.name);
+                keys.Add(enemy.Data.Key);
+                count++;
+            }
+            Assert.AreEqual(builder.Layout.EnemyStarts.Count, count);
+            Assert.Greater(count, 8);
+            Assert.IsTrue(keys.Contains("kull") || keys.Contains("goauld") || keys.Contains("elite"), string.Join(", ", keys));
+
+            // Un soldat au milieu du site : les ennemis le voient et se battent.
+            RectInt site = builder.Layout.SiteArea;
+            Unit soldier = SquadUnits()[0];
+            for (int z = site.yMin; z < site.yMax && soldier.GridPosition.Z < site.yMin; z++)
+            {
+                for (int x = site.xMin; x < site.xMax && soldier.GridPosition.Z < site.yMin; x++)
+                {
+                    soldier.PlaceAt(new GridPosition(x, z));
+                }
+            }
+            Time.timeScale = 20f;
+            yield return EndTurn();
+            yield return EndTurn();
+        }
+
         // ------------------------------------------------------------------
         // Outils
         // ------------------------------------------------------------------
@@ -201,10 +233,11 @@ namespace DoorToHeaven.Tests
             return state;
         }
 
-        private IEnumerator StartMission(MissionType type, int seed)
+        private IEnumerator StartMission(MissionType type, int seed, int threatLevel = 1)
         {
             MissionPlan plan = MissionPlanner.CreatePlan(null, false, seed, type);
             plan.timeOfDay = TimeOfDay.Day;
+            plan.threatLevel = threatLevel;
             MissionMapBuilder.PlanOverrideForTests = plan;
             AsyncOperation loading = SceneManager.LoadSceneAsync(MissionScene, LoadSceneMode.Single);
             while (!loading.isDone)

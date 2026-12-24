@@ -26,6 +26,9 @@ namespace DoorToHeaven.Campaign
         public bool misty;
         public TimeOfDay timeOfDay;
 
+        /// <summary>Niveau de menace au départ (étape 40e, 1 à 8) : il choisit les ennemis. 0 (sauvegarde plus ancienne) : niveau 1.</summary>
+        public int threatLevel;
+
         /// <summary>Faux pour une mission commencée avant l'étape 40 (sauvegarde ancienne) : elle se joue sur la carte de test.</summary>
         public bool IsSet => testMap || seed != 0;
 

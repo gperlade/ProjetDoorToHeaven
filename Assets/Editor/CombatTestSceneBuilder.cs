@@ -430,6 +430,7 @@ namespace DoorToHeaven.EditorTools
             mapBuilder.ConfigureScene(gridManager, cameraController.transform, selection.transform, enemiesRoot, deployment, turnManager, campaignBridge);
             // Étape 40b : bâtiments des sites (matériaux et objets de décor faits avec les fichiers CC0 de Poly Haven).
             mapBuilder.ConfigureStructures(StructureAssetsBuilder.GetOrCreateKit(obstacleLayer), obstacleLayer);
+            mapBuilder.ConfigureForces(EnemyTypesBuilder.EnsureEnemyForces(enemyTypes)); // étape 40e
             // Étape 40c : éclairage selon l'environnement et le moment de la journée, vue réduite la nuit, eau et lave.
             mapBuilder.ConfigureConditions(CreateLightingController(environmentAssets.Sky), squadVision, enemyAwareness, waterLayer);
             // Étape 40d : objectifs des missions (modèles provisoires) et arme du prisonnier libéré.

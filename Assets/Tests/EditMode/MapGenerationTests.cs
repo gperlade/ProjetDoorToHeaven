@@ -213,7 +213,7 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
-        public void MissionMapRules_EliminationMaps_AreXcomSized_WithProvisionalGroups()
+        public void MissionMapRules_EliminationMaps_AreXcomSized_WithTheFirstLevelEnemies()
         {
             var sizes = new HashSet<(int, int)>();
             for (int seed = 1; seed <= 60; seed++)
@@ -223,8 +223,8 @@ namespace DoorToHeaven.Tests
                 CollectionAssert.Contains(MissionMapRules.EliminationSides, settings.Width);
                 CollectionAssert.Contains(MissionMapRules.EliminationSides, settings.Depth);
                 Assert.AreEqual(4, settings.SquadSize);
-                Assert.AreEqual(settings.Width * settings.Depth >= 56 * 56 ? 4 : 3, settings.EnemyGroups.Count);
-                CollectionAssert.AreEqual(new[] { "officier", "jaffa" }, settings.EnemyGroups[0]);
+                Assert.AreEqual(3, settings.EnemyGroups.Count); // étape 40e : niveau de menace 1 par défaut
+                Assert.AreEqual("officier", settings.EnemyGroups[0][0], "un officier garde le site");
 
                 MapGenerationSettings again = MissionMapRules.CreateSettings(new MapGenerationSettings(), MissionType.Elimination, seed, 4);
                 Assert.AreEqual((settings.Width, settings.Depth), (again.Width, again.Depth), "même graine, même taille");

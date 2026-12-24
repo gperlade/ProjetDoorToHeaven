@@ -123,6 +123,12 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Nombre maximum de soldats dans l'équipe (positions de départ de la carte CombatTest). Le joueur en envoie de 1 à ce nombre.")]
         [SerializeField, Range(1, 9)] private int missionSquadSize = 4;
 
+        [Header("Difficulté (étape 40e) : niveau de menace de 1 à 8, jamais montré au joueur")]
+        [Tooltip("La menace monte d'un niveau tous les X jours de campagne.")]
+        [SerializeField, Min(1)] private int daysPerThreatLevel = CampaignThreat.DefaultDaysPerLevel;
+        [Tooltip("La menace monte aussi d'un niveau toutes les X missions gagnées.")]
+        [SerializeField, Min(1)] private int victoriesPerThreatLevel = CampaignThreat.DefaultVictoriesPerLevel;
+
         [Header("Récompenses d'objectif (étape 40d)")]
         [Tooltip("Prime pour un artefact rapporté (en plus d'une nouvelle adresse), en dollars.")]
         [SerializeField, Min(0)] private long recoveryReward = 40000;
@@ -147,6 +153,8 @@ namespace DoorToHeaven.Campaign
         public StartingSoldier[] StartingSoldiers => startingSoldiers;
         public int MissionDurationDays => missionDurationDays;
         public int MissionSquadSize => missionSquadSize;
+        public int DaysPerThreatLevel => daysPerThreatLevel;
+        public int VictoriesPerThreatLevel => victoriesPerThreatLevel;
         public string MainMenuScene => mainMenuScene;
         public string BaseScene => baseScene;
         public string MissionScene => missionScene;

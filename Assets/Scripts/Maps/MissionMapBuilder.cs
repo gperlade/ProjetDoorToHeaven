@@ -55,6 +55,8 @@ namespace DoorToHeaven.Maps
         [SerializeField] private OffCampaignTime offCampaignTime = OffCampaignTime.Random;
         [Tooltip("Type de mission (Au hasard : un des quatre, tiré d'après la graine).")]
         [SerializeField] private OffCampaignMission offCampaignMission = OffCampaignMission.Random;
+        [Tooltip("Niveau de menace (1 : début de campagne, 8 : fin) : il choisit les ennemis. 0 : au hasard.")]
+        [SerializeField, Range(0, EnemyForceRules.MaxLevel)] private int offCampaignThreat = EnemyForceRules.MinLevel;
 
         [Header("Décor commun")]
         [SerializeField] private GameObject stargatePrefab;
@@ -71,6 +73,8 @@ namespace DoorToHeaven.Maps
         [SerializeField] private GameObject soldierPrefab;
         [SerializeField] private GameObject defaultEnemyPrefab;
         [SerializeField] private EnemyTypeEntry[] enemyTypes = new EnemyTypeEntry[0];
+        [Tooltip("Groupes d'ennemis possibles selon le niveau de menace (vide : valeurs de départ).")]
+        [SerializeField] private EnemyForceData enemyForces;
         [Tooltip("Classes des soldats hors campagne, dans l'ordre des positions de départ (la campagne donne les siennes).")]
         [SerializeField] private SoldierClassData[] defaultClasses = new SoldierClassData[0];
         [SerializeField] private string[] defaultSoldierNames = { "Alpha", "Bravo", "Charlie", "Delta" };
@@ -172,6 +176,12 @@ namespace DoorToHeaven.Maps
             defaultSquadSize = Mathf.Clamp(squadSize, 1, 9);
         }
 
+        /// <summary>Groupes d'ennemis possibles (outils d'éditeur, étape 40e).</summary>
+        public void ConfigureForces(EnemyForceData forces)
+        {
+            enemyForces = forces;
+        }
+
         /// <summary>Kit des bâtiments et calque des obstacles (outils d'éditeur).</summary>
         public void ConfigureStructures(StructureKitData kit, int obstacle)
         {
@@ -258,7 +268,7 @@ namespace DoorToHeaven.Maps
             Destroy(staging);
 
             Debug.Log(LogPrefix + (UsesTestMap ? $"Carte de test « {(testMap != null ? testMap.name : "?")} »"
-                : $"Carte générée (graine {Seed}, {MissionTypeRules.GetName(Plan.type)}, {DescribeEnvironment()}, site : {SiteKindNames.Get(Layout.Site)})")
+                : $"Carte générée (graine {Seed}, {MissionTypeRules.GetName(Plan.type)}, {DescribeEnvironment()}, site : {SiteKindNames.Get(Layout.Site)}, menace {EnemyForceRules.ClampLevel(Plan.threatLevel)})")
                 + $" : {Layout.Width} × {Layout.Depth} cases, {soldiers.Count} soldats, {Layout.EnemyStarts.Count} ennemis.", this);
         }
 
@@ -347,7 +357,7 @@ namespace DoorToHeaven.Maps
                     try
                     {
                         MapGenerationSettings settings = MissionMapRules.CreateSettings(Environment.CreateGenerationSettings(), Plan.type, seed,
-                            Mathf.Max(1, squadSize));
+                            Mathf.Max(1, squadSize), Plan.threatLevel, enemyForces != null ? enemyForces.CreateTable() : null);
                         MissionMapRules.ApplyVariant(settings, Plan.terrain, Plan.liquid);
                         if (SiteOverrideForTests.HasValue)
                         {
@@ -403,6 +413,9 @@ namespace DoorToHeaven.Maps
                     ? (MissionType)((int)offCampaignMission - 1)
                     : MissionTypeRules.All[new MapRandom(unchecked(seed * 19 + 3)).Next(0, MissionTypeRules.All.Length)];
             }
+            offCampaignPlan.threatLevel = offCampaignThreat > 0
+                ? offCampaignThreat
+                : new MapRandom(unchecked(seed * 23 + 11)).Next(EnemyForceRules.MinLevel, EnemyForceRules.MaxLevel + 1);
             return offCampaignPlan;
         }
 

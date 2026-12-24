@@ -1,0 +1,176 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1f2d4dd82ab0384ba551b6e82781fc8, type: 3}
+  m_Name: EnemyForces
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Maps.EnemyForceData
+  groups:
+  - members:
+    - {fileID: 11400000, guid: 5d8b575f4dca0c945b14fe8b74073d81, type: 2}
+    - {fileID: 11400000, guid: 45899dd615762594faa5037d6f26415a, type: 2}
+    minLevel: 1
+    maxLevel: 3
+    weight: 3
+    guardsSite: 1
+    oncePerMission: 0
+  - members:
+    - {fileID: 11400000, guid: 5d8b575f4dca0c945b14fe8b74073d81, type: 2}
+    - {fileID: 11400000, guid: b51f0109dfe3629418e4952b69932842, type: 2}
+    minLevel: 1
+    maxLevel: 4
+    weight: 1
+    guardsSite: 1
+    oncePerMission: 0
+  - members:
+    - {fileID: 11400000, guid: 5d8b575f4dca0c945b14fe8b74073d81, type: 2}
+    - {fileID: 11400000, guid: 45899dd615762594faa5037d6f26415a, type: 2}
+    - {fileID: 11400000, guid: 45899dd615762594faa5037d6f26415a, type: 2}
+    minLevel: 2
+    maxLevel: 5
+    weight: 3
+    guardsSite: 1
+    oncePerMission: 0
+  - members:
+    - {fileID: 11400000, guid: 5d8b575f4dca0c945b14fe8b74073d81, type: 2}
+    - {fileID: 11400000, guid: 45899dd615762594faa5037d6f26415a, type: 2}
+    - {fileID: 11400000, guid: b51f0109dfe3629418e4952b69932842, type: 2}
+    minLevel: 3
+    maxLevel: 6
+    weight: 2
+    guardsSite: 1
+    oncePerMission: 0
+  - members:
+    - {fileID: 11400000, guid: fcf75b34295fc5d4e9f586e085ffa2ab, type: 2}
+    - {fileID: 11400000, guid: 45899dd615762594faa5037d6f26415a, type: 2}
+    - {fileID: 11400000, guid: 45899dd615762594faa5037d6f26415a, type: 2}
+    minLevel: 4
+    maxLevel: 8
+    weight: 2
+    guardsSite: 1
+    oncePerMission: 0
+  - members:
+    - {fileID: 11400000, guid: 5d8b575f4dca0c945b14fe8b74073d81, type: 2}
+    - {fileID: 11400000, guid: ae9facc63a52c97459228211923e66a8, type: 2}
+    - {fileID: 11400000, guid: b51f0109dfe3629418e4952b69932842, type: 2}
+    minLevel: 5
+    maxLevel: 8
+    weight: 2
+    guardsSite: 1
+    oncePerMission: 0
+  - members:
+    - {fileID: 11400000, guid: fcf75b34295fc5d4e9f586e085ffa2ab, type: 2}
+    - {fileID: 11400000, guid: ae9facc63a52c97459228211923e66a8, type: 2}
+    - {fileID: 11400000, guid: ae9facc63a52c97459228211923e66a8, type: 2}
+    minLevel: 5
+    maxLevel: 8
+    weight: 3
+    guardsSite: 1
+    oncePerMission: 0
+  - members:
+    - {fileID: 11400000, guid: fcf75b34295fc5d4e9f586e085ffa2ab, type: 2}
+    - {fileID: 11400000, guid: c191c07f4d7d3b74d8ec776068500f8c, type: 2}
+    - {fileID: 11400000, guid: ae9facc63a52c97459228211923e66a8, type: 2}
+    minLevel: 7
+    maxLevel: 8
+    weight: 3
+    guardsSite: 1
+    oncePerMission: 0
+  - members:
+    - {fileID: 11400000, guid: 45899dd615762594faa5037d6f26415a, type: 2}
+    - {fileID: 11400000, guid: 45899dd615762594faa5037d6f26415a, type: 2}
+    minLevel: 1
+    maxLevel: 4
+    weight: 3
+    guardsSite: 0
+    oncePerMission: 0
+  - members:
+    - {fileID: 11400000, guid: 45899dd615762594faa5037d6f26415a, type: 2}
+    - {fileID: 11400000, guid: b51f0109dfe3629418e4952b69932842, type: 2}
+    minLevel: 1
+    maxLevel: 5
+    weight: 3
+    guardsSite: 0
+    oncePerMission: 0
+  - members:
+    - {fileID: 11400000, guid: 3156fab9230264e47931490331c04ead, type: 2}
+    - {fileID: 11400000, guid: 45899dd615762594faa5037d6f26415a, type: 2}
+    minLevel: 2
+    maxLevel: 6
+    weight: 2
+    guardsSite: 0
+    oncePerMission: 0
+  - members:
+    - {fileID: 11400000, guid: 45899dd615762594faa5037d6f26415a, type: 2}
+    - {fileID: 11400000, guid: 45899dd615762594faa5037d6f26415a, type: 2}
+    - {fileID: 11400000, guid: b51f0109dfe3629418e4952b69932842, type: 2}
+    minLevel: 3
+    maxLevel: 8
+    weight: 3
+    guardsSite: 0
+    oncePerMission: 0
+  - members:
+    - {fileID: 11400000, guid: 3156fab9230264e47931490331c04ead, type: 2}
+    - {fileID: 11400000, guid: 3156fab9230264e47931490331c04ead, type: 2}
+    minLevel: 3
+    maxLevel: 8
+    weight: 1
+    guardsSite: 0
+    oncePerMission: 1
+  - members:
+    - {fileID: 11400000, guid: ae9facc63a52c97459228211923e66a8, type: 2}
+    - {fileID: 11400000, guid: 45899dd615762594faa5037d6f26415a, type: 2}
+    - {fileID: 11400000, guid: b51f0109dfe3629418e4952b69932842, type: 2}
+    minLevel: 5
+    maxLevel: 8
+    weight: 3
+    guardsSite: 0
+    oncePerMission: 0
+  - members:
+    - {fileID: 11400000, guid: ae9facc63a52c97459228211923e66a8, type: 2}
+    - {fileID: 11400000, guid: ae9facc63a52c97459228211923e66a8, type: 2}
+    minLevel: 5
+    maxLevel: 8
+    weight: 2
+    guardsSite: 0
+    oncePerMission: 0
+  - members:
+    - {fileID: 11400000, guid: 5d8b575f4dca0c945b14fe8b74073d81, type: 2}
+    - {fileID: 11400000, guid: ae9facc63a52c97459228211923e66a8, type: 2}
+    - {fileID: 11400000, guid: 45899dd615762594faa5037d6f26415a, type: 2}
+    minLevel: 6
+    maxLevel: 8
+    weight: 2
+    guardsSite: 0
+    oncePerMission: 0
+  - members:
+    - {fileID: 11400000, guid: c191c07f4d7d3b74d8ec776068500f8c, type: 2}
+    minLevel: 6
+    maxLevel: 7
+    weight: 2
+    guardsSite: 0
+    oncePerMission: 0
+  - members:
+    - {fileID: 11400000, guid: c191c07f4d7d3b74d8ec776068500f8c, type: 2}
+    - {fileID: 11400000, guid: ae9facc63a52c97459228211923e66a8, type: 2}
+    - {fileID: 11400000, guid: b51f0109dfe3629418e4952b69932842, type: 2}
+    minLevel: 7
+    maxLevel: 8
+    weight: 2
+    guardsSite: 0
+    oncePerMission: 0
+  - members:
+    - {fileID: 11400000, guid: c191c07f4d7d3b74d8ec776068500f8c, type: 2}
+    - {fileID: 11400000, guid: c191c07f4d7d3b74d8ec776068500f8c, type: 2}
+    minLevel: 8
+    maxLevel: 8
+    weight: 2
+    guardsSite: 0
+    oncePerMission: 1

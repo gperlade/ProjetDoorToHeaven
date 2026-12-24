@@ -779,6 +779,15 @@ Changements :
 - Correction : `MovementRangeView` restait abonnée à l'événement statique `RoofSection.VisibilityChanged` après la fin d'une scène ; un toit effacé pendant la mission suivante provoquait une erreur. **Un abonnement à un événement statique doit toujours être retiré, même si les autres références sont déjà détruites.**
 - Tests : `MissionTypeTests` (EditMode, 25) et `MissionObjectivePlayModeTests` (PlayMode, 4 missions jouées : artefact perdu puis rapporté, prisonnier ramené à la base, générateur détruit, délai dépassé).
 
+### Livraison 40e : difficulté selon la campagne
+
+- `Campaign/CampaignThreat` : niveau de menace d'après les jours et les victoires (logique pure). `SquadPreparationHud` l'écrit dans `MissionPlan.threatLevel` au départ. 0 (ancienne sauvegarde) vaut 1.
+- `Maps/EnemyForceRules` : nombre de groupes (`GetGroupCount`) et tirage (`Draw`) parmi les lignes d'une `EnemyForceTable`. Le tirage a sa propre suite de nombres : changer le niveau ne change ni la taille, ni le site, ni le décor de la carte.
+- `Maps/EnemyForceData` : les mêmes groupes dans un fichier réglable (`Assets/Data/Enemies/EnemyForces.asset`), créé par `EnemyTypesBuilder.EnsureEnemyForces` avec les valeurs de `EnemyForceTable.CreateDefault`, puis gardé tel quel.
+- **Ajouter un type d'ennemi** : une entrée dans `EnemyTypesBuilder.EnsureEnemyTypes`, reconstruire la scène, puis l'ajouter à des groupes dans `EnemyForces.asset`.
+- Objet « MissionMap » : réglage « Off Campaign Threat » (0 à 8) pour essayer un niveau en lançant la scène directement. La Console écrit le niveau de chaque mission.
+- Tests : `EnemyForceTests` (EditMode, 14) et un tour joué au niveau 8 en mode Play.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

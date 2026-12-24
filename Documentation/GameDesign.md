@@ -862,7 +862,7 @@ Le garde devient le **guerrier jaffa** ; cinq autres types d'ennemis s'y ajouten
 
 - Nouvelle section **[TYPES]** du plan (`Assets/Data/Maps/ForestTest.txt`) : une ligne par type, « officier : a » (clé du type, deux-points, lettres des ennemis). Un ennemi absent de cette section est un guerrier jaffa.
 - La carte de test a maintenant 6 ennemis, un de chaque type : A officier et B guerrier (groupe 1, nord de la forteresse), C garde au zat et D Unas (groupe 2), E Goa'uld et F super-soldat (groupe 3, sur la colline à l'ouest).
-- Plus tard : tirage au hasard des types selon la difficulté de la mission.
+- Sur les cartes générées, les types sont tirés selon le niveau de menace (étape 40e).
 
 ### Corps à corps (soldats et ennemis)
 
@@ -914,7 +914,7 @@ Choix du Game Director (2026-12-24) :
 - **Types de missions** : **Élimination** (étape 40a) ; **Récupération** (rapporter un artefact à la porte), **Sauvetage** (escorter un prisonnier jusqu'à la porte) et **Sabotage**, à l'étape 40d. **Défense** : plus tard. Reconnaissance : non retenue.
 - **Fin de mission** : elle dépend du type. Une **limite de tours** seulement pour certains types (sabotage, sauvetage…).
 - **Fenêtre de la porte** : elle indique le type de mission et l'environnement, pas la difficulté (étape 40d, voir « Types de missions »).
-- **Difficulté** : elle suivra l'avancement de la campagne, avec un choix d'ennemis qui s'élargit au fil du temps (étape 40e).
+- **Difficulté** : elle suit l'avancement de la campagne, avec un choix d'ennemis qui s'élargit au fil du temps (étape 40e, voir « Difficulté selon la campagne »).
 - **Mission de test** : 4e choix de la fenêtre de la porte (TEST), sur la carte faite à la main ForestTest ; elle sera retirée plus tard.
 
 ### Carte générée (étape 40a, mise en place le 2026-12-24 ; à valider)
@@ -925,7 +925,7 @@ Choix du Game Director (2026-12-24) :
 - **Relief** en blocs de 1 ou 2 niveaux avec des rampes. Aucune zone n'est isolée : toutes les cases praticables sont accessibles depuis la zone d'arrivée.
 - **Forêt** : bosquets denses et clairières (environ 8 % d'arbres et 3 % de rochers), un peu plus de rochers au pied des falaises.
 - **Ennemis** en groupes de 2, loin de la zone d'arrivée : le centre de chaque groupe à au moins 24 cases de marche et 24 cases à vol d'oiseau de la zone, et chaque ennemi à au moins 22 cases. Ils sont donc hors de vue au premier tour (vue : 20 cases). Sur une carte qui manquerait de place, ces distances seraient réduites. Les membres d'un groupe sont placés de préférence à couvert.
-- **Ennemis provisoires**, en attendant l'étape 40e : 3 groupes (4 sur une carte de 56 × 56 cases). Le premier groupe est un officier jaffa et un guerrier jaffa ; les autres mêlent guerriers jaffas et gardes au zat.
+- **Ennemis** : 3 ou 4 groupes selon le niveau de menace de la campagne (étape 40e, voir « Difficulté selon la campagne »).
 - Scène lancée directement dans l'éditeur (hors campagne) : une nouvelle carte à chaque lancement, avec 4 soldats (la graine, l'environnement, le moment de la journée et la sorte de site sont écrits dans la Console). L'objet « MissionMap » de la scène permet d'imposer une graine, une description d'adresse, un moment de la journée ou la carte de test.
 - Une mission commencée avant l'étape 40 (ancienne sauvegarde) se joue sur la carte de test.
 
@@ -1106,6 +1106,29 @@ Choix du Game Director (2026-12-24) :
 
 - Limites : l'artefact, le générateur et la cage sont des formes simples ; on ne peut pas porter un soldat à terre ; la composition au DHD n'est pas animée.
 
+### Difficulté selon la campagne (étape 40e, mise en place le 2026-12-24 ; à valider)
+
+Choix du Game Director (2026-12-24) : la difficulté suit la progression de la campagne, et le choix d'ennemis s'élargit au fur et à mesure. Elle n'est pas montrée au joueur. Le détail ci-dessous a été décidé par le développeur, sur le modèle du « force level » de XCOM 2.
+
+- **Niveau de menace** de 1 à 8. Il monte de 1 tous les 30 jours et de 1 toutes les 3 missions gagnées (les deux progrès s'ajoutent : 15 jours et 2 victoires comptent ensemble pour un niveau). Une défaite ne le change pas. Il est fixé au départ de la mission : « Recommencer la mission » redonne les mêmes ennemis.
+- Il décide des groupes d'ennemis possibles et de leur nombre, pas de la carte.
+
+| Niveau | Nouveaux ennemis | Groupes | Ennemis en moyenne |
+|---|---|---|---|
+| 1 | guerriers jaffas, gardes au zat, un officier dans le site | 3 | 6 |
+| 2 | Unas | 3 | 6 à 7 |
+| 3 | groupes de 3, paire d'Unas | 3 | 7 |
+| 4 | Goa'uld (dans le site, un seul par mission) | 3, ou 4 sur une grande carte (56 × 56) | 8 à 9 |
+| 5 | **Garde d'élite** | 3 ou 4 | 9 |
+| 6 | super-soldat seul | 3 ou 4 | 9 |
+| 7 | super-soldat avec une escorte, ou aux côtés d'un Goa'uld | 4 | 10 à 11 |
+| 8 | paire de super-soldats | 4 | 11 (12 au plus) |
+
+- Le premier groupe garde le site : un officier au début, un Goa'uld et sa garde plus tard.
+- **Garde d'élite** (`elite`, 7e type d'ennemi, ajouté à cette étape) : jaffa de la garde personnelle d'un Goa'uld. 8 PV, visée 65, lance d'officier (2 à 3), armure de garde (2), 1 grenade, coup de lance 2 à 4 ; laisse une lance Jaffa. En attendant son modèle : celui du garde, teinté de vert.
+- Réglages : `Assets/Data/Enemies/EnemyForces.asset` (chaque groupe possible, ses niveaux, ses chances) et `CampaignSettings` (jours et victoires par niveau).
+- La carte de test (TEST) garde ses 6 ennemis, un de chaque type d'origine.
+
 ## Interface
 
 - Informations affichées : nom du soldat sélectionné, ses points d'action restants, numéro du tour, bouton « Fin de tour ».
@@ -1126,5 +1149,5 @@ Choix du Game Director (2026-12-24) :
 
 - Univers et narration.
 - Couvertures avancées, intelligence artificielle, base : étapes ultérieures.
-- Modèles 3D des types d'ennemis (étape suivante, avec le guidage du développeur) ; valeurs des types d'ennemis après les essais de l'étape 38 ; tirage des types selon la difficulté.
+- Modèles 3D des types d'ennemis (étape suivante, avec le guidage du développeur) ; valeurs des types d'ennemis après les essais de l'étape 38.
 - Arbres des compétences : à revoir avec le Game Director (noms, valeurs, équilibrage) après les essais de l'étape 37 ; icônes des compétences et des bonus.

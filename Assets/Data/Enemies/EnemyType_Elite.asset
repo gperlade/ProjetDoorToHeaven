@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d463ad3df49bed1458d6cc9a4bfa7bf3, type: 3}
+  m_Name: EnemyType_Elite
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.EnemyTypeData
+  key: elite
+  displayName: "Garde d'\xE9lite"
+  description: "Jaffa de la garde personnelle d'un Goa'uld, en armure lourde. Plus r\xE9sistant et plus pr\xE9cis qu'un guerrier."
+  model: {fileID: 0}
+  tint: {r: 0.42, g: 0.5, b: 0.42, a: 1}
+  modelScale: 1.05
+  maxHealth: 8
+  aim: 65
+  weapon: {fileID: 11400000, guid: 1530111167aed14459a4358bb4b91e71, type: 2}
+  armor: {fileID: 11400000, guid: 07f7c3cf3f8379447ba1aedfc531b35f, type: 2}
+  carriesGrenade: 1
+  movementRange: 7
+  meleeName: Coup de lance
+  meleeMinDamage: 2
+  meleeMaxDamage: 4
+  seeksCover: 1
+  immuneToStun: 0
+  auraAimBonus: 0
+  auraRadius: 6
+  energyShield: 0
+  recoveredWeapon: {fileID: 11400000, guid: a8a34a45ab535d244b4b941982350d9b, type: 2}

@@ -1,0 +1,65 @@
+using System;
+using System.Collections.Generic;
+using DoorToHeaven.Units;
+using UnityEngine;
+
+namespace DoorToHeaven.Maps
+{
+    /// <summary>
+    /// Groupes d'ennemis des cartes générées (étape 40e) : fichier Assets/Data/Enemies/EnemyForces.asset, réglable dans l'Inspector.
+    /// Chaque ligne est un groupe possible, avec les niveaux de menace où il apparaît (1 : début de campagne, 8 : fin).
+    /// </summary>
+    [CreateAssetMenu(fileName = "EnemyForces", menuName = "Door to Heaven/Enemy Forces")]
+    public sealed class EnemyForceData : ScriptableObject
+    {
+        [Serializable]
+        public sealed class Group
+        {
+            [Tooltip("Ennemis du groupe, le chef d'abord. Glisser ici les fichiers EnemyType_….")]
+            public EnemyTypeData[] members = Array.Empty<EnemyTypeData>();
+            [Tooltip("Premier niveau de menace où ce groupe peut apparaître.")]
+            [Range(EnemyForceRules.MinLevel, EnemyForceRules.MaxLevel)] public int minLevel = EnemyForceRules.MinLevel;
+            [Tooltip("Dernier niveau de menace où ce groupe peut apparaître.")]
+            [Range(EnemyForceRules.MinLevel, EnemyForceRules.MaxLevel)] public int maxLevel = EnemyForceRules.MaxLevel;
+            [Tooltip("Chances d'être tiré, par rapport aux autres groupes possibles (0 : jamais).")]
+            [Min(0)] public int weight = 1;
+            [Tooltip("Coché : garde le site principal (un par carte). Décoché : groupe dispersé sur la carte.")]
+            public bool guardsSite;
+            [Tooltip("Coché : une seule fois par mission.")]
+            public bool oncePerMission;
+        }
+
+        [SerializeField] private Group[] groups = Array.Empty<Group>();
+
+        public IReadOnlyList<Group> Groups => groups;
+
+        /// <summary>Réglages appliqués par les outils d'éditeur.</summary>
+        public void Configure(Group[] values)
+        {
+            groups = values ?? Array.Empty<Group>();
+        }
+
+        /// <summary>Liste utilisée par le tirage (les cases vides sont ignorées).</summary>
+        public EnemyForceTable CreateTable()
+        {
+            var result = new List<EnemyForceGroup>(groups.Length);
+            foreach (Group group in groups)
+            {
+                if (group?.members == null)
+                {
+                    continue;
+                }
+                var members = new List<string>(group.members.Length);
+                foreach (EnemyTypeData member in group.members)
+                {
+                    if (member != null)
+                    {
+                        members.Add(member.Key);
+                    }
+                }
+                result.Add(new EnemyForceGroup(members.ToArray(), group.minLevel, group.maxLevel, group.weight, group.guardsSite, group.oncePerMission));
+            }
+            return new EnemyForceTable(result);
+        }
+    }
+}

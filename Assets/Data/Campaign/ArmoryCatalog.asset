@@ -25,6 +25,9 @@ MonoBehaviour:
   - weapon: {fileID: 11400000, guid: a8a34a45ab535d244b4b941982350d9b, type: 2}
     price: 0
     startingStock: 0
+  - weapon: {fileID: 11400000, guid: 85be41be7b3cf3a448d50d5382aca707, type: 2}
+    price: 0
+    startingStock: 0
   armors:
   - armor: {fileID: 11400000, guid: ec65aac7f18c6fd4abfe7769be38d11e, type: 2}
     price: 30000

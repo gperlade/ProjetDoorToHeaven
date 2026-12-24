@@ -32,6 +32,8 @@ namespace DoorToHeaven.UI
         [SerializeField] private SkillController skills;
         [Tooltip("Passifs qui agissent d'eux-mêmes (facultatif). Si vide, ils sont recherchés.")]
         [SerializeField] private PassiveEffectsController passives;
+        [Tooltip("Corps à corps à écouter (facultatif, étape 38). Si vide, il est recherché.")]
+        [SerializeField] private MeleeController melee;
         [Tooltip("Modèle de texte (objet désactivé, enfant du Canvas).")]
         [SerializeField] private Text template;
         [Tooltip("Hauteur de départ au-dessus des pieds de la cible, en mètres.")]
@@ -81,6 +83,10 @@ namespace DoorToHeaven.UI
             {
                 passives = FindAnyObjectByType<PassiveEffectsController>();
             }
+            if (melee == null)
+            {
+                melee = FindAnyObjectByType<MeleeController>();
+            }
             if (template != null)
             {
                 template.gameObject.SetActive(false);
@@ -105,6 +111,10 @@ namespace DoorToHeaven.UI
             {
                 passives.PassiveTriggered += OnPassiveTriggered;
             }
+            if (melee != null)
+            {
+                melee.Struck += OnShotResolved;
+            }
         }
 
         private void OnDisable()
@@ -125,16 +135,33 @@ namespace DoorToHeaven.UI
             {
                 passives.PassiveTriggered -= OnPassiveTriggered;
             }
+            if (melee != null)
+            {
+                melee.Struck -= OnShotResolved;
+            }
         }
 
-        /// <summary>Texte d'un tir (public pour les tests) : « Raté », « −3 », « CRITIQUE −6 » ou « Absorbé ».</summary>
+        /// <summary>
+        /// Texte d'un tir ou d'un coup (public pour les tests) : « Raté », « −3 », « CRITIQUE −6 », « Absorbé »,
+        /// et depuis l'étape 38 : « Bouclier » (tout arrêté par le bouclier personnel), « ASSOMMÉ −1 », « NEUTRALISÉ ».
+        /// </summary>
         public static string FormatShotText(ShotResult result)
         {
             if (!result.IsHit)
             {
                 return "Raté";
             }
-            string damage = FormatDamageText(result.HealthDamage, result.Damage);
+            if (result.Stun == StunOutcome.Neutralized)
+            {
+                return StunRules.FormatOutcome(result.Stun);
+            }
+            string damage = result.HealthDamage <= 0 && result.ShieldAbsorbed > 0 && result.ArmorAbsorbed == 0
+                ? "Bouclier"
+                : FormatDamageText(result.HealthDamage, result.Damage);
+            if (result.Stun == StunOutcome.Stunned || result.Stun == StunOutcome.Immune)
+            {
+                damage = StunRules.FormatOutcome(result.Stun) + " " + damage;
+            }
             return result.IsCritical ? "CRITIQUE " + damage : damage;
         }
 

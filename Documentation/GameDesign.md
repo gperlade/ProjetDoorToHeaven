@@ -691,7 +691,7 @@ Au départ : 360 000 $ − 145 000 $ d'entretien − 30 000 $ de solde = **+185 
 
 **Expérience (XP)**
 
-- Gagnée à chaque mission par les soldats qui en reviennent vivants (même tombés à terre puis ramenés) : **10 XP par ennemi éliminé** (dernier coup), **10 XP** pour la mission, **+5 XP** en cas de victoire. Les morts ne gagnent rien.
+- Gagnée à chaque mission par les soldats qui en reviennent vivants (même tombés à terre puis ramenés) : **5 XP par ennemi éliminé** (dernier coup ; 10 avant l'étape 38, réduit pour ralentir la progression), **10 XP** pour la mission, **+5 XP** en cas de victoire. Les morts ne gagnent rien.
 - Exemple : une victoire avec 1 ennemi éliminé rapporte 25 XP.
 
 **Grades** : 6 grades, tout le monde commence au premier.
@@ -838,11 +838,68 @@ Le Game Director a demandé un système « comme dans les jeux du même type »,
 - Emplacement des fichiers : `%USERPROFILE%\AppData\LocalLow\<société>\<jeu>\Saves` (un fichier `.json` par sauvegarde).
 - Plus tard : le menu des **options** ; la sauvegarde en plein combat (XCOM 2 la permet) ; l'Ironman qui reprend la mission au tour où on l'a quittée (aujourd'hui elle reprend depuis son départ).
 
+## Types d'ennemis (étape 38, mis en place le 2026-12-24 ; valeurs à ajuster après les essais)
+
+Le garde devient le **guerrier jaffa** ; cinq autres types d'ennemis s'y ajoutent. En attendant leurs modèles 3D, tous utilisent le modèle humanoïde du garde, avec une teinte et une taille propres à leur type (provisoire).
+
+### Les six types
+
+| Type (clé du plan) | PV | Visée | Arme à distance | Au contact | Armure | Particularités | Récupéré après une victoire |
+|---|---|---|---|---|---|---|---|
+| Guerrier jaffa (`jaffa`) | 5 | 55 | Lance Jaffa : 1 à 2, portée 15, sans rechargement, détruit l'armure | Coup de lance 2 à 3 | légère (1) | 1 grenade | 1 lance Jaffa |
+| Officier jaffa (`officier`) | 7 | 60 | Lance d'officier : 2 à 3 | Coup de lance 2 à 4 | de garde (2) | 1 grenade ; **commandement** : +10 en visée aux autres ennemis à 6 cases ou moins | 1 lance Jaffa |
+| Garde au zat (`zat`) | 4 | 50 | Zat'nik'tel : 1 dégât, portée 12, chargeur de 3, **assomme** | coup de crosse 1 à 2 | légère (1) | — | 1 zat'nik'tel |
+| Unas (`unas`) | 10 | — | aucune | Griffes 3 à 4 | aucune | 9 cases par déplacement ; fonce au contact ; plus grand | — |
+| Goa'uld (`goauld`) | 6 | 65 | Zat'nik'tel | Appareil à main 3 à 5 | aucune | **bouclier personnel** de 8 points | — |
+| Super-soldat (`kull`) | 12 | 60 | Arme de poignet : 3 à 4, portée 16, sans rechargement | coup de crosse 1 à 2 | de super-soldat (3) | 5 cases par déplacement ; **insensible au zat** ; avance à découvert | — |
+
+- Chaque type est un fichier de données modifiable dans l'Inspector : `Assets/Data/Enemies/EnemyType_*.asset` (points de vie, visée, arme, armure, grenade, déplacement, attaque au contact, capacités, arme récupérée, teinte et taille).
+- Le nom affiché est celui du type suivi de la lettre du plan : « Officier jaffa A », « Unas D ».
+- La fenêtre de détail (F1) d'un ennemi montre son type, sa description et une section **CAPACITÉS**.
+
+### Placement dans le plan de carte
+
+- Nouvelle section **[TYPES]** du plan (`Assets/Data/Maps/ForestTest.txt`) : une ligne par type, « officier : a » (clé du type, deux-points, lettres des ennemis). Un ennemi absent de cette section est un guerrier jaffa.
+- La carte de test a maintenant 6 ennemis, un de chaque type : A officier et B guerrier (groupe 1, nord de la forteresse), C garde au zat et D Unas (groupe 2), E Goa'uld et F super-soldat (groupe 3, sur la colline à l'ouest).
+- Plus tard : tirage au hasard des types selon la difficulté de la mission.
+
+### Corps à corps (soldats et ennemis)
+
+- Touche **9** ou bouton « CORPS À CORPS (9) », visible quand un ennemi **visible** est sur l'une des 8 cases autour du soldat (diagonales comprises) et à une hauteur proche (1 niveau d'écart au plus).
+- Coûte **1 point d'action**. Le coup **touche toujours** et ignore la couverture ; pas de coup critique. L'armure compte ; le bouclier personnel, non.
+- Cible : l'ennemi au contact le plus facile à abattre (le moins de points de vie et d'armure).
+- Attaque : celle du type d'ennemi, sinon celle de l'arme (lance Jaffa des soldats : « Coup de lance » 3 à 4), sinon un **coup de crosse** de 1 à 2.
+- Les ennemis armés frappent au contact plutôt que tirer quand le coup fait en moyenne au moins autant que le tir (chance × dégâts moyens). Les soldats en vigilance qui les surveillent tirent juste avant. Annonce « Unas D frappe Bravo (Griffes) ».
+- L'Unas, sans arme, fonce vers le soldat connu le plus proche et frappe dès qu'il est au contact.
+
+### Zat'nik'tel
+
+- Premier tir réussi : 1 dégât, et la cible est **assommée** : elle perd ses points d'action restants, sa vigilance et son abri, puis **tout son prochain tour**. Elle se réveille au début du tour adverse suivant. Texte « ASSOMMÉ −1 », losange **bleu électrique** au-dessus d'elle.
+- Second tir réussi sur une cible assommée : elle est **neutralisée** (un soldat tombe à terre, un ennemi est éliminé). Texte « NEUTRALISÉ ».
+- Le super-soldat est insensible (texte « INSENSIBLE ») ; un bouclier personnel actif arrête le tir et son effet.
+- Un ennemi armé d'un zat vise en priorité un soldat assommé.
+
+### Bouclier personnel (Goa'uld)
+
+- 8 points qui arrêtent d'abord les dégâts des tirs et des grenades (texte « Bouclier » quand il arrête tout), puis l'armure et les points de vie prennent le reste. Il ne se recharge pas pendant la mission.
+- Les coups au contact passent dessous : c'est la façon la plus sûre de vaincre un Goa'uld.
+- Losange **doré** au-dessus du Goa'uld tant que le bouclier tient ; ligne « Bouclier personnel : X / 8 » dans la fenêtre de détail.
+
+### Commandement (officier jaffa)
+
+- Les autres ennemis à 6 cases ou moins de l'officier (diagonales comprises) ont +10 en visée. Plusieurs officiers ne cumulent pas leur bonus. Le bonus disparaît quand l'officier est éliminé.
+
+### Armes récupérées
+
+- Après une **victoire**, chaque ennemi éliminé dont le type le prévoit laisse son arme : elle rejoint le stock de l'armurerie (lance Jaffa pour les guerriers et officiers, zat'nik'tel pour les gardes au zat). Rien n'est rapporté d'une défaite.
+- Le rapport de mission les liste : « Armes récupérées : 2 × Lance Jaffa, 1 × Zat'nik'tel (armurerie) ».
+- Le zat'nik'tel entre au catalogue de l'armurerie (arme de poing, pas en vente) : un Soldat, un Scientifique ou un Archéologue peut l'emporter.
+
 ## Interface
 
 - Informations affichées : nom du soldat sélectionné, ses points d'action restants, numéro du tour, bouton « Fin de tour ».
 - Disposition : « TOUR N » en haut au centre ; nom du soldat (dans sa couleur), « Points d'action : X/2 » et « Munitions : X/4 » en bas à gauche ; bouton « FIN DE TOUR (Entrée) » en bas à droite.
-- Actions : une ligne de boutons en bas au centre, dans l'ordre de leurs touches : TIRER (1), VIGILANCE (2), ABRI (3), RECHARGER (4), GRENADE (5), puis la compétence de la classe (6), STABILISER (7) quand un soldat est à terre, et la compétence de spécialisation (8) à partir du 4e grade (étape 37). Un bouton indisponible pour le soldat (RECHARGER avec la lance Jaffa) est caché sans laisser de trou. Texte réduit en attendant des icônes (validé le 2026-12-22). Les panneaux d'aide (visée, vigilance, grenade) s'affichent juste au-dessus.
+- Actions : une ligne de boutons en bas au centre, dans l'ordre de leurs touches : TIRER (1), VIGILANCE (2), ABRI (3), RECHARGER (4), GRENADE (5), puis la compétence de la classe (6), STABILISER (7) quand un soldat est à terre, la compétence de spécialisation (8) à partir du 4e grade (étape 37), et CORPS À CORPS (9) quand un ennemi visible est au contact (étape 38). Un bouton indisponible pour le soldat (RECHARGER avec la lance Jaffa) est caché sans laisser de trou. Texte réduit en attendant des icônes (validé le 2026-12-22). Les panneaux d'aide (visée, vigilance, grenade) s'affichent juste au-dessus.
 - Liste des personnages (validé le 2026-12-22) : en haut à gauche, une vignette carrée par soldat, dans l'ordre de la touche Tab. Chaque vignette n'affiche qu'une icône : le portrait du soldat (à venir) ou, en attendant, l'initiale de son nom. Fond neutre ; contour cyan lumineux autour du soldat sélectionné. Un clic sélectionne le soldat (la caméra se centre sur lui), y compris pendant le tour ennemi et le déploiement. Un soldat éliminé garde sa vignette, grisée avec la mention « ÉLIMINÉ », et n'est plus cliquable. Pas de nouveau raccourci (Tab suffit).
 - Fenêtre de détail (validé le 2026-12-22) : touche **F1**, fenêtre au milieu de l'écran.
   - Personnage affiché : la cible choisie en visée, sinon le garde sélectionné, sinon le soldat sélectionné. Disponible pendant le tour du joueur et le déploiement ; elle se ferme si la phase change.
@@ -858,4 +915,5 @@ Le Game Director a demandé un système « comme dans les jeux du même type »,
 
 - Univers et narration.
 - Couvertures avancées, intelligence artificielle, base : étapes ultérieures.
+- Modèles 3D des types d'ennemis (étape suivante, avec le guidage du développeur) ; valeurs des types d'ennemis après les essais de l'étape 38 ; tirage des types selon la difficulté.
 - Arbres des compétences : à revoir avec le Game Director (noms, valeurs, équilibrage) après les essais de l'étape 37 ; icônes des compétences et des bonus.

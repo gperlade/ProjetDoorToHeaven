@@ -234,6 +234,27 @@ namespace DoorToHeaven.Campaign
         public int confidenceAfter;
         /// <summary>Adresses découvertes par les super-ordinateurs pendant la mission (étape 35), affichées dans le rapport.</summary>
         public List<string> discoveredAddresses = new List<string>();
+        /// <summary>Armes récupérées sur les ennemis éliminés, après une victoire (étape 38) : rangées à l'armurerie.</summary>
+        public List<RecoveredItem> recoveredItems = new List<RecoveredItem>();
+
+        /// <summary>Ajoute un exemplaire récupéré (regroupé par objet).</summary>
+        public void AddRecovered(string itemId, string displayName, int count = 1)
+        {
+            if (string.IsNullOrEmpty(itemId) || count <= 0)
+            {
+                return;
+            }
+            recoveredItems ??= new List<RecoveredItem>();
+            foreach (RecoveredItem item in recoveredItems)
+            {
+                if (item.itemId == itemId)
+                {
+                    item.count += count;
+                    return;
+                }
+            }
+            recoveredItems.Add(new RecoveredItem { itemId = itemId, displayName = displayName ?? itemId, count = count });
+        }
 
         /// <summary>Résultat d'un soldat (null s'il n'est pas dans le détail).</summary>
         public SoldierMissionResult FindResult(int soldierId)
@@ -254,6 +275,15 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Vrai si ce bilan décrit une vraie mission (JsonUtility recrée un objet vide sinon).</summary>
         public bool IsValid => sentSoldierIds != null && sentSoldierIds.Count > 0;
+    }
+
+    /// <summary>Objet récupéré pendant une mission (étape 38) : identifiant du catalogue, nom affiché, nombre.</summary>
+    [Serializable]
+    public sealed class RecoveredItem
+    {
+        public string itemId;
+        public string displayName;
+        public int count;
     }
 
     /// <summary>Résultat d'un soldat à la fin d'une mission (étape 33).</summary>

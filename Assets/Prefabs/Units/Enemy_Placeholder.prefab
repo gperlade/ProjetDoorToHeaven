@@ -23,6 +23,9 @@ GameObject:
   - component: {fileID: 8629335674832725973}
   - component: {fileID: 7041952013762166258}
   - component: {fileID: 9105780523732365292}
+  - component: {fileID: 3606546933834082727}
+  - component: {fileID: 6160883420742438731}
+  - component: {fileID: 693534522724910140}
   m_Layer: 8
   m_Name: Enemy_Placeholder
   m_TagString: Untagged
@@ -251,6 +254,44 @@ MonoBehaviour:
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.UnitAnimator
   turnSpeed: 720
   fallbackDeathDuration: 2
+--- !u!114 &3606546933834082727
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3592646521629041530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10c2ba680e67a2d42b08566f2f4667fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.UnitEnemyType
+  data: {fileID: 0}
+--- !u!114 &6160883420742438731
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3592646521629041530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fc22f109f73027469823c1a5e537a6b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.UnitStun
+--- !u!114 &693534522724910140
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3592646521629041530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bd9a016f3c813e43962b8b8f9f26675, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.UnitEnergyShield
+  maxPoints: 0
 --- !u!1 &7048981012894555199
 GameObject:
   m_ObjectHideFlags: 0

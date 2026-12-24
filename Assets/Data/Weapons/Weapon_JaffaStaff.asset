@@ -25,3 +25,7 @@ MonoBehaviour:
   closeRangeBonus: 0
   closeRangeCells: 6
   destroysArmor: 1
+  stunsTarget: 0
+  meleeName: Coup de lance
+  meleeMinDamage: 3
+  meleeMaxDamage: 4

@@ -76,13 +76,36 @@ namespace DoorToHeaven.Combat
 
             if (result.IsHit)
             {
-                // L'armure encaisse d'abord (destructrice selon l'arme) ; un coup critique l'ignore.
-                bool destroysArmor = shooter.TryGetComponent(out Combatant shooterCombat) && shooterCombat.Weapon != null && shooterCombat.Weapon.DestroysArmor;
-                ArmorHit armorHit = DamageRules.ApplyDamage(target, result.Damage, destroysArmor, result.IsCritical, shooter);
-                result = result.WithArmorAbsorbed(armorHit.Absorbed);
+                WeaponData weapon = shooter.TryGetComponent(out Combatant shooterCombat) ? shooterCombat.Weapon : null;
+                // Zat'nik'tel (étape 38) : un premier tir assomme, un second neutralise ; un bouclier actif arrête tout.
+                StunOutcome stun = StunRules.Resolve(weapon != null && weapon.StunsTarget, true, UnitEnergyShield.IsUp(target),
+                    UnitStun.IsStunned(target), UnitStun.IsImmune(target));
+                ArmorHit armorHit;
+                if (stun == StunOutcome.Neutralized && target.TryGetComponent(out Health targetHealth))
+                {
+                    // Neutralisé : tous ses points de vie, sans armure (soldat à terre, ennemi éliminé).
+                    int lethal = Mathf.Max(1, targetHealth.Current);
+                    result = result.WithStun(lethal, stun);
+                    armorHit = DamageRules.ApplyDamage(target, lethal, false, true, shooter, true);
+                }
+                else
+                {
+                    result = result.WithStun(result.Damage, stun);
+                    // L'armure encaisse d'abord (destructrice selon l'arme) ; un coup critique l'ignore.
+                    armorHit = DamageRules.ApplyDamage(target, result.Damage, weapon != null && weapon.DestroysArmor, result.IsCritical, shooter);
+                }
+                result = result.WithAbsorbed(armorHit);
                 if (armorHit.Absorbed > 0)
                 {
                     Debug.Log(LogPrefix + $"Armure de {target.DisplayName} : {armorHit.Absorbed} dégât(s) arrêté(s), {armorHit.ArmorAfter} point(s) restant(s).", this);
+                }
+                if (armorHit.ShieldAbsorbed > 0)
+                {
+                    Debug.Log(LogPrefix + $"Bouclier de {target.DisplayName} : {armorHit.ShieldAbsorbed} dégât(s) arrêté(s).", this);
+                }
+                if (stun == StunOutcome.Stunned && target.TryGetComponent(out UnitStun targetStun))
+                {
+                    targetStun.TryStun();
                 }
             }
 

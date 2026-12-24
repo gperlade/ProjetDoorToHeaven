@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d463ad3df49bed1458d6cc9a4bfa7bf3, type: 3}
+  m_Name: EnemyType_Zat
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.EnemyTypeData
+  key: zat
+  displayName: Garde au zat
+  description: "Garde arm\xE9 d'un zat'nik'tel : un premier tir assomme, un second neutralise."
+  tint: {r: 0.58, g: 0.66, b: 0.78, a: 1}
+  modelScale: 1
+  maxHealth: 4
+  aim: 50
+  weapon: {fileID: 11400000, guid: 85be41be7b3cf3a448d50d5382aca707, type: 2}
+  armor: {fileID: 11400000, guid: f93c256106114c44ea4d4c3f07440d66, type: 2}
+  carriesGrenade: 0
+  movementRange: 7
+  meleeName: 
+  meleeMinDamage: 0
+  meleeMaxDamage: 0
+  seeksCover: 1
+  immuneToStun: 0
+  auraAimBonus: 0
+  auraRadius: 6
+  energyShield: 0
+  recoveredWeapon: {fileID: 11400000, guid: 85be41be7b3cf3a448d50d5382aca707, type: 2}

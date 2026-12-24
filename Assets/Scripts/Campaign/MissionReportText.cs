@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 
 namespace DoorToHeaven.Campaign
@@ -90,6 +91,24 @@ namespace DoorToHeaven.Campaign
             return builder.ToString();
         }
 
+        /// <summary>« Armes récupérées : 2 × Lance Jaffa, 1 × Zat'nik'tel (armurerie) », ou vide (étape 38).</summary>
+        public static string FormatRecovered(MissionReport report)
+        {
+            if (report?.recoveredItems == null || report.recoveredItems.Count == 0)
+            {
+                return string.Empty;
+            }
+            var parts = new List<string>();
+            foreach (RecoveredItem item in report.recoveredItems)
+            {
+                if (item != null && item.count > 0)
+                {
+                    parts.Add($"{item.count} × {item.displayName}");
+                }
+            }
+            return parts.Count == 0 ? string.Empty : "Armes récupérées : " + string.Join(", ", parts) + " (armurerie)";
+        }
+
         /// <summary>Texte complet de la fenêtre (vide si le rapport est absent).</summary>
         public static string FormatBody(CampaignState state, MissionReport report, MedicalRules rules, ProgressionRules progression = null)
         {
@@ -113,6 +132,11 @@ namespace DoorToHeaven.Campaign
                 builder.Append("• ").Append(FormatSoldier(state, report, id, rules, beds, progression)).Append('\n');
             }
             builder.Append('\n').Append(FormatConfidence(report));
+            string recovered = FormatRecovered(report);
+            if (recovered.Length > 0)
+            {
+                builder.Append('\n').Append(recovered);
+            }
             if (report.discoveredAddresses != null && report.discoveredAddresses.Count > 0)
             {
                 // Étape 35 : adresses trouvées par les super-ordinateurs pendant la mission.

@@ -42,6 +42,12 @@ namespace DoorToHeaven.Units
         /// <summary>Cases parcourues avec une action, compétences de l'arbre comprises (étape 37).</summary>
         public int MovementRange => Mathf.Max(1, movementRange + Skills.UnitPerks.Get(this, Skills.PerkType.Mobility));
 
+        /// <summary>Cases par action de déplacement (type d'ennemi, étape 38 ; outils d'éditeur et tests).</summary>
+        public void SetMovementRange(int cells)
+        {
+            movementRange = Mathf.Max(1, cells);
+        }
+
         /// <summary>Vrai du début à la fin du déplacement, pauses comprises.</summary>
         public bool IsMoving { get; private set; }
 

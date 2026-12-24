@@ -16,6 +16,10 @@
 # [GROUPS]  : groupes d'ennemis, une ligne par groupe : « 1 : a b » (numéro, deux-points, lettres).
 #             Un groupe passe en alerte ensemble. Un ennemi absent de cette section forme un groupe à lui seul.
 #
+# [TYPES]   : type des ennemis, une ligne par type : « officier : a » (type, deux-points, lettres).
+#             Types : jaffa (guerrier jaffa), officier (officier jaffa), zat (garde au zat), unas,
+#             goauld (Goa'uld), kull (super-soldat). Un ennemi absent de cette section est un guerrier jaffa.
+#
 # Départ de l'escouade : coin sud-ouest.
 
 [HEIGHTS]
@@ -58,8 +62,8 @@
 .........R....................
 ..............................
 ..............................
-...........................c..
-.....................d........
+...e.......................c..
+......f..............d........
 .........T.................R..
 .......T.......T..............
 ........T.T...................
@@ -87,3 +91,13 @@ DDDDD.........................
 1 : a b
 # Plus au sud
 2 : c d
+# À l'ouest, sur la colline
+3 : e f
+
+[TYPES]
+officier : a
+jaffa : b
+zat : c
+unas : d
+goauld : e
+kull : f

@@ -189,6 +189,26 @@ namespace DoorToHeaven.Campaign
             return kills;
         }
 
+        /// <summary>
+        /// Armes récupérées après une victoire (étape 38) : une par ennemi éliminé dont le type en laisse une
+        /// (EnemyTypeData.RecoveredWeapon : lance jaffa, zat'nik'tel).
+        /// </summary>
+        private static void CollectRecoveredWeapons(MissionReport report)
+        {
+            foreach (Unit unit in FindObjectsByType<Unit>(FindObjectsInactive.Include))
+            {
+                if (unit.Team != UnitTeam.Enemy || !unit.TryGetComponent(out Health health) || !health.IsDead)
+                {
+                    continue;
+                }
+                EnemyTypeData type = UnitEnemyType.GetData(unit);
+                if (type != null && type.RecoveredWeapon != null)
+                {
+                    report.AddRecovered(ArmoryCatalog.GetId(type.RecoveredWeapon), type.RecoveredWeapon.DisplayName);
+                }
+            }
+        }
+
         /// <summary>Retour à la base (bouton de l'écran de fin de mission).</summary>
         public void ReturnToBase()
         {
@@ -213,6 +233,10 @@ namespace DoorToHeaven.Campaign
                 destination = CampaignSession.PendingDestination
             };
             report.sentSoldierIds.AddRange(sentIds);
+            if (report.victory)
+            {
+                CollectRecoveredWeapons(report);
+            }
             Dictionary<Unit, int> kills = CountKills();
             foreach (KeyValuePair<Unit, int> pair in soldierIds)
             {

@@ -44,6 +44,8 @@ namespace DoorToHeaven.AI
         [SerializeField] private ReactionFireController reactionFire;
         [Tooltip("Lanceur de grenades (partagé avec les soldats). Si vide, il est recherché ; sans lui, les gardes ne lancent pas de grenade.")]
         [SerializeField] private GrenadeThrower grenadeThrower;
+        [Tooltip("Corps à corps (étape 38, partagé avec les soldats). Si vide, il est recherché ; sans lui, personne ne frappe au contact.")]
+        [SerializeField] private MeleeController melee;
         [Tooltip("Écrit dans la console la durée de chaque recherche de case (couverture, avancée).")]
         [SerializeField] private bool logSearchTimings = true;
 
@@ -58,6 +60,9 @@ namespace DoorToHeaven.AI
 
         /// <summary>Prévient qu'un garde va lancer sa grenade (lanceur, nombre de soldats dans la zone), juste avant le lancer.</summary>
         public event System.Action<Unit, int> GrenadeAnnounced;
+
+        /// <summary>Prévient qu'un ennemi va frapper au corps à corps (attaquant, cible, nom de l'attaque), juste avant le coup.</summary>
+        public event System.Action<Unit, Unit, string> MeleeAnnounced;
 
         private EnemyAwareness awareness;
         private Coroutine phaseRoutine;
@@ -77,8 +82,13 @@ namespace DoorToHeaven.AI
         private readonly List<GrenadeOption> grenadeOptions = new List<GrenadeOption>();
         private readonly List<int> soldierRifleChances = new List<int>();
         private readonly ShotPrediction grenadePrediction = new ShotPrediction();
+        // Approche au corps à corps (Unas, étape 38).
+        private readonly List<GridPosition> meleeCells = new List<GridPosition>();
+        private readonly List<int> meleeCosts = new List<int>();
+        private readonly List<bool> meleeAdjacent = new List<bool>();
 
         private bool lastMoveSucceeded;
+        private bool lastStrikeSucceeded;
         private SquadVision vision;
 
         private bool IsEnemyPhase => turnManager != null && turnManager.Phase == TurnPhase.Enemy;
@@ -141,6 +151,10 @@ namespace DoorToHeaven.AI
                 grenadeThrower = FindAnyObjectByType<GrenadeThrower>(); // facultatif : sans lui, pas de grenade
             }
             vision = FindAnyObjectByType<SquadVision>(); // facultatif : sans lui, pas de brouillard de guerre
+            if (melee == null)
+            {
+                melee = FindAnyObjectByType<MeleeController>(); // facultatif : sans lui, pas de corps à corps
+            }
         }
 
         private void OnEnable()
@@ -198,16 +212,24 @@ namespace DoorToHeaven.AI
         private IEnumerator PlayEnemy(Unit enemy)
         {
             TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
+            EnemyTypeData type = UnitEnemyType.GetData(enemy);
+            enemy.TryGetComponent(out UnitMovement movement); // sans déplacement, le garde ne fait que tirer
+            if (grid != null && type != null && type.IsMeleeOnly && type.HasMelee && enemy.TryGetComponent(out UnitActionPoints meleePoints))
+            {
+                // Sans arme à distance (Unas, étape 38) : il fonce au contact et frappe.
+                yield return PlayMeleeEnemy(grid, enemy, meleePoints, movement);
+                yield break;
+            }
             if (grid == null || !enemy.TryGetComponent(out Combatant combatant) || combatant.Weapon == null
                 || !enemy.TryGetComponent(out UnitActionPoints points))
             {
                 Debug.LogWarning(LogPrefix + $"{enemy.DisplayName} n'a pas d'arme ou de points d'action : il ne joue pas.", enemy);
                 yield break;
             }
-            enemy.TryGetComponent(out UnitMovement movement); // sans déplacement, le garde ne fait que tirer
 
-            // La précision du fichier de réglages fait foi (modifiable pendant le jeu).
-            if (combatant.Aim != behavior.Aim)
+            // Sans type d'ennemi (ancienne scène), la précision du fichier de réglages fait foi (modifiable pendant le jeu).
+            // Avec un type (étape 38), c'est celle du type.
+            if (type == null && combatant.Aim != behavior.Aim)
             {
                 combatant.Configure(combatant.Weapon, behavior.Aim);
             }
@@ -238,6 +260,12 @@ namespace DoorToHeaven.AI
                 if (action != wanted)
                 {
                     Debug.Log(LogPrefix + $"{enemy.DisplayName} est sous suppression : il ne peut pas se déplacer.", enemy);
+                }
+
+                // Super-soldat (étape 38) : il ne cherche pas de couverture, il tire depuis sa case.
+                if (action == EnemyActionKind.SeekCover && type != null && !type.SeeksCover)
+                {
+                    action = EnemyActionKind.Shoot;
                 }
 
                 // Sans composant de déplacement, se couvrir ou avancer est impossible : il tire s'il le peut.
@@ -278,6 +306,13 @@ namespace DoorToHeaven.AI
                     }
                 }
 
+                // Corps à corps (étape 38) : un soldat au contact, et le coup vaut mieux que le tir.
+                Unit meleeTarget = null;
+                if ((action == EnemyActionKind.Shoot || action == EnemyActionKind.SeekCover) && TryChooseMelee(grid, enemy, combatant, type, out meleeTarget))
+                {
+                    action = EnemyActionKind.Melee;
+                }
+
                 // Grenade (GameDesign, « Arsenal ») : au lieu de tirer, s'il touche assez de soldats et aucun garde.
                 GridPosition grenadeTarget = default;
                 int grenadeSoldiers = 0;
@@ -297,7 +332,7 @@ namespace DoorToHeaven.AI
                 hasActed = true;
 
                 // Brouillard de guerre : un garde qui tire ou lance une grenade se trahit.
-                if (vision != null && (action == EnemyActionKind.Shoot || action == EnemyActionKind.ThrowGrenade))
+                if (vision != null && (action == EnemyActionKind.Shoot || action == EnemyActionKind.ThrowGrenade || action == EnemyActionKind.Melee))
                 {
                     vision.Reveal(enemy);
                 }
@@ -317,7 +352,15 @@ namespace DoorToHeaven.AI
                     }
                 }
 
-                if (action == EnemyActionKind.ThrowGrenade)
+                if (action == EnemyActionKind.Melee)
+                {
+                    yield return StrikeInMelee(enemy, points, meleeTarget);
+                    if (!lastStrikeSucceeded)
+                    {
+                        break;
+                    }
+                }
+                else if (action == EnemyActionKind.ThrowGrenade)
                 {
                     // Comme pour un tir : les soldats en vigilance réagissent d'abord.
                     if (reactionFire != null)
@@ -425,6 +468,11 @@ namespace DoorToHeaven.AI
             if (UnitSuppression.GetPenalty(enemy) > 0)
             {
                 Debug.Log(LogPrefix + $"{enemy.DisplayName} est sous suppression : pas de déplacement d'alerte.", enemy);
+                yield break;
+            }
+            if (UnitStun.IsStunned(enemy))
+            {
+                Debug.Log(LogPrefix + $"{enemy.DisplayName} est assommé : pas de déplacement d'alerte.", enemy);
                 yield break;
             }
 
@@ -741,6 +789,197 @@ namespace DoorToHeaven.AI
             return false;
         }
 
+        // ------------------------------------------------------------------
+        // Corps à corps (étape 38)
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// Un ennemi armé qui a sa propre attaque au contact (lance, appareil à main) frappe un soldat au contact
+        /// si le coup vaut mieux que son meilleur tir (EnemyDecisionMaker.PreferMelee).
+        /// </summary>
+        private bool TryChooseMelee(TacticalGrid grid, Unit enemy, Combatant combatant, EnemyTypeData type, out Unit target)
+        {
+            target = null;
+            if (melee == null || type == null || !type.HasMelee)
+            {
+                return false;
+            }
+            target = melee.FindTargetAmong(enemy, awareness.Soldiers);
+            if (target == null)
+            {
+                return false;
+            }
+            MeleeAttack attack = MeleeRules.GetAttack(enemy);
+            ShotPrediction shot = UnitAmmo.HasAmmo(enemy) ? ChooseShot(grid, enemy, combatant) : null;
+            WeaponData weapon = combatant.Weapon;
+            float shotAverage = weapon != null ? (weapon.MinDamage + weapon.MaxDamage) * 0.5f : 0f;
+            return EnemyDecisionMaker.PreferMelee(attack.AverageDamage, shot != null ? shot.HitChance : 0, shotAverage);
+        }
+
+        /// <summary>
+        /// Coup au corps à corps d'un ennemi : les soldats en vigilance réagissent d'abord (comme pour un tir),
+        /// annonce, puis le coup (1 point). lastStrikeSucceeded dit si le coup a été porté.
+        /// </summary>
+        private IEnumerator StrikeInMelee(Unit enemy, UnitActionPoints points, Unit target)
+        {
+            lastStrikeSucceeded = false;
+            if (melee == null || target == null)
+            {
+                yield break;
+            }
+            if (reactionFire != null)
+            {
+                yield return reactionFire.ReactBeforeShot(enemy);
+                if (!IsEnemyPhase || !TargetFinder.IsInPlay(enemy))
+                {
+                    yield break;
+                }
+            }
+            MeleeAnnounced?.Invoke(enemy, target, MeleeRules.GetAttack(enemy).Name);
+            yield return GameSpeedRules.WaitAfterAnnouncement(behavior.DelayAfterAnnouncement);
+            if (!IsEnemyPhase || !TargetFinder.IsInPlay(target) || !TargetFinder.IsInPlay(enemy) || !points.TrySpend(MeleeRules.ActionCost))
+            {
+                yield break;
+            }
+            melee.Strike(enemy, target);
+            lastStrikeSucceeded = true;
+            yield return new WaitForSeconds(behavior.DelayAfterShot);
+        }
+
+        /// <summary>
+        /// Tour d'un ennemi sans arme à distance (Unas) : il frappe un soldat au contact ; sinon il fonce vers une case au
+        /// contact d'un soldat connu (déplacement de 1 point pour frapper ensuite, sinon sprint) ; sinon il se rapproche
+        /// du soldat connu le plus proche. Sous suppression, il ne se déplace pas.
+        /// </summary>
+        private IEnumerator PlayMeleeEnemy(TacticalGrid grid, Unit enemy, UnitActionPoints points, UnitMovement movement)
+        {
+            bool cameraOnEnemy = false;
+            for (int step = 0; step < 4; step++)
+            {
+                if (!IsEnemyPhase || !TargetFinder.IsInPlay(enemy) || points.Current <= 0)
+                {
+                    yield break;
+                }
+                awareness.UpdateKnowledge();
+                awareness.GetKnownSoldierCells(enemy, knownSoldierCells);
+
+                if (!cameraOnEnemy && UnitVisibility.IsVisibleToPlayer(enemy))
+                {
+                    cameraOnEnemy = true;
+                    cameraController?.FocusOn(enemy.transform.position);
+                    yield return new WaitForSeconds(behavior.DelayAfterFocus);
+                    if (!IsEnemyPhase)
+                    {
+                        yield break;
+                    }
+                }
+
+                Unit target = melee != null ? melee.FindTargetAmong(enemy, awareness.Soldiers) : null;
+                if (target != null)
+                {
+                    vision?.Reveal(enemy);
+                    yield return StrikeInMelee(enemy, points, target);
+                    if (!lastStrikeSucceeded)
+                    {
+                        yield break;
+                    }
+                    continue;
+                }
+
+                if (movement == null || knownSoldierCells.Count == 0)
+                {
+                    yield break;
+                }
+                if (UnitSuppression.GetPenalty(enemy) > 0)
+                {
+                    Debug.Log(LogPrefix + $"{enemy.DisplayName} est sous suppression : il ne peut pas se déplacer.", enemy);
+                    yield break;
+                }
+
+                int actions = Mathf.Clamp(points.Current, 1, 2);
+                pathfinder.ComputeReachableArea(grid, enemy.GridPosition, movement.MovementRange, actions, reachableArea);
+                if (!TryChooseMeleeDestination(grid, enemy, points.Current, out GridPosition destination))
+                {
+                    Debug.Log(LogPrefix + $"{enemy.DisplayName} ne peut pas se rapprocher des soldats : il attend.", enemy);
+                    yield break;
+                }
+
+                Debug.Log(LogPrefix + $"{enemy.DisplayName} fonce vers les soldats, en {destination}.", enemy);
+                yield return MoveEnemy(enemy, movement, points, destination);
+                if (!lastMoveSucceeded)
+                {
+                    yield break;
+                }
+                if (UnitVisibility.IsVisibleToPlayer(enemy))
+                {
+                    yield return new WaitForSeconds(behavior.DelayAfterMove);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Case où l'ennemi de corps à corps se rend (zone déjà calculée) : au contact d'un soldat connu si possible
+        /// (EnemyDecisionMaker.ChooseMeleeApproach), sinon la case qui le rapproche le plus du soldat connu le plus proche
+        /// (d'au moins MinAdvanceProgress). Retourne false s'il ne peut pas se rapprocher.
+        /// </summary>
+        private bool TryChooseMeleeDestination(TacticalGrid grid, Unit enemy, int actionPoints, out GridPosition destination)
+        {
+            destination = default;
+            meleeCells.Clear();
+            meleeCosts.Clear();
+            meleeAdjacent.Clear();
+            IReadOnlyList<GridPosition> cells = reachableArea.ReachableCells;
+            for (int i = 0; i < cells.Count; i++)
+            {
+                bool adjacent = false;
+                for (int k = 0; k < knownSoldierCells.Count && !adjacent; k++)
+                {
+                    adjacent = MeleeRules.CanReach(grid, cells[i], knownSoldierCells[k]);
+                }
+                meleeCells.Add(cells[i]);
+                meleeCosts.Add(reachableArea.GetActionCost(cells[i]));
+                meleeAdjacent.Add(adjacent);
+            }
+
+            int choice = EnemyDecisionMaker.ChooseMeleeApproach(meleeCosts, meleeAdjacent, actionPoints);
+            if (choice >= 0)
+            {
+                destination = meleeCells[choice];
+                return true;
+            }
+
+            // Aucune case au contact : la case la plus proche du soldat connu le plus proche.
+            float currentDistance = DistanceToNearestKnownSoldier(grid, enemy.GridPosition);
+            float bestDistance = float.MaxValue;
+            for (int i = 0; i < meleeCells.Count; i++)
+            {
+                if (meleeCosts[i] <= 0 || meleeCosts[i] > actionPoints)
+                {
+                    continue;
+                }
+                float distance = DistanceToNearestKnownSoldier(grid, meleeCells[i]);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    destination = meleeCells[i];
+                }
+            }
+            return bestDistance < float.MaxValue && currentDistance - bestDistance >= behavior.DecisionSettings.MinAdvanceProgress;
+        }
+
+        private float DistanceToNearestKnownSoldier(TacticalGrid grid, GridPosition cell)
+        {
+            Vector3 feet = grid.GridToWorld(cell);
+            float nearest = float.MaxValue;
+            for (int k = 0; k < knownSoldierCells.Count; k++)
+            {
+                Vector3 offset = grid.GridToWorld(knownSoldierCells[k]) - feet;
+                offset.y = 0f;
+                nearest = Mathf.Min(nearest, offset.magnitude);
+            }
+            return nearest;
+        }
+
         /// <summary>Prévision du meilleur tir possible pour ce garde, ou null s'il ne voit aucun soldat.</summary>
         private ShotPrediction ChooseShot(TacticalGrid grid, Unit enemy, Combatant combatant)
         {
@@ -755,7 +994,9 @@ namespace DoorToHeaven.AI
                 Unit soldier = visibleSoldiers[i];
                 predictions[i].Compute(grid, enemy, combatant, soldier);
                 int health = soldier.TryGetComponent(out Health soldierHealth) ? soldierHealth.Current : 0;
-                targetOptions.Add(new TargetOption(predictions[i].HitChance, health, UnitArmor.GetCurrent(soldier)));
+                // Zat'nik'tel (étape 38) : un soldat assommé est achevé en priorité (un tir réussi le met à terre).
+                bool finishable = combatant.Weapon.StunsTarget && UnitStun.IsStunned(soldier);
+                targetOptions.Add(new TargetOption(predictions[i].HitChance, health, UnitArmor.GetCurrent(soldier), finishable));
             }
 
             int choice = EnemyDecisionMaker.ChooseTarget(targetOptions);

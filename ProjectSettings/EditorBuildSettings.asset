@@ -10,12 +10,12 @@ EditorBuildSettings:
     guid: f0e6a2d4773737946bca5fdbefc46c71
   - enabled: 1
     path: Assets/Scenes/Base/Base.unity
-    guid: 485121b8547b31c48b1717ad3155c68c
+    guid: 4e8487df1f436ba45a96ab4c9a9b00a9
   - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
     path: Assets/Scenes/CombatTest/CombatTest.unity
-    guid: ade5cd63f9884b549a6cde0485994be2
+    guid: 824d35c6185ff0a45b5d2584a0f2fdb4
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

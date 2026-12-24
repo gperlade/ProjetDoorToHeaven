@@ -5,13 +5,23 @@ namespace DoorToHeaven.Combat
     /// <summary>Résultat de dégâts encaissés par une armure.</summary>
     public readonly struct ArmorHit
     {
-        public ArmorHit(int healthDamage, int absorbed, int armorAfter, int wearAfter)
+        public ArmorHit(int healthDamage, int absorbed, int armorAfter, int wearAfter, int shieldAbsorbed = 0)
         {
             HealthDamage = healthDamage;
             Absorbed = absorbed;
             ArmorAfter = armorAfter;
             WearAfter = wearAfter;
+            ShieldAbsorbed = shieldAbsorbed;
         }
+
+        /// <summary>Même coup, avec les dégâts arrêtés avant l'armure par un bouclier personnel (étape 38).</summary>
+        public ArmorHit WithShield(int shieldAbsorbed)
+        {
+            return new ArmorHit(HealthDamage, Absorbed, ArmorAfter, WearAfter, shieldAbsorbed);
+        }
+
+        /// <summary>Dégâts arrêtés par le bouclier personnel de la cible (Goa'uld, étape 38), avant l'armure.</summary>
+        public int ShieldAbsorbed { get; }
 
         /// <summary>Dégâts qui passent l'armure et vont aux points de vie.</summary>
         public int HealthDamage { get; }

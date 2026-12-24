@@ -156,7 +156,7 @@ namespace DoorToHeaven.UI
             bool hasWeapon = false;
             if (sheet.Weapon != null)
             {
-                AppendWeapon(text, sheet.Weapon);
+                AppendWeapon(text, sheet.Weapon, !sheet.IsEnemy);
                 hasWeapon = true;
             }
             if (sheet.Grenades >= 0 && sheet.Grenade != null)
@@ -194,6 +194,20 @@ namespace DoorToHeaven.UI
                 AppendPassive(text, sheet.Passive);
             }
 
+            if (sheet.IsEnemy && (sheet.EnemyTraits.Length > 0 || sheet.EnemyDescription.Length > 0))
+            {
+                text.Append('\n');
+                AppendSection(text, "CAPACITÉS");
+                if (sheet.EnemyTraits.Length > 0)
+                {
+                    text.Append(sheet.EnemyTraits).Append('\n');
+                }
+                if (sheet.EnemyDescription.Length > 0)
+                {
+                    text.Append("<color=").Append(NoteColor).Append('>').Append(sheet.EnemyDescription).Append("</color>\n");
+                }
+            }
+
             text.Append('\n');
             AppendSection(text, "EFFETS EN COURS");
             text.Append(FormatEffects(sheet));
@@ -212,6 +226,15 @@ namespace DoorToHeaven.UI
             {
                 text.Append("À l'abri : ").Append(FormatSigned(sheet.HunkerDefenseBonus)).Append(" en défense\n");
             }
+            if (sheet.IsStunned)
+            {
+                text.Append("Assommé : perd son prochain tour ; un second tir de zat'nik'tel le neutralise\n");
+            }
+            if (sheet.ShieldMax > 0)
+            {
+                text.Append("Bouclier personnel : ").Append(sheet.ShieldPoints).Append(" / ").Append(sheet.ShieldMax)
+                    .Append(sheet.ShieldPoints > 0 ? " (arrête les tirs et les explosions)" : " (tombé)").Append('\n');
+            }
             if (sheet.IsSuppressed)
             {
                 text.Append("Sous suppression : ").Append(FormatSigned(-sheet.SuppressionAimPenalty))
@@ -229,7 +252,7 @@ namespace DoorToHeaven.UI
             text.Append("<color=").Append(SectionColor).Append("><b>").Append(title).Append("</b></color>\n");
         }
 
-        private static void AppendWeapon(StringBuilder text, WeaponData weapon)
+        private static void AppendWeapon(StringBuilder text, WeaponData weapon, bool showMelee)
         {
             text.Append("<b>").Append(weapon.DisplayName).Append("</b> : dégâts ").Append(weapon.MinDamage);
             if (weapon.MaxDamage != weapon.MinDamage)
@@ -249,12 +272,24 @@ namespace DoorToHeaven.UI
             {
                 text.Append(" · destructrice d'armure");
             }
+            if (weapon.StunsTarget)
+            {
+                text.Append(" · assomme, puis neutralise");
+            }
             if (weapon.CloseRangeBonus != 0)
             {
                 text.Append(" · ").Append(FormatSigned(weapon.CloseRangeBonus)).Append(" à ")
                     .Append(FormatCells(weapon.CloseRangeCells)).Append(" ou moins");
             }
             text.Append("</color>\n");
+            if (!showMelee)
+            {
+                return; // ennemis : leur attaque au contact est dans CAPACITÉS
+            }
+            MeleeAttack melee = MeleeRules.FromWeapon(weapon);
+            text.Append("<color=").Append(NoteColor).Append(">Au contact (touche 9) : ").Append(melee.Name).Append(", ")
+                .Append(melee.MinDamage).Append(melee.MaxDamage != melee.MinDamage ? " à " + melee.MaxDamage : string.Empty)
+                .Append(" dégâts</color>\n");
         }
 
         private static void AppendGrenade(StringBuilder text, GrenadeData grenade, int remaining)

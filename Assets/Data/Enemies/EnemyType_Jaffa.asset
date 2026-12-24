@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d463ad3df49bed1458d6cc9a4bfa7bf3, type: 3}
+  m_Name: EnemyType_Jaffa
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.EnemyTypeData
+  key: jaffa
+  displayName: Guerrier jaffa
+  description: "Guerrier au service d'un Goa'uld, arm\xE9 d'une lance. Se met \xE0 couvert et frappe au contact."
+  tint: {r: 0.78, g: 0.66, b: 0.45, a: 1}
+  modelScale: 1
+  maxHealth: 5
+  aim: 55
+  weapon: {fileID: 11400000, guid: 3b81a7c9675f0ab4cb6b3f538c165e6c, type: 2}
+  armor: {fileID: 11400000, guid: f93c256106114c44ea4d4c3f07440d66, type: 2}
+  carriesGrenade: 1
+  movementRange: 7
+  meleeName: Coup de lance
+  meleeMinDamage: 2
+  meleeMaxDamage: 3
+  seeksCover: 1
+  immuneToStun: 0
+  auraAimBonus: 0
+  auraRadius: 6
+  energyShield: 0
+  recoveredWeapon: {fileID: 11400000, guid: a8a34a45ab535d244b4b941982350d9b, type: 2}

@@ -55,7 +55,7 @@ namespace DoorToHeaven.Tests
         public void Xp_PerKillAndPerMission_RanksByThreshold()
         {
             ProgressionRules rules = Rules();
-            Assert.AreEqual(35, CampaignProgression.GetMissionXp(2, true, rules), "2 ennemis (20) + mission (10) + victoire (5).");
+            Assert.AreEqual(25, CampaignProgression.GetMissionXp(2, true, rules), "2 ennemis (2 × 5, étape 38) + mission (10) + victoire (5).");
             Assert.AreEqual(10, CampaignProgression.GetMissionXp(0, false, rules), "Survivant d'une défaite.");
 
             Assert.AreEqual(0, CampaignProgression.GetRankForXp(19, rules));
@@ -108,14 +108,14 @@ namespace DoorToHeaven.Tests
             CampaignRules.ApplyMissionResult(state, report, 1, null, null, rules);
 
             SoldierRecord ren = state.soldiers[0];
-            Assert.AreEqual(35, ren.xp);
+            Assert.AreEqual(25, ren.xp);
             Assert.AreEqual(1, ren.rank, "Blessé, il est quand même promu (il en profitera une fois guéri).");
             Assert.AreEqual(SoldierStatus.Wounded, ren.status);
             Assert.AreEqual(0, state.soldiers[1].xp, "Un mort ne gagne rien.");
             Assert.AreEqual(2, state.soldiers[2].rank, "Lena passe Caporal.");
 
             SoldierMissionResult renResult = report.FindResult(1);
-            Assert.AreEqual(35, renResult.xpGained);
+            Assert.AreEqual(25, renResult.xpGained);
             Assert.AreEqual(0, renResult.rankBefore);
             Assert.AreEqual(1, renResult.rankAfter);
         }
@@ -130,7 +130,7 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual(4, soldier.rank, "Grade gardé même si les seuils ont changé.");
 
             var rookie = new SoldierRecord { name = "Lena", classId = "Class_Soldat" };
-            CampaignProgression.AwardMission(rookie, new SoldierMissionResult { kills = 5 }, true, rules); // 65 XP
+            CampaignProgression.AwardMission(rookie, new SoldierMissionResult { kills = 10 }, true, rules); // 65 XP
             Assert.AreEqual(2, rookie.rank);
             Assert.AreEqual(2, CampaignProgression.GetPendingChoices(rookie), "Deux compétences à choisir.");
         }
@@ -216,9 +216,9 @@ namespace DoorToHeaven.Tests
             report.soldierResults.Add(new SoldierMissionResult { soldierId = 1, maxHealth = 6, kills = 1 });
             CampaignRules.ApplyMissionResult(state, report, 0, null, null, rules);
 
-            Assert.AreEqual("1CL Ren Nakamura — indemne — 1 ennemi éliminé — +25 XP — PROMU : Soldat de 1re classe",
+            Assert.AreEqual("1CL Ren Nakamura — indemne — 1 ennemi éliminé — +20 XP — PROMU : Soldat de 1re classe",
                 MissionReportText.FormatSoldier(state, report, 1, null, 0, rules));
-            Assert.AreEqual("Ren Nakamura — indemne — 1 ennemi éliminé — +25 XP",
+            Assert.AreEqual("Ren Nakamura — indemne — 1 ennemi éliminé — +20 XP",
                 MissionReportText.FormatSoldier(state, report, 1, null, 0), "Sans règles de progression : ni grade ni promotion.");
         }
 

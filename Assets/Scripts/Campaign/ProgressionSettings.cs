@@ -50,8 +50,8 @@ namespace DoorToHeaven.Campaign
         };
 
         [Header("Expérience gagnée")]
-        [Tooltip("Expérience par ennemi éliminé.")]
-        [SerializeField, Min(0)] private int xpPerKill = 10;
+        [Tooltip("Expérience par ennemi éliminé (5 depuis l'étape 38 ; 10 avant).")]
+        [SerializeField, Min(0)] private int xpPerKill = 5;
         [Tooltip("Expérience de chaque survivant d'une mission (réussie ou non).")]
         [SerializeField, Min(0)] private int xpPerMission = 10;
         [Tooltip("Expérience en plus pour chaque survivant d'une mission réussie.")]

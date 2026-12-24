@@ -199,6 +199,19 @@ namespace DoorToHeaven.Campaign
                 SoldierRecord soldier = state.FindSoldier(id);
                 deaths += soldier != null && !soldier.IsAlive && report.sentSoldierIds.Contains(id) ? 1 : 0;
             }
+            // Récompenses de victoire (étape 38) : les armes récupérées sur les ennemis éliminés vont à l'armurerie.
+            if (report.victory && report.recoveredItems != null)
+            {
+                foreach (RecoveredItem item in report.recoveredItems)
+                {
+                    CampaignArmory.AddStock(state, item.itemId, item.count);
+                }
+            }
+            else
+            {
+                report.recoveredItems?.Clear(); // défaite : rien n'est rapporté
+            }
+
             report.confidenceBefore = state.confidence;
             CampaignFunding.RecordMission(state, report.victory, deaths, funding);
             report.confidenceAfter = state.confidence;

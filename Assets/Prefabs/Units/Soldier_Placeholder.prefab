@@ -81,6 +81,7 @@ GameObject:
   - component: {fileID: 2345343509769019087}
   - component: {fileID: 647136812356341631}
   - component: {fileID: 3036691033433117162}
+  - component: {fileID: 7343467094732032804}
   m_Layer: 8
   m_Name: Soldier_Placeholder
   m_TagString: Untagged
@@ -351,6 +352,18 @@ MonoBehaviour:
   bleedOutTurns: 3
   turnManager: {fileID: 0}
   mission: {fileID: 0}
+--- !u!114 &7343467094732032804
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9122787676374325776}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fc22f109f73027469823c1a5e537a6b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.UnitStun
 --- !u!1001 &5012679022035111535
 PrefabInstance:
   m_ObjectHideFlags: 0

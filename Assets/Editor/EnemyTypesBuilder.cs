@@ -1,0 +1,181 @@
+using System.Collections.Generic;
+using DoorToHeaven.Combat;
+using DoorToHeaven.Units;
+using UnityEditor;
+using UnityEngine;
+
+namespace DoorToHeaven.EditorTools
+{
+    /// <summary>
+    /// Types d'ennemis (étape 38) : fichiers Assets/Data/Enemies/EnemyType_*.asset, avec leurs armes et armures,
+    /// créés s'ils n'existent pas (un fichier existant est gardé avec ses réglages, peut-être modifiés à la main).
+    /// Valeurs de départ proposées le 2026-12-24, à ajuster après les essais.
+    /// Appelé par CombatTestSceneBuilder (types des ennemis du plan) et CampaignScenesBuilder (zat à l'armurerie).
+    /// </summary>
+    internal static class EnemyTypesBuilder
+    {
+        private const string LogPrefix = "[EnemyTypesBuilder] ";
+        private const string EnemiesFolder = "Assets/Data/Enemies";
+        private const string WeaponsFolder = "Assets/Data/Weapons";
+        private const string ArmorsFolder = "Assets/Data/Armors";
+
+        /// <summary>Tous les types, par clé du plan de carte (section [TYPES]).</summary>
+        internal static Dictionary<string, EnemyTypeData> EnsureEnemyTypes()
+        {
+            WeaponData soldierStaff = AssetDatabase.LoadAssetAtPath<WeaponData>(WeaponsFolder + "/Weapon_JaffaStaff.asset");
+            EnsureStaffMelee(soldierStaff);
+
+            WeaponData enemyStaff = GetOrCreateWeapon("Weapon_EnemyStaff", "Lance Jaffa", 1, 2, 15f, magazine: 1, critical: 10,
+                infinite: true, aimModifier: 0, closeBonus: 0, WeaponCategory.StaffWeapon, destroysArmor: true, stuns: false);
+            WeaponData officerStaff = GetOrCreateWeapon("Weapon_OfficerStaff", "Lance d'officier", 2, 3, 15f, magazine: 1, critical: 10,
+                infinite: true, aimModifier: 0, closeBonus: 0, WeaponCategory.StaffWeapon, destroysArmor: true, stuns: false);
+            WeaponData zat = GetOrCreateZat();
+            WeaponData wristWeapon = GetOrCreateWeapon("Weapon_KullWrist", "Arme de poignet", 3, 4, 16f, magazine: 1, critical: 10,
+                infinite: true, aimModifier: 0, closeBonus: 0, WeaponCategory.Rifle, destroysArmor: false, stuns: false);
+
+            ArmorData guardArmor = AssetDatabase.LoadAssetAtPath<ArmorData>(ArmorsFolder + "/Armor_Guard.asset");
+            ArmorData lightArmor = AssetDatabase.LoadAssetAtPath<ArmorData>(ArmorsFolder + "/Armor_GuardLight.asset");
+            ArmorData kullArmor = GetOrCreateArmor("Armor_Kull", "Armure de super-soldat", 3, "Armure noire des super-soldats, presque impénétrable.");
+
+            EnsureFolder();
+            var types = new Dictionary<string, EnemyTypeData>();
+            Add(types, "Jaffa", type =>
+            {
+                type.ConfigureIdentity("jaffa", "Guerrier jaffa",
+                    "Guerrier au service d'un Goa'uld, armé d'une lance. Se met à couvert et frappe au contact.",
+                    new Color(0.78f, 0.66f, 0.45f), 1f);
+                type.ConfigureStats(5, 55, enemyStaff, lightArmor, grenade: true, movement: 7);
+                type.ConfigureMelee("Coup de lance", 2, 3);
+                type.ConfigureTraits(true, false, 0, 6, 0, soldierStaff);
+            });
+            Add(types, "Officier", type =>
+            {
+                type.ConfigureIdentity("officier", "Officier jaffa",
+                    "Chef d'un groupe de guerriers. Ses ordres rendent les ennemis proches plus précis.",
+                    new Color(0.95f, 0.78f, 0.3f), 1.05f);
+                type.ConfigureStats(7, 60, officerStaff, guardArmor, grenade: true, movement: 7);
+                type.ConfigureMelee("Coup de lance", 2, 4);
+                type.ConfigureTraits(true, false, 10, 6, 0, soldierStaff);
+            });
+            Add(types, "Zat", type =>
+            {
+                type.ConfigureIdentity("zat", "Garde au zat",
+                    "Garde armé d'un zat'nik'tel : un premier tir assomme, un second neutralise.",
+                    new Color(0.58f, 0.66f, 0.78f), 1f);
+                type.ConfigureStats(4, 50, zat, lightArmor, grenade: false, movement: 7);
+                type.ConfigureMelee(string.Empty, 0, 0);
+                type.ConfigureTraits(true, false, 0, 6, 0, zat);
+            });
+            Add(types, "Unas", type =>
+            {
+                type.ConfigureIdentity("unas", "Unas",
+                    "Créature massive et rapide, sans arme : elle fonce au contact et frappe de ses griffes.",
+                    new Color(0.45f, 0.35f, 0.25f), 1.2f);
+                type.ConfigureStats(10, 50, null, null, grenade: false, movement: 9);
+                type.ConfigureMelee("Griffes", 3, 4);
+                type.ConfigureTraits(false, false, 0, 6, 0, null);
+            });
+            Add(types, "Goauld", type =>
+            {
+                type.ConfigureIdentity("goauld", "Goa'uld",
+                    "Seigneur protégé par un bouclier personnel, qui arrête tirs et grenades mais pas les coups au contact.",
+                    new Color(0.72f, 0.18f, 0.25f), 1f);
+                type.ConfigureStats(6, 65, zat, null, grenade: false, movement: 7);
+                type.ConfigureMelee("Appareil à main", 3, 5);
+                type.ConfigureTraits(true, false, 0, 6, 8, null);
+            });
+            Add(types, "Kull", type =>
+            {
+                type.ConfigureIdentity("kull", "Super-soldat",
+                    "Guerrier en armure noire, insensible au zat. Il avance sans se mettre à couvert.",
+                    new Color(0.18f, 0.18f, 0.2f), 1.1f);
+                type.ConfigureStats(12, 60, wristWeapon, kullArmor, grenade: false, movement: 5);
+                type.ConfigureMelee(string.Empty, 0, 0);
+                type.ConfigureTraits(false, true, 0, 6, 0, null);
+            });
+            AssetDatabase.SaveAssets();
+            return types;
+        }
+
+        /// <summary>Zat'nik'tel : arme des gardes et des Goa'uld, récupérable pour l'armurerie (arme de poing).</summary>
+        internal static WeaponData GetOrCreateZat()
+        {
+            return GetOrCreateWeapon("Weapon_Zat", "Zat'nik'tel", 1, 1, 12f, magazine: 3, critical: 0,
+                infinite: false, aimModifier: 0, closeBonus: 10, WeaponCategory.Sidearm, destroysArmor: false, stuns: true);
+        }
+
+        /// <summary>La lance des soldats jaffas frappe au contact (3 à 4 dégâts), si rien n'est encore réglé.</summary>
+        private static void EnsureStaffMelee(WeaponData staff)
+        {
+            if (staff == null || staff.HasMeleeDamage)
+            {
+                return;
+            }
+            staff.ConfigureMelee("Coup de lance", 3, 4);
+            EditorUtility.SetDirty(staff);
+        }
+
+        private delegate void TypeSetup(EnemyTypeData type);
+
+        private static void Add(Dictionary<string, EnemyTypeData> types, string fileKey, TypeSetup setup)
+        {
+            string path = $"{EnemiesFolder}/EnemyType_{fileKey}.asset";
+            var type = AssetDatabase.LoadAssetAtPath<EnemyTypeData>(path);
+            if (type == null)
+            {
+                type = ScriptableObject.CreateInstance<EnemyTypeData>();
+                setup(type);
+                AssetDatabase.CreateAsset(type, path);
+                Debug.Log(LogPrefix + "Type d'ennemi créé : " + path);
+            }
+            if (string.IsNullOrEmpty(type.Key) || types.ContainsKey(type.Key))
+            {
+                Debug.LogError(LogPrefix + $"Clé de type absente ou en double dans {path} : « {type.Key} ».", type);
+                return;
+            }
+            types.Add(type.Key, type);
+        }
+
+        private static WeaponData GetOrCreateWeapon(string fileName, string weaponName, int minDamage, int maxDamage, float range,
+            int magazine, int critical, bool infinite, int aimModifier, int closeBonus, WeaponCategory category, bool destroysArmor, bool stuns)
+        {
+            string path = $"{WeaponsFolder}/{fileName}.asset";
+            var weapon = AssetDatabase.LoadAssetAtPath<WeaponData>(path);
+            if (weapon != null)
+            {
+                return weapon;
+            }
+            weapon = ScriptableObject.CreateInstance<WeaponData>();
+            weapon.Configure(weaponName, minDamage, maxDamage, range);
+            weapon.ConfigureTraits(magazine, critical, infinite, aimModifier, closeBonus, 6f);
+            weapon.SetCategory(category);
+            weapon.SetDestroysArmor(destroysArmor);
+            weapon.SetStunsTarget(stuns);
+            AssetDatabase.CreateAsset(weapon, path);
+            Debug.Log(LogPrefix + "Arme créée : " + path);
+            return weapon;
+        }
+
+        private static ArmorData GetOrCreateArmor(string fileName, string armorName, int points, string description)
+        {
+            string path = $"{ArmorsFolder}/{fileName}.asset";
+            var armor = AssetDatabase.LoadAssetAtPath<ArmorData>(path);
+            if (armor != null)
+            {
+                return armor;
+            }
+            armor = ScriptableObject.CreateInstance<ArmorData>();
+            armor.Configure(armorName, points, description);
+            AssetDatabase.CreateAsset(armor, path);
+            return armor;
+        }
+
+        private static void EnsureFolder()
+        {
+            if (!AssetDatabase.IsValidFolder(EnemiesFolder))
+            {
+                AssetDatabase.CreateFolder("Assets/Data", "Enemies");
+            }
+        }
+    }
+}

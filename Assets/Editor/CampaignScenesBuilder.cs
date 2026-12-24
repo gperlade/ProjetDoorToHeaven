@@ -345,6 +345,12 @@ namespace DoorToHeaven.EditorTools
                 AssetDatabase.CreateAsset(catalog, ArmoryCatalogPath);
                 Debug.Log(LogPrefix + "Catalogue de l'armurerie créé : " + ArmoryCatalogPath);
             }
+            // Étape 38 : le zat, récupéré sur les gardes ennemis, rejoint l'armurerie (pas en vente, aucun en stock au départ).
+            if (catalog.AddWeaponIfMissing(EnemyTypesBuilder.GetOrCreateZat(), 0, 0))
+            {
+                EditorUtility.SetDirty(catalog);
+                Debug.Log(LogPrefix + "Zat'nik'tel ajouté au catalogue de l'armurerie.");
+            }
             if (settings.ArmoryCatalog == null)
             {
                 settings.SetArmoryCatalog(catalog);

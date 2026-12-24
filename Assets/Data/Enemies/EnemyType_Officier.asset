@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d463ad3df49bed1458d6cc9a4bfa7bf3, type: 3}
+  m_Name: EnemyType_Officier
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.EnemyTypeData
+  key: officier
+  displayName: Officier jaffa
+  description: "Chef d'un groupe de guerriers. Ses ordres rendent les ennemis proches plus pr\xE9cis."
+  tint: {r: 0.95, g: 0.78, b: 0.3, a: 1}
+  modelScale: 1.05
+  maxHealth: 7
+  aim: 60
+  weapon: {fileID: 11400000, guid: 1530111167aed14459a4358bb4b91e71, type: 2}
+  armor: {fileID: 11400000, guid: 07f7c3cf3f8379447ba1aedfc531b35f, type: 2}
+  carriesGrenade: 1
+  movementRange: 7
+  meleeName: Coup de lance
+  meleeMinDamage: 2
+  meleeMaxDamage: 4
+  seeksCover: 1
+  immuneToStun: 0
+  auraAimBonus: 10
+  auraRadius: 6
+  energyShield: 0
+  recoveredWeapon: {fileID: 11400000, guid: a8a34a45ab535d244b4b941982350d9b, type: 2}

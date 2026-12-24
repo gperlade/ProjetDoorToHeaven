@@ -95,6 +95,14 @@ namespace DoorToHeaven.UI
         public bool IsSuppressed;
         public int SuppressionAimPenalty;
 
+        // Étape 38 : type d'ennemi, assommé, bouclier personnel.
+        public string EnemyTypeName;
+        public string EnemyTraits = string.Empty;
+        public string EnemyDescription = string.Empty;
+        public bool IsStunned;
+        public int ShieldPoints;
+        public int ShieldMax;
+
         /// <summary>Visée finale : la visée de base et les bonus permanents (pas ceux qui dépendent d'une situation).</summary>
         public int FinalAim
         {
@@ -137,6 +145,10 @@ namespace DoorToHeaven.UI
             Buffs.Clear();
             IsOnOverwatch = IsHunkered = IsSuppressed = false;
             HunkerDefenseBonus = SuppressionAimPenalty = 0;
+            EnemyTypeName = null;
+            EnemyTraits = EnemyDescription = string.Empty;
+            IsStunned = false;
+            ShieldPoints = ShieldMax = 0;
         }
 
         /// <summary>
@@ -261,6 +273,19 @@ namespace DoorToHeaven.UI
             {
                 IsHunkered = true;
                 HunkerDefenseBonus = hunker.DefenseBonus;
+            }
+            EnemyTypeData enemyType = UnitEnemyType.GetData(unit);
+            if (enemyType != null)
+            {
+                EnemyTypeName = enemyType.DisplayName;
+                EnemyTraits = UnitEnemyType.FormatTraits(enemyType);
+                EnemyDescription = enemyType.Description;
+            }
+            IsStunned = UnitStun.IsStunned(unit);
+            if (unit.TryGetComponent(out UnitEnergyShield shield) && shield.Max > 0)
+            {
+                ShieldPoints = shield.Current;
+                ShieldMax = shield.Max;
             }
             if (unit.TryGetComponent(out UnitSuppression suppression) && suppression.IsActive)
             {

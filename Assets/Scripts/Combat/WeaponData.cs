@@ -62,6 +62,15 @@ namespace DoorToHeaven.Combat
         [SerializeField, Min(0f)] private float closeRangeCells = 6f;
         [Tooltip("Arme destructrice d'armure (lance Jaffa) : chaque dégât absorbé détruit 1 point d'armure, au lieu de 1 pour 3 dégâts.")]
         [SerializeField] private bool destroysArmor;
+        [Tooltip("Zat'nik'tel (étape 38) : un premier tir réussi assomme la cible, un second la neutralise (à terre pour un soldat, éliminé pour un ennemi).")]
+        [SerializeField] private bool stunsTarget;
+
+        [Header("Corps à corps (étape 38)")]
+        [Tooltip("Nom de l'attaque au corps à corps avec cette arme (vide : « Coup de crosse »).")]
+        [SerializeField] private string meleeName = string.Empty;
+        [Tooltip("Dégâts minimaux au corps à corps (0 et 0 : valeurs par défaut, 1 à 2).")]
+        [SerializeField, Min(0)] private int meleeMinDamage;
+        [SerializeField, Min(0)] private int meleeMaxDamage;
 
         public string DisplayName => displayName;
         public WeaponCategory Category => category;
@@ -82,6 +91,13 @@ namespace DoorToHeaven.Combat
         public int CloseRangeBonus => closeRangeBonus;
         public float CloseRangeCells => closeRangeCells;
         public bool DestroysArmor => destroysArmor;
+        public bool StunsTarget => stunsTarget;
+        public string MeleeName => meleeName;
+        public int MeleeMinDamage => meleeMinDamage;
+        public int MeleeMaxDamage => meleeMaxDamage;
+
+        /// <summary>Vrai si l'arme a ses propres dégâts au corps à corps (sinon : coup de crosse par défaut).</summary>
+        public bool HasMeleeDamage => meleeMaxDamage > 0;
 
         /// <summary>Bonus pour toucher selon la distance (en cases) : CloseRangeBonus jusqu'à CloseRangeCells, 0 au-delà.</summary>
         public int GetCloseRangeBonus(float distanceInCells)
@@ -115,9 +131,24 @@ namespace DoorToHeaven.Combat
             destroysArmor = destroys;
         }
 
+        /// <summary>Arme qui assomme (zat'nik'tel), appliqué par les outils d'éditeur et les tests.</summary>
+        public void SetStunsTarget(bool stuns)
+        {
+            stunsTarget = stuns;
+        }
+
+        /// <summary>Attaque au corps à corps de l'arme (outils d'éditeur, tests).</summary>
+        public void ConfigureMelee(string attackName, int minimumDamage, int maximumDamage)
+        {
+            meleeName = attackName ?? string.Empty;
+            meleeMinDamage = Mathf.Max(0, minimumDamage);
+            meleeMaxDamage = Mathf.Max(meleeMinDamage, maximumDamage);
+        }
+
         private void OnValidate()
         {
             maxDamage = Mathf.Max(maxDamage, minDamage);
+            meleeMaxDamage = Mathf.Max(meleeMaxDamage, meleeMinDamage);
         }
     }
 }

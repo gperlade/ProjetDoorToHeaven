@@ -97,7 +97,6 @@ namespace DoorToHeaven.EditorTools
         };
 
         // Ennemis : nom provisoire suivi de la lettre du plan (Garde A, Garde B…), couleur rouge
-        private const string EnemyNamePrefix = "Garde";
 
         // Précision de base (GameDesign) : soldats 70, gardes 65.
         private const int SoldierAim = 70;
@@ -149,6 +148,9 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color HunkerButtonColor = new Color(0.20f, 0.27f, 0.36f, 0.95f);
         private static readonly Color ReloadButtonColor = new Color(0.34f, 0.28f, 0.14f, 0.95f);
         private static readonly Color StabilizeButtonColor = new Color(0.45f, 0.14f, 0.14f, 0.95f);
+        private static readonly Color MeleeButtonColor = new Color(0.42f, 0.24f, 0.08f, 0.95f);
+        private static readonly Color StunMarkerColor = new Color(0.35f, 0.75f, 2.2f); // bleu électrique lumineux (zat)
+        private static readonly Color ShieldMarkerColor = new Color(2f, 1.6f, 0.35f); // or lumineux (bouclier goa'uld)
         private static readonly Color HitChanceTextColor = new Color(1.00f, 0.85f, 0.30f);
         internal static readonly Color HintTextColor = new Color(0.70f, 0.72f, 0.75f);
         private static readonly Color MissionResultOverlayColor = new Color(0f, 0f, 0f, 0.70f);
@@ -269,7 +271,8 @@ namespace DoorToHeaven.EditorTools
             TurnManager turnManager = new GameObject("TurnManager").AddComponent<TurnManager>();
             turnManager.SetStartsWithDeployment(layout.DeploymentCells.Count > 0); // zone D dans le plan : la mission commence par le déploiement
             UnitSelectionController selection = CreateSquad(layout, gridManager, soldierPrefab, soldierClasses, mainCamera, unitLayer);
-            CreateEnemies(layout, gridManager, enemyPrefab);
+            // Types d'ennemis (étape 38) : section [TYPES] du plan, guerrier jaffa par défaut.
+            CreateEnemies(layout, gridManager, enemyPrefab, EnemyTypesBuilder.EnsureEnemyTypes());
 
             CreateSelectionRing(selection);
 
@@ -321,6 +324,13 @@ namespace DoorToHeaven.EditorTools
             var stabilize = selection.gameObject.AddComponent<StabilizeController>();
             stabilize.Configure(turnManager);
 
+            // Corps à corps (touche 9, étape 38) : frapper un ennemi voisin. Aussi utilisé par les ennemis pendant leur tour.
+            var melee = selection.gameObject.AddComponent<MeleeController>();
+            melee.Configure(turnManager, gridManager);
+            // Losanges au-dessus des personnages assommés (zat'nik'tel) et des Goa'uld protégés par leur bouclier.
+            CreateStatusMarkers<StunMarkersView>("StunMarkers", "M_StunMarker", StunMarkerColor);
+            CreateStatusMarkers<ShieldMarkersView>("ShieldMarkers", "M_ShieldMarker", ShieldMarkerColor);
+
             // Compétences actives des classes (touche 6) : cercles verts sous les alliés possibles, losange orange
             // au-dessus des gardes sous suppression.
             var skills = selection.gameObject.AddComponent<SkillController>();
@@ -367,7 +377,7 @@ namespace DoorToHeaven.EditorTools
 
             cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection, turnManager);
             CreateHud(turnManager, selection, targeting, overwatch, hunker, reload, grenade, grenadeThrower, shots, mission, enemyTurn, reactionFire,
-                skills, passiveEffects, deployment, stabilize, campaignSettings);
+                skills, passiveEffects, deployment, stabilize, melee, campaignSettings);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -865,6 +875,7 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<Combatant>(root).Configure(weapon, SoldierAim);
                     EnsureComponent<EliminationHandler>(root);
                     EnsureComponent<UnitDowned>(root); // à 0 PV : à terre, 3 tours pour être secouru (étape 33)
+                    EnsureComponent<UnitStun>(root); // zat'nik'tel ennemi (étape 38)
                     EnsureComponent<UnitOverwatch>(root);
                     EnsureComponent<UnitHunker>(root).Configure(hunkerSettings);
                     EnsureComponent<UnitAmmo>(root);
@@ -883,6 +894,7 @@ namespace DoorToHeaven.EditorTools
                     && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
                     && existing.GetComponent<EliminationHandler>() != null
                     && existing.GetComponent<UnitDowned>() != null
+                    && existing.GetComponent<UnitStun>() != null
                     && existing.GetComponent<UnitOverwatch>() != null
                     && existing.TryGetComponent(out UnitHunker hunker) && hunker.Settings == hunkerSettings
                     && existing.GetComponent<UnitAmmo>() != null
@@ -913,6 +925,10 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<UnitVisibility>(root);
                     EnsureComponent<UnitArmor>(root).Configure(armor);
                     EnsureComponent<ArmorBar>(root).Configure(healthBarMaterial);
+                    // Étape 38 : type d'ennemi (choisi par ennemi dans la scène), zat'nik'tel et bouclier personnel.
+                    EnsureComponent<UnitEnemyType>(root);
+                    EnsureComponent<UnitStun>(root);
+                    EnsureComponent<UnitEnergyShield>(root);
                     CharacterModelSetup.AttachModel(root, CharacterModelSetup.GuardModelPath, characterAnimator);
                 },
                 existing => CharacterModelSetup.HasModelOrNone(existing, CharacterModelSetup.GuardModelPath, characterAnimator)
@@ -920,6 +936,9 @@ namespace DoorToHeaven.EditorTools
                     && existing.GetComponent<EliminationHandler>() != null && existing.GetComponent<UnitActionPoints>() != null
                     && existing.GetComponent<UnitSuppression>() != null
                     && existing.GetComponent<UnitVisibility>() != null
+                    && existing.GetComponent<UnitEnemyType>() != null
+                    && existing.GetComponent<UnitStun>() != null
+                    && existing.GetComponent<UnitEnergyShield>() != null
                     && existing.TryGetComponent(out UnitArmor unitArmor) && unitArmor.Data == armor && existing.GetComponent<ArmorBar>() != null
                     && existing.GetComponent<UnitAmmo>() != null
                     && existing.TryGetComponent(out UnitGrenades grenades) && grenades.Grenade == grenade
@@ -1391,7 +1410,7 @@ namespace DoorToHeaven.EditorTools
         }
 
         /// <summary>Crée l'objet "Enemies" et un garde par lettre du plan (a, b, c…).</summary>
-        private static void CreateEnemies(MapLayout layout, GridManager gridManager, GameObject enemyPrefab)
+        private static void CreateEnemies(MapLayout layout, GridManager gridManager, GameObject enemyPrefab, Dictionary<string, EnemyTypeData> types)
         {
             var enemies = new GameObject("Enemies");
             TacticalGrid grid = gridManager.Grid;
@@ -1409,7 +1428,15 @@ namespace DoorToHeaven.EditorTools
                 enemy.name = "Enemy_" + letter;
                 enemy.transform.SetParent(enemies.transform, false);
                 enemy.transform.position = grid.GridToWorld(position);
-                enemy.GetComponent<Unit>().Configure(EnemyNamePrefix + " " + letter, EnemyColor, gridManager, UnitTeam.Enemy);
+                // Type du plan (section [TYPES]) : caractéristiques, arme, armure, nom (« Officier jaffa A »).
+                string typeKey = layout.GetEnemyTypeKey(start.Letter);
+                if (!types.TryGetValue(typeKey, out EnemyTypeData type))
+                {
+                    throw new InvalidOperationException($"L'ennemi '{start.Letter}' a un type inconnu « {typeKey} » "
+                        + $"(types possibles : {string.Join(", ", types.Keys)}).");
+                }
+                enemy.GetComponent<Unit>().Configure(type.DisplayName + " " + letter, EnemyColor, gridManager, UnitTeam.Enemy);
+                enemy.GetComponent<UnitEnemyType>().Configure(type);
                 // Groupe du plan (section [GROUPS]) : les membres passent en alerte ensemble.
                 enemy.AddComponent<EnemyGroupMember>().Configure(layout.GetEnemyGroup(start.Letter));
             }
@@ -1535,6 +1562,15 @@ namespace DoorToHeaven.EditorTools
         }
 
         /// <summary>Losange orange au-dessus de chaque garde sous suppression (même forme que la vigilance).</summary>
+        /// <summary>Losanges d'un état (assommé, bouclier…) : même gabarit que ceux de la suppression, couleur propre.</summary>
+        private static void CreateStatusMarkers<TView>(string objectName, string materialName, Color color) where TView : UnitStatusMarkersView
+        {
+            var markers = new GameObject(objectName);
+            Material material = GetOrCreateMaterial(materialName, FindShaderOrThrow("Universal Render Pipeline/Unlit"), color);
+            GameObject template = CreateMeshTemplate(objectName + "Template", markers.transform, GetOrCreateDiamondMesh(), material);
+            markers.AddComponent<TView>().Configure(template);
+        }
+
         private static void CreateSuppressionMarkers()
         {
             var markers = new GameObject("SuppressionMarkers");
@@ -1854,7 +1890,7 @@ namespace DoorToHeaven.EditorTools
         private static void CreateHud(TurnManager turnManager, UnitSelectionController selection, TargetingController targeting,
             OverwatchController overwatch, HunkerController hunker, ReloadController reload, GrenadeController grenade, GrenadeThrower grenadeThrower,
             ShotController shots, MissionController mission, EnemyTurnController enemyTurn, ReactionFireController reactionFire, SkillController skills, PassiveEffectsController passiveEffects, DeploymentController deployment,
-            StabilizeController stabilize, CampaignSettings campaignSettings)
+            StabilizeController stabilize, MeleeController melee, CampaignSettings campaignSettings)
         {
             // Le projet n'utilise que le nouvel Input System : il faut son module d'interface,
             // pas le StandaloneInputModule classique (qui provoquerait des erreurs).
@@ -1965,6 +2001,11 @@ namespace DoorToHeaven.EditorTools
                 Vector2.zero, actionSize, StabilizeButtonColor,
                 "STABILISER\n<size=16>(7)</size>", out _, ActionButtonFontSize - 2);
             stabilizeButton.gameObject.SetActive(false);
+            // Corps à corps (touche 9, étape 38) : visible seulement quand un ennemi visible est à portée de coup.
+            Button meleeButton = CreateUiButton("MeleeButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
+                Vector2.zero, new Vector2(200f, actionButtonHeight), MeleeButtonColor,
+                "CORPS À CORPS\n<size=16>(9)</size>", out _, ActionButtonFontSize - 2);
+            meleeButton.gameObject.SetActive(false);
             // Ciblage rapide : rangée d'icônes de cibles juste au-dessus de la ligne d'actions (visible pendant la visée).
             const float targetIconsBottom = HudMargin + actionButtonHeight + 10f;
             TargetIcon targetIconTemplate = CreateTargetIconsTemplate(root, uiLayer, font, targetIconsBottom, out float targetIconsHeight);
@@ -2084,6 +2125,7 @@ namespace DoorToHeaven.EditorTools
             canvasObject.AddComponent<HunkerHud>().Configure(hunker, hunkerButton);
             canvasObject.AddComponent<ReloadHud>().Configure(reload, reloadButton);
             canvasObject.AddComponent<StabilizeHud>().Configure(stabilize, stabilizeButton);
+            canvasObject.AddComponent<MeleeHud>().Configure(melee, meleeButton);
             canvasObject.AddComponent<GrenadeHud>().Configure(grenade, grenadePanel.gameObject, grenadeTitle, grenadeDetails, grenadeHint,
                 grenadeButton, grenadeButtonText);
             canvasObject.AddComponent<OverwatchHud>().Configure(overwatch, overwatchPanel.gameObject, overwatchTitle, overwatchDetails, overwatchHint,

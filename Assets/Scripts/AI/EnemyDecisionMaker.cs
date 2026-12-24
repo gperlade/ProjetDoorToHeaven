@@ -7,12 +7,16 @@ namespace DoorToHeaven.AI
     /// <summary>Une cible possible pour un garde, réduite à ce qui compte pour la décision.</summary>
     public readonly struct TargetOption
     {
-        public TargetOption(int hitChance, int currentHealth, int currentArmor = 0)
+        public TargetOption(int hitChance, int currentHealth, int currentArmor = 0, bool canBeFinished = false)
         {
             HitChance = hitChance;
             CurrentHealth = currentHealth;
             CurrentArmor = currentArmor;
+            CanBeFinished = canBeFinished;
         }
+
+        /// <summary>Vrai si un tir réussi neutraliserait la cible (zat'nik'tel sur un soldat assommé, étape 38).</summary>
+        public bool CanBeFinished { get; }
 
         /// <summary>Chance de toucher cette cible, en pourcentage.</summary>
         public int HitChance { get; }
@@ -123,7 +127,10 @@ namespace DoorToHeaven.AI
         Reload,
 
         /// <summary>Lancer sa grenade au lieu de tirer (plusieurs soldats touchés, ou un soldat difficile à toucher).</summary>
-        ThrowGrenade
+        ThrowGrenade,
+
+        /// <summary>Frapper au corps à corps un soldat au contact (étape 38).</summary>
+        Melee
     }
 
     /// <summary>Case possible pour la grenade d'un garde (case déjà vérifiée : visible et à portée).</summary>
@@ -233,6 +240,42 @@ namespace DoorToHeaven.AI
         }
 
         /// <summary>
+        /// Corps à corps (étape 38) : un ennemi armé qui a un soldat au contact frappe plutôt que tirer si le coup
+        /// (toujours réussi) fait en moyenne au moins autant de dégâts que le meilleur tir (chance × dégâts moyens).
+        /// </summary>
+        public static bool PreferMelee(float meleeAverageDamage, int bestShotHitChance, float shotAverageDamage)
+        {
+            if (meleeAverageDamage <= 0f)
+            {
+                return false;
+            }
+            float shotExpected = System.Math.Max(0, bestShotHitChance) / 100f * System.Math.Max(0f, shotAverageDamage);
+            return meleeAverageDamage >= shotExpected;
+        }
+
+        /// <summary>
+        /// Approche d'un ennemi de corps à corps (Unas, étape 38) : parmi les cases libres atteignables, une case au contact
+        /// d'un soldat, la moins chère en points (1 avant 2 : il pourra encore frapper) ; à égalité, la première.
+        /// Retourne l'indice, ou -1 si aucune case au contact n'est atteignable.
+        /// </summary>
+        public static int ChooseMeleeApproach(IReadOnlyList<int> costs, IReadOnlyList<bool> adjacentToSoldier, int actionPoints)
+        {
+            int best = -1;
+            for (int i = 0; i < costs.Count; i++)
+            {
+                if (!adjacentToSoldier[i] || costs[i] <= 0 || costs[i] > actionPoints)
+                {
+                    continue;
+                }
+                if (best < 0 || costs[i] < costs[best])
+                {
+                    best = i;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>
         /// Rechargement (GameDesign, « Arsenal ») : un garde qui voudrait tirer avec un chargeur vide recharge à la place.
         /// Les autres actions ne changent pas.
         /// </summary>
@@ -339,7 +382,8 @@ namespace DoorToHeaven.AI
         }
 
         /// <summary>
-        /// Choisit la cible : la meilleure chance de toucher ; à égalité, celle qui a le moins d'armure, puis le moins de points de vie ;
+        /// Choisit la cible : d'abord une cible qu'un tir réussi neutraliserait (zat'nik'tel, étape 38) ; puis la meilleure
+        /// chance de toucher ; à égalité, celle qui a le moins d'armure, puis le moins de points de vie ;
         /// à égalité parfaite, la première de la liste. Retourne l'indice, ou -1 si la liste est vide.
         /// </summary>
         public static int ChooseTarget(IReadOnlyList<TargetOption> options)
@@ -357,6 +401,10 @@ namespace DoorToHeaven.AI
 
         private static bool IsBetterTarget(TargetOption candidate, TargetOption current)
         {
+            if (candidate.CanBeFinished != current.CanBeFinished)
+            {
+                return candidate.CanBeFinished;
+            }
             if (candidate.HitChance != current.HitChance)
             {
                 return candidate.HitChance > current.HitChance;

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d463ad3df49bed1458d6cc9a4bfa7bf3, type: 3}
+  m_Name: EnemyType_Unas
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.EnemyTypeData
+  key: unas
+  displayName: Unas
+  description: "Cr\xE9ature massive et rapide, sans arme : elle fonce au contact et frappe de ses griffes."
+  tint: {r: 0.45, g: 0.35, b: 0.25, a: 1}
+  modelScale: 1.2
+  maxHealth: 10
+  aim: 50
+  weapon: {fileID: 0}
+  armor: {fileID: 0}
+  carriesGrenade: 0
+  movementRange: 9
+  meleeName: Griffes
+  meleeMinDamage: 3
+  meleeMaxDamage: 4
+  seeksCover: 0
+  immuneToStun: 0
+  auraAimBonus: 0
+  auraRadius: 6
+  energyShield: 0
+  recoveredWeapon: {fileID: 0}

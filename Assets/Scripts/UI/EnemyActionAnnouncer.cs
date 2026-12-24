@@ -68,6 +68,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.ShotAnnounced += OnShotAnnounced;
                 enemyTurn.ReloadAnnounced += OnReloadAnnounced;
                 enemyTurn.GrenadeAnnounced += OnGrenadeAnnounced;
+                enemyTurn.MeleeAnnounced += OnMeleeAnnounced;
             }
             if (reactionFire != null)
             {
@@ -91,6 +92,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.ShotAnnounced -= OnShotAnnounced;
                 enemyTurn.ReloadAnnounced -= OnReloadAnnounced;
                 enemyTurn.GrenadeAnnounced -= OnGrenadeAnnounced;
+                enemyTurn.MeleeAnnounced -= OnMeleeAnnounced;
             }
             if (reactionFire != null)
             {
@@ -119,6 +121,22 @@ namespace DoorToHeaven.UI
             return soldiersInBlast > 1
                 ? $"{throwerName} lance une grenade ({soldiersInBlast} soldats visés)"
                 : $"{throwerName} lance une grenade";
+        }
+
+        /// <summary>Texte de l'annonce d'un coup au corps à corps : « Unas D frappe Bravo (Griffes) » (étape 38).</summary>
+        public static string FormatMelee(string attackerName, string targetName, string attackName)
+        {
+            return string.IsNullOrEmpty(attackName)
+                ? $"{attackerName} frappe {targetName}"
+                : $"{attackerName} frappe {targetName} ({attackName})";
+        }
+
+        private void OnMeleeAnnounced(Unit attacker, Unit target, string attackName)
+        {
+            if (attacker != null && target != null)
+            {
+                Show(FormatMelee(attacker.DisplayName, target.DisplayName, attackName));
+            }
         }
 
         /// <summary>Texte de l'annonce d'un rechargement : « Garde A recharge ».</summary>

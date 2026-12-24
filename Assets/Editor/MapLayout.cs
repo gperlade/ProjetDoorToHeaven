@@ -62,6 +62,10 @@ namespace DoorToHeaven.EditorTools
         private const string HeightsSection = "[HEIGHTS]";
         private const string ObjectsSection = "[OBJECTS]";
         private const string GroupsSection = "[GROUPS]";
+        private const string TypesSection = "[TYPES]";
+
+        /// <summary>Type d'un ennemi absent de la section [TYPES] (étape 38) : le guerrier jaffa.</summary>
+        public const string DefaultEnemyType = "jaffa";
 
         // Pour une rampe, le niveau stocké est celui du bas de la rampe.
         private readonly int[,] levels;
@@ -71,6 +75,7 @@ namespace DoorToHeaven.EditorTools
         private readonly List<EnemyStart> enemyStarts = new List<EnemyStart>();
         private readonly List<Vector2Int> deploymentCells = new List<Vector2Int>();
         private readonly Dictionary<char, int> enemyGroups = new Dictionary<char, int>();
+        private readonly Dictionary<char, string> enemyTypes = new Dictionary<char, string>();
 
         public int Width { get; }
         public int Depth { get; }
@@ -110,6 +115,15 @@ namespace DoorToHeaven.EditorTools
             return enemyGroups.TryGetValue(letter, out int group) ? group : 1000 + (letter - 'a');
         }
 
+        /// <summary>
+        /// Clé du type d'un ennemi (section [TYPES] du plan, étape 38) : « jaffa », « officier », « zat », « unas »,
+        /// « goauld » ou « kull ». Un ennemi absent de la section est un guerrier jaffa.
+        /// </summary>
+        public string GetEnemyTypeKey(char letter)
+        {
+            return enemyTypes.TryGetValue(letter, out string key) ? key : DefaultEnemyType;
+        }
+
         /// <summary>Décalage (dx, dz) d'une case vers le haut de la rampe.</summary>
         public static (int dx, int dz) GetRampOffset(RampDirection direction)
         {
@@ -132,6 +146,7 @@ namespace DoorToHeaven.EditorTools
             var heightRows = new List<(int lineNumber, string text)>();
             var objectRows = new List<(int lineNumber, string text)>();
             var groupRows = new List<(int lineNumber, string text)>();
+            var typeRows = new List<(int lineNumber, string text)>();
             List<(int, string)> currentSection = null;
             var errors = new List<string>();
 
@@ -157,6 +172,10 @@ namespace DoorToHeaven.EditorTools
                 {
                     currentSection = groupRows;
                 }
+                else if (line == TypesSection)
+                {
+                    currentSection = typeRows;
+                }
                 else if (currentSection == null)
                 {
                     errors.Add($"ligne {lineNumber} : texte avant la section {HeightsSection}");
@@ -177,7 +196,7 @@ namespace DoorToHeaven.EditorTools
             int depth = heightRows.Count;
             CheckRowSizes(heightRows, width, HeightsSection, errors);
 
-            // La section [GROUPS] n'est pas une grille : elle n'est pas comptée avec les autres.
+            // Les sections [GROUPS] et [TYPES] ne sont pas des grilles : elles ne sont pas comptées avec les autres.
             if (objectRows.Count != depth)
             {
                 errors.Add($"la section {ObjectsSection} a {objectRows.Count} lignes au lieu de {depth}");
@@ -197,6 +216,7 @@ namespace DoorToHeaven.EditorTools
             }
             layout.ReadObjects(objectRows, errors);
             layout.ReadGroups(groupRows, errors);
+            layout.ReadTypes(typeRows, errors);
 
             if (errors.Count > 0)
             {
@@ -237,6 +257,47 @@ namespace DoorToHeaven.EditorTools
                     else
                     {
                         enemyGroups.Add(letter, group);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Section [TYPES] (étape 38) : une ligne par type, « officier : a » (clé du type, deux-points, lettres séparées
+        /// par des espaces). La clé est vérifiée par le constructeur de la scène, qui connaît les types existants.
+        /// </summary>
+        private void ReadTypes(List<(int lineNumber, string text)> rows, List<string> errors)
+        {
+            foreach (var row in rows)
+            {
+                string location = $"ligne {row.lineNumber} ({TypesSection})";
+                string[] parts = row.text.Split(':');
+                string key = parts.Length == 2 ? parts[0].Trim().ToLowerInvariant() : string.Empty;
+                if (key.Length == 0 || key.IndexOf(' ') >= 0)
+                {
+                    errors.Add($"{location} : format attendu « officier : a b » (type, deux-points, lettres)");
+                    continue;
+                }
+
+                string[] letters = parts[1].Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                if (letters.Length == 0)
+                {
+                    errors.Add($"{location} : le type « {key} » n'a aucun ennemi");
+                }
+                foreach (string entry in letters)
+                {
+                    char letter = entry[0];
+                    if (entry.Length != 1 || !enemyStarts.Exists(start => start.Letter == letter))
+                    {
+                        errors.Add($"{location} : '{entry}' n'est pas un ennemi du plan");
+                    }
+                    else if (enemyTypes.ContainsKey(letter))
+                    {
+                        errors.Add($"{location} : l'ennemi '{letter}' a déjà un type");
+                    }
+                    else
+                    {
+                        enemyTypes.Add(letter, key);
                     }
                 }
             }

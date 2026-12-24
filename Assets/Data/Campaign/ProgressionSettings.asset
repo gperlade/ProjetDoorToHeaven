@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3e2cc513b36ebf40a4b93ed90fcc50d, type: 3}
   m_Name: ProgressionSettings
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.ProgressionSettings
-  xpPerKill: 10
+  xpPerKill: 5
   xpPerMission: 10
   xpVictoryBonus: 5
   rankThresholds: 140000003c00000078000000c80000002c010000i

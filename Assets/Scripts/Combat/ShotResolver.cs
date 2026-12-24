@@ -5,20 +5,45 @@ namespace DoorToHeaven.Combat
     /// <summary>Résultat d'un tir.</summary>
     public readonly struct ShotResult
     {
-        public ShotResult(bool isHit, int damage, int roll, bool isCritical = false, int armorAbsorbed = 0)
+        public ShotResult(bool isHit, int damage, int roll, bool isCritical = false, int armorAbsorbed = 0, int shieldAbsorbed = 0,
+            StunOutcome stun = StunOutcome.None, bool isMelee = false)
         {
             IsHit = isHit;
             Damage = damage;
             Roll = roll;
             IsCritical = isHit && isCritical;
-            ArmorAbsorbed = isHit ? System.Math.Max(0, System.Math.Min(armorAbsorbed, damage)) : 0;
+            ShieldAbsorbed = isHit ? System.Math.Max(0, System.Math.Min(shieldAbsorbed, damage)) : 0;
+            ArmorAbsorbed = isHit ? System.Math.Max(0, System.Math.Min(armorAbsorbed, damage - ShieldAbsorbed)) : 0;
+            Stun = isHit ? stun : StunOutcome.None;
+            IsMelee = isMelee;
         }
 
         /// <summary>Même tir, avec les dégâts arrêtés par l'armure de la cible (connus une fois les dégâts appliqués).</summary>
         public ShotResult WithArmorAbsorbed(int absorbed)
         {
-            return new ShotResult(IsHit, Damage, Roll, IsCritical, absorbed);
+            return new ShotResult(IsHit, Damage, Roll, IsCritical, absorbed, ShieldAbsorbed, Stun, IsMelee);
         }
+
+        /// <summary>Même tir, avec ce qu'ont arrêté le bouclier et l'armure de la cible (étape 38).</summary>
+        public ShotResult WithAbsorbed(ArmorHit hit)
+        {
+            return new ShotResult(IsHit, Damage, Roll, IsCritical, hit.Absorbed, hit.ShieldAbsorbed, Stun, IsMelee);
+        }
+
+        /// <summary>Même tir, avec ses dégâts et l'effet du zat'nik'tel (étape 38).</summary>
+        public ShotResult WithStun(int damage, StunOutcome stun)
+        {
+            return new ShotResult(IsHit, damage, Roll, IsCritical, ArmorAbsorbed, ShieldAbsorbed, stun, IsMelee);
+        }
+
+        /// <summary>Dégâts arrêtés par le bouclier personnel de la cible (étape 38).</summary>
+        public int ShieldAbsorbed { get; }
+
+        /// <summary>Effet du zat'nik'tel sur la cible (étape 38).</summary>
+        public StunOutcome Stun { get; }
+
+        /// <summary>Coup porté au corps à corps (étape 38) : pas de jet, toujours réussi.</summary>
+        public bool IsMelee { get; }
 
         public bool IsHit { get; }
 
@@ -34,10 +59,10 @@ namespace DoorToHeaven.Combat
         /// <summary>Dégâts arrêtés par l'armure de la cible (0 sans armure, ou pour un coup critique qui l'ignore).</summary>
         public int ArmorAbsorbed { get; }
 
-        /// <summary>Dégâts reçus par les points de vie : les dégâts moins ce que l'armure a arrêté.</summary>
-        public int HealthDamage => Damage - ArmorAbsorbed;
+        /// <summary>Dégâts reçus par les points de vie : les dégâts moins ce que le bouclier et l'armure ont arrêté.</summary>
+        public int HealthDamage => Damage - ArmorAbsorbed - ShieldAbsorbed;
 
-        /// <summary>Vrai si le tir a touché mais que l'armure a tout arrêté (« Absorbé »).</summary>
+        /// <summary>Vrai si le tir a touché mais que l'armure (ou le bouclier) a tout arrêté (« Absorbé »).</summary>
         public bool IsFullyAbsorbed => IsHit && Damage > 0 && HealthDamage == 0;
     }
 

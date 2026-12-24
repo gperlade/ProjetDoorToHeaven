@@ -148,5 +148,20 @@ namespace DoorToHeaven.Campaign
             items = itemEntries ?? Array.Empty<ItemEntry>();
             startingItem = defaultItem;
         }
+
+        /// <summary>
+        /// Ajoute une arme au catalogue si elle n'y est pas encore (étape 38 : le zat récupéré sur les ennemis).
+        /// Retourne false si l'arme est nulle ou déjà présente (l'entrée existante et ses réglages sont gardés).
+        /// </summary>
+        public bool AddWeaponIfMissing(WeaponData weapon, long price, int startingStock)
+        {
+            if (weapon == null || FindWeapon(GetId(weapon)) != null)
+            {
+                return false;
+            }
+            var list = new List<WeaponEntry>(weapons) { new WeaponEntry { weapon = weapon, price = Math.Max(0, price), startingStock = Math.Max(0, startingStock) } };
+            weapons = list.ToArray();
+            return true;
+        }
     }
 }

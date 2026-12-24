@@ -1,0 +1,132 @@
+using DoorToHeaven.Combat;
+using UnityEngine;
+
+namespace DoorToHeaven.Units
+{
+    /// <summary>
+    /// Type d'ennemi (étape 38) : Guerrier jaffa, Officier jaffa, Garde au zat, Unas, Goa'uld, Super-soldat…
+    /// Un fichier par type dans Assets/Data/Enemies/ (EnemyType_*.asset), choisi pour chaque lettre du plan de carte
+    /// (section [TYPES]). Toutes les valeurs se modifient dans l'Inspector.
+    /// Inspiré des peuples et des créatures de la série, sans aucun personnage de la série.
+    /// </summary>
+    [CreateAssetMenu(fileName = "EnemyType_New", menuName = "Door to Heaven/Enemy Type")]
+    public sealed class EnemyTypeData : ScriptableObject
+    {
+        [Tooltip("Identifiant utilisé dans le plan de carte (section [TYPES]) : jaffa, officier, zat, unas, goauld, kull…")]
+        [SerializeField] private string key = "jaffa";
+        [SerializeField] private string displayName = "Guerrier jaffa";
+        [TextArea(2, 4)]
+        [SerializeField] private string description = string.Empty;
+
+        [Header("Apparence provisoire")]
+        [Tooltip("Teinte du modèle (blanc : aucune).")]
+        [SerializeField] private Color tint = Color.white;
+        [Tooltip("Taille du modèle (1 = 1,80 m).")]
+        [SerializeField, Range(0.5f, 2f)] private float modelScale = 1f;
+
+        [Header("Caractéristiques")]
+        [SerializeField, Min(1)] private int maxHealth = 5;
+        [SerializeField, Range(0, 100)] private int aim = 55;
+        [Tooltip("Arme à distance (vide : aucune, il ne combat qu'au corps à corps).")]
+        [SerializeField] private WeaponData weapon;
+        [SerializeField] private ArmorData armor;
+        [Tooltip("Emporte une grenade.")]
+        [SerializeField] private bool carriesGrenade = true;
+        [Tooltip("Cases parcourues avec une action de déplacement.")]
+        [SerializeField, Min(1)] private int movementRange = 7;
+
+        [Header("Corps à corps")]
+        [Tooltip("Nom de son attaque au contact (vide : celle de son arme, ou un coup de crosse).")]
+        [SerializeField] private string meleeName = string.Empty;
+        [SerializeField, Min(0)] private int meleeMinDamage;
+        [SerializeField, Min(0)] private int meleeMaxDamage;
+
+        [Header("Comportement et capacités")]
+        [Tooltip("Cherche à se mettre à couvert (faux : il avance et tire à découvert, comme un super-soldat).")]
+        [SerializeField] private bool seeksCover = true;
+        [Tooltip("Ne peut pas être assommé par un zat'nik'tel.")]
+        [SerializeField] private bool immuneToStun;
+        [Tooltip("Bonus de précision donné aux autres ennemis proches (officier). 0 : aucun.")]
+        [SerializeField, Range(0, 50)] private int auraAimBonus;
+        [Tooltip("Distance de ce bonus, en cases (diagonales comprises).")]
+        [SerializeField, Min(0)] private int auraRadius = 6;
+        [Tooltip("Points du bouclier personnel (Goa'uld). 0 : aucun.")]
+        [SerializeField, Min(0)] private int energyShield;
+
+        [Header("Récompense")]
+        [Tooltip("Arme récupérée à l'armurerie après une victoire, pour chaque ennemi de ce type éliminé (vide : rien).")]
+        [SerializeField] private WeaponData recoveredWeapon;
+
+        public string Key => key;
+        public string DisplayName => displayName;
+        public string Description => description;
+        public Color Tint => tint;
+        public float ModelScale => modelScale;
+        public int MaxHealth => maxHealth;
+        public int Aim => aim;
+        public WeaponData Weapon => weapon;
+        public ArmorData Armor => armor;
+        public bool CarriesGrenade => carriesGrenade;
+        public int MovementRange => movementRange;
+        public string MeleeName => meleeName;
+        public int MeleeMinDamage => meleeMinDamage;
+        public int MeleeMaxDamage => meleeMaxDamage;
+        public bool SeeksCover => seeksCover;
+        public bool ImmuneToStun => immuneToStun;
+        public int AuraAimBonus => auraAimBonus;
+        public int AuraRadius => auraRadius;
+        public int EnergyShield => energyShield;
+        public WeaponData RecoveredWeapon => recoveredWeapon;
+
+        /// <summary>Vrai si le type a sa propre attaque au contact (griffes, appareil à main…).</summary>
+        public bool HasMelee => meleeMaxDamage > 0;
+
+        /// <summary>Vrai s'il n'a pas d'arme à distance : il ne combat qu'au corps à corps (Unas).</summary>
+        public bool IsMeleeOnly => weapon == null;
+
+        /// <summary>Identité (outils d'éditeur, tests).</summary>
+        public void ConfigureIdentity(string typeKey, string typeName, string typeDescription, Color modelTint, float scale)
+        {
+            key = typeKey ?? string.Empty;
+            displayName = typeName ?? string.Empty;
+            description = typeDescription ?? string.Empty;
+            tint = modelTint;
+            modelScale = Mathf.Clamp(scale, 0.5f, 2f);
+        }
+
+        /// <summary>Caractéristiques de combat (outils d'éditeur, tests).</summary>
+        public void ConfigureStats(int health, int baseAim, WeaponData rangedWeapon, ArmorData armorData, bool grenade, int movement)
+        {
+            maxHealth = Mathf.Max(1, health);
+            aim = Mathf.Clamp(baseAim, 0, 100);
+            weapon = rangedWeapon;
+            armor = armorData;
+            carriesGrenade = grenade;
+            movementRange = Mathf.Max(1, movement);
+        }
+
+        /// <summary>Attaque au contact propre au type (outils d'éditeur, tests).</summary>
+        public void ConfigureMelee(string attackName, int minimumDamage, int maximumDamage)
+        {
+            meleeName = attackName ?? string.Empty;
+            meleeMinDamage = Mathf.Max(0, minimumDamage);
+            meleeMaxDamage = Mathf.Max(meleeMinDamage, maximumDamage);
+        }
+
+        /// <summary>Comportement et capacités (outils d'éditeur, tests).</summary>
+        public void ConfigureTraits(bool coverSeeker, bool stunImmune, int aura, int radius, int shield, WeaponData reward)
+        {
+            seeksCover = coverSeeker;
+            immuneToStun = stunImmune;
+            auraAimBonus = Mathf.Clamp(aura, 0, 50);
+            auraRadius = Mathf.Max(0, radius);
+            energyShield = Mathf.Max(0, shield);
+            recoveredWeapon = reward;
+        }
+
+        private void OnValidate()
+        {
+            meleeMaxDamage = Mathf.Max(meleeMaxDamage, meleeMinDamage);
+        }
+    }
+}

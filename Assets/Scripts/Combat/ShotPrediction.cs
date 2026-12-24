@@ -124,6 +124,12 @@ namespace DoorToHeaven.Combat
             {
                 extraModifiers.Add(new HitModifier(string.IsNullOrEmpty(shotBonusLabel) ? "Compétence" : shotBonusLabel, shotBonusAim));
             }
+            // Officier jaffa (étape 38) : les ennemis proches de lui visent mieux.
+            int aura = UnitEnemyType.GetAuraAimBonus(shooter, out string auraLabel);
+            if (aura != 0)
+            {
+                extraModifiers.Add(new HitModifier(auraLabel, aura));
+            }
             if (shooter != null && shooter.TryGetComponent(out UnitBuffs shooterBuffs))
             {
                 shooterBuffs.GetActive(buffScratch);

@@ -46,7 +46,7 @@ namespace DoorToHeaven.Campaign
         public static ProgressionRules CreateDefault(Func<string, SoldierOrigin> getOrigin = null,
             Func<string, IReadOnlyList<PromotionStep>> getPromotions = null, Func<string, IReadOnlyList<SkillTreeNode>> getSkillTree = null)
         {
-            return new ProgressionRules(10, 10, 5, new[] { 20, 60, 120, 200, 300 }, ProgressionSettings.DefaultEarthRanks,
+            return new ProgressionRules(5, 10, 5, new[] { 20, 60, 120, 200, 300 }, ProgressionSettings.DefaultEarthRanks,
                 ProgressionSettings.DefaultJaffaRanks, getOrigin, getPromotions, getSkillTree);
         }
     }

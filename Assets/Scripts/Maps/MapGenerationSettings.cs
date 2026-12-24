@@ -2,6 +2,18 @@ using System.Collections.Generic;
 
 namespace DoorToHeaven.Maps
 {
+    /// <summary>Eau ou lave d'une carte générée (étape 40c), d'après la description de l'adresse.</summary>
+    public enum LiquidKind
+    {
+        None = 0,
+        /// <summary>Mares d'eau profonde (marais).</summary>
+        Ponds = 1,
+        /// <summary>Mer le long d'un bord de la carte (littoral).</summary>
+        Sea = 2,
+        /// <summary>Coulées et bassins de lave (plateau volcanique).</summary>
+        Lava = 3
+    }
+
     /// <summary>
     /// Réglages d'une carte générée (étape 40) : taille, relief, densité des obstacles, groupes d'ennemis.
     /// Préparés par MissionMapRules à partir de l'environnement (MapEnvironmentData) et du type de mission ;
@@ -29,6 +41,11 @@ namespace DoorToHeaven.Maps
         public float ReliefScale = 11f;
         /// <summary>Un plateau plus petit (en cases) est aplani.</summary>
         public int MinPlateauArea = 8;
+        /// <summary>
+        /// Étape 40c (canyon) : une partie du relief coupée du reste reçoit d'abord une rampe qui l'y relie, au lieu d'être aplanie ;
+        /// les hauteurs restent. Faux par défaut : les cartes d'avant ne changent pas.
+        /// </summary>
+        public bool ConnectIsolatedHighGround;
 
         // --- Obstacles ---
         /// <summary>Part moyenne des cases libres qui reçoivent un arbre.</summary>
@@ -45,6 +62,21 @@ namespace DoorToHeaven.Maps
         public SiteKind Site = SiteKind.None;
         /// <summary>Nombre d'éléments isolés (murets, caisses, colonnes) semés hors du site.</summary>
         public int IsolatedStructureCount = 4;
+        /// <summary>
+        /// Chances de chaque sorte de site (étape 40c), dans l'ordre de MissionMapRules.SiteKinds : village, temple en ruine,
+        /// temple goa'uld, camp jaffa, avant-poste terrien. Null ou toutes égales : chances égales.
+        /// </summary>
+        public int[] SiteWeights;
+        /// <summary>Parts des maisons de pierre, de terre crue et de bois dans un village (étape 40c ; le reste en bois).</summary>
+        public float VillageStoneShare = 0.45f;
+        public float VillageAdobeShare = 0.40f;
+        public float VillageWoodShare = 0.15f;
+
+        // --- Eau et lave (étape 40c) ---
+        /// <summary>Eau ou lave : mares, mer le long d'un bord, coulées de lave (None : rien).</summary>
+        public LiquidKind Liquid = LiquidKind.None;
+        /// <summary>Part de la carte couverte d'eau ou de lave, environ.</summary>
+        public float LiquidCoverage = 0.08f;
 
         // --- Ennemis ---
         /// <summary>Groupes d'ennemis : la clé du type de chaque membre (« jaffa », « officier »…).</summary>
@@ -58,6 +90,7 @@ namespace DoorToHeaven.Maps
         public MapGenerationSettings Clone()
         {
             var copy = (MapGenerationSettings)MemberwiseClone();
+            copy.SiteWeights = SiteWeights != null ? (int[])SiteWeights.Clone() : null;
             copy.EnemyGroups = new List<string[]>();
             foreach (string[] group in EnemyGroups ?? new List<string[]>())
             {

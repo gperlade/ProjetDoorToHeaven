@@ -39,12 +39,27 @@ namespace DoorToHeaven.Maps
         {
             public MapLayout Layout;
             public StructureKitData Kit;
+            /// <summary>Environnement de la carte (étape 40c) : il remplace les matériaux de certains styles (peut être null).</summary>
+            public MapEnvironmentData Environment;
             public int GroundLayer;
             public int ObstacleLayer;
             public Transform Root;
             public Transform Doors;
             public Transform Isolated;
             public readonly Dictionary<int, Transform> Buildings = new Dictionary<int, Transform>();
+            private readonly Dictionary<StructureStyle, StructureKitData.StyleMaterials> styles =
+                new Dictionary<StructureStyle, StructureKitData.StyleMaterials>();
+
+            /// <summary>Matériaux d'un style : ceux du kit, remplacés par ceux de l'environnement s'il en donne.</summary>
+            public StructureKitData.StyleMaterials GetStyle(StructureStyle style)
+            {
+                if (!styles.TryGetValue(style, out StructureKitData.StyleMaterials materials))
+                {
+                    materials = MapEnvironmentData.ResolveStyle(Environment, Kit, style);
+                    styles.Add(style, materials);
+                }
+                return materials;
+            }
 
             public Transform BuildingRoot(int index)
             {
@@ -63,8 +78,10 @@ namespace DoorToHeaven.Maps
         /// Construit les bâtiments, les murets et les objets de décor du plan. Retourne la racine des constructions
         /// (regroupée pour l'affichage en mode Play) ; les portes (« Doors ») et les objets de décor (« Props ») sont
         /// rangés à part : les portes pivotent, les objets peuvent être détruits.
+        /// environment (étape 40c, facultatif) : matériaux propres à l'environnement (tentes couleur sable au désert…).
         /// </summary>
-        public static Transform Build(MapLayout layout, StructureKitData kit, int groundLayer, int obstacleLayer, int seed)
+        public static Transform Build(MapLayout layout, StructureKitData kit, int groundLayer, int obstacleLayer, int seed,
+            MapEnvironmentData environment = null)
         {
             var root = new GameObject("Structures").transform;
             if (layout == null || !HasAnythingToBuild(layout))
@@ -81,6 +98,7 @@ namespace DoorToHeaven.Maps
             {
                 Layout = layout,
                 Kit = kit,
+                Environment = environment,
                 GroundLayer = groundLayer,
                 ObstacleLayer = obstacleLayer,
                 Root = root,
@@ -156,7 +174,7 @@ namespace DoorToHeaven.Maps
         {
             MapStructure structure = context.Layout.Structures[index];
             Transform building = context.BuildingRoot(index);
-            StructureKitData.StyleMaterials materials = context.Kit.GetStyle(structure.Style);
+            StructureKitData.StyleMaterials materials = context.GetStyle(structure.Style);
             float baseY = BaseHeight(context.Layout, structure.Area.xMin, structure.Area.yMin);
             var center = new Vector3(structure.Area.center.x, baseY, structure.Area.center.y);
 
@@ -288,7 +306,7 @@ namespace DoorToHeaven.Maps
             (Vector3 center, float yaw) = EdgePlacement(x, z, side, baseY);
             MapStructure structure = edge.Structure >= 0 && edge.Structure < layout.Structures.Count ? layout.Structures[edge.Structure] : null;
             Transform parent = structure != null ? context.BuildingRoot(edge.Structure) : context.Isolated;
-            StructureKitData.StyleMaterials materials = context.Kit.GetStyle(edge.Style);
+            StructureKitData.StyleMaterials materials = context.GetStyle(edge.Style);
             float height = structure != null ? WallPieceHeight(structure) : LowWallHeight;
             string name = $"{edge.Kind}_{x}_{z}_{side}";
 
@@ -477,7 +495,7 @@ namespace DoorToHeaven.Maps
                     }
 
                     // Poteaux en bois (maisons en bois, tentes) ou en métal (avant-poste) ; ailleurs dans la matière du mur.
-                    StructureKitData.StyleMaterials materials = context.Kit.GetStyle(first.Style);
+                    StructureKitData.StyleMaterials materials = context.GetStyle(first.Style);
                     bool framed = first.Style == StructureStyle.Wood || first.Style == StructureStyle.Canvas || first.Style == StructureStyle.Metal;
                     Material material = materials == null ? null : framed && materials.trim != null ? materials.trim : materials.wall;
                     float baseY = BaseHeight(layout, Mathf.Min(vx, layout.Width - 1), Mathf.Min(vz, layout.Depth - 1));

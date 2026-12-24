@@ -143,7 +143,7 @@ namespace DoorToHeaven.UI
             }
             if (sheet.VisionRange > 0f)
             {
-                text.Append("Vue : ").Append(FormatCells(sheet.VisionRange)).Append('\n');
+                text.Append("Vue : ").Append(FormatCells(sheet.VisionRange)).Append(sheet.VisionReducedByNight ? " (nuit)\n" : "\n");
             }
             return text.ToString().TrimEnd('\n');
         }
@@ -156,7 +156,7 @@ namespace DoorToHeaven.UI
             bool hasWeapon = false;
             if (sheet.Weapon != null)
             {
-                AppendWeapon(text, sheet.Weapon, !sheet.IsEnemy);
+                AppendWeapon(text, sheet.Weapon, !sheet.IsEnemy, sheet.VisionReducedByNight ? sheet.VisionRange : float.PositiveInfinity);
                 hasWeapon = true;
             }
             if (sheet.Grenades >= 0 && sheet.Grenade != null)
@@ -252,14 +252,20 @@ namespace DoorToHeaven.UI
             text.Append("<color=").Append(SectionColor).Append("><b>").Append(title).Append("</b></color>\n");
         }
 
-        private static void AppendWeapon(StringBuilder text, WeaponData weapon, bool showMelee)
+        /// <summary>Une arme et ses particularités. sightRange : distance de vue ; si elle est plus courte que la portée (la nuit), elle est indiquée.</summary>
+        private static void AppendWeapon(StringBuilder text, WeaponData weapon, bool showMelee, float sightRange)
         {
             text.Append("<b>").Append(weapon.DisplayName).Append("</b> : dégâts ").Append(weapon.MinDamage);
             if (weapon.MaxDamage != weapon.MinDamage)
             {
                 text.Append(" à ").Append(weapon.MaxDamage);
             }
-            text.Append(", portée ").Append(FormatCells(weapon.Range)).Append('\n');
+            text.Append(", portée ").Append(FormatCells(weapon.Range));
+            if (sightRange < weapon.Range)
+            {
+                text.Append(" (").Append(FormatCells(sightRange)).Append(" la nuit)"); // étape 40c : on ne tire pas au-delà de sa vue
+            }
+            text.Append('\n');
 
             text.Append("<color=").Append(NoteColor).Append(">Critique ").Append(weapon.CriticalChance).Append(" % (")
                 .Append(FormatSigned(weapon.CriticalBonusDamage)).Append(" dégâts)");

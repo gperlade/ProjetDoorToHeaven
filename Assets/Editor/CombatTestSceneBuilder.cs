@@ -238,6 +238,15 @@ namespace DoorToHeaven.EditorTools
             // fichiers : environnement (matériaux du relief, sol, arbres, rochers), porte des étoiles et DHD.
             MapEnvironmentData forest = MissionMapAssetsBuilder.GetOrCreateForestEnvironment(GetOrCreateForestGroundLayer(),
                 GetOrCreateTerrainMaterial(), materials.Cliff, materials.Grass, materials.Ramp, rampMesh, new[] { treePrefab }, new[] { rockPrefab });
+            // Étape 40c : désert et neige (choisis d'après la description de l'adresse), eau, lave et ciel des trois environnements.
+            int waterLayer = LayerMask.NameToLayer("Water");
+            if (waterLayer < 0)
+            {
+                throw new InvalidOperationException("Le calque « Water » de Unity est introuvable (Project Settings > Tags and Layers).");
+            }
+            EnvironmentAssetsBuilder.Result environmentAssets = EnvironmentAssetsBuilder.Build(forest, StructureAssetsBuilder.GetOrCreateKit(obstacleLayer),
+                obstacleLayer);
+            ConfigureSceneLighting();
             GameObject stargatePrefab = MissionMapAssetsBuilder.GetOrCreateStargatePrefab(obstacleLayer);
             GameObject dialDevicePrefab = MissionMapAssetsBuilder.GetOrCreateDialDevicePrefab(obstacleLayer);
             var testMap = AssetDatabase.LoadAssetAtPath<TextAsset>(MapPath);
@@ -247,7 +256,7 @@ namespace DoorToHeaven.EditorTools
             }
 
             // Grille et caméra réglées sur la carte de test ; MissionMapBuilder les règle sur la carte construite au lancement.
-            GridManager gridManager = CreateGrid(layout, groundLayer, obstacleLayer);
+            GridManager gridManager = CreateGrid(layout, groundLayer, obstacleLayer, waterLayer);
             CameraController cameraController = CreateCameraRig(layout, gridManager);
             Camera mainCamera = cameraController.GetComponentInChildren<Camera>();
 
@@ -388,7 +397,8 @@ namespace DoorToHeaven.EditorTools
             LayerMask sightBlockers = (1 << groundLayer) | (1 << obstacleLayer);
             var enemyForces = new GameObject("EnemyForces");
             EnemyBehaviorData guardBehavior = GetOrCreateGuardBehavior();
-            enemyForces.AddComponent<EnemyAwareness>().Configure(gridManager, shots, sightBlockers, guardBehavior);
+            var enemyAwareness = enemyForces.AddComponent<EnemyAwareness>();
+            enemyAwareness.Configure(gridManager, shots, sightBlockers, guardBehavior);
             var enemyTurn = enemyForces.AddComponent<EnemyTurnController>();
             enemyTurn.Configure(turnManager, shots, gridManager, cameraController, sightBlockers, guardBehavior, reactionFire, grenadeThrower);
             // Groupe qui passe en alerte pendant le tour du joueur : déplacement gratuit vers une couverture.
@@ -400,11 +410,13 @@ namespace DoorToHeaven.EditorTools
 
             // Carte de la mission, construite au lancement avant tous les autres systèmes (étape 40).
             var mapBuilder = new GameObject("MissionMap").AddComponent<MissionMapBuilder>();
-            mapBuilder.Configure(new[] { forest }, testMap, stargatePrefab, dialDevicePrefab, groundLayer, soldierPrefab, enemyPrefab, enemyTypeEntries,
-                soldierClasses, SoldierNames, SoldierColors, EnemyColor, SoldierAim, SoldierNames.Length);
+            mapBuilder.Configure(environmentAssets.Environments, testMap, stargatePrefab, dialDevicePrefab, groundLayer, soldierPrefab, enemyPrefab,
+                enemyTypeEntries, soldierClasses, SoldierNames, SoldierColors, EnemyColor, SoldierAim, SoldierNames.Length);
             mapBuilder.ConfigureScene(gridManager, cameraController.transform, selection.transform, enemiesRoot, deployment, turnManager, campaignBridge);
             // Étape 40b : bâtiments des sites (matériaux et objets de décor faits avec les fichiers CC0 de Poly Haven).
             mapBuilder.ConfigureStructures(StructureAssetsBuilder.GetOrCreateKit(obstacleLayer), obstacleLayer);
+            // Étape 40c : éclairage selon l'environnement et le moment de la journée, vue réduite la nuit, eau et lave.
+            mapBuilder.ConfigureConditions(CreateLightingController(environmentAssets.Sky), squadVision, enemyAwareness, waterLayer);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -694,15 +706,63 @@ namespace DoorToHeaven.EditorTools
         // ------------------------------------------------------------------
 
         /// <summary>Ajoute l'objet "Grid" (scan de la grille et affichage de contrôle), réglé à la taille du plan.</summary>
-        private static GridManager CreateGrid(MapLayout layout, int groundLayer, int obstacleLayer)
+        private static GridManager CreateGrid(MapLayout layout, int groundLayer, int obstacleLayer, int liquidLayer)
         {
             var gridObject = new GameObject("Grid");
             gridObject.transform.position = Vector3.zero;
 
             var gridManager = gridObject.AddComponent<GridManager>();
-            gridManager.Configure(layout.Width, layout.Depth, 1f, Vector3.zero, 1 << groundLayer, 1 << obstacleLayer);
+            // Étape 40c : l'eau et la lave (calque « Water ») rendent les cases infranchissables, sans arrêter la vue.
+            gridManager.Configure(layout.Width, layout.Depth, 1f, Vector3.zero, 1 << groundLayer, 1 << obstacleLayer, 1 << liquidLayer);
             gridObject.AddComponent<GridDebugVisualizer>();
             return gridManager;
+        }
+
+        // ------------------------------------------------------------------
+        // Éclairage (étape 40c)
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// Réglages d'éclairage enregistrés dans la scène : lumière ambiante en trois couleurs et brume légère, comme la forêt de jour.
+        /// La brume activée dans la scène garde aussi, dans une version compilée du jeu, les variantes des matériaux qui l'affichent.
+        /// MapLightingController les remplace au lancement selon l'environnement et le moment de la journée.
+        /// </summary>
+        private static void ConfigureSceneLighting()
+        {
+            MapLightingPreset day = MapLightingPreset.CreateDefault(EnvironmentChoice.Forest, TimeOfDay.Day);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = day.skyAmbient;
+            RenderSettings.ambientEquatorColor = day.equatorAmbient;
+            RenderSettings.ambientGroundColor = day.groundAmbient;
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = day.fogColor;
+            RenderSettings.fogDensity = day.fogDensity;
+        }
+
+        /// <summary>Contrôleur d'éclairage posé sur la lumière directionnelle de la scène (le soleil, ou la lune la nuit).</summary>
+        private static MapLightingController CreateLightingController(Material skyTemplate)
+        {
+            Light sun = null;
+            foreach (Light sceneLight in UnityEngine.Object.FindObjectsByType<Light>())
+            {
+                if (sceneLight.type == LightType.Directional)
+                {
+                    sun = sceneLight;
+                    break;
+                }
+            }
+            if (sun == null)
+            {
+                var sunObject = new GameObject("Directional Light");
+                sun = sunObject.AddComponent<Light>();
+                sun.type = LightType.Directional;
+                sun.shadows = LightShadows.Soft;
+                Debug.LogWarning(LogPrefix + "Pas de lumière directionnelle dans la scène : une lumière a été créée.");
+            }
+            var controller = new GameObject("MapLighting").AddComponent<MapLightingController>();
+            controller.Configure(sun, skyTemplate);
+            return controller;
         }
 
         // ------------------------------------------------------------------

@@ -28,6 +28,27 @@ namespace DoorToHeaven.Combat
         }
         public WeaponData Weapon => weapon;
 
+        /// <summary>
+        /// Distance de vue du personnage, en cases (étape 40c) : 20 le jour, 14 la nuit. Donnée par SquadVision aux soldats et par
+        /// EnemyAwareness aux gardes ; sans limite tant que rien ne la donne (scène sans brouillard de guerre).
+        /// </summary>
+        public float SightRangeInCells { get; private set; } = float.PositiveInfinity;
+
+        /// <summary>
+        /// Portée de ses tirs, en cases : celle de son arme, sans dépasser sa vue (un tireur doit toujours voir sa cible lui-même,
+        /// GameDesign, « Brouillard de guerre »). Le jour, c'est la portée de l'arme ; la nuit, 14 cases au plus. 0 sans arme.
+        /// </summary>
+        public float ShotRangeInCells => weapon != null ? Mathf.Min(weapon.Range, SightRangeInCells) : 0f;
+
+        /// <summary>Vrai si son arme porte plus loin que sa vue (la nuit).</summary>
+        public bool IsShotRangeLimitedBySight => weapon != null && SightRangeInCells < weapon.Range;
+
+        /// <summary>Règle la distance de vue du personnage, en cases (étape 40c).</summary>
+        public void SetSightRange(float rangeInCells)
+        {
+            SightRangeInCells = Mathf.Max(1f, rangeInCells);
+        }
+
         /// <summary>Réglage appliqué par les outils d'éditeur (construction automatique des prefabs).</summary>
         public void Configure(WeaponData weaponData, int baseAim)
         {

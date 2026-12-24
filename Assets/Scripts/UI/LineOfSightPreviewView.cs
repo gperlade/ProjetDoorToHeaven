@@ -156,7 +156,7 @@ namespace DoorToHeaven.UI
                 return;
             }
 
-            TargetFinder.FindVisibleTargetsFrom(grid, cell, enemies, combatant.Weapon.Range, sightBlockingLayers, visibleEnemies);
+            TargetFinder.FindVisibleTargetsFrom(grid, cell, enemies, combatant.ShotRangeInCells, sightBlockingLayers, visibleEnemies);
             visibleEnemies.RemoveAll(IsHiddenFromPlayer); // brouillard de guerre : seulement les gardes déjà repérés
 
             // Des yeux du soldat (à la case d'arrivée) jusqu'au milieu du corps du garde, comme les rayons du tir.

@@ -112,7 +112,7 @@ namespace DoorToHeaven.Units
                     score += 2f;
                     continue;
                 }
-                if (cell.HasObstacle)
+                if (cell.HasObstacle || cell.IsLiquid) // étape 40c : le corps ne s'allonge pas au-dessus de l'eau ou de la lave
                 {
                     score += 1.5f;
                     continue;

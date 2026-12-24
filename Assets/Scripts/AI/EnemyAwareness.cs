@@ -67,8 +67,29 @@ namespace DoorToHeaven.AI
         /// <summary>Soldats de la scène (lus au démarrage, y compris ceux éliminés depuis).</summary>
         public IReadOnlyList<Unit> Soldiers => soldiers;
 
-        /// <summary>Distance de repérage, en cases (fichier de réglages, ou 20 par défaut).</summary>
-        private float VisionRangeInCells => behavior != null ? behavior.VisionRangeInCells : DefaultVisionRangeInCells;
+        /// <summary>Distance de repérage, en cases (fichier de réglages, ou 20 par défaut), réduite la nuit (étape 40c).</summary>
+        public float VisionRangeInCells => (behavior != null ? behavior.VisionRangeInCells : DefaultVisionRangeInCells) * visionFactor;
+
+        private float visionFactor = 1f;
+
+        /// <summary>Multiplie la distance de repérage des gardes (étape 40c : 0,7 la nuit). Réglé par la carte au lancement.</summary>
+        public void SetVisionFactor(float factor)
+        {
+            visionFactor = Mathf.Clamp(factor, 0.1f, 1f);
+            ShareSightRange();
+        }
+
+        /// <summary>Donne sa distance de vue à chaque garde : la nuit, ses tirs ne vont pas plus loin que sa vue (étape 40c).</summary>
+        private void ShareSightRange()
+        {
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                if (enemies[i] != null && enemies[i].TryGetComponent(out Combatant combatant))
+                {
+                    combatant.SetSightRange(VisionRangeInCells);
+                }
+            }
+        }
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(GridManager grid, ShotController shotController, LayerMask sightBlockers, EnemyBehaviorData behaviorData)
@@ -262,6 +283,7 @@ namespace DoorToHeaven.AI
             // Ordre stable (par nom) : les messages et le déroulé ne dépendent pas de l'ordre des objets dans la scène.
             enemies.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
             groups.Sort((a, b) => a.Id.CompareTo(b.Id));
+            ShareSightRange();
 
             if (shots != null)
             {

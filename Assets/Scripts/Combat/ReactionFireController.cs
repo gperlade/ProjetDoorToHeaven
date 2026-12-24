@@ -174,7 +174,7 @@ namespace DoorToHeaven.Combat
                 if (overwatch != null && overwatch.IsActive && TargetFinder.IsInPlay(overwatch.Unit) && UnitAmmo.HasAmmo(overwatch.Unit)
                     && overwatch.TryGetComponent(out Combatant combatant) && combatant.Weapon != null
                     && OverwatchRules.IsCellWatched(grid, overwatch.Unit, overwatch.Direction,
-                        PassiveRules.GetOverwatchConeAngle(overwatch.Unit, Settings.ConeAngleDegrees), combatant.Weapon.Range,
+                        PassiveRules.GetOverwatchConeAngle(overwatch.Unit, Settings.ConeAngleDegrees), combatant.ShotRangeInCells,
                         cell, sightBlockingLayers))
                 {
                     triggeredWatchers.Add(overwatch);

@@ -64,6 +64,8 @@ namespace DoorToHeaven.UI
 
         public int MovementRange;
         public float VisionRange;
+        /// <summary>Vrai si la vue est réduite par la nuit (étape 40c).</summary>
+        public bool VisionReducedByNight;
 
         public WeaponData Weapon;
 
@@ -130,6 +132,7 @@ namespace DoorToHeaven.UI
             Grenade = null;
             AimBonuses.Clear();
             VisionRange = 0f;
+            VisionReducedByNight = false;
             Weapon = null;
             Skill = null;
             SkillRestTurns = 0;
@@ -153,9 +156,9 @@ namespace DoorToHeaven.UI
 
         /// <summary>
         /// Lit la fiche d'un personnage. normalReactionPenalty : malus normal du tir de réaction (réglages de la vigilance),
-        /// pour montrer ce que la Discipline fait gagner ; visionRange : distance de vue de l'escouade.
+        /// pour montrer ce que la Discipline fait gagner ; visionRange : distance de vue de l'escouade ; night : vue réduite par la nuit.
         /// </summary>
-        public void Read(Unit unit, int currentTurn, int normalReactionPenalty, float visionRange)
+        public void Read(Unit unit, int currentTurn, int normalReactionPenalty, float visionRange, bool night = false)
         {
             Clear();
             if (unit == null)
@@ -209,6 +212,7 @@ namespace DoorToHeaven.UI
                 MovementRange = movement.MovementRange;
             }
             VisionRange = visionRange;
+            VisionReducedByNight = night;
 
             if (unit.TryGetComponent(out Combatant combatant))
             {

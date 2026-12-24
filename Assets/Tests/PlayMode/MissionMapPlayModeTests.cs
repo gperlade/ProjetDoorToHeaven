@@ -4,11 +4,14 @@ using DoorToHeaven.AI;
 using DoorToHeaven.Campaign;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
+using DoorToHeaven.Deployment;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Maps;
 using DoorToHeaven.Units;
+using DoorToHeaven.Vision;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
@@ -114,6 +117,165 @@ namespace DoorToHeaven.Tests
                 Assert.IsTrue(grid.GetCell(new GridPosition(start.X, start.Z)).IsOccupied, $"position de l'ennemi '{start.Letter}' vide");
             }
             Assert.IsNull(Object.FindAnyObjectByType<StargateView>(), "la carte de test n'a pas de porte");
+
+            // Étape 40c : la carte de test reste en forêt, de jour, avec la vue normale.
+            Assert.AreEqual(TimeOfDay.Day, builder.TimeOfDay);
+            Assert.AreEqual(EnvironmentChoice.Forest, builder.Environment.Id);
+            Assert.AreEqual(20f, Object.FindAnyObjectByType<SquadVision>().VisionRangeInCells, 0.01f);
+        }
+
+        [UnityTest]
+        public IEnumerator VolcanicPlateau_IsADesertMap_WithLavaTheSquadCannotCross()
+        {
+            MissionPlan plan = MissionPlanner.CreatePlanFromDescription("Plateau volcanique. Relevés d'énergie anormaux.", false, 6061);
+            plan.timeOfDay = TimeOfDay.Day;
+            MissionMapBuilder.PlanOverrideForTests = plan;
+            yield return LoadMission();
+
+            MissionMapBuilder builder = Object.FindAnyObjectByType<MissionMapBuilder>();
+            Assert.AreEqual(EnvironmentChoice.Desert, builder.Environment.Id, "environnement du désert absent de la scène");
+            Assert.AreEqual(LiquidKind.Lava, builder.Plan.liquid);
+            MapLayout layout = builder.Layout;
+            TacticalGrid grid = Object.FindAnyObjectByType<GridManager>().Grid;
+
+            // Chaque case de lave du plan est lue par le scan : infranchissable, le sol reste dessous ; les autres cases n'en ont pas.
+            int lavaCells = 0;
+            for (int z = 0; z < layout.Depth; z++)
+            {
+                for (int x = 0; x < layout.Width; x++)
+                {
+                    GridCell cell = grid.GetCell(new GridPosition(x, z));
+                    bool lava = layout.GetObject(x, z) == MapLayout.LavaSymbol;
+                    Assert.AreEqual(lava, cell.IsLiquid, $"case ({x}, {z}) : lave du plan et lave lue par le scan");
+                    if (lava)
+                    {
+                        lavaCells++;
+                        Assert.IsFalse(cell.IsWalkable, $"case ({x}, {z}) : lave praticable");
+                        Assert.IsTrue(cell.HasGround);
+                    }
+                }
+            }
+            Assert.Greater(lavaCells, 0, "pas de lave sur le plateau volcanique");
+
+            GameObject surface = GameObject.Find("Liquids/Lava");
+            Assert.IsNotNull(surface, "surface de lave absente");
+            Assert.AreEqual(LayerMask.NameToLayer("Water"), surface.layer);
+            Assert.IsNotNull(surface.GetComponent<MeshRenderer>().sharedMaterial, "lave sans matériau");
+            Assert.Greater(surface.transform.parent.GetComponentsInChildren<Light>().Length, 0, "la lave n'éclaire pas ses abords");
+            foreach (Unit unit in Object.FindObjectsByType<Unit>())
+            {
+                Assert.IsFalse(grid.GetCell(unit.GridPosition).IsLiquid, unit.DisplayName + " dans la lave");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator NightOnTheTundra_ShortensTheVisionOfBothSides_AndDarkensTheMap()
+        {
+            MissionPlan plan = MissionPlanner.CreatePlanFromDescription("Toundra glacée. Un signal radio intermittent.", false, 7070);
+            plan.timeOfDay = TimeOfDay.Night;
+            MissionMapBuilder.PlanOverrideForTests = plan;
+            yield return LoadMission();
+
+            MissionMapBuilder builder = Object.FindAnyObjectByType<MissionMapBuilder>();
+            Assert.AreEqual(EnvironmentChoice.Snow, builder.Environment.Id, "environnement de la neige absent de la scène");
+            Assert.AreEqual(TimeOfDay.Night, builder.TimeOfDay);
+            Assert.AreEqual(14f, Object.FindAnyObjectByType<SquadVision>().VisionRangeInCells, 0.01f, "vue de l'escouade la nuit");
+            Assert.AreEqual(14f, Object.FindAnyObjectByType<EnemyAwareness>().VisionRangeInCells, 0.01f, "vue des ennemis la nuit");
+
+            MapLightingController lighting = Object.FindAnyObjectByType<MapLightingController>();
+            Assert.IsNotNull(lighting, "pas de contrôleur de l'éclairage");
+            Assert.AreEqual(TimeOfDay.Night, lighting.AppliedTime);
+            MapLightingPreset night = builder.Environment.GetLighting(TimeOfDay.Night);
+            MapLightingPreset day = builder.Environment.GetLighting(TimeOfDay.Day);
+            Assert.Less(night.sunIntensity, day.sunIntensity);
+            Assert.IsNotNull(RenderSettings.sun, "pas de lune");
+            Assert.AreEqual(night.sunIntensity, RenderSettings.sun.intensity, 0.01f);
+            Assert.IsTrue(RenderSettings.fog);
+            Assert.AreEqual(AmbientMode.Trilight, RenderSettings.ambientMode);
+            Assert.AreEqual(night.skyAmbient.b, RenderSettings.ambientSkyColor.b, 0.01f);
+            Assert.AreEqual(night.fogDensity, RenderSettings.fogDensity, 0.0001f);
+        }
+
+        [UnityTest]
+        public IEnumerator AtNight_NobodyAimsBeyondTheSight_EvenWithALongRangeWeapon()
+        {
+            // Un fusil porte à 20 cases, mais la nuit on ne voit qu'à 14 : un tireur doit toujours voir sa cible lui-même.
+            MissionPlan plan = MissionPlanner.CreatePlanFromDescription("Toundra glacée. Un signal radio intermittent.", false, 7070);
+            plan.timeOfDay = TimeOfDay.Night;
+            MissionMapBuilder.PlanOverrideForTests = plan;
+            yield return LoadMission();
+
+            List<Unit> soldiers = FindUnits(UnitTeam.Player);
+            List<Unit> enemies = FindUnits(UnitTeam.Enemy);
+            foreach (Unit unit in new List<Unit>(soldiers) { enemies[0], enemies[enemies.Count - 1] })
+            {
+                var combatant = unit.GetComponent<Combatant>();
+                Assert.AreEqual(Mathf.Min(combatant.Weapon.Range, 14f), combatant.ShotRangeInCells, 0.01f, unit.DisplayName + " : portée de nuit");
+            }
+            Unit shooter = soldiers.Find(soldier => soldier.GetComponent<Combatant>().Weapon.Range >= 20f);
+            Assert.IsNotNull(shooter, "aucun soldat avec une arme à longue portée");
+
+            // Un ennemi posé entre 15 et 19 cases du tireur, en ligne de vue, à plus de 14 cases de toute l'escouade.
+            GridManager gridManager = Object.FindAnyObjectByType<GridManager>();
+            Assert.IsTrue(TryFindDistantCellInSight(gridManager.Grid, shooter, soldiers, 15f, 19f, out GridPosition farCell),
+                "aucune case dégagée entre 15 et 19 cases du tireur");
+            Assert.IsTrue(Object.FindAnyObjectByType<DeploymentController>().StartMission());
+            yield return null;
+            Unit enemy = enemies[0];
+            Assert.IsTrue(enemy.PlaceAt(farCell));
+            SquadVision vision = Object.FindAnyObjectByType<SquadVision>();
+            vision.Refresh();
+            Assert.IsFalse(UnitVisibility.IsVisibleToPlayer(enemy), "ennemi vu au-delà de 14 cases la nuit");
+
+            // Ni la visée ni la vigilance du tireur ne vont jusqu'à lui.
+            Object.FindAnyObjectByType<UnitSelectionController>().Select(shooter);
+            TargetingController targeting = Object.FindAnyObjectByType<TargetingController>();
+            Assert.IsTrue(targeting.TryStartAiming(), "visée impossible");
+            Assert.AreEqual(14f, targeting.WeaponRange, 0.01f);
+            CollectionAssert.DoesNotContain(targeting.VisibleTargets, enemy, "ennemi invisible proposé comme cible");
+            targeting.CancelAiming();
+            OverwatchController overwatch = Object.FindAnyObjectByType<OverwatchController>();
+            Assert.IsTrue(overwatch.TryStartOverwatch(), "vigilance impossible");
+            Assert.AreEqual(14f, overwatch.RangeInCells, 0.01f, "cône de vigilance la nuit");
+            overwatch.CancelOverwatch();
+
+            // Même scène avec la vue de jour : le même ennemi devient une cible (le test ci-dessus n'est pas vide).
+            vision.SetVisionFactor(1f);
+            Assert.IsTrue(UnitVisibility.IsVisibleToPlayer(enemy), "ennemi caché de jour");
+            Assert.IsTrue(targeting.TryStartAiming(), "visée impossible de jour");
+            Assert.AreEqual(20f, targeting.WeaponRange, 0.01f);
+            CollectionAssert.Contains(targeting.VisibleTargets, enemy, "ennemi à portée de jour, mais pas proposé comme cible");
+            targeting.CancelAiming();
+        }
+
+        /// <summary>Case praticable et libre, en ligne de vue du tireur, entre min et max cases de lui et à plus de min cases de chaque soldat.</summary>
+        private static bool TryFindDistantCellInSight(TacticalGrid grid, Unit shooter, List<Unit> squad, float min, float max, out GridPosition found)
+        {
+            LayerMask sightLayers = LayerMask.GetMask("Ground", "Obstacle");
+            for (int z = 0; z < grid.Depth; z++)
+            {
+                for (int x = 0; x < grid.Width; x++)
+                {
+                    var cell = new GridPosition(x, z);
+                    GridCell gridCell = grid.GetCell(cell);
+                    if (gridCell.IsWalkable && !gridCell.IsOccupied
+                        && squad.TrueForAll(soldier => FlatDistance(grid, soldier.GridPosition, cell) > min)
+                        && TargetFinder.CanSeeFrom(grid, shooter.GridPosition, cell, max, sightLayers))
+                    {
+                        found = cell;
+                        return true;
+                    }
+                }
+            }
+            found = default;
+            return false;
+        }
+
+        private static float FlatDistance(TacticalGrid grid, GridPosition from, GridPosition to)
+        {
+            Vector3 offset = grid.GridToWorld(to) - grid.GridToWorld(from);
+            offset.y = 0f;
+            return offset.magnitude / grid.CellSize;
         }
 
         [UnityTest]

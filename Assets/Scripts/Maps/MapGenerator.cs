@@ -10,8 +10,9 @@ namespace DoorToHeaven.Maps
     /// 1. la porte des étoiles près d'un bord, tournée vers l'intérieur, avec la zone d'arrivée devant elle et le DHD à côté ;
     /// 2. le relief (collines de 1 ou 2 niveaux tirées d'un bruit, lissées, sans plateau minuscule) ;
     /// 3. des rampes pour monter sur chaque plateau ; une partie de la carte inaccessible est aplanie ;
-    /// 4. les arbres (en bosquets) et les rochers, sans jamais fermer un passage ;
-    /// 5. les groupes d'ennemis, loin de la zone d'arrivée (plus loin que la vue des soldats) et éloignés entre eux,
+    /// 4. l'eau ou la lave (étape 40c : mares, mer le long d'un bord, coulées de lave), sans couper la carte ;
+    /// 5. les arbres (en bosquets) et les rochers, sans jamais fermer un passage ;
+    /// 6. les groupes d'ennemis, loin de la zone d'arrivée (plus loin que la vue des soldats) et éloignés entre eux,
     ///    de préférence près d'une couverture.
     /// La même graine et les mêmes réglages donnent toujours la même carte. Aucune dépendance à la scène : testable seul.
     /// </summary>
@@ -19,6 +20,9 @@ namespace DoorToHeaven.Maps
     {
         /// <summary>Distance entre la rangée de la porte et le bord de la carte derrière elle.</summary>
         public const int GateEdgeMargin = 4;
+        /// <summary>Étape 40c : une partie de la carte coupée par l'eau ou la lave, de cette taille au plus (en cases), est noyée ;
+        /// une plus grande reçoit un gué.</summary>
+        public const int MaxFloodedIsland = 30;
         /// <summary>Écart de hauteur franchissable entre deux cases voisines (même valeur que la grille tactique).</summary>
         public const float MaxStepHeight = 0.6f;
 
@@ -58,6 +62,7 @@ namespace DoorToHeaven.Maps
             generation.PlaceRamps();
             generation.EnsureEverythingReachable();
             generation.BuildSite();
+            generation.PlaceLiquids();
             generation.PlaceObstacles();
             generation.OpenClosedPassages();
             generation.OpenWalledPockets();
@@ -200,7 +205,12 @@ namespace DoorToHeaven.Maps
             /// <summary>Emplacement du site principal, loin de la porte (rien si les réglages n'en demandent pas).</summary>
             public void ChooseSite()
             {
-                sitePlanner = new SitePlanner(Layout, random, keepFlat, keepClear, (fromX, fromZ, toX, toZ) => CanStep(fromX, fromZ, toX, toZ));
+                sitePlanner = new SitePlanner(Layout, random, keepFlat, keepClear, (fromX, fromZ, toX, toZ) => CanStep(fromX, fromZ, toX, toZ))
+                {
+                    VillageStoneShare = settings.VillageStoneShare,
+                    VillageAdobeShare = settings.VillageAdobeShare,
+                    VillageWoodShare = settings.VillageWoodShare
+                };
                 sitePlanner.ChooseSite(settings.Site, new Vector2Int(gateX, gateZ));
             }
 
@@ -520,6 +530,21 @@ namespace DoorToHeaven.Maps
             /// </summary>
             public void EnsureEverythingReachable()
             {
+                // Étape 40c (canyon) : d'abord, chaque partie isolée qui peut l'être est reliée au reste par une nouvelle rampe.
+                // Sans ce réglage, aucun tirage n'est fait ici : les cartes d'avant ne changent pas.
+                if (settings.ConnectIsolatedHighGround)
+                {
+                    for (int attempt = 0; attempt < MaxConnectingRamps; attempt++)
+                    {
+                        ComputeDistances();
+                        List<List<Vector2Int>> cut = FindRegions(cell => IsWalkable(cell.x, cell.y) && distances[cell.x, cell.y] < 0);
+                        if (cut.Count == 0 || !cut.Exists(TryConnectWithRamp))
+                        {
+                            break;
+                        }
+                    }
+                }
+
                 for (int iteration = 0; iteration < 20; iteration++)
                 {
                     ComputeDistances();
@@ -542,6 +567,58 @@ namespace DoorToHeaven.Maps
                         RemoveBrokenRamps();
                     }
                 }
+            }
+
+            /// <summary>Nombre de rampes ajoutées au plus pour relier les parties isolées (canyon, étape 40c).</summary>
+            private const int MaxConnectingRamps = 40;
+
+            /// <summary>
+            /// Étape 40c (canyon) : pose une rampe entre la partie accessible et cette partie isolée, dans un sens ou dans l'autre
+            /// (montée vers une hauteur isolée, ou sortie d'une cuvette). Faux si aucune rampe n'est possible.
+            /// </summary>
+            private bool TryConnectWithRamp(List<Vector2Int> region)
+            {
+                var inRegion = new bool[width, depth];
+                foreach (Vector2Int cell in region)
+                {
+                    inRegion[cell.x, cell.y] = true;
+                }
+                var candidates = new List<(int x, int z, RampDirection direction)>();
+                for (int z = 0; z < depth; z++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        // (x, z) : le haut de la rampe ; la rampe et son bas sont devant lui, dans la direction opposée.
+                        bool highInRegion = inRegion[x, z];
+                        bool highReachable = distances[x, z] >= 0;
+                        if (!highInRegion && !highReachable)
+                        {
+                            continue;
+                        }
+                        foreach ((int dx, int dz) in Directions)
+                        {
+                            int rampX = x - dx, rampZ = z - dz, lowX = x - 2 * dx, lowZ = z - 2 * dz;
+                            if (!Layout.IsInside(lowX, lowZ))
+                            {
+                                continue;
+                            }
+                            bool linksBothParts = (highInRegion && distances[lowX, lowZ] >= 0) || (highReachable && inRegion[lowX, lowZ]);
+                            RampDirection direction = ToRamp(dx, dz);
+                            if (linksBothParts && IsWalkable(x, z) && IsWalkable(rampX, rampZ) && IsWalkable(lowX, lowZ)
+                                && CanStillPlaceRamp(rampX, rampZ, direction))
+                            {
+                                candidates.Add((rampX, rampZ, direction));
+                            }
+                        }
+                    }
+                }
+                if (candidates.Count == 0)
+                {
+                    return false;
+                }
+                (int rampCellX, int rampCellZ, RampDirection rampDirection) = candidates[random.Next(0, candidates.Count)];
+                Layout.SetRamp(rampCellX, rampCellZ, rampDirection);
+                return true;
             }
 
             private int MostCommonReachableNeighborLevel(List<Vector2Int> region)
@@ -596,6 +673,360 @@ namespace DoorToHeaven.Maps
                         if (valid)
                         {
                             Layout.SetRamp(x, z, ramp);
+                        }
+                    }
+                }
+            }
+
+            // ------------------------------------------------------------------
+            // 3 ter. Eau et lave (étape 40c)
+            // ------------------------------------------------------------------
+
+            /// <summary>
+            /// Mares (marais), mer le long d'un bord (littoral) ou coulées de lave (plateau volcanique), au niveau 0, loin de la porte,
+            /// hors du site, des chemins, des rampes et des murets. Ensuite, aucune partie de la carte ne doit être coupée du reste :
+            /// un petit îlot est noyé, un plus grand reçoit un gué. Sans liquide demandé, aucun tirage n'est fait :
+            /// les cartes restent celles d'avant l'étape 40c.
+            /// </summary>
+            public void PlaceLiquids()
+            {
+                if (settings.Liquid == LiquidKind.None || settings.LiquidCoverage <= 0f)
+                {
+                    return;
+                }
+                char symbol = settings.Liquid == LiquidKind.Lava ? MapLayout.LavaSymbol : MapLayout.WaterSymbol;
+
+                // Cases accessibles avant le liquide : seules celles-ci doivent le rester (les murs sont traités plus tard).
+                ComputeDistances();
+                var reachableBefore = new bool[width, depth];
+                for (int z = 0; z < depth; z++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        reachableBefore[x, z] = distances[x, z] >= 0;
+                    }
+                }
+
+                bool[,] wanted;
+                switch (settings.Liquid)
+                {
+                    case LiquidKind.Sea: wanted = DrawSea(); break;
+                    case LiquidKind.Lava: wanted = DrawLavaFlows(); break;
+                    default: wanted = DrawPonds(); break;
+                }
+                for (int z = 0; z < depth; z++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        if (wanted[x, z] && CanHoldLiquid(x, z))
+                        {
+                            Layout.SetObject(x, z, symbol);
+                        }
+                    }
+                }
+                KeepEverythingReachable(symbol, reachableBefore);
+            }
+
+            /// <summary>Case qui peut recevoir de l'eau ou de la lave : plate, au niveau 0, libre, loin de la porte, du site et des chemins.</summary>
+            private bool CanHoldLiquid(int x, int z)
+            {
+                if (Layout.GetLevel(x, z) != 0 || keepFlat[x, z] || keepClear[x, z] || Layout.IsGateFootprint(x, z)
+                    || Layout.GetObject(x, z) != MapLayout.EmptySymbol || Layout.GetRamp(x, z) != RampDirection.None || IsRampEnd(x, z)
+                    || Layout.IsPath(x, z) || Layout.GetStructureAt(x, z) >= 0 || IsNearSite(x, z))
+                {
+                    return false;
+                }
+                foreach ((int dx, int dz) in Directions)
+                {
+                    if (Layout.GetEdge(x, z, MapLayout.ToDirection(dx, dz)).Kind != EdgeKind.None)
+                    {
+                        return false; // muret ou mur d'un élément isolé
+                    }
+                }
+                // Une case de sol autour des caisses, tonneaux et colonnes déjà posés (diagonales comprises) : ils ne flottent
+                // jamais au milieu d'une mare, et l'îlot qui les porte reste accessible (au besoin par un gué).
+                for (int dz = -1; dz <= 1; dz++)
+                {
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        if ((dx == 0 && dz == 0) || !Layout.IsInside(x + dx, z + dz))
+                        {
+                            continue;
+                        }
+                        char neighbor = Layout.GetObject(x + dx, z + dz);
+                        if (neighbor != MapLayout.EmptySymbol && !MapLayout.IsLiquidSymbol(neighbor))
+                        {
+                            return false;
+                        }
+                    }
+                }
+                return true;
+            }
+
+            /// <summary>Dans la zone du site principal, ou à une case de son bord.</summary>
+            private bool IsNearSite(int x, int z)
+            {
+                if (Layout.Site == SiteKind.None)
+                {
+                    return false;
+                }
+                var area = Layout.SiteArea;
+                return x >= area.xMin - 1 && x < area.xMax + 1 && z >= area.yMin - 1 && z < area.yMax + 1;
+            }
+
+            /// <summary>Mares : taches d'un bruit à grosses taches, au-dessus d'un seuil qui couvre la part demandée, aux bords arrondis.</summary>
+            private bool[,] DrawPonds()
+            {
+                const float scale = 7f;
+                var noise = new float[width, depth];
+                var values = new List<float>();
+                for (int z = 0; z < depth; z++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        if (!CanHoldLiquid(x, z))
+                        {
+                            continue;
+                        }
+                        float value = 0.7f * ValueNoise(x / scale, z / scale, 41) + 0.3f * ValueNoise(x * 2f / scale, z * 2f / scale, 42);
+                        noise[x, z] = value;
+                        values.Add(value);
+                    }
+                }
+                var mask = new bool[width, depth];
+                int wantedCells = Math.Min(values.Count * 6 / 10, (int)(Clamp01(settings.LiquidCoverage) * width * depth));
+                if (wantedCells <= 0)
+                {
+                    return mask;
+                }
+                values.Sort();
+                float threshold = values[values.Count - wantedCells];
+                for (int z = 0; z < depth; z++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        mask[x, z] = CanHoldLiquid(x, z) && noise[x, z] >= threshold;
+                    }
+                }
+                return Smooth(Smooth(mask));
+            }
+
+            /// <summary>
+            /// Mer : une bande le long d'un bord sur le côté de la porte (ni derrière elle, ni en face), large d'environ la part demandée,
+            /// au rivage ondulé.
+            /// </summary>
+            private bool[,] DrawSea()
+            {
+                var mask = new bool[width, depth];
+                // Bords sur le côté de la porte : ceux vers lesquels pointe la direction « à droite » (rx, rz), ou l'opposé.
+                int side = random.Chance(0.5f) ? 1 : -1;
+                int edgeX = rx * side, edgeZ = rz * side;
+                bool alongZ = edgeX != 0; // bord est ou ouest : la bande longe l'axe z
+                int across = alongZ ? width : depth;
+                float baseWidth = Math.Max(2f, Clamp01(settings.LiquidCoverage) * across);
+                for (int z = 0; z < depth; z++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        int distanceToEdge = edgeX > 0 ? width - 1 - x : edgeX < 0 ? x : edgeZ > 0 ? depth - 1 - z : z;
+                        int along = alongZ ? z : x;
+                        float shore = baseWidth + (ValueNoise(along / 6f, 0.5f, 43) - 0.5f) * 5f + (ValueNoise(along / 2.5f, 3.5f, 44) - 0.5f) * 2f;
+                        mask[x, z] = distanceToEdge < Math.Max(1.5f, shore);
+                    }
+                }
+                return mask;
+            }
+
+            /// <summary>Coulées de lave : traînées sinueuses d'une ou deux cases de large, terminées par un bassin.</summary>
+            private bool[,] DrawLavaFlows()
+            {
+                var mask = new bool[width, depth];
+                int wantedCells = (int)(Clamp01(settings.LiquidCoverage) * width * depth);
+                int painted = 0;
+                for (int flow = 0; flow < 16 && painted < wantedCells; flow++)
+                {
+                    if (!TryPickLiquidCell(out int startX, out int startZ))
+                    {
+                        break;
+                    }
+                    double angle = random.NextFloat() * Math.PI * 2.0;
+                    double x = startX + 0.5, z = startZ + 0.5;
+                    int length = random.Next(10, 22);
+                    for (int step = 0; step < length && painted < wantedCells; step++)
+                    {
+                        painted += PaintLiquid(mask, (int)Math.Floor(x), (int)Math.Floor(z));
+                        if (step % 3 != 0)
+                        {
+                            // Deux cases de large la plupart du temps : la voisine sur le côté de la coulée.
+                            painted += PaintLiquid(mask, (int)Math.Floor(x - Math.Sin(angle)), (int)Math.Floor(z + Math.Cos(angle)));
+                        }
+                        angle += (random.NextFloat() - 0.5f) * 0.8f;
+                        x += Math.Cos(angle);
+                        z += Math.Sin(angle);
+                        if (x < 0 || z < 0 || x >= width || z >= depth)
+                        {
+                            break;
+                        }
+                    }
+                    // Bassin au bout de la coulée.
+                    int poolX = (int)Math.Floor(x), poolZ = (int)Math.Floor(z);
+                    int radius = random.Next(1, 3);
+                    for (int dz = -radius; dz <= radius; dz++)
+                    {
+                        for (int dx = -radius; dx <= radius; dx++)
+                        {
+                            if (dx * dx + dz * dz <= radius * radius + 1)
+                            {
+                                painted += PaintLiquid(mask, poolX + dx, poolZ + dz);
+                            }
+                        }
+                    }
+                }
+                return mask;
+            }
+
+            private int PaintLiquid(bool[,] mask, int x, int z)
+            {
+                if (!Layout.IsInside(x, z) || mask[x, z] || !CanHoldLiquid(x, z))
+                {
+                    return 0;
+                }
+                mask[x, z] = true;
+                return 1;
+            }
+
+            private bool TryPickLiquidCell(out int x, out int z)
+            {
+                for (int attempt = 0; attempt < 60; attempt++)
+                {
+                    x = random.Next(0, width);
+                    z = random.Next(0, depth);
+                    if (CanHoldLiquid(x, z))
+                    {
+                        return true;
+                    }
+                }
+                x = z = 0;
+                return false;
+            }
+
+            /// <summary>
+            /// Les cases accessibles avant le liquide doivent le rester : une partie coupée du reste est noyée si elle est petite
+            /// (MaxFloodedIsland cases au plus, toutes plates et libres), sinon un gué d'une case de large la relie au reste.
+            /// En dernier recours (ne devrait pas arriver), le liquide est retiré.
+            /// </summary>
+            private void KeepEverythingReachable(char symbol, bool[,] reachableBefore)
+            {
+                for (int iteration = 0; iteration < 60; iteration++)
+                {
+                    ComputeDistances();
+                    List<List<Vector2Int>> cut = FindRegions(cell => IsWalkable(cell.x, cell.y) && distances[cell.x, cell.y] < 0
+                        && reachableBefore[cell.x, cell.y]);
+                    if (cut.Count == 0)
+                    {
+                        return;
+                    }
+                    List<Vector2Int> region = cut[0];
+                    if (region.Count <= MaxFloodedIsland && region.TrueForAll(cell => CanHoldLiquid(cell.x, cell.y)))
+                    {
+                        foreach (Vector2Int cell in region)
+                        {
+                            Layout.SetObject(cell.x, cell.y, symbol);
+                        }
+                    }
+                    else if (!CarveFord(region, symbol))
+                    {
+                        RemoveLiquidAround(region, symbol);
+                    }
+                }
+
+                // Filet de sécurité : plus aucun liquide plutôt qu'une partie de la carte inaccessible.
+                ComputeDistances();
+                bool stillCut = FindRegions(cell => IsWalkable(cell.x, cell.y) && distances[cell.x, cell.y] < 0
+                    && reachableBefore[cell.x, cell.y]).Count > 0;
+                if (stillCut)
+                {
+                    for (int z = 0; z < depth; z++)
+                    {
+                        for (int x = 0; x < width; x++)
+                        {
+                            if (Layout.GetObject(x, z) == symbol)
+                            {
+                                Layout.SetObject(x, z, MapLayout.EmptySymbol);
+                            }
+                        }
+                    }
+                }
+            }
+
+            /// <summary>
+            /// Gué : le plus court chemin à travers le liquide entre la partie accessible et la région coupée ; ses cases redeviennent
+            /// du sol. Faux si aucun chemin n'existe.
+            /// </summary>
+            private bool CarveFord(List<Vector2Int> region, char symbol)
+            {
+                var inRegion = new bool[width, depth];
+                foreach (Vector2Int cell in region)
+                {
+                    inRegion[cell.x, cell.y] = true;
+                }
+                var visited = new bool[width, depth];
+                var previous = new Vector2Int[width, depth];
+                var queue = new Queue<Vector2Int>();
+                for (int z = 0; z < depth; z++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        if (distances[x, z] >= 0)
+                        {
+                            visited[x, z] = true;
+                            queue.Enqueue(new Vector2Int(x, z));
+                        }
+                    }
+                }
+                while (queue.Count > 0)
+                {
+                    Vector2Int current = queue.Dequeue();
+                    foreach ((int dx, int dz) in Directions)
+                    {
+                        int nx = current.x + dx, nz = current.y + dz;
+                        if (!Layout.IsInside(nx, nz) || visited[nx, nz] || !CanStep(current.x, current.y, nx, nz, ignoreObstacles: true))
+                        {
+                            continue;
+                        }
+                        if (inRegion[nx, nz])
+                        {
+                            // Région atteinte : le chemin de liquide parcouru devient un gué.
+                            Vector2Int cell = current;
+                            while (Layout.GetObject(cell.x, cell.y) == symbol)
+                            {
+                                Layout.SetObject(cell.x, cell.y, MapLayout.EmptySymbol);
+                                cell = previous[cell.x, cell.y];
+                            }
+                            return true;
+                        }
+                        if (Layout.GetObject(nx, nz) != symbol)
+                        {
+                            continue;
+                        }
+                        visited[nx, nz] = true;
+                        previous[nx, nz] = current;
+                        queue.Enqueue(new Vector2Int(nx, nz));
+                    }
+                }
+                return false;
+            }
+
+            private void RemoveLiquidAround(List<Vector2Int> region, char symbol)
+            {
+                foreach (Vector2Int cell in region)
+                {
+                    foreach ((int dx, int dz) in Directions)
+                    {
+                        int x = cell.x + dx, z = cell.y + dz;
+                        if (Layout.IsInside(x, z) && Layout.GetObject(x, z) == symbol)
+                        {
+                            Layout.SetObject(x, z, MapLayout.EmptySymbol);
                         }
                     }
                 }
@@ -858,6 +1289,10 @@ namespace DoorToHeaven.Maps
                             continue;
                         }
                         float score = CountCover(x, z) * 1.5f + (Layout.GetStructureAt(x, z) >= 0 ? 1f : 0f) + random.NextFloat() * 1.2f;
+                        if (Layout.GetRamp(x, z) != RampDirection.None)
+                        {
+                            continue; // jamais sur une rampe ; le tirage est fait quand même (cartes valides inchangées)
+                        }
                         options.Add((new Vector2Int(x, z), score));
                     }
                 }
@@ -944,6 +1379,12 @@ namespace DoorToHeaven.Maps
                                 continue;
                             }
                             float score = CountCover(x, z) * 1.5f - (Math.Abs(x - center.x) + Math.Abs(z - center.y)) * 0.6f + random.NextFloat() * 0.5f;
+                            if (Layout.GetRamp(x, z) != RampDirection.None)
+                            {
+                                // Jamais sur une rampe (la vérification du plan l'interdit). Le tirage est fait quand même :
+                                // les cartes déjà valides restent exactement les mêmes.
+                                continue;
+                            }
                             options.Add((cell, score));
                         }
                     }
@@ -977,7 +1418,7 @@ namespace DoorToHeaven.Maps
                 return false;
             }
 
-            /// <summary>Nombre de côtés protégés : obstacle voisin, ou voisine nettement plus haute (falaise).</summary>
+            /// <summary>Nombre de côtés protégés : obstacle voisin, ou voisine nettement plus haute (falaise). L'eau et la lave ne protègent pas.</summary>
             private int CountCover(int x, int z)
             {
                 int count = 0;
@@ -988,7 +1429,9 @@ namespace DoorToHeaven.Maps
                     {
                         continue;
                     }
-                    if (Layout.GetObject(nx, nz) != MapLayout.EmptySymbol || Layout.IsGateFootprint(nx, nz) || Height(nx, nz) > Height(x, z) + MaxStepHeight
+                    char neighbor = Layout.GetObject(nx, nz);
+                    bool obstacle = neighbor != MapLayout.EmptySymbol && !MapLayout.IsLiquidSymbol(neighbor);
+                    if (obstacle || Layout.IsGateFootprint(nx, nz) || Height(nx, nz) > Height(x, z) + MaxStepHeight
                         || Layout.GetEdge(x, z, MapLayout.ToDirection(dx, dz)).Kind != EdgeKind.None)
                     {
                         count++;

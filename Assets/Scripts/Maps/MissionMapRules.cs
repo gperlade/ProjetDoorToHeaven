@@ -74,7 +74,8 @@ namespace DoorToHeaven.Maps
             settings.SquadSize = Math.Max(1, Math.Min(9, squadSize));
             settings.EnemyGroups = CreateProvisionalEnemyGroups(settings.Width, settings.Depth, random);
             // Étape 40b : un site principal tiré parmi les cinq sortes, et quelques éléments isolés.
-            settings.Site = ChooseSite(random);
+            // Étape 40c : chances de chaque sorte selon l'environnement (égales en forêt : mêmes tirages qu'avant).
+            settings.Site = ChooseSite(random, settings.SiteWeights);
             settings.IsolatedStructureCount = random.Next(3, 7);
             return settings;
         }
@@ -83,14 +84,83 @@ namespace DoorToHeaven.Maps
         public static readonly SiteKind[] SiteKinds =
             { SiteKind.Village, SiteKind.RuinedTemple, SiteKind.Temple, SiteKind.JaffaCamp, SiteKind.EarthOutpost };
 
-        /// <summary>Site principal tiré au hasard parmi les cinq sortes.</summary>
-        public static SiteKind ChooseSite(MapRandom random)
+        /// <summary>
+        /// Site principal tiré au hasard parmi les cinq sortes. weights (étape 40c) : chances de chaque sorte, dans l'ordre de SiteKinds
+        /// (par exemple 2, 3, 3, 3, 1 : l'avant-poste terrien sort 1 fois sur 12). Null ou toutes égales : chances égales.
+        /// </summary>
+        public static SiteKind ChooseSite(MapRandom random, int[] weights = null)
         {
             if (random == null)
             {
                 throw new ArgumentNullException(nameof(random));
             }
-            return SiteKinds[random.Next(0, SiteKinds.Length)];
+            int total = 0;
+            bool allEqual = true;
+            for (int i = 0; i < SiteKinds.Length; i++)
+            {
+                total += SiteWeight(weights, i);
+                allEqual &= SiteWeight(weights, i) == SiteWeight(weights, 0);
+            }
+            if (weights == null || allEqual || total <= 0)
+            {
+                return SiteKinds[random.Next(0, SiteKinds.Length)];
+            }
+            int roll = random.Next(0, total);
+            for (int i = 0; i < SiteKinds.Length; i++)
+            {
+                roll -= SiteWeight(weights, i);
+                if (roll < 0)
+                {
+                    return SiteKinds[i];
+                }
+            }
+            return SiteKinds[SiteKinds.Length - 1];
+        }
+
+        private static int SiteWeight(int[] weights, int index)
+        {
+            return weights != null && index < weights.Length ? Math.Max(0, weights[index]) : 0;
+        }
+
+        // ------------------------------------------------------------------
+        // Étape 40c : particularités tirées de la description de l'adresse
+        // ------------------------------------------------------------------
+
+        /// <summary>Part de la carte couverte par les mares d'un marais, la mer d'un littoral, la lave d'un plateau volcanique.</summary>
+        public const float PondCoverage = 0.08f;
+        public const float SeaCoverage = 0.12f;
+        public const float LavaCoverage = 0.05f;
+
+        /// <summary>
+        /// Applique aux réglages de l'environnement la particularité de la carte : canyon (plus de falaises et de hauteurs),
+        /// végétation dense (plus d'arbres), terrain ouvert (moins d'arbres, autant de rochers), et l'eau ou la lave.
+        /// </summary>
+        public static void ApplyVariant(MapGenerationSettings settings, TerrainVariant terrain, LiquidKind liquid)
+        {
+            if (settings == null)
+            {
+                throw new ArgumentNullException(nameof(settings));
+            }
+            switch (terrain)
+            {
+                case TerrainVariant.Canyon:
+                    settings.MaxLevel = Math.Max(2, settings.MaxLevel);
+                    settings.HillCoverage = Math.Min(0.45f, Math.Max(0.36f, settings.HillCoverage * 1.7f));
+                    settings.HighGroundShare = Math.Max(0.5f, settings.HighGroundShare);
+                    settings.ReliefScale = Math.Max(6f, settings.ReliefScale * 0.85f);
+                    // Les grandes hauteurs coupées du reste sont reliées par une rampe plutôt qu'aplanies.
+                    settings.ConnectIsolatedHighGround = true;
+                    break;
+                case TerrainVariant.Dense:
+                    settings.TreeDensity *= 1.8f;
+                    settings.ForestPatchiness *= 0.7f;
+                    break;
+                case TerrainVariant.Open:
+                    settings.TreeDensity *= 0.35f;
+                    break;
+            }
+            settings.Liquid = liquid;
+            settings.LiquidCoverage = liquid == LiquidKind.Sea ? SeaCoverage : liquid == LiquidKind.Lava ? LavaCoverage : PondCoverage;
         }
     }
 }

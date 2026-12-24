@@ -104,8 +104,12 @@ namespace DoorToHeaven.Combat
         /// <summary>Prévision du tir sur la cible choisie, ou null si aucune cible n'est choisie.</summary>
         public ShotPrediction Prediction => CurrentTarget != null ? prediction : null;
 
-        /// <summary>Portée de l'arme du tireur, en cases (0 hors du mode visée).</summary>
+        /// <summary>Portée des tirs du tireur, en cases : celle de son arme, sans dépasser sa vue (14 cases la nuit, étape 40c) ;
+        /// 0 hors du mode visée.</summary>
         public float WeaponRange { get; private set; }
+
+        /// <summary>Vrai si l'arme du tireur porte plus loin que sa vue (la nuit).</summary>
+        public bool IsRangeLimitedBySight { get; private set; }
 
         /// <summary>
         /// Vrai si le soldat sélectionné peut passer en mode visée : tour du joueur, mode déplacement,
@@ -205,9 +209,10 @@ namespace DoorToHeaven.Combat
             Purpose = purpose;
             Shooter = selection.SelectedUnit;
             Combatant combatant = Shooter.GetComponent<Combatant>();
-            WeaponRange = combatant.Weapon.Range;
+            WeaponRange = combatant.ShotRangeInCells;
+            IsRangeLimitedBySight = combatant.IsShotRangeLimitedBySight;
             CurrentTarget = null;
-            FindVisibleTargets(combatant.Weapon.Range);
+            FindVisibleTargets(WeaponRange);
 
             IsAiming = true;
             modeState.SetMode(TacticalMode.Aim);
@@ -485,6 +490,7 @@ namespace DoorToHeaven.Combat
             CurrentTarget = null;
             Shooter = null;
             WeaponRange = 0f;
+            IsRangeLimitedBySight = false;
             visibleTargets.Clear();
             targetHitChances.Clear();
             modeState.SetMode(TacticalMode.Move);

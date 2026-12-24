@@ -146,7 +146,8 @@ namespace DoorToHeaven.UI
                 int count = targeting.VisibleTargets.Count;
                 if (count == 0)
                 {
-                    builder.Append("Aucun ennemi en vue.\n(portée : ").Append(Mathf.RoundToInt(targeting.WeaponRange)).Append(" cases)");
+                    builder.Append("Aucun ennemi en vue.\n(portée : ").Append(Mathf.RoundToInt(targeting.WeaponRange))
+                        .Append(targeting.IsRangeLimitedBySight ? " cases la nuit)" : " cases)");
                     if (purpose == AimPurpose.AssaultShot)
                     {
                         builder.Append("\nLe tir de l'Assaut éclair est perdu.");

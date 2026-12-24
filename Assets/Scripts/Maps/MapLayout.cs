@@ -73,6 +73,10 @@ namespace DoorToHeaven.Maps
         public const char GateSymbol = 'G';
         /// <summary>Le DHD, le socle qui compose les adresses (étape 40) : un obstacle d'une case.</summary>
         public const char DialDeviceSymbol = 'H';
+        /// <summary>Eau profonde (étape 40c : mare, mer) : on ne la traverse pas, mais la vue et les tirs passent ; aucune couverture.</summary>
+        public const char WaterSymbol = 'W';
+        /// <summary>Lave (étape 40c, plateau volcanique) : mêmes règles que l'eau profonde.</summary>
+        public const char LavaSymbol = 'L';
         /// <summary>Demi-largeur de l'anneau de la porte, en cases (7 cases réservées en tout, centre compris).</summary>
         public const int GateHalfWidth = 3;
 
@@ -318,9 +322,14 @@ namespace DoorToHeaven.Maps
                     }
 
                     char symbol = objects[x, z];
-                    if (symbol != EmptySymbol && symbol != TreeSymbol && symbol != RockSymbol && symbol != DialDeviceSymbol && !IsPropSymbol(symbol))
+                    if (symbol != EmptySymbol && symbol != TreeSymbol && symbol != RockSymbol && symbol != DialDeviceSymbol && !IsPropSymbol(symbol)
+                        && !IsLiquidSymbol(symbol))
                     {
                         errors.Add($"case ({x}, {z}) : objet inconnu '{symbol}'");
+                    }
+                    if (IsLiquidSymbol(symbol) && levels[x, z] != 0)
+                    {
+                        errors.Add($"case ({x}, {z}) : l'eau et la lave restent au niveau 0");
                     }
                     if (symbol != EmptySymbol && IsGateFootprint(x, z))
                     {
@@ -789,7 +798,7 @@ namespace DoorToHeaven.Maps
                     bool isEnemy = symbol >= 'a' && symbol <= 'z';
 
                     if (symbol != EmptySymbol && symbol != TreeSymbol && symbol != RockSymbol && symbol != DeploymentSymbol && !IsPropSymbol(symbol)
-                        && symbol != GateSymbol && symbol != DialDeviceSymbol && !isSoldier && !isEnemy)
+                        && !IsLiquidSymbol(symbol) && symbol != GateSymbol && symbol != DialDeviceSymbol && !isSoldier && !isEnemy)
                     {
                         errors.Add($"{location} : symbole d'objet inconnu '{symbol}'");
                         continue;

@@ -167,7 +167,7 @@ namespace DoorToHeaven.UI
                 }
 
                 ConeRenderer cone = activeCones[used];
-                BuildCone(cone.Mesh, watcher.transform.position, watcher.Direction, combatant.Weapon.Range,
+                BuildCone(cone.Mesh, watcher.transform.position, watcher.Direction, combatant.ShotRangeInCells,
                     overwatch != null ? overwatch.GetConeAngle(watcher.Unit) : OverwatchSettings.Default.ConeAngleDegrees);
                 cone.Root.SetActive(true);
                 used++;

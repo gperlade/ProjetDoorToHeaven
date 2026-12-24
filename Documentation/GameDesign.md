@@ -269,7 +269,7 @@ Un soldat en vigilance tire automatiquement sur un garde qui se déplace dans la
 
 ### Zone surveillée
 
-- Un cône orienté par le joueur, partant du soldat, jusqu'à la portée de son arme (20 cases).
+- Un cône orienté par le joueur, partant du soldat, jusqu'à la portée de son arme (20 cases ; 14 cases la nuit, étape 40c).
 - Un garde est surveillé s'il se trouve dans ce cône et dans la ligne de vue du soldat.
 - Ouverture du cône : 90°.
 - Choix de la direction : après la touche 2, le cône suit la souris autour du soldat ; clic gauche pour valider ; Échap ou clic droit pour abandonner sans rien dépenser.
@@ -484,8 +484,8 @@ Une compétence active et une passive par classe. Chaque compétence active a so
 
 ## Brouillard de guerre (validé le 2026-12-22)
 
-- Distance de vue des soldats : 20 cases (comme la portée des fusils et la vue des gardes), avec la même ligne de vue que pour le tir.
-- Vision partagée : un garde vu par un soldat est montré à toute l'escouade. Pour lui tirer dessus, le tireur doit toujours le voir lui-même.
+- Distance de vue des soldats : 20 cases (comme la portée des fusils et la vue des gardes), avec la même ligne de vue que pour le tir. La nuit : 14 cases, pour les soldats et les gardes (étape 40c).
+- Vision partagée : un garde vu par un soldat est montré à toute l'escouade. Pour lui tirer dessus, le tireur doit toujours le voir lui-même. La nuit, un tir ne dépasse donc pas 14 cases.
 - Au départ de la mission, tous les gardes sont cachés jusqu'à ce qu'un soldat les voie.
 - Un garde caché garde son modèle, sa barre de vie et ses marqueurs invisibles ; il existe et agit normalement.
 - La vue est recalculée à chaque case atteinte pendant un déplacement (soldat ou garde), à chaque élimination et quand un rocher est détruit : un garde apparaît dès qu'il entre dans le champ de vision.
@@ -638,7 +638,7 @@ Au départ : 360 000 $ − 145 000 $ d'entretien − 30 000 $ de solde = **+185 
 - On choisit une destination dans la **liste des missions disponibles**. Le joueur ne compose pas l'adresse lui-même : elle est composée automatiquement. La liste contient les 3 destinations de départ, puis les adresses découvertes par les super-ordinateurs (voir « Découverte des adresses »).
 - Chaque destination a une **désignation** au format de la série, avec un **G** à la place du P (« G3X-219 »), une description et une **adresse** : 6 symboles, puis le **point d'origine de la Terre** en 7e position (case dorée).
 - Les **39 symboles** sont ceux de la porte de la Voie lactée dans la série, dans le même ordre : 1 Terre (point d'origine), 2 Coupe, 3 Vierge, 4 Bouvier, 5 Centaure, 6 Balance, 7 Tête du Serpent, 8 Règle, 9 Scorpion, 10 Couronne australe, 11 Écu de Sobieski, 12 Sagittaire, 13 Aigle, 14 Microscope, 15 Capricorne, 16 Poisson austral, 17 Petit Cheval, 18 Verseau, 19 Pégase, 20 Sculpteur, 21 Poissons, 22 Andromède, 23 Triangle, 24 Bélier, 25 Persée, 26 Baleine, 27 Taureau, 28 Cocher, 29 Éridan, 30 Orion, 31 Petit Chien, 32 Licorne, 33 Gémeaux, 34 Hydre, 35 Lynx, 36 Cancer, 37 Sextant, 38 Petit Lion, 39 Lion. Leurs icônes sont dessinées par le jeu : les étoiles de chaque constellation reliées par des traits, et une pyramide surmontée d'un soleil pour la Terre.
-- Les 3 destinations actuelles : **G3X-219** (forêt tempérée, ancien poste avancé), **G2R-604** (vallée boisée, ruines), **G5C-118** (forêt dense, relevés d'énergie anormaux). Depuis l'étape 40, chaque départ crée une nouvelle carte (voir « Cartes de mission générées ») : une adresse reste disponible après la mission et sa carte change à chaque visite. Une 4e destination provisoire, **TEST**, mène toujours à la carte faite à la main ForestTest ; elle sera retirée plus tard.
+- Les 3 destinations actuelles : **G3X-219** (forêt tempérée, ancien poste avancé), **G2R-604** (vallée boisée, ruines), **G5C-118** (forêt dense, relevés d'énergie anormaux). Depuis l'étape 40, chaque départ crée une nouvelle carte (voir « Cartes de mission générées ») : une adresse reste disponible après la mission et sa carte change à chaque visite. Depuis l'étape 40c, la description choisit l'environnement de la carte (voir « Environnements et conditions »). Une 4e destination provisoire, **TEST**, mène toujours à la carte faite à la main ForestTest ; elle sera retirée plus tard.
 - Pas d'animation de composition pour l'instant : la mission démarre directement. Une animation (symboles qui s'allument, chevrons, ouverture du vortex), voire une petite cinématique, viendra plus tard.
 - Le bilan de la dernière mission indique la planète visitée (« G3X-219 : VICTOIRE en 6 tours. Aucune perte. »).
 - Sans salle de la porte active, PRÉPARER L'ÉQUIPE est grisé et la raison est affichée.
@@ -649,7 +649,7 @@ Au départ : 360 000 $ − 145 000 $ d'entretien − 30 000 $ de solde = **+185 
 - Les nouvelles adresses de la porte sont calculées par le **super-ordinateur**, une salle de 1 × 1 qui se construit comme le générateur et les autres salles (bouton CONSTRUIRE), autant de fois qu'on veut. La base de départ en a **un**, à l'étage 2 à côté du générateur. Une ancienne sauvegarde le reçoit une fois, si l'emplacement est libre.
 - **Une jauge commune** : chaque super-ordinateur actif ajoute 1 point de calcul par heure ; une adresse est trouvée tous les **240 points**. Avec 1 super-ordinateur, une adresse tous les **10 jours** ; avec 2, tous les 5 jours, etc. Le calcul continue pendant les missions.
 - Un super-ordinateur désactivé faute d'énergie ne calcule plus (il s'arrête après la caserne et avant la salle de commandement) ; le calcul déjà fait n'est pas perdu. Un super-ordinateur peut être démoli, même le dernier : la recherche s'arrête alors.
-- Chaque nouvelle adresse est créée au hasard : une désignation au format de la série (« G4K-731 »), 6 symboles différents (jamais le point d'origine), et une courte description (un environnement et un détail, par exemple « Désert de sable rouge. Traces d'un ancien champ de bataille. »). Elle ne reprend jamais une désignation ou une adresse déjà connue. Elle mène, comme les autres, à une carte générée (l'environnement de la description viendra à l'étape 40c).
+- Chaque nouvelle adresse est créée au hasard : une désignation au format de la série (« G4K-731 »), 6 symboles différents (jamais le point d'origine), et une courte description (un environnement et un détail, par exemple « Désert de sable rouge. Traces d'un ancien champ de bataille. »). Elle ne reprend jamais une désignation ou une adresse déjà connue. Elle mène, comme les autres, à une carte générée, dans l'environnement de sa description (étape 40c).
 - Les adresses découvertes **restent disponibles** et s'ajoutent à la liste de la fenêtre de la porte, après les 3 destinations de départ.
 - Découverte à la base : le **temps se met en pause** avec le message « Nouvelle adresse : G4K-731 — À choisir dans la fenêtre de la porte ». Cette pause pourra être désactivée dans le futur menu des options (réglage `pauseOnAddressFound`, activé). Découverte pendant une mission : le rapport de mission l'annonce.
 - Affichage : la liste CHANTIERS montre « Recherche d'adresse — 4 j 6 h » (« (2 super-ordinateurs) » s'il y en a plusieurs, « arrêtée » sans super-ordinateur actif). La fiche d'un super-ordinateur indique la prochaine adresse, le nombre de super-ordinateurs actifs et le nombre d'adresses découvertes. Au-dessus de la salle, le nom passe sur deux lignes (« SUPER- / ORDINATEUR »).
@@ -906,7 +906,7 @@ Le garde devient le **guerrier jaffa** ; cinq autres types d'ennemis s'y ajouten
 ## Cartes de mission générées et types de missions (étape 40, demandé le 2026-12-24)
 
 Choix du Game Director (2026-12-24) :
-- **Environnement** : celui de la description de l'adresse (« Désert… » donne une carte de désert), à l'étape 40c. En attendant, toutes les cartes générées sont des forêts.
+- **Environnement** : celui de la description de l'adresse (« Désert… » donne une carte de désert) : étape 40c, voir « Environnements et conditions ».
 - **Décor** : relief, arbres et rochers ; à l'étape 40b, des structures (ruines, murets, caisses goa'uld, colonnes de temple) et de vrais bâtiments où l'on peut entrer.
 - **Taille** : comme dans XCOM, variable selon la mission. Repères (recherches du 2026-12-24) : XCOM 2 assemble des morceaux de 16 × 16, 16 × 32 et 32 × 32 cases ; les cartes de XCOM: Enemy Unknown (2012) font environ 40 à 67 cases de côté (par exemple 52 × 39, 56 × 42, 56 × 56, 67 × 56), et jusqu'à 74 × 74 ou 100 × 98 cases pour les vaisseaux écrasés. Missions d'élimination : chaque côté fait **48 ou 56 cases**, au hasard (48 × 48, 48 × 56 ou 56 × 56).
 - **Porte des étoiles sur la carte** : l'escouade arrive par la porte (zone d'arrivée devant elle) et, selon le type de mission, y revient pour repartir.
@@ -925,7 +925,7 @@ Choix du Game Director (2026-12-24) :
 - **Forêt** : bosquets denses et clairières (environ 8 % d'arbres et 3 % de rochers), un peu plus de rochers au pied des falaises.
 - **Ennemis** en groupes de 2, loin de la zone d'arrivée : le centre de chaque groupe à au moins 24 cases de marche et 24 cases à vol d'oiseau de la zone, et chaque ennemi à au moins 22 cases. Ils sont donc hors de vue au premier tour (vue : 20 cases). Sur une carte qui manquerait de place, ces distances seraient réduites. Les membres d'un groupe sont placés de préférence à couvert.
 - **Ennemis provisoires**, en attendant l'étape 40e : 3 groupes (4 sur une carte de 56 × 56 cases). Le premier groupe est un officier jaffa et un guerrier jaffa ; les autres mêlent guerriers jaffas et gardes au zat.
-- Scène lancée directement dans l'éditeur (hors campagne) : une nouvelle carte à chaque lancement, avec 4 soldats (la graine et, depuis l'étape 40b, la sorte de site sont écrites dans la Console). L'objet « MissionMap » de la scène permet d'imposer une graine ou la carte de test.
+- Scène lancée directement dans l'éditeur (hors campagne) : une nouvelle carte à chaque lancement, avec 4 soldats (la graine, l'environnement, le moment de la journée et la sorte de site sont écrits dans la Console). L'objet « MissionMap » de la scène permet d'imposer une graine, une description d'adresse, un moment de la journée ou la carte de test.
 - Une mission commencée avant l'étape 40 (ancienne sauvegarde) se joue sur la carte de test.
 
 ### Bâtiments et structures (étape 40b, mise en place le 2026-12-24 ; à valider)
@@ -988,6 +988,76 @@ Choix du Game Director (2026-12-24) :
   - le fût rouge de l'avant-poste n'explose pas (un fût explosif pourra venir plus tard) ;
   - les braseros et le foyer ne protègent pas ;
   - les murs en ruine gardent au moins 2,3 m de haut : ils cachent toujours un personnage debout.
+
+### Environnements et conditions (étape 40c, mise en place le 2026-12-24 ; à valider)
+
+Choix du Game Director (2026-12-24) :
+- trois environnements pour commencer (forêt, désert, neige) ; chaque description d'adresse mène au plus proche, et d'autres environnements pourront venir plus tard ;
+- l'aspect **et** la forme des cartes changent, mais chaque environnement garde assez de couvertures ;
+- l'eau profonde et la lave bloquent le passage, pas la vue ni les tirs ; pas de terrain difficile ;
+- lumière, ciel et brume propres à chaque environnement ; moment de la journée tiré au hasard (jour, aube, crépuscule, nuit) ; la nuit réduit la vue ;
+- pas de météo pour l'instant (à revoir peut-être plus tard, voir le plan de développement) ;
+- sites plus ou moins fréquents selon l'environnement ;
+- matériaux des bâtiments accordés à l'environnement ;
+- formes simples en attendant de vrais modèles ;
+- textures de sol et nouvelles destinations de départ : plus tard.
+
+**Carte selon la description.** Seuls les mots de la première phrase comptent (« Désert de sable rouge. ») ; le détail qui suit (« Traces d'un ancien champ de bataille. ») ne change pas la carte.
+
+| Description | Environnement | Particularité |
+|---|---|---|
+| Forêt tempérée | Forêt | — |
+| Jungle humide | Forêt | végétation dense : presque deux fois plus d'arbres |
+| Plaine herbeuse | Forêt | terrain ouvert : environ trois fois moins d'arbres, autant de rochers |
+| Marais brumeux | Forêt | mares (jusqu'à 8 % de la carte environ) et brume |
+| Littoral battu par les vents | Forêt | mer le long d'un bord, sur le côté de la porte (jusqu'à 12 % environ) |
+| Désert de sable rouge | Désert | — |
+| Canyon rocheux | Désert | beaucoup plus de falaises et de hauteurs, jusqu'à 2 niveaux |
+| Savane aride | Désert | terrain ouvert |
+| Plateau volcanique | Désert | coulées et bassins de lave (jusqu'à 5 % environ) |
+| Toundra glacée | Neige | — |
+
+- Une description inconnue donne une forêt. Les mots « dense », « brumeux » ou « brouillard » comptent dans toute description : **G5C-118** (forêt dense) a plus d'arbres, **G2R-604** (vallée boisée et brumeuse) a de la brume.
+
+**Les trois environnements** :
+
+| | Forêt | Désert | Neige |
+|---|---|---|---|
+| Relief | blocs et rampes, jusqu'à 2 niveaux | dunes basses, un seul niveau | collines larges, jusqu'à 2 niveaux |
+| Couverture totale | arbres en bosquets | cactus et pitons rocheux, plus rares | sapins enneigés, moins nombreux |
+| Couverture partielle | rochers | beaucoup de rochers | rochers enneigés |
+| Chances des sites (village, temple en ruine, temple intact, camp jaffa, avant-poste terrien) | égales | 2, 3, 3, 3, 1 | 2, 2, 1, 2, 3 |
+| Maisons du village | pierre 45 %, torchis 40 %, bois 15 % | torchis 75 %, pierre 25 % | bois 70 %, pierre 30 % |
+| Bâtiments | matériaux habituels | torchis ocre, tentes et sacs de sable couleur sable | bois sombre et toits enneigés, tentes gris clair |
+
+**Eau profonde et lave** :
+- Personne ne peut y marcher, ni s'y arrêter. La vue et les tirs passent au-dessus. Elles ne donnent aucune couverture. Une grenade peut y être lancée.
+- Toujours au niveau du sol, loin de la porte, hors du site, des chemins et des rampes. Une case de sol au moins reste autour des caisses, des tonneaux et des colonnes.
+- Elles ne coupent jamais la carte : un petit îlot (30 cases au plus) est noyé ; un plus grand est relié par un gué d'une case de large.
+- La lave éclaire ses abords.
+
+**Moment de la journée** : tiré au départ et gardé dans la partie (le même en recommençant la mission).
+
+| Moment | Fréquence | Effet |
+|---|---|---|
+| Jour | 1 fois sur 2 | — |
+| Aube, crépuscule | 1 fois sur 8 chacun | lumière basse et orangée, longues ombres ; aucun effet sur les règles |
+| Nuit | 1 fois sur 4 | vue réduite de 20 à **14 cases** pour les soldats et les ennemis |
+
+- La nuit, personne ne tire au-delà de sa vue : une arme qui porte à 20 cases ne tire qu'à 14 (visée, vigilance, ennemis). C'est la règle du brouillard de guerre : le tireur doit voir lui-même sa cible.
+- Le mode visée l'indique (« portée : 14 cases la nuit »), ainsi que la fenêtre de détail F1 (« Vue : 14 cases (nuit) », « portée 20 cases (14 cases la nuit) »).
+- Les braseros, le foyer du camp jaffa et la lave éclairent leurs abords : ils donnent des repères la nuit. La lumière ne change pas la distance de vue.
+
+**Brume** : une carte « brumeuse » a une brume environ deux fois plus épaisse, limitée pour que la carte reste lisible. Elle est décorative : la distance de vue ne change pas.
+
+- La carte de test (TEST) et les missions des anciennes sauvegardes restent en forêt, de jour.
+- Décisions prises par le développeur, à valider :
+  - les proportions et les effets des particularités (tableau ci-dessus) ;
+  - l'eau et la lave ne blessent pas (on ne peut pas y entrer) ;
+  - la mer suit un bord sur le côté de la porte, jamais derrière elle ni en face ;
+  - la lumière des feux ne révèle pas les ennemis dans le noir ;
+  - la nuit limite aussi la portée des tirs à 14 cases, pour les deux camps ;
+  - dans un canyon, les hauteurs isolées reçoivent une rampe au lieu d'être aplanies.
 
 ## Interface
 

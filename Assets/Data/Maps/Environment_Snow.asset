@@ -1,0 +1,110 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5097de4e4b0e7e429126cb00b162419, type: 3}
+  m_Name: Environment_Snow
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Maps.MapEnvironmentData
+  id: snow
+  displayName: Neige
+  groundLayer: {fileID: 8574412962073106934, guid: 97804d9cf563b5349ad9d99590ac0e99, type: 2}
+  terrainMaterial: {fileID: 2100000, guid: 5bd6748fd3c527240bfc97dbb4bf12ba, type: 2}
+  cliffMaterial: {fileID: 2100000, guid: 3596a28d1e4e4db44ab09dba78c7c855, type: 2}
+  topMaterial: {fileID: 2100000, guid: 4006720a8ee33754ba3b1205ff5289a5, type: 2}
+  rampMaterial: {fileID: 2100000, guid: c7294253a77589248948a0d6368850a7, type: 2}
+  rampMesh: {fileID: 4300000, guid: 779ef6e93ca66fe4d8ba3c62993ed272, type: 2}
+  treePrefabs:
+  - {fileID: 5195884669209215316, guid: ec2c6dd61856ddc40aec31c3a72d3d51, type: 3}
+  - {fileID: 1716614820273382384, guid: dd0610f418a26df49b413548cff31fe9, type: 3}
+  rockPrefabs:
+  - {fileID: 2382591083513104631, guid: f27fcaa4048684040b8e61f8c1ccc574, type: 3}
+  - {fileID: 444243131655724814, guid: e99bb36d8eecd1340a1bfdaf0617ecb1, type: 3}
+  hillCoverage: 0.26
+  highGroundShare: 0.2
+  maxLevel: 2
+  reliefScale: 14
+  treeDensity: 0.05
+  forestPatchiness: 0.5
+  forestScale: 10
+  rockDensity: 0.04
+  waterMaterial: {fileID: 2100000, guid: b2627a6e6d9b11f4f94ec0947b78c883, type: 2}
+  lavaMaterial: {fileID: 2100000, guid: ea175102711701b44a21df8731c5b17a, type: 2}
+  lavaLightColor: {r: 1, g: 0.45, b: 0.12, a: 1}
+  dayLighting:
+    sunColor: {r: 0.96, g: 0.97, b: 1, a: 1}
+    sunIntensity: 1.5
+    sunPitch: 30
+    shadowStrength: 1
+    skyAmbient: {r: 0.5, g: 0.58, b: 0.72, a: 1}
+    equatorAmbient: {r: 0.48, g: 0.52, b: 0.58, a: 1}
+    groundAmbient: {r: 0.38, g: 0.4, b: 0.44, a: 1}
+    reflectionIntensity: 1
+    fogColor: {r: 0.8, g: 0.85, b: 0.9, a: 1}
+    fogDensity: 0.01
+    skyTint: {r: 0.45, g: 0.5, b: 0.6, a: 1}
+    skyGround: {r: 0.5, g: 0.52, b: 0.56, a: 1}
+    skyExposure: 1.2
+    atmosphereThickness: 0.9
+  twilightLighting:
+    sunColor: {r: 1, g: 0.72, b: 0.56, a: 1}
+    sunIntensity: 1.1
+    sunPitch: 10
+    shadowStrength: 1
+    skyAmbient: {r: 0.38, g: 0.4, b: 0.55, a: 1}
+    equatorAmbient: {r: 0.45, g: 0.38, b: 0.4, a: 1}
+    groundAmbient: {r: 0.25, g: 0.24, b: 0.28, a: 1}
+    reflectionIntensity: 0.7
+    fogColor: {r: 0.62, g: 0.55, b: 0.6, a: 1}
+    fogDensity: 0.011
+    skyTint: {r: 0.5, g: 0.42, b: 0.5, a: 1}
+    skyGround: {r: 0.36, g: 0.34, b: 0.38, a: 1}
+    skyExposure: 0.85
+    atmosphereThickness: 1.4
+  nightLighting:
+    sunColor: {r: 0.62, g: 0.74, b: 1, a: 1}
+    sunIntensity: 0.55
+    sunPitch: 40
+    shadowStrength: 0.8
+    skyAmbient: {r: 0.1, g: 0.13, b: 0.22, a: 1}
+    equatorAmbient: {r: 0.09, g: 0.11, b: 0.17, a: 1}
+    groundAmbient: {r: 0.07, g: 0.08, b: 0.11, a: 1}
+    reflectionIntensity: 0.25
+    fogColor: {r: 0.1, g: 0.12, b: 0.18, a: 1}
+    fogDensity: 0.012
+    skyTint: {r: 0.2, g: 0.26, b: 0.42, a: 1}
+    skyGround: {r: 0.12, g: 0.13, b: 0.16, a: 1}
+    skyExposure: 0.12
+    atmosphereThickness: 0.6
+  villageChance: 2
+  ruinedTempleChance: 2
+  templeChance: 1
+  jaffaCampChance: 2
+  earthOutpostChance: 3
+  villageStoneShare: 0.3
+  villageAdobeShare: 0
+  villageWoodShare: 0.7
+  styleOverrides:
+  - style: 5
+    wall: {fileID: 2100000, guid: b31ffb7b7b0571a478c1ec0ad4dab31e, type: 2}
+    floor: {fileID: 0}
+    roof: {fileID: 2100000, guid: b31ffb7b7b0571a478c1ec0ad4dab31e, type: 2}
+    trim: {fileID: 0}
+  - style: 2
+    wall: {fileID: 2100000, guid: 5dbeb7406bba97947a09dbda79c1816c, type: 2}
+    floor: {fileID: 2100000, guid: 157eca97f6cd57249ab5bcc8767bf9c9, type: 2}
+    roof: {fileID: 2100000, guid: 4006720a8ee33754ba3b1205ff5289a5, type: 2}
+    trim: {fileID: 2100000, guid: 157eca97f6cd57249ab5bcc8767bf9c9, type: 2}
+  - style: 8
+    wall: {fileID: 2100000, guid: bec5507a8d2c4e34a83c03aea3014dc3, type: 2}
+    floor: {fileID: 0}
+    roof: {fileID: 0}
+    trim: {fileID: 0}
+  pathLayer: {fileID: 8574412962073106934, guid: 0f4e920266c805d4e8dbba68f03c9e4d, type: 2}
+  pathTop: {fileID: 2100000, guid: c8567dd9f81f2eb4c83d460789f6865b, type: 2}

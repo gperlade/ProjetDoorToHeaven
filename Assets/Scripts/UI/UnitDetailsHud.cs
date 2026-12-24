@@ -138,7 +138,8 @@ namespace DoorToHeaven.UI
             ShownUnit = unit;
             int turn = turnManager != null ? turnManager.TurnNumber : 1;
             float visionRange = squadVision != null ? squadVision.VisionRangeInCells : VisionRules.DefaultVisionRangeInCells;
-            sheet.Read(unit, turn, OverwatchSettings.OrDefault(overwatchSettings).ReactionShotPenalty, visionRange);
+            bool night = squadVision != null && squadVision.VisionFactor < 1f; // étape 40c : vue réduite la nuit
+            sheet.Read(unit, turn, OverwatchSettings.OrDefault(overwatchSettings).ReactionShotPenalty, visionRange, night);
 
             if (titleLabel != null)
             {

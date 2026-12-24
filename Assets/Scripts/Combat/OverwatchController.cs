@@ -82,7 +82,7 @@ namespace DoorToHeaven.Combat
             return PassiveRules.GetOverwatchConeAngle(watcher, Settings.ConeAngleDegrees);
         }
 
-        /// <summary>Portée du cône en cases : celle de l'arme du soldat (0 hors du choix).</summary>
+        /// <summary>Portée du cône en cases : celle de l'arme du soldat, sans dépasser sa vue (14 cases la nuit, étape 40c) ; 0 hors du choix.</summary>
         public float RangeInCells { get; private set; }
 
         /// <summary>Gardes qui seraient surveillés depuis la direction proposée (vide hors du choix).</summary>
@@ -130,7 +130,7 @@ namespace DoorToHeaven.Combat
             }
 
             Watcher = selection.SelectedUnit;
-            RangeInCells = Watcher.GetComponent<Combatant>().Weapon.Range;
+            RangeInCells = Watcher.GetComponent<Combatant>().ShotRangeInCells;
             hasDirection = false;
             watchedEnemies.Clear();
 

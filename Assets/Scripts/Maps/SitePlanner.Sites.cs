@@ -38,8 +38,7 @@ namespace DoorToHeaven.Maps
                 {
                     continue;
                 }
-                float roll = random.NextFloat();
-                StructureStyle style = roll < 0.45f ? StructureStyle.Stone : roll < 0.85f ? StructureStyle.Adobe : StructureStyle.Wood;
+                StructureStyle style = ChooseHouseStyle(random.NextFloat());
                 int index = AddBuilding(area, style, RoofKind.Flat, 3f, parapet: style != StructureStyle.Wood);
                 CardinalDirection front = SideFacing(area, plaza.center);
                 if (PlaceOpening(index, front, EdgeKind.Door).x < 0)
@@ -75,6 +74,25 @@ namespace DoorToHeaven.Maps
                 PlacePropsAround(house, random.Next(1, 3), VillageProps);
             }
             PlaceLowWallsInSite(random.Next(2, 4), StructureStyle.Stone);
+        }
+
+        /// <summary>
+        /// Style d'une maison du village d'après un tirage entre 0 et 1 et les parts de l'environnement (étape 40c) :
+        /// pierre, terre crue (enduit) ou bois. Calcul en double précision : avec les parts par défaut (0,45 / 0,40 / 0,15),
+        /// les seuils restent exactement ceux d'avant l'étape 40c (0,45 et 0,85).
+        /// </summary>
+        private StructureStyle ChooseHouseStyle(float roll)
+        {
+            double stone = Mathf.Max(0f, VillageStoneShare);
+            double adobe = Mathf.Max(0f, VillageAdobeShare);
+            double wood = Mathf.Max(0f, VillageWoodShare);
+            double total = stone + adobe + wood;
+            if (total <= 0.0)
+            {
+                return StructureStyle.Stone;
+            }
+            double value = roll * total;
+            return value < stone ? StructureStyle.Stone : value < stone + adobe ? StructureStyle.Adobe : StructureStyle.Wood;
         }
 
         // ------------------------------------------------------------------

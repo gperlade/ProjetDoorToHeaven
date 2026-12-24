@@ -11,6 +11,8 @@ namespace DoorToHeaven.Grid
     /// - une boîte invisible vérifie si un obstacle occupe chaque case (calques « obstacles ») ;
     /// - un rayon court, au niveau des genoux, traverse chaque bord de case pour trouver les murs, murets,
     ///   fenêtres et portes (EdgeBarrier) ;
+    /// - une petite boîte cherche l'eau profonde et la lave (étape 40c, calques « liquides ») : la case n'est pas praticable,
+    ///   mais elle ne protège pas et n'arrête pas la vue ;
     /// - les échelles (GridLadder) relient leurs deux cases.
     /// Les autres systèmes lisent ensuite la grille via la propriété Grid.
     /// </summary>
@@ -39,6 +41,12 @@ namespace DoorToHeaven.Grid
         private const float BuriedCheckLift = 0.3f;
         private static readonly Vector3 BuriedCheckHalfExtents = new Vector3(0.15f, 0.15f, 0.15f);
 
+        // Étape 40c : petite boîte posée au centre de la case, à hauteur de la surface de l'eau ou de la lave (quelques centimètres
+        // au-dessus du sol). Assez petite pour ne jamais toucher la surface d'une case voisine (elle s'arrête à mi-chemin).
+        private const float LiquidCheckLift = 0.03f;
+        private const float LiquidCheckHalfWidthRatio = 0.2f;
+        private const float LiquidCheckHalfHeight = 0.15f;
+
         [Header("Dimensions")]
         [SerializeField, Min(1)] private int width = 30;
         [SerializeField, Min(1)] private int depth = 30;
@@ -55,6 +63,9 @@ namespace DoorToHeaven.Grid
         [SerializeField] private LayerMask groundLayers;
         [Tooltip("Calques considérés comme des obstacles : arbres, rochers, murs.")]
         [SerializeField] private LayerMask obstacleLayers;
+        [Tooltip("Calques de l'eau profonde et de la lave (étape 40c) : la case garde sa surface (la vue la voit) mais on ne peut ni "
+            + "s'y tenir ni la traverser. Ne pas les mettre dans les calques qui arrêtent la vue.")]
+        [SerializeField] private LayerMask liquidLayers;
         [Tooltip("Hauteur (au-dessus de l'origine) d'où partent les rayons. Doit dépasser le plus haut plateau.")]
         [SerializeField, Min(1f)] private float scanStartHeight = 20f;
         [Tooltip("Largeur de la boîte de détection des obstacles, en proportion de la case.")]
@@ -93,6 +104,14 @@ namespace DoorToHeaven.Grid
             origin = gridOrigin;
             groundLayers = ground;
             obstacleLayers = obstacles;
+        }
+
+        /// <summary>Réglages des outils d'éditeur, avec les calques de l'eau et de la lave (étape 40c).</summary>
+        public void Configure(int gridWidth, int gridDepth, float gridCellSize, Vector3 gridOrigin, LayerMask ground, LayerMask obstacles,
+            LayerMask liquids)
+        {
+            Configure(gridWidth, gridDepth, gridCellSize, gridOrigin, ground, obstacles);
+            liquidLayers = liquids;
         }
 
         /// <summary>Taille de la carte construite au lancement de la mission (étape 40), réglée avant le scan.</summary>
@@ -265,7 +284,8 @@ namespace DoorToHeaven.Grid
 
                 float surfaceHeight = validSurfaces[level];
                 int hitCount = OverlapObstacles(grid, position, surfaceHeight);
-                var cell = new GridCell(position, true, surfaceHeight, hitCount > 0, GetBestCover(hitCount));
+                bool liquid = IsUnderLiquid(grid, position, surfaceHeight);
+                var cell = new GridCell(position, true, surfaceHeight, hitCount > 0, GetBestCover(hitCount), liquid);
                 IGridOccupant occupant = occupantsToKeep != null ? occupantsToKeep[level] : null;
                 if (occupant != null && cell.IsWalkable)
                 {
@@ -337,6 +357,20 @@ namespace DoorToHeaven.Grid
         {
             var center = new Vector3(flatCenter.x, surfaceHeight + BuriedCheckLift, flatCenter.z);
             return Physics.CheckBox(center, BuriedCheckHalfExtents, Quaternion.identity, groundLayers, QueryTriggerInteraction.Ignore);
+        }
+
+        /// <summary>Vrai si la surface de la case est recouverte d'eau profonde ou de lave (étape 40c).</summary>
+        private bool IsUnderLiquid(TacticalGrid grid, GridPosition position, float surfaceHeight)
+        {
+            if (liquidLayers.value == 0)
+            {
+                return false;
+            }
+            Vector3 flatCenter = grid.GetFlatCellCenter(position);
+            float halfWidth = cellSize * LiquidCheckHalfWidthRatio;
+            var center = new Vector3(flatCenter.x, surfaceHeight + LiquidCheckLift, flatCenter.z);
+            return Physics.CheckBox(center, new Vector3(halfWidth, LiquidCheckHalfHeight, halfWidth), Quaternion.identity, liquidLayers,
+                QueryTriggerInteraction.Ignore);
         }
 
         /// <summary>Colliders d'obstacles dans la boîte de détection de la case, rangés dans obstacleBuffer.</summary>
@@ -466,7 +500,7 @@ namespace DoorToHeaven.Grid
 
         private void LogSummary(TacticalGrid grid, int ladderCount)
         {
-            int walkableCount = 0, obstacleCount = 0, noGroundCount = 0, partialCoverCount = 0, fullCoverCount = 0;
+            int walkableCount = 0, obstacleCount = 0, noGroundCount = 0, partialCoverCount = 0, fullCoverCount = 0, liquidCount = 0;
             int roofCount = 0, wallSides = 0, doorSides = 0, windowSides = 0, lowWallSides = 0;
             for (int z = 0; z < depth; z++)
             {
@@ -481,6 +515,7 @@ namespace DoorToHeaven.Grid
                         if (level > 0) roofCount++;
                         if (!cell.HasGround) noGroundCount++;
                         else if (cell.HasObstacle) obstacleCount++;
+                        else if (cell.IsLiquid) liquidCount++;
                         else walkableCount++;
 
                         if (cell.ObstacleCover == CoverLevel.Partial) partialCoverCount++;
@@ -502,7 +537,7 @@ namespace DoorToHeaven.Grid
 
             Debug.Log(LogPrefix + $"Grille {width} × {depth} : {walkableCount} cases praticables, "
                 + $"{obstacleCount} bloquées par un obstacle ({partialCoverCount} couvertures partielles, {fullCoverCount} totales), "
-                + $"{noGroundCount} sans sol, {CountBlockedPassages(grid)} passages bloqués par une falaise ; "
+                + $"{noGroundCount} sans sol, {liquidCount} d'eau ou de lave, {CountBlockedPassages(grid)} passages bloqués par une falaise ; "
                 + $"{roofCount} cases de toit, {ladderCount} échelles ; côtés de cases : {wallSides} murs, {lowWallSides} murets, "
                 + $"{windowSides} fenêtres, {doorSides} portes.", this);
         }
@@ -542,6 +577,7 @@ namespace DoorToHeaven.Grid
         {
             groundLayers = LayerMask.GetMask("Ground");
             obstacleLayers = LayerMask.GetMask("Obstacle");
+            liquidLayers = LayerMask.GetMask("Water");
         }
     }
 }

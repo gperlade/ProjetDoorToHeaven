@@ -7,6 +7,7 @@ using DoorToHeaven.Core;
 using DoorToHeaven.Deployment;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Units;
+using DoorToHeaven.Vision;
 using UnityEngine;
 
 namespace DoorToHeaven.Maps
@@ -45,6 +46,11 @@ namespace DoorToHeaven.Maps
         [SerializeField] private bool offCampaignUseTestMap;
         [Tooltip("Graine de la carte générée (0 : une nouvelle carte à chaque lancement ; la graine est écrite dans la Console).")]
         [SerializeField] private int offCampaignSeed;
+        [Tooltip("Description de l'adresse (« Désert de sable rouge », « Marais brumeux »…) qui choisit l'environnement. "
+            + "Vide : un des environnements de la découverte des adresses, tiré au hasard.")]
+        [SerializeField] private string offCampaignDescription = string.Empty;
+        [Tooltip("Moment de la journée (Au hasard : comme au départ par la porte).")]
+        [SerializeField] private OffCampaignTime offCampaignTime = OffCampaignTime.Random;
 
         [Header("Décor commun")]
         [SerializeField] private GameObject stargatePrefab;
@@ -79,6 +85,26 @@ namespace DoorToHeaven.Maps
         [SerializeField] private TurnManager turnManager;
         [SerializeField] private CampaignMissionBridge campaign;
 
+        [Header("Conditions de la mission (étape 40c)")]
+        [Tooltip("Éclairage de la carte : soleil ou lune, lumière ambiante, brume, ciel.")]
+        [SerializeField] private MapLightingController lighting;
+        [Tooltip("Vue de l'escouade (réduite la nuit).")]
+        [SerializeField] private SquadVision squadVision;
+        [Tooltip("Repérage des gardes (réduit la nuit).")]
+        [SerializeField] private EnemyAwareness enemyAwareness;
+        [Tooltip("Calque de l'eau et de la lave (le calque « Water » de Unity) : lu par la grille, ignoré par la vue.")]
+        [SerializeField] private int liquidLayer = 4;
+
+        /// <summary>Moment de la journée hors campagne (réglage de l'Inspector).</summary>
+        public enum OffCampaignTime
+        {
+            [InspectorName("Au hasard")] Random = 0,
+            [InspectorName("Jour")] Day = 1,
+            [InspectorName("Aube")] Dawn = 2,
+            [InspectorName("Crépuscule")] Dusk = 3,
+            [InspectorName("Nuit")] Night = 4
+        }
+
         /// <summary>Tests en mode Play : carte imposée hors campagne (null : réglages de l'Inspector).</summary>
         internal static MissionPlan PlanOverrideForTests;
 
@@ -91,6 +117,9 @@ namespace DoorToHeaven.Maps
         public int Seed { get; private set; }
         public bool UsesTestMap { get; private set; }
         public MapEnvironmentData Environment { get; private set; }
+        /// <summary>Plan de la mission construite (étape 40c : environnement, particularités, moment de la journée).</summary>
+        public MissionPlan Plan { get; private set; }
+        public TimeOfDay TimeOfDay => Plan != null ? Plan.timeOfDay : TimeOfDay.Day;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique de la scène).</summary>
         public void Configure(MapEnvironmentData[] mapEnvironments, TextAsset handMadeMap, GameObject stargate, GameObject dialDevice, int ground,
@@ -133,6 +162,15 @@ namespace DoorToHeaven.Maps
             campaign = bridge;
         }
 
+        /// <summary>Éclairage, vue de l'escouade, repérage des gardes et calque de l'eau et de la lave (outils d'éditeur, étape 40c).</summary>
+        public void ConfigureConditions(MapLightingController lightingController, SquadVision vision, EnemyAwareness awareness, int liquids)
+        {
+            lighting = lightingController;
+            squadVision = vision;
+            enemyAwareness = awareness;
+            liquidLayer = liquids;
+        }
+
         private void Awake()
         {
             bool campaignMission = CampaignSession.IsMissionInProgress;
@@ -147,10 +185,12 @@ namespace DoorToHeaven.Maps
             Terrain terrain = MapWorldBuilder.BuildTerrain(Layout, Environment, groundLayer);
             MapWorldBuilder.PaintPaths(terrain, Layout, Environment, structureKit);
             MapWorldBuilder.BuildRelief(Layout, Environment, groundLayer, structureKit);
+            MapWorldBuilder.BuildLiquids(Layout, Environment, liquidLayer > 0 ? liquidLayer : Mathf.Max(0, LayerMask.NameToLayer("Water")));
             MapWorldBuilder.PlaceObstacles(Layout, Environment, Seed);
             BuildStructures();
             MapWorldBuilder.PlaceGate(Layout, stargatePrefab, dialDevicePrefab);
             ConfigureSceneForMap();
+            ApplyConditions();
 
             var staging = new GameObject("Staging");
             staging.SetActive(false); // les personnages créés ici ne démarrent pas avant d'être réglés
@@ -173,8 +213,41 @@ namespace DoorToHeaven.Maps
             Destroy(staging);
 
             Debug.Log(LogPrefix + (UsesTestMap ? $"Carte de test « {(testMap != null ? testMap.name : "?")} »"
-                : $"Carte générée (graine {Seed}, {(Environment != null ? Environment.DisplayName : "?")}, site : {SiteKindNames.Get(Layout.Site)})")
+                : $"Carte générée (graine {Seed}, {DescribeEnvironment()}, site : {SiteKindNames.Get(Layout.Site)})")
                 + $" : {Layout.Width} × {Layout.Depth} cases, {soldiers.Count} soldats, {Layout.EnemyStarts.Count} ennemis.", this);
+        }
+
+        /// <summary>« Désert (canyon), crépuscule » : environnement, particularités et moment de la journée, pour la Console.</summary>
+        private string DescribeEnvironment()
+        {
+            string name = Environment != null ? Environment.DisplayName : "?";
+            string variant = Plan != null ? EnvironmentResolver.DescribeVariant(Plan.terrain, Plan.liquid, Plan.misty) : string.Empty;
+            return (variant.Length > 0 ? $"{name} ({variant})" : name) + ", " + TimeOfDayRules.DisplayName(TimeOfDay);
+        }
+
+        /// <summary>
+        /// Étape 40c : éclairage de l'environnement au moment de la journée de la mission (brume plus épaisse sur une carte brumeuse),
+        /// et vue réduite la nuit, pour l'escouade comme pour les gardes.
+        /// </summary>
+        private void ApplyConditions()
+        {
+            MapLightingController lightingController = lighting != null ? lighting : FindAnyObjectByType<MapLightingController>();
+            if (lightingController != null && Environment != null)
+            {
+                lightingController.Apply(Environment.GetLighting(TimeOfDay), TimeOfDay, Plan != null && Plan.misty);
+            }
+
+            float visionFactor = TimeOfDayRules.VisionFactor(TimeOfDay);
+            SquadVision vision = squadVision != null ? squadVision : FindAnyObjectByType<SquadVision>();
+            if (vision != null)
+            {
+                vision.SetVisionFactor(visionFactor);
+            }
+            EnemyAwareness awareness = enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>();
+            if (awareness != null)
+            {
+                awareness.SetVisionFactor(visionFactor);
+            }
         }
 
         /// <summary>
@@ -184,7 +257,7 @@ namespace DoorToHeaven.Maps
         private void BuildStructures()
         {
             int obstacle = obstacleLayer != 0 ? obstacleLayer : Mathf.Max(0, LayerMask.NameToLayer("Obstacle"));
-            StructureBuilder.Build(Layout, structureKit, groundLayer, obstacle, Seed);
+            StructureBuilder.Build(Layout, structureKit, groundLayer, obstacle, Seed, Environment);
 
             bool hasRoof = false;
             foreach (MapStructure structure in Layout.Structures)
@@ -203,36 +276,33 @@ namespace DoorToHeaven.Maps
         /// <summary>Plan de la mission : généré d'après la graine, ou carte de test (mission de test, ancienne sauvegarde, échec).</summary>
         private MapLayout ChooseLayout(MissionPlan plan, int squadSize)
         {
-            bool useTestMap;
-            int seed;
-            MissionType type = MissionType.Elimination;
-            string environmentId = MissionPlanner.DefaultEnvironment;
-            if (plan != null)
+            Plan = plan != null ? plan.Clone() : CreateOffCampaignPlan();
+            bool useTestMap = !Plan.IsSet || Plan.testMap;
+            if (useTestMap)
             {
-                useTestMap = !plan.IsSet || plan.testMap;
-                seed = plan.seed;
-                type = plan.type;
-                environmentId = plan.environmentId;
+                // Carte de test et missions commencées avant l'étape 40 : en forêt, de jour.
+                Plan.environmentId = MissionPlanner.DefaultEnvironment;
+                Plan.terrain = TerrainVariant.Standard;
+                Plan.liquid = LiquidKind.None;
+                Plan.misty = false;
+                Plan.timeOfDay = TimeOfDay.Day;
             }
-            else
-            {
-                useTestMap = offCampaignUseTestMap;
-                seed = offCampaignSeed != 0 ? offCampaignSeed : MissionPlanner.NewSeed(new System.Random());
-            }
+            int seed = Plan.seed;
 
-            Environment = FindEnvironment(environmentId);
+            Environment = FindEnvironment(Plan.environmentId);
             if (!useTestMap)
             {
                 if (Environment == null)
                 {
-                    Debug.LogError(LogPrefix + $"Environnement « {environmentId} » introuvable : carte de test à la place.", this);
+                    Debug.LogError(LogPrefix + $"Environnement « {Plan.environmentId} » introuvable : carte de test à la place.", this);
                 }
                 else
                 {
                     try
                     {
-                        MapGenerationSettings settings = MissionMapRules.CreateSettings(Environment.CreateGenerationSettings(), type, seed,
+                        MapGenerationSettings settings = MissionMapRules.CreateSettings(Environment.CreateGenerationSettings(), Plan.type, seed,
                             Mathf.Max(1, squadSize));
+                        MissionMapRules.ApplyVariant(settings, Plan.terrain, Plan.liquid);
                         if (SiteOverrideForTests.HasValue)
                         {
                             settings.Site = SiteOverrideForTests.Value;
@@ -255,9 +325,35 @@ namespace DoorToHeaven.Maps
             }
             Seed = 0;
             UsesTestMap = true;
+            Plan.testMap = true;
+            Plan.timeOfDay = TimeOfDay.Day;
+            Plan.misty = false;
+            Environment = FindEnvironment(MissionPlanner.DefaultEnvironment);
             return MapLayout.Parse(testMap.text, testMap.name);
         }
 
+        /// <summary>
+        /// Mission hors campagne (scène lancée directement) : réglages « Hors campagne » de l'Inspector. Sans description, un des
+        /// environnements de la découverte des adresses est tiré d'après la graine (la même graine redonne la même carte).
+        /// </summary>
+        private MissionPlan CreateOffCampaignPlan()
+        {
+            int seed = offCampaignSeed != 0 ? offCampaignSeed : MissionPlanner.NewSeed(new System.Random());
+            string description = offCampaignDescription;
+            if (string.IsNullOrWhiteSpace(description))
+            {
+                string[] known = DiscoveryRules.DefaultEnvironments;
+                description = known[new MapRandom(unchecked(seed * 13 + 5)).Next(0, known.Length)];
+            }
+            MissionPlan offCampaignPlan = MissionPlanner.CreatePlanFromDescription(description, offCampaignUseTestMap, seed);
+            if (!offCampaignUseTestMap && offCampaignTime != OffCampaignTime.Random)
+            {
+                offCampaignPlan.timeOfDay = (TimeOfDay)((int)offCampaignTime - 1);
+            }
+            return offCampaignPlan;
+        }
+
+        /// <summary>Environnement de cet identifiant ; à défaut (scène construite avant l'étape 40c, par exemple) le premier de la liste.</summary>
         private MapEnvironmentData FindEnvironment(string id)
         {
             MapEnvironmentData first = null;
@@ -272,6 +368,11 @@ namespace DoorToHeaven.Maps
                 {
                     return environment;
                 }
+            }
+            if (first != null && !string.IsNullOrEmpty(id) && first.Id != id)
+            {
+                Debug.LogWarning(LogPrefix + $"Environnement « {id} » absent de la scène : « {first.DisplayName} » à la place "
+                    + "(reconstruire la scène CombatTest).", this);
             }
             return first;
         }

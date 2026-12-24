@@ -59,7 +59,39 @@ namespace DoorToHeaven.Vision
             return index < seenCells.Length && seenCells[index];
         }
 
-        public float VisionRangeInCells => visionRangeInCells;
+        /// <summary>Distance de vue de l'escouade, en cases (réduite la nuit, étape 40c).</summary>
+        public float VisionRangeInCells => visionRangeInCells * visionFactor;
+
+        /// <summary>Multiplicateur de la distance de vue : 1, ou 0,7 la nuit (étape 40c).</summary>
+        public float VisionFactor => visionFactor;
+
+        private float visionFactor = 1f;
+
+        /// <summary>
+        /// Multiplie la distance de vue réglée (étape 40c : 0,7 la nuit, 20 cases → 14). Réglé par la carte au lancement de la mission,
+        /// avant le premier calcul de ce que voit l'escouade.
+        /// </summary>
+        public void SetVisionFactor(float factor)
+        {
+            visionFactor = Mathf.Clamp(factor, 0.1f, 1f);
+            ShareSightRange();
+            if (gridManager != null && gridManager.Grid != null && isActiveAndEnabled)
+            {
+                Refresh();
+            }
+        }
+
+        /// <summary>Donne sa distance de vue à chaque soldat : la nuit, ses tirs ne vont pas plus loin que sa vue (étape 40c).</summary>
+        private void ShareSightRange()
+        {
+            for (int i = 0; i < soldiers.Count; i++)
+            {
+                if (soldiers[i] != null && soldiers[i].TryGetComponent(out Combatant combatant))
+                {
+                    combatant.SetSightRange(VisionRangeInCells);
+                }
+            }
+        }
 
         private bool IsDeploying => turnManager != null && turnManager.IsDeployment;
 
@@ -119,7 +151,7 @@ namespace DoorToHeaven.Vision
                 seenScratch = new bool[cellCount];
                 recomputeCells = true;
             }
-            if (recomputeCells && VisionRules.ComputeSeenCells(grid, soldierCells, visionRangeInCells, sightBlockingLayers, seenCells, seenScratch))
+            if (recomputeCells && VisionRules.ComputeSeenCells(grid, soldierCells, VisionRangeInCells, sightBlockingLayers, seenCells, seenScratch))
             {
                 SeenCellsChanged?.Invoke();
             }
@@ -191,6 +223,7 @@ namespace DoorToHeaven.Vision
                     movement.MovementFinished += OnMovementFinished;
                 }
             }
+            ShareSightRange();
         }
 
         private void OnEnable()

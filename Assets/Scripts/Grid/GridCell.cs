@@ -25,8 +25,14 @@ namespace DoorToHeaven.Grid
         /// <summary>Couverture offerte par l'obstacle de la case (None s'il n'y a pas d'obstacle).</summary>
         public CoverLevel ObstacleCover { get; }
 
+        /// <summary>
+        /// Eau profonde ou lave (étape 40c) : la case a une surface (la vue la voit, les tirs la traversent) mais on ne peut ni s'y tenir
+        /// ni la traverser. Ce n'est pas un obstacle : elle ne protège pas.
+        /// </summary>
+        public bool IsLiquid { get; }
+
         /// <summary>Le terrain permet-il de se tenir sur cette case ? (sans tenir compte des occupants)</summary>
-        public bool IsWalkable => HasGround && !HasObstacle;
+        public bool IsWalkable => HasGround && !HasObstacle && !IsLiquid;
 
         /// <summary>Ce qui occupe la case (un soldat, par exemple), ou null si elle est libre.</summary>
         public IGridOccupant Occupant { get; internal set; }
@@ -36,13 +42,16 @@ namespace DoorToHeaven.Grid
         /// <param name="obstacleCover">
         /// Couverture de l'obstacle. Si elle n'est pas précisée, un obstacle offre une couverture totale.
         /// </param>
-        public GridCell(GridPosition position, bool hasGround, float surfaceHeight, bool hasObstacle, CoverLevel? obstacleCover = null)
+        /// <param name="isLiquid">Eau profonde ou lave (étape 40c) : la case n'est pas praticable.</param>
+        public GridCell(GridPosition position, bool hasGround, float surfaceHeight, bool hasObstacle, CoverLevel? obstacleCover = null,
+            bool isLiquid = false)
         {
             Position = position;
             HasGround = hasGround;
             SurfaceHeight = surfaceHeight;
             HasObstacle = hasObstacle;
             ObstacleCover = hasObstacle ? obstacleCover ?? CoverLevel.Full : CoverLevel.None;
+            IsLiquid = isLiquid;
         }
 
         /// <summary>Côté de la case dans une direction (numéro 0 à 3 de GridPosition.CardinalDirections).</summary>

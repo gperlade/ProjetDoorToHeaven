@@ -143,6 +143,12 @@ namespace DoorToHeaven.Maps
                 || symbol == FirePitSymbol;
         }
 
+        /// <summary>Vrai pour l'eau profonde et la lave (étape 40c) : infranchissables, mais ni obstacle ni couverture.</summary>
+        public static bool IsLiquidSymbol(char symbol)
+        {
+            return symbol == WaterSymbol || symbol == LavaSymbol;
+        }
+
         private void InitializeStructures(int width, int depth)
         {
             northEdges = new MapEdge[width, depth];

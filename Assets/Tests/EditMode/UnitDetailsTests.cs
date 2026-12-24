@@ -90,6 +90,28 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
+        public void Sheet_AtNight_ShowsTheShorterVision()
+        {
+            // Étape 40c : la nuit, la vue de l'escouade passe de 20 à 14 cases ; la fiche le signale.
+            var sheet = new UnitDetailsSheet();
+            sheet.Read(soldier, 1, 15, 14f, night: true);
+            Assert.IsTrue(sheet.VisionReducedByNight);
+            StringAssert.Contains("Vue : 14 cases (nuit)", UnitDetailsFormatter.FormatLeftColumn(sheet));
+            StringAssert.Contains("portée 12 cases\n", UnitDetailsFormatter.FormatRightColumn(sheet), "portée plus courte que la vue : inchangée");
+
+            sheet.Read(soldier, 1, 15, 20f);
+            Assert.IsFalse(sheet.VisionReducedByNight, "de jour : plus de mention de la nuit");
+            StringAssert.DoesNotContain("(nuit)", UnitDetailsFormatter.FormatLeftColumn(sheet));
+
+            // Une arme qui porte plus loin que la vue de nuit : on ne tire pas au-delà de ce qu'on voit.
+            weapon.Configure("Fusil", 2, 4, 20f);
+            sheet.Read(soldier, 1, 15, 14f, night: true);
+            StringAssert.Contains("portée 20 cases (14 cases la nuit)", UnitDetailsFormatter.FormatRightColumn(sheet));
+            sheet.Read(soldier, 1, 15, 20f);
+            StringAssert.Contains("portée 20 cases\n", UnitDetailsFormatter.FormatRightColumn(sheet), "de jour : rien de plus");
+        }
+
+        [Test]
         public void Sheet_Guard_HasNoSkillOrPassiveSection()
         {
             var sheet = new UnitDetailsSheet();

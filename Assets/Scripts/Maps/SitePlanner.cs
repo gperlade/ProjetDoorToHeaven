@@ -53,6 +53,14 @@ namespace DoorToHeaven.Maps
         public SiteKind Kind => kind;
         public RectInt Area => site;
 
+        /// <summary>
+        /// Parts des maisons de pierre, de terre crue et de bois d'un village (étape 40c : selon l'environnement).
+        /// Les valeurs par défaut redonnent les tirages d'avant l'étape 40c.
+        /// </summary>
+        public float VillageStoneShare { get; set; } = 0.45f;
+        public float VillageAdobeShare { get; set; } = 0.40f;
+        public float VillageWoodShare { get; set; } = 0.15f;
+
         /// <summary>Case où le chemin principal rejoint le site (l'entrée du temple, la porte du camp, la place du village…).</summary>
         public Vector2Int Entrance => entrance;
 

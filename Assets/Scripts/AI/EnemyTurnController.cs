@@ -608,8 +608,9 @@ namespace DoorToHeaven.AI
         private CellOption EvaluateCell(TacticalGrid grid, Combatant combatant, GridPosition cell, int actionCost)
         {
             Vector3 cellFeet = grid.GridToWorld(cell);
-            float threatRange = behavior.ThreatRangeInCells * grid.CellSize;
-            float weaponRange = combatant.Weapon.Range * grid.CellSize;
+            // La nuit (étape 40c), les soldats ne voient pas plus loin que le garde, et il ne tire pas au-delà de sa vue.
+            float threatRange = Mathf.Min(behavior.ThreatRangeInCells, combatant.SightRangeInCells) * grid.CellSize;
+            float weaponRange = combatant.ShotRangeInCells * grid.CellSize;
             float cellHeight = grid.GetCell(cell).SurfaceHeight;
 
             int threats = 0;
@@ -682,7 +683,7 @@ namespace DoorToHeaven.AI
 
         private int CountVisibleTargets(TacticalGrid grid, Unit enemy, Combatant combatant)
         {
-            TargetFinder.FindVisibleTargets(grid, enemy, awareness.Soldiers, combatant.Weapon.Range, sightBlockingLayers, visibleSoldiers);
+            TargetFinder.FindVisibleTargets(grid, enemy, awareness.Soldiers, combatant.ShotRangeInCells, sightBlockingLayers, visibleSoldiers);
             return visibleSoldiers.Count;
         }
 
@@ -711,7 +712,7 @@ namespace DoorToHeaven.AI
             {
                 Unit soldier = soldiers[s];
                 int chance = 0;
-                if (TargetFinder.IsInPlay(soldier) && TargetFinder.CanSee(grid, enemy, soldier, combatant.Weapon.Range, sightBlockingLayers))
+                if (TargetFinder.IsInPlay(soldier) && TargetFinder.CanSee(grid, enemy, soldier, combatant.ShotRangeInCells, sightBlockingLayers))
                 {
                     grenadePrediction.Compute(grid, enemy, combatant, soldier);
                     chance = grenadePrediction.HitChance;
@@ -988,7 +989,7 @@ namespace DoorToHeaven.AI
         /// <summary>Prévision du meilleur tir possible pour ce garde, ou null s'il ne voit aucun soldat.</summary>
         private ShotPrediction ChooseShot(TacticalGrid grid, Unit enemy, Combatant combatant)
         {
-            TargetFinder.FindVisibleTargets(grid, enemy, awareness.Soldiers, combatant.Weapon.Range, sightBlockingLayers, visibleSoldiers);
+            TargetFinder.FindVisibleTargets(grid, enemy, awareness.Soldiers, combatant.ShotRangeInCells, sightBlockingLayers, visibleSoldiers);
             targetOptions.Clear();
             for (int i = 0; i < visibleSoldiers.Count; i++)
             {

@@ -324,10 +324,10 @@ namespace DoorToHeaven.Tests
         }
 
         /// <summary>
-        /// Grille construite d'après le plan comme le ferait le scan : hauteurs, obstacles, côtés des cases,
-        /// toits plats (un étage au-dessus du bâtiment) et échelles.
+        /// Grille construite d'après le plan comme le ferait le scan : hauteurs, obstacles, eau et lave (étape 40c), côtés des cases,
+        /// toits plats (un étage au-dessus du bâtiment) et échelles. Utilisée aussi par EnvironmentTests.
         /// </summary>
-        private static TacticalGrid BuildGrid(MapLayout layout)
+        internal static TacticalGrid BuildGrid(MapLayout layout)
         {
             var grid = new TacticalGrid(layout.Width, layout.Depth, 1f, Vector3.zero, MapGenerator.MaxStepHeight);
             for (int z = 0; z < layout.Depth; z++)
@@ -335,8 +335,10 @@ namespace DoorToHeaven.Tests
                 for (int x = 0; x < layout.Width; x++)
                 {
                     float height = layout.GetLevel(x, z) + (layout.GetRamp(x, z) != RampDirection.None ? 0.5f : 0f);
-                    bool obstacle = layout.GetObject(x, z) != MapLayout.EmptySymbol || layout.IsGateFootprint(x, z);
-                    var cell = new GridCell(new GridPosition(x, z), true, height, obstacle);
+                    char symbol = layout.GetObject(x, z);
+                    bool liquid = MapLayout.IsLiquidSymbol(symbol);
+                    bool obstacle = (symbol != MapLayout.EmptySymbol && !liquid) || layout.IsGateFootprint(x, z);
+                    var cell = new GridCell(new GridPosition(x, z), true, height, obstacle, isLiquid: liquid);
                     for (int direction = 0; direction < 4; direction++)
                     {
                         EdgeKind kind = layout.GetEdge(x, z, Sides[direction]).Kind;

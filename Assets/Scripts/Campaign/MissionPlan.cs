@@ -14,10 +14,17 @@ namespace DoorToHeaven.Campaign
         /// <summary>Graine de la carte générée (0 : pas de carte générée).</summary>
         public int seed;
         public MissionType type = MissionType.Elimination;
-        /// <summary>Identifiant de l'environnement (« forest »), voir MapEnvironmentData.</summary>
+        /// <summary>Identifiant de l'environnement (« forest », « desert », « snow »), voir MapEnvironmentData.</summary>
         public string environmentId = string.Empty;
         /// <summary>Mission de test (provisoire) : la carte faite à la main ForestTest au lieu d'une carte générée.</summary>
         public bool testMap;
+
+        // Étape 40c : particularités tirées de la description de l'adresse, et moment de la journée.
+        // Une sauvegarde plus ancienne ne les a pas : forêt sans particularité, de jour (la carte reste la même).
+        public TerrainVariant terrain;
+        public LiquidKind liquid;
+        public bool misty;
+        public TimeOfDay timeOfDay;
 
         /// <summary>Faux pour une mission commencée avant l'étape 40 (sauvegarde ancienne) : elle se joue sur la carte de test.</summary>
         public bool IsSet => testMap || seed != 0;
@@ -28,21 +35,34 @@ namespace DoorToHeaven.Campaign
     /// <summary>Préparation de la mission au départ par la porte (étape 40).</summary>
     public static class MissionPlanner
     {
-        /// <summary>Environnement des cartes générées tant que les autres environnements n'existent pas.</summary>
-        public const string DefaultEnvironment = "forest";
+        /// <summary>Environnement d'une description inconnue, et de la carte de test.</summary>
+        public const string DefaultEnvironment = EnvironmentChoice.Forest;
 
         /// <summary>
-        /// Mission vers cette destination : élimination en forêt pour l'instant (le type de mission et l'environnement
-        /// selon la description de l'adresse viendront avec les étapes suivantes), ou carte de test.
+        /// Mission vers cette destination : élimination (les autres types de mission viendront ensuite), ou carte de test.
+        /// Étape 40c : l'environnement et ses particularités viennent de la description de l'adresse (EnvironmentResolver),
+        /// le moment de la journée est tiré d'après la graine. La carte de test reste en forêt, de jour.
         /// </summary>
         public static MissionPlan CreatePlan(IGateDestination destination, bool testMap, int seed)
         {
+            return CreatePlanFromDescription(destination?.Description, testMap, seed);
+        }
+
+        /// <summary>Mission d'après la seule description de l'adresse (scène lancée hors campagne, tests).</summary>
+        public static MissionPlan CreatePlanFromDescription(string description, bool testMap, int seed)
+        {
+            int planSeed = testMap ? 0 : (seed != 0 ? seed : 1);
+            EnvironmentChoice choice = testMap ? EnvironmentChoice.Default : EnvironmentResolver.Resolve(description);
             return new MissionPlan
             {
-                seed = testMap ? 0 : (seed != 0 ? seed : 1),
+                seed = planSeed,
                 type = MissionType.Elimination,
-                environmentId = DefaultEnvironment,
-                testMap = testMap
+                environmentId = choice.EnvironmentId,
+                testMap = testMap,
+                terrain = choice.Terrain,
+                liquid = choice.Liquid,
+                misty = choice.Misty,
+                timeOfDay = testMap ? TimeOfDay.Day : TimeOfDayRules.Draw(planSeed)
             };
         }
 

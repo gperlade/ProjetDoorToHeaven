@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using DoorToHeaven.Grid;
 using UnityEngine;
 
@@ -78,6 +79,8 @@ namespace DoorToHeaven.Maps
         public static Transform BuildRelief(MapLayout layout, MapEnvironmentData environment, int groundLayer, StructureKitData kit = null)
         {
             var relief = new GameObject("Relief") { layer = groundLayer }.transform;
+            // Étape 40c : l'environnement peut teinter les chemins (sable au désert, neige tassée…).
+            Material pathTopMaterial = environment != null ? environment.GetPathTop(kit) : kit != null ? kit.PathTop : null;
             for (int z = 0; z < layout.Depth; z++)
             {
                 for (int x = 0; x < layout.Width; x++)
@@ -86,12 +89,12 @@ namespace DoorToHeaven.Maps
                     RampDirection ramp = layout.GetRamp(x, z);
                     if (level > 0)
                     {
-                        bool withTop = ramp == RampDirection.None && !HasBuildingFloor(layout, kit, x, z);
-                        bool pathTop = withTop && kit != null && kit.PathTop != null && layout.IsPath(x, z);
+                        bool withTop = ramp == RampDirection.None && !HasBuildingFloor(layout, kit, environment, x, z);
+                        bool pathTop = withTop && kit != null && pathTopMaterial != null && layout.IsPath(x, z);
                         CreateBlockColumn(layout, x, z, level, withTop && !pathTop, relief, groundLayer, environment);
                         if (pathTop)
                         {
-                            CreatePathTop(relief, groundLayer, x, z, level * LevelHeight, kit.PathTop);
+                            CreatePathTop(relief, groundLayer, x, z, level * LevelHeight, pathTopMaterial);
                         }
                     }
                     if (ramp != RampDirection.None)
@@ -134,7 +137,7 @@ namespace DoorToHeaven.Maps
         }
 
         /// <summary>Vrai si un bâtiment pose son propre sol sur cette case (l'herbe du bloc passerait au travers).</summary>
-        private static bool HasBuildingFloor(MapLayout layout, StructureKitData kit, int x, int z)
+        private static bool HasBuildingFloor(MapLayout layout, StructureKitData kit, MapEnvironmentData environment, int x, int z)
         {
             if (kit == null)
             {
@@ -145,7 +148,7 @@ namespace DoorToHeaven.Maps
             {
                 return false;
             }
-            StructureKitData.StyleMaterials materials = kit.GetStyle(layout.Structures[index].Style);
+            StructureKitData.StyleMaterials materials = MapEnvironmentData.ResolveStyle(environment, kit, layout.Structures[index].Style);
             return materials != null && materials.floor != null;
         }
 
@@ -166,14 +169,16 @@ namespace DoorToHeaven.Maps
         /// </summary>
         public static void PaintPaths(Terrain terrain, MapLayout layout, MapEnvironmentData environment, StructureKitData kit)
         {
-            if (terrain == null || layout == null || kit == null || kit.PathLayer == null || environment == null || environment.GroundLayer == null
+            // Étape 40c : couche des chemins de l'environnement (teintée comme son sol), sinon celle du kit.
+            TerrainLayer pathLayer = environment != null ? environment.GetPathLayer(kit) : null;
+            if (terrain == null || layout == null || kit == null || pathLayer == null || environment == null || environment.GroundLayer == null
                 || !HasAnyPath(layout))
             {
                 return;
             }
 
             TerrainData data = terrain.terrainData;
-            data.terrainLayers = new[] { environment.GroundLayer, kit.PathLayer };
+            data.terrainLayers = new[] { environment.GroundLayer, pathLayer };
             data.alphamapResolution = PathAlphamapResolution;
             int resolution = data.alphamapResolution;
             var weights = new float[resolution, resolution, 2];
@@ -264,6 +269,231 @@ namespace DoorToHeaven.Maps
                 case RampDirection.West: return 270f;
                 default: return 0f;
             }
+        }
+
+        // ------------------------------------------------------------------
+        // Eau et lave (étape 40c)
+        // ------------------------------------------------------------------
+
+        /// <summary>Hauteur de la surface de l'eau et de la lave au-dessus du sol, en mètres (sous le voile du brouillard de guerre).</summary>
+        public const float LiquidSurfaceHeight = 0.03f;
+        private const float LiquidTextureSize = 4f;
+        private const int MaxLavaLights = 8;
+        private const int LavaLightSpacing = 6;
+
+        /// <summary>
+        /// Surfaces de l'eau et de la lave du plan (une par sorte), sur le calque liquidLayer : le scan de la grille y lit les cases
+        /// infranchissables, la vue et les tirs les traversent. Les bords suivent les centres des cases (coins coupés en biais),
+        /// pour des rives moins carrées. Des lumières orangées sont posées au-dessus de la lave.
+        /// </summary>
+        public static Transform BuildLiquids(MapLayout layout, MapEnvironmentData environment, int liquidLayer)
+        {
+            var root = new GameObject("Liquids").transform;
+            if (layout == null)
+            {
+                return root;
+            }
+            Material water = environment != null ? environment.WaterMaterial : null;
+            Material lava = environment != null ? environment.LavaMaterial : null;
+            BuildLiquidSurface(layout, MapLayout.WaterSymbol, "Water", water, liquidLayer, root);
+            if (BuildLiquidSurface(layout, MapLayout.LavaSymbol, "Lava", lava, liquidLayer, root) != null)
+            {
+                PlaceLavaLights(layout, environment != null ? environment.LavaLightColor : new Color(1f, 0.45f, 0.12f), root);
+            }
+            return root;
+        }
+
+        private static GameObject BuildLiquidSurface(MapLayout layout, char symbol, string objectName, Material material, int layer, Transform parent)
+        {
+            Mesh mesh = BuildLiquidMesh(layout, symbol, LiquidSurfaceHeight);
+            if (mesh == null)
+            {
+                return null;
+            }
+            if (material == null)
+            {
+                Debug.LogWarning($"[MapWorldBuilder] Pas de matériau pour « {objectName} » dans l'environnement : surface grise.");
+            }
+            var surface = new GameObject(objectName) { layer = layer };
+            surface.transform.SetParent(parent, false);
+            surface.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = surface.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            surface.AddComponent<MeshCollider>().sharedMesh = mesh;
+            return surface;
+        }
+
+        /// <summary>
+        /// Maillage plat de toutes les cases d'une sorte de liquide (null s'il n'y en a pas). Méthode des « carrés qui marchent » :
+        /// chaque carré relie les centres de 4 cases voisines ; la surface couvre les centres des cases liquides et s'arrête
+        /// à mi-chemin des autres. Le centre d'une case liquide est donc toujours couvert, celui d'une case sèche jamais.
+        /// </summary>
+        public static Mesh BuildLiquidMesh(MapLayout layout, char symbol, float height)
+        {
+            if (!HasAnyObject(layout, symbol))
+            {
+                return null;
+            }
+            var vertices = new List<Vector3>();
+            var triangles = new List<int>();
+            var polygon = new List<Vector2>(8);
+            for (int j = -1; j < layout.Depth; j++)
+            {
+                for (int i = -1; i < layout.Width; i++)
+                {
+                    // Coins du carré : centres des cases (i, j), (i+1, j), (i+1, j+1), (i, j+1). Hors de la carte : la case du bord.
+                    bool bottomLeft = IsObjectClamped(layout, i, j, symbol);
+                    bool bottomRight = IsObjectClamped(layout, i + 1, j, symbol);
+                    bool topRight = IsObjectClamped(layout, i + 1, j + 1, symbol);
+                    bool topLeft = IsObjectClamped(layout, i, j + 1, symbol);
+                    if (!bottomLeft && !bottomRight && !topRight && !topLeft)
+                    {
+                        continue;
+                    }
+                    float left = i + 0.5f, right = i + 1.5f, bottom = j + 0.5f, top = j + 1.5f;
+                    float middleX = i + 1f, middleZ = j + 1f;
+                    polygon.Clear();
+                    // Tour du carré dans le sens inverse des aiguilles d'une montre (vu du dessus) : coins couverts et milieux des côtés
+                    // où la surface s'arrête. Le polygone obtenu est toujours convexe.
+                    AddCorner(polygon, bottomLeft, left, bottom);
+                    AddCrossing(polygon, bottomLeft, bottomRight, middleX, bottom);
+                    AddCorner(polygon, bottomRight, right, bottom);
+                    AddCrossing(polygon, bottomRight, topRight, right, middleZ);
+                    AddCorner(polygon, topRight, right, top);
+                    AddCrossing(polygon, topRight, topLeft, middleX, top);
+                    AddCorner(polygon, topLeft, left, top);
+                    AddCrossing(polygon, topLeft, bottomLeft, left, middleZ);
+                    AddPolygon(polygon, layout.Width, layout.Depth, height, vertices, triangles);
+                }
+            }
+            if (triangles.Count == 0)
+            {
+                return null;
+            }
+
+            var mesh = new Mesh { name = "Liquid_" + symbol };
+            if (vertices.Count > 65000)
+            {
+                mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            }
+            var uvs = new List<Vector2>(vertices.Count);
+            var normals = new List<Vector3>(vertices.Count);
+            foreach (Vector3 vertex in vertices)
+            {
+                uvs.Add(new Vector2(vertex.x, vertex.z) / LiquidTextureSize);
+                normals.Add(Vector3.up);
+            }
+            mesh.SetVertices(vertices);
+            mesh.SetNormals(normals);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateBounds();
+            mesh.RecalculateTangents();
+            return mesh;
+        }
+
+        private static void AddCorner(List<Vector2> polygon, bool covered, float x, float z)
+        {
+            if (covered)
+            {
+                polygon.Add(new Vector2(x, z));
+            }
+        }
+
+        private static void AddCrossing(List<Vector2> polygon, bool from, bool to, float x, float z)
+        {
+            if (from != to)
+            {
+                polygon.Add(new Vector2(x, z));
+            }
+        }
+
+        /// <summary>Ajoute un polygone convexe (ramené dans les limites de la carte) en éventail de triangles tournés vers le haut.</summary>
+        private static void AddPolygon(List<Vector2> polygon, int width, int depth, float height, List<Vector3> vertices, List<int> triangles)
+        {
+            if (polygon.Count < 3)
+            {
+                return;
+            }
+            int first = vertices.Count;
+            foreach (Vector2 point in polygon)
+            {
+                vertices.Add(new Vector3(Mathf.Clamp(point.x, 0f, width), height, Mathf.Clamp(point.y, 0f, depth)));
+            }
+            for (int k = 1; k < polygon.Count - 1; k++)
+            {
+                Vector3 a = vertices[first], b = vertices[first + k], c = vertices[first + k + 1];
+                // Triangle aplati par les limites de la carte : inutile.
+                if (Mathf.Abs((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x)) < 0.0001f)
+                {
+                    continue;
+                }
+                // Sens des aiguilles d'une montre vu du dessus : face visible vers le haut (convention de Unity).
+                triangles.Add(first);
+                triangles.Add(first + k + 1);
+                triangles.Add(first + k);
+            }
+        }
+
+        private static bool IsObjectClamped(MapLayout layout, int x, int z, char symbol)
+        {
+            x = Mathf.Clamp(x, 0, layout.Width - 1);
+            z = Mathf.Clamp(z, 0, layout.Depth - 1);
+            return layout.GetObject(x, z) == symbol;
+        }
+
+        private static bool HasAnyObject(MapLayout layout, char symbol)
+        {
+            for (int z = 0; z < layout.Depth; z++)
+            {
+                for (int x = 0; x < layout.Width; x++)
+                {
+                    if (layout.GetObject(x, z) == symbol)
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Lumières orangées au-dessus de la lave, espacées (8 au plus) : la lave éclaire ses abords, surtout la nuit.</summary>
+        private static void PlaceLavaLights(MapLayout layout, Color color, Transform parent)
+        {
+            var placed = new List<Vector2Int>();
+            for (int z = 0; z < layout.Depth && placed.Count < MaxLavaLights; z++)
+            {
+                for (int x = 0; x < layout.Width && placed.Count < MaxLavaLights; x++)
+                {
+                    if (layout.GetObject(x, z) != MapLayout.LavaSymbol || IsNearAny(placed, x, z, LavaLightSpacing))
+                    {
+                        continue;
+                    }
+                    placed.Add(new Vector2Int(x, z));
+                    var lightObject = new GameObject($"LavaLight_{x}_{z}");
+                    lightObject.transform.SetParent(parent, false);
+                    lightObject.transform.position = new Vector3(x + 0.5f, 1f, z + 0.5f);
+                    var lavaLight = lightObject.AddComponent<Light>();
+                    lavaLight.type = LightType.Point;
+                    lavaLight.color = color;
+                    lavaLight.range = 6f;
+                    lavaLight.intensity = 2f;
+                    lavaLight.shadows = LightShadows.None;
+                }
+            }
+        }
+
+        private static bool IsNearAny(List<Vector2Int> cells, int x, int z, int distance)
+        {
+            foreach (Vector2Int cell in cells)
+            {
+                if (Mathf.Abs(cell.x - x) < distance && Mathf.Abs(cell.y - z) < distance)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>Arbres et rochers du plan, au centre de leur case, tournés au hasard (toujours de la même façon pour une graine).</summary>

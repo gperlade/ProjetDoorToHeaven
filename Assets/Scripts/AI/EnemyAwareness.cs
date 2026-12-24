@@ -39,11 +39,18 @@ namespace DoorToHeaven.AI
             public readonly List<Unit> Members = new List<Unit>();
             public readonly EnemyGroupMemory Memory = new EnemyGroupMemory();
             public bool IsAlerted;
+            /// <summary>Vrai une fois l'alerte radio lancée (groupe « Sentinelle », étape 41).</summary>
+            public bool HasCalled;
 
             public GroupState(int id)
             {
                 Id = id;
             }
+
+            /// <summary>Comportement du groupe : celui de son premier membre.</summary>
+            public EnemyGroupBehavior Behavior =>
+                Members.Count > 0 && Members[0] != null && Members[0].TryGetComponent(out EnemyGroupMember member)
+                    ? member.Behavior : EnemyGroupBehavior.Assault;
         }
 
         private readonly List<Unit> enemies = new List<Unit>();
@@ -184,6 +191,143 @@ namespace DoorToHeaven.AI
             if (enemy != null && groupOfEnemy.TryGetValue(enemy, out GroupState group))
             {
                 group.Memory.CopyKnownCells(results);
+            }
+        }
+
+        /// <summary>Grille de la scène (null avant son scan).</summary>
+        public TacticalGrid Grid => gridManager != null ? gridManager.Grid : null;
+
+        /// <summary>Comportement de ce groupe (étape 41).</summary>
+        public EnemyGroupBehavior GetBehavior(int groupId)
+        {
+            GroupState group = groups.Find(existing => existing.Id == groupId);
+            return group != null ? group.Behavior : EnemyGroupBehavior.Assault;
+        }
+
+        /// <summary>Met ce groupe en alerte (tests en mode Play).</summary>
+        internal void AlertForTests(int groupId)
+        {
+            AlertGroup(groups.Find(existing => existing.Id == groupId), "Test");
+        }
+
+        /// <summary>Remplit results avec les numéros des groupes pas encore en alerte qui ont ce comportement.</summary>
+        public void GetRestingGroups(EnemyGroupBehavior behavior, List<int> results)
+        {
+            results.Clear();
+            for (int g = 0; g < groups.Count; g++)
+            {
+                if (!groups[g].IsAlerted && groups[g].Behavior == behavior)
+                {
+                    results.Add(groups[g].Id);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Vrai si ce garde tient encore son poste (groupe « Poste » au complet) ; home : la case dont il ne s'éloigne pas.
+        /// La perte d'un membre libère les autres : ils attaquent.
+        /// </summary>
+        public bool TryGetPost(Unit enemy, out GridPosition home)
+        {
+            home = default;
+            if (enemy == null || !groupOfEnemy.TryGetValue(enemy, out GroupState group) || group.Behavior != EnemyGroupBehavior.Post
+                || !enemy.TryGetComponent(out EnemyGroupMember member))
+            {
+                return false;
+            }
+            for (int m = 0; m < group.Members.Count; m++)
+            {
+                if (!TargetFinder.IsInPlay(group.Members[m]))
+                {
+                    return false;
+                }
+            }
+            home = member.Home;
+            return true;
+        }
+
+        /// <summary>
+        /// Appels du début de la phase ennemie (étape 41) :
+        /// - une sentinelle en alerte, encore en jeu et pas assommée, prévient tous les groupes (une seule fois) ;
+        /// - les renforts se mettent en route si un autre groupe était déjà en alerte ;
+        /// - les derniers ennemis, si plus aucun n'est en alerte, cherchent l'escouade.
+        /// Un groupe prévenu connaît les mêmes positions de soldats que celui qui l'appelle.
+        /// </summary>
+        public EnemyCalls ProcessCalls()
+        {
+            var calls = EnemyCalls.None;
+            var alertedBefore = groups.FindAll(group => group.IsAlerted);
+            foreach (GroupState caller in alertedBefore)
+            {
+                if (caller.Behavior != EnemyGroupBehavior.Sentinel || caller.HasCalled || !caller.Members.Exists(CanCall))
+                {
+                    continue;
+                }
+                caller.HasCalled = true;
+                foreach (GroupState group in groups)
+                {
+                    if (!group.IsAlerted && group.Members.Exists(TargetFinder.IsInPlay))
+                    {
+                        AlertGroup(group, $"Alerte radio du groupe {caller.Id}");
+                        ShareMemory(caller, group);
+                        calls |= EnemyCalls.Radio;
+                    }
+                }
+            }
+            if (alertedBefore.Count > 0)
+            {
+                foreach (GroupState group in groups)
+                {
+                    if (!group.IsAlerted && group.Behavior == EnemyGroupBehavior.Reinforcement && group.Members.Exists(TargetFinder.IsInPlay))
+                    {
+                        AlertGroup(group, "Renforts en route");
+                        foreach (GroupState source in alertedBefore)
+                        {
+                            ShareMemory(source, group);
+                        }
+                        calls |= EnemyCalls.Reinforcements;
+                    }
+                }
+            }
+
+            int inPlay = 0, alertedInPlay = 0;
+            foreach (GroupState group in groups)
+            {
+                int living = group.Members.FindAll(TargetFinder.IsInPlay).Count;
+                inPlay += living;
+                alertedInPlay += group.IsAlerted ? living : 0;
+            }
+            if (IsAlerted && EnemyGroupRules.ShouldHunt(inPlay, alertedInPlay))
+            {
+                foreach (GroupState group in groups)
+                {
+                    if (!group.IsAlerted && group.Members.Exists(TargetFinder.IsInPlay))
+                    {
+                        AlertGroup(group, "Derniers ennemis : ils cherchent l'escouade");
+                        foreach (Unit soldier in soldiers)
+                        {
+                            if (TargetFinder.IsInPlay(soldier))
+                            {
+                                group.Memory.Remember(soldier, soldier.GridPosition);
+                            }
+                        }
+                        calls |= EnemyCalls.Hunt;
+                    }
+                }
+            }
+            return calls;
+        }
+
+        private static bool CanCall(Unit member) => TargetFinder.IsInPlay(member) && !UnitStun.IsStunned(member);
+
+        private void ShareMemory(GroupState from, GroupState to)
+        {
+            foreach (Unit soldier in soldiers)
+            {
+                if (from.Memory.TryGetLastKnownCell(soldier, out GridPosition cell))
+                {
+                    to.Memory.Remember(soldier, cell);
+                }
             }
         }
 

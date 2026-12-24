@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DoorToHeaven.AI;
 using DoorToHeaven.Grid;
 using Vector2Int = UnityEngine.Vector2Int;
 
@@ -1224,6 +1225,11 @@ namespace DoorToHeaven.Maps
                 if (groups == null || groups.Count == 0)
                 {
                     return;
+                }
+                // Étape 41 : comportement de chaque groupe (numéros 1, 2, 3…, dans l'ordre de la liste).
+                for (int i = 0; settings.GroupBehaviors != null && i < Math.Min(groups.Count, settings.GroupBehaviors.Count); i++)
+                {
+                    Layout.SetGroupBehavior(i + 1, settings.GroupBehaviors[i]);
                 }
                 ComputeDistances();
                 ComputeZoneDistances();

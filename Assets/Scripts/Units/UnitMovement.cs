@@ -68,6 +68,9 @@ namespace DoorToHeaven.Units
             movementRange = Mathf.Max(1, cells);
         }
 
+        /// <summary>Multiplie la vitesse de glissement (déplacements ennemis hors de vue, étape 41). 1 : vitesse normale.</summary>
+        public float SpeedFactor { get; set; } = 1f;
+
         /// <summary>Vrai du début à la fin du déplacement, pauses comprises.</summary>
         public bool IsMoving { get; private set; }
 
@@ -203,7 +206,7 @@ namespace DoorToHeaven.Units
                     OpenDoorOnTheWay(waypoint.From, waypoint.Cell);
                 }
 
-                float speed = waypoint.IsClimb ? climbSpeed : moveSpeed;
+                float speed = (waypoint.IsClimb ? climbSpeed : moveSpeed) * Mathf.Max(0.1f, SpeedFactor);
                 float remainingDistance = speed * remainingTime;
                 float distanceToTarget = Vector3.Distance(transform.position, waypoint.Position);
 

@@ -61,6 +61,9 @@ namespace DoorToHeaven.AI
         /// <summary>Prévient qu'un garde va lancer sa grenade (lanceur, nombre de soldats dans la zone), juste avant le lancer.</summary>
         public event System.Action<Unit, int> GrenadeAnnounced;
 
+        /// <summary>Prévient qu'une sentinelle vient d'alerter tous les groupes (étape 41).</summary>
+        public event System.Action RadioAlertAnnounced;
+
         /// <summary>Prévient qu'un ennemi va frapper au corps à corps (attaquant, cible, nom de l'attaque), juste avant le coup.</summary>
         public event System.Action<Unit, Unit, string> MeleeAnnounced;
 
@@ -90,6 +93,10 @@ namespace DoorToHeaven.AI
         private bool lastMoveSucceeded;
         private bool lastStrikeSucceeded;
         private SquadVision vision;
+        private EnemyPatrolController patrols;
+        // Poste du garde qui joue (étape 41) : il ne s'éloigne pas de cette case de plus de EnemyGroupRules.PostRadius.
+        private bool holdsPost;
+        private GridPosition postCell;
 
         private bool IsEnemyPhase => turnManager != null && turnManager.Phase == TurnPhase.Enemy;
 
@@ -121,6 +128,7 @@ namespace DoorToHeaven.AI
         private void Awake()
         {
             awareness = GetComponent<EnemyAwareness>();
+            patrols = GetComponent<EnemyPatrolController>(); // facultatif : sans lui, personne ne patrouille
             if (behavior == null)
             {
                 Debug.LogWarning(LogPrefix + "Aucun fichier de réglages (EnemyBehaviorData) : valeurs par défaut.", this);
@@ -181,6 +189,20 @@ namespace DoorToHeaven.AI
         private IEnumerator RunEnemyPhase()
         {
             awareness.CheckForVisibleSoldiers();
+            // Étape 41 : alerte radio, renforts, puis patrouilles au repos.
+            if ((awareness.ProcessCalls() & EnemyCalls.Radio) != 0)
+            {
+                RadioAlertAnnounced?.Invoke();
+                yield return GameSpeedRules.WaitAfterAnnouncement(behavior.DelayAfterAnnouncement);
+            }
+            if (patrols != null)
+            {
+                yield return patrols.PlayPatrols();
+                if (!IsEnemyPhase)
+                {
+                    yield break;
+                }
+            }
             if (!awareness.IsAlerted)
             {
                 yield return new WaitForSeconds(behavior.IdlePhaseDuration);
@@ -234,6 +256,7 @@ namespace DoorToHeaven.AI
                 combatant.Configure(combatant.Weapon, behavior.Aim);
             }
 
+            holdsPost = awareness.TryGetPost(enemy, out postCell);
             bool hasActed = false;
             bool cameraOnEnemy = false;
             bool coverAlreadySought = false;
@@ -478,6 +501,7 @@ namespace DoorToHeaven.AI
 
             awareness.UpdateKnowledge();
             awareness.GetKnownSoldierCells(enemy, knownSoldierCells);
+            holdsPost = awareness.TryGetPost(enemy, out postCell);
             CellOption here = EvaluateCell(grid, combatant, enemy.GridPosition, 0);
 
             searchTimer.Restart();
@@ -504,10 +528,7 @@ namespace DoorToHeaven.AI
             {
                 cameraController.FocusOn(grid.GridToWorld(destination));
             }
-            while (movement != null && movement.IsMoving)
-            {
-                yield return null;
-            }
+            yield return EnemyPatrolController.WaitForArrival(movement);
             if (UnitVisibility.IsVisibleToPlayer(enemy))
             {
                 yield return new WaitForSeconds(behavior.DelayAfterMove);
@@ -535,10 +556,7 @@ namespace DoorToHeaven.AI
                 cameraController.FocusOn(enemy.Grid != null ? enemy.Grid.GridToWorld(destination) : enemy.transform.position);
             }
 
-            while (movement != null && movement.IsMoving)
-            {
-                yield return null;
-            }
+            yield return EnemyPatrolController.WaitForArrival(movement);
         }
 
         /// <summary>
@@ -583,11 +601,17 @@ namespace DoorToHeaven.AI
             IReadOnlyList<GridPosition> cells = reachableArea.ReachableCells;
             for (int i = 0; i < cells.Count; i++)
             {
-                if (reachableArea.GetActionCost(cells[i]) == actionCost)
+                if (reachableArea.GetActionCost(cells[i]) == actionCost && IsAllowedByPost(cells[i]))
                 {
                     cellOptions.Add(EvaluateCell(grid, combatant, cells[i], actionCost));
                 }
             }
+        }
+
+        /// <summary>Un garde à son poste (étape 41) ne considère que les cases proches de sa position de départ.</summary>
+        private bool IsAllowedByPost(GridPosition cell)
+        {
+            return !holdsPost || PatrolPlanner.FlatDistance(cell, postCell) <= EnemyGroupRules.PostRadius;
         }
 
         /// <summary>Écrit dans la console la durée de la recherche qui vient de se terminer (si logSearchTimings).</summary>
@@ -859,6 +883,7 @@ namespace DoorToHeaven.AI
         /// </summary>
         private IEnumerator PlayMeleeEnemy(TacticalGrid grid, Unit enemy, UnitActionPoints points, UnitMovement movement)
         {
+            holdsPost = awareness.TryGetPost(enemy, out postCell);
             bool cameraOnEnemy = false;
             for (int step = 0; step < 4; step++)
             {
@@ -937,6 +962,10 @@ namespace DoorToHeaven.AI
             IReadOnlyList<GridPosition> cells = reachableArea.ReachableCells;
             for (int i = 0; i < cells.Count; i++)
             {
+                if (!IsAllowedByPost(cells[i]))
+                {
+                    continue;
+                }
                 bool adjacent = false;
                 for (int k = 0; k < knownSoldierCells.Count && !adjacent; k++)
                 {

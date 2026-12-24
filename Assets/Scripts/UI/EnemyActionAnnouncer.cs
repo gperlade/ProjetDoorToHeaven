@@ -69,6 +69,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.ReloadAnnounced += OnReloadAnnounced;
                 enemyTurn.GrenadeAnnounced += OnGrenadeAnnounced;
                 enemyTurn.MeleeAnnounced += OnMeleeAnnounced;
+                enemyTurn.RadioAlertAnnounced += OnRadioAlertAnnounced;
             }
             if (reactionFire != null)
             {
@@ -93,6 +94,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.ReloadAnnounced -= OnReloadAnnounced;
                 enemyTurn.GrenadeAnnounced -= OnGrenadeAnnounced;
                 enemyTurn.MeleeAnnounced -= OnMeleeAnnounced;
+                enemyTurn.RadioAlertAnnounced -= OnRadioAlertAnnounced;
             }
             if (reactionFire != null)
             {
@@ -178,9 +180,22 @@ namespace DoorToHeaven.UI
         /// <summary>Annonce d'un groupe qui passe en alerte pendant le tour du joueur.</summary>
         public const string AlertReactionText = "ENNEMIS REPÉRÉS";
 
+        /// <summary>Annonce d'une sentinelle qui passe en alerte (étape 41) : le joueur a la fin de son tour pour réagir.</summary>
+        public const string SentinelAlertText = "SENTINELLES : empêchez-les de donner l'alerte ce tour-ci";
+
+        /// <summary>Annonce de l'alerte radio, au début du tour ennemi.</summary>
+        public const string RadioAlertText = "ALERTE RADIO : tous les ennemis sont prévenus";
+
         private void OnAlertReactionAnnounced(int groupId)
         {
-            Show(AlertReactionText);
+            bool isSentinel = alertReaction != null && alertReaction.TryGetComponent(out EnemyAwareness awareness)
+                && awareness.GetBehavior(groupId) == EnemyGroupBehavior.Sentinel;
+            Show(isSentinel ? SentinelAlertText : AlertReactionText);
+        }
+
+        private void OnRadioAlertAnnounced()
+        {
+            Show(RadioAlertText);
         }
 
         private void OnReactionShotAnnounced(Unit soldier, Unit guard, int hitChance)

@@ -193,8 +193,25 @@ Ces règles remplacent, pour les gardes, le périmètre « ennemis immobiles, qu
 - Les gardes forment des **groupes**, définis dans le plan de la carte (section `[GROUPS]`, par exemple `1 : a b`) ; un garde absent de la section forme un groupe à lui seul. ForestTest : groupe 1 = a et b (nord de la forteresse), groupe 2 = c et d (plus au sud). (Modifié le 2026-12-22, remplace l'alerte collective des 4 gardes.)
 - Un groupe passe en alerte dès qu'un de ses membres voit un soldat (jusqu'à 20 cases), ou qu'un de ses membres est pris pour cible (tir, tir de suppression, grenade qui le touche). Les autres groupes ne sont pas prévenus et restent au repos, immobiles.
 - Un groupe alerté le reste jusqu'à la fin de la mission. Seuls les gardes des groupes alertés jouent.
-- Pour l'instant, tous les groupes ont le même comportement : **Assaut** (se couvrir, tirer, avancer vers la dernière position connue). Des comportements propres à chaque groupe viendront plus tard (décidé le 2026-12-22). Quand des gardes en patrouille existeront, ils déclencheront les tirs de vigilance comme tout garde qui se déplace dans un cône (décidé le 2026-12-22).
+- Chaque groupe a son comportement depuis l'étape 41 (voir « Comportements des groupes ») ; à l'origine, tous étaient en **Assaut** (se couvrir, tirer, avancer vers la dernière position connue).
 - Pas d'affichage permanent de l'alerte ; une alerte pendant le tour du joueur est annoncée (voir ci-dessous).
+
+### Comportements des groupes (étape 41, mise en place le 2026-12-24 ; à valider)
+
+Demandé le 2026-12-22 (Poste, Patrouille, Sentinelle, Renforts). Les valeurs ont été choisies par le développeur.
+
+| Comportement | Au repos | Une fois en alerte | Où |
+|---|---|---|---|
+| **Assaut** | attend | se couvre, tire, avance vers l'escouade | groupes dispersés |
+| **Poste** | attend | se bat sans s'éloigner de plus de 8 cases de sa position ; s'il perd un membre, les autres passent à l'assaut | groupe qui garde le site |
+| **Patrouille** | fait une boucle de 3 points, une action par tour, à 14 cases de marche au plus de son départ | assaut | groupes dispersés (4 sur 9) |
+| **Sentinelle** | attend | assaut, et **alerte radio** : à la fin du tour du joueur, tous les groupes sont prévenus et connaissent la position des soldats | site (1 fois sur 4), à partir du niveau de menace 2 |
+| **Renforts** | attend | se met en route dès qu'un autre groupe est en alerte, au tour ennemi suivant | un seul groupe, à partir du niveau 3 |
+
+- **Patrouille** : elle déclenche les tirs de vigilance (décidé le 2026-12-22). Elle ne s'approche pas à moins de 18 cases de la zone d'arrivée. Si elle voit un soldat, elle joue son dernier point d'action dans la foulée. Hors de vue, elle avance vite et sans être montrée.
+- **Sentinelle** : l'annonce « SENTINELLES : empêchez-les de donner l'alerte ce tour-ci » prévient le joueur. Éliminer ou assommer (zat) tout le groupe avant la fin du tour évite l'alerte. La fenêtre F1 l'indique aussi. Les autres comportements ne sont pas montrés.
+- **Derniers ennemis** : quand il en reste 3 ou moins et que plus aucun n'est en alerte, ils partent à la recherche de l'escouade. Le joueur n'a pas à fouiller toute la carte.
+- Carte de test : ses groupes restent en Assaut. Un plan écrit à la main peut choisir avec la section `[BEHAVIORS]` (« 2 : patrouille »).
 
 ### Réaction à l'alerte (validé le 2026-12-22)
 

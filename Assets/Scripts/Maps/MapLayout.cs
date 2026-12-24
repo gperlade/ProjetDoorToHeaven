@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using DoorToHeaven.AI;
 using Vector2Int = UnityEngine.Vector2Int;
 
 namespace DoorToHeaven.Maps
@@ -84,6 +85,7 @@ namespace DoorToHeaven.Maps
         private const string ObjectsSection = "[OBJECTS]";
         private const string GroupsSection = "[GROUPS]";
         private const string TypesSection = "[TYPES]";
+        private const string BehaviorsSection = "[BEHAVIORS]";
 
         /// <summary>Type d'un ennemi absent de la section [TYPES] (étape 38) : le guerrier jaffa.</summary>
         public const string DefaultEnemyType = "jaffa";
@@ -96,6 +98,7 @@ namespace DoorToHeaven.Maps
         private readonly List<EnemyStart> enemyStarts = new List<EnemyStart>();
         private readonly List<Vector2Int> deploymentCells = new List<Vector2Int>();
         private readonly Dictionary<char, int> enemyGroups = new Dictionary<char, int>();
+        private readonly SortedDictionary<int, EnemyGroupBehavior> groupBehaviors = new SortedDictionary<int, EnemyGroupBehavior>();
         private readonly Dictionary<char, string> enemyTypes = new Dictionary<char, string>();
         private readonly bool[,] deploymentMask;
 
@@ -168,6 +171,17 @@ namespace DoorToHeaven.Maps
         public int GetEnemyGroup(char letter)
         {
             return enemyGroups.TryGetValue(letter, out int group) ? group : 1000 + (letter - 'a');
+        }
+
+        /// <summary>Comportement d'un groupe (section [BEHAVIORS], étape 41) : Assaut s'il n'est pas dans la section.</summary>
+        public EnemyGroupBehavior GetGroupBehavior(int group)
+        {
+            return groupBehaviors.TryGetValue(group, out EnemyGroupBehavior behavior) ? behavior : EnemyGroupBehavior.Assault;
+        }
+
+        public void SetGroupBehavior(int group, EnemyGroupBehavior behavior)
+        {
+            groupBehaviors[group] = behavior;
         }
 
         /// <summary>
@@ -474,6 +488,14 @@ namespace DoorToHeaven.Maps
                     text.Append(pair.Key).Append(" : ").AppendLine(string.Join(" ", pair.Value));
                 }
             }
+            if (groupBehaviors.Count > 0 && groups.Count > 0)
+            {
+                text.AppendLine().AppendLine(BehaviorsSection);
+                foreach (KeyValuePair<int, List<char>> pair in groups)
+                {
+                    text.Append(pair.Key).Append(" : ").AppendLine(EnemyGroupRules.GetKey(GetGroupBehavior(pair.Key)));
+                }
+            }
             if (types.Count > 0)
             {
                 text.AppendLine().AppendLine(TypesSection);
@@ -506,6 +528,7 @@ namespace DoorToHeaven.Maps
             var objectRows = new List<(int lineNumber, string text)>();
             var groupRows = new List<(int lineNumber, string text)>();
             var typeRows = new List<(int lineNumber, string text)>();
+            var behaviorRows = new List<(int lineNumber, string text)>();
             List<(int, string)> currentSection = null;
             var errors = new List<string>();
 
@@ -534,6 +557,10 @@ namespace DoorToHeaven.Maps
                 else if (line == TypesSection)
                 {
                     currentSection = typeRows;
+                }
+                else if (line == BehaviorsSection)
+                {
+                    currentSection = behaviorRows;
                 }
                 else if (currentSection == null)
                 {
@@ -576,6 +603,7 @@ namespace DoorToHeaven.Maps
             layout.ReadObjects(objectRows, errors);
             layout.ReadGroups(groupRows, errors);
             layout.ReadTypes(typeRows, errors);
+            layout.ReadBehaviors(behaviorRows, errors);
             if (errors.Count == 0 && layout.HasGate)
             {
                 layout.GateFacing = layout.ComputeGateFacing();
@@ -699,6 +727,23 @@ namespace DoorToHeaven.Maps
                         enemyTypes.Add(letter, key);
                     }
                 }
+            }
+        }
+
+        /// <summary>Section [BEHAVIORS] (étape 41) : une ligne par groupe, « 2 : patrouille » (assaut, poste, patrouille, sentinelle, renforts).</summary>
+        private void ReadBehaviors(List<(int lineNumber, string text)> rows, List<string> errors)
+        {
+            foreach (var row in rows)
+            {
+                string[] parts = row.text.Split(':');
+                if (parts.Length != 2 || !int.TryParse(parts[0].Trim(), out int group) || !enemyGroups.ContainsValue(group)
+                    || !EnemyGroupRules.TryParse(parts[1], out EnemyGroupBehavior behavior))
+                {
+                    errors.Add($"ligne {row.lineNumber} ({BehaviorsSection}) : format attendu « 2 : patrouille » (numéro d'un groupe du plan, puis "
+                        + "assaut, poste, patrouille, sentinelle ou renforts)");
+                    continue;
+                }
+                groupBehaviors[group] = behavior;
             }
         }
 

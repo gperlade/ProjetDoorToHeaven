@@ -788,6 +788,15 @@ Changements :
 - Objet « MissionMap » : réglage « Off Campaign Threat » (0 à 8) pour essayer un niveau en lançant la scène directement. La Console écrit le niveau de chaque mission.
 - Tests : `EnemyForceTests` (EditMode, 14) et un tour joué au niveau 8 en mode Play.
 
+### Étape 41 : comportements des groupes d'ennemis
+
+- `AI/EnemyGroupBehavior` : les cinq comportements et leurs règles (`EnemyGroupRules` : tirage selon le niveau de menace, rayon d'un poste, derniers ennemis). `EnemyGroupMember` garde le comportement et la case de départ de chaque ennemi.
+- `AI/EnemyAwareness.ProcessCalls` : alerte radio, renforts et recherche de l'escouade, au début de la phase ennemie. `TryGetPost` dit si un garde tient encore son poste ; `EnemyTurnController` écarte alors les cases trop éloignées.
+- `AI/EnemyPatrolController` (sur EnemyForces) : fait marcher les patrouilles avant le tour des groupes alertés. `PatrolPlanner` (logique pure) choisit la boucle et les cases.
+- Déplacements hors de vue : `UnitMovement.SpeedFactor` les accélère 6 fois ; `EnemyPatrolController.WaitForArrival` rétablit la vitesse normale dès que l'ennemi apparaît. Le tour ennemi est plus court.
+- Plan de carte : section `[BEHAVIORS]`, facultative.
+- Tests : `EnemyGroupBehaviorTests` (EditMode, 10) et 4 tests en mode Play.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

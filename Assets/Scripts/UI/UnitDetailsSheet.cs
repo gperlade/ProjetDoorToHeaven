@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DoorToHeaven.AI;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
@@ -283,6 +284,12 @@ namespace DoorToHeaven.UI
             {
                 EnemyTypeName = enemyType.DisplayName;
                 EnemyTraits = UnitEnemyType.FormatTraits(enemyType);
+                // Étape 41 : le joueur sait qu'il a affaire à une sentinelle.
+                string groupTrait = unit.TryGetComponent(out EnemyGroupMember group) ? EnemyGroupRules.FormatTrait(group.Behavior) : string.Empty;
+                if (groupTrait.Length > 0)
+                {
+                    EnemyTraits = EnemyTraits.Length > 0 ? EnemyTraits.TrimEnd('\n') + "\n" + groupTrait : groupTrait;
+                }
                 EnemyDescription = enemyType.Description;
             }
             IsStunned = UnitStun.IsStunned(unit);

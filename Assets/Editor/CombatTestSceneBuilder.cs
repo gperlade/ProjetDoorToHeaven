@@ -414,6 +414,7 @@ namespace DoorToHeaven.EditorTools
             EnemyBehaviorData guardBehavior = GetOrCreateGuardBehavior();
             var enemyAwareness = enemyForces.AddComponent<EnemyAwareness>();
             enemyAwareness.Configure(gridManager, shots, sightBlockers, guardBehavior);
+            enemyForces.AddComponent<EnemyPatrolController>(); // étape 41 : trajets réglés au lancement par MissionMapBuilder
             var enemyTurn = enemyForces.AddComponent<EnemyTurnController>();
             enemyTurn.Configure(turnManager, shots, gridManager, cameraController, sightBlockers, guardBehavior, reactionFire, grenadeThrower);
             // Groupe qui passe en alerte pendant le tour du joueur : déplacement gratuit vers une couverture.

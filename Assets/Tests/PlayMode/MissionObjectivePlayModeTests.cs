@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using DoorToHeaven.AI;
 using DoorToHeaven.Campaign;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
@@ -215,6 +216,155 @@ namespace DoorToHeaven.Tests
             Time.timeScale = 20f;
             yield return EndTurn();
             yield return EndTurn();
+        }
+
+        // ------------------------------------------------------------------
+        // Comportements des groupes (étape 41)
+        // ------------------------------------------------------------------
+
+        [UnityTest]
+        public IEnumerator Patrols_WalkWhileNothingIsSeen_AndTheOthersWait()
+        {
+            yield return StartMission(MissionType.Elimination, 4250);
+            Dictionary<int, List<Unit>> groups = GetGroups();
+            SetBehavior(groups[1], EnemyGroupBehavior.Post);
+            SetBehavior(groups[2], EnemyGroupBehavior.Patrol);
+            SetBehavior(groups[3], EnemyGroupBehavior.Assault);
+            var awareness = Object.FindAnyObjectByType<EnemyAwareness>();
+            Time.timeScale = 20f;
+            int moves = 0;
+            for (int turn = 0; turn < 4 && !awareness.IsAlerted; turn++)
+            {
+                List<GridPosition> before = groups[2].ConvertAll(unit => unit.GridPosition);
+                List<GridPosition> waiting = groups[1].ConvertAll(unit => unit.GridPosition);
+                waiting.AddRange(groups[3].ConvertAll(unit => unit.GridPosition));
+                yield return EndTurn();
+                if (awareness.IsAlerted)
+                {
+                    break; // la patrouille a croisé l'escouade
+                }
+                for (int i = 0; i < groups[2].Count; i++)
+                {
+                    moves += groups[2][i].GridPosition != before[i] ? 1 : 0;
+                    Assert.LessOrEqual(Mathf.Abs(groups[2][i].GridPosition.X - before[i].X) + Mathf.Abs(groups[2][i].GridPosition.Z - before[i].Z), 7);
+                    Assert.AreEqual(1f, groups[2][i].GetComponent<UnitMovement>().SpeedFactor, "vitesse normale rétablie");
+                }
+                List<GridPosition> after = groups[1].ConvertAll(unit => unit.GridPosition);
+                after.AddRange(groups[3].ConvertAll(unit => unit.GridPosition));
+                CollectionAssert.AreEqual(waiting, after, "les autres groupes attendent");
+            }
+            Assert.Greater(moves, 1);
+        }
+
+        [UnityTest]
+        public IEnumerator Sentinels_WarnEveryGroup_AtTheEndOfThePlayerTurn()
+        {
+            yield return StartMission(MissionType.Elimination, 4251);
+            Dictionary<int, List<Unit>> groups = GetGroups();
+            foreach (List<Unit> group in groups.Values)
+            {
+                SetBehavior(group, EnemyGroupBehavior.Assault);
+            }
+            SetBehavior(groups[2], EnemyGroupBehavior.Sentinel);
+            var awareness = Object.FindAnyObjectByType<EnemyAwareness>();
+            bool announced = false;
+            Object.FindAnyObjectByType<EnemyTurnController>().RadioAlertAnnounced += () => announced = true;
+            awareness.AlertForTests(2);
+            yield return null;
+            Assert.IsTrue(awareness.IsEnemyAlerted(groups[2][0]));
+            Assert.IsFalse(awareness.IsEnemyAlerted(groups[1][0]), "pas avant la fin du tour");
+            Time.timeScale = 20f;
+            yield return EndTurn();
+            Assert.IsTrue(announced);
+            foreach (List<Unit> group in groups.Values)
+            {
+                Assert.IsTrue(awareness.IsEnemyAlerted(group[0]));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator StunnedSentinels_StaySilent_AndReinforcementsJoinTheFight()
+        {
+            yield return StartMission(MissionType.Elimination, 4252);
+            Dictionary<int, List<Unit>> groups = GetGroups();
+            SetBehavior(groups[1], EnemyGroupBehavior.Assault);
+            SetBehavior(groups[2], EnemyGroupBehavior.Sentinel);
+            SetBehavior(groups[3], EnemyGroupBehavior.Reinforcement);
+            var awareness = Object.FindAnyObjectByType<EnemyAwareness>();
+            foreach (Unit sentinel in groups[2])
+            {
+                sentinel.MarkEliminated();
+            }
+            Assert.AreEqual(EnemyCalls.None, awareness.ProcessCalls(), "aucun groupe en alerte");
+            awareness.AlertForTests(2);
+            Assert.AreEqual(EnemyCalls.Reinforcements, awareness.ProcessCalls(), "plus de sentinelle pour appeler, mais les renforts viennent");
+            Assert.IsFalse(awareness.IsEnemyAlerted(groups[1][0]));
+            Assert.IsTrue(awareness.IsEnemyAlerted(groups[3][0]));
+
+            // Derniers ennemis : quand plus aucun ennemi en alerte n'est en jeu, ils cherchent l'escouade.
+            foreach (Unit enemy in groups[3])
+            {
+                enemy.MarkEliminated();
+            }
+            Assert.AreEqual(EnemyCalls.Hunt, awareness.ProcessCalls());
+            Assert.IsTrue(awareness.IsEnemyAlerted(groups[1][0]));
+            var known = new List<GridPosition>();
+            awareness.GetKnownSoldierCells(groups[1][0], known);
+            Assert.AreEqual(4, known.Count);
+        }
+
+        [UnityTest]
+        public IEnumerator AGroupAtItsPost_StaysNearIt_UntilItLosesAMember()
+        {
+            yield return StartMission(MissionType.Elimination, 4253);
+            Dictionary<int, List<Unit>> groups = GetGroups();
+            foreach (List<Unit> group in groups.Values)
+            {
+                SetBehavior(group, EnemyGroupBehavior.Post);
+            }
+            var awareness = Object.FindAnyObjectByType<EnemyAwareness>();
+            awareness.AlertForTests(1);
+            yield return null;
+            Unit guard = groups[1][0];
+            Assert.IsTrue(awareness.TryGetPost(guard, out GridPosition home));
+            Assert.AreEqual(guard.GetComponent<EnemyGroupMember>().Home, home);
+            Time.timeScale = 20f;
+            yield return EndTurn();
+            yield return EndTurn();
+            foreach (Unit member in groups[1])
+            {
+                if (awareness.TryGetPost(member, out home))
+                {
+                    Assert.LessOrEqual(PatrolPlanner.FlatDistance(member.GridPosition, home), EnemyGroupRules.PostRadius);
+                }
+            }
+            groups[1][1].MarkEliminated();
+            Assert.IsFalse(awareness.TryGetPost(guard, out _), "un membre perdu : il attaque");
+        }
+
+        private static Dictionary<int, List<Unit>> GetGroups()
+        {
+            var groups = new Dictionary<int, List<Unit>>();
+            foreach (Unit enemy in Object.FindAnyObjectByType<EnemyAwareness>().Enemies)
+            {
+                int id = enemy.GetComponent<EnemyGroupMember>().GroupId;
+                if (!groups.TryGetValue(id, out List<Unit> members))
+                {
+                    groups[id] = members = new List<Unit>();
+                }
+                members.Add(enemy);
+            }
+            Assert.AreEqual(3, groups.Count);
+            return groups;
+        }
+
+        private static void SetBehavior(List<Unit> group, EnemyGroupBehavior behavior)
+        {
+            foreach (Unit member in group)
+            {
+                EnemyGroupMember info = member.GetComponent<EnemyGroupMember>();
+                info.Configure(info.GroupId, behavior, info.Home);
+            }
         }
 
         // ------------------------------------------------------------------

@@ -266,10 +266,28 @@ namespace DoorToHeaven.Maps
                 enemy.SetActive(true);
             }
             Destroy(staging);
+            PreparePatrols();
 
             Debug.Log(LogPrefix + (UsesTestMap ? $"Carte de test « {(testMap != null ? testMap.name : "?")} »"
                 : $"Carte générée (graine {Seed}, {MissionTypeRules.GetName(Plan.type)}, {DescribeEnvironment()}, site : {SiteKindNames.Get(Layout.Site)}, menace {EnemyForceRules.ClampLevel(Plan.threatLevel)})")
                 + $" : {Layout.Width} × {Layout.Depth} cases, {soldiers.Count} soldats, {Layout.EnemyStarts.Count} ennemis.", this);
+        }
+
+        /// <summary>Étape 41 : trajets des patrouilles tirés d'après la graine, loin de la zone d'arrivée.</summary>
+        private void PreparePatrols()
+        {
+            EnemyAwareness awareness = enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>();
+            if (awareness == null || !awareness.TryGetComponent(out EnemyPatrolController patrols) || Layout.DeploymentCells.Count == 0)
+            {
+                return;
+            }
+            Vector2 center = Vector2.zero;
+            foreach (Vector2Int cell in Layout.DeploymentCells)
+            {
+                center += cell;
+            }
+            center /= Layout.DeploymentCells.Count;
+            patrols.SetMap(Plan != null ? Plan.seed : 1, new GridPosition(Mathf.RoundToInt(center.x), Mathf.RoundToInt(center.y)));
         }
 
         /// <summary>« Désert (canyon), crépuscule » : environnement, particularités et moment de la journée, pour la Console.</summary>
@@ -629,7 +647,8 @@ namespace DoorToHeaven.Maps
                 enemy.GetComponent<UnitEnemyType>().Configure(entry.type);
                 // Groupe du plan : les membres passent en alerte ensemble.
                 EnemyGroupMember member = enemy.TryGetComponent(out EnemyGroupMember existing) ? existing : enemy.AddComponent<EnemyGroupMember>();
-                member.Configure(Layout.GetEnemyGroup(start.Letter));
+                int group = Layout.GetEnemyGroup(start.Letter);
+                member.Configure(group, Layout.GetGroupBehavior(group), new GridPosition(start.X, start.Z));
                 enemies.Add(enemy);
             }
             return enemies;

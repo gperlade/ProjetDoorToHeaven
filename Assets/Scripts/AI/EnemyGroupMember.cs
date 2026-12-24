@@ -1,3 +1,4 @@
+using DoorToHeaven.Grid;
 using UnityEngine;
 
 namespace DoorToHeaven.AI
@@ -13,12 +14,20 @@ namespace DoorToHeaven.AI
         [Tooltip("Numéro du groupe (section [GROUPS] du plan de la carte).")]
         [SerializeField] private int groupId = 1;
 
-        public int GroupId => groupId;
+        [Tooltip("Comportement du groupe (étape 41).")]
+        [SerializeField] private EnemyGroupBehavior behavior = EnemyGroupBehavior.Assault;
 
-        /// <summary>Réglage appliqué par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(int group)
+        public int GroupId => groupId;
+        public EnemyGroupBehavior Behavior => behavior;
+        /// <summary>Case de départ : un groupe « Poste » n'en sort pas de plus de EnemyGroupRules.PostRadius cases.</summary>
+        public GridPosition Home { get; private set; }
+
+        /// <summary>Groupe, comportement et case de départ (carte de la mission au lancement, tests).</summary>
+        public void Configure(int group, EnemyGroupBehavior groupBehavior = EnemyGroupBehavior.Assault, GridPosition home = default)
         {
             groupId = group;
+            behavior = groupBehavior;
+            Home = home;
         }
     }
 }

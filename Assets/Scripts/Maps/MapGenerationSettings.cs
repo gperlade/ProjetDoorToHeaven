@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DoorToHeaven.AI;
 
 namespace DoorToHeaven.Maps
 {
@@ -84,6 +85,8 @@ namespace DoorToHeaven.Maps
         // --- Ennemis ---
         /// <summary>Groupes d'ennemis : la clé du type de chaque membre (« jaffa », « officier »…).</summary>
         public List<string[]> EnemyGroups = new List<string[]>();
+        /// <summary>Comportement de chaque groupe (étape 41), dans le même ordre ; un groupe sans comportement est en Assaut.</summary>
+        public List<EnemyGroupBehavior> GroupBehaviors = new List<EnemyGroupBehavior>();
         /// <summary>Distance de marche minimale (en cases) entre la zone d'arrivée et un groupe (la vue porte à 20 cases).</summary>
         public int MinEnemyDistance = 24;
         /// <summary>Écart souhaité entre deux groupes, en cases.</summary>
@@ -99,6 +102,7 @@ namespace DoorToHeaven.Maps
             {
                 copy.EnemyGroups.Add(group != null ? (string[])group.Clone() : new string[0]);
             }
+            copy.GroupBehaviors = new List<EnemyGroupBehavior>(GroupBehaviors ?? new List<EnemyGroupBehavior>());
             return copy;
         }
     }

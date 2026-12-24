@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DoorToHeaven.AI;
 
 namespace DoorToHeaven.Maps
 {
@@ -40,6 +41,7 @@ namespace DoorToHeaven.Maps
             settings.SquadSize = Math.Max(1, Math.Min(9, squadSize));
             int cells = settings.Width * settings.Depth;
             settings.EnemyGroups = EnemyForceRules.Draw(forces, threatLevel, cells, new MapRandom(unchecked(seed * 53 + 101)));
+            settings.GroupBehaviors = EnemyGroupRules.Draw(settings.EnemyGroups.Count, threatLevel, new MapRandom(unchecked(seed * 61 + 211)));
             // Avant l'étape 40e, les ennemis étaient tirés ici. Ces tirages restent faits : une graine garde le même site.
             for (int i = cells >= EnemyForceRules.LargeMapCells ? 3 : 2; i > 0; i--)
             {

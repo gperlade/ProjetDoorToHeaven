@@ -98,6 +98,11 @@ namespace DoorToHeaven.UI
             // Sauvegarde d'avant l'étape 31 : stock de départ, soldats équipés, équipe remplie.
             CampaignArmory.EnsureArmory(CampaignSession.Current, settings.ArmoryRules);
             CampaignDiscovery.EnsureDiscovery(CampaignSession.Current); // ancienne sauvegarde : super-ordinateur de départ (étape 35)
+            // Sauvegarde d'avant l'étape 37 : compétences réservées remplacées par celles de l'arbre de la classe.
+            if (CampaignProgression.MigratePlaceholderSkills(CampaignSession.Current, settings.ProgressionRules) > 0)
+            {
+                CampaignSession.MarkDirty();
+            }
             CampaignArmory.EnsureSquad(CampaignSession.Current, settings.MissionSquadSize);
         }
 

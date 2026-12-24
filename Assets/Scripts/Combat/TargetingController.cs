@@ -72,6 +72,21 @@ namespace DoorToHeaven.Combat
         /// <summary>Prévient qu'un tir de suppression est confirmé (tireur, cible). L'effet est appliqué par SkillController.</summary>
         public event Action<Unit, Unit> SuppressionConfirmed;
 
+        /// <summary>
+        /// Prévient qu'une cible est confirmée pour une compétence sans tir (suppression, analyse tactique) : tireur, cible, raison.
+        /// L'effet est appliqué par SkillController.
+        /// </summary>
+        public event Action<Unit, Unit, AimPurpose> SkillTargetConfirmed;
+
+        /// <summary>Compétence qui a ouvert la visée (null pour un tir normal ou sans compétence connue).</summary>
+        public Skills.SkillData AimSkill { get; private set; }
+
+        /// <summary>Puissance de cette compétence (malus de suppression, bonus de précision…), compétences de l'arbre comprises.</summary>
+        public int AimSkillPower { get; private set; }
+
+        /// <summary>Deuxième valeur de cette compétence (critique en plus).</summary>
+        public int AimSkillSecondary { get; private set; }
+
         public bool IsAiming { get; private set; }
 
         /// <summary>Raison de la visée en cours (tir normal, tir de l'Assaut éclair, tir de suppression).</summary>
@@ -134,14 +149,50 @@ namespace DoorToHeaven.Combat
         /// </summary>
         public bool TryStartSkillAiming(AimPurpose purpose)
         {
+            return TryStartSkillAiming(purpose, null, 0, 0);
+        }
+
+        /// <summary>
+        /// Ouvre la visée pour une compétence connue : sa puissance et sa deuxième valeur sont affichées, et le Tir ajusté
+        /// les ajoute à la prévision (précision, critique). L'Analyse tactique ne demande pas de munition.
+        /// </summary>
+        public bool TryStartSkillAiming(AimPurpose purpose, Skills.SkillData skill, int power, int secondary)
+        {
             Unit unit = selection != null ? selection.SelectedUnit : null;
             bool possible = !IsAiming && purpose != AimPurpose.Shot
                 && (turnManager == null || turnManager.IsPlayerTurn)
                 && unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid
                 && unit.TryGetComponent(out Combatant combatant) && combatant.Weapon != null
-                && UnitAmmo.HasAmmo(unit)
+                && (purpose == AimPurpose.Mark || UnitAmmo.HasAmmo(unit))
                 && !IsAnySquadMemberMoving();
-            return possible && StartAiming(purpose);
+            if (!possible)
+            {
+                return false;
+            }
+            AimSkill = skill;
+            AimSkillPower = power;
+            AimSkillSecondary = secondary;
+            if (purpose == AimPurpose.AimedShot)
+            {
+                string label = skill != null ? skill.DisplayName : "Tir ajusté";
+                prediction.SetShotBonus(power, secondary, label);
+                sortingPrediction.SetShotBonus(power, secondary, label);
+            }
+            if (StartAiming(purpose))
+            {
+                return true;
+            }
+            ClearSkillContext();
+            return false;
+        }
+
+        private void ClearSkillContext()
+        {
+            AimSkill = null;
+            AimSkillPower = 0;
+            AimSkillSecondary = 0;
+            prediction.ClearShotBonus();
+            sortingPrediction.ClearShotBonus();
         }
 
         private bool StartAiming(AimPurpose purpose)
@@ -407,6 +458,12 @@ namespace DoorToHeaven.Combat
             {
                 Debug.Log(LogPrefix + $"Tir de suppression confirmé : {Shooter.DisplayName} sur {CurrentTarget.DisplayName}.", this);
                 SuppressionConfirmed?.Invoke(Shooter, CurrentTarget);
+                SkillTargetConfirmed?.Invoke(Shooter, CurrentTarget, Purpose);
+            }
+            else if (Purpose == AimPurpose.Mark)
+            {
+                Debug.Log(LogPrefix + $"Analyse confirmée : {Shooter.DisplayName} sur {CurrentTarget.DisplayName}.", this);
+                SkillTargetConfirmed?.Invoke(Shooter, CurrentTarget, Purpose);
             }
             else
             {
@@ -433,6 +490,7 @@ namespace DoorToHeaven.Combat
             modeState.SetMode(TacticalMode.Move);
             AimEnded?.Invoke();
             Purpose = AimPurpose.Shot;
+            ClearSkillContext();
         }
 
         /// <summary>Remplit visibleTargets avec les ennemis en vie, à portée et en ligne de vue du tireur.</summary>

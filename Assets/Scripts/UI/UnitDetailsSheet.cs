@@ -73,7 +73,21 @@ namespace DoorToHeaven.UI
         public int SkillRestTurns;
         /// <summary>Utilisations restantes de la compétence (-1 = illimité).</summary>
         public int SkillUsesLeft = -1;
+        /// <summary>Utilisations par mission de la compétence, compétences de l'arbre comprises (0 = illimité).</summary>
+        public int SkillUsesMax;
         public PassiveData Passive;
+
+        /// <summary>Compétence de la spécialisation (étape 37, touche 8), ou null.</summary>
+        public SkillData SpecialSkill;
+        public int SpecialSkillRestTurns;
+        public int SpecialSkillUsesLeft = -1;
+        public int SpecialSkillUsesMax;
+        /// <summary>Spécialisation choisie dans l'arbre, ou chaîne vide.</summary>
+        public string Specialization = string.Empty;
+        /// <summary>Noms des compétences choisies dans l'arbre, dans l'ordre.</summary>
+        public readonly List<string> TreeSkills = new List<string>();
+        /// <summary>Effets temporaires des compétences (Bouclier personnel, Cri de guerre, Analyse tactique…).</summary>
+        public readonly List<ActiveBuff> Buffs = new List<ActiveBuff>();
 
         public bool IsOnOverwatch;
         public bool IsHunkered;
@@ -112,7 +126,15 @@ namespace DoorToHeaven.UI
             Skill = null;
             SkillRestTurns = 0;
             SkillUsesLeft = -1;
+            SkillUsesMax = 0;
             Passive = null;
+            SpecialSkill = null;
+            SpecialSkillRestTurns = 0;
+            SpecialSkillUsesLeft = -1;
+            SpecialSkillUsesMax = 0;
+            Specialization = string.Empty;
+            TreeSkills.Clear();
+            Buffs.Clear();
             IsOnOverwatch = IsHunkered = IsSuppressed = false;
             HunkerDefenseBonus = SuppressionAimPenalty = 0;
         }
@@ -207,11 +229,31 @@ namespace DoorToHeaven.UI
                 }
             }
 
-            if (unit.TryGetComponent(out UnitSkills skills) && skills.Skill != null)
+            if (unit.TryGetComponent(out UnitSkills skills))
             {
-                Skill = skills.Skill;
-                SkillRestTurns = skills.GetRestTurnsLeft(currentTurn);
-                SkillUsesLeft = skills.UsesLeft;
+                if (skills.Skill != null)
+                {
+                    Skill = skills.Skill;
+                    SkillRestTurns = skills.GetRestTurnsLeft(currentTurn);
+                    SkillUsesLeft = skills.UsesLeft;
+                    SkillUsesMax = skills.GetUsesPerMission(UnitSkills.ClassSlot);
+                }
+                if (skills.SpecialSkill != null)
+                {
+                    SpecialSkill = skills.SpecialSkill;
+                    SpecialSkillRestTurns = skills.GetRestTurnsLeft(UnitSkills.SpecialSlot, currentTurn);
+                    SpecialSkillUsesLeft = skills.GetUsesLeft(UnitSkills.SpecialSlot);
+                    SpecialSkillUsesMax = skills.GetUsesPerMission(UnitSkills.SpecialSlot);
+                }
+            }
+            if (unit.TryGetComponent(out UnitPerks perks))
+            {
+                Specialization = perks.Specialization;
+                TreeSkills.AddRange(perks.SkillNames);
+            }
+            if (unit.TryGetComponent(out UnitBuffs buffs))
+            {
+                buffs.GetActive(Buffs);
             }
 
             IsOnOverwatch = unit.TryGetComponent(out UnitOverwatch overwatch) && overwatch.IsActive;

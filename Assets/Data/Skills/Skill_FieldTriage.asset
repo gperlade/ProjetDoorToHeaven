@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8be7baea3be2e4147a75acc06d8a1349, type: 3}
+  m_Name: Skill_FieldTriage
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Skills.SkillData
+  displayName: Soins d'urgence
+  kind: 5
+  actionPointCost: 1
+  cooldownTurns: 3
+  usesPerMission: 2
+  power: 2
+  rangeInCells: 2
+  secondaryPower: 0
+  durationTurns: 0
+  description: "Rend 2 points de vie \xE0 chaque soldat bless\xE9 \xE0 2 cases ou moins, soi-m\xEAme compris (2 fois par mission)."

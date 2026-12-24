@@ -10,13 +10,15 @@ using UnityEngine.InputSystem;
 namespace DoorToHeaven.Skills
 {
     /// <summary>
-    /// Compétences actives des classes, placé sur "Squad" (GameDesign, « Classes et compétences ») :
-    /// touche 6 (ou bouton de la compétence) pour le soldat sélectionné.
-    /// - Assaut éclair (Soldat) : mode AssaultMove (zone bleue), clic droit pour se déplacer ; la compétence est payée
-    ///   au départ (1 point, repos), puis la visée s'ouvre à l'arrivée pour un tir gratuit. Sans ennemi en vue, le tir est perdu.
-    /// - Tir de suppression (Jaffa) : la visée s'ouvre (AimPurpose.Suppression) ; la cible confirmée est mise sous suppression.
-    /// - Soins (Scientifique) et Coordination (Archéologue) : mode SkillTarget, clic gauche sur un allié entouré en vert.
-    /// Échap, la touche 6 ou le bouton annulent tant que la compétence n'est pas payée.
+    /// Compétences actives, placé sur "Squad" (GameDesign, « Classes et compétences ») : touche 6 (ou bouton) pour la compétence
+    /// de la classe du soldat sélectionné, touche 8 pour celle de sa spécialisation (étape 37).
+    /// - Assaut éclair : mode AssaultMove (zone bleue), clic droit pour se déplacer ; la compétence est payée au départ,
+    ///   puis la visée s'ouvre à l'arrivée pour un tir gratuit. Sans ennemi en vue, le tir est perdu.
+    /// - Tir de suppression, Tir ajusté, Analyse tactique : la visée s'ouvre ; la cible confirmée reçoit l'effet
+    ///   (le Tir ajusté est un vrai tir, avec ses bonus, payé par la compétence).
+    /// - Soins, Coordination, Bouclier personnel : mode SkillTarget, clic gauche sur un allié entouré en vert.
+    /// - Soins d'urgence, Kel'no'reem, Cri de guerre, Second souffle : effet immédiat à l'appui.
+    /// Échap, la touche ou le bouton annulent tant que la compétence n'est pas payée.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(UnitSelectionController), typeof(TacticalModeState), typeof(TargetingController))]
@@ -46,6 +48,7 @@ namespace DoorToHeaven.Skills
         private TacticalModeState modeState;
         private TargetingController targeting;
         private InputAction skillAction;
+        private InputAction specialSkillAction; // touche 8 (étape 37), facultative : absente des anciennes actions
         private InputAction cancelAction;
         private InputAction selectAction;
         private InputAction moveOrderAction;
@@ -60,6 +63,10 @@ namespace DoorToHeaven.Skills
         private Unit pendingAssaultUnit;
         private UnitMovement pendingAssaultMovement;
 
+        // Emplacement de la compétence en cours de choix d'un allié, et de celle qui a ouvert la visée.
+        private int userSlot = -1;
+        private int aimingSlot = -1;
+
         /// <summary>Prévient qu'un choix commence (zone de l'Assaut éclair, choix d'un allié).</summary>
         public event Action ChoiceStarted;
 
@@ -70,8 +77,8 @@ namespace DoorToHeaven.Skills
         public event Action CandidatesChanged;
 
         /// <summary>
-        /// Prévient qu'une compétence a été utilisée : soldat, cible (null pour l'Assaut éclair), compétence,
-        /// effet obtenu (points de vie rendus, malus posé, points d'action rendus ; 0 pour l'Assaut éclair).
+        /// Prévient qu'une compétence a été utilisée : soldat, cible (null pour l'Assaut éclair et les effets de zone),
+        /// compétence, effet obtenu (points de vie rendus, malus ou bonus posé, points d'action rendus, alliés touchés ; 0 sinon).
         /// </summary>
         public event Action<Unit, Unit, SkillData, int> SkillUsed;
 
@@ -81,70 +88,99 @@ namespace DoorToHeaven.Skills
         /// <summary>Compétence en cours de choix (null hors choix).</summary>
         public SkillData ChoosingSkill { get; private set; }
 
+        /// <summary>Emplacement de la compétence en cours de choix ou de visée (-1 hors choix ; le tir de l'Assaut éclair compte pour la classe).</summary>
+        public int ChoosingSlot
+        {
+            get
+            {
+                if (User != null)
+                {
+                    return userSlot;
+                }
+                if (!IsSkillAiming)
+                {
+                    return -1;
+                }
+                return aimingSlot >= 0 ? aimingSlot : UnitSkills.ClassSlot;
+            }
+        }
+
         /// <summary>Soins : vrai tant que le soigneur peut encore se déplacer (zone bleue) avant de soigner.</summary>
         public bool CanMoveBeforeSkill => User != null && healMoveAvailable;
 
         /// <summary>Soins : vrai pendant le déplacement du soigneur vers un blessé.</summary>
         public bool IsSkillMoveInProgress => pendingSkillMoveMovement != null;
 
-        /// <summary>Alliés qu'on peut choisir (Soins, Coordination), vide hors choix.</summary>
+        /// <summary>Alliés qu'on peut choisir (Soins, Coordination, Bouclier personnel), vide hors choix.</summary>
         public IReadOnlyList<Unit> Candidates => candidates;
 
         /// <summary>
-        /// Vrai pendant un choix : zone de l'Assaut éclair, choix d'un allié, visée d'une compétence (tir de suppression,
-        /// tir de l'Assaut éclair). C'est alors le bouton de la compétence qui devient « ANNULER ».
+        /// Vrai pendant un choix : zone de l'Assaut éclair, choix d'un allié, visée d'une compétence (suppression, Tir ajusté,
+        /// Analyse tactique, tir de l'Assaut éclair). C'est alors le bouton de la compétence qui devient « ANNULER ».
         /// </summary>
-        public bool IsChoosing => User != null || (targeting != null && targeting.IsAiming && targeting.Purpose != AimPurpose.Shot);
+        public bool IsChoosing => User != null || IsSkillAiming;
+
+        private bool IsSkillAiming => targeting != null && targeting.IsAiming && targeting.Purpose != AimPurpose.Shot;
 
         /// <summary>Numéro du tour en cours (1 sans gestionnaire des tours).</summary>
         public int CurrentTurn => turnManager != null ? turnManager.TurnNumber : 1;
 
-        /// <summary>État de la compétence du soldat sélectionné (null s'il n'en a pas).</summary>
+        /// <summary>Compétences du soldat sélectionné (null s'il n'en a aucune).</summary>
         public UnitSkills SelectedUnitSkills
         {
             get
             {
                 Unit unit = selection != null ? selection.SelectedUnit : null;
-                return unit != null && unit.TryGetComponent(out UnitSkills skills) && skills.Skill != null ? skills : null;
+                return unit != null && unit.TryGetComponent(out UnitSkills skills) && skills.HasAnySkill ? skills : null;
             }
         }
 
-        /// <summary>Vrai si le soldat sélectionné peut utiliser sa compétence maintenant.</summary>
-        public bool CanUseSkill
+        /// <summary>Vrai si le soldat sélectionné peut utiliser la compétence de sa classe maintenant.</summary>
+        public bool CanUseSkill => CanUseSkillAt(UnitSkills.ClassSlot);
+
+        /// <summary>Vrai si le soldat sélectionné peut utiliser la compétence de cet emplacement maintenant.</summary>
+        public bool CanUseSkillAt(int slot)
         {
-            get
+            Unit unit = selection != null ? selection.SelectedUnit : null;
+            UnitSkills skills = SelectedUnitSkills;
+            SkillData skill = skills != null ? skills.GetSkill(slot) : null;
+            if (skill == null || IsChoosing || pendingAssaultUnit != null
+                || (turnManager != null && !turnManager.IsPlayerTurn)
+                || modeState.Current != TacticalMode.Move
+                || unit.Team != UnitTeam.Player || !unit.IsPlacedOnGrid
+                || !skills.IsReady(slot, CurrentTurn) || IsAnySquadMemberMoving())
             {
-                Unit unit = selection != null ? selection.SelectedUnit : null;
-                UnitSkills skills = SelectedUnitSkills;
-                if (skills == null || IsChoosing || pendingAssaultUnit != null
-                    || (turnManager != null && !turnManager.IsPlayerTurn)
-                    || modeState.Current != TacticalMode.Move
-                    || unit.Team != UnitTeam.Player || !unit.IsPlacedOnGrid
-                    || !skills.IsReady(CurrentTurn) || IsAnySquadMemberMoving())
-                {
-                    return false;
-                }
+                return false;
+            }
 
-                SkillData skill = skills.Skill;
-                if (skill.ActionPointCost > 0
-                    && !(unit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(skill.ActionPointCost)))
-                {
-                    return false;
-                }
+            if (skill.ActionPointCost > 0
+                && !(unit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(skill.ActionPointCost)))
+            {
+                return false;
+            }
 
-                switch (skill.Kind)
-                {
-                    case SkillKind.AssaultMove:
-                        return moveController != null && unit.GetComponent<UnitMovement>() != null && HasWeaponAndAmmo(unit);
-                    case SkillKind.Suppression:
-                        return HasWeaponAndAmmo(unit);
-                    case SkillKind.Heal:
-                        CollectCandidates(unit, skill, scratchCandidates);
-                        return scratchCandidates.Count > 0 || (CanAffordHealMove(unit, skill) && HasWoundedAlly());
-                    default:
-                        CollectCandidates(unit, skill, scratchCandidates);
-                        return scratchCandidates.Count > 0;
-                }
+            switch (skill.Kind)
+            {
+                case SkillKind.AssaultMove:
+                    return moveController != null && unit.GetComponent<UnitMovement>() != null && HasWeaponAndAmmo(unit);
+                case SkillKind.Suppression:
+                case SkillKind.AimedShot:
+                    return HasWeaponAndAmmo(unit);
+                case SkillKind.Mark:
+                    return unit.TryGetComponent(out Combatant combatant) && combatant.Weapon != null;
+                case SkillKind.Heal:
+                    CollectCandidates(unit, skill, scratchCandidates);
+                    return scratchCandidates.Count > 0 || (CanAffordHealMove(unit, skill) && HasWoundedAlly());
+                case SkillKind.Meditation:
+                case SkillKind.Rally:
+                    return true;
+                case SkillKind.SecondWind:
+                    // Utile seulement s'il lui manque au moins un point après avoir payé la compétence.
+                    return unit.TryGetComponent(out UnitActionPoints own) && own.Current - skill.ActionPointCost < own.Max;
+                default:
+                    // Coordination, Bouclier personnel : un allié possible ; Soins d'urgence : un blessé à portée.
+                    CollectCandidates(unit, skill, scratchCandidates);
+                    return scratchCandidates.Count > 0;
             }
         }
 
@@ -160,29 +196,49 @@ namespace DoorToHeaven.Skills
             sightBlockingLayers = sightBlockers;
         }
 
-        /// <summary>Commence la compétence du soldat sélectionné. Retourne false si c'est impossible.</summary>
+        /// <summary>Commence la compétence de la classe du soldat sélectionné. Retourne false si c'est impossible.</summary>
         public bool TryStartSkill()
         {
-            if (!CanUseSkill)
+            return TryStartSkill(UnitSkills.ClassSlot);
+        }
+
+        /// <summary>Commence la compétence d'un emplacement du soldat sélectionné. Retourne false si c'est impossible.</summary>
+        public bool TryStartSkill(int slot)
+        {
+            if (!CanUseSkillAt(slot))
             {
                 return false;
             }
 
             Unit unit = selection.SelectedUnit;
-            SkillData skill = unit.GetComponent<UnitSkills>().Skill;
+            UnitSkills skills = unit.GetComponent<UnitSkills>();
+            SkillData skill = skills.GetSkill(slot);
             switch (skill.Kind)
             {
                 case SkillKind.Suppression:
                     // Le choix de la cible passe par le mode visée ; l'effet est appliqué à la confirmation.
-                    return targeting.TryStartSkillAiming(AimPurpose.Suppression);
+                    return StartSkillAiming(AimPurpose.Suppression, skills, slot, 0);
+
+                case SkillKind.AimedShot:
+                    return StartSkillAiming(AimPurpose.AimedShot, skills, slot, skill.SecondaryPower);
+
+                case SkillKind.Mark:
+                    return StartSkillAiming(AimPurpose.Mark, skills, slot, skill.SecondaryPower);
+
+                case SkillKind.FieldTriage:
+                case SkillKind.Meditation:
+                case SkillKind.Rally:
+                case SkillKind.SecondWind:
+                    ApplyInstantSkill(unit, skills, slot);
+                    return true;
 
                 case SkillKind.AssaultMove:
-                    BeginChoice(unit, skill);
+                    BeginChoice(unit, skill, slot);
                     modeState.SetMode(TacticalMode.AssaultMove);
                     break;
 
                 default:
-                    BeginChoice(unit, skill);
+                    BeginChoice(unit, skill, slot);
                     CollectCandidates(unit, skill, candidates);
                     if (skill.Kind == SkillKind.Heal && CanAffordHealMove(unit, skill) && moveController != null)
                     {
@@ -200,18 +256,22 @@ namespace DoorToHeaven.Skills
         /// <summary>Annule le choix en cours sans rien dépenser.</summary>
         public void CancelSkill()
         {
-            if (targeting.IsAiming && targeting.Purpose != AimPurpose.Shot)
+            if (IsSkillAiming)
             {
                 targeting.CancelAiming();
             }
+            aimingSlot = -1;
             EndChoice();
         }
 
         /// <summary>
-        /// Remplit results (vidée d'abord) avec les alliés qu'on peut choisir pour une compétence de soutien :
+        /// Remplit results (vidée d'abord) avec les alliés concernés par une compétence de soutien :
         /// Soins : soldat blessé (ou à terre, étape 33) sur la case du soigneur ou l'une des 8 cases autour ;
-        /// Coordination : autre soldat en vue, à RangeInCells cases ou moins, à qui il manque au moins 1 point,
-        /// ni en vigilance ni à l'abri.
+        /// Coordination : autre soldat en vue, à portée, à qui il manque au moins 1 point, ni en vigilance ni à l'abri ;
+        /// Bouclier personnel : le soldat lui-même ou un allié en vue à portée ;
+        /// Soins d'urgence : soldat blessé à portée (le soigneur compris) ;
+        /// Cri de guerre : soldat à portée (le soldat compris).
+        /// La portée tient compte des compétences de l'arbre du soldat.
         /// </summary>
         public void CollectCandidates(Unit user, SkillData skill, List<Unit> results)
         {
@@ -220,6 +280,15 @@ namespace DoorToHeaven.Skills
             if (user == null || skill == null || grid == null)
             {
                 return;
+            }
+            float range = skill.RangeInCells;
+            if (user.TryGetComponent(out UnitSkills userSkills))
+            {
+                int slot = userSkills.FindSlot(skill);
+                if (slot >= 0)
+                {
+                    range = userSkills.GetRange(slot);
+                }
             }
 
             IReadOnlyList<Unit> squad = selection.Units;
@@ -240,23 +309,43 @@ namespace DoorToHeaven.Skills
                     continue;
                 }
 
-                if (skill.Kind == SkillKind.Heal)
+                switch (skill.Kind)
                 {
-                    if (SkillRules.IsHealNeighbor(user.GridPosition, ally.GridPosition)
-                        && ally.TryGetComponent(out Health health) && health.IsWounded)
-                    {
-                        results.Add(ally);
-                    }
-                }
-                else if (skill.Kind == SkillKind.Coordination)
-                {
-                    if (ally != user
-                        && ally.TryGetComponent(out UnitActionPoints points)
-                        && SkillRules.CanReceiveCoordination(points.Current, points.Max, IsOnOverwatch(ally), IsHunkered(ally))
-                        && TargetFinder.CanSee(grid, user, ally, skill.RangeInCells, sightBlockingLayers))
-                    {
-                        results.Add(ally);
-                    }
+                    case SkillKind.Heal:
+                        if (SkillRules.IsHealNeighbor(user.GridPosition, ally.GridPosition)
+                            && ally.TryGetComponent(out Health health) && health.IsWounded)
+                        {
+                            results.Add(ally);
+                        }
+                        break;
+                    case SkillKind.Coordination:
+                        if (ally != user
+                            && ally.TryGetComponent(out UnitActionPoints points)
+                            && SkillRules.CanReceiveCoordination(points.Current, points.Max, IsOnOverwatch(ally), IsHunkered(ally))
+                            && TargetFinder.CanSee(grid, user, ally, range, sightBlockingLayers))
+                        {
+                            results.Add(ally);
+                        }
+                        break;
+                    case SkillKind.Shield:
+                        if (ally == user || TargetFinder.CanSee(grid, user, ally, range, sightBlockingLayers))
+                        {
+                            results.Add(ally);
+                        }
+                        break;
+                    case SkillKind.FieldTriage:
+                        if (SkillRules.IsWithinArea(user.GridPosition, ally.GridPosition, range)
+                            && ally.TryGetComponent(out Health wounded) && wounded.IsWounded)
+                        {
+                            results.Add(ally);
+                        }
+                        break;
+                    case SkillKind.Rally:
+                        if (SkillRules.IsWithinArea(user.GridPosition, ally.GridPosition, range))
+                        {
+                            results.Add(ally);
+                        }
+                        break;
                 }
             }
         }
@@ -294,7 +383,9 @@ namespace DoorToHeaven.Skills
         {
             skillAction?.actionMap.Enable();
             selection.SelectionChanged += OnSelectionChanged;
-            targeting.SuppressionConfirmed += OnSuppressionConfirmed;
+            targeting.SkillTargetConfirmed += OnSkillTargetConfirmed;
+            targeting.ShotConfirmed += OnShotConfirmed;
+            targeting.AimEnded += OnAimEnded;
             if (moveController != null)
             {
                 moveController.AssaultMoveStarted += OnAssaultMoveStarted;
@@ -309,7 +400,9 @@ namespace DoorToHeaven.Skills
         private void OnDisable()
         {
             selection.SelectionChanged -= OnSelectionChanged;
-            targeting.SuppressionConfirmed -= OnSuppressionConfirmed;
+            targeting.SkillTargetConfirmed -= OnSkillTargetConfirmed;
+            targeting.ShotConfirmed -= OnShotConfirmed;
+            targeting.AimEnded -= OnAimEnded;
             if (moveController != null)
             {
                 moveController.AssaultMoveStarted -= OnAssaultMoveStarted;
@@ -339,16 +432,8 @@ namespace DoorToHeaven.Skills
                 }
             }
 
-            if (skillAction.WasPressedThisFrame())
+            if (HandleSkillKey(skillAction, UnitSkills.ClassSlot) || HandleSkillKey(specialSkillAction, UnitSkills.SpecialSlot))
             {
-                if (IsChoosing)
-                {
-                    CancelSkill();
-                }
-                else if (!TryStartSkill() && SelectedUnitSkills != null)
-                {
-                    Debug.Log(LogPrefix + $"{SelectedUnitSkills.Skill.DisplayName} est indisponible pour le moment.", this);
-                }
                 return;
             }
 
@@ -388,10 +473,40 @@ namespace DoorToHeaven.Skills
             }
         }
 
-        private void BeginChoice(Unit unit, SkillData skill)
+        /// <summary>Touche d'une compétence : annule le choix en cours, sinon commence la compétence. Vrai si la touche a servi.</summary>
+        private bool HandleSkillKey(InputAction action, int slot)
+        {
+            if (action == null || !action.WasPressedThisFrame())
+            {
+                return false;
+            }
+            if (IsChoosing)
+            {
+                CancelSkill();
+            }
+            else if (!TryStartSkill(slot) && SelectedUnitSkills != null && SelectedUnitSkills.GetSkill(slot) != null)
+            {
+                Debug.Log(LogPrefix + $"{SelectedUnitSkills.GetSkill(slot).DisplayName} est indisponible pour le moment.", this);
+            }
+            return true;
+        }
+
+        private bool StartSkillAiming(AimPurpose purpose, UnitSkills skills, int slot, int secondary)
+        {
+            aimingSlot = slot;
+            if (targeting.TryStartSkillAiming(purpose, skills.GetSkill(slot), skills.GetPower(slot), secondary))
+            {
+                return true;
+            }
+            aimingSlot = -1;
+            return false;
+        }
+
+        private void BeginChoice(Unit unit, SkillData skill, int slot)
         {
             User = unit;
             ChoosingSkill = skill;
+            userSlot = slot;
             candidates.Clear();
         }
 
@@ -405,6 +520,7 @@ namespace DoorToHeaven.Skills
 
             User = null;
             ChoosingSkill = null;
+            userSlot = -1;
             candidates.Clear();
             healMoveAvailable = false;
             pendingSkillMoveMovement = null;
@@ -434,6 +550,11 @@ namespace DoorToHeaven.Skills
             pendingAssaultMovement = null;
         }
 
+        private void OnAimEnded()
+        {
+            aimingSlot = -1;
+        }
+
         /// <summary>Soins : le soigneur se rapproche (1 point, dépensé par le déplacement) ; un seul déplacement possible.</summary>
         private void OnSkillMoveStarted(Unit unit)
         {
@@ -454,12 +575,13 @@ namespace DoorToHeaven.Skills
         private void OnAssaultMoveStarted(Unit unit)
         {
             SkillData skill = ChoosingSkill;
+            int slot = userSlot;
             if (unit == null || unit != User || skill == null || skill.Kind != SkillKind.AssaultMove)
             {
                 return;
             }
 
-            PaySkill(unit, skill);
+            PaySkill(unit, skill, slot);
             pendingAssaultUnit = unit;
             pendingAssaultMovement = unit.GetComponent<UnitMovement>();
             EndChoice();
@@ -493,30 +615,126 @@ namespace DoorToHeaven.Skills
             }
         }
 
-        private void OnSuppressionConfirmed(Unit shooter, Unit target)
+        /// <summary>Emplacement de la compétence qui a ouvert la visée (en secours, le premier emplacement du type attendu).</summary>
+        private int ResolveAimingSlot(UnitSkills skills, SkillKind kind)
+        {
+            if (aimingSlot >= 0 && skills.GetSkill(aimingSlot) != null && skills.GetSkill(aimingSlot).Kind == kind)
+            {
+                return aimingSlot;
+            }
+            for (int slot = 0; slot < UnitSkills.SlotCount; slot++)
+            {
+                SkillData skill = skills.GetSkill(slot);
+                if (skill != null && skill.Kind == kind)
+                {
+                    return slot;
+                }
+            }
+            return -1;
+        }
+
+        /// <summary>Tir de suppression ou Analyse tactique confirmés sur une cible.</summary>
+        private void OnSkillTargetConfirmed(Unit shooter, Unit target, AimPurpose purpose)
         {
             if (shooter == null || target == null || !shooter.TryGetComponent(out UnitSkills skills))
             {
                 return;
             }
-            SkillData skill = skills.Skill;
-            if (skill == null || skill.Kind != SkillKind.Suppression || !skills.IsReady(CurrentTurn))
+            SkillKind kind = purpose == AimPurpose.Mark ? SkillKind.Mark : SkillKind.Suppression;
+            int slot = ResolveAimingSlot(skills, kind);
+            if (slot < 0 || !skills.IsReady(slot, CurrentTurn))
             {
                 return;
             }
+            SkillData skill = skills.GetSkill(slot);
+            int power = skills.GetPower(slot);
+
+            if (kind == SkillKind.Mark)
+            {
+                PaySkill(shooter, skill, slot);
+                UnitBuffs.GetOrAdd(target).Apply(BuffType.Marked, power, skill.SecondaryPower, skill.DurationTurns, skill.DisplayName);
+                Debug.Log(LogPrefix + $"{shooter.DisplayName} analyse {target.DisplayName} : +{power} % pour toucher contre lui.", this);
+                SkillUsed?.Invoke(shooter, target, skill, power);
+                return;
+            }
+
             if (!target.TryGetComponent(out UnitSuppression suppression))
             {
                 Debug.LogWarning(LogPrefix + $"{target.DisplayName} ne peut pas être mis sous suppression (composant UnitSuppression absent).", target);
                 return;
             }
-
-            PaySkill(shooter, skill);
-            suppression.Apply(skill.Power, shooter);
-            Debug.Log(LogPrefix + $"{shooter.DisplayName} met {target.DisplayName} sous suppression (−{skill.Power} % pour toucher).", this);
-            SkillUsed?.Invoke(shooter, target, skill, skill.Power);
+            PaySkill(shooter, skill, slot);
+            suppression.Apply(power, shooter);
+            Debug.Log(LogPrefix + $"{shooter.DisplayName} met {target.DisplayName} sous suppression (−{power} % pour toucher).", this);
+            SkillUsed?.Invoke(shooter, target, skill, power);
         }
 
-        /// <summary>Soins ou Coordination : clic gauche sur un allié entouré en vert.</summary>
+        /// <summary>Tir ajusté : le tir part (ShotController, sans dépenser de point) ; la compétence est payée ici.</summary>
+        private void OnShotConfirmed(ShotPrediction prediction)
+        {
+            if (targeting.Purpose != AimPurpose.AimedShot || prediction == null || prediction.Shooter == null
+                || !prediction.Shooter.TryGetComponent(out UnitSkills skills))
+            {
+                return;
+            }
+            int slot = ResolveAimingSlot(skills, SkillKind.AimedShot);
+            if (slot < 0)
+            {
+                return;
+            }
+            SkillData skill = skills.GetSkill(slot);
+            PaySkill(prediction.Shooter, skill, slot);
+            Debug.Log(LogPrefix + $"{prediction.Shooter.DisplayName} : {skill.DisplayName} sur {prediction.Target.DisplayName}.", this);
+            SkillUsed?.Invoke(prediction.Shooter, prediction.Target, skill, 0);
+        }
+
+        /// <summary>Compétences à effet immédiat : Soins d'urgence, Kel'no'reem, Cri de guerre, Second souffle.</summary>
+        private void ApplyInstantSkill(Unit user, UnitSkills skills, int slot)
+        {
+            SkillData skill = skills.GetSkill(slot);
+            int power = skills.GetPower(slot);
+            int effect = 0;
+            switch (skill.Kind)
+            {
+                case SkillKind.FieldTriage:
+                    CollectCandidates(user, skill, scratchCandidates);
+                    for (int i = 0; i < scratchCandidates.Count; i++)
+                    {
+                        if (scratchCandidates[i].TryGetComponent(out Health health) && health.Heal(power) > 0)
+                        {
+                            effect++;
+                        }
+                    }
+                    Debug.Log(LogPrefix + $"{user.DisplayName} : {skill.DisplayName}, {effect} soldat(s) soigné(s) de {power} points.", this);
+                    break;
+                case SkillKind.Meditation:
+                    effect = user.TryGetComponent(out Health own) ? own.Heal(power) : 0;
+                    UnitBuffs.GetOrAdd(user).Apply(BuffType.Defense, skill.SecondaryPower, 0, skill.DurationTurns, skill.DisplayName);
+                    Debug.Log(LogPrefix + $"{user.DisplayName} : {skill.DisplayName}, +{effect} points de vie et +{skill.SecondaryPower} de défense.", this);
+                    break;
+                case SkillKind.Rally:
+                    CollectCandidates(user, skill, scratchCandidates);
+                    for (int i = 0; i < scratchCandidates.Count; i++)
+                    {
+                        UnitBuffs.GetOrAdd(scratchCandidates[i]).Apply(BuffType.Aim, power, 0, skill.DurationTurns, skill.DisplayName);
+                    }
+                    effect = scratchCandidates.Count;
+                    Debug.Log(LogPrefix + $"{user.DisplayName} : {skill.DisplayName}, +{power} % pour toucher à {effect} soldat(s).", this);
+                    break;
+            }
+
+            PaySkill(user, skill, slot);
+            if (skill.Kind == SkillKind.SecondWind && user.TryGetComponent(out UnitActionPoints points))
+            {
+                // Les points sont rendus après le paiement : le maximum n'est jamais dépassé.
+                effect = points.Restore(power);
+                Debug.Log(LogPrefix + $"{user.DisplayName} : {skill.DisplayName}, +{effect} point(s) d'action.", this);
+            }
+            bool targetsSelf = skill.Kind == SkillKind.Meditation || skill.Kind == SkillKind.SecondWind;
+            SkillUsed?.Invoke(user, targetsSelf ? user : null, skill, effect);
+        }
+
+        /// <summary>Soins, Coordination ou Bouclier personnel : clic gauche sur un allié entouré en vert.</summary>
         private void TryApplyToClickedAlly()
         {
             if (pointerCamera == null)
@@ -538,31 +756,40 @@ namespace DoorToHeaven.Skills
 
             Unit user = User;
             SkillData skill = ChoosingSkill;
+            int slot = userSlot;
+            UnitSkills skills = user.GetComponent<UnitSkills>();
+            int power = skills != null && slot >= 0 ? skills.GetPower(slot) : skill.Power;
             int effect = 0;
             if (skill.Kind == SkillKind.Heal && clicked.TryGetComponent(out UnitDowned downed) && downed.CanBeRescued)
             {
                 // Soldat à terre : il se relève avec les points de la compétence.
-                effect = downed.Rescue(skill.Power, user) ? clicked.GetComponent<Health>().Current : 0;
+                effect = downed.Rescue(power, user) ? clicked.GetComponent<Health>().Current : 0;
                 Debug.Log(LogPrefix + $"{user.DisplayName} relève {clicked.DisplayName} : {effect} point(s) de vie.", this);
             }
             else if (skill.Kind == SkillKind.Heal && clicked.TryGetComponent(out Health health))
             {
-                effect = health.Heal(skill.Power);
+                effect = health.Heal(power);
                 Debug.Log(LogPrefix + $"{user.DisplayName} soigne {clicked.DisplayName} : +{effect} points de vie.", this);
             }
             else if (skill.Kind == SkillKind.Coordination && clicked.TryGetComponent(out UnitActionPoints points))
             {
-                effect = points.Restore(skill.Power);
+                effect = points.Restore(power);
                 Debug.Log(LogPrefix + $"{user.DisplayName} coordonne {clicked.DisplayName} : +{effect} point d'action.", this);
             }
+            else if (skill.Kind == SkillKind.Shield)
+            {
+                UnitBuffs.GetOrAdd(clicked).Apply(BuffType.Defense, power, 0, skill.DurationTurns, skill.DisplayName);
+                effect = power;
+                Debug.Log(LogPrefix + $"{user.DisplayName} protège {clicked.DisplayName} : +{power} de défense.", this);
+            }
 
-            PaySkill(user, skill);
+            PaySkill(user, skill, slot);
             EndChoice();
             SkillUsed?.Invoke(user, clicked, skill, effect);
         }
 
         /// <summary>Dépense le coût de la compétence et note son utilisation (début du repos).</summary>
-        private void PaySkill(Unit user, SkillData skill)
+        private void PaySkill(Unit user, SkillData skill, int slot)
         {
             if (skill.ActionPointCost > 0 && user.TryGetComponent(out UnitActionPoints points))
             {
@@ -570,7 +797,7 @@ namespace DoorToHeaven.Skills
             }
             if (user.TryGetComponent(out UnitSkills skills))
             {
-                skills.MarkUsed(CurrentTurn);
+                skills.MarkUsed(slot >= 0 ? slot : Mathf.Max(0, skills.FindSlot(skill)), CurrentTurn);
             }
         }
 
@@ -644,6 +871,11 @@ namespace DoorToHeaven.Skills
             {
                 Debug.LogError(LogPrefix + $"Action \"{ActionMapName}/Skill\" introuvable : la touche 6 ne fonctionnera pas.", this);
                 return false;
+            }
+            specialSkillAction = map.FindAction("Skill2");
+            if (specialSkillAction == null)
+            {
+                Debug.LogWarning(LogPrefix + $"Action \"{ActionMapName}/Skill2\" introuvable : la touche 8 ne fonctionnera pas (le bouton reste utilisable).", this);
             }
             cancelAction = map.FindAction("Cancel", true);
             selectAction = map.FindAction("Select", true);

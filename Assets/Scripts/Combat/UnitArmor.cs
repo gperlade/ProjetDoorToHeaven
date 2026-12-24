@@ -23,8 +23,8 @@ namespace DoorToHeaven.Combat
 
         public ArmorData Data => armor;
 
-        /// <summary>Points d'armure au début de la mission.</summary>
-        public int Max => armor != null ? armor.ArmorPoints : 0;
+        /// <summary>Points d'armure au début de la mission (compétences de l'arbre comprises, seulement avec une armure).</summary>
+        public int Max => armor != null ? Mathf.Max(0, armor.ArmorPoints + Skills.UnitPerks.Get(this, Skills.PerkType.Armor)) : 0;
 
         /// <summary>Points d'armure restants.</summary>
         public int Current => current < 0 ? Max : Mathf.Min(current, Max);

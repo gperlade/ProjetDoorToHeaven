@@ -10,6 +10,12 @@ namespace DoorToHeaven.Combat
         AssaultShot,
 
         /// <summary>Tir de suppression du Jaffa : pas de jet ni de dégâts, la cible subit un malus pour toucher.</summary>
-        Suppression
+        Suppression,
+
+        /// <summary>Tir ajusté (spécialisation, étape 37) : bonus de précision et de critique, payé par la compétence.</summary>
+        AimedShot,
+
+        /// <summary>Analyse tactique (spécialisation, étape 37) : pas de tir, la cible est analysée (bonus pour toucher contre elle).</summary>
+        Mark
     }
 }

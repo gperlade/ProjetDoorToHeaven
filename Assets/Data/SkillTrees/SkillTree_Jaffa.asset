@@ -1,0 +1,150 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70d0ce350311d1647940bc5f7cb151c6, type: 3}
+  m_Name: SkillTree_Jaffa
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Skills.SkillTreeData
+  specializationRank: 3
+  nodes:
+  - id: jaffa_r1_force
+    displayName: Force du guerrier
+    description: +2 PV.
+    rank: 1
+    branch: 0
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 1
+      value: 2
+      skill: 0
+  - id: jaffa_r1_lance
+    displayName: "Ma\xEEtrise de la lance"
+    description: "+5 % de pr\xE9cision."
+    rank: 1
+    branch: 0
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 0
+      value: 5
+      skill: 0
+  - id: jaffa_r2_symbiote
+    displayName: Symbiote vigoureux
+    description: "+1 PV r\xE9cup\xE9r\xE9 au d\xE9but de chaque tour (2 au lieu de 1)."
+    rank: 2
+    branch: 0
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 10
+      value: 1
+      skill: 0
+  - id: jaffa_r2_ecrasante
+    displayName: "Suppression \xE9crasante"
+    description: "Tir de suppression : malus de la cible augment\xE9 de 10 % (\u221240 %)."
+    rank: 2
+    branch: 0
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 12
+      value: 10
+      skill: 2
+  - id: jaffa_r3_gardien
+    displayName: Gardien
+    description: "Sp\xE9cialisation : le rempart de l'escouade. Donne Kel'no'reem (touche 8) : une m\xE9ditation qui soigne et prot\xE8ge."
+    rank: 3
+    branch: 1
+    activeSkill: {fileID: 11400000, guid: d96b712c9ef51e14780e9b48e5a40431, type: 2}
+    modifiers: []
+  - id: jaffa_r3_chef
+    displayName: Chef de guerre
+    description: "Sp\xE9cialisation : le meneur de guerriers. Donne Cri de guerre (touche 8) : de la pr\xE9cision en plus pour les soldats proches."
+    rank: 3
+    branch: 2
+    activeSkill: {fileID: 11400000, guid: 9b07dc91721dedc43ab45dc8b197707f, type: 2}
+    modifiers: []
+  - id: jaffa_r4_cuirasse
+    displayName: "Cuirasse renforc\xE9e"
+    description: "+1 point d'armure (si une armure est port\xE9e)."
+    rank: 4
+    branch: 1
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 7
+      value: 1
+      skill: 0
+  - id: jaffa_r4_endurci
+    displayName: Endurci
+    description: "+10 en d\xE9fense : les tirs ennemis contre lui ont \u221210 % pour toucher."
+    rank: 4
+    branch: 1
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 6
+      value: 10
+      skill: 0
+  - id: jaffa_r4_voix
+    displayName: Voix du Prima
+    description: 'Cri de guerre : +5 % pour toucher en plus (+15 %).'
+    rank: 4
+    branch: 2
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 12
+      value: 5
+      skill: 8
+  - id: jaffa_r4_charge
+    displayName: Charge
+    description: "+1 case de d\xE9placement."
+    rank: 4
+    branch: 2
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 2
+      value: 1
+      skill: 0
+  - id: jaffa_r5_inebranlable
+    displayName: "In\xE9branlable"
+    description: "\xC0 terre, tient 2 tours de plus avant de mourir."
+    rank: 5
+    branch: 1
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 16
+      value: 2
+      skill: 0
+  - id: jaffa_r5_meditation
+    displayName: "M\xE9ditation profonde"
+    description: 'Kel''no''reem : +2 points de vie rendus (5 au lieu de 3).'
+    rank: 5
+    branch: 1
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 12
+      value: 2
+      skill: 7
+  - id: jaffa_r5_exemple
+    displayName: Exemple vivant
+    description: 'Cri de guerre : +1 utilisation par mission (3 au lieu de 2).'
+    rank: 5
+    branch: 2
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 14
+      value: 1
+      skill: 8
+  - id: jaffa_r5_frappe
+    displayName: Frappe du guerrier
+    description: "+1 d\xE9g\xE2t \xE0 chaque tir r\xE9ussi."
+    rank: 5
+    branch: 2
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 5
+      value: 1
+      skill: 0

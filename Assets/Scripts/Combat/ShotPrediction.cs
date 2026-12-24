@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using DoorToHeaven.Grid;
+using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
 using UnityEngine;
 
@@ -11,7 +12,17 @@ namespace DoorToHeaven.Combat
     /// </summary>
     public sealed class ShotPrediction
     {
+        /// <summary>Nom du malus de défense dû aux compétences de l'arbre de la cible (étape 37).</summary>
+        public const string DefenseLabel = "Défense";
+
         private readonly List<HitModifier> modifiers = new List<HitModifier>();
+        private readonly List<HitModifier> extraModifiers = new List<HitModifier>();
+        private readonly List<ActiveBuff> buffScratch = new List<ActiveBuff>();
+
+        // Tir ajusté (étape 37) : bonus du tir en cours de visée.
+        private int shotBonusAim;
+        private int shotBonusCritical;
+        private string shotBonusLabel;
 
         public Unit Shooter { get; private set; }
         public Unit Target { get; private set; }
@@ -36,6 +47,22 @@ namespace DoorToHeaven.Combat
         public IReadOnlyList<HitModifier> Modifiers => modifiers;
 
         /// <summary>Recalcule la prévision pour un tireur et une cible placés sur la grille.</summary>
+        /// <summary>Bonus d'une compétence de tir (Tir ajusté) : précision et critique en plus, jusqu'à ClearShotBonus.</summary>
+        internal void SetShotBonus(int aim, int critical, string label)
+        {
+            shotBonusAim = aim;
+            shotBonusCritical = critical;
+            shotBonusLabel = label;
+        }
+
+        /// <summary>Retire le bonus de la compétence de tir.</summary>
+        internal void ClearShotBonus()
+        {
+            shotBonusAim = 0;
+            shotBonusCritical = 0;
+            shotBonusLabel = null;
+        }
+
         internal void Compute(TacticalGrid grid, Unit shooter, Combatant shooterCombat, Unit target)
         {
             ComputeAt(grid, shooter, shooterCombat, target, target.GridPosition, 0);
@@ -67,13 +94,69 @@ namespace DoorToHeaven.Combat
                 closeRangeBonus = weapon.GetCloseRangeBonus(offset.magnitude / grid.CellSize);
             }
 
+            int bonusCritical = CollectSkillModifiers(shooter, target);
             HitChance = HitChanceCalculator.Calculate(shooterCombat.Aim, TargetCover, heightAboveTarget, modifiers, reactionPenalty,
-                hunkerBonus, weaponAimModifier, weapon != null ? weapon.DisplayName : null, closeRangeBonus, UnitSuppression.GetPenalty(shooter));
+                hunkerBonus, weaponAimModifier, weapon != null ? weapon.DisplayName : null, closeRangeBonus, UnitSuppression.GetPenalty(shooter),
+                extraModifiers);
 
-            MinDamage = weapon != null ? weapon.MinDamage : 0;
-            MaxDamage = weapon != null ? weapon.MaxDamage : 0;
-            CriticalChance = weapon != null ? weapon.CriticalChance : 0;
+            // Compétences de l'arbre du tireur (étape 37) : dégâts et critique en plus.
+            int bonusDamage = UnitPerks.Get(shooter, PerkType.Damage);
+            MinDamage = weapon != null ? weapon.MinDamage + bonusDamage : 0;
+            MaxDamage = weapon != null ? weapon.MaxDamage + bonusDamage : 0;
+            CriticalChance = weapon != null ? Mathf.Clamp(weapon.CriticalChance + bonusCritical, 0, 100) : 0;
             CriticalBonusDamage = weapon != null ? weapon.CriticalBonusDamage : 0;
+        }
+
+        /// <summary>
+        /// Bonus et malus des compétences (étape 37), rangés dans extraModifiers : Tir ajusté, Cri de guerre du tireur,
+        /// Analyse tactique sur la cible, défense de la cible (arbre, Bouclier personnel, Kel'no'reem).
+        /// Retourne le critique en plus (arbre du tireur, flanc, Tir ajusté, Analyse tactique).
+        /// </summary>
+        private int CollectSkillModifiers(Unit shooter, Unit target)
+        {
+            extraModifiers.Clear();
+            int critical = UnitPerks.Get(shooter, PerkType.CriticalChance) + shotBonusCritical;
+            if (IsTargetFlanked)
+            {
+                critical += UnitPerks.Get(shooter, PerkType.FlankCritical);
+            }
+            if (shotBonusAim != 0)
+            {
+                extraModifiers.Add(new HitModifier(string.IsNullOrEmpty(shotBonusLabel) ? "Compétence" : shotBonusLabel, shotBonusAim));
+            }
+            if (shooter != null && shooter.TryGetComponent(out UnitBuffs shooterBuffs))
+            {
+                shooterBuffs.GetActive(buffScratch);
+                for (int i = 0; i < buffScratch.Count; i++)
+                {
+                    if (buffScratch[i].Type == BuffType.Aim)
+                    {
+                        extraModifiers.Add(new HitModifier(buffScratch[i].Label, buffScratch[i].Value));
+                    }
+                }
+            }
+            int defense = UnitPerks.Get(target, PerkType.Defense);
+            if (defense != 0)
+            {
+                extraModifiers.Add(new HitModifier(DefenseLabel, -defense));
+            }
+            if (target != null && target.TryGetComponent(out UnitBuffs targetBuffs))
+            {
+                targetBuffs.GetActive(buffScratch);
+                for (int i = 0; i < buffScratch.Count; i++)
+                {
+                    if (buffScratch[i].Type == BuffType.Defense)
+                    {
+                        extraModifiers.Add(new HitModifier(buffScratch[i].Label, -buffScratch[i].Value));
+                    }
+                    else if (buffScratch[i].Type == BuffType.Marked)
+                    {
+                        extraModifiers.Add(new HitModifier(buffScratch[i].Label, buffScratch[i].Value));
+                        critical += buffScratch[i].Secondary;
+                    }
+                }
+            }
+            return critical;
         }
     }
 }

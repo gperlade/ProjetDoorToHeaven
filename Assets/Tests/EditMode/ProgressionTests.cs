@@ -68,6 +68,31 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
+        public void GrantExperience_AddsXp_PromotesAndIgnoresTheDead()
+        {
+            ProgressionRules rules = Rules();
+            CampaignState state = NewState();
+            SoldierRecord soldier = state.soldiers[0];
+
+            Assert.AreEqual(0, CampaignProgression.GrantExperience(soldier, 10, rules), "10 XP : pas encore 1re classe (20).");
+            Assert.AreEqual(10, soldier.xp);
+            Assert.AreEqual(1, CampaignProgression.GrantExperience(soldier, 10, rules), "20 XP : promotion.");
+            Assert.AreEqual(1, soldier.rank);
+            Assert.AreEqual(1, CampaignProgression.GetPendingChoices(soldier), "La compétence reste à choisir.");
+            Assert.AreEqual(2, CampaignProgression.GrantExperience(soldier, 100, rules), "120 XP : deux grades d'un coup.");
+            Assert.AreEqual(3, soldier.rank);
+
+            Assert.AreEqual(0, CampaignProgression.GrantExperience(soldier, 0, rules));
+            Assert.AreEqual(0, CampaignProgression.GrantExperience(soldier, -50, rules), "Jamais de perte d'XP.");
+            Assert.AreEqual(120, soldier.xp);
+
+            SoldierRecord dead = state.soldiers[1];
+            dead.status = SoldierStatus.Dead;
+            Assert.AreEqual(0, CampaignProgression.GrantExperience(dead, 50, rules));
+            Assert.AreEqual(0, dead.xp, "Un mort ne gagne rien.");
+        }
+
+        [Test]
         public void MissionResult_GivesXpToSurvivors_AndPromotes()
         {
             ProgressionRules rules = Rules();

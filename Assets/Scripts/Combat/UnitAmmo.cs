@@ -30,7 +30,10 @@ namespace DoorToHeaven.Combat
                 {
                     combatant = GetComponent<Combatant>();
                 }
-                return combatant != null && combatant.Weapon != null ? combatant.Weapon.MagazineSize : 1;
+                // Compétences de l'arbre (étape 37) : munitions en plus.
+                return combatant != null && combatant.Weapon != null
+                    ? Mathf.Max(1, combatant.Weapon.MagazineSize + Skills.UnitPerks.Get(this, Skills.PerkType.Ammo))
+                    : 1;
             }
         }
 

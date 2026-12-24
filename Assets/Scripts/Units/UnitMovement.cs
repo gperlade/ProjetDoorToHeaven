@@ -39,7 +39,8 @@ namespace DoorToHeaven.Units
         public event Action<UnitMovement, GridPosition> CellReached;
 
         public Unit Unit => unit;
-        public int MovementRange => movementRange;
+        /// <summary>Cases parcourues avec une action, compétences de l'arbre comprises (étape 37).</summary>
+        public int MovementRange => Mathf.Max(1, movementRange + Skills.UnitPerks.Get(this, Skills.PerkType.Mobility));
 
         /// <summary>Vrai du début à la fin du déplacement, pauses comprises.</summary>
         public bool IsMoving { get; private set; }

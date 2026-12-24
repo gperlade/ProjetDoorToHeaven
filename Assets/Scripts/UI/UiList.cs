@@ -13,7 +13,7 @@ namespace DoorToHeaven.UI
     {
         /// <summary>Ajoute une ligne copiée du modèle. Un bouton sans action (null) est caché.</summary>
         public static PersonnelRow AddRow(List<GameObject> lines, PersonnelRow template, RectTransform parent, string text,
-            UnityAction primary, UnityAction secondary, UnityAction tertiary = null)
+            UnityAction primary, UnityAction secondary, UnityAction tertiary = null, UnityAction fourth = null)
         {
             if (template == null || parent == null)
             {
@@ -28,6 +28,7 @@ namespace DoorToHeaven.UI
             SetupButton(row.PrimaryButton, primary);
             SetupButton(row.SecondaryButton, secondary);
             SetupButton(row.TertiaryButton, tertiary);
+            SetupButton(row.FourthButton, fourth);
             if (primary == null && secondary == null && row.Label != null)
             {
                 // Ligne sans bouton : le texte prend toute la largeur.

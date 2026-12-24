@@ -14,9 +14,9 @@ namespace DoorToHeaven.Units
     }
 
     /// <summary>
-    /// Une promotion (étape 34) : améliorations automatiques propres à la classe et choix d'une compétence parmi deux
-    /// (une active, une passive). Les compétences sont pour l'instant des emplacements réservés, sans effet
-    /// (« comp_active_soldat_1 ») : l'arbre de compétences viendra plus tard.
+    /// Une promotion (étape 34) : améliorations automatiques propres à la classe (points de vie, précision).
+    /// Les deux compétences proposées ici sont des emplacements réservés sans effet (« comp_active_soldat_1 »), utilisés
+    /// seulement par une classe sans arbre de compétences (étape 37 : SkillTreeData).
     /// </summary>
     [System.Serializable]
     public struct PromotionStep
@@ -63,8 +63,10 @@ namespace DoorToHeaven.Units
         [SerializeField] private SoldierOrigin origin = SoldierOrigin.Earth;
         [Tooltip("Catégories d'armes que cette classe peut porter (préparation de l'équipe, étape 31).")]
         [SerializeField] private WeaponCategory[] allowedWeaponCategories = System.Array.Empty<WeaponCategory>();
-        [Tooltip("Promotions de la classe (étape 34), dans l'ordre : 2e grade, 3e grade… Améliorations et compétences proposées.")]
+        [Tooltip("Promotions de la classe (étape 34), dans l'ordre : 2e grade, 3e grade… Améliorations (et compétences réservées sans arbre).")]
         [SerializeField] private PromotionStep[] promotions = System.Array.Empty<PromotionStep>();
+        [Tooltip("Arbre de compétences de la classe (étape 37, Assets/Data/SkillTrees/). Vide : compétences réservées de l'étape 34.")]
+        [SerializeField] private SkillTreeData skillTree;
 
         public string DisplayName => displayName;
         public int MaxHealth => maxHealth;
@@ -75,6 +77,13 @@ namespace DoorToHeaven.Units
         public SoldierOrigin Origin => origin;
         public WeaponCategory[] AllowedWeaponCategories => allowedWeaponCategories;
         public PromotionStep[] Promotions => promotions;
+        public SkillTreeData SkillTree => skillTree;
+
+        /// <summary>Arbre de compétences appliqué par les outils d'éditeur.</summary>
+        public void SetSkillTree(SkillTreeData tree)
+        {
+            skillTree = tree;
+        }
 
         /// <summary>Promotions appliquées par les outils d'éditeur.</summary>
         public void SetPromotions(PromotionStep[] steps)

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8be7baea3be2e4147a75acc06d8a1349, type: 3}
+  m_Name: Skill_PersonalShield
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Skills.SkillData
+  displayName: Bouclier personnel
+  kind: 6
+  actionPointCost: 1
+  cooldownTurns: 3
+  usesPerMission: 0
+  power: 25
+  rangeInCells: 6
+  secondaryPower: 0
+  durationTurns: 1
+  description: "Un champ de force prot\xE8ge un alli\xE9 en vue \xE0 6 cases ou moins, ou soi-m\xEAme : les tirs contre lui ont \u221225 % pour toucher jusqu'au d\xE9but du prochain tour."

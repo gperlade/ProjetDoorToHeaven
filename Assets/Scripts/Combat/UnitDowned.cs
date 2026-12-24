@@ -42,7 +42,8 @@ namespace DoorToHeaven.Combat
         /// <summary>Vrai si le soldat est tombé à terre pendant la mission (même s'il a été secouru ensuite).</summary>
         public bool WasDowned { get; private set; }
 
-        public int BleedOutTurns => bleedOutTurns;
+        /// <remarks>Les compétences de l'arbre (étape 37) en ajoutent.</remarks>
+        public int BleedOutTurns => Mathf.Max(1, bleedOutTurns + Skills.UnitPerks.Get(this, Skills.PerkType.BleedOut));
 
         private void Awake()
         {
@@ -107,10 +108,10 @@ namespace DoorToHeaven.Combat
                 Die();
                 return;
             }
-            timer.Start(bleedOutTurns);
+            timer.Start(BleedOutTurns);
             unit.SetDowned(true);
             elimination?.LieDown();
-            Debug.Log(LogPrefix + $"{unit.DisplayName} est à terre : {bleedOutTurns} tour(s) pour le secourir.", this);
+            Debug.Log(LogPrefix + $"{unit.DisplayName} est à terre : {BleedOutTurns} tour(s) pour le secourir.", this);
             Changed?.Invoke(this);
         }
 

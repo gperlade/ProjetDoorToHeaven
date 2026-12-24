@@ -37,6 +37,8 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color SecondaryButtonColor = new Color(0.22f, 0.24f, 0.27f, 0.95f);
         private static readonly Color DemolishButtonColor = new Color(0.45f, 0.14f, 0.10f, 0.95f);
         private static readonly Color PromotionButtonColor = new Color(0.55f, 0.40f, 0.10f, 0.95f);
+        // Violet : réservé aux outils de test provisoires, pour les distinguer des vrais boutons du jeu.
+        private static readonly Color DebugButtonColor = new Color(0.38f, 0.18f, 0.48f, 0.95f);
         private static readonly Color ActiveSpeedColor = new Color(0.85f, 0.62f, 0.18f, 0.95f);
 
         /// <summary>
@@ -233,6 +235,8 @@ namespace DoorToHeaven.EditorTools
                 classData.SetPromotions(CreateDefaultPromotions(classData.name));
                 EditorUtility.SetDirty(classData);
             }
+            // Arbres de compétences des classes (étape 37).
+            SkillTreesBuilder.EnsureSkillTrees(classes);
             AssetDatabase.SaveAssets();
         }
 
@@ -758,7 +762,8 @@ namespace DoorToHeaven.EditorTools
             CombatTestSceneBuilder.StretchInParent(soldiersHeader.rectTransform, Vector2.zero, Vector2.zero);
             RectTransform soldiersContent = CreateScrollList("SoldiersScroll", soldiersPage, uiLayer, new Vector2(0f, 0f), new Vector2(0f, -84f));
             PersonnelRow soldierRow = CreatePersonnelRow("SoldierRowTemplate", soldiersContent, uiLayer, font, rowColor,
-                "RENOMMER", SecondaryButtonColor, "RENVOYER", DemolishButtonColor, 96f, 20, "PROMOTION", PromotionButtonColor);
+                "RENOMMER", SecondaryButtonColor, "RENVOYER", DemolishButtonColor, 96f, 20, "PROMOTION", PromotionButtonColor,
+                "FICHE", MenuButtonColor);
             Text soldiersLine = CreateListLine("SoldiersLineTemplate", soldiersContent, uiLayer, font);
 
             // --- Onglet RECRUTEMENT ---
@@ -799,20 +804,23 @@ namespace DoorToHeaven.EditorTools
             promotionRect.SetParent(windowRect, false);
             CombatTestSceneBuilder.StretchInParent(promotionRect, Vector2.zero, Vector2.zero);
             promotion.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.5f);
+            // Étape 37 : plus grande, pour la description des deux choix de l'arbre (spécialisation comprise).
             RectTransform promotionBox = CombatTestSceneBuilder.CreateUiPanel("PromotionDialogBox", promotionRect, uiLayer, center, Vector2.zero,
-                new Vector2(900f, 460f), OverlayColor);
+                new Vector2(1100f, 640f), OverlayColor);
             Text promotionTitle = CombatTestSceneBuilder.CreateUiText("PromotionTitle", promotionBox, uiLayer, font, 32, FontStyle.Bold, TextAnchor.UpperCenter, "PROMOTION");
             CombatTestSceneBuilder.StretchInParent(promotionTitle.rectTransform, new Vector2(30f, 0f), new Vector2(-30f, -22f));
-            Text promotionMessage = CombatTestSceneBuilder.CreateUiText("PromotionMessage", promotionBox, uiLayer, font, 24, FontStyle.Normal, TextAnchor.UpperCenter, string.Empty);
+            Text promotionMessage = CombatTestSceneBuilder.CreateUiText("PromotionMessage", promotionBox, uiLayer, font, 22, FontStyle.Normal, TextAnchor.UpperCenter, string.Empty);
             promotionMessage.horizontalOverflow = HorizontalWrapMode.Wrap;
             CombatTestSceneBuilder.StretchInParent(promotionMessage.rectTransform, new Vector2(40f, 190f), new Vector2(-40f, -76f));
             Button activeChoice = CombatTestSceneBuilder.CreateUiButton("ActiveChoiceButton", promotionBox, uiLayer, font, new Vector2(0.5f, 0f),
-                new Vector2(-210f, 100f), new Vector2(390f, 80f), MenuButtonColor, "ACTIVE", out _, 24);
+                new Vector2(-245f, 100f), new Vector2(460f, 80f), MenuButtonColor, "ACTIVE", out _, 24);
             Button passiveChoice = CombatTestSceneBuilder.CreateUiButton("PassiveChoiceButton", promotionBox, uiLayer, font, new Vector2(0.5f, 0f),
-                new Vector2(210f, 100f), new Vector2(390f, 80f), MenuButtonColor, "PASSIVE", out _, 24);
+                new Vector2(245f, 100f), new Vector2(460f, 80f), MenuButtonColor, "PASSIVE", out _, 24);
             Button promotionLater = CombatTestSceneBuilder.CreateUiButton("PromotionLaterButton", promotionBox, uiLayer, font, new Vector2(0.5f, 0f),
                 new Vector2(0f, 22f), new Vector2(260f, 60f), SecondaryButtonColor, "PLUS TARD", out _, 22);
             promotion.SetActive(false);
+
+            SoldierSheetHud sheet = BuildSoldierSheet(root, windowRect, uiLayer, font, settings);
 
             recruitPage.gameObject.SetActive(false);
             window.SetActive(false);
@@ -823,7 +831,83 @@ namespace DoorToHeaven.EditorTools
             personnel.ConfigureLists(soldiersHeader, soldiersContent, soldierRow, soldiersLine, recruitHeader, candidates, candidateRow, candidatesLine, recruitMessage);
             personnel.ConfigureDialog(dialog, dialogMessage, nameInput, dialogConfirm, dialogCancel);
             personnel.ConfigurePromotion(promotion, promotionMessage, activeChoice, passiveChoice, promotionLater);
+            personnel.ConfigureSheet(sheet);
             return personnel;
+        }
+
+        /// <summary>
+        /// Fiche du soldat (étape 37), par-dessus la fenêtre PERSONNEL : identité et caractéristiques à gauche, arbre de compétences
+        /// à droite (cases créées à l'ouverture d'après un modèle), détail de la compétence cliquée et bouton CHOISIR en bas.
+        /// </summary>
+        private static SoldierSheetHud BuildSoldierSheet(Transform root, RectTransform windowRect, int uiLayer, Font font, CampaignSettings settings)
+        {
+            var center = new Vector2(0.5f, 0.5f);
+            var topLeft = new Vector2(0f, 1f);
+            var sheetRoot = new GameObject("SoldierSheet", typeof(RectTransform)) { layer = uiLayer };
+            var sheetRect = (RectTransform)sheetRoot.transform;
+            sheetRect.SetParent(windowRect, false);
+            CombatTestSceneBuilder.StretchInParent(sheetRect, Vector2.zero, Vector2.zero);
+            sheetRoot.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.55f);
+            RectTransform box = CombatTestSceneBuilder.CreateUiPanel("SoldierSheetBox", sheetRect, uiLayer, center, Vector2.zero,
+                new Vector2(1500f, 920f), OverlayColor);
+
+            Text title = CombatTestSceneBuilder.CreateUiText("SheetTitle", box, uiLayer, font, 34, FontStyle.Bold, TextAnchor.UpperLeft, "FICHE");
+            CombatTestSceneBuilder.StretchInParent(title.rectTransform, new Vector2(30f, 0f), new Vector2(-520f, -24f));
+            Button close = CombatTestSceneBuilder.CreateUiButton("SheetCloseButton", box, uiLayer, font, new Vector2(1f, 1f),
+                new Vector2(-24f, -20f), new Vector2(200f, 56f), SecondaryButtonColor, "FERMER", out _, 22);
+            // Outil de test provisoire (à retirer avec SoldierSheetHud.ConfigureDebugXp) : +10 XP au soldat.
+            Button debugXp = CombatTestSceneBuilder.CreateUiButton("DebugXpButton", box, uiLayer, font, new Vector2(1f, 1f),
+                new Vector2(-240f, -20f), new Vector2(250f, 56f), DebugButtonColor, "+10 XP (TEST)", out _, 22);
+
+            // Colonne de gauche : identité, caractéristiques, équipement, compétences de la classe.
+            Text info = CombatTestSceneBuilder.CreateUiText("SheetInfo", box, uiLayer, font, 20, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            info.horizontalOverflow = HorizontalWrapMode.Wrap;
+            info.lineSpacing = 1.05f;
+            info.rectTransform.anchorMin = Vector2.zero;
+            info.rectTransform.anchorMax = new Vector2(0f, 1f);
+            info.rectTransform.pivot = topLeft;
+            info.rectTransform.offsetMin = new Vector2(30f, 30f);
+            info.rectTransform.offsetMax = new Vector2(470f, -96f);
+
+            // Arbre : à droite, sous le titre.
+            var treeArea = new GameObject("SkillTreeArea", typeof(RectTransform)) { layer = uiLayer };
+            var treeRect = (RectTransform)treeArea.transform;
+            treeRect.SetParent(box, false);
+            treeRect.anchorMin = topLeft;
+            treeRect.anchorMax = topLeft;
+            treeRect.pivot = topLeft;
+            treeRect.anchoredPosition = new Vector2(500f, -96f);
+            treeRect.sizeDelta = new Vector2(970f, 560f);
+
+            // Modèle d'une case : bouton coloré selon l'état, texte sur deux ou trois lignes, cadre clair quand elle est choisie.
+            Button node = CombatTestSceneBuilder.CreateUiButton("SkillNodeTemplate", treeRect, uiLayer, font, topLeft, Vector2.zero,
+                new Vector2(200f, 90f), new Color(0.22f, 0.23f, 0.26f, 1f), "Compétence", out Text nodeLabel, 17);
+            nodeLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+            nodeLabel.rectTransform.offsetMin = new Vector2(6f, 4f);
+            nodeLabel.rectTransform.offsetMax = new Vector2(-6f, -4f);
+            Outline outline = node.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(1f, 0.95f, 0.7f, 1f);
+            outline.effectDistance = new Vector2(4f, -4f);
+            outline.enabled = false;
+            Text rankLabel = CombatTestSceneBuilder.CreateUiText("RankLabelTemplate", treeRect, uiLayer, font, 19, FontStyle.Normal, TextAnchor.MiddleLeft, "Grade");
+            rankLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+
+            // En bas à droite : détail de la compétence cliquée et bouton CHOISIR.
+            Text details = CombatTestSceneBuilder.CreateUiText("SkillDetails", box, uiLayer, font, 20, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            details.horizontalOverflow = HorizontalWrapMode.Wrap;
+            details.rectTransform.anchorMin = Vector2.zero;
+            details.rectTransform.anchorMax = Vector2.zero;
+            details.rectTransform.pivot = Vector2.zero;
+            details.rectTransform.anchoredPosition = new Vector2(500f, 30f);
+            details.rectTransform.sizeDelta = new Vector2(690f, 200f);
+            Button choose = CombatTestSceneBuilder.CreateUiButton("ChooseSkillButton", box, uiLayer, font, new Vector2(1f, 0f),
+                new Vector2(-30f, 40f), new Vector2(260f, 70f), PromotionButtonColor, "CHOISIR", out _, 24);
+
+            sheetRoot.SetActive(false);
+            SoldierSheetHud sheet = root.gameObject.AddComponent<SoldierSheetHud>();
+            sheet.Configure(settings, sheetRoot, close, title, info, treeRect, node, rankLabel, details, choose);
+            sheet.ConfigureDebugXp(debugXp);
+            return sheet;
         }
 
         /// <summary>
@@ -1082,33 +1166,44 @@ namespace DoorToHeaven.EditorTools
         /// <summary>Modèle de ligne de liste : texte à gauche, un ou deux boutons à droite (secondLabel null : un seul bouton).</summary>
         private static PersonnelRow CreatePersonnelRow(string name, Transform parent, int uiLayer, Font font, Color color,
             string firstLabel, Color firstColor, string secondLabel, Color secondColor, float height = 52f, int fontSize = 22,
-            string thirdLabel = null, Color thirdColor = default)
+            string thirdLabel = null, Color thirdColor = default, string fourthLabel = null, Color fourthColor = default)
         {
             RectTransform row = CombatTestSceneBuilder.CreateUiPanel(name, parent, uiLayer, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1200f, height), color);
             row.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
             Text label = CombatTestSceneBuilder.CreateUiText("Label", row, uiLayer, font, fontSize, FontStyle.Normal, TextAnchor.MiddleLeft, "—");
             label.horizontalOverflow = HorizontalWrapMode.Wrap; // texte long : sur deux lignes plutôt que sous les boutons
-            float labelRight = thirdLabel != null ? -580f : secondLabel != null ? -390f : -250f;
+            // Quatre boutons (étape 37 : FICHE) : boutons plus étroits pour laisser de la place au texte.
+            bool four = fourthLabel != null && thirdLabel != null && secondLabel != null;
+            float buttonWidth = four ? 150f : 180f;
+            float step = buttonWidth + 10f;
+            float labelRight = four ? -(10f + 4f * step) : thirdLabel != null ? -580f : secondLabel != null ? -390f : -250f;
             CombatTestSceneBuilder.StretchInParent(label.rectTransform, new Vector2(16f, 0f), new Vector2(labelRight, 0f));
+            Button fourth = null;
+            if (four)
+            {
+                // Quatrième bouton (FICHE), juste à gauche de RENOMMER ; PROMOTION reste le plus à gauche.
+                fourth = CombatTestSceneBuilder.CreateUiButton("FourthButton", row, uiLayer, font, new Vector2(1f, 0.5f),
+                    new Vector2(-10f - 2f * step, 0f), new Vector2(buttonWidth, 42f), fourthColor, fourthLabel, out _, 18);
+            }
             Button third = null;
             if (thirdLabel != null)
             {
-                // Troisième bouton à gauche des deux autres (PROMOTION, étape 34) ; caché quand il n'a rien à faire.
+                // Troisième bouton à gauche des autres (PROMOTION, étape 34) ; caché quand il n'a rien à faire.
                 third = CombatTestSceneBuilder.CreateUiButton("ThirdButton", row, uiLayer, font, new Vector2(1f, 0.5f),
-                    new Vector2(-390f, 0f), new Vector2(180f, 42f), thirdColor, thirdLabel, out _, 18);
+                    new Vector2(four ? -10f - 3f * step : -390f, 0f), new Vector2(buttonWidth, 42f), thirdColor, thirdLabel, out _, 18);
             }
             Button second = null;
             float firstX = -10f;
             if (secondLabel != null)
             {
                 second = CombatTestSceneBuilder.CreateUiButton("SecondButton", row, uiLayer, font, new Vector2(1f, 0.5f),
-                    new Vector2(-10f, 0f), new Vector2(180f, 42f), secondColor, secondLabel, out _, 18);
-                firstX = -200f;
+                    new Vector2(-10f, 0f), new Vector2(buttonWidth, 42f), secondColor, secondLabel, out _, 18);
+                firstX = -10f - step;
             }
             Button first = CombatTestSceneBuilder.CreateUiButton("FirstButton", row, uiLayer, font, new Vector2(1f, 0.5f),
-                new Vector2(firstX, 0f), new Vector2(secondLabel != null ? 180f : 220f, 42f), firstColor, firstLabel, out _, 18);
+                new Vector2(firstX, 0f), new Vector2(secondLabel != null ? buttonWidth : 220f, 42f), firstColor, firstLabel, out _, 18);
             PersonnelRow component = row.gameObject.AddComponent<PersonnelRow>();
-            component.Configure(label, first, second, third);
+            component.Configure(label, first, second, third, fourth);
             return component;
         }
 

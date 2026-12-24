@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
+using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -74,7 +75,10 @@ namespace DoorToHeaven.Campaign
                 {
                     Debug.LogWarning(LogPrefix + $"Classe « {record.classId} » inconnue pour {record.name} : la classe de la scène est gardée.", this);
                 }
+                // Sauvegarde d'avant l'étape 37 chargée directement en mission : compétences réservées converties.
+                CampaignProgression.MigratePlaceholderSkills(record, settings.ProgressionRules);
                 ApplyEquipment(units[i], record);
+                ApplySkills(units[i], record);
                 ApplyRank(units[i], record);
                 soldierIds[units[i]] = record.id;
                 sentIds.Add(record.id);
@@ -104,15 +108,41 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>
-        /// Grade du soldat (étape 34) : points de vie et précision en plus selon sa classe, abréviation devant son nom
-        /// et insigne sur sa vignette.
+        /// Compétences choisies dans l'arbre (étape 37) : effets permanents (UnitPerks, lus par le tir, l'armure, les munitions…)
+        /// et compétence active de la spécialisation (touche 8).
+        /// </summary>
+        private void ApplySkills(Unit unit, SoldierRecord record)
+        {
+            ProgressionRules rules = settings.ProgressionRules;
+            var modifiers = new List<SkillModifier>();
+            var nodes = new List<SkillTreeNode>();
+            CampaignProgression.CollectModifiers(record, rules, modifiers);
+            CampaignProgression.GetAcquiredNodes(record, rules, nodes);
+            var names = new List<string>(nodes.Count);
+            foreach (SkillTreeNode node in nodes)
+            {
+                names.Add(node.displayName);
+            }
+            UnitPerks perks = unit.TryGetComponent(out UnitPerks existing) ? existing : unit.gameObject.AddComponent<UnitPerks>();
+            perks.Configure(modifiers, names, CampaignProgression.GetSpecializationName(record, rules));
+            if (unit.TryGetComponent(out UnitSkills skills))
+            {
+                skills.SetSpecialSkill(CampaignProgression.GetSpecialSkill(record, rules));
+            }
+        }
+
+        /// <summary>
+        /// Grade du soldat (étape 34) : points de vie et précision en plus selon sa classe (et selon les compétences de l'arbre,
+        /// étape 37), abréviation devant son nom et insigne sur sa vignette.
         /// </summary>
         private void ApplyRank(Unit unit, SoldierRecord record)
         {
             ProgressionRules rules = settings.ProgressionRules;
             if (unit.TryGetComponent(out UnitClass unitClass))
             {
-                unitClass.SetRankBonus(CampaignProgression.GetHealthBonus(record, rules), CampaignProgression.GetAimBonus(record, rules));
+                int health = CampaignProgression.GetHealthBonus(record, rules) + UnitPerks.Get(unit, PerkType.Health);
+                int aim = CampaignProgression.GetAimBonus(record, rules) + UnitPerks.Get(unit, PerkType.Aim);
+                unitClass.SetRankBonus(health, aim);
             }
             RankTitle title = CampaignProgression.GetRankTitle(record, record.rank, rules);
             UnitRank rank = unit.TryGetComponent(out UnitRank existing) ? existing : unit.gameObject.AddComponent<UnitRank>();

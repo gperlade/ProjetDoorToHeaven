@@ -167,9 +167,11 @@ namespace DoorToHeaven.UI
         private void OnSkillUsed(Unit user, Unit target, SkillData skill, int effect)
         {
             string text = FormatSkillEffect(skill, effect);
-            if (target != null && !string.IsNullOrEmpty(text))
+            // Effets de zone (Soins d'urgence, Cri de guerre) : le texte s'affiche au-dessus du soldat qui a utilisé la compétence.
+            Unit anchor = target != null ? target : user;
+            if (anchor != null && !string.IsNullOrEmpty(text))
             {
-                Show(text, target.transform.position, skillColor);
+                Show(text, anchor.transform.position, skillColor);
             }
         }
 
@@ -194,6 +196,13 @@ namespace DoorToHeaven.UI
                 case SkillKind.Heal: return "+" + effect + " PV";
                 case SkillKind.Coordination: return "+" + effect + " PA";
                 case SkillKind.Suppression: return "SUPPRESSION";
+                case SkillKind.Meditation: return "+" + effect + " PV";
+                case SkillKind.SecondWind: return "+" + effect + " PA";
+                case SkillKind.Shield: return "+" + effect + " DÉFENSE";
+                case SkillKind.Mark: return "ANALYSÉ";
+                case SkillKind.FieldTriage:
+                case SkillKind.Rally:
+                    return string.IsNullOrEmpty(skill.DisplayName) ? string.Empty : skill.DisplayName.ToUpperInvariant();
                 default: return string.Empty;
             }
         }

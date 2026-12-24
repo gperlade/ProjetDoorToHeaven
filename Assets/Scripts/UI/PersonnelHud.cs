@@ -12,7 +12,8 @@ namespace DoorToHeaven.UI
     /// <summary>
     /// Fenêtre PERSONNEL de la base (étape 30, validé le 2026-12-22), ouverte par le bouton « PERSONNEL ».
     /// Onglet SOLDATS : soldats de la base (grade, expérience, compétences ; renommer, renvoyer), recrues en route, mémorial.
-    /// PROMOTION (étape 34) : choix de la compétence d'une promotion, une active ou une passive, définitif.
+    /// PROMOTION (étape 34) : choix définitif de la compétence d'une promotion parmi deux (étape 37 : choix de l'arbre de la classe).
+    /// FICHE (étape 37) : fiche du soldat avec son arbre de compétences complet (SoldierSheetHud).
     /// Onglet RECRUTEMENT : candidats du mois (nom et classe imposés), bouton RECRUTER.
     /// Le temps est en pause tant que la fenêtre est ouverte ; il reprend à sa vitesse d'avant à la fermeture.
     /// </summary>
@@ -73,7 +74,11 @@ namespace DoorToHeaven.UI
         [SerializeField] private Button passiveChoiceButton;
         [SerializeField] private Button promotionLaterButton;
 
+        [Header("Fiche du soldat (étape 37)")]
+        [SerializeField] private SoldierSheetHud sheet;
+
         private int promotionSoldierId;
+        private readonly List<Skills.SkillTreeNode> promotionOptions = new List<Skills.SkillTreeNode>();
         private readonly List<GameObject> soldierLines = new List<GameObject>();
         private readonly List<GameObject> candidateLines = new List<GameObject>();
         private readonly List<BaseRoomRecord> disabledRooms = new List<BaseRoomRecord>();
@@ -140,6 +145,12 @@ namespace DoorToHeaven.UI
             promotionLaterButton = later;
         }
 
+        /// <summary>Réglage appliqué par les outils d'éditeur : fiche du soldat.</summary>
+        public void ConfigureSheet(SoldierSheetHud soldierSheet)
+        {
+            sheet = soldierSheet;
+        }
+
         private void Awake()
         {
             panel?.SetActive(false);
@@ -166,6 +177,10 @@ namespace DoorToHeaven.UI
             activeChoiceButton?.onClick.AddListener(ChooseActiveSkill);
             passiveChoiceButton?.onClick.AddListener(ChoosePassiveSkill);
             promotionLaterButton?.onClick.AddListener(ClosePromotion);
+            if (sheet != null)
+            {
+                sheet.SoldierChanged += OnSheetSoldierChanged;
+            }
             if (clock != null)
             {
                 clock.RecruitsArrived += OnRecruitsArrived;
@@ -185,6 +200,10 @@ namespace DoorToHeaven.UI
             activeChoiceButton?.onClick.RemoveListener(ChooseActiveSkill);
             passiveChoiceButton?.onClick.RemoveListener(ChoosePassiveSkill);
             promotionLaterButton?.onClick.RemoveListener(ClosePromotion);
+            if (sheet != null)
+            {
+                sheet.SoldierChanged -= OnSheetSoldierChanged;
+            }
             if (clock != null)
             {
                 clock.RecruitsArrived -= OnRecruitsArrived;
@@ -210,6 +229,10 @@ namespace DoorToHeaven.UI
                 if (promotionPanel != null && promotionPanel.activeSelf)
                 {
                     ClosePromotion();
+                }
+                else if (sheet != null && sheet.IsOpen)
+                {
+                    sheet.Close();
                 }
                 else if (dialogOpen)
                 {
@@ -246,6 +269,7 @@ namespace DoorToHeaven.UI
         {
             dialogPanel?.SetActive(false);
             promotionPanel?.SetActive(false);
+            sheet?.Close();
             dialogMode = DialogMode.None;
             panel?.SetActive(false);
             if (clock != null && resumeSpeed > 0)
@@ -356,7 +380,8 @@ namespace DoorToHeaven.UI
                 string text = CampaignRecruitment.FormatSoldier(soldier, GetClassName, wound, CampaignProgression.GetRankAbbreviation(soldier, progression))
                     + "\n" + FormatProgressLine(soldier, progression);
                 UiList.AddRow(soldierLines, soldierTemplate, soldiersContent, text,
-                    () => RequestRename(id), () => RequestDismiss(id), promotion ? () => OpenPromotion(id) : null);
+                    () => RequestRename(id), () => RequestDismiss(id), promotion ? () => OpenPromotion(id) : null,
+                    sheet != null ? () => OpenSheet(id) : null);
             }
             if (living == 0)
             {
@@ -396,7 +421,14 @@ namespace DoorToHeaven.UI
         private static string FormatProgressLine(SoldierRecord soldier, ProgressionRules progression)
         {
             string line = $"<size=18>{CampaignProgression.FormatProgress(soldier, progression)} — {MissionReportText.FormatKills(soldier.kills)}";
-            string skills = CampaignProgression.FormatSkills(soldier);
+            string specialization = CampaignProgression.GetSpecializationName(soldier, progression);
+            int skillCount = soldier.skills != null ? soldier.skills.Count : 0;
+            // Avec un arbre, le détail est dans la fiche : la ligne ne donne que la spécialisation et le nombre de compétences.
+            string skills = CampaignProgression.HasSkillTree(soldier, progression)
+                ? (skillCount == 0 ? string.Empty
+                    : (specialization.Length > 0 ? $"Spécialisation : {specialization} — " : string.Empty)
+                        + $"{skillCount} compétence{(skillCount > 1 ? "s" : string.Empty)}")
+                : CampaignProgression.FormatSkills(soldier);
             if (skills.Length > 0)
             {
                 line += " — " + skills;
@@ -422,8 +454,23 @@ namespace DoorToHeaven.UI
             }
             promotionSoldierId = soldierId;
             SetText(promotionMessage, CampaignProgression.FormatPromotionChoice(soldier, progression));
-            SetButtonText(activeChoiceButton, $"ACTIVE\n<size=18>{step.activeChoice}</size>");
-            SetButtonText(passiveChoiceButton, $"PASSIVE\n<size=18>{step.passiveChoice}</size>");
+            if (CampaignProgression.TryGetChoiceOptions(soldier, progression, promotionOptions))
+            {
+                // Arbre de compétences (étape 37) : les deux boutons portent les noms des deux choix proposés.
+                SetButtonText(activeChoiceButton, promotionOptions[0].displayName.ToUpperInvariant());
+                bool second = promotionOptions.Count > 1;
+                passiveChoiceButton?.gameObject.SetActive(second);
+                if (second)
+                {
+                    SetButtonText(passiveChoiceButton, promotionOptions[1].displayName.ToUpperInvariant());
+                }
+            }
+            else
+            {
+                passiveChoiceButton?.gameObject.SetActive(true);
+                SetButtonText(activeChoiceButton, $"ACTIVE\n<size=18>{step.activeChoice}</size>");
+                SetButtonText(passiveChoiceButton, $"PASSIVE\n<size=18>{step.passiveChoice}</size>");
+            }
             promotionPanel.SetActive(true);
             promotionPanel.transform.SetAsLastSibling();
         }
@@ -458,6 +505,22 @@ namespace DoorToHeaven.UI
         private void ClosePromotion()
         {
             promotionPanel?.SetActive(false);
+        }
+
+        // ------------------------------------------------------------------
+        // Fiche du soldat (étape 37)
+        // ------------------------------------------------------------------
+
+        private void OpenSheet(int soldierId)
+        {
+            sheet?.Open(soldierId);
+        }
+
+        /// <summary>Soldat changé depuis la fiche (compétence choisie, XP de test ; déjà sauvegardé par la fiche) : la liste et l'équipe sont mises à jour.</summary>
+        private void OnSheetSoldierChanged()
+        {
+            Changed?.Invoke();
+            Refresh();
         }
 
         private static void SetButtonText(Button button, string text)

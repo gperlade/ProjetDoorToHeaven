@@ -64,9 +64,12 @@ namespace DoorToHeaven.Combat
         /// <param name="weaponLabel">Nom affiché pour le modificateur de l'arme (son nom, par exemple « Lance Jaffa »).</param>
         /// <param name="closeRangeBonus">Bonus de courte portée de l'arme (arme de poing : +10 à 6 cases ou moins), 0 sinon.</param>
         /// <param name="suppressionPenalty">Malus du tireur sous suppression (Tir de suppression du Jaffa), 0 sinon.</param>
+        /// <param name="extraModifiers">
+        /// Autres bonus et malus nommés (étape 37 : Tir ajusté, Cri de guerre, Analyse tactique, défense des compétences), ou null.
+        /// </param>
         public static int Calculate(int aim, CoverLevel targetCover, float heightAboveTarget, List<HitModifier> modifiers = null,
             int reactionPenalty = 0, int targetHunkerBonus = 0, int weaponAimModifier = 0, string weaponLabel = null,
-            int closeRangeBonus = 0, int suppressionPenalty = 0)
+            int closeRangeBonus = 0, int suppressionPenalty = 0, IReadOnlyList<HitModifier> extraModifiers = null)
         {
             modifiers?.Clear();
             int chance = aim;
@@ -111,6 +114,19 @@ namespace DoorToHeaven.Combat
             {
                 chance -= suppressionPenalty;
                 modifiers?.Add(new HitModifier(SuppressedLabel, -suppressionPenalty));
+            }
+
+            if (extraModifiers != null)
+            {
+                for (int i = 0; i < extraModifiers.Count; i++)
+                {
+                    if (extraModifiers[i].Value == 0)
+                    {
+                        continue;
+                    }
+                    chance += extraModifiers[i].Value;
+                    modifiers?.Add(extraModifiers[i]);
+                }
             }
 
             if (reactionPenalty > 0)

@@ -1,0 +1,150 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70d0ce350311d1647940bc5f7cb151c6, type: 3}
+  m_Name: SkillTree_Archeologue
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Skills.SkillTreeData
+  specializationRank: 3
+  nodes:
+  - id: arch_r1_oeil
+    displayName: "\u0152il exerc\xE9"
+    description: "+5 % de pr\xE9cision."
+    rank: 1
+    branch: 0
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 0
+      value: 5
+      skill: 0
+  - id: arch_r1_marcheur
+    displayName: Marcheur infatigable
+    description: "+1 case de d\xE9placement."
+    rank: 1
+    branch: 0
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 2
+      value: 1
+      skill: 0
+  - id: arch_r2_plan
+    displayName: Plan de bataille
+    description: "Coordination : repos r\xE9duit d'un tour (2 au lieu de 3)."
+    rank: 2
+    branch: 0
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 13
+      value: 1
+      skill: 3
+  - id: arch_r2_prudence
+    displayName: Prudence
+    description: "+10 en d\xE9fense : les tirs ennemis contre lui ont \u221210 % pour toucher."
+    rank: 2
+    branch: 0
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 6
+      value: 10
+      skill: 0
+  - id: arch_r3_erudit
+    displayName: "\xC9rudit"
+    description: "Sp\xE9cialisation : la connaissance de l'ennemi. Donne Analyse tactique (touche 8) : un ennemi analys\xE9 devient plus facile \xE0 toucher pour toute l'escouade."
+    rank: 3
+    branch: 1
+    activeSkill: {fileID: 11400000, guid: 33ce41fc6f48ea34390cf4d0e8149a41, type: 2}
+    modifiers: []
+  - id: arch_r3_explorateur
+    displayName: Explorateur
+    description: "Sp\xE9cialisation : l'\xE9claireur des mondes inconnus. Donne Second souffle (touche 8) : regagne 1 point d'action une fois par mission."
+    rank: 3
+    branch: 2
+    activeSkill: {fileID: 11400000, guid: 012ea31ca46695d45947666dd27a15b5, type: 2}
+    modifiers: []
+  - id: arch_r4_goauld
+    displayName: Connaissance des Goa'uld
+    description: 'Analyse tactique : +10 % pour toucher en plus (+25 %).'
+    rank: 4
+    branch: 1
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 12
+      value: 10
+      skill: 9
+  - id: arch_r4_liaison
+    displayName: Liaison radio
+    description: "Coordination : +4 cases de port\xE9e (9 au lieu de 5)."
+    rank: 4
+    branch: 1
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 15
+      value: 4
+      skill: 3
+  - id: arch_r4_pied
+    displayName: "Pied l\xE9ger"
+    description: "+1 case de d\xE9placement."
+    rank: 4
+    branch: 2
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 2
+      value: 1
+      skill: 0
+  - id: arch_r4_vigilance
+    displayName: Vigilance
+    description: "Tir de r\xE9action : malus r\xE9duit de 10 % (\u22125 % au lieu de \u221215 %)."
+    rank: 4
+    branch: 2
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 11
+      value: 10
+      skill: 0
+  - id: arch_r5_linguiste
+    displayName: Linguiste
+    description: "Analyse tactique : repos r\xE9duit d'un tour (2 au lieu de 3)."
+    rank: 5
+    branch: 1
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 13
+      value: 1
+      skill: 9
+  - id: arch_r5_stratege
+    displayName: "Ma\xEEtre strat\xE8ge"
+    description: "Coordination : repos r\xE9duit d'un tour de plus."
+    rank: 5
+    branch: 1
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 13
+      value: 1
+      skill: 3
+  - id: arch_r5_survivant
+    displayName: Survivant
+    description: 'Second souffle : +1 utilisation par mission (2 au lieu de 1).'
+    rank: 5
+    branch: 2
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 14
+      value: 1
+      skill: 10
+  - id: arch_r5_insaisissable
+    displayName: Insaisissable
+    description: "+15 en d\xE9fense : les tirs ennemis contre lui ont \u221215 % pour toucher."
+    rank: 5
+    branch: 2
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 6
+      value: 15
+      skill: 0

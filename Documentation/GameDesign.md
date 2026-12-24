@@ -426,7 +426,7 @@ Quatre classes inspirées de l'univers Stargate, une par soldat :
 
 ### Compétences
 
-Une compétence active et une passive par classe. Chaque compétence active a son propre bouton, affiché seulement pour la classe concernée (d'autres compétences viendront par classe).
+Une compétence active et une passive par classe. Chaque compétence active a son propre bouton, affiché seulement pour la classe concernée. Depuis l'étape 37, une seconde compétence active vient de la spécialisation (touche 8, voir « Arbres de compétences et spécialisations »).
 
 | Classe | Compétence active | Compétence passive |
 |---|---|---|
@@ -440,7 +440,7 @@ Une compétence active et une passive par classe. Chaque compétence active a so
 
 ### Compétences actives : règles détaillées (validé le 2026-12-22)
 
-- Touche **6** et bouton à la fin de la ligne d'actions, avec le nom de la compétence du soldat sélectionné (« SOINS ×2 (6) ») ; pendant le repos : « REPOS 2 », bouton grisé. Les futures compétences prendront les touches 7, 8…
+- Touche **6** et bouton à la fin de la ligne d'actions, avec le nom de la compétence du soldat sélectionné (« SOINS ×2 (6) ») ; pendant le repos : « REPOS 2 », bouton grisé. La touche 7 sert à STABILISER ; la compétence de spécialisation (étape 37) a la touche **8** et son propre bouton.
 - Repos : compétence utilisée au tour 3 avec un repos de 2 tours, indisponible aux tours 4 et 5, de nouveau disponible au tour 6.
 - **Assaut éclair** : la zone bleue s'affiche (toutes ses cases) ; clic droit pour se déplacer. Le point et le repos sont dépensés au départ. À l'arrivée, la visée s'ouvre pour un tir sans coût supplémentaire ; on peut y renoncer (Échap), et s'il n'y a aucun ennemi en vue, le tir est perdu. Avant le déplacement, Échap ou la touche 6 annulent sans rien dépenser.
 - **Tir de suppression** : même choix de cible qu'un tir (ligne de vue, portée de la lance Jaffa) ; pas de jet ni de dégâts, l'effet s'applique toujours. Le garde touché a −30 % sur ses tirs jusqu'à la fin de son prochain tour (losange orange au-dessus de lui, ligne « Sous suppression » dans le détail). Tant que l'effet dure, le Jaffa tire à intervalle régulier un trait orange qui passe juste à côté du garde : simple animation, sans jet ni dégâts (ajouté le 2026-12-22). Les grenades ne sont pas concernées. Un personnage sous suppression **ne peut pas se déplacer** (modifié le 2026-12-22, remplace « préfère se mettre à couvert ») : un garde qui voulait aller à couvert tire depuis sa case avec le malus, un garde qui voulait avancer attend. Les soldats ne pouvant pas encore être mis sous suppression, la règle ne concerne pour l'instant que les gardes. Mettre un garde sous suppression alerte les gardes.
@@ -723,15 +723,100 @@ Au départ : 360 000 $ − 145 000 $ d'entretien − 30 000 $ de solde = **+185 
 
 **Compétences**
 
-- À chaque promotion, le joueur choisit **1 compétence sur 2** propres à la classe : une active et une passive. Le choix est définitif.
-- L'arbre complet des compétences sera conçu plus tard. Pour l'instant ce sont des **emplacements provisoires** sans effet en jeu : `comp_active_<classe>_<n>` et `comp_passive_<classe>_<n>` (par exemple `comp_active_soldat_1`).
+- À chaque promotion, le joueur choisit **1 compétence sur 2** dans l'arbre de sa classe. Le choix est définitif.
+- Étape 37 : les emplacements provisoires sans effet (`comp_active_<classe>_<n>`) sont remplacés par les vrais arbres de compétences, avec une spécialisation au 4e grade (voir « Arbres de compétences et spécialisations » ci-dessous).
 
 **Promotion**
 
 - Le rapport de mission l'annonce sur la ligne du soldat (« +25 XP — PROMU : Soldat de 1re classe »).
-- Dans PERSONNEL, la ligne du soldat montre son grade, son XP (« Sergent — XP 130 / 200 »), ses ennemis éliminés, ses compétences et « PROMOTION À CHOISIR ». Le bouton **PROMOTION** ouvre une fenêtre avec les améliorations gagnées et les 2 compétences proposées (ou PLUS TARD). Avec plusieurs promotions en attente, elles s'enchaînent.
+- Dans PERSONNEL, la ligne du soldat montre son grade, son XP (« Sergent — XP 130 / 200 »), ses ennemis éliminés, ses compétences et « PROMOTION À CHOISIR ». Le bouton **PROMOTION** ouvre une fenêtre avec les améliorations gagnées et les 2 compétences proposées (ou PLUS TARD). Le bouton **FICHE** montre l'arbre complet (étape 37). Avec plusieurs promotions en attente, elles s'enchaînent.
 - Un soldat blessé peut être promu et choisir sa compétence ; il en profitera en mission une fois guéri (un blessé ne part pas en mission).
 - La mort d'un soldat gradé n'entraîne pas de perte de confiance supplémentaire.
+
+### Arbres de compétences et spécialisations (mis en place le 2026-12-23 ; à valider)
+
+Le Game Director a demandé des compétences inspirées de la série et du format XCOM, sans questions préalables : les noms et les valeurs ci-dessous sont des propositions, à revoir ensemble.
+
+**Principe** (sur le modèle de XCOM 2)
+
+- Chaque classe a son **arbre** de 5 rangs, un par promotion (le rang 1 se choisit en passant au 2e grade). À chaque rang, le joueur choisit **1 compétence sur 2**, définitivement.
+- **Rangs 1 et 2** : choix communs à toute la classe.
+- **Rang 3** (promotion au 4e grade : Sergent ou Maître d'armes) : la **spécialisation**. Chaque choix donne une **nouvelle compétence active** (touche **8**) et décide de la suite de l'arbre : aux rangs 4 et 5, seules les 2 compétences de la branche choisie sont proposées.
+- Les autres compétences sont **passives** : un bonus permanent (précision, PV, déplacement, critique, défense, armure, munitions, grenades, dégâts…) ou l'amélioration d'une compétence active (plus forte, plus d'utilisations, repos plus court, plus de portée).
+- La compétence de classe (touche 6) et le passif de classe restent ; la spécialisation s'y ajoute.
+- **Défense** (nouvelle notion) : « +10 en défense » veut dire que les tirs ennemis contre ce soldat ont −10 % pour toucher. La ligne « Défense » apparaît dans le détail des chances de toucher.
+- Univers : vocabulaire de la série (Goa'uld, naquadah, Kel'no'reem, Prima), aucun personnage de la série.
+
+**Soldat** — Tireur d'élite ou Appui-feu
+
+| Rang | Choix |
+|---|---|
+| 1 | Tireur entraîné (+5 % de précision) · Condition physique (+1 PV, +1 case de déplacement) |
+| 2 | Chargeur grande capacité (+1 munition) · Flanqueur (+20 % de critique sur une cible flanquée) |
+| 3 | **Tireur d'élite** (Tir ajusté) · **Appui-feu** (Feu de couverture) |
+| 4 | Tireur d'élite : Œil de lynx (+5 % de précision, +10 % de critique) · Tir mortel (+1 dégât) — Appui-feu : Grenadier (+1 grenade) · Feu nourri (Feu de couverture −40 % au lieu de −30 %) |
+| 5 | Tireur d'élite : Tireur d'exception (Tir ajusté : repos 2 au lieu de 3) · Précision chirurgicale (+15 % de critique) — Appui-feu : Couverture permanente (Feu de couverture : repos 1 au lieu de 2) · Blindage renforcé (+1 armure) |
+
+**Scientifique** — Médecin de combat ou Technologie extraterrestre
+
+| Rang | Choix |
+|---|---|
+| 1 | Trousse de terrain (Soins : 4 PV au lieu de 3) · Bricoleur (+1 grenade) |
+| 2 | Esprit analytique (+5 % de précision, +5 % de critique) · Réflexes (+10 en défense) |
+| 3 | **Médecin de combat** (Soins d'urgence) · **Technologie extraterrestre** (Bouclier personnel) |
+| 4 | Médecin : Pharmacie de campagne (Soins : 3 fois par mission) · Stimulants (Soins d'urgence : 3 PV au lieu de 2) — Technologie : Champ renforcé (Bouclier : −35 % au lieu de −25 %) · Recharge rapide (Bouclier : repos 2 au lieu de 3) |
+| 5 | Médecin : Triage rapide (Soins d'urgence : 3 cases au lieu de 2) · Médecine de pointe (Soins d'urgence : 3 fois par mission) — Technologie : Munitions au naquadah (+1 dégât) · Projecteur de champ (Bouclier : 10 cases au lieu de 6) |
+
+**Jaffa** — Gardien ou Chef de guerre
+
+| Rang | Choix |
+|---|---|
+| 1 | Force du guerrier (+2 PV) · Maîtrise de la lance (+5 % de précision) |
+| 2 | Symbiote vigoureux (Symbiote : 2 PV par tour au lieu d'1) · Suppression écrasante (Tir de suppression −40 % au lieu de −30 %) |
+| 3 | **Gardien** (Kel'no'reem) · **Chef de guerre** (Cri de guerre) |
+| 4 | Gardien : Cuirasse renforcée (+1 armure) · Endurci (+10 en défense) — Chef de guerre : Voix du Prima (Cri de guerre : +15 % au lieu de +10 %) · Charge (+1 case de déplacement) |
+| 5 | Gardien : Inébranlable (à terre, 2 tours de plus avant de mourir) · Méditation profonde (Kel'no'reem : 5 PV au lieu de 3) — Chef de guerre : Exemple vivant (Cri de guerre : 3 fois par mission) · Frappe du guerrier (+1 dégât) |
+
+**Archéologue** — Érudit ou Explorateur
+
+| Rang | Choix |
+|---|---|
+| 1 | Œil exercé (+5 % de précision) · Marcheur infatigable (+1 case de déplacement) |
+| 2 | Plan de bataille (Coordination : repos 2 au lieu de 3) · Prudence (+10 en défense) |
+| 3 | **Érudit** (Analyse tactique) · **Explorateur** (Second souffle) |
+| 4 | Érudit : Connaissance des Goa'uld (Analyse tactique : +25 % au lieu de +15 %) · Liaison radio (Coordination : 9 cases au lieu de 5) — Explorateur : Pied léger (+1 case de déplacement) · Vigilance (tir de réaction −5 % au lieu de −15 %) |
+| 5 | Érudit : Linguiste (Analyse tactique : repos 2 au lieu de 3) · Maître stratège (Coordination : repos réduit d'un tour de plus) — Explorateur : Survivant (Second souffle : 2 fois par mission) · Insaisissable (+15 en défense) |
+
+**Compétences actives des spécialisations** (touche 8)
+
+| Compétence | Effet | Coût | Repos | Limite |
+|---|---|---|---|---|
+| Tir ajusté | Un tir avec +15 % pour toucher et +20 % de critique | 1 point, tir compris (1 munition) | 3 tours | — |
+| Feu de couverture | Comme le Tir de suppression du Jaffa : la cible a −30 % pour toucher et ne peut plus se déplacer jusqu'à la fin de son prochain tour, sans dégâts | 1 point | 2 tours | — |
+| Soins d'urgence | +2 PV à chaque soldat blessé à 2 cases ou moins (lui compris, diagonales comprises) | 1 point | 3 tours | 2 par mission |
+| Bouclier personnel | Un allié en vue à 6 cases ou moins, ou lui-même : +25 en défense jusqu'au début du prochain tour | 1 point | 3 tours | — |
+| Kel'no'reem | +3 PV (sans dépasser le maximum) et +20 en défense jusqu'au début du prochain tour | 2 points | 4 tours | — |
+| Cri de guerre | Les soldats à 6 cases ou moins (lui compris, sans ligne de vue) ont +10 % pour toucher pendant ce tour et le suivant | 1 point | 3 tours | 2 par mission |
+| Analyse tactique | Un ennemi en vue, à portée de son arme : les tirs de toute l'escouade contre lui ont +15 % pour toucher et +15 % de critique pendant ce tour et le suivant. Ni jet, ni munition | 1 point | 3 tours | — |
+| Second souffle | Regagne 1 point d'action (sans dépasser 2), seulement s'il lui en manque un | gratuit | — | 1 par mission |
+
+- Tir ajusté, Feu de couverture et Analyse tactique ouvrent la visée comme TIRER. Annuler la visée (Échap ou touche 8) ne dépense rien.
+- Bouclier personnel : cercle vert sous les alliés possibles, clic gauche pour choisir (comme Coordination).
+- Soins d'urgence, Kel'no'reem, Cri de guerre et Second souffle agissent aussitôt. Les Soins d'urgence ne relèvent pas un soldat à terre (seuls les Soins du Scientifique le font) et ne sont possibles que s'il y a au moins un blessé à portée.
+- Durées : « jusqu'au début du prochain tour » couvre le tour des gardes ; « pendant ce tour et le suivant » dure jusqu'au début du 2e tour suivant. Un même bonus relancé remplace le précédent (il ne s'additionne pas).
+- Retours au-dessus du personnage : « +3 PV », « +1 PA », « +25 DÉFENSE », « ANALYSÉ », ou le nom de la compétence au-dessus du lanceur (Soins d'urgence, Cri de guerre).
+- Les gardes n'utilisent pas ces compétences.
+
+**Fiche du soldat** (à la base)
+
+- Dans PERSONNEL, bouton **FICHE** sur la ligne de chaque soldat. La ligne indique aussi « Spécialisation : X — N compétences ».
+- À gauche : identité, état (blessé, en mission…), missions, ennemis éliminés, progression (grade, XP), caractéristiques (PV, précision, bonus des compétences), équipement et compétences.
+- À droite : l'**arbre complet**, une ligne par rang avec le nom du grade, les 2 branches côte à côte à partir de la spécialisation. Couleurs : **or** = acquise, **bleu** = à choisir maintenant, **gris** = verrouillée (grade pas encore atteint), **sombre** = non retenue (l'autre choix du rang ou l'autre branche).
+- Un clic sur une compétence affiche sa description en bas. Si elle est à choisir, le bouton **CHOISIR** la prend (comme la fenêtre PROMOTION). FERMER ou Échap ferme la fiche.
+- **Outil de test provisoire** (demandé le 2026-12-24, à retirer plus tard) : bouton violet **+10 XP (TEST)** en haut de la fiche. Il donne 10 XP au soldat ; s'il franchit un seuil, il est promu et la compétence à choisir s'affiche aussitôt en bleu. Grisé au grade maximal.
+- La fenêtre **PROMOTION** propose les 2 compétences du rang par leur nom, avec leur description ; au rang 3, elle annonce le choix de la spécialisation.
+
+**Anciennes sauvegardes** : les compétences provisoires (`comp_active_…`, `comp_passive_…`) sont converties au chargement : une « active » devient le 1er choix de son rang, une « passive » le 2e.
 
 ### Sauvegarde et chargement (mis en place le 2026-12-23, sur le modèle de XCOM 2 ; à valider)
 
@@ -757,11 +842,11 @@ Le Game Director a demandé un système « comme dans les jeux du même type »,
 
 - Informations affichées : nom du soldat sélectionné, ses points d'action restants, numéro du tour, bouton « Fin de tour ».
 - Disposition : « TOUR N » en haut au centre ; nom du soldat (dans sa couleur), « Points d'action : X/2 » et « Munitions : X/4 » en bas à gauche ; bouton « FIN DE TOUR (Entrée) » en bas à droite.
-- Actions : une ligne de boutons en bas au centre, dans l'ordre de leurs touches : TIRER (1), VIGILANCE (2), ABRI (3), RECHARGER (4), GRENADE (5), puis la compétence de la classe (6), et STABILISER (7) quand un soldat est à terre. Un bouton indisponible pour le soldat (RECHARGER avec la lance Jaffa) est caché sans laisser de trou. Texte réduit en attendant des icônes (validé le 2026-12-22). Les panneaux d'aide (visée, vigilance, grenade) s'affichent juste au-dessus.
+- Actions : une ligne de boutons en bas au centre, dans l'ordre de leurs touches : TIRER (1), VIGILANCE (2), ABRI (3), RECHARGER (4), GRENADE (5), puis la compétence de la classe (6), STABILISER (7) quand un soldat est à terre, et la compétence de spécialisation (8) à partir du 4e grade (étape 37). Un bouton indisponible pour le soldat (RECHARGER avec la lance Jaffa) est caché sans laisser de trou. Texte réduit en attendant des icônes (validé le 2026-12-22). Les panneaux d'aide (visée, vigilance, grenade) s'affichent juste au-dessus.
 - Liste des personnages (validé le 2026-12-22) : en haut à gauche, une vignette carrée par soldat, dans l'ordre de la touche Tab. Chaque vignette n'affiche qu'une icône : le portrait du soldat (à venir) ou, en attendant, l'initiale de son nom. Fond neutre ; contour cyan lumineux autour du soldat sélectionné. Un clic sélectionne le soldat (la caméra se centre sur lui), y compris pendant le tour ennemi et le déploiement. Un soldat éliminé garde sa vignette, grisée avec la mention « ÉLIMINÉ », et n'est plus cliquable. Pas de nouveau raccourci (Tab suffit).
 - Fenêtre de détail (validé le 2026-12-22) : touche **F1**, fenêtre au milieu de l'écran.
   - Personnage affiché : la cible choisie en visée, sinon le garde sélectionné, sinon le soldat sélectionné. Disponible pendant le tour du joueur et le déploiement ; elle se ferme si la phase change.
-  - Contenu, en deux colonnes. À gauche : état (points de vie, points d'action, munitions, grenades) et caractéristiques (visée finale, ligne « Bonus de visée » avec ses sources, déplacement, vue). À droite : toutes les armes portées (dégâts, portée, critique, chargeur, particularités ; grenades), compétence active (prête, repos, utilisations), passif, effets en cours (vigilance, à l'abri, sous suppression). Les valeurs sont affichées finales ; seule la ligne « Bonus de visée » détaille les sources (arme, suppression, Discipline en tir de réaction…).
+  - Contenu, en deux colonnes. À gauche : état (points de vie, points d'action, munitions, grenades) et caractéristiques (visée finale, ligne « Bonus de visée » avec ses sources, déplacement, vue). À droite : toutes les armes portées (dégâts, portée, critique, chargeur, particularités ; grenades), compétences actives (touches 6 et 8 : prête, repos, utilisations), passif, arbre de compétences (spécialisation et compétences acquises, étape 37), effets en cours (vigilance, à l'abri, sous suppression, bonus des compétences avec leur durée). Les valeurs sont affichées finales ; seule la ligne « Bonus de visée » détaille les sources (arme, suppression, Discipline en tir de réaction…).
   - Fenêtre bloquante : un voile couvre le jeu et toutes les autres touches (actions, caméra) sont coupées, sauf **Tab** qui passe au soldat suivant et affiche sa fiche. F1 ou Échap la ferme.
   - Sélection d'un garde : un clic gauche sur un garde visible (hors visée) le sélectionne pour le consulter, avec un anneau rouge à ses pieds. Le joueur ne le contrôle pas : le soldat sélectionné garde ses actions. Le garde n'est plus sélectionné quand on choisit un soldat (clic, Tab), quand il disparaît dans le brouillard de guerre, quand il est éliminé ou quand la phase change. Les gardes n'ont ni compétence ni passif : ces sections ne s'affichent pas.
 - L'interface s'adapte à la taille de l'écran (référence 1920 × 1080).
@@ -773,4 +858,4 @@ Le Game Director a demandé un système « comme dans les jeux du même type »,
 
 - Univers et narration.
 - Couvertures avancées, intelligence artificielle, base : étapes ultérieures.
-- Arbre des compétences : les vraies compétences de chaque classe remplaceront les emplacements provisoires.
+- Arbres des compétences : à revoir avec le Game Director (noms, valeurs, équilibrage) après les essais de l'étape 37 ; icônes des compétences et des bonus.

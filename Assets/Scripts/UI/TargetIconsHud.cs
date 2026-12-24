@@ -52,7 +52,7 @@ namespace DoorToHeaven.UI
         /// </summary>
         public static bool ShowsHitChance(AimPurpose purpose)
         {
-            return purpose != AimPurpose.Suppression;
+            return purpose != AimPurpose.Suppression && purpose != AimPurpose.Mark;
         }
 
         /// <summary>Chance de toucher affichée sous l'icône (public pour les tests), bornée entre 0 et 100 : « 65 % ».</summary>

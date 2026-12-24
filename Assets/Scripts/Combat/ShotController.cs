@@ -108,8 +108,8 @@ namespace DoorToHeaven.Combat
 
         private void OnShotConfirmed(ShotPrediction prediction)
         {
-            // Le tir de l'Assaut éclair est déjà payé par la compétence (GameDesign, « Classes et compétences »).
-            Fire(prediction, targeting.Purpose != AimPurpose.AssaultShot);
+            // Le tir de l'Assaut éclair et le Tir ajusté sont payés par la compétence (GameDesign, « Classes et compétences »).
+            Fire(prediction, targeting.Purpose != AimPurpose.AssaultShot && targeting.Purpose != AimPurpose.AimedShot);
         }
     }
 }

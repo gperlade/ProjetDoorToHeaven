@@ -172,8 +172,22 @@ namespace DoorToHeaven.UI
             if (sheet.HasClass)
             {
                 text.Append('\n');
-                AppendSection(text, "COMPÉTENCE");
-                AppendSkill(text, sheet);
+                AppendSection(text, sheet.SpecialSkill != null ? "COMPÉTENCES" : "COMPÉTENCE");
+                AppendSkill(text, sheet.Skill, sheet.SkillRestTurns, sheet.SkillUsesLeft, sheet.SkillUsesMax, "6");
+                if (sheet.SpecialSkill != null)
+                {
+                    AppendSkill(text, sheet.SpecialSkill, sheet.SpecialSkillRestTurns, sheet.SpecialSkillUsesLeft, sheet.SpecialSkillUsesMax, "8");
+                }
+                if (sheet.TreeSkills.Count > 0)
+                {
+                    text.Append('\n');
+                    AppendSection(text, "ARBRE DE COMPÉTENCES");
+                    if (!string.IsNullOrEmpty(sheet.Specialization))
+                    {
+                        text.Append("Spécialisation : <b>").Append(sheet.Specialization).Append("</b>\n");
+                    }
+                    text.Append("<color=").Append(NoteColor).Append('>').Append(string.Join(" · ", sheet.TreeSkills)).Append("</color>\n");
+                }
 
                 text.Append('\n');
                 AppendSection(text, "PASSIF");
@@ -202,6 +216,10 @@ namespace DoorToHeaven.UI
             {
                 text.Append("Sous suppression : ").Append(FormatSigned(-sheet.SuppressionAimPenalty))
                     .Append(" en visée, ne peut pas se déplacer\n");
+            }
+            foreach (ActiveBuff buff in sheet.Buffs)
+            {
+                text.Append(FormatBuff(buff)).Append('\n');
             }
             return text.Length == 0 ? "aucun" : text.ToString().TrimEnd('\n');
         }
@@ -246,16 +264,31 @@ namespace DoorToHeaven.UI
                 .Append(", zone ").Append(zone).Append(" × ").Append(zone).Append(", portée ").Append(FormatCells(grenade.ThrowRange)).Append('\n');
         }
 
-        private static void AppendSkill(StringBuilder text, UnitDetailsSheet sheet)
+        /// <summary>Effet temporaire d'une compétence (étape 37) : « Bouclier personnel : +25 en défense ».</summary>
+        public static string FormatBuff(ActiveBuff buff)
         {
-            SkillData skill = sheet.Skill;
+            switch (buff.Type)
+            {
+                case BuffType.Aim:
+                    return buff.Label + " : " + FormatSigned(buff.Value) + " en visée";
+                case BuffType.Defense:
+                    return buff.Label + " : " + FormatSigned(buff.Value) + " en défense";
+                default:
+                    string text = buff.Label + " : les tirs contre lui ont " + FormatSigned(buff.Value) + " pour toucher";
+                    return buff.Secondary > 0 ? text + " et " + FormatSigned(buff.Secondary) + " % de critique" : text;
+            }
+        }
+
+        private static void AppendSkill(StringBuilder text, SkillData skill, int restTurns, int usesLeft, int usesMax, string key)
+        {
             if (skill == null)
             {
                 text.Append("aucune\n");
                 return;
             }
 
-            text.Append("<b>").Append(skill.DisplayName).Append("</b> : ").Append(FormatSkillState(skill, sheet.SkillRestTurns, sheet.SkillUsesLeft)).Append('\n');
+            text.Append("<b>").Append(skill.DisplayName).Append("</b> (").Append(key).Append(") : ")
+                .Append(FormatSkillState(skill, restTurns, usesLeft, usesMax)).Append('\n');
             if (!string.IsNullOrEmpty(skill.Description))
             {
                 text.Append("<color=").Append(NoteColor).Append('>').Append(skill.Description).Append("</color>\n");
@@ -264,6 +297,12 @@ namespace DoorToHeaven.UI
 
         /// <summary>État de la compétence : « prête », « repos : 2 tours », suivi des utilisations restantes si elles sont limitées.</summary>
         public static string FormatSkillState(SkillData skill, int restTurns, int usesLeft)
+        {
+            return FormatSkillState(skill, restTurns, usesLeft, skill != null ? skill.UsesPerMission : 0);
+        }
+
+        /// <summary>État de la compétence, avec le nombre d'utilisations par mission compétences de l'arbre comprises.</summary>
+        public static string FormatSkillState(SkillData skill, int restTurns, int usesLeft, int usesMax)
         {
             string state;
             if (skill != null && skill.HasLimitedUses && usesLeft == 0)
@@ -281,7 +320,7 @@ namespace DoorToHeaven.UI
 
             if (skill != null && skill.HasLimitedUses)
             {
-                state += " · utilisations : " + Mathf.Max(0, usesLeft) + " / " + skill.UsesPerMission;
+                state += " · utilisations : " + Mathf.Max(0, usesLeft) + " / " + Mathf.Max(usesMax, skill.UsesPerMission);
             }
             return state;
         }

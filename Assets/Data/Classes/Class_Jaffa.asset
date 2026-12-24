@@ -41,3 +41,4 @@ MonoBehaviour:
     aimBonus: 2
     activeChoice: comp_active_jaffa_5
     passiveChoice: comp_passive_jaffa_5
+  skillTree: {fileID: 11400000, guid: ad11462b6e565a4418f8a2d980565d17, type: 2}

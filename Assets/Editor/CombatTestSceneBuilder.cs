@@ -1955,6 +1955,11 @@ namespace DoorToHeaven.EditorTools
             Button skillButton = CreateUiButton("SkillButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
                 Vector2.zero, new Vector2(240f, actionButtonHeight), SkillButtonColor,
                 SkillHud.FormatButtonLabel("Compétence", -1, 0), out Text skillButtonText, ActionButtonFontSize - 2);
+            // Compétence de la spécialisation (touche 8, étape 37) : visible seulement si le soldat en a une.
+            Button specialSkillButton = CreateUiButton("SpecialSkillButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
+                Vector2.zero, new Vector2(240f, actionButtonHeight), SkillButtonColor,
+                SkillHud.FormatButtonLabel("Spécialisation", -1, 0, "8"), out Text specialSkillButtonText, ActionButtonFontSize - 2);
+            specialSkillButton.gameObject.SetActive(false);
             // Stabiliser (touche 7, étape 33) : visible seulement quand un soldat est à terre.
             Button stabilizeButton = CreateUiButton("StabilizeButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
                 Vector2.zero, actionSize, StabilizeButtonColor,
@@ -2085,7 +2090,9 @@ namespace DoorToHeaven.EditorTools
                 overwatchButton, overwatchButtonText);
             canvasObject.AddComponent<DownedMarkersView>().Configure(downedTemplate, downedRingMaterial);
             canvasObject.AddComponent<FloatingTextView>().Configure(shots, floatingTemplate, grenadeThrower, skills, passiveEffects);
-            canvasObject.AddComponent<SkillHud>().Configure(skills, skillPanel.gameObject, skillTitle, skillDetails, skillHint, skillButton, skillButtonText);
+            SkillHud skillHud = canvasObject.AddComponent<SkillHud>();
+            skillHud.Configure(skills, skillPanel.gameObject, skillTitle, skillDetails, skillHint, skillButton, skillButtonText);
+            skillHud.ConfigureSpecial(specialSkillButton, specialSkillButtonText);
             canvasObject.AddComponent<UnitDetailsHud>().Configure(selection, targeting, selection.GetComponent<EnemyInspectionController>(), turnManager,
                 selection.GetComponent<SquadVision>(), GetOrCreateOverwatchSettings(), detailsRoot, detailsTitle, detailsLeft, detailsRight);
             // Haut, à gauche : liste des personnages (une vignette par soldat, portrait plus tard).

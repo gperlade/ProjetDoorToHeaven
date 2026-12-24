@@ -167,6 +167,11 @@ namespace DoorToHeaven.UI
                 ShowSuppressionDetails(prediction);
                 return;
             }
+            if (purpose == AimPurpose.Mark)
+            {
+                ShowMarkDetails(prediction);
+                return;
+            }
 
             SetText(titleLabel, prediction.Target.DisplayName.ToUpperInvariant());
             SetText(hitChanceLabel, prediction.HitChance + " %");
@@ -198,7 +203,9 @@ namespace DoorToHeaven.UI
             SetText(detailsLabel, builder.ToString());
             SetText(hintLabel, purpose == AimPurpose.AssaultShot
                 ? "Tir déjà payé par l'Assaut éclair   ·   Clic sur la cible ou Entrée : tirer   ·   Échap : renoncer"
-                : "Clic sur la cible ou Entrée : tirer   ·   Échap ou clic droit : annuler");
+                : purpose == AimPurpose.AimedShot
+                    ? "Tir payé par la compétence   ·   Clic sur la cible ou Entrée : tirer   ·   Échap : annuler"
+                    : "Clic sur la cible ou Entrée : tirer   ·   Échap ou clic droit : annuler");
         }
 
         /// <summary>Titre du panneau avant le choix d'une cible (public pour les tests).</summary>
@@ -208,6 +215,8 @@ namespace DoorToHeaven.UI
             {
                 case AimPurpose.AssaultShot: return "ASSAUT ÉCLAIR — TIR";
                 case AimPurpose.Suppression: return "TIR DE SUPPRESSION";
+                case AimPurpose.AimedShot: return "TIR AJUSTÉ";
+                case AimPurpose.Mark: return "ANALYSE TACTIQUE";
                 default: return "VISÉE";
             }
         }
@@ -215,22 +224,62 @@ namespace DoorToHeaven.UI
         /// <summary>Tir de suppression : pas de jet ni de dégâts, seulement l'effet sur la cible.</summary>
         private void ShowSuppressionDetails(ShotPrediction prediction)
         {
-            Unit shooter = prediction.Shooter;
-            SkillData skill = shooter != null && shooter.TryGetComponent(out UnitSkills skills) ? skills.Skill : null;
-            int penalty = skill != null ? skill.Power : 0;
+            SkillData skill = GetAimSkill(prediction, out int penalty, out int cooldown);
 
             SetText(titleLabel, prediction.Target.DisplayName.ToUpperInvariant());
             SetText(hitChanceLabel, "−" + penalty + " %");
-            builder.Append("Tir de suppression : ses tirs ont −").Append(penalty)
+            builder.Append(skill != null ? skill.DisplayName : "Tir de suppression").Append(" : ses tirs ont −").Append(penalty)
                 .Append(" % pour toucher jusqu'à la fin de son prochain tour.\n")
                 .Append("Effet assuré, sans dégâts.");
-            if (skill != null)
-            {
-                builder.Append("\nCoût : ").Append(skill.ActionPointCost).Append(skill.ActionPointCost > 1 ? " points" : " point")
-                    .Append("   ·   Repos : ").Append(skill.CooldownTurns).Append(skill.CooldownTurns > 1 ? " tours" : " tour");
-            }
+            AppendCost(skill, cooldown);
             SetText(detailsLabel, builder.ToString());
             SetText(hintLabel, "Clic sur la cible ou Entrée : appliquer   ·   Échap ou clic droit : annuler");
+        }
+
+        /// <summary>Analyse tactique (étape 37) : pas de tir, la cible devient plus facile à toucher pour toute l'escouade.</summary>
+        private void ShowMarkDetails(ShotPrediction prediction)
+        {
+            SkillData skill = GetAimSkill(prediction, out int bonus, out int cooldown);
+            int critical = targeting.AimSkillSecondary;
+            int duration = skill != null ? Mathf.Max(1, skill.DurationTurns) : 1;
+
+            SetText(titleLabel, prediction.Target.DisplayName.ToUpperInvariant());
+            SetText(hitChanceLabel, "+" + bonus + " %");
+            builder.Append(skill != null ? skill.DisplayName : "Analyse tactique").Append(" : les tirs de l'escouade contre lui ont +")
+                .Append(bonus).Append(" % pour toucher");
+            if (critical > 0)
+            {
+                builder.Append(" et +").Append(critical).Append(" % de critique");
+            }
+            builder.Append(duration > 1 ? $", pendant {duration} tours.\n" : " jusqu'au prochain tour.\n").Append("Effet assuré, sans tir.");
+            AppendCost(skill, cooldown);
+            SetText(detailsLabel, builder.ToString());
+            SetText(hintLabel, "Clic sur la cible ou Entrée : analyser   ·   Échap ou clic droit : annuler");
+        }
+
+        /// <summary>
+        /// Compétence qui a ouvert la visée (celle de la classe du tireur en secours), avec sa puissance et son repos
+        /// tenant compte des compétences de l'arbre.
+        /// </summary>
+        private SkillData GetAimSkill(ShotPrediction prediction, out int power, out int cooldown)
+        {
+            Unit shooter = prediction.Shooter;
+            UnitSkills skills = shooter != null ? shooter.GetComponent<UnitSkills>() : null;
+            SkillData skill = targeting.AimSkill != null ? targeting.AimSkill : skills != null ? skills.Skill : null;
+            int slot = skills != null ? skills.FindSlot(skill) : -1;
+            power = targeting.AimSkill != null ? targeting.AimSkillPower : slot >= 0 ? skills.GetPower(slot) : skill != null ? skill.Power : 0;
+            cooldown = slot >= 0 ? skills.GetCooldown(slot) : skill != null ? skill.CooldownTurns : 0;
+            return skill;
+        }
+
+        private void AppendCost(SkillData skill, int cooldown)
+        {
+            if (skill == null)
+            {
+                return;
+            }
+            builder.Append("\nCoût : ").Append(skill.ActionPointCost).Append(skill.ActionPointCost > 1 ? " points" : " point")
+                .Append("   ·   Repos : ").Append(cooldown).Append(cooldown > 1 ? " tours" : " tour");
         }
 
         private static void SetText(Text label, string value)

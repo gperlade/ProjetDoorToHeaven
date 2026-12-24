@@ -64,5 +64,17 @@ namespace DoorToHeaven.Skills
             int dz = healer.Z - target.Z;
             return dx >= -1 && dx <= 1 && dz >= -1 && dz <= 1;
         }
+
+        /// <summary>
+        /// Effets de zone (étape 37 : Soins d'urgence, Cri de guerre) : vrai si la case cible est à rangeInCells cases ou moins
+        /// du centre, une case en diagonale comptant pour une (carré de 5 × 5 cases pour une portée de 2).
+        /// </summary>
+        public static bool IsWithinArea(GridPosition center, GridPosition target, float rangeInCells)
+        {
+            int range = (int)rangeInCells;
+            int dx = center.X - target.X;
+            int dz = center.Z - target.Z;
+            return dx >= -range && dx <= range && dz >= -range && dz <= range;
+        }
     }
 }

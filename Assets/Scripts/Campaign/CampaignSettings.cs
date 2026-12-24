@@ -172,12 +172,15 @@ namespace DoorToHeaven.Campaign
         {
             Func<string, IReadOnlyList<PromotionStep>> promotions =
                 classId => FindClass(classId) is SoldierClassData data ? data.Promotions : Array.Empty<PromotionStep>();
+            // Arbre de compétences de la classe (étape 37) : aucun si la classe n'en a pas (compétences réservées).
+            Func<string, IReadOnlyList<Skills.SkillTreeNode>> skillTree =
+                classId => FindClass(classId) is SoldierClassData data && data.SkillTree != null ? data.SkillTree.Nodes : null;
             if (progression == null)
             {
-                return ProgressionRules.CreateDefault(GetOrigin, promotions);
+                return ProgressionRules.CreateDefault(GetOrigin, promotions, skillTree);
             }
             return new ProgressionRules(progression.XpPerKill, progression.XpPerMission, progression.XpVictoryBonus,
-                progression.RankThresholds, progression.EarthRanks, progression.JaffaRanks, GetOrigin, promotions);
+                progression.RankThresholds, progression.EarthRanks, progression.JaffaRanks, GetOrigin, promotions, skillTree);
         }
 
         /// <summary>Réglage appliqué par les outils d'éditeur.</summary>

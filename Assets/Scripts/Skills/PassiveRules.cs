@@ -29,9 +29,12 @@ namespace DoorToHeaven.Skills
         }
 
         /// <summary>Discipline : malus du tir de réaction de ce soldat.</summary>
+        /// <remarks>Les compétences de l'arbre (étape 37, « Sang-froid »…) le réduisent encore, sans descendre sous 0.</remarks>
         public static int GetReactionPenalty(Unit shooter, int normalPenalty)
         {
-            return TryGetPassive(shooter, PassiveKind.Discipline, out PassiveData passive) ? passive.IntValue : normalPenalty;
+            int penalty = TryGetPassive(shooter, PassiveKind.Discipline, out PassiveData passive) ? passive.IntValue : normalPenalty;
+            int reduction = UnitPerks.Get(shooter, PerkType.ReactionAim);
+            return reduction > 0 ? System.Math.Max(0, penalty - reduction) : penalty;
         }
 
         /// <summary>Observateur : ouverture du cône de vigilance de ce soldat, en degrés.</summary>
@@ -47,9 +50,11 @@ namespace DoorToHeaven.Skills
         }
 
         /// <summary>Symbiote : points de vie récupérés au début du tour (0 sans ce passif).</summary>
+        /// <remarks>Les compétences de l'arbre (étape 37, « Symbiote vigoureux ») en ajoutent.</remarks>
         public static int GetRegeneration(Unit unit)
         {
-            return TryGetPassive(unit, PassiveKind.Symbiote, out PassiveData passive) ? passive.IntValue : 0;
+            int regeneration = TryGetPassive(unit, PassiveKind.Symbiote, out PassiveData passive) ? passive.IntValue : 0;
+            return regeneration + UnitPerks.Get(unit, PerkType.Regeneration);
         }
     }
 }

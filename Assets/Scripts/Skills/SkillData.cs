@@ -21,8 +21,12 @@ namespace DoorToHeaven.Skills
         [SerializeField, Min(0)] private int usesPerMission;
         [Tooltip("Puissance de l'effet : points de vie rendus (Soins), malus pour toucher (Suppression), points d'action rendus (Coordination).")]
         [SerializeField, Min(0)] private int power;
-        [Tooltip("Distance maximale en cases pour choisir un allié (Coordination). Non utilisée par les autres compétences.")]
+        [Tooltip("Distance maximale en cases pour choisir un allié (Coordination, Bouclier, Analyse) ou pour l'effet de zone (Soins d'urgence, Cri de guerre).")]
         [SerializeField, Min(0f)] private float rangeInCells;
+        [Tooltip("Deuxième valeur de l'effet (étape 37) : critique en plus (Tir ajusté, Analyse tactique), défense (Kel'no'reem).")]
+        [SerializeField, Min(0)] private int secondaryPower;
+        [Tooltip("Durée de l'effet en tours du joueur (Bouclier, Kel'no'reem, Cri de guerre, Analyse tactique). 1 = jusqu'au début du prochain tour.")]
+        [SerializeField, Min(0)] private int durationTurns;
         [Tooltip("Phrase courte qui décrit l'effet, affichée dans le panneau d'aide.")]
         [SerializeField, TextArea] private string description;
 
@@ -34,6 +38,8 @@ namespace DoorToHeaven.Skills
         public bool HasLimitedUses => usesPerMission > 0;
         public int Power => power;
         public float RangeInCells => rangeInCells;
+        public int SecondaryPower => secondaryPower;
+        public int DurationTurns => durationTurns;
         public string Description => description;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (création automatique des compétences) et les tests.</summary>
@@ -48,6 +54,13 @@ namespace DoorToHeaven.Skills
             power = Mathf.Max(0, effectPower);
             rangeInCells = Mathf.Max(0f, range);
             description = skillDescription;
+        }
+
+        /// <summary>Deuxième valeur et durée de l'effet (étape 37), appliquées par les outils d'éditeur et les tests.</summary>
+        public void ConfigureEffect(int secondary, int duration)
+        {
+            secondaryPower = Mathf.Max(0, secondary);
+            durationTurns = Mathf.Max(0, duration);
         }
     }
 }

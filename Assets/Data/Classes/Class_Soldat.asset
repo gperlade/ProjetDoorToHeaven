@@ -41,3 +41,4 @@ MonoBehaviour:
     aimBonus: 4
     activeChoice: comp_active_soldat_5
     passiveChoice: comp_passive_soldat_5
+  skillTree: {fileID: 11400000, guid: a1a9690795422984c87f6088b7c036e3, type: 2}

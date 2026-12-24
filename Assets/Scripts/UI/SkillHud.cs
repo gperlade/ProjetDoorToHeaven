@@ -8,8 +8,9 @@ namespace DoorToHeaven.UI
 {
     /// <summary>
     /// Interface des compétences actives, placée sur le Canvas "TacticalHud" :
-    /// - bouton de la compétence du soldat sélectionné, à la fin de la ligne d'actions (« SOINS ×2 (6) »,
+    /// - bouton de la compétence de la classe du soldat sélectionné, à la fin de la ligne d'actions (« SOINS ×2 (6) »,
     ///   « REPOS 2 » pendant le repos, « ANNULER (Échap) » pendant le choix) ; caché si le soldat n'a pas de compétence ;
+    /// - bouton de la compétence de sa spécialisation (étape 37, touche 8), caché s'il n'en a pas ;
     /// - panneau d'aide au-dessus de la ligne pendant l'Assaut éclair et le choix d'un allié.
     /// </summary>
     [DisallowMultipleComponent]
@@ -30,11 +31,16 @@ namespace DoorToHeaven.UI
         [SerializeField] private Button skillButton;
         [SerializeField] private Text skillButtonText;
 
+        [Header("Bouton de la spécialisation (étape 37)")]
+        [SerializeField] private Button specialButton;
+        [SerializeField] private Text specialButtonText;
+
         private readonly StringBuilder builder = new StringBuilder();
-        private SkillData shownSkill;
-        private int shownUses = int.MinValue;
-        private int shownRest = -1;
-        private bool shownChoosing;
+        // Dernier texte écrit sur chaque bouton : il n'est réécrit que si quelque chose change.
+        private readonly SkillData[] shownSkills = new SkillData[UnitSkills.SlotCount];
+        private readonly int[] shownUses = { int.MinValue, int.MinValue };
+        private readonly int[] shownRests = { -1, -1 };
+        private readonly bool[] shownChoosing = new bool[UnitSkills.SlotCount];
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(SkillController controller, GameObject panelRoot, Text title, Text details, Text hint,
@@ -49,18 +55,37 @@ namespace DoorToHeaven.UI
             skillButtonText = buttonText;
         }
 
+        /// <summary>Réglages appliqués par les outils d'éditeur : bouton de la compétence de spécialisation (touche 8).</summary>
+        public void ConfigureSpecial(Button button, Text buttonText)
+        {
+            specialButton = button;
+            specialButtonText = buttonText;
+        }
+
+        /// <summary>Touche affichée sur le bouton d'un emplacement.</summary>
+        public static string GetSlotKey(int slot)
+        {
+            return slot == UnitSkills.SpecialSlot ? "8" : "6";
+        }
+
         /// <summary>
         /// Texte du bouton (public pour les tests) : nom de la compétence, nombre d'utilisations s'il est limité,
         /// puis la touche, ou le repos restant.
         /// </summary>
         public static string FormatButtonLabel(string skillName, int usesLeft, int restTurnsLeft)
         {
+            return FormatButtonLabel(skillName, usesLeft, restTurnsLeft, "6");
+        }
+
+        /// <summary>Texte du bouton, avec la touche de l'emplacement (« 6 » ou « 8 »).</summary>
+        public static string FormatButtonLabel(string skillName, int usesLeft, int restTurnsLeft, string key)
+        {
             string name = string.IsNullOrEmpty(skillName) ? "COMPÉTENCE" : skillName.ToUpperInvariant();
             if (usesLeft >= 0)
             {
                 name += " ×" + usesLeft;
             }
-            string second = restTurnsLeft > 0 ? "REPOS " + restTurnsLeft : "(6)";
+            string second = restTurnsLeft > 0 ? "REPOS " + restTurnsLeft : "(" + key + ")";
             return name + "\n<size=16>" + second + "</size>";
         }
 
@@ -86,6 +111,10 @@ namespace DoorToHeaven.UI
             {
                 skillButton.onClick.AddListener(OnSkillButtonClicked);
             }
+            if (specialButton != null)
+            {
+                specialButton.onClick.AddListener(OnSpecialButtonClicked);
+            }
             RefreshPanel();
         }
 
@@ -98,51 +127,78 @@ namespace DoorToHeaven.UI
             {
                 skillButton.onClick.RemoveListener(OnSkillButtonClicked);
             }
+            if (specialButton != null)
+            {
+                specialButton.onClick.RemoveListener(OnSpecialButtonClicked);
+            }
         }
 
         private void Update()
         {
-            if (skillButton == null)
+            UnitSkills unitSkills = skills.SelectedUnitSkills;
+            int choosingSlot = skills.IsChoosing ? skills.ChoosingSlot : -1;
+            RefreshButton(skillButton, skillButtonText, UnitSkills.ClassSlot, unitSkills, choosingSlot);
+            RefreshButton(specialButton, specialButtonText, UnitSkills.SpecialSlot, unitSkills, choosingSlot);
+        }
+
+        /// <summary>
+        /// Bouton d'un emplacement : visible si le soldat a cette compétence (ou si elle est en cours de choix),
+        /// « ANNULER » pendant son choix, grisé pendant le choix de l'autre compétence.
+        /// </summary>
+        private void RefreshButton(Button button, Text label, int slot, UnitSkills unitSkills, int choosingSlot)
+        {
+            if (button == null)
             {
                 return;
             }
 
-            UnitSkills unitSkills = skills.SelectedUnitSkills;
-            bool choosing = skills.IsChoosing;
-            bool visible = unitSkills != null || choosing;
-            if (skillButton.gameObject.activeSelf != visible)
+            SkillData skill = unitSkills != null ? unitSkills.GetSkill(slot) : null;
+            bool choosing = choosingSlot == slot;
+            bool visible = skill != null || choosing;
+            if (button.gameObject.activeSelf != visible)
             {
-                skillButton.gameObject.SetActive(visible);
+                button.gameObject.SetActive(visible);
             }
             if (!visible)
             {
                 return;
             }
 
-            bool interactable = choosing || skills.CanUseSkill;
-            if (skillButton.interactable != interactable)
+            bool interactable = choosing || (choosingSlot < 0 && skills.CanUseSkillAt(slot));
+            if (button.interactable != interactable)
             {
-                skillButton.interactable = interactable;
+                button.interactable = interactable;
             }
 
             // Le texte n'est réécrit que si la compétence, ses utilisations, son repos ou le choix changent.
-            SkillData skill = unitSkills != null ? unitSkills.Skill : null;
-            int uses = unitSkills != null ? unitSkills.UsesLeft : -1;
-            int rest = unitSkills != null ? unitSkills.GetRestTurnsLeft(skills.CurrentTurn) : 0;
-            if (skill != shownSkill || uses != shownUses || rest != shownRest || choosing != shownChoosing)
+            int uses = unitSkills != null ? unitSkills.GetUsesLeft(slot) : -1;
+            int rest = unitSkills != null ? unitSkills.GetRestTurnsLeft(slot, skills.CurrentTurn) : 0;
+            if (skill != shownSkills[slot] || uses != shownUses[slot] || rest != shownRests[slot] || choosing != shownChoosing[slot])
             {
-                shownSkill = skill;
-                shownUses = uses;
-                shownRest = rest;
-                shownChoosing = choosing;
-                if (skillButtonText != null)
+                shownSkills[slot] = skill;
+                shownUses[slot] = uses;
+                shownRests[slot] = rest;
+                shownChoosing[slot] = choosing;
+                if (label != null)
                 {
-                    skillButtonText.text = choosing ? CancelButtonLabel : FormatButtonLabel(skill != null ? skill.DisplayName : null, uses, rest);
+                    label.text = choosing
+                        ? CancelButtonLabel
+                        : FormatButtonLabel(skill != null ? skill.DisplayName : null, uses, rest, GetSlotKey(slot));
                 }
             }
         }
 
         private void OnSkillButtonClicked()
+        {
+            OnSlotButtonClicked(UnitSkills.ClassSlot);
+        }
+
+        private void OnSpecialButtonClicked()
+        {
+            OnSlotButtonClicked(UnitSkills.SpecialSlot);
+        }
+
+        private void OnSlotButtonClicked(int slot)
         {
             if (skills.IsChoosing)
             {
@@ -150,7 +206,7 @@ namespace DoorToHeaven.UI
             }
             else
             {
-                skills.TryStartSkill();
+                skills.TryStartSkill(slot);
             }
 
             // Sinon la touche Entrée (« Submit » de l'interface) cliquerait à nouveau sur le bouton.
@@ -160,7 +216,7 @@ namespace DoorToHeaven.UI
             }
         }
 
-        /// <summary>Panneau d'aide : visible pendant l'Assaut éclair et le choix d'un allié (la suppression utilise la visée).</summary>
+        /// <summary>Panneau d'aide : visible pendant l'Assaut éclair et le choix d'un allié (les compétences de visée utilisent la visée).</summary>
         private void RefreshPanel()
         {
             SkillData skill = skills.ChoosingSkill;
@@ -202,9 +258,14 @@ namespace DoorToHeaven.UI
                     break;
                 case SkillKind.Coordination:
                     builder.Append("Cliquez sur un allié entouré en vert (en vue, à ")
-                        .Append(Mathf.RoundToInt(skill.RangeInCells)).Append(" cases ou moins).");
+                        .Append(Mathf.RoundToInt(GetRange(skill))).Append(" cases ou moins).");
+                    break;
+                case SkillKind.Shield:
+                    builder.Append("Cliquez sur un soldat entouré en vert : lui-même, ou un allié en vue à ")
+                        .Append(Mathf.RoundToInt(GetRange(skill))).Append(" cases ou moins.");
                     break;
             }
+
             builder.Append("\nCoût : ");
             if (skill.ActionPointCost > 0)
             {
@@ -214,18 +275,41 @@ namespace DoorToHeaven.UI
             {
                 builder.Append("gratuit");
             }
-            if (skill.CooldownTurns > 0)
+            int cooldown = GetCooldown(skill);
+            if (cooldown > 0)
             {
-                builder.Append("   ·   Repos : ").Append(skill.CooldownTurns).Append(skill.CooldownTurns > 1 ? " tours" : " tour");
+                builder.Append("   ·   Repos : ").Append(cooldown).Append(cooldown > 1 ? " tours" : " tour");
             }
 
+            string key = GetSlotKey(skills.ChoosingSlot);
             SetText(titleLabel, skill.DisplayName.ToUpperInvariant());
             SetText(detailsLabel, builder.ToString());
             SetText(hintLabel, skill.Kind == SkillKind.AssaultMove
-                ? "Clic droit : se déplacer   ·   Échap ou touche 6 : annuler"
+                ? "Clic droit : se déplacer   ·   Échap ou touche " + key + " : annuler"
                 : skills.CanMoveBeforeSkill || skills.IsSkillMoveInProgress
-                    ? "Clic gauche : soigner   ·   Clic droit : se déplacer   ·   Échap ou touche 6 : annuler"
+                    ? "Clic gauche : soigner   ·   Clic droit : se déplacer   ·   Échap ou touche " + key + " : annuler"
                     : "Clic gauche : choisir   ·   Échap ou clic droit : annuler");
+        }
+
+        /// <summary>Compétences du soldat en cours de choix et emplacement de la compétence (-1 si introuvable).</summary>
+        private int FindUserSlot(SkillData skill, out UnitSkills unitSkills)
+        {
+            unitSkills = skills.User != null ? skills.User.GetComponent<UnitSkills>() : null;
+            return unitSkills != null ? unitSkills.FindSlot(skill) : -1;
+        }
+
+        /// <summary>Portée de la compétence en cours de choix, compétences de l'arbre comprises.</summary>
+        private float GetRange(SkillData skill)
+        {
+            int slot = FindUserSlot(skill, out UnitSkills unitSkills);
+            return slot >= 0 ? unitSkills.GetRange(slot) : skill.RangeInCells;
+        }
+
+        /// <summary>Repos de la compétence en cours de choix, compétences de l'arbre comprises.</summary>
+        private int GetCooldown(SkillData skill)
+        {
+            int slot = FindUserSlot(skill, out UnitSkills unitSkills);
+            return slot >= 0 ? unitSkills.GetCooldown(slot) : skill.CooldownTurns;
         }
 
         private static void SetText(Text label, string value)

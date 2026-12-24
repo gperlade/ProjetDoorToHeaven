@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8be7baea3be2e4147a75acc06d8a1349, type: 3}
+  m_Name: Skill_Kelnoreem
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Skills.SkillData
+  displayName: Kel'no'reem
+  kind: 7
+  actionPointCost: 2
+  cooldownTurns: 4
+  usesPerMission: 0
+  power: 3
+  rangeInCells: 0
+  secondaryPower: 20
+  durationTurns: 1
+  description: "M\xE9ditation jaffa : le symbiote rend 3 points de vie, et les tirs contre lui ont \u221220 % pour toucher jusqu'au d\xE9but du prochain tour. Co\xFBte 2 points."

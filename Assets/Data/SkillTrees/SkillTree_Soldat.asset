@@ -1,0 +1,156 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70d0ce350311d1647940bc5f7cb151c6, type: 3}
+  m_Name: SkillTree_Soldat
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Skills.SkillTreeData
+  specializationRank: 3
+  nodes:
+  - id: soldat_r1_tir
+    displayName: "Tireur entra\xEEn\xE9"
+    description: "+5 % de pr\xE9cision."
+    rank: 1
+    branch: 0
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 0
+      value: 5
+      skill: 0
+  - id: soldat_r1_condition
+    displayName: Condition physique
+    description: "+1 PV et +1 case de d\xE9placement."
+    rank: 1
+    branch: 0
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 1
+      value: 1
+      skill: 0
+    - type: 2
+      value: 1
+      skill: 0
+  - id: soldat_r2_chargeur
+    displayName: "Chargeur grande capacit\xE9"
+    description: +1 munition dans le chargeur.
+    rank: 2
+    branch: 0
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 9
+      value: 1
+      skill: 0
+  - id: soldat_r2_flanqueur
+    displayName: Flanqueur
+    description: "+20 % de critique sur une cible flanqu\xE9e."
+    rank: 2
+    branch: 0
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 4
+      value: 20
+      skill: 0
+  - id: soldat_r3_elite
+    displayName: "Tireur d'\xE9lite"
+    description: "Sp\xE9cialisation : le tir de pr\xE9cision. Donne Tir ajust\xE9 (touche 8) : +15 % pour toucher et +20 % de critique."
+    rank: 3
+    branch: 1
+    activeSkill: {fileID: 11400000, guid: eb0245a46f18eba4fb28f1f5318c0958, type: 2}
+    modifiers: []
+  - id: soldat_r3_appui
+    displayName: Appui-feu
+    description: "Sp\xE9cialisation : le soutien de l'escouade. Donne Feu de couverture (touche 8) : la cible a \u221230 % pour toucher jusqu'\xE0 la fin de son prochain tour."
+    rank: 3
+    branch: 2
+    activeSkill: {fileID: 11400000, guid: 1946993b6381d7343a9d8d968e8f9e7a, type: 2}
+    modifiers: []
+  - id: soldat_r4_lynx
+    displayName: "\u0152il de lynx"
+    description: "+5 % de pr\xE9cision et +10 % de critique."
+    rank: 4
+    branch: 1
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 0
+      value: 5
+      skill: 0
+    - type: 3
+      value: 10
+      skill: 0
+  - id: soldat_r4_mortel
+    displayName: Tir mortel
+    description: "+1 d\xE9g\xE2t \xE0 chaque tir r\xE9ussi."
+    rank: 4
+    branch: 1
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 5
+      value: 1
+      skill: 0
+  - id: soldat_r4_grenadier
+    displayName: Grenadier
+    description: "+1 grenade (si une grenade est emport\xE9e)."
+    rank: 4
+    branch: 2
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 8
+      value: 1
+      skill: 0
+  - id: soldat_r4_nourri
+    displayName: Feu nourri
+    description: "Feu de couverture : malus de la cible augment\xE9 de 10 % (\u221240 %)."
+    rank: 4
+    branch: 2
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 12
+      value: 10
+      skill: 2
+  - id: soldat_r5_exception
+    displayName: Tireur d'exception
+    description: "Tir ajust\xE9 : repos r\xE9duit d'un tour (2 au lieu de 3)."
+    rank: 5
+    branch: 1
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 13
+      value: 1
+      skill: 4
+  - id: soldat_r5_chirurgical
+    displayName: "Pr\xE9cision chirurgicale"
+    description: +15 % de critique.
+    rank: 5
+    branch: 1
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 3
+      value: 15
+      skill: 0
+  - id: soldat_r5_permanent
+    displayName: Couverture permanente
+    description: "Feu de couverture : repos r\xE9duit d'un tour (1 au lieu de 2)."
+    rank: 5
+    branch: 2
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 13
+      value: 1
+      skill: 2
+  - id: soldat_r5_blindage
+    displayName: "Blindage renforc\xE9"
+    description: "+1 point d'armure (si une armure est port\xE9e)."
+    rank: 5
+    branch: 2
+    activeSkill: {fileID: 0}
+    modifiers:
+    - type: 7
+      value: 1
+      skill: 0

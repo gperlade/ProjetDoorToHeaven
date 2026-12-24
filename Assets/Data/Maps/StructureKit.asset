@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba5ec0f1a3f8729418c24b04c24d6ca1, type: 3}
+  m_Name: StructureKit
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Maps.StructureKitData
+  styles:
+  - style: 0
+    wall: {fileID: 2100000, guid: 30bee92bfb582ed4896c3297e0aef4fc, type: 2}
+    floor: {fileID: 2100000, guid: 0cbd2001a199e0444b4984460761657a, type: 2}
+    roof: {fileID: 2100000, guid: 9e6427b6ee9fdab4697f3f70fbcfa570, type: 2}
+    trim: {fileID: 2100000, guid: e45fa8bf0302e7f4baf31c187707346a, type: 2}
+  - style: 1
+    wall: {fileID: 2100000, guid: 92c169370ff917045a1d96b0aabb3597, type: 2}
+    floor: {fileID: 2100000, guid: 0cbd2001a199e0444b4984460761657a, type: 2}
+    roof: {fileID: 2100000, guid: 9e6427b6ee9fdab4697f3f70fbcfa570, type: 2}
+    trim: {fileID: 2100000, guid: e45fa8bf0302e7f4baf31c187707346a, type: 2}
+  - style: 2
+    wall: {fileID: 2100000, guid: e45fa8bf0302e7f4baf31c187707346a, type: 2}
+    floor: {fileID: 2100000, guid: 4b81c7fa57c2363418da4e788c96b985, type: 2}
+    roof: {fileID: 2100000, guid: 4b81c7fa57c2363418da4e788c96b985, type: 2}
+    trim: {fileID: 2100000, guid: 4b81c7fa57c2363418da4e788c96b985, type: 2}
+  - style: 3
+    wall: {fileID: 2100000, guid: 0b6ebab2200034d4ebcebe42b493263a, type: 2}
+    floor: {fileID: 2100000, guid: 395c010c340025b43a33644550308ac7, type: 2}
+    roof: {fileID: 2100000, guid: 0b6ebab2200034d4ebcebe42b493263a, type: 2}
+    trim: {fileID: 2100000, guid: 0b6ebab2200034d4ebcebe42b493263a, type: 2}
+  - style: 4
+    wall: {fileID: 2100000, guid: 0568da43bba117b45956c1c4ad0aa2fa, type: 2}
+    floor: {fileID: 2100000, guid: 395c010c340025b43a33644550308ac7, type: 2}
+    roof: {fileID: 2100000, guid: 0568da43bba117b45956c1c4ad0aa2fa, type: 2}
+    trim: {fileID: 2100000, guid: 0a1486326287f9b4499c80b0a5675101, type: 2}
+  - style: 5
+    wall: {fileID: 2100000, guid: 6c4f2d00edee4c5408ac8decf57f9180, type: 2}
+    floor: {fileID: 0}
+    roof: {fileID: 2100000, guid: 6c4f2d00edee4c5408ac8decf57f9180, type: 2}
+    trim: {fileID: 2100000, guid: 4b81c7fa57c2363418da4e788c96b985, type: 2}
+  - style: 6
+    wall: {fileID: 2100000, guid: e546e9e129d170348b2cd61b5c642ac2, type: 2}
+    floor: {fileID: 0}
+    roof: {fileID: 0}
+    trim: {fileID: 2100000, guid: e546e9e129d170348b2cd61b5c642ac2, type: 2}
+  - style: 7
+    wall: {fileID: 2100000, guid: 789230c2b277a0b45aa50afb7c9be1fa, type: 2}
+    floor: {fileID: 2100000, guid: 726ed57405f1aef4ebb60320b28f0c6a, type: 2}
+    roof: {fileID: 2100000, guid: 726ed57405f1aef4ebb60320b28f0c6a, type: 2}
+    trim: {fileID: 2100000, guid: b16fb52fb0870654d94229e6fd461ef0, type: 2}
+  - style: 8
+    wall: {fileID: 2100000, guid: bab92858f2a95d14e876b483c3d2d167, type: 2}
+    floor: {fileID: 0}
+    roof: {fileID: 0}
+    trim: {fileID: 0}
+  woodDoor: {fileID: 2100000, guid: e45fa8bf0302e7f4baf31c187707346a, type: 2}
+  metalDoor: {fileID: 2100000, guid: 726ed57405f1aef4ebb60320b28f0c6a, type: 2}
+  goldDoor: {fileID: 2100000, guid: 0a1486326287f9b4499c80b0a5675101, type: 2}
+  ladder: {fileID: 2100000, guid: e45fa8bf0302e7f4baf31c187707346a, type: 2}
+  pathLayer: {fileID: 8574412962073106934, guid: 78db036ed0078f64a8888b67c58fdcd0, type: 2}
+  pathTop: {fileID: 2100000, guid: febe05e872e043b478e136d697c1b65b, type: 2}
+  woodenCrate: {fileID: 3046413535370360650, guid: ae1f5cb9c3eebf94aa8e5c25d0564c5d, type: 3}
+  goauldCrate: {fileID: 2554962446966600886, guid: e394396c55d4c55428f5032826ab6d21, type: 3}
+  militaryCrate: {fileID: 6690856790919720559, guid: 13ace02d93263674f98327cd7d3282ad, type: 3}
+  barrel: {fileID: 7530149000343987233, guid: fb4b1677f9435a240b4ad8221619e65d, type: 3}
+  fuelDrum: {fileID: 8805359181679543714, guid: f31d395aa368c014daa54e816c7e53a1, type: 3}
+  column: {fileID: 8497775846915082495, guid: 2d36ef2c004189140944d47d9e6ae2c5, type: 3}
+  templeColumn: {fileID: 1295781312365355550, guid: 829537d0aa328b3468631fe42809bb1f, type: 3}
+  statue: {fileID: 1156538265157447928, guid: 5b013ccecb50a3148abcded67ed24121, type: 3}
+  brazier: {fileID: 5656363517488747606, guid: 0ee592af73507b1469bf3cf79a43f2a5, type: 3}
+  firePit: {fileID: 7735571595497153203, guid: dab6427284d0e7542852b7ac553b59b7, type: 3}

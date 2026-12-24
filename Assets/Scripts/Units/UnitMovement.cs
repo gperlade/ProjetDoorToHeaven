@@ -11,6 +11,8 @@ namespace DoorToHeaven.Units
     /// d'une rampe est à mi-hauteur, il monte et descend les rampes naturellement.
     /// Le déplacement peut être mis en pause à l'arrivée sur une case (tir de réaction),
     /// puis repris ou interrompu.
+    /// Étape 40b : une porte fermée sur le passage s'ouvre quand le soldat s'y engage ; une échelle se monte
+    /// (ou se descend) le long du mur, par deux points de passage qui ne sont pas des cases.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Unit))]
@@ -20,10 +22,28 @@ namespace DoorToHeaven.Units
         [SerializeField, Min(1)] private int movementRange = 7;
         [Tooltip("Vitesse de glissement, en mètres par seconde.")]
         [SerializeField, Min(0.1f)] private float moveSpeed = 4f;
+        [Tooltip("Vitesse sur une échelle, en mètres par seconde.")]
+        [SerializeField, Min(0.1f)] private float climbSpeed = 2.5f;
 
-        private readonly List<Vector3> waypoints = new List<Vector3>();
-        private readonly List<GridPosition> waypointCells = new List<GridPosition>();
+        // Distance entre le mur et le soldat qui monte à l'échelle, en mètres.
+        private const float LadderWallOffset = 0.35f;
+
+        /// <summary>Un point du trajet : l'arrivée sur une case, ou un point de passage le long d'une échelle.</summary>
+        private struct Waypoint
+        {
+            public Vector3 Position;
+            /// <summary>Vrai pour l'arrivée sur une case (CellReached est prévenu) ; faux pour un point d'échelle.</summary>
+            public bool IsCell;
+            /// <summary>Premier point d'un pas : la porte entre From et Cell s'ouvre quand le soldat s'y engage.</summary>
+            public bool StartsStep;
+            public bool IsClimb;
+            public GridPosition From;
+            public GridPosition Cell;
+        }
+
+        private readonly List<Waypoint> waypoints = new List<Waypoint>();
         private int waypointIndex;
+        private int startedStepIndex = -1;
         private Unit unit;
 
         /// <summary>Prévient qu'un déplacement commence.</summary>
@@ -81,19 +101,57 @@ namespace DoorToHeaven.Units
             }
 
             waypoints.Clear();
-            waypointCells.Clear();
             for (int i = 1; i < path.Count; i++)
             {
-                waypoints.Add(grid.GridToWorld(path[i]));
-                waypointCells.Add(path[i]);
+                AddStep(grid, path[i - 1], path[i]);
             }
 
             waypointIndex = 0;
+            startedStepIndex = -1;
             IsPaused = false;
             IsSprinting = sprint;
             IsMoving = true;
             MovementStarted?.Invoke(this);
             return true;
+        }
+
+        /// <summary>
+        /// Points d'un pas de la case "from" à la case "to" : l'arrivée sur la case, précédée, pour une échelle,
+        /// du pied (ou du haut) de l'échelle contre le mur, puis de l'autre bout.
+        /// </summary>
+        private void AddStep(TacticalGrid grid, GridPosition from, GridPosition to)
+        {
+            Vector3 start = grid.GridToWorld(from);
+            Vector3 end = grid.GridToWorld(to);
+            bool firstPoint = true;
+            if (grid.AreLinked(from, to) && Mathf.Abs(end.y - start.y) > grid.MaxStepHeight)
+            {
+                // Le soldat monte collé au mur, du côté de la case du bas, puis passe sur la case du haut (ou l'inverse).
+                Vector3 climbPoint = start;
+                var flat = new Vector3(end.x - start.x, 0f, end.z - start.z);
+                if (flat.sqrMagnitude > 0.01f)
+                {
+                    Vector3 lowSide = end.y > start.y ? -flat.normalized : flat.normalized;
+                    climbPoint = (start + end) / 2f + lowSide * LadderWallOffset;
+                }
+                AddWaypoint(new Vector3(climbPoint.x, start.y, climbPoint.z), false, true, false, from, to);
+                AddWaypoint(new Vector3(climbPoint.x, end.y, climbPoint.z), false, false, true, from, to);
+                firstPoint = false;
+            }
+            AddWaypoint(end, true, firstPoint, false, from, to);
+        }
+
+        private void AddWaypoint(Vector3 position, bool isCell, bool startsStep, bool isClimb, GridPosition from, GridPosition cell)
+        {
+            waypoints.Add(new Waypoint
+            {
+                Position = position,
+                IsCell = isCell,
+                StartsStep = startsStep,
+                IsClimb = isClimb,
+                From = from,
+                Cell = cell
+            });
         }
 
         /// <summary>Arrête le soldat sur sa case actuelle (à appeler pendant CellReached).</summary>
@@ -134,25 +192,36 @@ namespace DoorToHeaven.Units
                 return;
             }
 
-            // Distance à parcourir pendant cette image ; si on atteint une case, on continue vers la suivante.
-            float remainingDistance = moveSpeed * Time.deltaTime;
-            while (remainingDistance > 0f && waypointIndex < waypoints.Count)
+            // Durée à parcourir pendant cette image ; si on atteint une case, on continue vers la suivante.
+            float remainingTime = Time.deltaTime;
+            while (remainingTime > 0f && waypointIndex < waypoints.Count)
             {
-                Vector3 target = waypoints[waypointIndex];
-                float distanceToTarget = Vector3.Distance(transform.position, target);
+                Waypoint waypoint = waypoints[waypointIndex];
+                if (waypoint.StartsStep && startedStepIndex != waypointIndex)
+                {
+                    startedStepIndex = waypointIndex;
+                    OpenDoorOnTheWay(waypoint.From, waypoint.Cell);
+                }
+
+                float speed = waypoint.IsClimb ? climbSpeed : moveSpeed;
+                float remainingDistance = speed * remainingTime;
+                float distanceToTarget = Vector3.Distance(transform.position, waypoint.Position);
 
                 if (distanceToTarget > remainingDistance)
                 {
-                    transform.position = Vector3.MoveTowards(transform.position, target, remainingDistance);
+                    transform.position = Vector3.MoveTowards(transform.position, waypoint.Position, remainingDistance);
                     return;
                 }
 
-                transform.position = target;
-                remainingDistance -= distanceToTarget;
-                GridPosition reachedCell = waypointCells[waypointIndex];
+                transform.position = waypoint.Position;
+                remainingTime -= distanceToTarget / speed;
                 waypointIndex++;
+                if (!waypoint.IsCell)
+                {
+                    continue; // point de passage d'une échelle : pas une case
+                }
 
-                CellReached?.Invoke(this, reachedCell);
+                CellReached?.Invoke(this, waypoint.Cell);
                 if (IsPaused || !IsMoving)
                 {
                     return; // arrêté sur cette case : la suite attend Resume() (ou Interrupt() a tout terminé)
@@ -163,6 +232,16 @@ namespace DoorToHeaven.Units
             {
                 IsMoving = false;
                 MovementFinished?.Invoke(this);
+            }
+        }
+
+        /// <summary>Ouvre la porte fermée posée entre les deux cases, s'il y en a une (étape 40b).</summary>
+        private void OpenDoorOnTheWay(GridPosition from, GridPosition to)
+        {
+            TacticalGrid grid = unit != null ? unit.Grid : null;
+            if (grid != null && grid.TryGetClosedDoorBetween(from, to, out IGridDoor door))
+            {
+                door.Open();
             }
         }
     }

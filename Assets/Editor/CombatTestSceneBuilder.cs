@@ -403,6 +403,8 @@ namespace DoorToHeaven.EditorTools
             mapBuilder.Configure(new[] { forest }, testMap, stargatePrefab, dialDevicePrefab, groundLayer, soldierPrefab, enemyPrefab, enemyTypeEntries,
                 soldierClasses, SoldierNames, SoldierColors, EnemyColor, SoldierAim, SoldierNames.Length);
             mapBuilder.ConfigureScene(gridManager, cameraController.transform, selection.transform, enemiesRoot, deployment, turnManager, campaignBridge);
+            // Étape 40b : bâtiments des sites (matériaux et objets de décor faits avec les fichiers CC0 de Poly Haven).
+            mapBuilder.ConfigureStructures(StructureAssetsBuilder.GetOrCreateKit(obstacleLayer), obstacleLayer);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -467,7 +469,7 @@ namespace DoorToHeaven.EditorTools
         }
 
         /// <summary>Crée un dossier et ses parents s'ils n'existent pas (ex. "Assets/A/B").</summary>
-        private static void EnsureFolder(string folderPath)
+        internal static void EnsureFolder(string folderPath)
         {
             string[] parts = folderPath.Split('/');
             string current = parts[0];
@@ -591,7 +593,11 @@ namespace DoorToHeaven.EditorTools
             terrainLayer = new TerrainLayer
             {
                 diffuseTexture = texture,
-                tileSize = new Vector2(2f, 2f)
+                tileSize = new Vector2(2f, 2f),
+                // Sol mat : par défaut Unity lit la brillance dans la transparence de l'image,
+                // qui vaut 1 sur une image opaque, et le sol brillerait comme un miroir.
+                smoothnessSource = TerrainLayerSmoothnessSource.ConstantOnly,
+                smoothness = 0f
             };
             AssetDatabase.CreateAsset(terrainLayer, layerPath);
             return terrainLayer;

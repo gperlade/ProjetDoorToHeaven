@@ -106,7 +106,10 @@ namespace DoorToHeaven.Combat
             }
         }
 
-        /// <summary>Remplit results (vidée d'abord) avec les obstacles destructibles (rochers) de la zone d'explosion.</summary>
+        /// <summary>
+        /// Remplit results (vidée d'abord) avec les obstacles destructibles de la zone d'explosion : rochers et caisses
+        /// dans les cases, murets sur leurs bords (étape 40b).
+        /// </summary>
         public void CollectDestructibleCovers(GridPosition center, int radius, List<DestructibleCover> results)
         {
             results.Clear();
@@ -119,19 +122,29 @@ namespace DoorToHeaven.Combat
             GrenadeRules.GetBlastCells(grid, center, radius, blastCells);
             for (int c = 0; c < blastCells.Count; c++)
             {
-                if (!grid.GetCell(blastCells[c]).HasObstacle)
+                GridCell cell = grid.GetCell(blastCells[c]);
+                if (cell.HasObstacle)
                 {
-                    continue;
+                    gridManager.CollectObstacles(blastCells[c], obstacleColliders);
+                    AddDestructibles(obstacleColliders, results);
                 }
-
-                gridManager.CollectObstacles(blastCells[c], obstacleColliders);
-                for (int i = 0; i < obstacleColliders.Count; i++)
+                if (cell.HasAnyEdge)
                 {
-                    DestructibleCover cover = obstacleColliders[i].GetComponentInParent<DestructibleCover>();
-                    if (cover != null && !results.Contains(cover))
-                    {
-                        results.Add(cover);
-                    }
+                    obstacleColliders.Clear();
+                    gridManager.CollectEdgeBarriers(blastCells[c], obstacleColliders);
+                    AddDestructibles(obstacleColliders, results);
+                }
+            }
+        }
+
+        private static void AddDestructibles(List<Collider> colliders, List<DestructibleCover> results)
+        {
+            for (int i = 0; i < colliders.Count; i++)
+            {
+                DestructibleCover cover = colliders[i].GetComponentInParent<DestructibleCover>();
+                if (cover != null && !results.Contains(cover))
+                {
+                    results.Add(cover);
                 }
             }
         }
@@ -199,7 +212,7 @@ namespace DoorToHeaven.Combat
 
         private void Explode(Unit thrower, GridPosition target, Vector3 impact, GrenadeData data)
         {
-            // 1. Rochers : retirés de la scène, puis leurs cases relues (couvertures et passages à jour).
+            // 1. Rochers, caisses et murets : retirés de la scène, puis leurs cases relues (couvertures et passages à jour).
             var covers = new List<DestructibleCover>();
             CollectDestructibleCovers(target, data.BlastRadius, covers);
             for (int i = 0; i < covers.Count; i++)

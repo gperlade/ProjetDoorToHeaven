@@ -62,7 +62,7 @@ namespace DoorToHeaven.Maps
     /// Coordonnées : x va de l'ouest (0) vers l'est, z va du sud (0) vers le nord.
     /// Dans le fichier, la première ligne est le nord : elle correspond donc au z le plus grand.
     /// </summary>
-    public sealed class MapLayout
+    public sealed partial class MapLayout
     {
         public const int MaxLevel = 3;
         public const char TreeSymbol = 'T';
@@ -116,6 +116,7 @@ namespace DoorToHeaven.Maps
             ramps = new RampDirection[width, depth];
             objects = new char[width, depth];
             deploymentMask = new bool[width, depth];
+            InitializeStructures(width, depth);
             for (int z = 0; z < depth; z++)
             {
                 for (int x = 0; x < width; x++)
@@ -317,7 +318,7 @@ namespace DoorToHeaven.Maps
                     }
 
                     char symbol = objects[x, z];
-                    if (symbol != EmptySymbol && symbol != TreeSymbol && symbol != RockSymbol && symbol != DialDeviceSymbol)
+                    if (symbol != EmptySymbol && symbol != TreeSymbol && symbol != RockSymbol && symbol != DialDeviceSymbol && !IsPropSymbol(symbol))
                     {
                         errors.Add($"case ({x}, {z}) : objet inconnu '{symbol}'");
                     }
@@ -787,7 +788,7 @@ namespace DoorToHeaven.Maps
                     bool isSoldier = symbol >= '1' && symbol <= '9';
                     bool isEnemy = symbol >= 'a' && symbol <= 'z';
 
-                    if (symbol != EmptySymbol && symbol != TreeSymbol && symbol != RockSymbol && symbol != DeploymentSymbol
+                    if (symbol != EmptySymbol && symbol != TreeSymbol && symbol != RockSymbol && symbol != DeploymentSymbol && !IsPropSymbol(symbol)
                         && symbol != GateSymbol && symbol != DialDeviceSymbol && !isSoldier && !isEnemy)
                     {
                         errors.Add($"{location} : symbole d'objet inconnu '{symbol}'");

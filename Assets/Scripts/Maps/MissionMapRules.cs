@@ -73,7 +73,24 @@ namespace DoorToHeaven.Maps
             (settings.Width, settings.Depth) = ChooseSize(type, random);
             settings.SquadSize = Math.Max(1, Math.Min(9, squadSize));
             settings.EnemyGroups = CreateProvisionalEnemyGroups(settings.Width, settings.Depth, random);
+            // Étape 40b : un site principal tiré parmi les cinq sortes, et quelques éléments isolés.
+            settings.Site = ChooseSite(random);
+            settings.IsolatedStructureCount = random.Next(3, 7);
             return settings;
+        }
+
+        /// <summary>Les sortes de sites que peut recevoir une carte générée (étape 40b).</summary>
+        public static readonly SiteKind[] SiteKinds =
+            { SiteKind.Village, SiteKind.RuinedTemple, SiteKind.Temple, SiteKind.JaffaCamp, SiteKind.EarthOutpost };
+
+        /// <summary>Site principal tiré au hasard parmi les cinq sortes.</summary>
+        public static SiteKind ChooseSite(MapRandom random)
+        {
+            if (random == null)
+            {
+                throw new ArgumentNullException(nameof(random));
+            }
+            return SiteKinds[random.Next(0, SiteKinds.Length)];
         }
     }
 }

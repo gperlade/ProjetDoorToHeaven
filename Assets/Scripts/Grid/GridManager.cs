@@ -6,8 +6,12 @@ namespace DoorToHeaven.Grid
 {
     /// <summary>
     /// Composant placé dans la scène. Au démarrage, il scanne la scène pour construire la grille tactique :
-    /// - un rayon descend au centre de chaque case pour trouver la hauteur du sol (calques "sol") ;
-    /// - une boîte invisible vérifie si un obstacle occupe la case (calques "obstacles").
+    /// - un rayon descend au centre de chaque case et relève toutes les surfaces de sol (calques « sol ») :
+    ///   le sol, et un toit praticable s'il y a assez de place pour se tenir dessous (étape 40b : deux étages) ;
+    /// - une boîte invisible vérifie si un obstacle occupe chaque case (calques « obstacles ») ;
+    /// - un rayon court, au niveau des genoux, traverse chaque bord de case pour trouver les murs, murets,
+    ///   fenêtres et portes (EdgeBarrier) ;
+    /// - les échelles (GridLadder) relient leurs deux cases.
     /// Les autres systèmes lisent ensuite la grille via la propriété Grid.
     /// </summary>
     [DisallowMultipleComponent]
@@ -17,6 +21,23 @@ namespace DoorToHeaven.Grid
 
         // Hauteur, au-dessus de la surface, du bas de la boîte de détection des obstacles.
         private const float ObstacleCheckLift = 0.05f;
+
+        /// <summary>Hauteur libre minimale (en mètres) au-dessus d'une surface pour qu'on puisse s'y tenir.</summary>
+        public const float MinHeadroom = 2.2f;
+
+        /// <summary>Hauteur, au-dessus de la surface, du rayon qui cherche les murs au bord des cases (les genoux).</summary>
+        public const float EdgeCheckHeight = 0.35f;
+
+        // Le rayon qui cherche les murs part à cette distance du bord, dans la case, et s'arrête autant après.
+        private const float EdgeCheckReach = 0.25f;
+
+        // Deux surfaces plus proches que cela sont la même (deux colliders posés l'un sur l'autre).
+        private const float SameSurfaceTolerance = 0.05f;
+
+        // Petite boîte posée juste au-dessus d'une surface basse : si elle est dans un collider du sol, la surface est enfouie
+        // (le terrain sous un bloc de relief de 3 m, par exemple) et ne compte pas comme un étage.
+        private const float BuriedCheckLift = 0.3f;
+        private static readonly Vector3 BuriedCheckHalfExtents = new Vector3(0.15f, 0.15f, 0.15f);
 
         [Header("Dimensions")]
         [SerializeField, Min(1)] private int width = 30;
@@ -30,9 +51,9 @@ namespace DoorToHeaven.Grid
         [SerializeField, Min(0f)] private float maxStepHeight = 0.6f;
 
         [Header("Scan de la scène")]
-        [Tooltip("Calques considérés comme du sol : terrain, blocs, rampes.")]
+        [Tooltip("Calques considérés comme du sol : terrain, blocs, rampes, toits.")]
         [SerializeField] private LayerMask groundLayers;
-        [Tooltip("Calques considérés comme des obstacles : arbres, rochers.")]
+        [Tooltip("Calques considérés comme des obstacles : arbres, rochers, murs.")]
         [SerializeField] private LayerMask obstacleLayers;
         [Tooltip("Hauteur (au-dessus de l'origine) d'où partent les rayons. Doit dépasser le plus haut plateau.")]
         [SerializeField, Min(1f)] private float scanStartHeight = 20f;
@@ -41,13 +62,19 @@ namespace DoorToHeaven.Grid
         [Tooltip("Hauteur de la boîte de détection des obstacles, en mètres.")]
         [SerializeField, Min(0.1f)] private float obstacleCheckHeight = 1.8f;
 
-        // Colliders trouvés dans une case pendant le scan (tableau réutilisé : pas d'allocation par case).
+        // Tableaux réutilisés pendant le scan : pas d'allocation par case.
         private readonly Collider[] obstacleBuffer = new Collider[8];
+        private readonly RaycastHit[] groundHits = new RaycastHit[16];
+        private readonly RaycastHit[] edgeHits = new RaycastHit[8];
+        private readonly float[] surfaceHeights = new float[16];
+        private readonly float[] keptHeights = new float[16];
+        private readonly float[] validSurfaces = new float[TacticalGrid.LevelCount];
+        private readonly IGridOccupant[] columnOccupants = new IGridOccupant[TacticalGrid.LevelCount];
 
         /// <summary>La grille construite par le dernier scan. Null tant qu'aucun scan n'a eu lieu.</summary>
         public TacticalGrid Grid { get; private set; }
 
-        /// <summary>Prévient qu'une case a été relue après un changement du décor (RescanCell).</summary>
+        /// <summary>Prévient qu'une case a été relue après un changement du décor (RescanCell, porte ouverte).</summary>
         public event Action<GridPosition> CellChanged;
 
         private void Awake()
@@ -91,55 +118,77 @@ namespace DoorToHeaven.Grid
             Physics.SyncTransforms();
 
             var grid = new TacticalGrid(width, depth, cellSize, origin, maxStepHeight);
-
-            int walkableCount = 0;
-            int obstacleCount = 0;
-            int noGroundCount = 0;
-            int partialCoverCount = 0;
-            int fullCoverCount = 0;
-
             for (int z = 0; z < depth; z++)
             {
                 for (int x = 0; x < width; x++)
                 {
-                    GridCell cell = ScanCell(grid, new GridPosition(x, z));
-                    grid.SetCell(cell);
-
-                    if (!cell.HasGround) noGroundCount++;
-                    else if (cell.HasObstacle) obstacleCount++;
-                    else walkableCount++;
-
-                    if (cell.ObstacleCover == CoverLevel.Partial) partialCoverCount++;
-                    else if (cell.ObstacleCover == CoverLevel.Full) fullCoverCount++;
+                    ScanColumn(grid, x, z, null);
                 }
             }
+            for (int z = 0; z < depth; z++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    ScanColumnEdges(grid, x, z);
+                }
+            }
+            int ladderCount = ScanLadders(grid);
 
             Grid = grid;
-
-            Debug.Log(LogPrefix + $"Grille {width} × {depth} : {walkableCount} cases praticables, "
-                + $"{obstacleCount} bloquées par un obstacle ({partialCoverCount} couvertures partielles, {fullCoverCount} totales), "
-                + $"{noGroundCount} sans sol, {CountBlockedPassages(grid)} passages bloqués par une falaise.", this);
+            LogSummary(grid, ladderCount);
         }
 
         /// <summary>
-        /// Met à jour une seule case après un changement du décor (rocher détruit par une grenade) :
-        /// sol, obstacle et couverture sont relus dans la scène. L'occupant éventuel est gardé.
-        /// Couvertures, déplacements et IA lisent la grille : ils voient le changement aussitôt.
+        /// Met à jour une colonne de cases après un changement du décor (rocher, caisse ou muret détruit par une grenade) :
+        /// sol, étages, obstacles, couvertures et murs sont relus dans la scène ; les murs des cases voisines aussi.
+        /// Les occupants sont gardés. Couvertures, déplacements et IA lisent la grille : ils voient le changement aussitôt.
         /// </summary>
         public void RescanCell(GridPosition position)
         {
-            if (Grid == null || !Grid.TryGetCell(position, out GridCell previous))
+            if (Grid == null || !Grid.IsInsideColumn(position.X, position.Z))
             {
                 return;
             }
 
-            GridCell cell = ScanCell(Grid, position);
-            if (previous.IsOccupied && cell.IsWalkable)
+            Physics.SyncTransforms();
+            for (int level = 0; level < TacticalGrid.LevelCount; level++)
             {
-                cell.Occupant = previous.Occupant;
+                columnOccupants[level] = Grid.TryGetCell(new GridPosition(position.X, position.Z, level), out GridCell previous)
+                    ? previous.Occupant
+                    : null;
             }
-            Grid.SetCell(cell);
+            ScanColumn(Grid, position.X, position.Z, columnOccupants);
+            RescanEdgesNear(position.X, position.Z);
             CellChanged?.Invoke(position);
+        }
+
+        /// <summary>
+        /// Relit les murs autour d'un point du bord d'une case (une porte vient de s'ouvrir) : les deux cases de part
+        /// et d'autre du bord, dans la direction donnée.
+        /// </summary>
+        public void RescanEdgesAround(Vector3 worldPoint, Vector3 acrossDirection)
+        {
+            if (Grid == null)
+            {
+                return;
+            }
+
+            Physics.SyncTransforms();
+            acrossDirection.y = 0f;
+            acrossDirection = acrossDirection.sqrMagnitude > 0.0001f ? acrossDirection.normalized : Vector3.forward;
+            Vector3 lifted = worldPoint + Vector3.up * EdgeCheckHeight;
+            GridPosition first = Grid.WorldToGrid(lifted + acrossDirection * (cellSize / 2f));
+            GridPosition second = Grid.WorldToGrid(lifted - acrossDirection * (cellSize / 2f));
+            RescanEdgesNear(first.X, first.Z);
+            RescanEdgesNear(second.X, second.Z);
+            if (Grid.IsInside(first))
+            {
+                CellChanged?.Invoke(first);
+            }
+            if (Grid.IsInside(second))
+            {
+                CellChanged?.Invoke(second);
+            }
         }
 
         /// <summary>
@@ -161,26 +210,133 @@ namespace DoorToHeaven.Grid
             }
         }
 
-        /// <summary>Lit une case dans la scène : hauteur du sol (rayon vertical), puis obstacle et couverture (boîte).</summary>
-        private GridCell ScanCell(TacticalGrid grid, GridPosition position)
+        /// <summary>
+        /// Ajoute à results (sans la vider) les colliders de murs, murets, fenêtres et portes trouvés sur les 4 bords
+        /// de la case (mêmes rayons que le scan). Sert aux grenades, qui détruisent les murets.
+        /// </summary>
+        public void CollectEdgeBarriers(GridPosition position, List<Collider> results)
         {
-            Vector3 flatCenter = grid.GetFlatCellCenter(position);
-            Vector3 rayStart = flatCenter + Vector3.up * scanStartHeight;
-            float rayLength = scanStartHeight + 1f;
-
-            bool hasGround = Physics.Raycast(rayStart, Vector3.down, out RaycastHit hit, rayLength, groundLayers, QueryTriggerInteraction.Ignore);
-            float surfaceHeight = hasGround ? hit.point.y : origin.y;
-
-            bool hasObstacle = false;
-            CoverLevel obstacleCover = CoverLevel.None;
-            if (hasGround)
+            if (Grid == null || !Grid.TryGetCell(position, out GridCell cell) || !cell.HasGround)
             {
-                int hitCount = OverlapObstacles(grid, position, surfaceHeight);
-                hasObstacle = hitCount > 0;
-                obstacleCover = GetBestCover(hitCount);
+                return;
             }
 
-            return new GridCell(position, hasGround, surfaceHeight, hasObstacle, obstacleCover);
+            for (int direction = 0; direction < 4; direction++)
+            {
+                int hitCount = CastAcrossEdge(Grid, cell, direction);
+                for (int i = 0; i < hitCount; i++)
+                {
+                    Collider hitCollider = edgeHits[i].collider;
+                    if (hitCollider.GetComponentInParent<EdgeBarrier>() != null && !results.Contains(hitCollider))
+                    {
+                        results.Add(hitCollider);
+                    }
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Colonnes : sol, toit, obstacles
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// Lit une colonne dans la scène : ses surfaces (sol, et toit éventuel), puis l'obstacle et la couverture de
+        /// chaque étage. Les côtés des nouvelles cases sont relus ensuite (ScanColumnEdges).
+        /// </summary>
+        private void ScanColumn(TacticalGrid grid, int x, int z, IGridOccupant[] occupantsToKeep)
+        {
+            int surfaceCount = FindSurfaces(grid, x, z);
+            if (surfaceCount == 0)
+            {
+                grid.SetCell(new GridCell(new GridPosition(x, z), false, origin.y, false));
+            }
+
+            for (int level = 0; level < TacticalGrid.LevelCount; level++)
+            {
+                var position = new GridPosition(x, z, level);
+                if (level >= surfaceCount)
+                {
+                    if (level > 0)
+                    {
+                        grid.RemoveUpperCell(position);
+                    }
+                    continue;
+                }
+
+                float surfaceHeight = validSurfaces[level];
+                int hitCount = OverlapObstacles(grid, position, surfaceHeight);
+                var cell = new GridCell(position, true, surfaceHeight, hitCount > 0, GetBestCover(hitCount));
+                IGridOccupant occupant = occupantsToKeep != null ? occupantsToKeep[level] : null;
+                if (occupant != null && cell.IsWalkable)
+                {
+                    cell.Occupant = occupant;
+                }
+                grid.SetCell(cell);
+            }
+        }
+
+        /// <summary>
+        /// Surfaces où l'on peut se tenir dans la colonne, rangées de bas en haut dans validSurfaces (au plus LevelCount).
+        /// Le rayon descendant relève toutes les faces supérieures des colliders de sol ; une surface n'est gardée que
+        /// s'il reste au moins MinHeadroom de hauteur libre jusqu'à la surface du dessus (sinon c'est le terrain caché
+        /// sous un bloc de relief, par exemple). La plus haute est toujours gardée.
+        /// </summary>
+        private int FindSurfaces(TacticalGrid grid, int x, int z)
+        {
+            Vector3 flatCenter = grid.GetFlatCellCenter(new GridPosition(x, z));
+            Vector3 rayStart = flatCenter + Vector3.up * scanStartHeight;
+            float rayLength = scanStartHeight + 1f;
+            int hitCount = Physics.RaycastNonAlloc(rayStart, Vector3.down, groundHits, rayLength, groundLayers, QueryTriggerInteraction.Ignore);
+
+            int heightCount = 0;
+            for (int i = 0; i < hitCount && heightCount < surfaceHeights.Length; i++)
+            {
+                if (groundHits[i].normal.y > 0.3f)
+                {
+                    surfaceHeights[heightCount++] = groundHits[i].point.y;
+                }
+            }
+            if (heightCount == 0)
+            {
+                return 0;
+            }
+            Array.Sort(surfaceHeights, 0, heightCount);
+
+            // De haut en bas : la plus haute est gardée, les autres seulement s'il reste assez de place au-dessus.
+            int keptCount = 0;
+            float above = float.PositiveInfinity;
+            for (int i = heightCount - 1; i >= 0; i--)
+            {
+                float height = surfaceHeights[i];
+                if (above - height < SameSurfaceTolerance)
+                {
+                    continue; // même surface que la précédente
+                }
+                if (i < heightCount - 1 && IsBuried(flatCenter, height))
+                {
+                    continue; // dans un bloc plein : ce n'est pas un sol sous un toit
+                }
+                if (above - height >= MinHeadroom)
+                {
+                    keptHeights[keptCount++] = height;
+                }
+                above = height;
+            }
+
+            // Les plus basses d'abord : l'étage 0 est le sol, l'étage 1 le toit au-dessus.
+            int validCount = Mathf.Min(keptCount, validSurfaces.Length);
+            for (int level = 0; level < validCount; level++)
+            {
+                validSurfaces[level] = keptHeights[keptCount - 1 - level];
+            }
+            return validCount;
+        }
+
+        /// <summary>Vrai si l'espace juste au-dessus de cette surface est plein (dans un collider du sol).</summary>
+        private bool IsBuried(Vector3 flatCenter, float surfaceHeight)
+        {
+            var center = new Vector3(flatCenter.x, surfaceHeight + BuriedCheckLift, flatCenter.z);
+            return Physics.CheckBox(center, BuriedCheckHalfExtents, Quaternion.identity, groundLayers, QueryTriggerInteraction.Ignore);
         }
 
         /// <summary>Colliders d'obstacles dans la boîte de détection de la case, rangés dans obstacleBuffer.</summary>
@@ -212,8 +368,147 @@ namespace DoorToHeaven.Grid
             return best;
         }
 
+        // ------------------------------------------------------------------
+        // Bords des cases : murs, murets, fenêtres, portes
+        // ------------------------------------------------------------------
+
+        private void ScanColumnEdges(TacticalGrid grid, int x, int z)
+        {
+            for (int level = 0; level < TacticalGrid.LevelCount; level++)
+            {
+                if (grid.TryGetCell(new GridPosition(x, z, level), out GridCell cell) && cell.HasGround)
+                {
+                    for (int direction = 0; direction < 4; direction++)
+                    {
+                        cell.SetEdge(direction, ScanEdge(grid, cell, direction));
+                    }
+                }
+            }
+        }
+
+        /// <summary>Relit les côtés de la colonne et de ses 4 voisines (les côtés qui se font face changent ensemble).</summary>
+        private void RescanEdgesNear(int x, int z)
+        {
+            ScanColumnEdgesIfInside(x, z);
+            IReadOnlyList<GridPosition> directions = GridPosition.CardinalDirections;
+            for (int i = 0; i < directions.Count; i++)
+            {
+                ScanColumnEdgesIfInside(x + directions[i].X, z + directions[i].Z);
+            }
+        }
+
+        private void ScanColumnEdgesIfInside(int x, int z)
+        {
+            if (Grid != null && Grid.IsInsideColumn(x, z))
+            {
+                ScanColumnEdges(Grid, x, z);
+            }
+        }
+
+        /// <summary>Le côté le plus fermé trouvé en traversant le bord de la case dans cette direction.</summary>
+        private CellEdge ScanEdge(TacticalGrid grid, GridCell cell, int direction)
+        {
+            int hitCount = CastAcrossEdge(grid, cell, direction);
+            CellEdge best = CellEdge.Open;
+            for (int i = 0; i < hitCount; i++)
+            {
+                EdgeBarrier barrier = edgeHits[i].collider.GetComponentInParent<EdgeBarrier>();
+                if (barrier == null || CellEdge.GetClosureRank(barrier.Kind) <= CellEdge.GetClosureRank(best.Kind))
+                {
+                    continue; // un obstacle de case (rocher) qui déborde, ou moins fermé que ce qui a déjà été trouvé
+                }
+                best = new CellEdge(barrier.Kind, barrier.Cover, barrier.Kind == EdgeKind.Door ? barrier.GetComponent<GridDoor>() : null);
+            }
+            return best;
+        }
+
+        /// <summary>Rayon court, au niveau des genoux, qui traverse le bord de la case ; les touches sont rangées dans edgeHits.</summary>
+        private int CastAcrossEdge(TacticalGrid grid, GridCell cell, int direction)
+        {
+            GridPosition step = GridPosition.CardinalDirections[direction];
+            var across = new Vector3(step.X, 0f, step.Z);
+            Vector3 start = grid.GridToWorld(cell.Position) + across * (cellSize / 2f - EdgeCheckReach) + Vector3.up * EdgeCheckHeight;
+            return Physics.RaycastNonAlloc(start, across, edgeHits, EdgeCheckReach * 2f, obstacleLayers, QueryTriggerInteraction.Ignore);
+        }
+
+        // ------------------------------------------------------------------
+        // Échelles
+        // ------------------------------------------------------------------
+
+        /// <summary>Relie les deux cases de chaque échelle de la scène. Retourne le nombre d'échelles reliées.</summary>
+        private static int ScanLadders(TacticalGrid grid)
+        {
+            int count = 0;
+            foreach (GridLadder ladder in FindObjectsByType<GridLadder>())
+            {
+                if (!ladder.isActiveAndEnabled)
+                {
+                    continue;
+                }
+                GridPosition bottom = grid.WorldToGrid(ladder.BottomPoint + Vector3.up * 0.1f);
+                GridPosition top = grid.WorldToGrid(ladder.TopPoint + Vector3.up * 0.1f);
+                if (grid.IsInside(bottom) && grid.IsInside(top) && bottom != top)
+                {
+                    grid.AddLink(bottom, top);
+                    count++;
+                }
+                else
+                {
+                    Debug.LogWarning(LogPrefix + $"Échelle « {ladder.name} » : ses deux bouts ({bottom} et {top}) ne sont pas deux cases de la grille.", ladder);
+                }
+            }
+            return count;
+        }
+
+        // ------------------------------------------------------------------
+        // Bilan
+        // ------------------------------------------------------------------
+
+        private void LogSummary(TacticalGrid grid, int ladderCount)
+        {
+            int walkableCount = 0, obstacleCount = 0, noGroundCount = 0, partialCoverCount = 0, fullCoverCount = 0;
+            int roofCount = 0, wallSides = 0, doorSides = 0, windowSides = 0, lowWallSides = 0;
+            for (int z = 0; z < depth; z++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    for (int level = 0; level < TacticalGrid.LevelCount; level++)
+                    {
+                        if (!grid.TryGetCell(new GridPosition(x, z, level), out GridCell cell))
+                        {
+                            continue;
+                        }
+                        if (level > 0) roofCount++;
+                        if (!cell.HasGround) noGroundCount++;
+                        else if (cell.HasObstacle) obstacleCount++;
+                        else walkableCount++;
+
+                        if (cell.ObstacleCover == CoverLevel.Partial) partialCoverCount++;
+                        else if (cell.ObstacleCover == CoverLevel.Full) fullCoverCount++;
+
+                        for (int direction = 0; direction < 4; direction++)
+                        {
+                            switch (cell.GetEdge(direction).Kind)
+                            {
+                                case EdgeKind.Wall: wallSides++; break;
+                                case EdgeKind.Door: doorSides++; break;
+                                case EdgeKind.Window: windowSides++; break;
+                                case EdgeKind.LowWall: lowWallSides++; break;
+                            }
+                        }
+                    }
+                }
+            }
+
+            Debug.Log(LogPrefix + $"Grille {width} × {depth} : {walkableCount} cases praticables, "
+                + $"{obstacleCount} bloquées par un obstacle ({partialCoverCount} couvertures partielles, {fullCoverCount} totales), "
+                + $"{noGroundCount} sans sol, {CountBlockedPassages(grid)} passages bloqués par une falaise ; "
+                + $"{roofCount} cases de toit, {ladderCount} échelles ; côtés de cases : {wallSides} murs, {lowWallSides} murets, "
+                + $"{windowSides} fenêtres, {doorSides} portes.", this);
+        }
+
         /// <summary>
-        /// Compte les passages bloqués entre deux cases praticables voisines (falaises).
+        /// Compte les passages bloqués entre deux cases praticables voisines du sol (falaises).
         /// Chaque paire n'est comptée qu'une fois : on ne regarde que vers l'est et vers le nord.
         /// </summary>
         private static int CountBlockedPassages(TacticalGrid grid)
@@ -229,16 +524,17 @@ namespace DoorToHeaven.Grid
                         continue;
                     }
 
-                    count += IsBlockedPassage(grid, position, position + GridPosition.East) ? 1 : 0;
-                    count += IsBlockedPassage(grid, position, position + GridPosition.North) ? 1 : 0;
+                    count += IsCliff(grid, position, position + GridPosition.East) ? 1 : 0;
+                    count += IsCliff(grid, position, position + GridPosition.North) ? 1 : 0;
                 }
             }
             return count;
         }
 
-        private static bool IsBlockedPassage(TacticalGrid grid, GridPosition from, GridPosition to)
+        private static bool IsCliff(TacticalGrid grid, GridPosition from, GridPosition to)
         {
-            return grid.TryGetCell(to, out GridCell neighbor) && neighbor.IsWalkable && !grid.CanMoveBetween(from, to);
+            return grid.TryGetCell(to, out GridCell neighbor) && neighbor.IsWalkable
+                && Mathf.Abs(grid.GetCell(from).SurfaceHeight - neighbor.SurfaceHeight) > grid.MaxStepHeight + 0.001f;
         }
 
         // Appelé par Unity quand on ajoute le composant à la main : présélectionne les calques du projet.

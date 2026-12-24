@@ -51,6 +51,12 @@ namespace DoorToHeaven.Maps
         [SerializeField] private GameObject dialDevicePrefab;
         [SerializeField] private int groundLayer;
 
+        [Header("Bâtiments (étape 40b)")]
+        [Tooltip("Kit de construction : matériaux des murs, portes, échelles et chemins, objets de décor.")]
+        [SerializeField] private StructureKitData structureKit;
+        [Tooltip("Calque des obstacles : murs, murets, portes et toiles de tente y sont posés.")]
+        [SerializeField] private int obstacleLayer;
+
         [Header("Personnages")]
         [SerializeField] private GameObject soldierPrefab;
         [SerializeField] private GameObject defaultEnemyPrefab;
@@ -75,6 +81,9 @@ namespace DoorToHeaven.Maps
 
         /// <summary>Tests en mode Play : carte imposée hors campagne (null : réglages de l'Inspector).</summary>
         internal static MissionPlan PlanOverrideForTests;
+
+        /// <summary>Tests en mode Play : sorte de site imposée sur la carte générée (null : celle que tire la graine).</summary>
+        internal static SiteKind? SiteOverrideForTests;
 
         /// <summary>Plan de la carte construite.</summary>
         public MapLayout Layout { get; private set; }
@@ -104,6 +113,13 @@ namespace DoorToHeaven.Maps
             defaultSquadSize = Mathf.Clamp(squadSize, 1, 9);
         }
 
+        /// <summary>Kit des bâtiments et calque des obstacles (outils d'éditeur).</summary>
+        public void ConfigureStructures(StructureKitData kit, int obstacle)
+        {
+            structureKit = kit;
+            obstacleLayer = obstacle;
+        }
+
         /// <summary>Objets de la scène réglés au lancement (outils d'éditeur).</summary>
         public void ConfigureScene(GridManager grid, Transform rig, Transform squad, Transform enemies, DeploymentController deploymentController,
             TurnManager turns, CampaignMissionBridge bridge)
@@ -128,9 +144,11 @@ namespace DoorToHeaven.Maps
                 return;
             }
 
-            MapWorldBuilder.BuildTerrain(Layout, Environment, groundLayer);
-            MapWorldBuilder.BuildRelief(Layout, Environment, groundLayer);
+            Terrain terrain = MapWorldBuilder.BuildTerrain(Layout, Environment, groundLayer);
+            MapWorldBuilder.PaintPaths(terrain, Layout, Environment, structureKit);
+            MapWorldBuilder.BuildRelief(Layout, Environment, groundLayer, structureKit);
             MapWorldBuilder.PlaceObstacles(Layout, Environment, Seed);
+            BuildStructures();
             MapWorldBuilder.PlaceGate(Layout, stargatePrefab, dialDevicePrefab);
             ConfigureSceneForMap();
 
@@ -155,8 +173,31 @@ namespace DoorToHeaven.Maps
             Destroy(staging);
 
             Debug.Log(LogPrefix + (UsesTestMap ? $"Carte de test « {(testMap != null ? testMap.name : "?")} »"
-                : $"Carte générée (graine {Seed}, {(Environment != null ? Environment.DisplayName : "?")})")
+                : $"Carte générée (graine {Seed}, {(Environment != null ? Environment.DisplayName : "?")}, site : {SiteKindNames.Get(Layout.Site)})")
                 + $" : {Layout.Width} × {Layout.Depth} cases, {soldiers.Count} soldats, {Layout.EnemyStarts.Count} ennemis.", this);
+        }
+
+        /// <summary>
+        /// Bâtiments, murets et objets de décor du plan (étape 40b) ; s'il y a des toits, le contrôleur qui les efface
+        /// (soldat à l'intérieur, souris au-dessus).
+        /// </summary>
+        private void BuildStructures()
+        {
+            int obstacle = obstacleLayer != 0 ? obstacleLayer : Mathf.Max(0, LayerMask.NameToLayer("Obstacle"));
+            StructureBuilder.Build(Layout, structureKit, groundLayer, obstacle, Seed);
+
+            bool hasRoof = false;
+            foreach (MapStructure structure in Layout.Structures)
+            {
+                hasRoof |= structure.Roof != RoofKind.None;
+            }
+            if (!hasRoof || structureKit == null)
+            {
+                return;
+            }
+            Camera pointerCamera = cameraRig != null ? cameraRig.GetComponentInChildren<Camera>() : null;
+            UnitSelectionController squad = squadRoot != null ? squadRoot.GetComponent<UnitSelectionController>() : null;
+            gameObject.AddComponent<RoofVisibilityController>().Configure(pointerCamera, (1 << groundLayer) | (1 << obstacle), squad);
         }
 
         /// <summary>Plan de la mission : généré d'après la graine, ou carte de test (mission de test, ancienne sauvegarde, échec).</summary>
@@ -192,6 +233,10 @@ namespace DoorToHeaven.Maps
                     {
                         MapGenerationSettings settings = MissionMapRules.CreateSettings(Environment.CreateGenerationSettings(), type, seed,
                             Mathf.Max(1, squadSize));
+                        if (SiteOverrideForTests.HasValue)
+                        {
+                            settings.Site = SiteOverrideForTests.Value;
+                        }
                         MapLayout generated = MapGenerator.Generate(settings, seed);
                         Seed = seed;
                         UsesTestMap = false;

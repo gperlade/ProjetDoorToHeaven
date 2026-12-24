@@ -49,23 +49,25 @@ namespace DoorToHeaven.Grid
             {
                 for (int x = 0; x < grid.Width; x++)
                 {
-                    var position = new GridPosition(x, z);
-                    GridCell cell = grid.GetCell(position);
-                    if (cell == null || !cell.HasGround)
+                    // Le sol, et le toit au-dessus s'il y en a un (étape 40b).
+                    for (int level = 0; level < TacticalGrid.LevelCount; level++)
                     {
-                        continue;
-                    }
+                        if (!grid.TryGetCell(new GridPosition(x, z, level), out GridCell cell) || !cell.HasGround)
+                        {
+                            continue;
+                        }
 
-                    if (showCells)
-                    {
-                        DrawCell(grid, cell);
-                    }
+                        if (showCells)
+                        {
+                            DrawCell(grid, cell);
+                        }
 
-                    if (showBlockedPassages && cell.IsWalkable)
-                    {
-                        // Seulement vers l'est et le nord, pour ne dessiner chaque bord qu'une fois.
-                        DrawPassageIfBlocked(grid, cell, GridPosition.East);
-                        DrawPassageIfBlocked(grid, cell, GridPosition.North);
+                        if (showBlockedPassages && cell.IsWalkable)
+                        {
+                            // Seulement vers l'est et le nord, pour ne dessiner chaque bord qu'une fois.
+                            DrawPassageIfBlocked(grid, cell, GridPosition.East);
+                            DrawPassageIfBlocked(grid, cell, GridPosition.North);
+                        }
                     }
                 }
             }

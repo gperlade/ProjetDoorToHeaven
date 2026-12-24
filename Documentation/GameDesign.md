@@ -925,8 +925,69 @@ Choix du Game Director (2026-12-24) :
 - **Forêt** : bosquets denses et clairières (environ 8 % d'arbres et 3 % de rochers), un peu plus de rochers au pied des falaises.
 - **Ennemis** en groupes de 2, loin de la zone d'arrivée : le centre de chaque groupe à au moins 24 cases de marche et 24 cases à vol d'oiseau de la zone, et chaque ennemi à au moins 22 cases. Ils sont donc hors de vue au premier tour (vue : 20 cases). Sur une carte qui manquerait de place, ces distances seraient réduites. Les membres d'un groupe sont placés de préférence à couvert.
 - **Ennemis provisoires**, en attendant l'étape 40e : 3 groupes (4 sur une carte de 56 × 56 cases). Le premier groupe est un officier jaffa et un guerrier jaffa ; les autres mêlent guerriers jaffas et gardes au zat.
-- Scène lancée directement dans l'éditeur (hors campagne) : une nouvelle carte à chaque lancement, avec 4 soldats (la graine est écrite dans la Console). L'objet « MissionMap » de la scène permet d'imposer une graine ou la carte de test.
+- Scène lancée directement dans l'éditeur (hors campagne) : une nouvelle carte à chaque lancement, avec 4 soldats (la graine et, depuis l'étape 40b, la sorte de site sont écrites dans la Console). L'objet « MissionMap » de la scène permet d'imposer une graine ou la carte de test.
 - Une mission commencée avant l'étape 40 (ancienne sauvegarde) se joue sur la carte de test.
+
+### Bâtiments et structures (étape 40b, mise en place le 2026-12-24 ; à valider)
+
+Choix du Game Director (2026-12-24) :
+- cinq sortes de sites : village, temple goa'uld en ruine, temple goa'uld intact, camp jaffa, avant-poste terrien ;
+- des chemins sur les cartes qui ont des bâtiments ;
+- un site principal loin de la porte, et des éléments isolés ailleurs ;
+- des bâtiments inventés par le jeu à chaque carte ;
+- des murs fins entre les cases ;
+- des toits qui s'effacent pour voir l'intérieur ;
+- des toits plats où l'on marche, avec des échelles ;
+- des portes qui s'ouvrent toutes seules et cachent l'intérieur tant qu'elles sont fermées ;
+- des fenêtres à travers lesquelles on voit et on tire, sans passer ;
+- des grenades qui détruisent les caisses et les murets ;
+- un groupe d'ennemis posté dans le site ;
+- des modèles gratuits (licence CC0), trouvés par le développeur.
+
+- **Site principal** : chaque carte générée en a un, tiré au hasard parmi les cinq sortes. Il est placé parmi les emplacements les plus éloignés de la porte, sur un terrain plat et sans arbres, et fait environ 18 à 23 cases de côté.
+  - **Village** : une place centrale et 4 à 7 maisons tournées vers elle, en pierre, en torchis ou en bois. Une maison peut avoir une 2e porte ou 2 pièces, et a 1 à 3 fenêtres. Toits plats à 3 m avec rebord, sauf pour les maisons en bois ; au moins une maison a une échelle. Le village a aussi des murets de jardin en pierre, des caisses et des tonneaux.
+  - **Temple goa'uld intact** : grande salle tournée vers la porte des étoiles, avec des portes doubles dorées et deux rangées de colonnes. Au fond, un sanctuaire derrière un mur percé d'une porte, avec un obélisque. 4 fenêtres. Toit plat à 4 m avec rebord et une échelle à l'arrière. Une allée bordée de braseros et d'obélisques mène à l'entrée. 1 ou 2 annexes.
+  - **Temple en ruine** : même plan, sans toit ni portes. Les murs ont des hauteurs inégales. Par endroits, ils sont effondrés en murets ou ouverts en brèches. Des colonnes sont tombées (éboulis), et des murets de grès sont éparpillés autour.
+  - **Camp jaffa** : palissade de rondins de 2,6 m, percée de deux entrées de 3 cases encadrées de braseros. 3 à 5 tentes sont tournées vers un foyer central. Des tas de caisses goa'uld sont posés contre la palissade.
+  - **Avant-poste terrien** : une cour centrale et 2 à 4 bâtiments préfabriqués en tôle, avec fenêtres et toit plat à 2,8 m (échelle à l'arrière). 4 à 6 murets de sacs de sable près des bords, des caisses militaires et des fûts de carburant.
+- **Éléments isolés** : 3 à 6, hors du site et de la zone d'arrivée. Ce sont des murets, des tas de caisses, et des colonnes, des caisses goa'uld ou des tonneaux selon le site. Les murets sont en grès près d'un temple, en sacs de sable près de l'avant-poste, en pierre ailleurs.
+- **Chemins** : en terre caillouteuse. Ils vont de la zone d'arrivée jusqu'au site, et relient les bâtiments du site. Ils sont décoratifs : aucun effet sur le déplacement.
+- **Murs entre les cases** : les murs sont fins et posés sur le bord commun de deux cases. Les deux cases restent praticables.
+
+| Élément sur un bord de case | Passage | Vue et tirs | Couverture | Grenade |
+|---|---|---|---|---|
+| Mur, palissade | bloqué | bloqués | totale | résiste |
+| Paroi de tente | bloqué | bloqués | partielle | résiste |
+| Muret (pierre, grès, sacs de sable) | bloqué | passent au-dessus | partielle | détruit |
+| Fenêtre | bloqué | passent | partielle | résiste |
+| Porte fermée | s'ouvre au passage | bloqués | totale | résiste |
+| Porte ouverte | libre | passent | aucune | — |
+| Rebord d'un toit plat | bloqué | passent au-dessus | partielle | résiste |
+
+| Objet dans une case (infranchissable) | Couverture | Grenade |
+|---|---|---|
+| Caisses (bois, goa'uld, militaires), tonneaux, fûts | partielle | détruits |
+| Colonnes, obélisques | totale | résistent |
+| Braseros, foyer | aucune | résistent |
+
+- **Portes** : une porte s'ouvre toute seule quand un soldat ou un ennemi passe, puis reste ouverte.
+- **Toits** :
+  - Un toit s'efface quand un soldat est à l'intérieur du bâtiment, ou quand la souris survole le bâtiment : on voit l'intérieur et on peut y choisir une case.
+  - Maintenir **Alt gauche** affiche tous les toits, pour choisir une case sur un toit.
+  - Les toits plats se parcourent. On y monte par une **échelle**, qui compte pour une case de déplacement.
+  - Le toit des tentes ne se parcourt pas.
+- **Ennemis** : le premier groupe garde le site, de préférence à couvert ou à l'intérieur des bâtiments. Les autres groupes restent dispersés loin de l'arrivée, comme à l'étape 40a.
+- **Carte de test ForestTest** : elle n'a pas de bâtiments (son plan texte ne sait pas encore les décrire).
+- Décisions prises par le développeur, à valider :
+  - les valeurs de couverture des tableaux ci-dessus ;
+  - un muret ne s'enjambe pas ;
+  - une porte reste ouverte une fois ouverte ;
+  - une échelle compte pour une case ;
+  - Alt gauche affiche tous les toits ;
+  - une grenade touche toutes les cases de sa zone, au sol comme sur un toit ;
+  - le fût rouge de l'avant-poste n'explose pas (un fût explosif pourra venir plus tard) ;
+  - les braseros et le foyer ne protègent pas ;
+  - les murs en ruine gardent au moins 2,3 m de haut : ils cachent toujours un personnage debout.
 
 ## Interface
 

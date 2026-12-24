@@ -200,7 +200,7 @@ namespace DoorToHeaven.Deployment
                 return false;
             }
             Ray ray = pointerCamera.ScreenPointToRay(pointerPositionAction.ReadValue<Vector2>());
-            return Physics.Raycast(ray, out hit, MaxClickDistance, layers, QueryTriggerInteraction.Ignore);
+            return PointerRaycast.Raycast(ray, out hit, MaxClickDistance, layers);
         }
 
         /// <summary>Case sous la souris : celle du personnage touché, sinon celle du sol touché.</summary>

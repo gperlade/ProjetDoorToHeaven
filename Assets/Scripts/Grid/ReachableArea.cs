@@ -15,8 +15,9 @@ namespace DoorToHeaven.Grid
         /// <summary>Distance des cases non atteignables.</summary>
         public const int Unreachable = -1;
 
-        private int[,] distances;
-        private GridPosition[,] previous;
+        // Rangés par colonne et par étage : [x, z, étage].
+        private int[,,] distances;
+        private GridPosition[,,] previous;
         private readonly List<GridPosition> reachableCells = new List<GridPosition>();
 
         public TacticalGrid Grid { get; private set; }
@@ -48,7 +49,7 @@ namespace DoorToHeaven.Grid
             {
                 return Unreachable;
             }
-            return distances[position.X, position.Z];
+            return distances[position.X, position.Z, position.Level];
         }
 
         /// <summary>
@@ -84,7 +85,7 @@ namespace DoorToHeaven.Grid
             path.Add(current);
             while (current != Origin)
             {
-                current = previous[current.X, current.Z];
+                current = previous[current.X, current.Z, current.Level];
                 path.Add(current);
             }
             path.Reverse();
@@ -103,28 +104,31 @@ namespace DoorToHeaven.Grid
 
             if (distances == null || distances.GetLength(0) != grid.Width || distances.GetLength(1) != grid.Depth)
             {
-                distances = new int[grid.Width, grid.Depth];
-                previous = new GridPosition[grid.Width, grid.Depth];
+                distances = new int[grid.Width, grid.Depth, TacticalGrid.LevelCount];
+                previous = new GridPosition[grid.Width, grid.Depth, TacticalGrid.LevelCount];
             }
 
             for (int x = 0; x < grid.Width; x++)
             {
                 for (int z = 0; z < grid.Depth; z++)
                 {
-                    distances[x, z] = Unreachable;
+                    for (int level = 0; level < TacticalGrid.LevelCount; level++)
+                    {
+                        distances[x, z, level] = Unreachable;
+                    }
                 }
             }
 
-            distances[origin.X, origin.Z] = 0;
-            previous[origin.X, origin.Z] = origin;
+            distances[origin.X, origin.Z, origin.Level] = 0;
+            previous[origin.X, origin.Z, origin.Level] = origin;
         }
 
-        internal bool IsVisited(GridPosition position) => distances[position.X, position.Z] != Unreachable;
+        internal bool IsVisited(GridPosition position) => distances[position.X, position.Z, position.Level] != Unreachable;
 
         internal void Visit(GridPosition position, GridPosition from, int distance)
         {
-            distances[position.X, position.Z] = distance;
-            previous[position.X, position.Z] = from;
+            distances[position.X, position.Z, position.Level] = distance;
+            previous[position.X, position.Z, position.Level] = from;
             reachableCells.Add(position);
         }
     }

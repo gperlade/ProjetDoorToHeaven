@@ -416,7 +416,7 @@ namespace DoorToHeaven.Units
             }
 
             Ray ray = pointerCamera.ScreenPointToRay(pointerPositionAction.ReadValue<Vector2>());
-            if (!Physics.Raycast(ray, out RaycastHit hit, maxPointerDistance, groundLayers, QueryTriggerInteraction.Ignore))
+            if (!PointerRaycast.Raycast(ray, out RaycastHit hit, maxPointerDistance, groundLayers))
             {
                 return false;
             }

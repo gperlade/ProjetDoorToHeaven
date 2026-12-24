@@ -27,6 +27,7 @@ namespace DoorToHeaven.Tests
         public void TearDown()
         {
             MissionMapBuilder.PlanOverrideForTests = null;
+            MissionMapBuilder.SiteOverrideForTests = null;
             CampaignSession.End();
         }
 
@@ -138,6 +139,85 @@ namespace DoorToHeaven.Tests
             Assert.IsNotNull(jaffa, "soldat « Essai Un » absent");
             Assert.AreEqual(7, jaffa.GetComponent<Health>().Max);
             Assert.IsNotNull(soldiers.Find(soldier => soldier.DisplayName.Contains("Essai Deux")), "soldat « Essai Deux » absent");
+        }
+
+        [UnityTest]
+        public IEnumerator GeneratedVillage_IsBuilt_AndTheGridKnowsItsWallsDoorsRoofsAndLadders()
+        {
+            MissionMapBuilder.PlanOverrideForTests = MissionPlanner.CreatePlan(null, false, 5150);
+            MissionMapBuilder.SiteOverrideForTests = SiteKind.Village;
+            yield return LoadMission();
+
+            MapLayout layout = Object.FindAnyObjectByType<MissionMapBuilder>().Layout;
+            Assert.AreEqual(SiteKind.Village, layout.Site);
+            Assert.Greater(layout.Structures.Count, 2);
+            TacticalGrid grid = Object.FindAnyObjectByType<GridManager>().Grid;
+
+            // Chaque côté du plan (mur, muret, fenêtre, porte) est retrouvé par le scan de la scène construite.
+            IGridDoor firstDoor = null;
+            GridPosition doorFrom = default, doorTo = default;
+            int edgeCount = 0;
+            for (int z = 0; z < layout.Depth; z++)
+            {
+                for (int x = 0; x < layout.Width; x++)
+                {
+                    foreach (CardinalDirection side in new[] { CardinalDirection.North, CardinalDirection.East })
+                    {
+                        MapEdge planned = layout.GetEdge(x, z, side);
+                        (int dx, int dz) = MapLayout.GetOffset(side);
+                        if (planned.Kind == EdgeKind.None || !layout.IsInside(x + dx, z + dz))
+                        {
+                            continue;
+                        }
+                        var from = new GridPosition(x, z);
+                        var to = new GridPosition(x + dx, z + dz);
+                        Assert.IsTrue(grid.TryGetEdgeBetween(from, to, out CellEdge scanned));
+                        Assert.AreEqual(planned.Kind, scanned.Kind, $"côté entre {from} et {to}");
+                        edgeCount++;
+                        if (planned.Kind == EdgeKind.Door)
+                        {
+                            Assert.IsNotNull(scanned.Door, $"porte sans battant entre {from} et {to}");
+                            if (firstDoor == null)
+                            {
+                                firstDoor = scanned.Door;
+                                doorFrom = from;
+                                doorTo = to;
+                            }
+                        }
+                    }
+                }
+            }
+            Assert.Greater(edgeCount, 40);
+            Assert.IsNotNull(firstDoor, "village sans porte");
+
+            // Toits plats : un étage au-dessus de chaque maison, à la hauteur de la dalle ; échelles reliées.
+            int roofs = 0;
+            foreach (MapStructure structure in layout.Structures)
+            {
+                if (structure.Roof == RoofKind.Flat)
+                {
+                    roofs++;
+                    var corner = new GridPosition(structure.Area.xMin, structure.Area.yMin, 1);
+                    Assert.IsTrue(grid.TryGetCell(corner, out GridCell roofCell), $"toit absent en {corner}");
+                    Assert.AreEqual(layout.GetLevel(corner.X, corner.Z) + structure.WallHeight, roofCell.SurfaceHeight, 0.05f);
+                }
+                if (structure.HasLadder)
+                {
+                    (int dx, int dz) = MapLayout.GetOffset(structure.LadderSide);
+                    var bottom = new GridPosition(structure.LadderCell.x, structure.LadderCell.y);
+                    var top = new GridPosition(structure.LadderCell.x + dx, structure.LadderCell.y + dz, 1);
+                    Assert.IsTrue(grid.AreLinked(bottom, top), $"échelle absente entre {bottom} et {top}");
+                }
+            }
+            Assert.AreEqual(roofs, RoofSection.ActiveRoofs.Count, "un toit dans la scène par maison");
+            Assert.IsNotNull(Object.FindAnyObjectByType<RoofVisibilityController>(), "pas de contrôleur des toits");
+
+            // Une porte s'ouvre : plus rien entre ses deux cases, on passe toujours.
+            firstDoor.Open();
+            yield return null;
+            Assert.IsTrue(grid.TryGetEdgeBetween(doorFrom, doorTo, out CellEdge opened));
+            Assert.AreEqual(EdgeKind.None, opened.Kind);
+            Assert.IsTrue(grid.CanMoveBetween(doorFrom, doorTo) || !grid.GetCell(doorTo).IsWalkable || !grid.GetCell(doorFrom).IsWalkable);
         }
 
         private static IEnumerator LoadMission()

@@ -38,14 +38,14 @@ namespace DoorToHeaven.Vision
             return false;
         }
 
-        /// <summary>Index d'une case dans un tableau de cases vues (seenCells) : x + z × largeur.</summary>
+        /// <summary>Index d'une case dans un tableau de cases vues (seenCells) : numéro de la case dans la grille, étages compris.</summary>
         public static int GetCellIndex(TacticalGrid grid, GridPosition cell)
         {
-            return cell.X + cell.Z * grid.Width;
+            return grid.GetCellIndex(cell);
         }
 
         /// <summary>
-        /// Remplit seenCells (taille Width × Depth, index GetCellIndex) : vrai pour chaque case avec un sol qu'au moins
+        /// Remplit seenCells (taille grid.CellIndexCount, index GetCellIndex) : vrai pour chaque case avec un sol qu'au moins
         /// un observateur voit (un personnage qui s'y tiendrait serait vu). Seules les cases à portée sont testées.
         /// Retourne true si le résultat diffère du contenu précédent du tableau.
         /// </summary>
@@ -63,13 +63,20 @@ namespace DoorToHeaven.Vision
                 {
                     for (int x = minX; x <= maxX; x++)
                     {
-                        var cell = new GridPosition(x, z);
-                        int index = GetCellIndex(grid, cell);
-                        if (scratch[index] || !grid.TryGetCell(cell, out GridCell gridCell) || !gridCell.HasGround)
+                        // Le sol, et le toit au-dessus s'il y en a un (étape 40b).
+                        for (int level = 0; level < TacticalGrid.LevelCount; level++)
                         {
-                            continue; // déjà vue par un autre soldat, ou sans sol
+                            var cell = new GridPosition(x, z, level);
+                            if (!grid.TryGetCell(cell, out GridCell gridCell) || !gridCell.HasGround)
+                            {
+                                continue; // pas de toit, ou sans sol
+                            }
+                            int index = GetCellIndex(grid, cell);
+                            if (!scratch[index])
+                            {
+                                scratch[index] = TargetFinder.CanSeeFrom(grid, observer, cell, rangeInCells, sightBlockingLayers);
+                            }
                         }
-                        scratch[index] = TargetFinder.CanSeeFrom(grid, observer, cell, rangeInCells, sightBlockingLayers);
                     }
                 }
             }

@@ -112,7 +112,7 @@ namespace DoorToHeaven.Vision
                 }
             }
 
-            int cellCount = grid.Width * grid.Depth;
+            int cellCount = grid.CellIndexCount;
             if (seenCells.Length != cellCount)
             {
                 seenCells = new bool[cellCount];

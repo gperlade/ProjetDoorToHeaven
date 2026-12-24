@@ -40,6 +40,12 @@ namespace DoorToHeaven.Maps
         /// <summary>Part des cases libres qui reçoivent un rocher.</summary>
         public float RockDensity = 0.03f;
 
+        // --- Site principal et éléments isolés (étape 40b) ---
+        /// <summary>Sorte du site principal (None : pas de site, pas de bâtiments ni de chemins).</summary>
+        public SiteKind Site = SiteKind.None;
+        /// <summary>Nombre d'éléments isolés (murets, caisses, colonnes) semés hors du site.</summary>
+        public int IsolatedStructureCount = 4;
+
         // --- Ennemis ---
         /// <summary>Groupes d'ennemis : la clé du type de chaque membre (« jaffa », « officier »…).</summary>
         public List<string[]> EnemyGroups = new List<string[]>();

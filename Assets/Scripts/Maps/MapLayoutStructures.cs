@@ -1,0 +1,260 @@
+using System.Collections.Generic;
+using DoorToHeaven.Grid;
+using UnityEngine;
+
+namespace DoorToHeaven.Maps
+{
+    /// <summary>Le site principal d'une carte (étape 40b), loin de la porte des étoiles.</summary>
+    public enum SiteKind
+    {
+        None,
+        /// <summary>Village d'habitants : maisons de pierre, de terre ou de bois, place, murets.</summary>
+        Village,
+        /// <summary>Temple goa'uld en ruine : murs effondrés, colonnes, statues, pas de toit.</summary>
+        RuinedTemple,
+        /// <summary>Temple goa'uld intact : grande salle, décor doré, colonnes, braseros.</summary>
+        Temple,
+        /// <summary>Camp jaffa : palissade, tentes, caisses goa'uld, braseros.</summary>
+        JaffaCamp,
+        /// <summary>Avant-poste terrien : bâtiments préfabriqués, sacs de sable, caisses militaires.</summary>
+        EarthOutpost
+    }
+
+    /// <summary>Noms des sites en français (message de la Console au lancement de la mission).</summary>
+    public static class SiteKindNames
+    {
+        public static string Get(SiteKind kind)
+        {
+            switch (kind)
+            {
+                case SiteKind.Village: return "village";
+                case SiteKind.RuinedTemple: return "temple en ruine";
+                case SiteKind.Temple: return "temple goa'uld";
+                case SiteKind.JaffaCamp: return "camp jaffa";
+                case SiteKind.EarthOutpost: return "avant-poste terrien";
+                default: return "aucun";
+            }
+        }
+    }
+
+    /// <summary>Matériau d'un mur, d'un muret ou d'un bâtiment.</summary>
+    public enum StructureStyle
+    {
+        Stone,
+        Adobe,
+        Wood,
+        Sandstone,
+        Temple,
+        Canvas,
+        Palisade,
+        Metal,
+        Sandbags
+    }
+
+    /// <summary>Toit d'un bâtiment.</summary>
+    public enum RoofKind
+    {
+        /// <summary>Pas de toit (ruine, enclos).</summary>
+        None,
+        /// <summary>Toit plat praticable (le second étage de la grille), atteint par une échelle.</summary>
+        Flat,
+        /// <summary>Toit de tente, en pente : on ne peut pas y monter.</summary>
+        Tent
+    }
+
+    /// <summary>Un bâtiment du plan : les cases qu'il couvre, son matériau, son toit, son échelle.</summary>
+    public sealed class MapStructure
+    {
+        /// <summary>Cases couvertes (intérieur) : coin sud-ouest, largeur, profondeur.</summary>
+        public RectInt Area;
+        public StructureStyle Style;
+        public RoofKind Roof;
+        /// <summary>Hauteur des murs (et du toit plat), en mètres au-dessus du sol du bâtiment.</summary>
+        public float WallHeight = 3f;
+        /// <summary>Parapet (muret de 50 cm) sur le pourtour d'un toit plat.</summary>
+        public bool HasParapet;
+        /// <summary>Enclos (palissade du camp jaffa) : des murs autour d'une zone, sans sol ni toit ; on peut bâtir dedans.</summary>
+        public bool IsEnclosure;
+        /// <summary>Vrai si une échelle monte sur le toit.</summary>
+        public bool HasLadder;
+        /// <summary>Case au pied de l'échelle, dehors, contre le mur.</summary>
+        public Vector2Int LadderCell;
+        /// <summary>Direction du pied de l'échelle vers le bâtiment.</summary>
+        public CardinalDirection LadderSide;
+
+        /// <summary>Vrai si la colonne (x, z) est dans le bâtiment.</summary>
+        public bool Contains(int x, int z) => x >= Area.xMin && x < Area.xMax && z >= Area.yMin && z < Area.yMax;
+    }
+
+    /// <summary>Ce qui sépare deux cases voisines dans le plan : sorte, matériau, bâtiment (−1 : élément isolé).</summary>
+    public readonly struct MapEdge
+    {
+        public EdgeKind Kind { get; }
+        public StructureStyle Style { get; }
+        public int Structure { get; }
+        /// <summary>Vrai si une grenade peut le détruire (murets, sacs de sable).</summary>
+        public bool IsDestructible { get; }
+
+        public MapEdge(EdgeKind kind, StructureStyle style, int structure, bool destructible)
+        {
+            Kind = kind;
+            Style = style;
+            Structure = structure;
+            IsDestructible = destructible;
+        }
+    }
+
+    /// <summary>
+    /// Étape 40b : bâtiments, murs entre les cases, chemins et objets de décor du plan.
+    /// Un mur est rangé sur le bord nord ou est d'une case : le bord sud de (x, z) est le bord nord de (x, z − 1).
+    /// </summary>
+    public sealed partial class MapLayout
+    {
+        /// <summary>Caisse (couverture partielle, détruite par une grenade).</summary>
+        public const char CrateSymbol = 'C';
+        /// <summary>Tonneau (couverture partielle, détruit par une grenade).</summary>
+        public const char BarrelSymbol = 'O';
+        /// <summary>Colonne (couverture totale).</summary>
+        public const char ColumnSymbol = 'P';
+        /// <summary>Statue ou obélisque (couverture totale).</summary>
+        public const char StatueSymbol = 'S';
+        /// <summary>Brasero (couverture partielle).</summary>
+        public const char BrazierSymbol = 'B';
+        /// <summary>Foyer de pierre au centre d'un camp (couverture partielle).</summary>
+        public const char FirePitSymbol = 'F';
+
+        private MapEdge[,] northEdges;
+        private MapEdge[,] eastEdges;
+        private bool[,] paths;
+        private readonly List<MapStructure> structures = new List<MapStructure>();
+
+        /// <summary>Sorte du site principal (None : pas de site, comme sur la carte ForestTest).</summary>
+        public SiteKind Site { get; private set; }
+
+        /// <summary>Zone du site principal.</summary>
+        public RectInt SiteArea { get; private set; }
+
+        public IReadOnlyList<MapStructure> Structures => structures;
+
+        /// <summary>Vrai pour les objets de décor de l'étape 40b (caisse, tonneau, colonne, statue, brasero).</summary>
+        public static bool IsPropSymbol(char symbol)
+        {
+            return symbol == CrateSymbol || symbol == BarrelSymbol || symbol == ColumnSymbol || symbol == StatueSymbol || symbol == BrazierSymbol
+                || symbol == FirePitSymbol;
+        }
+
+        private void InitializeStructures(int width, int depth)
+        {
+            northEdges = new MapEdge[width, depth];
+            eastEdges = new MapEdge[width, depth];
+            paths = new bool[width, depth];
+        }
+
+        public void SetSite(SiteKind kind, RectInt area)
+        {
+            Site = kind;
+            SiteArea = area;
+        }
+
+        /// <summary>Ajoute un bâtiment ; retourne son numéro (à donner aux murs qui lui appartiennent).</summary>
+        public int AddStructure(MapStructure structure)
+        {
+            structures.Add(structure);
+            return structures.Count - 1;
+        }
+
+        /// <summary>Numéro du bâtiment qui couvre la case, ou −1 (les enclos ne comptent pas : on est dehors dans un enclos).</summary>
+        public int GetStructureAt(int x, int z)
+        {
+            for (int i = 0; i < structures.Count; i++)
+            {
+                if (!structures[i].IsEnclosure && structures[i].Contains(x, z))
+                {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        public bool IsPath(int x, int z) => IsInside(x, z) && paths[x, z];
+
+        public void SetPath(int x, int z, bool isPath)
+        {
+            if (IsInside(x, z))
+            {
+                paths[x, z] = isPath;
+            }
+        }
+
+        /// <summary>Ce qui sépare la case (x, z) de sa voisine du côté donné (rien hors de la carte).</summary>
+        public MapEdge GetEdge(int x, int z, CardinalDirection side)
+        {
+            switch (side)
+            {
+                case CardinalDirection.North: return IsInside(x, z) ? northEdges[x, z] : default;
+                case CardinalDirection.South: return IsInside(x, z - 1) ? northEdges[x, z - 1] : default;
+                case CardinalDirection.East: return IsInside(x, z) ? eastEdges[x, z] : default;
+                default: return IsInside(x - 1, z) ? eastEdges[x - 1, z] : default;
+            }
+        }
+
+        /// <summary>Pose (ou retire, avec EdgeKind.None) un mur, un muret, une fenêtre ou une porte sur un bord de case.</summary>
+        public void SetEdge(int x, int z, CardinalDirection side, EdgeKind kind, StructureStyle style, int structure = -1, bool destructible = false)
+        {
+            var edge = new MapEdge(kind, style, structure, destructible && kind == EdgeKind.LowWall);
+            switch (side)
+            {
+                case CardinalDirection.North:
+                    if (IsInside(x, z)) northEdges[x, z] = edge;
+                    break;
+                case CardinalDirection.South:
+                    if (IsInside(x, z - 1)) northEdges[x, z - 1] = edge;
+                    break;
+                case CardinalDirection.East:
+                    if (IsInside(x, z)) eastEdges[x, z] = edge;
+                    break;
+                default:
+                    if (IsInside(x - 1, z)) eastEdges[x - 1, z] = edge;
+                    break;
+            }
+        }
+
+        /// <summary>Direction d'un pas (dx, dz) d'une case vers sa voisine.</summary>
+        public static CardinalDirection ToDirection(int dx, int dz)
+        {
+            if (dz > 0) return CardinalDirection.North;
+            if (dx > 0) return CardinalDirection.East;
+            if (dz < 0) return CardinalDirection.South;
+            return CardinalDirection.West;
+        }
+
+        /// <summary>Vrai si un mur, un muret ou une fenêtre empêche de passer de (x, z) à la voisine (x + dx, z + dz).</summary>
+        public bool IsEdgeBlocking(int x, int z, int dx, int dz)
+        {
+            EdgeKind kind = GetEdge(x, z, ToDirection(dx, dz)).Kind;
+            return kind == EdgeKind.Wall || kind == EdgeKind.LowWall || kind == EdgeKind.Window;
+        }
+
+        /// <summary>Nombre de bords de cases d'une sorte donnée (bilans, tests).</summary>
+        public int CountEdges(EdgeKind kind)
+        {
+            int count = 0;
+            for (int z = 0; z < Depth; z++)
+            {
+                for (int x = 0; x < Width; x++)
+                {
+                    if (northEdges[x, z].Kind == kind) count++;
+                    if (eastEdges[x, z].Kind == kind) count++;
+                }
+            }
+            return count;
+        }
+
+        /// <summary>Vrai si au moins un des 4 bords de la case porte quelque chose.</summary>
+        public bool HasAnyEdge(int x, int z)
+        {
+            return GetEdge(x, z, CardinalDirection.North).Kind != EdgeKind.None || GetEdge(x, z, CardinalDirection.East).Kind != EdgeKind.None
+                || GetEdge(x, z, CardinalDirection.South).Kind != EdgeKind.None || GetEdge(x, z, CardinalDirection.West).Kind != EdgeKind.None;
+        }
+    }
+}

@@ -61,6 +61,7 @@ namespace DoorToHeaven.Units
             if (moveController != null)
             {
                 moveController.AreaChanged += Rebuild;
+                RoofSection.VisibilityChanged += Rebuild;
             }
         }
 
@@ -69,6 +70,7 @@ namespace DoorToHeaven.Units
             if (moveController != null)
             {
                 moveController.AreaChanged -= Rebuild;
+                RoofSection.VisibilityChanged -= Rebuild;
             }
         }
 
@@ -101,6 +103,10 @@ namespace DoorToHeaven.Units
             for (int i = 0; i < cells.Count; i++)
             {
                 GridPosition cell = cells[i];
+                if (RoofSection.IsCellHidden(cell))
+                {
+                    continue; // case d'un toit effacé : on regarde l'intérieur du bâtiment
+                }
                 List<int> triangles = area.GetActionCost(cell) <= 1 ? oneActionTriangles : twoActionsTriangles;
                 AddQuad(grid.GridToWorld(cell) + Vector3.up * heightOffset, half, triangles);
             }

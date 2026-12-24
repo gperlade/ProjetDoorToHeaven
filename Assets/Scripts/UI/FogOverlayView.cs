@@ -50,10 +50,12 @@ namespace DoorToHeaven.UI
             {
                 vision.SeenCellsChanged += Rebuild;
             }
+            RoofSection.VisibilityChanged += Rebuild;
         }
 
         private void OnDisable()
         {
+            RoofSection.VisibilityChanged -= Rebuild;
             if (vision != null)
             {
                 vision.SeenCellsChanged -= Rebuild;
@@ -85,12 +87,17 @@ namespace DoorToHeaven.UI
             {
                 for (int x = 0; x < grid.Width; x++)
                 {
-                    var cell = new GridPosition(x, z);
-                    if (vision.IsCellSeen(cell) || !grid.TryGetCell(cell, out GridCell gridCell) || !gridCell.HasGround)
+                    // Le sol, et le toit s'il y en a un (sauf un toit effacé : on regarde alors l'intérieur).
+                    for (int level = 0; level < TacticalGrid.LevelCount; level++)
                     {
-                        continue;
+                        var cell = new GridPosition(x, z, level);
+                        if (!grid.TryGetCell(cell, out GridCell gridCell) || !gridCell.HasGround || vision.IsCellSeen(cell)
+                            || RoofSection.IsCellHidden(cell))
+                        {
+                            continue;
+                        }
+                        AddQuad(grid.GridToWorld(cell) + Vector3.up * heightOffset, half);
                     }
-                    AddQuad(grid.GridToWorld(cell) + Vector3.up * heightOffset, half);
                 }
             }
 

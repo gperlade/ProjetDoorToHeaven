@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DoorToHeaven.Grid;
 using Vector2Int = UnityEngine.Vector2Int;
 
 namespace DoorToHeaven.Maps
@@ -52,11 +53,14 @@ namespace DoorToHeaven.Maps
 
             var generation = new Generation(settings, seed);
             generation.PlaceGate();
+            generation.ChooseSite();
             generation.BuildRelief();
             generation.PlaceRamps();
             generation.EnsureEverythingReachable();
+            generation.BuildSite();
             generation.PlaceObstacles();
             generation.OpenClosedPassages();
+            generation.OpenWalledPockets();
             generation.PlaceArrival();
             generation.PlaceEnemies();
 
@@ -92,6 +96,7 @@ namespace DoorToHeaven.Maps
             private float[,] zoneDistances;
             private readonly Queue<Vector2Int> frontier = new Queue<Vector2Int>();
             private readonly List<Vector2Int> zone = new List<Vector2Int>();
+            private SitePlanner sitePlanner;
 
             // Repère de la porte : case du centre, direction « devant » (fx, fz) et « à droite » (rx, rz).
             private int gateX, gateZ, fx, fz, rx, rz;
@@ -186,6 +191,33 @@ namespace DoorToHeaven.Maps
                 {
                     mask[cell.x, cell.z] = true;
                 }
+            }
+
+            // ------------------------------------------------------------------
+            // 1 bis. Site principal (étape 40b) : choisi avant le relief pour rester plat
+            // ------------------------------------------------------------------
+
+            /// <summary>Emplacement du site principal, loin de la porte (rien si les réglages n'en demandent pas).</summary>
+            public void ChooseSite()
+            {
+                sitePlanner = new SitePlanner(Layout, random, keepFlat, keepClear, (fromX, fromZ, toX, toZ) => CanStep(fromX, fromZ, toX, toZ));
+                sitePlanner.ChooseSite(settings.Site, new Vector2Int(gateX, gateZ));
+            }
+
+            /// <summary>
+            /// Bâtiments, murs, objets et chemins du site, éléments isolés ailleurs, puis chemin de la zone d'arrivée au site.
+            /// Une carte sans site (réglages des tests) n'en reçoit aucun : ses tirages restent ceux d'avant l'étape 40b.
+            /// </summary>
+            public void BuildSite()
+            {
+                if (sitePlanner == null || sitePlanner.Kind == SiteKind.None)
+                {
+                    return;
+                }
+                sitePlanner.BuildSite();
+                sitePlanner.PlaceIsolatedStructures(Math.Max(0, settings.IsolatedStructureCount));
+                (int x, int z) = GateCell(ZoneLastRow + 1, 0);
+                sitePlanner.CarveMainPath(new Vector2Int(x, z));
             }
 
             // ------------------------------------------------------------------
@@ -674,7 +706,52 @@ namespace DoorToHeaven.Maps
             private bool IsRemovableObstacle(int x, int z)
             {
                 char symbol = Layout.GetObject(x, z);
-                return symbol == MapLayout.TreeSymbol || symbol == MapLayout.RockSymbol;
+                return symbol == MapLayout.TreeSymbol || symbol == MapLayout.RockSymbol || MapLayout.IsPropSymbol(symbol);
+            }
+
+            /// <summary>
+            /// Filet de sécurité (étape 40b) : une case qu'un mur sépare du reste de la carte est rouverte — le muret disparaît,
+            /// le mur ou la fenêtre devient une porte. Puis les obstacles qui enfermeraient encore des cases sont retirés.
+            /// </summary>
+            public void OpenWalledPockets()
+            {
+                for (int iteration = 0; iteration < 60; iteration++)
+                {
+                    ComputeDistances();
+                    if (!OpenOneWalledPocket())
+                    {
+                        break;
+                    }
+                }
+                OpenClosedPassages();
+            }
+
+            private bool OpenOneWalledPocket()
+            {
+                for (int z = 0; z < depth; z++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        if (!IsWalkable(x, z) || distances[x, z] >= 0)
+                        {
+                            continue;
+                        }
+                        foreach ((int dx, int dz) in Directions)
+                        {
+                            int nx = x + dx, nz = z + dz;
+                            if (!Layout.IsInside(nx, nz) || distances[nx, nz] < 0 || !Layout.IsEdgeBlocking(x, z, dx, dz)
+                                || Math.Abs(Height(x, z) - Height(nx, nz)) > MaxStepHeight + 0.001f)
+                            {
+                                continue;
+                            }
+                            CardinalDirection side = MapLayout.ToDirection(dx, dz);
+                            MapEdge edge = Layout.GetEdge(x, z, side);
+                            Layout.SetEdge(x, z, side, edge.Kind == EdgeKind.LowWall ? EdgeKind.None : EdgeKind.Door, edge.Style, edge.Structure);
+                            return true;
+                        }
+                    }
+                }
+                return false;
             }
 
             private bool TouchesReachable(int x, int z)
@@ -718,6 +795,28 @@ namespace DoorToHeaven.Maps
                 ComputeDistances();
                 ComputeZoneDistances();
 
+                // Étape 40b (10a) : le premier groupe garde le site principal, les autres restent dispersés, loin de lui.
+                var centers = new List<Vector2Int>();
+                char letter = 'a';
+                int firstDispersedGroup = 0;
+                if (Layout.Site != SiteKind.None)
+                {
+                    string[] guards = groups[0] ?? Array.Empty<string>();
+                    List<Vector2Int> guardCells = ChooseSiteGuardCells(guards.Length);
+                    for (int i = 0; i < guardCells.Count && letter <= 'z'; i++)
+                    {
+                        enemyCells[guardCells[i].x, guardCells[i].y] = true;
+                        Layout.AddEnemy(letter, guardCells[i].x, guardCells[i].y, 1, guards[i]);
+                        letter++;
+                    }
+                    centers.Add(new Vector2Int((int)Layout.SiteArea.center.x, (int)Layout.SiteArea.center.y));
+                    firstDispersedGroup = 1;
+                    if (groups.Count <= 1)
+                    {
+                        return;
+                    }
+                }
+
                 int minimum = Math.Max(4, settings.MinEnemyDistance);
                 List<Vector2Int> candidates = FindGroupCenters(minimum);
                 while (candidates.Count < groups.Count * 4 && minimum > 6)
@@ -730,9 +829,7 @@ namespace DoorToHeaven.Maps
                     return;
                 }
 
-                var centers = new List<Vector2Int>();
-                char letter = 'a';
-                for (int group = 0; group < groups.Count && letter <= 'z'; group++)
+                for (int group = firstDispersedGroup; group < groups.Count && letter <= 'z'; group++)
                 {
                     Vector2Int center = ChooseGroupCenter(candidates, centers);
                     centers.Add(center);
@@ -745,6 +842,39 @@ namespace DoorToHeaven.Maps
                         letter++;
                     }
                 }
+            }
+
+            /// <summary>Cases des gardes du site : accessibles, de préférence à couvert ou à l'intérieur d'un bâtiment, pas collées.</summary>
+            private List<Vector2Int> ChooseSiteGuardCells(int count)
+            {
+                var area = Layout.SiteArea;
+                var options = new List<(Vector2Int cell, float score)>();
+                for (int z = area.yMin; z < area.yMax; z++)
+                {
+                    for (int x = area.xMin; x < area.xMax; x++)
+                    {
+                        if (!IsWalkable(x, z) || distances[x, z] < 0 || enemyCells[x, z])
+                        {
+                            continue;
+                        }
+                        float score = CountCover(x, z) * 1.5f + (Layout.GetStructureAt(x, z) >= 0 ? 1f : 0f) + random.NextFloat() * 1.2f;
+                        options.Add((new Vector2Int(x, z), score));
+                    }
+                }
+                options.Sort((first, second) => second.score.CompareTo(first.score));
+                var chosen = new List<Vector2Int>();
+                foreach ((Vector2Int cell, float _) in options)
+                {
+                    if (chosen.Count >= count)
+                    {
+                        break;
+                    }
+                    if (!IsTouching(chosen, cell))
+                    {
+                        chosen.Add(cell);
+                    }
+                }
+                return chosen;
             }
 
             private List<Vector2Int> FindGroupCenters(int minimumDistance)
@@ -858,7 +988,8 @@ namespace DoorToHeaven.Maps
                     {
                         continue;
                     }
-                    if (Layout.GetObject(nx, nz) != MapLayout.EmptySymbol || Layout.IsGateFootprint(nx, nz) || Height(nx, nz) > Height(x, z) + MaxStepHeight)
+                    if (Layout.GetObject(nx, nz) != MapLayout.EmptySymbol || Layout.IsGateFootprint(nx, nz) || Height(nx, nz) > Height(x, z) + MaxStepHeight
+                        || Layout.GetEdge(x, z, MapLayout.ToDirection(dx, dz)).Kind != EdgeKind.None)
                     {
                         count++;
                     }
@@ -882,6 +1013,10 @@ namespace DoorToHeaven.Maps
                 if (!Layout.IsInside(toX, toZ) || (!ignoreObstacles && !IsWalkable(toX, toZ)) || Layout.IsGateFootprint(toX, toZ))
                 {
                     return false;
+                }
+                if (Layout.IsEdgeBlocking(fromX, fromZ, toX - fromX, toZ - fromZ))
+                {
+                    return false; // mur, muret ou fenêtre (étape 40b)
                 }
                 return Math.Abs(Height(fromX, fromZ) - Height(toX, toZ)) <= MaxStepHeight + 0.001f;
             }

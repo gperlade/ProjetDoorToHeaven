@@ -265,7 +265,7 @@ namespace DoorToHeaven.Combat
             Ray ray = pointerCamera.ScreenPointToRay(pointerPositionAction.ReadValue<Vector2>());
             Vector3 watcherPosition = Watcher.transform.position;
             Vector3 aimedPoint;
-            if (Physics.Raycast(ray, out RaycastHit hit, maxPointerDistance, groundLayers, QueryTriggerInteraction.Ignore))
+            if (PointerRaycast.Raycast(ray, out RaycastHit hit, maxPointerDistance, groundLayers))
             {
                 aimedPoint = hit.point;
             }

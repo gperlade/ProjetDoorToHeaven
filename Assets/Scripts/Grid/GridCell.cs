@@ -5,7 +5,13 @@ namespace DoorToHeaven.Grid
     /// </summary>
     public sealed class GridCell
     {
+        // Les 4 côtés de la case, dans l'ordre de GridPosition.CardinalDirections (nord, est, sud, ouest).
+        private readonly CellEdge[] edges = { CellEdge.Open, CellEdge.Open, CellEdge.Open, CellEdge.Open };
+
         public GridPosition Position { get; }
+
+        /// <summary>Étage de la case : 0 = sol, 1 = toit (étape 40b).</summary>
+        public int Level => Position.Level;
 
         /// <summary>Vrai si le scan a trouvé du sol (terrain, bloc ou rampe) sous la case.</summary>
         public bool HasGround { get; }
@@ -37,6 +43,43 @@ namespace DoorToHeaven.Grid
             SurfaceHeight = surfaceHeight;
             HasObstacle = hasObstacle;
             ObstacleCover = hasObstacle ? obstacleCover ?? CoverLevel.Full : CoverLevel.None;
+        }
+
+        /// <summary>Côté de la case dans une direction (numéro 0 à 3 de GridPosition.CardinalDirections).</summary>
+        public CellEdge GetEdge(int directionIndex)
+        {
+            return directionIndex >= 0 && directionIndex < edges.Length ? edges[directionIndex] : CellEdge.Open;
+        }
+
+        /// <summary>Côté de la case dans une direction (North, East, South ou West).</summary>
+        public CellEdge GetEdge(GridPosition direction)
+        {
+            return GetEdge(GridPosition.GetDirectionIndex(direction.X, direction.Z));
+        }
+
+        /// <summary>Vrai si au moins un côté porte un mur, un muret, une fenêtre ou une porte.</summary>
+        public bool HasAnyEdge
+        {
+            get
+            {
+                for (int i = 0; i < edges.Length; i++)
+                {
+                    if (edges[i].Kind != EdgeKind.None)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
+
+        /// <summary>Enregistre un côté. Réservé au scan (GridManager) et aux tests.</summary>
+        internal void SetEdge(int directionIndex, CellEdge edge)
+        {
+            if (directionIndex >= 0 && directionIndex < edges.Length)
+            {
+                edges[directionIndex] = edge;
+            }
         }
     }
 }

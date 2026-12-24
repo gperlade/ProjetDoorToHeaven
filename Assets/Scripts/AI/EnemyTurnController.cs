@@ -732,7 +732,12 @@ namespace DoorToHeaven.AI
                 {
                     for (int dx = -radius; dx <= radius; dx++)
                     {
-                        var cell = new GridPosition(soldierCell.X + dx, soldierCell.Z + dz);
+                        // Même étage que le soldat (un toit) si la case existe, sinon le sol.
+                        var cell = new GridPosition(soldierCell.X + dx, soldierCell.Z + dz, soldierCell.Level);
+                        if (!grid.IsInside(cell))
+                        {
+                            cell = cell.WithLevel(0);
+                        }
                         if (ContainsOption(cell)
                             || GrenadeRules.CheckTarget(grid, enemy.GridPosition, cell, data.ThrowRange, sightBlockingLayers) != GrenadeTargetStatus.Valid)
                         {

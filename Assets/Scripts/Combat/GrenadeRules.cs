@@ -44,10 +44,14 @@ namespace DoorToHeaven.Combat
             {
                 for (int dx = -radius; dx <= radius; dx++)
                 {
-                    var cell = new GridPosition(center.X + dx, center.Z + dz);
-                    if (grid.IsInside(cell))
+                    // Tous les étages de la colonne : le sol, et le toit au-dessus s'il y en a un (étape 40b).
+                    for (int level = 0; level < TacticalGrid.LevelCount; level++)
                     {
-                        results.Add(cell);
+                        var cell = new GridPosition(center.X + dx, center.Z + dz, level);
+                        if (grid.IsInside(cell))
+                        {
+                            results.Add(cell);
+                        }
                     }
                 }
             }

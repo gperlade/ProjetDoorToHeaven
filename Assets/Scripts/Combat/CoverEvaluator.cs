@@ -11,6 +11,8 @@ namespace DoorToHeaven.Combat
     /// - seuls les 4 côtés de la case de la cible comptent (pas de diagonale) ;
     /// - un côté protège s'il contient un obstacle (couverture lue dans la grille) ou un bloc plus haut
     ///   que la case de la cible : 1 niveau de plus = partielle, 2 niveaux ou plus = totale ;
+    /// - un côté protège aussi s'il porte un mur, une porte fermée (totale), un muret ou une fenêtre (partielle) :
+    ///   étape 40b, murs fins entre les cases ;
     /// - un côté ne protège que si le tireur se trouve en face de lui, dans un cône de 120°
     ///   (60° de part et d'autre) : en dehors, le tireur a pris la cible de flanc ;
     /// - si plusieurs côtés protègent, la meilleure couverture compte.
@@ -85,12 +87,16 @@ namespace DoorToHeaven.Combat
             return GetCover(grid, target, shooter) == CoverLevel.None && HasAnyCover(grid, target);
         }
 
-        /// <summary>Couverture qu'offre la case voisine "side" à la case cible, quelle que soit la position du tireur.</summary>
+        /// <summary>
+        /// Couverture qu'offre le côté "side" à la case cible, quelle que soit la position du tireur :
+        /// le mur (ou muret, fenêtre, porte fermée) posé sur ce bord, l'obstacle de la case voisine, ou le relief.
+        /// </summary>
         public static CoverLevel GetSideCover(TacticalGrid grid, GridCell targetCell, GridPosition side)
         {
+            CoverLevel edgeCover = GetEdgeCover(grid, targetCell, side);
             if (!grid.TryGetCell(side, out GridCell sideCell) || !sideCell.HasGround)
             {
-                return CoverLevel.None;
+                return edgeCover;
             }
 
             CoverLevel reliefCover = CoverLevel.None;
@@ -104,7 +110,30 @@ namespace DoorToHeaven.Combat
                 reliefCover = CoverLevel.Partial;
             }
 
-            return sideCell.ObstacleCover > reliefCover ? sideCell.ObstacleCover : reliefCover;
+            CoverLevel best = sideCell.ObstacleCover > reliefCover ? sideCell.ObstacleCover : reliefCover;
+            return edgeCover > best ? edgeCover : best;
+        }
+
+        /// <summary>Couverture du mur, muret, fenêtre ou porte posé entre la case cible et sa voisine "side" (None s'il n'y a rien).</summary>
+        private static CoverLevel GetEdgeCover(TacticalGrid grid, GridCell targetCell, GridPosition side)
+        {
+            GridPosition target = targetCell.Position;
+            int direction = GridPosition.GetDirectionIndex(side.X - target.X, side.Z - target.Z);
+            if (direction < 0)
+            {
+                return CoverLevel.None;
+            }
+
+            CoverLevel cover = targetCell.GetEdge(direction).Cover;
+            if (grid.TryGetCell(side, out GridCell sideCell))
+            {
+                CoverLevel facing = sideCell.GetEdge(GridPosition.GetOppositeDirectionIndex(direction)).Cover;
+                if (facing > cover)
+                {
+                    cover = facing;
+                }
+            }
+            return cover;
         }
 
         /// <summary>Vrai si le tireur se trouve dans le cône de 120° qui fait face à ce côté de la cible.</summary>

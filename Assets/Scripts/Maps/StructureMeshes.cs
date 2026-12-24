@@ -78,6 +78,23 @@ namespace DoorToHeaven.Maps
             return mesh;
         }
 
+        /// <summary>Copie d'un maillage (rampe) dont la texture suit la position dans la scène, comme celle des boîtes.</summary>
+        public static Mesh WithWorldUv(Mesh source, Matrix4x4 objectToWorld)
+        {
+            Mesh mesh = Object.Instantiate(source);
+            mesh.name = source.name;
+            Vector3[] positions = mesh.vertices;
+            Vector3[] directions = mesh.normals;
+            var worldUvs = new Vector2[positions.Length];
+            for (int i = 0; i < positions.Length; i++)
+            {
+                worldUvs[i] = WorldUv(objectToWorld.MultiplyPoint3x4(positions[i]), objectToWorld.MultiplyVector(directions[i]));
+            }
+            mesh.uv = worldUvs;
+            mesh.RecalculateTangents();
+            return mesh;
+        }
+
         private static Vector3 Scale(Vector3 axis, Vector3 size) => new Vector3(axis.x * size.x, axis.y * size.y, axis.z * size.z);
 
         private static void Begin()

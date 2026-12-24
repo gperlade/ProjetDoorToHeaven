@@ -246,6 +246,8 @@ namespace DoorToHeaven.EditorTools
             }
             EnvironmentAssetsBuilder.Result environmentAssets = EnvironmentAssetsBuilder.Build(forest, StructureAssetsBuilder.GetOrCreateKit(obstacleLayer),
                 obstacleLayer);
+            // Étape 40c, partie D : vraies textures de sol et de roche à la place des couleurs unies provisoires.
+            GroundTexturesBuilder.Apply();
             ConfigureSceneLighting();
             GameObject stargatePrefab = MissionMapAssetsBuilder.GetOrCreateStargatePrefab(obstacleLayer);
             GameObject dialDevicePrefab = MissionMapAssetsBuilder.GetOrCreateDialDevicePrefab(obstacleLayer);

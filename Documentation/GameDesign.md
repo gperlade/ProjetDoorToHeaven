@@ -638,7 +638,7 @@ Au départ : 360 000 $ − 145 000 $ d'entretien − 30 000 $ de solde = **+185 
 - On choisit une destination dans la **liste des missions disponibles**. Le joueur ne compose pas l'adresse lui-même : elle est composée automatiquement. La liste contient les 3 destinations de départ, puis les adresses découvertes par les super-ordinateurs (voir « Découverte des adresses »).
 - Chaque destination a une **désignation** au format de la série, avec un **G** à la place du P (« G3X-219 »), une description et une **adresse** : 6 symboles, puis le **point d'origine de la Terre** en 7e position (case dorée).
 - Les **39 symboles** sont ceux de la porte de la Voie lactée dans la série, dans le même ordre : 1 Terre (point d'origine), 2 Coupe, 3 Vierge, 4 Bouvier, 5 Centaure, 6 Balance, 7 Tête du Serpent, 8 Règle, 9 Scorpion, 10 Couronne australe, 11 Écu de Sobieski, 12 Sagittaire, 13 Aigle, 14 Microscope, 15 Capricorne, 16 Poisson austral, 17 Petit Cheval, 18 Verseau, 19 Pégase, 20 Sculpteur, 21 Poissons, 22 Andromède, 23 Triangle, 24 Bélier, 25 Persée, 26 Baleine, 27 Taureau, 28 Cocher, 29 Éridan, 30 Orion, 31 Petit Chien, 32 Licorne, 33 Gémeaux, 34 Hydre, 35 Lynx, 36 Cancer, 37 Sextant, 38 Petit Lion, 39 Lion. Leurs icônes sont dessinées par le jeu : les étoiles de chaque constellation reliées par des traits, et une pyramide surmontée d'un soleil pour la Terre.
-- Les 3 destinations actuelles : **G3X-219** (forêt tempérée, ancien poste avancé), **G2R-604** (vallée boisée, ruines), **G5C-118** (forêt dense, relevés d'énergie anormaux). Depuis l'étape 40, chaque départ crée une nouvelle carte (voir « Cartes de mission générées ») : une adresse reste disponible après la mission et sa carte change à chaque visite. Depuis l'étape 40c, la description choisit l'environnement de la carte (voir « Environnements et conditions »). Une 4e destination provisoire, **TEST**, mène toujours à la carte faite à la main ForestTest ; elle sera retirée plus tard.
+- Les 3 destinations de départ montrent les trois environnements : **G3X-219** (forêt tempérée, ancien poste avancé), **G5C-118** (désert de sable, relevés d'énergie anormaux), **G2R-604** (toundra enneigée et brumeuse, ruines). Depuis l'étape 40, chaque départ crée une nouvelle carte (voir « Cartes de mission générées ») : une adresse reste disponible après la mission et sa carte change à chaque visite. Depuis l'étape 40c, la description choisit l'environnement de la carte (voir « Environnements et conditions »). Une 4e destination provisoire, **TEST**, mène toujours à la carte faite à la main ForestTest ; elle sera retirée plus tard.
 - Pas d'animation de composition pour l'instant : la mission démarre directement. Une animation (symboles qui s'allument, chevrons, ouverture du vortex), voire une petite cinématique, viendra plus tard.
 - Le bilan de la dernière mission indique la planète visitée (« G3X-219 : VICTOIRE en 6 tours. Aucune perte. »).
 - Sans salle de la porte active, PRÉPARER L'ÉQUIPE est grisé et la raison est affichée.
@@ -1017,7 +1017,7 @@ Choix du Game Director (2026-12-24) :
 | Plateau volcanique | Désert | coulées et bassins de lave (jusqu'à 5 % environ) |
 | Toundra glacée | Neige | — |
 
-- Une description inconnue donne une forêt. Les mots « dense », « brumeux » ou « brouillard » comptent dans toute description : **G5C-118** (forêt dense) a plus d'arbres, **G2R-604** (vallée boisée et brumeuse) a de la brume.
+- Une description inconnue donne une forêt. Les mots « dense », « brumeux » ou « brouillard » comptent dans toute description : **G2R-604** (toundra enneigée et brumeuse) a de la neige et de la brume.
 
 **Les trois environnements** :
 
@@ -1029,6 +1029,7 @@ Choix du Game Director (2026-12-24) :
 | Chances des sites (village, temple en ruine, temple intact, camp jaffa, avant-poste terrien) | égales | 2, 3, 3, 3, 1 | 2, 2, 1, 2, 3 |
 | Maisons du village | pierre 45 %, torchis 40 %, bois 15 % | torchis 75 %, pierre 25 % | bois 70 %, pierre 30 % |
 | Bâtiments | matériaux habituels | torchis ocre, tentes et sacs de sable couleur sable | bois sombre et toits enneigés, tentes gris clair |
+| Sol (textures gratuites CC0) | herbe rase, roche grise | sable, roche brune | neige, roche gris bleu |
 
 **Eau profonde et lave** :
 - Personne ne peut y marcher, ni s'y arrêter. La vue et les tirs passent au-dessus. Elles ne donnent aucune couverture. Une grenade peut y être lancée.

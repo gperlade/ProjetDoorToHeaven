@@ -759,6 +759,9 @@ Changements :
   - `ConnectIsolatedHighGround` (canyon seulement) : une hauteur isolée reçoit une rampe quand c'est possible, au lieu d'être aplanie.
 - Éditeur : `Editor/EnvironmentAssetsBuilder` (appelé par `CombatTestSceneBuilder`) crée ce qui manque et garde les fichiers existants : `Environment_Desert.asset`, `Environment_Snow.asset`, matériaux (`Assets/Materials/Environments/`), textures et couches de sol (`Assets/Art/Environments/Desert`, `Snow`, `Liquids`), formes simples (`Assets/Prefabs/Environment/` : cactus, piton rocheux, sapins, rochers). La forêt existante reçoit seulement l'eau et la lave.
 - Réglages hors campagne de l'objet « MissionMap » : description de l'adresse (vide : une des descriptions de la découverte des adresses, au hasard) et moment de la journée.
+- Textures de sol (suite de l'étape) : `Editor/GroundTexturesBuilder` (appelé par `CombatTestSceneBuilder`) pose les textures CC0 de `Assets/Art/Environments/Ground` sur les couches de terrain et les matériaux du relief. Il ne remplace que les couleurs unies provisoires : une texture choisie à la main est gardée. Les anciennes textures unies (`T_ForestGround`, `T_DesertGround`, `T_SnowGround`) ne servent plus.
+  - Blocs et rampes : `MapWorldBuilder` leur donne des maillages dont la texture suit la position dans la scène (`StructureMeshes.Box`, `WithWorldUv`), comme le terrain : le motif continue d'une case à l'autre.
+  - Une couche de terrain multiplie la texture par sa teinte sans la convertir, un matériau la convertit : l'outil écrit `tint.linear` dans la couche pour obtenir la même couleur.
 
 ### Assemblies et tests automatiques
 

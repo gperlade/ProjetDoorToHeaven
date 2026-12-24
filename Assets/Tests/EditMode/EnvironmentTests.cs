@@ -57,14 +57,20 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
-        public void Resolve_FixedDestinations_StayInTheForest_ValleyIsMisty_AndDenseForestIsDenser()
+        public void StartingDestinations_ShowTheThreeEnvironments()
         {
-            AssertChoice(EnvironmentResolver.Resolve("Forêt tempérée autour d'un ancien poste avancé. Les relevés de la sonde montrent des gardes."),
-                EnvironmentChoice.Forest, TerrainVariant.Standard, LiquidKind.None, false, "G3X-219");
-            AssertChoice(EnvironmentResolver.Resolve("Vallée boisée et brumeuse. Des ruines couvertes d'inscriptions inconnues."),
-                EnvironmentChoice.Forest, TerrainVariant.Standard, LiquidKind.None, true, "G2R-604");
-            AssertChoice(EnvironmentResolver.Resolve("Forêt dense ; relevés d'énergie anormaux au nord de la porte. Présence ennemie probable."),
-                EnvironmentChoice.Forest, TerrainVariant.Dense, LiquidKind.None, false, "G5C-118");
+            AssertChoice(ResolveDestination("G3X-219"), EnvironmentChoice.Forest, TerrainVariant.Standard, LiquidKind.None, false, "G3X-219");
+            AssertChoice(ResolveDestination("G5C-118"), EnvironmentChoice.Desert, TerrainVariant.Standard, LiquidKind.None, false, "G5C-118");
+            AssertChoice(ResolveDestination("G2R-604"), EnvironmentChoice.Snow, TerrainVariant.Standard, LiquidKind.None, true, "G2R-604");
+        }
+
+        /// <summary>Environnement tiré de la description d'une vraie destination du projet (Assets/Data/Destinations).</summary>
+        private static EnvironmentChoice ResolveDestination(string designation)
+        {
+            string path = $"Assets/Data/Destinations/Destination_{designation}.asset";
+            var destination = UnityEditor.AssetDatabase.LoadAssetAtPath<GateDestination>(path);
+            Assert.IsNotNull(destination, path);
+            return EnvironmentResolver.Resolve(destination.Description);
         }
 
         [Test]

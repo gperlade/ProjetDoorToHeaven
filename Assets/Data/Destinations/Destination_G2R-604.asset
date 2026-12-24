@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Destination_G2R-604
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.GateDestination
   designation: G2R-604
-  description: "Vall\xE9e bois\xE9e et brumeuse. Des ruines couvertes d'inscriptions inconnues, surveill\xE9es par une petite garnison."
+  description: "Toundra enneig\xE9e et brumeuse. Des ruines couvertes d'inscriptions inconnues, surveill\xE9es par une petite garnison."
   address: 13000000060000001c000000240000000b00000016000000i
   sceneName: 

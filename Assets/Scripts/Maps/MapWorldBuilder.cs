@@ -19,7 +19,8 @@ namespace DoorToHeaven.Maps
         // Résolution de la peinture du sol quand la carte a des chemins (environ 20 cm par point sur une carte de 56 cases).
         private const int PathAlphamapResolution = 256;
 
-        private static Mesh cubeMesh;
+        /// <summary>Mètres couverts par une répétition de texture (à l'échelle 1 du matériau) sur les blocs, les chemins et les rampes.</summary>
+        public const float TextureMeters = StructureMeshes.TextureMeters;
 
         /// <summary>Centre de la case dans la scène, à la hauteur de son niveau (le bas d'une rampe pour une rampe).</summary>
         public static Vector3 CellCenter(MapLayout layout, int x, int z)
@@ -94,7 +95,7 @@ namespace DoorToHeaven.Maps
                         CreateBlockColumn(layout, x, z, level, withTop && !pathTop, relief, groundLayer, environment);
                         if (pathTop)
                         {
-                            CreatePathTop(relief, groundLayer, x, z, level * LevelHeight, pathTopMaterial);
+                            CreateTop($"PathTop_{x}_{z}", relief, groundLayer, x, z, level * LevelHeight, pathTopMaterial);
                         }
                     }
                     if (ramp != RampDirection.None)
@@ -119,21 +120,16 @@ namespace DoorToHeaven.Maps
             MapEnvironmentData environment)
         {
             float height = level * LevelHeight;
-            Vector3 center = new Vector3(x + 0.5f, 0f, z + 0.5f);
+            var size = new Vector3(1f, height, 1f);
+            // Le maillage est fait pour cette case : la texture de roche continue d'un bloc à l'autre, sans être étirée.
+            GameObject column = CreateBox($"Block_{x}_{z}", parent, groundLayer, new Vector3(x + 0.5f, height / 2f, z + 0.5f), size,
+                environment != null ? environment.CliffMaterial : null);
+            column.AddComponent<BoxCollider>().size = size;
 
-            GameObject column = CreateCube($"Block_{x}_{z}", parent, groundLayer, environment != null ? environment.CliffMaterial : null);
-            column.transform.position = center + new Vector3(0f, height / 2f, 0f);
-            column.transform.localScale = new Vector3(1f, height, 1f);
-            column.AddComponent<BoxCollider>();
-
-            if (!withTop)
+            if (withTop)
             {
-                return;
+                CreateTop($"Top_{x}_{z}", parent, groundLayer, x, z, height, environment != null ? environment.TopMaterial : null);
             }
-            float thickness = GroundOverlay.DecorationThickness;
-            GameObject top = CreateCube("Top", column.transform, groundLayer, environment != null ? environment.TopMaterial : null);
-            top.transform.position = center + new Vector3(0f, height + thickness / 2f, 0f);
-            top.transform.localScale = new Vector3(1f, thickness / height, 1f);
         }
 
         /// <summary>Vrai si un bâtiment pose son propre sol sur cette case (l'herbe du bloc passerait au travers).</summary>
@@ -152,15 +148,21 @@ namespace DoorToHeaven.Maps
             return materials != null && materials.floor != null;
         }
 
-        /// <summary>Dessus en terre battue d'un bloc traversé par un chemin (texture continue d'une case à l'autre).</summary>
-        private static void CreatePathTop(Transform parent, int groundLayer, int x, int z, float height, Material material)
+        /// <summary>Fine couche (herbe, sable, neige ou terre battue d'un chemin) sur un bloc, sans collider ; texture alignée sur celle du terrain.</summary>
+        private static void CreateTop(string name, Transform parent, int groundLayer, int x, int z, float height, Material material)
         {
             float thickness = GroundOverlay.DecorationThickness;
-            var top = new GameObject($"PathTop_{x}_{z}") { layer = groundLayer };
-            top.transform.SetParent(parent, false);
-            top.transform.position = new Vector3(x + 0.5f, height + thickness / 2f, z + 0.5f);
-            top.AddComponent<MeshFilter>().sharedMesh = StructureMeshes.Box(new Vector3(1f, thickness, 1f), Vector3.zero, top.transform.localToWorldMatrix);
-            top.AddComponent<MeshRenderer>().sharedMaterial = material;
+            CreateBox(name, parent, groundLayer, new Vector3(x + 0.5f, height + thickness / 2f, z + 0.5f), new Vector3(1f, thickness, 1f), material);
+        }
+
+        private static GameObject CreateBox(string name, Transform parent, int layer, Vector3 center, Vector3 size, Material material)
+        {
+            var box = new GameObject(name) { layer = layer };
+            box.transform.SetParent(parent, false);
+            box.transform.position = center;
+            box.AddComponent<MeshFilter>().sharedMesh = StructureMeshes.Box(size, Vector3.zero, box.transform.localToWorldMatrix);
+            box.AddComponent<MeshRenderer>().sharedMaterial = material;
+            return box;
         }
 
         /// <summary>
@@ -228,19 +230,6 @@ namespace DoorToHeaven.Maps
 
         private static float PathValue(MapLayout layout, int x, int z) => layout.IsPath(x, z) ? 1f : 0f;
 
-        private static GameObject CreateCube(string name, Transform parent, int layer, Material material)
-        {
-            if (cubeMesh == null)
-            {
-                cubeMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
-            }
-            var cube = new GameObject(name) { layer = layer };
-            cube.transform.SetParent(parent, false);
-            cube.AddComponent<MeshFilter>().sharedMesh = cubeMesh;
-            cube.AddComponent<MeshRenderer>().sharedMaterial = material;
-            return cube;
-        }
-
         private static void CreateRamp(MapLayout layout, int x, int z, RampDirection direction, Transform parent, int groundLayer,
             MapEnvironmentData environment)
         {
@@ -254,7 +243,7 @@ namespace DoorToHeaven.Maps
             ramp.transform.SetParent(parent, false);
             ramp.transform.SetPositionAndRotation(CellCenter(layout, x, z), Quaternion.Euler(0f, RampYaw(direction), 0f));
             ramp.transform.localScale = new Vector3(1f, LevelHeight, 1f);
-            ramp.AddComponent<MeshFilter>().sharedMesh = mesh;
+            ramp.AddComponent<MeshFilter>().sharedMesh = StructureMeshes.WithWorldUv(mesh, ramp.transform.localToWorldMatrix);
             ramp.AddComponent<MeshRenderer>().sharedMaterial = environment.RampMaterial;
             ramp.AddComponent<MeshCollider>().sharedMesh = mesh;
         }

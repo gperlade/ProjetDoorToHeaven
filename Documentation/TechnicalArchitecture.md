@@ -797,6 +797,17 @@ Changements :
 - Plan de carte : section `[BEHAVIORS]`, facultative.
 - Tests : `EnemyGroupBehaviorTests` (EditMode, 10) et 4 tests en mode Play.
 
+### Étape 42 : compétences des ennemis
+
+- **`AI/EnemySkillRules`** (logique pure) : conditions d'utilisation de la vigilance, de l'abri, de la désignation, de la suppression et de l'onde de choc. Les seuils viennent d'`EnemyBehaviorData`.
+- **`AI/EnemySkillController`** (sur `EnemyForces`) : `EnemyTurnController` lui demande avant chaque tir si une compétence vaut mieux (`TryChoose`), puis la fait jouer (`Play`). Les compétences sont des `SkillData`, comme celles des soldats ; `EnemyTypeData.Skills` en donne la liste par type. **`AI/EnemySkills`** retient les temps de repos ; il est ajouté à la première utilisation.
+- **`EnemyTurnController`** : trois actions de plus (`Overwatch`, `Hunker`, `UseSkill`) et un ordre de jeu où les ennemis qui désignent passent en premier.
+- **`ReactionFireController`** gère les deux camps : tout personnage qui atteint une case pendant le tour de son camp peut subir les tirs des adversaires en vigilance. `ReactionEnded` prévient l'interface quand les tirs sont résolus.
+- **`UnitOverwatch`, `UnitHunker`, `UnitSuppression`** sont maintenant sur les soldats et sur les ennemis. La fin de l'état dépend du camp : la vigilance et l'abri se terminent au début du tour de leur camp, la suppression à la fin du tour de celui qui la subit. `UnitSuppression` suit aussi son tireur (`Source`) et s'arrête s'il est hors de combat.
+- **`UnitMovement.Interrupt`** rend au personnage la case où il s'arrête (avant, sa case logique restait sa destination : sans effet pour un ennemi éliminé, mais faux pour un soldat à terre).
+- **Interface** : `OverwatchConeView` affiche en rouge les cases vues par un ennemi visible en vigilance (matériau `M_OverwatchConeEnemy`) ; `EnemyActionAnnouncer`, `FloatingTextView` et `TacticalHud` ont les nouveaux textes.
+- **Tests** : `EnemySkillTests` (EditMode), `EnemySkillPlayModeTests` (mode Play). Les outils communs aux tests de mission sont dans `MissionPlayModeTestBase`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

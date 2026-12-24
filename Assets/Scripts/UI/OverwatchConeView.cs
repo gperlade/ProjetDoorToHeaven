@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Units;
+using DoorToHeaven.Vision;
 using UnityEngine;
 
 namespace DoorToHeaven.UI
@@ -10,6 +11,7 @@ namespace DoorToHeaven.UI
     /// Éventails translucides posés au sol pour la vigilance (GameDesign, section « Vigilance ») :
     /// - pendant le choix de la direction, l'éventail proposé (couleur vive) suit la souris ;
     /// - ensuite, chaque soldat en vigilance garde son éventail affiché en plus pâle, y compris pendant le tour ennemi.
+    /// - étape 42 : un ennemi visible en vigilance a un éventail rouge, limité aux cases qu'il voit vraiment (y passer déclenche son tir).
     /// L'éventail est fait de carrés posés sur chaque case surveillée, à la hauteur de la case : il reste
     /// visible sur les plateaux. Les cases du cône que le soldat ne voit pas (pas de ligne de vue) sont
     /// plus sombres : un garde qui s'y trouve ne déclenche pas de tir de réaction.
@@ -38,6 +40,11 @@ namespace DoorToHeaven.UI
         [Tooltip("Cases du cône sans ligne de vue (plus sombres).")]
         [SerializeField] private Material activeHiddenMaterial;
 
+        [Header("Ennemis en vigilance (étape 42)")]
+        [Tooltip("Cases surveillées par un ennemi que le joueur voit.")]
+        [SerializeField] private Material enemyMaterial;
+
+        private readonly List<UnitVisibility> enemyVisibilities = new List<UnitVisibility>();
         private readonly List<UnitOverwatch> watchers = new List<UnitOverwatch>();
         private readonly List<ConeRenderer> activeCones = new List<ConeRenderer>();
         private readonly List<Vector3> vertices = new List<Vector3>();
@@ -56,12 +63,14 @@ namespace DoorToHeaven.UI
         {
             public GameObject Root;
             public Mesh Mesh;
+            public MeshRenderer Renderer;
         }
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(OverwatchController controller, GridManager grid, LayerMask sightBlockers,
-            Material preview, Material previewHidden, Material active, Material activeHidden)
+            Material preview, Material previewHidden, Material active, Material activeHidden, Material enemy = null)
         {
+            enemyMaterial = enemy;
             overwatch = controller;
             gridManager = grid;
             sightBlockingLayers = sightBlockers;
@@ -95,6 +104,10 @@ namespace DoorToHeaven.UI
             {
                 watchers[i].Changed += OnOverwatchChanged;
             }
+            for (int i = 0; i < enemyVisibilities.Count; i++)
+            {
+                enemyVisibilities[i].VisibilityChanged += OnEnemyVisibilityChanged;
+            }
         }
 
         private void OnDisable()
@@ -112,6 +125,13 @@ namespace DoorToHeaven.UI
                     watchers[i].Changed -= OnOverwatchChanged;
                 }
             }
+            for (int i = 0; i < enemyVisibilities.Count; i++)
+            {
+                if (enemyVisibilities[i] != null)
+                {
+                    enemyVisibilities[i].VisibilityChanged -= OnEnemyVisibilityChanged;
+                }
+            }
         }
 
         private void Start()
@@ -120,9 +140,22 @@ namespace DoorToHeaven.UI
             {
                 watchers.Add(watcher);
                 watcher.Changed += OnOverwatchChanged;
+                if (watcher.Unit.Team == UnitTeam.Enemy && watcher.TryGetComponent(out UnitVisibility visibility))
+                {
+                    enemyVisibilities.Add(visibility);
+                    visibility.VisibilityChanged += OnEnemyVisibilityChanged;
+                }
             }
             RefreshPreview();
             RefreshActiveCones();
+        }
+
+        private void OnEnemyVisibilityChanged(UnitVisibility visibility)
+        {
+            if (visibility.TryGetComponent(out UnitOverwatch watcher) && watcher.IsActive)
+            {
+                RefreshActiveCones();
+            }
         }
 
         private void OnOverwatchChanged(UnitOverwatch watcher)
@@ -148,14 +181,14 @@ namespace DoorToHeaven.UI
             previewCone.Root.SetActive(true);
         }
 
-        /// <summary>Un éventail pâle par soldat en vigilance (en jeu) ; les autres objets sont cachés.</summary>
+        /// <summary>Un éventail pâle par soldat en vigilance (en jeu), un rouge par ennemi visible en vigilance ; les autres objets sont cachés.</summary>
         private void RefreshActiveCones()
         {
             int used = 0;
             for (int i = 0; i < watchers.Count; i++)
             {
                 UnitOverwatch watcher = watchers[i];
-                if (watcher == null || !watcher.IsActive || !TargetFinder.IsInPlay(watcher.Unit)
+                if (watcher == null || !watcher.IsActive || !TargetFinder.IsInPlay(watcher.Unit) || !UnitVisibility.IsVisibleToPlayer(watcher.Unit)
                     || !watcher.TryGetComponent(out Combatant combatant) || combatant.Weapon == null)
                 {
                     continue;
@@ -167,8 +200,12 @@ namespace DoorToHeaven.UI
                 }
 
                 ConeRenderer cone = activeCones[used];
+                bool isEnemy = watcher.Unit.Team == UnitTeam.Enemy && enemyMaterial != null;
+                cone.Renderer.sharedMaterials = isEnemy
+                    ? new[] { enemyMaterial, enemyMaterial }
+                    : new[] { activeMaterial, activeHiddenMaterial != null ? activeHiddenMaterial : activeMaterial };
                 BuildCone(cone.Mesh, watcher.transform.position, watcher.Direction, combatant.ShotRangeInCells,
-                    overwatch != null ? overwatch.GetConeAngle(watcher.Unit) : OverwatchSettings.Default.ConeAngleDegrees);
+                    overwatch != null ? overwatch.GetConeAngle(watcher.Unit) : OverwatchSettings.Default.ConeAngleDegrees, !isEnemy);
                 cone.Root.SetActive(true);
                 used++;
             }
@@ -192,7 +229,7 @@ namespace DoorToHeaven.UI
             meshRenderer.sharedMaterials = new[] { visibleMaterial, hiddenMaterial != null ? hiddenMaterial : visibleMaterial };
             meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             meshRenderer.receiveShadows = false;
-            return new ConeRenderer { Root = root, Mesh = mesh };
+            return new ConeRenderer { Root = root, Mesh = mesh, Renderer = meshRenderer };
         }
 
         /// <summary>
@@ -200,8 +237,9 @@ namespace DoorToHeaven.UI
         /// posé sur sa surface (plus AreaHeight), comme la zone de déplacement. Les carrés des cases vues
         /// vont dans la première partie du maillage, ceux des cases sans ligne de vue dans la seconde.
         /// coneAngle : même ouverture que la règle de déclenchement (réglage commun, ou passif Observateur du soldat).
+        /// drawHidden : faux pour un ennemi, dont on ne montre que les cases vraiment surveillées.
         /// </summary>
-        private void BuildCone(Mesh mesh, Vector3 origin, Vector3 direction, float rangeInCells, float coneAngle)
+        private void BuildCone(Mesh mesh, Vector3 origin, Vector3 direction, float rangeInCells, float coneAngle, bool drawHidden = true)
         {
             vertices.Clear();
             visibleTriangles.Clear();
@@ -231,7 +269,10 @@ namespace DoorToHeaven.UI
                         if (OverwatchRules.IsInCone(originFeet, direction, coneAngle, range, center))
                         {
                             bool visible = IsCellVisible(cellPosition, originFeet, center);
-                            AddQuad(center + Vector3.up * GroundOverlay.AreaHeight, half, visible ? visibleTriangles : hiddenTriangles);
+                            if (visible || drawHidden)
+                            {
+                                AddQuad(center + Vector3.up * GroundOverlay.AreaHeight, half, visible ? visibleTriangles : hiddenTriangles);
+                            }
                         }
                     }
                 }

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Maps;
+using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
 using UnityEditor;
 using UnityEngine;
@@ -19,6 +20,7 @@ namespace DoorToHeaven.EditorTools
         private const string EnemiesFolder = "Assets/Data/Enemies";
         private const string WeaponsFolder = "Assets/Data/Weapons";
         private const string ArmorsFolder = "Assets/Data/Armors";
+        private const string SkillsFolder = "Assets/Data/Skills";
         private const string CharactersFolder = "Assets/Art/Characters";
 
         /// <summary>Tous les types, par clé du plan de carte (section [TYPES]).</summary>
@@ -105,8 +107,55 @@ namespace DoorToHeaven.EditorTools
                 type.ConfigureMelee("Coup de lance", 2, 4);
                 type.ConfigureTraits(true, false, 0, 6, 0, soldierStaff);
             });
+            AddSkills(types);
             AssetDatabase.SaveAssets();
             return types;
+        }
+
+        /// <summary>
+        /// Compétences des ennemis (étape 42) : créées avec leurs valeurs de départ si elles n'existent pas, puis données aux types
+        /// qui n'en ont aucune.
+        /// </summary>
+        private static void AddSkills(Dictionary<string, EnemyTypeData> types)
+        {
+            SkillData mark = GetOrCreateSkill("Skill_EnemyMark", "Désignation", SkillKind.Mark, cost: 1, cooldown: 2, power: 15, range: 0f,
+                secondary: 10, duration: 1, "désigne un soldat : +15 pour toucher et +10 % de critique contre lui pendant ce tour ennemi.");
+            SkillData suppression = GetOrCreateSkill("Skill_EnemySuppression", "Tir de suppression", SkillKind.Suppression, cost: 1, cooldown: 2,
+                power: 30, range: 0f, secondary: 0, duration: 1,
+                "cloue un soldat bien protégé : −30 pour toucher et aucun déplacement à son prochain tour. S'arrête si le tireur est mis hors de combat.");
+            SkillData shockwave = GetOrCreateSkill("Skill_Shockwave", "Onde de choc", SkillKind.Shockwave, cost: 1, cooldown: 2, power: 2, range: 4f,
+                secondary: 20, duration: 2,
+                "2 dégâts à tous les soldats en vue à 4 cases ou moins, couvertures ignorées, et −20 pour toucher à leur prochain tour.");
+            SetSkillsIfNone(types, "officier", mark);
+            SetSkillsIfNone(types, "elite", suppression);
+            SetSkillsIfNone(types, "goauld", shockwave);
+        }
+
+        private static void SetSkillsIfNone(Dictionary<string, EnemyTypeData> types, string key, SkillData skill)
+        {
+            if (types.TryGetValue(key, out EnemyTypeData type) && type.Skills.Count == 0)
+            {
+                type.SetSkills(skill);
+                EditorUtility.SetDirty(type);
+                Debug.Log(LogPrefix + $"Compétence « {skill.DisplayName} » donnée au type {type.DisplayName}.");
+            }
+        }
+
+        private static SkillData GetOrCreateSkill(string fileName, string skillName, SkillKind kind, int cost, int cooldown, int power,
+            float range, int secondary, int duration, string description)
+        {
+            string path = $"{SkillsFolder}/{fileName}.asset";
+            var skill = AssetDatabase.LoadAssetAtPath<SkillData>(path);
+            if (skill != null)
+            {
+                return skill;
+            }
+            skill = ScriptableObject.CreateInstance<SkillData>();
+            skill.Configure(skillName, kind, cost, cooldown, 0, power, range, description);
+            skill.ConfigureEffect(secondary, duration);
+            AssetDatabase.CreateAsset(skill, path);
+            Debug.Log(LogPrefix + "Compétence d'ennemi créée : " + path);
+            return skill;
         }
 
         /// <summary>Groupes d'ennemis selon le niveau de menace (étape 40e) : créés avec les valeurs de départ, puis gardés tels quels.</summary>

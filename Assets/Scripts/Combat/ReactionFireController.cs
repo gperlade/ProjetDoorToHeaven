@@ -6,16 +6,19 @@ using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
+using DoorToHeaven.Vision;
 using UnityEngine;
 
 namespace DoorToHeaven.Combat
 {
     /// <summary>
-    /// Tirs de réaction, placé sur "Squad" (GameDesign, section « Vigilance »). Pendant le tour ennemi :
-    /// - chaque fois qu'un garde arrive sur une case de son trajet, on regarde si un soldat en vigilance surveille
-    ///   cette case. Si oui, le garde s'arrête, chaque soldat concerné tire une fois (malus de tir de réaction),
-    ///   puis le garde repart s'il est encore en jeu ;
+    /// Tirs de réaction, placé sur "Squad" (GameDesign, section « Vigilance ») :
+    /// - chaque fois qu'un personnage arrive sur une case de son trajet pendant le tour de son camp, on regarde si un
+    ///   adversaire en vigilance surveille cette case. Si oui, le personnage s'arrête, chaque adversaire concerné tire
+    ///   une fois (malus de tir de réaction), puis le personnage repart s'il est encore en état de marcher ;
     /// - juste avant le tir d'un garde, l'IA appelle ReactBeforeShot : même règle sur la case où il se trouve.
+    /// Depuis l'étape 42, les ennemis se mettent aussi en vigilance : les soldats qui se déplacent devant eux sont visés.
+    /// Un soldat qui tire sans bouger ne déclenche rien (comme dans XCOM).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ReactionFireController : MonoBehaviour
@@ -36,17 +39,21 @@ namespace DoorToHeaven.Combat
         [SerializeField] private OverwatchSettings settings;
 
         private readonly List<UnitOverwatch> watchers = new List<UnitOverwatch>();
-        private readonly List<UnitMovement> enemyMovements = new List<UnitMovement>();
+        private readonly List<UnitMovement> watchedMovements = new List<UnitMovement>();
         private readonly List<UnitOverwatch> triggeredWatchers = new List<UnitOverwatch>();
         private readonly ShotPrediction prediction = new ShotPrediction();
+        private SquadVision vision;
+
+        /// <summary>Prévient que les tirs de réaction sur un personnage sont terminés (l'annonce peut disparaître).</summary>
+        public event Action ReactionEnded;
 
         /// <summary>
-        /// Prévient qu'un soldat va faire un tir de réaction (soldat, garde, chance de toucher), juste avant le tir :
+        /// Prévient qu'un personnage va faire un tir de réaction (tireur, cible, chance de toucher), juste avant le tir :
         /// l'interface affiche l'annonce pendant settings.DelayAfterAnnouncement secondes.
         /// </summary>
         public event Action<Unit, Unit, int> ReactionShotAnnounced;
 
-        /// <summary>Vrai pendant qu'un garde est arrêté pour des tirs de réaction.</summary>
+        /// <summary>Vrai pendant qu'un personnage est arrêté pour des tirs de réaction.</summary>
         public bool IsResolving { get; private set; }
 
         private bool outOfTurnReactionsAllowed;
@@ -90,6 +97,7 @@ namespace DoorToHeaven.Combat
             {
                 cameraController = FindAnyObjectByType<CameraController>();
             }
+            vision = FindAnyObjectByType<SquadVision>(); // facultatif : sans lui, pas de brouillard de guerre
         }
 
         private void Start()
@@ -103,25 +111,25 @@ namespace DoorToHeaven.Combat
 
             foreach (Unit unit in FindObjectsByType<Unit>())
             {
-                if (unit.Team == UnitTeam.Player && unit.TryGetComponent(out UnitOverwatch overwatch))
+                if (unit.TryGetComponent(out UnitOverwatch overwatch))
                 {
                     watchers.Add(overwatch);
                 }
-                else if (unit.Team == UnitTeam.Enemy && unit.TryGetComponent(out UnitMovement movement))
+                if (unit.TryGetComponent(out UnitMovement movement))
                 {
-                    enemyMovements.Add(movement);
-                    movement.CellReached += OnEnemyCellReached;
+                    watchedMovements.Add(movement);
+                    movement.CellReached += OnCellReached;
                 }
             }
         }
 
         private void OnDestroy()
         {
-            for (int i = 0; i < enemyMovements.Count; i++)
+            for (int i = 0; i < watchedMovements.Count; i++)
             {
-                if (enemyMovements[i] != null)
+                if (watchedMovements[i] != null)
                 {
-                    enemyMovements[i].CellReached -= OnEnemyCellReached;
+                    watchedMovements[i].CellReached -= OnCellReached;
                 }
             }
         }
@@ -133,7 +141,7 @@ namespace DoorToHeaven.Combat
         /// </summary>
         public IEnumerator ReactBeforeShot(Unit guard)
         {
-            if (!CanReact(guard) || !CollectTriggeredWatchers(guard.GridPosition))
+            if (!CanReact(guard) || !CollectTriggeredWatchers(guard, guard.GridPosition))
             {
                 yield break;
             }
@@ -141,9 +149,9 @@ namespace DoorToHeaven.Combat
             yield return FireReactionShots(guard, guard.GridPosition);
         }
 
-        private void OnEnemyCellReached(UnitMovement movement, GridPosition cell)
+        private void OnCellReached(UnitMovement movement, GridPosition cell)
         {
-            if (!CanReact(movement.Unit) || !CollectTriggeredWatchers(cell))
+            if (!CanReact(movement.Unit) || !CollectTriggeredWatchers(movement.Unit, cell))
             {
                 return;
             }
@@ -152,26 +160,35 @@ namespace DoorToHeaven.Combat
             StartCoroutine(ResolveDuringMove(movement, cell));
         }
 
-        /// <summary>Vrai si des tirs de réaction sont possibles maintenant sur ce garde (tour ennemi ou déplacement d'alerte, garde en jeu).</summary>
-        private bool CanReact(Unit guard)
+        /// <summary>
+        /// Vrai si des tirs de réaction sont possibles maintenant sur ce personnage : il est en jeu et c'est le tour de son camp
+        /// (ou, pour un garde, le déplacement d'alerte pendant le tour du joueur).
+        /// </summary>
+        private bool CanReact(Unit target)
         {
-            return enabled && !IsResolving && turnManager != null
-                && (turnManager.Phase == TurnPhase.Enemy || (outOfTurnReactionsAllowed && turnManager.Phase == TurnPhase.Player))
-                && gridManager != null && gridManager.Grid != null && TargetFinder.IsInPlay(guard);
+            if (!enabled || IsResolving || turnManager == null || gridManager == null || gridManager.Grid == null || !TargetFinder.IsInPlay(target))
+            {
+                return false;
+            }
+            if (target.Team != UnitTeam.Enemy)
+            {
+                return turnManager.Phase == TurnPhase.Player;
+            }
+            return turnManager.Phase == TurnPhase.Enemy || (outOfTurnReactionsAllowed && turnManager.Phase == TurnPhase.Player);
         }
 
         /// <summary>
-        /// Remplit triggeredWatchers avec les soldats en vigilance qui surveillent cette case.
+        /// Remplit triggeredWatchers avec les adversaires en vigilance qui surveillent cette case.
         /// La liste est réutilisée : aucune allocation par case. Retourne vrai s'il y en a au moins un.
         /// </summary>
-        private bool CollectTriggeredWatchers(GridPosition cell)
+        private bool CollectTriggeredWatchers(Unit target, GridPosition cell)
         {
             TacticalGrid grid = gridManager.Grid;
             triggeredWatchers.Clear();
             for (int i = 0; i < watchers.Count; i++)
             {
                 UnitOverwatch overwatch = watchers[i];
-                if (overwatch != null && overwatch.IsActive && TargetFinder.IsInPlay(overwatch.Unit) && UnitAmmo.HasAmmo(overwatch.Unit)
+                if (overwatch != null && overwatch.IsActive && overwatch.Unit.Team != target.Team && TargetFinder.IsInPlay(overwatch.Unit) && UnitAmmo.HasAmmo(overwatch.Unit)
                     && overwatch.TryGetComponent(out Combatant combatant) && combatant.Weapon != null
                     && OverwatchRules.IsCellWatched(grid, overwatch.Unit, overwatch.Direction,
                         PassiveRules.GetOverwatchConeAngle(overwatch.Unit, Settings.ConeAngleDegrees), combatant.ShotRangeInCells,
@@ -183,16 +200,16 @@ namespace DoorToHeaven.Combat
             return triggeredWatchers.Count > 0;
         }
 
-        /// <summary>Garde arrêté en chemin : tirs de réaction, puis il repart s'il est encore en jeu.</summary>
+        /// <summary>Personnage arrêté en chemin : tirs de réaction, puis il repart s'il est encore en état de marcher.</summary>
         private IEnumerator ResolveDuringMove(UnitMovement movement, GridPosition cell)
         {
-            Unit guard = movement.Unit;
-            yield return FireReactionShots(guard, cell);
+            Unit target = movement.Unit;
+            yield return FireReactionShots(target, cell);
 
-            // S'il survit, le garde termine son déplacement ; sinon son déplacement s'arrête là.
+            // S'il tient debout, il termine son déplacement ; éliminé, à terre ou assommé (zat), il s'arrête là.
             if (movement != null)
             {
-                if (TargetFinder.IsInPlay(guard))
+                if (TargetFinder.IsInPlay(target) && !UnitStun.IsStunned(target))
                 {
                     movement.Resume();
                 }
@@ -206,45 +223,51 @@ namespace DoorToHeaven.Combat
         private OverwatchSettings Settings => OverwatchSettings.OrDefault(settings);
 
         /// <summary>
-        /// Chaque soldat de triggeredWatchers tire une fois sur le garde, l'un après l'autre :
-        /// caméra recentrée sur le garde, annonce « Bravo : tir de réaction sur Garde A (40 %) », puis tir.
+        /// Chaque tireur de triggeredWatchers tire une fois sur la cible, l'un après l'autre :
+        /// caméra recentrée sur la cible, annonce « Bravo : tir de réaction sur Garde A (40 %) », puis tir.
+        /// Un ennemi caché qui tire se trahit : il apparaît.
         /// </summary>
-        private IEnumerator FireReactionShots(Unit guard, GridPosition cell)
+        private IEnumerator FireReactionShots(Unit target, GridPosition cell)
         {
             IsResolving = true;
             OverwatchSettings currentSettings = Settings;
             if (cameraController != null)
             {
-                cameraController.FocusOn(guard.transform.position);
+                cameraController.FocusOn(target.transform.position);
             }
             yield return new WaitForSeconds(currentSettings.DelayAfterFocus);
 
             for (int i = 0; i < triggeredWatchers.Count; i++)
             {
                 UnitOverwatch overwatch = triggeredWatchers[i];
-                Unit soldier = overwatch != null ? overwatch.Unit : null;
-                if (!TargetFinder.IsInPlay(guard))
+                Unit shooter = overwatch != null ? overwatch.Unit : null;
+                if (!TargetFinder.IsInPlay(target))
                 {
-                    break; // garde déjà éliminé par un tir précédent
+                    break; // cible déjà éliminée par un tir précédent
                 }
-                if (soldier == null || !overwatch.IsActive || !TargetFinder.IsInPlay(soldier)
-                    || !soldier.TryGetComponent(out Combatant combatant) || gridManager.Grid == null)
+                if (shooter == null || !overwatch.IsActive || !TargetFinder.IsInPlay(shooter)
+                    || !shooter.TryGetComponent(out Combatant combatant) || gridManager.Grid == null)
                 {
                     continue;
                 }
 
-                // Pendant un déplacement, le garde est arrêté sur "cell" (sa case logique est déjà sa destination) :
+                if (shooter.Team == UnitTeam.Enemy && vision != null)
+                {
+                    vision.Reveal(shooter);
+                }
+
+                // Pendant un déplacement, la cible est arrêtée sur "cell" (sa case logique est déjà sa destination) :
                 // on vise donc cette case-là.
                 // Discipline (passif du Soldat) : pas de malus de réaction.
-                prediction.ComputeAt(gridManager.Grid, soldier, combatant, guard, cell,
-                    PassiveRules.GetReactionPenalty(soldier, currentSettings.ReactionShotPenalty));
+                prediction.ComputeAt(gridManager.Grid, shooter, combatant, target, cell,
+                    PassiveRules.GetReactionPenalty(shooter, currentSettings.ReactionShotPenalty));
                 overwatch.End(); // un seul tir de réaction par vigilance
-                Debug.Log(LogPrefix + $"Tir de réaction : {soldier.DisplayName} sur {guard.DisplayName} en {cell} "
+                Debug.Log(LogPrefix + $"Tir de réaction : {shooter.DisplayName} sur {target.DisplayName} en {cell} "
                     + $"({prediction.HitChance} %).", this);
 
-                ReactionShotAnnounced?.Invoke(soldier, guard, prediction.HitChance);
+                ReactionShotAnnounced?.Invoke(shooter, target, prediction.HitChance);
                 yield return GameSpeedRules.WaitAfterAnnouncement(currentSettings.DelayAfterAnnouncement);
-                if (TargetFinder.IsInPlay(guard) && TargetFinder.IsInPlay(soldier) && shots.Fire(prediction, false))
+                if (TargetFinder.IsInPlay(target) && TargetFinder.IsInPlay(shooter) && shots.Fire(prediction, false))
                 {
                     yield return new WaitForSeconds(currentSettings.DelayAfterShot);
                 }
@@ -252,6 +275,7 @@ namespace DoorToHeaven.Combat
 
             triggeredWatchers.Clear();
             IsResolving = false;
+            ReactionEnded?.Invoke();
         }
     }
 }

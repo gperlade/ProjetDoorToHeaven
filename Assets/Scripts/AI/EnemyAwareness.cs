@@ -204,10 +204,18 @@ namespace DoorToHeaven.AI
             return group != null ? group.Behavior : EnemyGroupBehavior.Assault;
         }
 
-        /// <summary>Met ce groupe en alerte (tests en mode Play).</summary>
-        internal void AlertForTests(int groupId)
+        /// <summary>Met ce groupe en alerte (tests en mode Play). knowsSquad : il connaît la position de chaque soldat.</summary>
+        internal void AlertForTests(int groupId, bool knowsSquad = false)
         {
-            AlertGroup(groups.Find(existing => existing.Id == groupId), "Test");
+            GroupState group = groups.Find(existing => existing.Id == groupId);
+            AlertGroup(group, "Test");
+            for (int i = 0; knowsSquad && i < soldiers.Count; i++)
+            {
+                if (TargetFinder.IsInPlay(soldiers[i]))
+                {
+                    group.Memory.Remember(soldiers[i], soldiers[i].GridPosition);
+                }
+            }
         }
 
         /// <summary>Remplit results avec les numéros des groupes pas encore en alerte qui ont ce comportement.</summary>

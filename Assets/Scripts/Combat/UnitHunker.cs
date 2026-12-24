@@ -6,9 +6,9 @@ using UnityEngine;
 namespace DoorToHeaven.Combat
 {
     /// <summary>
-    /// État « à l'abri » d'un soldat, placé sur chaque soldat (GameDesign, section « Couverture avancée ») :
-    /// sa couverture compte un cran de plus face aux tireurs qu'elle couvre.
-    /// Il se termine au début du tour suivant du joueur, ou si le soldat est éliminé.
+    /// État « à l'abri » d'un personnage, placé sur chaque soldat et, depuis l'étape 42, sur chaque ennemi
+    /// (GameDesign, section « Couverture avancée ») : sa couverture compte un cran de plus face aux tireurs qu'elle couvre.
+    /// Il se termine au début du tour suivant de son camp, ou si le personnage est éliminé.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Unit))]
@@ -88,6 +88,7 @@ namespace DoorToHeaven.Combat
             if (turnManager != null)
             {
                 turnManager.TurnStarted += OnTurnStarted;
+                turnManager.PhaseChanged += OnPhaseChanged;
             }
         }
 
@@ -101,12 +102,25 @@ namespace DoorToHeaven.Combat
             if (turnManager != null)
             {
                 turnManager.TurnStarted -= OnTurnStarted;
+                turnManager.PhaseChanged -= OnPhaseChanged;
             }
         }
 
         private void OnTurnStarted(int turnNumber)
         {
-            End();
+            if (Unit == null || Unit.Team != UnitTeam.Enemy)
+            {
+                End();
+            }
+        }
+
+        /// <summary>Étape 42 : l'état d'un ennemi dure pendant le tour du joueur et se termine au début du tour ennemi.</summary>
+        private void OnPhaseChanged(TurnPhase phase)
+        {
+            if (phase == TurnPhase.Enemy && Unit != null && Unit.Team == UnitTeam.Enemy)
+            {
+                End();
+            }
         }
 
         /// <summary>Un soldat à terre (étape 33) ne garde ni sa vigilance ni son abri.</summary>

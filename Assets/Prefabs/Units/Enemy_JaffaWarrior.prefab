@@ -26,6 +26,8 @@ GameObject:
   - component: {fileID: 1008044662900592126}
   - component: {fileID: 9062707182516011860}
   - component: {fileID: 7709958907653923483}
+  - component: {fileID: 7147378472177346938}
+  - component: {fileID: 9007864287760425045}
   m_Layer: 8
   m_Name: Enemy_JaffaWarrior
   m_TagString: Untagged
@@ -83,6 +85,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.UnitMovement
   movementRange: 7
   moveSpeed: 4
+  climbSpeed: 2.5
 --- !u!114 &5358707046462866057
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -292,6 +295,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.UnitAnimator
   turnSpeed: 720
   fallbackDeathDuration: 2
+--- !u!114 &7147378472177346938
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5341388881841329583}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89a4f7277c2e477448aeba67c99ed89e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.UnitOverwatch
+  turnManager: {fileID: 0}
+--- !u!114 &9007864287760425045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5341388881841329583}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e66c26290747a147ae6e1ea91c3f991, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Combat.UnitHunker
+  turnManager: {fileID: 0}
+  settings: {fileID: 11400000, guid: 642f34023d1cb604688cd4bee44e8451, type: 2}
 --- !u!1 &6314647728835407396
 GameObject:
   m_ObjectHideFlags: 0

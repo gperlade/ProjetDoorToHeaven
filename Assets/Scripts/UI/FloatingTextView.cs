@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DoorToHeaven.AI;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
@@ -53,6 +54,7 @@ namespace DoorToHeaven.UI
         private readonly List<Entry> active = new List<Entry>();
         private readonly Stack<Text> pool = new Stack<Text>();
         private Camera mainCamera;
+        private EnemySkillController enemySkills;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(ShotController shotController, Text textTemplate, GrenadeThrower grenadeThrower = null, SkillController skillController = null,
@@ -87,6 +89,7 @@ namespace DoorToHeaven.UI
             {
                 melee = FindAnyObjectByType<MeleeController>();
             }
+            enemySkills = FindAnyObjectByType<EnemySkillController>(); // étape 42 (facultatif)
             if (template != null)
             {
                 template.gameObject.SetActive(false);
@@ -115,6 +118,10 @@ namespace DoorToHeaven.UI
             {
                 melee.Struck += OnShotResolved;
             }
+            if (enemySkills != null)
+            {
+                enemySkills.SkillUsed += OnEnemySkillUsed;
+            }
         }
 
         private void OnDisable()
@@ -138,6 +145,10 @@ namespace DoorToHeaven.UI
             if (melee != null)
             {
                 melee.Struck -= OnShotResolved;
+            }
+            if (enemySkills != null)
+            {
+                enemySkills.SkillUsed -= OnEnemySkillUsed;
             }
         }
 
@@ -199,6 +210,32 @@ namespace DoorToHeaven.UI
             if (anchor != null && !string.IsNullOrEmpty(text))
             {
                 Show(text, anchor.transform.position, skillColor);
+            }
+        }
+
+        /// <summary>Compétence d'un ennemi au-dessus du soldat visé (étape 42).</summary>
+        private void OnEnemySkillUsed(Unit user, Unit target, SkillData skill, int effect)
+        {
+            string text = FormatEnemySkillEffect(skill, effect);
+            if (target != null && text.Length > 0)
+            {
+                Show(text, target.transform.position, damageColor);
+            }
+        }
+
+        /// <summary>Texte flottant d'une compétence ennemie (public pour les tests) : « DÉSIGNÉ », « SUPPRESSION », « SONNÉ −2 ».</summary>
+        public static string FormatEnemySkillEffect(SkillData skill, int effect)
+        {
+            if (skill == null)
+            {
+                return string.Empty;
+            }
+            switch (skill.Kind)
+            {
+                case SkillKind.Mark: return "DÉSIGNÉ";
+                case SkillKind.Suppression: return "SUPPRESSION";
+                case SkillKind.Shockwave: return "SONNÉ " + FormatDamageText(effect, skill.Power);
+                default: return string.Empty;
             }
         }
 

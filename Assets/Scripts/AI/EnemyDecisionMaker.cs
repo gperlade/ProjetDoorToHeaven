@@ -130,7 +130,16 @@ namespace DoorToHeaven.AI
         ThrowGrenade,
 
         /// <summary>Frapper au corps à corps un soldat au contact (étape 38).</summary>
-        Melee
+        Melee,
+
+        /// <summary>Se mettre en vigilance vers le soldat connu le plus proche (étape 42).</summary>
+        Overwatch,
+
+        /// <summary>Se mettre à l'abri : blessé, couvert, sans bon tir (étape 42).</summary>
+        Hunker,
+
+        /// <summary>Utiliser une compétence de son type au lieu de tirer (étape 42, EnemySkillController).</summary>
+        UseSkill
     }
 
     /// <summary>Case possible pour la grenade d'un garde (case déjà vérifiée : visible et à portée).</summary>
@@ -276,12 +285,12 @@ namespace DoorToHeaven.AI
         }
 
         /// <summary>
-        /// Rechargement (GameDesign, « Arsenal ») : un garde qui voudrait tirer avec un chargeur vide recharge à la place.
+        /// Rechargement (GameDesign, « Arsenal ») : un garde qui voudrait tirer ou surveiller avec un chargeur vide recharge à la place.
         /// Les autres actions ne changent pas.
         /// </summary>
         public static EnemyActionKind ReloadIfMagazineEmpty(EnemyActionKind action, bool hasAmmo)
         {
-            return action == EnemyActionKind.Shoot && !hasAmmo ? EnemyActionKind.Reload : action;
+            return (action == EnemyActionKind.Shoot || action == EnemyActionKind.Overwatch) && !hasAmmo ? EnemyActionKind.Reload : action;
         }
 
         /// <summary>

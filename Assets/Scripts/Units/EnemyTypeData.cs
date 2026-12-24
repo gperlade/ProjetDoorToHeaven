@@ -1,4 +1,7 @@
+using System;
+using System.Collections.Generic;
 using DoorToHeaven.Combat;
+using DoorToHeaven.Skills;
 using UnityEngine;
 
 namespace DoorToHeaven.Units
@@ -56,6 +59,9 @@ namespace DoorToHeaven.Units
         [Tooltip("Points du bouclier personnel (Goa'uld). 0 : aucun.")]
         [SerializeField, Min(0)] private int energyShield;
 
+        [Tooltip("Compétences (étape 42) : Désignation, Tir de suppression ou Onde de choc. Vide : aucune.")]
+        [SerializeField] private SkillData[] skills = Array.Empty<SkillData>();
+
         [Header("Récompense")]
         [Tooltip("Arme récupérée à l'armurerie après une victoire, pour chaque ennemi de ce type éliminé (vide : rien).")]
         [SerializeField] private WeaponData recoveredWeapon;
@@ -84,6 +90,9 @@ namespace DoorToHeaven.Units
         public int AuraRadius => auraRadius;
         public int EnergyShield => energyShield;
         public WeaponData RecoveredWeapon => recoveredWeapon;
+
+        /// <summary>Compétences du type (jamais null).</summary>
+        public IReadOnlyList<SkillData> Skills => skills ?? Array.Empty<SkillData>();
 
         /// <summary>Vrai si le type a sa propre attaque au contact (griffes, appareil à main…).</summary>
         public bool HasMelee => meleeMaxDamage > 0;
@@ -135,6 +144,12 @@ namespace DoorToHeaven.Units
             auraRadius = Mathf.Max(0, radius);
             energyShield = Mathf.Max(0, shield);
             recoveredWeapon = reward;
+        }
+
+        /// <summary>Compétences du type (outils d'éditeur, tests).</summary>
+        public void SetSkills(params SkillData[] typeSkills)
+        {
+            skills = typeSkills ?? Array.Empty<SkillData>();
         }
 
         private void OnValidate()

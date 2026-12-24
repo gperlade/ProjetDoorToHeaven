@@ -32,4 +32,6 @@ MonoBehaviour:
   auraAimBonus: 0
   auraRadius: 6
   energyShield: 0
+  skills:
+  - {fileID: 11400000, guid: f95d76d253efe5f4994070ece74f2cdd, type: 2}
   recoveredWeapon: {fileID: 11400000, guid: a8a34a45ab535d244b4b941982350d9b, type: 2}

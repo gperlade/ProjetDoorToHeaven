@@ -27,6 +27,8 @@ namespace DoorToHeaven.Skills
         /// <summary>Spécialisation : un ennemi en vue est analysé : les tirs contre lui ont un bonus pour toucher et pour le critique.</summary>
         Mark,
         /// <summary>Spécialisation : le soldat regagne des points d'action (sans dépasser son maximum).</summary>
-        SecondWind
+        SecondWind,
+        /// <summary>Goa'uld (étape 42) : dégâts (puissance) et malus pour toucher (valeur secondaire) à tous les adversaires proches et en vue.</summary>
+        Shockwave
     }
 }

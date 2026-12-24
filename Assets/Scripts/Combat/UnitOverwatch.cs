@@ -6,9 +6,9 @@ using UnityEngine;
 namespace DoorToHeaven.Combat
 {
     /// <summary>
-    /// Vigilance d'un soldat, placée sur chaque soldat.
-    /// Active : le soldat surveille un cône (Direction) et tirera une fois sur le premier garde qui s'y déplace.
-    /// Elle se termine après ce tir de réaction, ou au plus tard au début du tour suivant du joueur.
+    /// Vigilance d'un personnage, placée sur chaque soldat et, depuis l'étape 42, sur chaque ennemi.
+    /// Active : il surveille un cône (Direction) et tirera une fois sur le premier adversaire qui s'y déplace.
+    /// Elle se termine après ce tir de réaction, ou au plus tard au début du tour suivant de son camp.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Unit))]
@@ -82,6 +82,7 @@ namespace DoorToHeaven.Combat
             if (turnManager != null)
             {
                 turnManager.TurnStarted += OnTurnStarted;
+                turnManager.PhaseChanged += OnPhaseChanged;
             }
         }
 
@@ -95,12 +96,25 @@ namespace DoorToHeaven.Combat
             if (turnManager != null)
             {
                 turnManager.TurnStarted -= OnTurnStarted;
+                turnManager.PhaseChanged -= OnPhaseChanged;
             }
         }
 
         private void OnTurnStarted(int turnNumber)
         {
-            End();
+            if (Unit == null || Unit.Team != UnitTeam.Enemy)
+            {
+                End();
+            }
+        }
+
+        /// <summary>Étape 42 : l'état d'un ennemi dure pendant le tour du joueur et se termine au début du tour ennemi.</summary>
+        private void OnPhaseChanged(TurnPhase phase)
+        {
+            if (phase == TurnPhase.Enemy && Unit != null && Unit.Team == UnitTeam.Enemy)
+            {
+                End();
+            }
         }
 
         /// <summary>Un soldat à terre (étape 33) ne garde ni sa vigilance ni son abri.</summary>

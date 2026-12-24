@@ -125,6 +125,7 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color OverwatchActiveColor = new Color(0.30f, 1.00f, 0.50f, 0.12f);  // même vert, plus pâle
         private static readonly Color OverwatchHiddenPreviewColor = new Color(0.02f, 0.14f, 0.06f, 0.55f); // vert très sombre : pas de ligne de vue
         private static readonly Color OverwatchHiddenActiveColor = new Color(0.02f, 0.14f, 0.06f, 0.25f);
+        private static readonly Color OverwatchEnemyColor = new Color(1.00f, 0.22f, 0.12f, 0.16f); // rouge pâle : ennemi en vigilance (étape 42)
         private static readonly Color PathColor = new Color(1f, 1f, 1f);
         private const float PathLineWidth = 0.08f;
 
@@ -284,7 +285,7 @@ namespace DoorToHeaven.EditorTools
             // Types d'ennemis (étape 38) et leurs modèles 3D (étape 39) : un prefab par modèle, celui du garde par défaut.
             Dictionary<string, EnemyTypeData> enemyTypes = EnemyTypesBuilder.EnsureEnemyTypes();
             WeaponData guardRifle = GetOrCreateGuardRifle();
-            GameObject enemyPrefab = GetOrCreateEnemyPrefab(unitLayer, characterMaterial, healthBarMaterial, guardRifle, grenadeData, guardArmor,
+            GameObject enemyPrefab = GetOrCreateEnemyPrefab(unitLayer, characterMaterial, healthBarMaterial, guardRifle, grenadeData, guardArmor, GetOrCreateHunkerSettings(),
                 characterAnimator, UnitPrefabsFolder + "/Enemy_Placeholder.prefab", CharacterModelSetup.GuardModelPath);
             var enemyPrefabsByType = new Dictionary<string, GameObject>();
             foreach (EnemyTypeData type in enemyTypes.Values)
@@ -295,7 +296,7 @@ namespace DoorToHeaven.EditorTools
                     continue; // pas de modèle propre, ou modèle inutilisable : modèle du garde
                 }
                 enemyPrefabsByType[type.Key] = GetOrCreateEnemyPrefab(unitLayer, characterMaterial, healthBarMaterial, guardRifle, grenadeData,
-                    guardArmor, characterAnimator, $"{UnitPrefabsFolder}/Enemy_{Path.GetFileNameWithoutExtension(modelPath)}.prefab", modelPath);
+                    guardArmor, GetOrCreateHunkerSettings(), characterAnimator, $"{UnitPrefabsFolder}/Enemy_{Path.GetFileNameWithoutExtension(modelPath)}.prefab", modelPath);
             }
             TurnManager turnManager = new GameObject("TurnManager").AddComponent<TurnManager>();
             // Zone d'arrivée (D dans le plan) : la mission commence par le déploiement. Réglé de nouveau au lancement, d'après la carte.
@@ -415,6 +416,7 @@ namespace DoorToHeaven.EditorTools
             var enemyAwareness = enemyForces.AddComponent<EnemyAwareness>();
             enemyAwareness.Configure(gridManager, shots, sightBlockers, guardBehavior);
             enemyForces.AddComponent<EnemyPatrolController>(); // étape 41 : trajets réglés au lancement par MissionMapBuilder
+            enemyForces.AddComponent<EnemySkillController>().Configure(turnManager, sightBlockers); // étape 42 : compétences des ennemis
             var enemyTurn = enemyForces.AddComponent<EnemyTurnController>();
             enemyTurn.Configure(turnManager, shots, gridManager, cameraController, sightBlockers, guardBehavior, reactionFire, grenadeThrower);
             // Groupe qui passe en alerte pendant le tour du joueur : déplacement gratuit vers une couverture.
@@ -835,6 +837,7 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<EliminationHandler>(root);
                     EnsureComponent<UnitDowned>(root); // à 0 PV : à terre, 3 tours pour être secouru (étape 33)
                     EnsureComponent<UnitStun>(root); // zat'nik'tel ennemi (étape 38)
+                    EnsureComponent<UnitSuppression>(root); // suppression des gardes d'élite (étape 42)
                     EnsureComponent<UnitOverwatch>(root);
                     EnsureComponent<UnitHunker>(root).Configure(hunkerSettings);
                     EnsureComponent<UnitAmmo>(root);
@@ -854,6 +857,7 @@ namespace DoorToHeaven.EditorTools
                     && existing.GetComponent<EliminationHandler>() != null
                     && existing.GetComponent<UnitDowned>() != null
                     && existing.GetComponent<UnitStun>() != null
+                    && existing.GetComponent<UnitSuppression>() != null
                     && existing.GetComponent<UnitOverwatch>() != null
                     && existing.TryGetComponent(out UnitHunker hunker) && hunker.Settings == hunkerSettings
                     && existing.GetComponent<UnitAmmo>() != null
@@ -866,7 +870,7 @@ namespace DoorToHeaven.EditorTools
         /// et précision propre (GameDesign).
         /// </summary>
         private static GameObject GetOrCreateEnemyPrefab(int unitLayer, Material bodyMaterial, Material healthBarMaterial, WeaponData weapon,
-            GrenadeData grenade, ArmorData armor, RuntimeAnimatorController characterAnimator, string prefabPath, string modelPath)
+            GrenadeData grenade, ArmorData armor, HunkerSettings hunkerSettings, RuntimeAnimatorController characterAnimator, string prefabPath, string modelPath)
         {
             return GetOrCreateCharacterPrefab(prefabPath, unitLayer, bodyMaterial,
                 root =>
@@ -888,6 +892,9 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<UnitEnemyType>(root);
                     EnsureComponent<UnitStun>(root);
                     EnsureComponent<UnitEnergyShield>(root);
+                    // Étape 42 : les ennemis se mettent aussi en vigilance et à l'abri.
+                    EnsureComponent<UnitOverwatch>(root);
+                    EnsureComponent<UnitHunker>(root).Configure(hunkerSettings);
                     CharacterModelSetup.AttachModel(root, modelPath, characterAnimator);
                 },
                 existing => CharacterModelSetup.HasModelOrNone(existing, modelPath, characterAnimator)
@@ -898,6 +905,8 @@ namespace DoorToHeaven.EditorTools
                     && existing.GetComponent<UnitEnemyType>() != null
                     && existing.GetComponent<UnitStun>() != null
                     && existing.GetComponent<UnitEnergyShield>() != null
+                    && existing.GetComponent<UnitOverwatch>() != null
+                    && existing.TryGetComponent(out UnitHunker hunker) && hunker.Settings == hunkerSettings
                     && existing.TryGetComponent(out UnitArmor unitArmor) && unitArmor.Data == armor && existing.GetComponent<ArmorBar>() != null
                     && existing.GetComponent<UnitAmmo>() != null
                     && existing.TryGetComponent(out UnitGrenades grenades) && grenades.Grenade == grenade
@@ -1620,7 +1629,8 @@ namespace DoorToHeaven.EditorTools
                 GetOrCreateTransparentUnlitMaterial("M_OverwatchCone", OverwatchPreviewColor),
                 GetOrCreateTransparentUnlitMaterial("M_OverwatchCone_NoSight", OverwatchHiddenPreviewColor),
                 GetOrCreateTransparentUnlitMaterial("M_OverwatchConeActive", OverwatchActiveColor),
-                GetOrCreateTransparentUnlitMaterial("M_OverwatchConeActive_NoSight", OverwatchHiddenActiveColor));
+                GetOrCreateTransparentUnlitMaterial("M_OverwatchConeActive_NoSight", OverwatchHiddenActiveColor),
+                GetOrCreateTransparentUnlitMaterial("M_OverwatchConeEnemy", OverwatchEnemyColor));
         }
 
         /// <summary>Objet qui affiche le trait lumineux d'un tir (LineRenderer, invisible entre deux tirs).</summary>
@@ -1892,7 +1902,7 @@ namespace DoorToHeaven.EditorTools
 
             // Sous le bandeau "TOUR ENNEMI" : annonce des tirs des gardes, cachée hors annonce
             RectTransform announcePanel = CreateUiPanel("EnemyActionPanel", root, uiLayer, new Vector2(0.5f, 1f),
-                new Vector2(0f, -HudMargin - 64f - 40f - 84f - 12f), new Vector2(720f, 60f), HudPanelColor);
+                new Vector2(0f, -HudMargin - 64f - 40f - 84f - 12f), new Vector2(900f, 60f), HudPanelColor);
             announcePanel.GetComponent<Image>().raycastTarget = false;
             Text announceText = CreateUiText("Label", announcePanel, uiLayer, font, 30, FontStyle.Bold, TextAnchor.MiddleCenter, string.Empty);
             StretchInParent(announceText.rectTransform, Vector2.zero, Vector2.zero);

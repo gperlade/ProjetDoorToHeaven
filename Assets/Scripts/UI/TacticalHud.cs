@@ -23,6 +23,7 @@ namespace DoorToHeaven.UI
     {
         private const string LogPrefix = "[TacticalHud] ";
         private const string ActionMapName = "Tactical";
+        private const string SuppressedMention = "   <size=24><color=#FF8060>SUPPRESSION</color></size>";
         private const string OverwatchMention = "   <size=24><color=#7CFFA0>VIGILANCE</color></size>";
         private const string HunkerMention = "   <size=24><color=#8FC8FF>À L'ABRI</color></size>";
         private const string EmptyMagazineWarning = "   <size=22><color=#FF7A5C>VIDE — rechargez (4)</color></size>";
@@ -47,6 +48,7 @@ namespace DoorToHeaven.UI
         private TacticalModeState modeState;
         private UnitActionPoints watchedPoints;
         private UnitOverwatch watchedOverwatch;
+        private UnitSuppression watchedSuppression;
         private UnitHunker watchedHunker;
         private UnitAmmo watchedAmmo;
 
@@ -167,6 +169,7 @@ namespace DoorToHeaven.UI
             WatchActionPoints(unit != null ? unit.GetComponent<UnitActionPoints>() : null);
             WatchOverwatch(unit != null ? unit.GetComponent<UnitOverwatch>() : null);
             WatchHunker(unit != null ? unit.GetComponent<UnitHunker>() : null);
+            WatchSuppression(unit != null ? unit.GetComponent<UnitSuppression>() : null);
             WatchAmmo(unit != null ? unit.GetComponent<UnitAmmo>() : null);
 
             if (unitNameLabel != null)
@@ -238,6 +241,30 @@ namespace DoorToHeaven.UI
             }
         }
 
+        /// <summary>Écoute la suppression subie par le soldat sélectionné (étape 42 : gardes d'élite).</summary>
+        private void WatchSuppression(UnitSuppression suppression)
+        {
+            if (watchedSuppression == suppression)
+            {
+                return;
+            }
+            if (watchedSuppression != null)
+            {
+                watchedSuppression.Changed -= OnSuppressionChanged;
+            }
+
+            watchedSuppression = suppression;
+            if (watchedSuppression != null)
+            {
+                watchedSuppression.Changed += OnSuppressionChanged;
+            }
+        }
+
+        private void OnSuppressionChanged(UnitSuppression suppression)
+        {
+            RefreshUnitName(selection.SelectedUnit);
+        }
+
         /// <summary>Écoute la vigilance du soldat sélectionné (et plus celle du précédent).</summary>
         private void WatchOverwatch(UnitOverwatch overwatch)
         {
@@ -304,6 +331,10 @@ namespace DoorToHeaven.UI
             else if (watchedHunker != null && watchedHunker.IsActive)
             {
                 unitName += HunkerMention;
+            }
+            if (watchedSuppression != null && watchedSuppression.IsActive)
+            {
+                unitName += SuppressedMention;
             }
             unitNameLabel.text = unitName;
         }

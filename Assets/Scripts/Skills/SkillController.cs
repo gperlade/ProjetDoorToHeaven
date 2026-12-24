@@ -162,7 +162,8 @@ namespace DoorToHeaven.Skills
             switch (skill.Kind)
             {
                 case SkillKind.AssaultMove:
-                    return moveController != null && unit.GetComponent<UnitMovement>() != null && HasWeaponAndAmmo(unit);
+                    return moveController != null && unit.GetComponent<UnitMovement>() != null && HasWeaponAndAmmo(unit)
+                        && UnitSuppression.GetPenalty(unit) <= 0; // sous suppression, il ne peut pas se déplacer (étape 42)
                 case SkillKind.Suppression:
                 case SkillKind.AimedShot:
                     return HasWeaponAndAmmo(unit);
@@ -600,9 +601,9 @@ namespace DoorToHeaven.Skills
             Unit unit = pendingAssaultUnit;
             pendingAssaultUnit = null;
             pendingAssaultMovement = null;
-            if (!TargetFinder.IsInPlay(unit))
+            if (!TargetFinder.IsInPlay(unit) || UnitStun.IsStunned(unit))
             {
-                return;
+                return; // à terre ou assommé en chemin par un tir de réaction
             }
 
             if (selection.SelectedUnit != unit)
@@ -805,7 +806,7 @@ namespace DoorToHeaven.Skills
         private static bool CanAffordHealMove(Unit unit, SkillData skill)
         {
             return unit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(skill.ActionPointCost + 1)
-                && unit.GetComponent<UnitMovement>() != null;
+                && unit.GetComponent<UnitMovement>() != null && UnitSuppression.GetPenalty(unit) <= 0;
         }
 
         /// <summary>Vrai si un soldat en jeu est blessé (Soins possibles après un déplacement).</summary>

@@ -189,6 +189,13 @@ namespace DoorToHeaven.Units
             {
                 text.Append("Avance à découvert\n");
             }
+            for (int i = 0; i < type.Skills.Count; i++)
+            {
+                if (type.Skills[i] != null)
+                {
+                    text.Append(type.Skills[i].DisplayName).Append(" : ").Append(type.Skills[i].Description).Append('\n');
+                }
+            }
             return text.ToString().TrimEnd('\n');
         }
     }

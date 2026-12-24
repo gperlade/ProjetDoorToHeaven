@@ -38,6 +38,18 @@ namespace DoorToHeaven.AI
         [Tooltip("Distance maximale, en cases, du déplacement gratuit vers une couverture quand le groupe passe en alerte pendant le tour du joueur.")]
         [SerializeField, Min(0)] private int alertMoveCells = 4;
 
+        [Header("Postures et compétences (étape 42)")]
+        [Tooltip("Chance (%) qu'un ennemi déjà déplacé et protégé se mette en vigilance au lieu d'avancer encore, sans soldat en vue.")]
+        [SerializeField, Range(0, 100)] private int overwatchChance = 50;
+        [Tooltip("Un ennemi à ce pourcentage de ses points de vie ou moins peut se mettre à l'abri.")]
+        [SerializeField, Range(0, 100)] private int hunkerHealthPercent = 40;
+        [Tooltip("Il ne se met à l'abri que si son meilleur tir a moins de cette chance de réussir (%).")]
+        [SerializeField, Range(0, 100)] private int hunkerMaxHitChance = 45;
+        [Tooltip("Le garde d'élite met sa cible sous suppression si son meilleur tir a moins de cette chance de réussir (%).")]
+        [SerializeField, Range(0, 100)] private int suppressionMaxHitChance = 45;
+        [Tooltip("Le Goa'uld utilise son onde de choc sur un seul soldat si son meilleur tir a moins de cette chance de réussir (%).")]
+        [SerializeField, Range(0, 100)] private int shockwaveLowHitChance = 50;
+
         [Header("Rythme (secondes)")]
         [Tooltip("Durée du tour ennemi quand les gardes ne sont pas en alerte (le temps de lire « Tour ennemi »).")]
         [SerializeField, Min(0f)] private float idlePhaseDuration = 1f;
@@ -62,6 +74,11 @@ namespace DoorToHeaven.AI
         public int GrenadeMinSoldiers => grenadeMinSoldiers;
         public int GrenadeLowHitChance => grenadeLowHitChance;
         public int AlertMoveCells => alertMoveCells;
+        public int OverwatchChance => overwatchChance;
+        public int HunkerHealthPercent => hunkerHealthPercent;
+        public int HunkerMaxHitChance => hunkerMaxHitChance;
+        public int SuppressionMaxHitChance => suppressionMaxHitChance;
+        public int ShockwaveLowHitChance => shockwaveLowHitChance;
         public float IdlePhaseDuration => idlePhaseDuration;
         public float DelayAfterFocus => delayAfterFocus;
         public float DelayAfterAnnouncement => delayAfterAnnouncement;

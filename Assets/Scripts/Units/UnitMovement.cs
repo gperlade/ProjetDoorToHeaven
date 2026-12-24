@@ -44,6 +44,7 @@ namespace DoorToHeaven.Units
         private readonly List<Waypoint> waypoints = new List<Waypoint>();
         private int waypointIndex;
         private int startedStepIndex = -1;
+        private GridPosition lastCell;
         private Unit unit;
 
         /// <summary>Prévient qu'un déplacement commence.</summary>
@@ -111,6 +112,7 @@ namespace DoorToHeaven.Units
 
             waypointIndex = 0;
             startedStepIndex = -1;
+            lastCell = path[0];
             IsPaused = false;
             IsSprinting = sprint;
             IsMoving = true;
@@ -173,7 +175,8 @@ namespace DoorToHeaven.Units
         }
 
         /// <summary>
-        /// Termine le déplacement tout de suite, là où se trouve le soldat (par exemple s'il a été éliminé).
+        /// Termine le déplacement tout de suite, là où se trouve le soldat (par exemple s'il est à terre ou assommé) :
+        /// il occupe alors la dernière case atteinte, et non plus sa destination.
         /// MovementFinished est prévenu comme pour une arrivée normale.
         /// </summary>
         public void Interrupt()
@@ -185,6 +188,10 @@ namespace DoorToHeaven.Units
 
             IsPaused = false;
             IsMoving = false;
+            if (unit.IsPlacedOnGrid && unit.GridPosition != lastCell)
+            {
+                unit.MoveOccupancyTo(lastCell);
+            }
             MovementFinished?.Invoke(this);
         }
 
@@ -224,6 +231,7 @@ namespace DoorToHeaven.Units
                     continue; // point de passage d'une échelle : pas une case
                 }
 
+                lastCell = waypoint.Cell;
                 CellReached?.Invoke(this, waypoint.Cell);
                 if (IsPaused || !IsMoving)
                 {

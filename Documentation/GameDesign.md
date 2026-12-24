@@ -213,6 +213,33 @@ Demandé le 2026-12-22 (Poste, Patrouille, Sentinelle, Renforts). Les valeurs on
 - **Derniers ennemis** : quand il en reste 3 ou moins et que plus aucun n'est en alerte, ils partent à la recherche de l'escouade. Le joueur n'a pas à fouiller toute la carte.
 - Carte de test : ses groupes restent en Assaut. Un plan écrit à la main peut choisir avec la section `[BEHAVIORS]` (« 2 : patrouille »).
 
+### Compétences des ennemis (étape 42, mise en place le 2026-12-24 ; à valider)
+
+Demandé dans le plan de développement. Le choix des compétences et leurs valeurs ont été décidés par le développeur, sur le modèle de XCOM et avec les armes de la série.
+
+**Postures, pour tous les ennemis armés d'une arme à distance**
+
+| Posture | Quand | Effet |
+|---|---|---|
+| **Vigilance** | aucun soldat en vue mais une position connue, et rien d'utile à faire ; ou 1 fois sur 2 après une avancée, s'il est protégé et qu'il lui reste 1 point | cône de 90° vers le dernier soldat repéré, jusqu'à la portée de son arme : le premier soldat qui s'y **déplace** subit un tir de réaction (−15) |
+| **Abri** | blessé (40 % de ses points de vie ou moins), couvert face à ceux qui le voient, meilleur tir à moins de 45 %, dernier point d'action | −20 de plus pour le toucher, comme pour un soldat à l'abri |
+
+Une posture dépense tous les points restants et dure jusqu'au début du tour ennemi suivant.
+
+**Compétences propres à un type** (1 point d'action, puis 2 tours de repos)
+
+| Type | Compétence | Effet | Quand |
+|---|---|---|---|
+| Officier jaffa | **Désignation** | +15 pour toucher et +10 % de critique contre un soldat, jusqu'à la fin du tour ennemi | d'autres ennemis tirent après lui (l'officier joue toujours en premier) |
+| Garde d'élite | **Tir de suppression** | le soldat a −30 pour toucher et ne peut pas se déplacer à son prochain tour | son meilleur tir a moins de 45 % de chances |
+| Goa'uld | **Onde de choc** (appareil à main) | 2 dégâts à tous les soldats en vue à 4 cases ou moins, couvertures ignorées, et −20 pour toucher à leur prochain tour | 2 soldats à portée, ou un seul difficile à toucher |
+
+- **Suppression** : mêmes règles que le Tir de suppression du Jaffa (décidé le 2026-12-22 : pas de déplacement). Nouveau pour les deux camps : elle s'arrête si le tireur est éliminé, à terre ou assommé. Le joueur peut donc libérer un soldat.
+- **Tirs de réaction ennemis** : seulement sur un déplacement, pas sur un soldat qui tire sans bouger (comme dans XCOM). Un ennemi caché peut surveiller : il apparaît en tirant.
+- **Soldat touché en chemin** : il repart s'il tient debout. À terre ou assommé par un zat, il s'arrête sur la case où il se trouve. La même règle s'applique aux ennemis.
+- **À l'écran** : losange au-dessus de l'ennemi en vigilance et cases surveillées en rouge au sol, s'il est visible ; annonces « Garde A se met en vigilance », « Officier jaffa C : Désignation sur Bravo » ; textes « DÉSIGNÉ », « SUPPRESSION », « SONNÉ −2 » ; mention « SUPPRESSION » à côté du nom du soldat. La fenêtre F1 décrit la compétence de l'ennemi.
+- Réglages : `Assets/Data/Enemies/EnemyBehavior_Guard.asset` (partie « Postures et compétences ») et `Assets/Data/Skills/Skill_EnemyMark`, `Skill_EnemySuppression`, `Skill_Shockwave`.
+
 ### Réaction à l'alerte (validé le 2026-12-22)
 
 - Quand un groupe passe en alerte **pendant le tour du joueur** (un garde voit un soldat, ou un garde du groupe est pris pour cible), il a droit à **1 déplacement gratuit** vers une couverture, qui interrompt le tour du joueur.
@@ -306,7 +333,7 @@ Un soldat en vigilance tire automatiquement sur un garde qui se déplace dans la
 
 ### Les gardes
 
-- Les gardes n'utilisent pas la vigilance (pour l'instant).
+- Les ennemis se mettent aussi en vigilance depuis l'étape 42 (voir « Compétences des ennemis »).
 - Ils ignorent la vigilance des soldats : ils n'évitent pas les zones surveillées.
 
 ### Présentation

@@ -7,9 +7,10 @@ namespace DoorToHeaven.Combat
 {
     /// <summary>
     /// État « sous suppression » d'un personnage (GameDesign, « Classes et compétences », Tir de suppression du Jaffa) :
-    /// ses tirs ont un malus pour toucher jusqu'à la fin de son prochain tour. Placé sur les gardes.
-    /// L'effet est posé pendant le tour du joueur ; il se termine au début du tour suivant du joueur,
-    /// c'est-à-dire après le tour du garde, ou si le personnage est éliminé.
+    /// ses tirs ont un malus pour toucher et il ne peut pas se déplacer, jusqu'à la fin de son prochain tour.
+    /// Placé sur les gardes et, depuis l'étape 42, sur les soldats (suppression des gardes d'élite).
+    /// L'effet est posé pendant le tour d'un camp ; il se termine quand l'autre camp a fini de jouer. Il s'arrête aussi
+    /// si le personnage est éliminé, ou si celui qui l'a posé n'est plus en état de tirer (éliminé, à terre ou assommé).
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Unit))]
@@ -47,7 +48,7 @@ namespace DoorToHeaven.Combat
         /// <summary>Pose l'effet (un nouvel effet remplace l'ancien). source : le tireur, pour l'animation.</summary>
         public void Apply(int penalty, Unit source = null)
         {
-            Source = source;
+            WatchSource(source);
             aimPenalty = Mathf.Max(0, penalty);
             bool wasActive = IsActive;
             IsActive = aimPenalty > 0;
@@ -58,7 +59,47 @@ namespace DoorToHeaven.Combat
             }
         }
 
-        /// <summary>Termine l'effet (début du tour du joueur, élimination).</summary>
+        /// <summary>Suit celui qui a posé l'effet : hors de combat, il ne maintient plus personne sous son feu.</summary>
+        private void WatchSource(Unit source)
+        {
+            if (Source != null)
+            {
+                Source.Eliminated -= OnSourceChanged;
+                Source.DownedChanged -= OnSourceChanged;
+                if (Source.TryGetComponent(out UnitStun oldStun))
+                {
+                    oldStun.StatusChanged -= OnSourceStunChanged;
+                }
+            }
+            Source = source;
+            if (Source != null)
+            {
+                Source.Eliminated += OnSourceChanged;
+                Source.DownedChanged += OnSourceChanged;
+                if (Source.TryGetComponent(out UnitStun newStun))
+                {
+                    newStun.StatusChanged += OnSourceStunChanged;
+                }
+            }
+        }
+
+        private void OnSourceChanged(Unit source)
+        {
+            if (source == null || source.IsEliminated || source.IsDowned)
+            {
+                End();
+            }
+        }
+
+        private void OnSourceStunChanged(IUnitStatus stun)
+        {
+            if (stun.IsActive)
+            {
+                End();
+            }
+        }
+
+        /// <summary>Termine l'effet (fin du tour du personnage, élimination, tireur hors de combat).</summary>
         public void End()
         {
             if (!IsActive)
@@ -68,7 +109,7 @@ namespace DoorToHeaven.Combat
 
             IsActive = false;
             aimPenalty = 0;
-            Source = null;
+            WatchSource(null);
             Changed?.Invoke(this);
             StatusChanged?.Invoke(this);
         }
@@ -91,6 +132,7 @@ namespace DoorToHeaven.Combat
             if (turnManager != null)
             {
                 turnManager.TurnStarted += OnTurnStarted;
+                turnManager.PhaseChanged += OnPhaseChanged;
             }
         }
 
@@ -103,12 +145,25 @@ namespace DoorToHeaven.Combat
             if (turnManager != null)
             {
                 turnManager.TurnStarted -= OnTurnStarted;
+                turnManager.PhaseChanged -= OnPhaseChanged;
             }
+            WatchSource(null);
         }
 
         private void OnTurnStarted(int turnNumber)
         {
-            End();
+            if (Unit != null && Unit.Team == UnitTeam.Enemy)
+            {
+                End(); // l'ennemi vient de jouer son tour sous suppression
+            }
+        }
+
+        private void OnPhaseChanged(TurnPhase phase)
+        {
+            if (phase == TurnPhase.Enemy && Unit != null && Unit.Team != UnitTeam.Enemy)
+            {
+                End(); // le soldat vient de jouer son tour sous suppression
+            }
         }
 
         private void OnEliminated(Unit eliminatedUnit)

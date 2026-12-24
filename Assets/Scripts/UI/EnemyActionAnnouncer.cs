@@ -1,6 +1,7 @@
 using DoorToHeaven.AI;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
+using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
 using UnityEngine;
 using UnityEngine.UI;
@@ -28,6 +29,8 @@ namespace DoorToHeaven.UI
         [SerializeField] private GameObject panel;
         [SerializeField] private Text label;
 
+        private EnemySkillController enemySkills;
+
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(EnemyTurnController enemyTurnController, TurnManager turns, GameObject panelRoot, Text text,
             ReactionFireController reactionFireController = null, EnemyAlertReaction enemyAlertReaction = null)
@@ -46,6 +49,7 @@ namespace DoorToHeaven.UI
             {
                 enemyTurn = FindAnyObjectByType<EnemyTurnController>();
             }
+            enemySkills = FindAnyObjectByType<EnemySkillController>(); // étape 42 (facultatif)
             if (reactionFire == null)
             {
                 reactionFire = FindAnyObjectByType<ReactionFireController>();
@@ -70,10 +74,16 @@ namespace DoorToHeaven.UI
                 enemyTurn.GrenadeAnnounced += OnGrenadeAnnounced;
                 enemyTurn.MeleeAnnounced += OnMeleeAnnounced;
                 enemyTurn.RadioAlertAnnounced += OnRadioAlertAnnounced;
+                enemyTurn.StanceAnnounced += OnStanceAnnounced;
+            }
+            if (enemySkills != null)
+            {
+                enemySkills.SkillAnnounced += OnSkillAnnounced;
             }
             if (reactionFire != null)
             {
                 reactionFire.ReactionShotAnnounced += OnReactionShotAnnounced;
+                reactionFire.ReactionEnded += OnReactionEnded;
             }
             if (alertReaction != null)
             {
@@ -95,10 +105,16 @@ namespace DoorToHeaven.UI
                 enemyTurn.GrenadeAnnounced -= OnGrenadeAnnounced;
                 enemyTurn.MeleeAnnounced -= OnMeleeAnnounced;
                 enemyTurn.RadioAlertAnnounced -= OnRadioAlertAnnounced;
+                enemyTurn.StanceAnnounced -= OnStanceAnnounced;
+            }
+            if (enemySkills != null)
+            {
+                enemySkills.SkillAnnounced -= OnSkillAnnounced;
             }
             if (reactionFire != null)
             {
                 reactionFire.ReactionShotAnnounced -= OnReactionShotAnnounced;
+                reactionFire.ReactionEnded -= OnReactionEnded;
             }
             if (alertReaction != null)
             {
@@ -174,6 +190,43 @@ namespace DoorToHeaven.UI
             if (unit != null)
             {
                 Show(FormatReload(unit.DisplayName));
+            }
+        }
+
+        /// <summary>Texte d'une compétence ennemie (étape 42) : « Officier jaffa C : Désignation sur Bravo ».</summary>
+        public static string FormatSkill(string userName, string targetName, string skillName)
+        {
+            return string.IsNullOrEmpty(targetName) ? userName + " : " + skillName : userName + " : " + skillName + " sur " + targetName;
+        }
+
+        /// <summary>Texte d'une posture ennemie (étape 42) : « Garde A se met en vigilance », « Garde A se met à l'abri ».</summary>
+        public static string FormatStance(string unitName, EnemyActionKind stance)
+        {
+            return unitName + (stance == EnemyActionKind.Hunker ? " se met à l'abri" : " se met en vigilance");
+        }
+
+        private void OnSkillAnnounced(Unit user, Unit target, SkillData skill)
+        {
+            if (user != null && skill != null)
+            {
+                Show(FormatSkill(user.DisplayName, target != null ? target.DisplayName : string.Empty, skill.DisplayName));
+            }
+        }
+
+        private void OnStanceAnnounced(Unit unit, EnemyActionKind stance)
+        {
+            if (unit != null)
+            {
+                Show(FormatStance(unit.DisplayName, stance));
+            }
+        }
+
+        /// <summary>Tir de réaction d'un ennemi pendant le tour du joueur (étape 42) : l'annonce disparaît une fois le tir résolu.</summary>
+        private void OnReactionEnded()
+        {
+            if (turnManager == null || turnManager.Phase == TurnPhase.Player)
+            {
+                Hide();
             }
         }
 

@@ -48,6 +48,7 @@ namespace DoorToHeaven.Units
         private readonly List<GridPosition> previewPath = new List<GridPosition>();
         private readonly List<UnitMovement> movements = new List<UnitMovement>();
         private readonly List<UnitActionPoints> actionPoints = new List<UnitActionPoints>();
+        private readonly List<Combat.UnitSuppression> suppressions = new List<Combat.UnitSuppression>();
 
         private UnitSelectionController selection;
         private TacticalModeState modeState;
@@ -196,6 +197,11 @@ namespace DoorToHeaven.Units
                     actionPoints.Add(points);
                     points.Changed += OnActionPointsChanged;
                 }
+                if (unit.TryGetComponent(out Combat.UnitSuppression suppression))
+                {
+                    suppressions.Add(suppression);
+                    suppression.Changed += OnSuppressionChanged;
+                }
             }
             areaDirty = true;
         }
@@ -214,6 +220,13 @@ namespace DoorToHeaven.Units
                 if (points != null)
                 {
                     points.Changed -= OnActionPointsChanged;
+                }
+            }
+            foreach (Combat.UnitSuppression suppression in suppressions)
+            {
+                if (suppression != null)
+                {
+                    suppression.Changed -= OnSuppressionChanged;
                 }
             }
         }
@@ -261,6 +274,11 @@ namespace DoorToHeaven.Units
             areaDirty = true;
         }
 
+        private void OnSuppressionChanged(Combat.UnitSuppression suppression)
+        {
+            areaDirty = true;
+        }
+
         private void OnActionPointsChanged(UnitActionPoints points)
         {
             // Seuls les points du soldat sélectionné changent la zone affichée.
@@ -293,6 +311,8 @@ namespace DoorToHeaven.Units
             // Assaut éclair : zone bleue seulement (une action de déplacement).
             bool canGiveOrders = (turnManager == null || turnManager.IsPlayerTurn)
                 && (modeState == null || modeState.Current == TacticalMode.Move || IsAssaultMove || IsSkillMove);
+            // Étape 42 : un soldat sous suppression (garde d'élite) ne peut pas se déplacer, comme un garde.
+            canGiveOrders &= Combat.UnitSuppression.GetPenalty(unit) <= 0;
             int movementActions = canGiveOrders ? (IsAssaultMove || IsSkillMove ? 1 : GetAvailableMovementActions(unit)) : 0;
             if (movementActions <= 0 || !unit.TryGetComponent(out UnitMovement movement))
             {

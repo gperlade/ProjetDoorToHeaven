@@ -16,7 +16,7 @@ namespace DoorToHeaven.AI
     /// - groupe pas encore en alerte : les gardes attendent, la phase dure behavior.IdlePhaseDuration secondes ;
     /// - en alerte : chaque garde en jeu joue à son tour, action par action, tant qu'il a des points.
     ///   Avant chaque action, sa situation est évaluée et EnemyDecisionMaker choisit : se mettre à couvert,
-    ///   tirer, avancer vers les soldats ou finir son tour (règles dans GameDesign.md).
+    ///   tirer, utiliser une compétence, avancer vers les soldats, se mettre en vigilance ou finir son tour (règles dans GameDesign.md).
     /// Ce script fait les calculs qui dépendent de la scène (lignes de vue, chemins) et exécute les actions ;
     /// les choix eux-mêmes sont dans EnemyDecisionMaker (logique pure, testée).
     /// Quand tous ont joué, la main revient au joueur (TurnManager.CompleteEnemyPhase).
@@ -67,7 +67,14 @@ namespace DoorToHeaven.AI
         /// <summary>Prévient qu'un ennemi va frapper au corps à corps (attaquant, cible, nom de l'attaque), juste avant le coup.</summary>
         public event System.Action<Unit, Unit, string> MeleeAnnounced;
 
+        /// <summary>Prévient qu'un ennemi visible se met en vigilance ou à l'abri (étape 42).</summary>
+        public event System.Action<Unit, EnemyActionKind> StanceAnnounced;
+
         private EnemyAwareness awareness;
+        private EnemySkillController enemySkills;
+        // Ordre de jeu : les officiers d'abord, pour que leur désignation profite aux autres.
+        private readonly List<Unit> turnOrder = new List<Unit>();
+        private int alliesStillToPlay;
         private Coroutine phaseRoutine;
         private readonly GridPathfinder pathfinder = new GridPathfinder();
         private readonly ReachableArea reachableArea = new ReachableArea();
@@ -129,6 +136,7 @@ namespace DoorToHeaven.AI
         {
             awareness = GetComponent<EnemyAwareness>();
             patrols = GetComponent<EnemyPatrolController>(); // facultatif : sans lui, personne ne patrouille
+            enemySkills = GetComponent<EnemySkillController>(); // facultatif : sans lui, pas de compétence
             if (behavior == null)
             {
                 Debug.LogWarning(LogPrefix + "Aucun fichier de réglages (EnemyBehaviorData) : valeurs par défaut.", this);
@@ -210,16 +218,17 @@ namespace DoorToHeaven.AI
                 yield break;
             }
 
-            IReadOnlyList<Unit> enemies = awareness.Enemies;
-            for (int i = 0; i < enemies.Count; i++)
+            BuildTurnOrder();
+            for (int i = 0; i < turnOrder.Count; i++)
             {
                 if (!IsEnemyPhase)
                 {
                     yield break; // mission terminée pendant le tour
                 }
-                if (TargetFinder.IsInPlay(enemies[i]) && awareness.IsEnemyAlerted(enemies[i])) // un groupe au repos ne joue pas
+                if (CanPlay(turnOrder[i])) // un groupe au repos ne joue pas
                 {
-                    yield return PlayEnemy(enemies[i]);
+                    alliesStillToPlay = CountShootersAfter(i);
+                    yield return PlayEnemy(turnOrder[i]);
                 }
             }
 
@@ -228,6 +237,44 @@ namespace DoorToHeaven.AI
                 yield return new WaitForSeconds(behavior.DelayBeforeEnd);
             }
             FinishPhase();
+        }
+
+        private bool CanPlay(Unit enemy)
+        {
+            return TargetFinder.IsInPlay(enemy) && awareness.IsEnemyAlerted(enemy);
+        }
+
+        /// <summary>Ordre de jeu des ennemis : ceux qui savent désigner une cible, puis les autres dans l'ordre de la carte.</summary>
+        private void BuildTurnOrder()
+        {
+            turnOrder.Clear();
+            IReadOnlyList<Unit> enemies = awareness.Enemies;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (int i = 0; i < enemies.Count; i++)
+                {
+                    bool canMark = EnemySkills.Find(enemies[i], Skills.SkillKind.Mark) != null;
+                    if (canMark == (pass == 0))
+                    {
+                        turnOrder.Add(enemies[i]);
+                    }
+                }
+            }
+        }
+
+        /// <summary>Ennemis en alerte, armés et non assommés qui joueront après celui-ci.</summary>
+        private int CountShootersAfter(int index)
+        {
+            int count = 0;
+            for (int i = index + 1; i < turnOrder.Count; i++)
+            {
+                if (CanPlay(turnOrder[i]) && !UnitStun.IsStunned(turnOrder[i])
+                    && turnOrder[i].TryGetComponent(out Combatant combatant) && combatant.Weapon != null)
+                {
+                    count++;
+                }
+            }
+            return count;
         }
 
         /// <summary>Tour d'un garde : une action à la fois, choisie d'après sa situation, tant qu'il a des points.</summary>
@@ -258,6 +305,7 @@ namespace DoorToHeaven.AI
 
             holdsPost = awareness.TryGetPost(enemy, out postCell);
             bool hasActed = false;
+            bool hasMoved = false;
             bool cameraOnEnemy = false;
             bool coverAlreadySought = false;
             // Garde-fou : un tour compte au plus quelques actions (2 points). Évite toute boucle sans fin.
@@ -273,8 +321,8 @@ namespace DoorToHeaven.AI
                 awareness.GetKnownSoldierCells(enemy, knownSoldierCells);
 
                 CellOption here = EvaluateCell(grid, combatant, enemy.GridPosition, 0);
-                EnemyActionKind action = EnemyDecisionMaker.DecideNextAction(points.Current, CountVisibleTargets(grid, enemy, combatant),
-                    here.UncoveredThreats, coverAlreadySought);
+                int visibleCount = CountVisibleTargets(grid, enemy, combatant);
+                EnemyActionKind action = EnemyDecisionMaker.DecideNextAction(points.Current, visibleCount, here.UncoveredThreats, coverAlreadySought);
 
                 // Sous suppression, il ne peut pas se déplacer : il reste sur place (GameDesign, « Classes et compétences »).
                 bool suppressed = UnitSuppression.GetPenalty(enemy) > 0;
@@ -311,6 +359,11 @@ namespace DoorToHeaven.AI
                         action = EnemyActionKind.Shoot; // aucune couverture atteignable : il reste et tire
                     }
                 }
+                else if (action == EnemyActionKind.Advance && EnemySkillRules.ShouldWatchAfterAdvance(hasMoved, points.Current,
+                    here.CoveredTowardNearestSoldier, CanWatch(grid, enemy, suppressed), random.Range(0, 100), behavior.OverwatchChance))
+                {
+                    action = EnemyActionKind.Overwatch; // déjà avancé et protégé : il attend les soldats, arme pointée
+                }
                 else if (action == EnemyActionKind.Advance)
                 {
                     searchTimer.Restart();
@@ -344,6 +397,38 @@ namespace DoorToHeaven.AI
                     action = EnemyActionKind.ThrowGrenade;
                 }
 
+                // Compétence de son type (étape 42) : au lieu de tirer ; l'onde de choc sur plusieurs soldats passe même avant
+                // un coup au contact ou la recherche d'une couverture.
+                Skills.SkillData skill = null;
+                Unit skillTarget = null;
+                ShotPrediction bestShot = null;
+                if (action == EnemyActionKind.Shoot || action == EnemyActionKind.Melee || action == EnemyActionKind.SeekCover)
+                {
+                    bestShot = UnitAmmo.HasAmmo(enemy) ? ChooseShot(grid, enemy, combatant) : null;
+                    if (enemySkills != null && enemySkills.TryChoose(grid, enemy, points.Current, alliesStillToPlay, bestShot,
+                        action != EnemyActionKind.Shoot, behavior, out skill, out skillTarget))
+                    {
+                        if (action == EnemyActionKind.SeekCover)
+                        {
+                            coverAlreadySought = false; // il se couvrira avec son point suivant
+                        }
+                        action = EnemyActionKind.UseSkill;
+                    }
+                }
+
+                // Abri (étape 42) : blessé, bien couvert et sans bon tir, il se protège avec son dernier point.
+                if (action == EnemyActionKind.Shoot && (type == null || type.SeeksCover) && ShouldHunker(enemy, points.Current, here, bestShot))
+                {
+                    action = EnemyActionKind.Hunker;
+                }
+
+                // Vigilance (étape 42) : plutôt que d'attendre sans rien faire, il surveille le dernier soldat repéré.
+                if (action == EnemyActionKind.EndTurn && EnemySkillRules.ShouldWatchInsteadOfWaiting(points.Current, visibleCount,
+                    knownSoldierCells.Count > 0, CanWatch(grid, enemy, suppressed)))
+                {
+                    action = EnemyActionKind.Overwatch;
+                }
+
                 // Chargeur vide : il recharge au lieu de tirer (GameDesign, « Arsenal »).
                 action = EnemyDecisionMaker.ReloadIfMagazineEmpty(action, UnitAmmo.HasAmmo(enemy));
 
@@ -355,7 +440,8 @@ namespace DoorToHeaven.AI
                 hasActed = true;
 
                 // Brouillard de guerre : un garde qui tire ou lance une grenade se trahit.
-                if (vision != null && (action == EnemyActionKind.Shoot || action == EnemyActionKind.ThrowGrenade || action == EnemyActionKind.Melee))
+                if (vision != null && (action == EnemyActionKind.Shoot || action == EnemyActionKind.ThrowGrenade || action == EnemyActionKind.Melee
+                    || action == EnemyActionKind.UseSkill))
                 {
                     vision.Reveal(enemy);
                 }
@@ -375,7 +461,25 @@ namespace DoorToHeaven.AI
                     }
                 }
 
-                if (action == EnemyActionKind.Melee)
+                if (action == EnemyActionKind.Overwatch || action == EnemyActionKind.Hunker)
+                {
+                    yield return TakeStance(grid, enemy, points, action);
+                    break; // une posture termine son tour
+                }
+                if (action == EnemyActionKind.UseSkill)
+                {
+                    // Comme pour un tir : les soldats en vigilance réagissent d'abord.
+                    if (reactionFire != null)
+                    {
+                        yield return reactionFire.ReactBeforeShot(enemy);
+                        if (!IsEnemyPhase || !TargetFinder.IsInPlay(enemy))
+                        {
+                            yield break;
+                        }
+                    }
+                    yield return enemySkills.Play(grid, enemy, points, skill, skillTarget, behavior, () => IsEnemyPhase);
+                }
+                else if (action == EnemyActionKind.Melee)
                 {
                     yield return StrikeInMelee(enemy, points, meleeTarget);
                     if (!lastStrikeSucceeded)
@@ -409,7 +513,7 @@ namespace DoorToHeaven.AI
                     yield return grenadeThrower.Throw(enemy, grenadeTarget);
                     yield return new WaitForSeconds(behavior.DelayAfterShot);
                 }
-                else                 if (action == EnemyActionKind.Reload)
+                else if (action == EnemyActionKind.Reload)
                 {
                     if (!enemy.TryGetComponent(out UnitAmmo ammo) || !points.TrySpend(ReloadController.ReloadActionCost))
                     {
@@ -461,6 +565,7 @@ namespace DoorToHeaven.AI
                     {
                         break;
                     }
+                    hasMoved = true;
                     if (UnitVisibility.IsVisibleToPlayer(enemy))
                     {
                         yield return new WaitForSeconds(behavior.DelayAfterMove);
@@ -471,6 +576,74 @@ namespace DoorToHeaven.AI
             if (!hasActed)
             {
                 Debug.Log(LogPrefix + $"{enemy.DisplayName} ne voit aucun soldat et ne peut pas se rapprocher : il attend.", enemy);
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Postures (étape 42) : vigilance et abri
+        // ------------------------------------------------------------------
+
+        /// <summary>Vrai si l'ennemi peut se mettre en vigilance : composant présent, pas sous suppression, direction connue.</summary>
+        private bool CanWatch(TacticalGrid grid, Unit enemy, bool suppressed)
+        {
+            return !suppressed && enemy.TryGetComponent(out UnitOverwatch _) && TryGetWatchDirection(grid, enemy, out _);
+        }
+
+        /// <summary>Direction surveillée : vers la dernière position connue du soldat le plus proche.</summary>
+        private bool TryGetWatchDirection(TacticalGrid grid, Unit enemy, out Vector3 direction)
+        {
+            direction = Vector3.zero;
+            Vector3 feet = grid.GridToWorld(enemy.GridPosition);
+            float nearest = float.MaxValue;
+            for (int k = 0; k < knownSoldierCells.Count; k++)
+            {
+                Vector3 offset = grid.GridToWorld(knownSoldierCells[k]) - feet;
+                offset.y = 0f;
+                float distance = offset.sqrMagnitude;
+                if (distance > 0.01f && distance < nearest)
+                {
+                    nearest = distance;
+                    direction = offset.normalized;
+                }
+            }
+            return nearest < float.MaxValue;
+        }
+
+        private bool ShouldHunker(Unit enemy, int actionPoints, CellOption here, ShotPrediction bestShot)
+        {
+            return enemy.TryGetComponent(out UnitHunker _) && enemy.TryGetComponent(out Health health)
+                && EnemySkillRules.ShouldHunker(health.Current, health.Max, behavior.HunkerHealthPercent, actionPoints,
+                    here.ThreatCount, here.UncoveredThreats, bestShot != null ? bestShot.HitChance : 0, behavior.HunkerMaxHitChance);
+        }
+
+        /// <summary>Vigilance ou abri : tous les points restants sont dépensés ; l'annonce n'apparaît que si le joueur voit l'ennemi.</summary>
+        private IEnumerator TakeStance(TacticalGrid grid, Unit enemy, UnitActionPoints points, EnemyActionKind stance)
+        {
+            if (stance == EnemyActionKind.Overwatch)
+            {
+                if (!enemy.TryGetComponent(out UnitOverwatch overwatch) || !TryGetWatchDirection(grid, enemy, out Vector3 direction))
+                {
+                    yield break;
+                }
+                points.SpendAll();
+                overwatch.Activate(direction);
+                Debug.Log(LogPrefix + $"{enemy.DisplayName} se met en vigilance.", enemy);
+            }
+            else
+            {
+                if (!enemy.TryGetComponent(out UnitHunker hunker))
+                {
+                    yield break;
+                }
+                points.SpendAll();
+                hunker.Activate();
+                Debug.Log(LogPrefix + $"{enemy.DisplayName} se met à l'abri.", enemy);
+            }
+
+            if (UnitVisibility.IsVisibleToPlayer(enemy))
+            {
+                StanceAnnounced?.Invoke(enemy, stance);
+                yield return GameSpeedRules.WaitAfterAnnouncement(behavior.DelayAfterAnnouncement);
             }
         }
 

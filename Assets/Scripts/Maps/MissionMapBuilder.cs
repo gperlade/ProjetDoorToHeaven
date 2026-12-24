@@ -137,6 +137,11 @@ namespace DoorToHeaven.Maps
             [InspectorName("Nuit")] Night = 4
         }
 
+        /// <summary>Numéro du groupe de la première vague de renforts (étape 43) ; les groupes de la carte vont de 1 à 9.</summary>
+        public const int ReserveGroupBase = 100;
+        /// <summary>Hauteur des ennemis en réserve : sous la carte, hors de vue.</summary>
+        private const float ReserveHeight = -40f;
+
         /// <summary>Tests en mode Play : carte imposée hors campagne (null : réglages de l'Inspector).</summary>
         internal static MissionPlan PlanOverrideForTests;
 
@@ -265,6 +270,7 @@ namespace DoorToHeaven.Maps
             {
                 enemy.SetActive(true);
             }
+            CreateReserves(staging.transform, squadSize);
             Destroy(staging);
             PreparePatrols();
 
@@ -629,29 +635,80 @@ namespace DoorToHeaven.Maps
             }
             foreach (EnemyStart start in Layout.EnemyStarts)
             {
-                string key = Layout.GetEnemyTypeKey(start.Letter);
-                EnemyTypeEntry entry = FindEnemyType(key);
-                if (entry == null)
-                {
-                    Debug.LogError(LogPrefix + $"Type d'ennemi « {key} » inconnu pour '{start.Letter}' : ennemi ignoré.", this);
-                    continue;
-                }
-                GameObject prefab = entry.prefab != null ? entry.prefab : defaultEnemyPrefab;
-                if (prefab == null)
-                {
-                    continue;
-                }
-                string letter = char.ToUpperInvariant(start.Letter).ToString();
-                GameObject enemy = Spawn(prefab, staging, enemiesRoot, "Enemy_" + letter, start.X, start.Z);
-                enemy.GetComponent<Unit>().Configure(entry.type.DisplayName + " " + letter, enemyColor, gridManager, UnitTeam.Enemy);
-                enemy.GetComponent<UnitEnemyType>().Configure(entry.type);
-                // Groupe du plan : les membres passent en alerte ensemble.
-                EnemyGroupMember member = enemy.TryGetComponent(out EnemyGroupMember existing) ? existing : enemy.AddComponent<EnemyGroupMember>();
                 int group = Layout.GetEnemyGroup(start.Letter);
-                member.Configure(group, Layout.GetGroupBehavior(group), new GridPosition(start.X, start.Z));
-                enemies.Add(enemy);
+                GameObject enemy = CreateEnemy(staging, Layout.GetEnemyTypeKey(start.Letter), start, group, Layout.GetGroupBehavior(group));
+                if (enemy != null)
+                {
+                    enemies.Add(enemy);
+                }
             }
             return enemies;
+        }
+
+        /// <summary>Un ennemi désactivé, avec son type, son nom et son groupe (les membres passent en alerte ensemble). Null si le type est inconnu.</summary>
+        private GameObject CreateEnemy(Transform staging, string key, EnemyStart start, int group, EnemyGroupBehavior behavior)
+        {
+            EnemyTypeEntry entry = FindEnemyType(key);
+            if (entry == null)
+            {
+                Debug.LogError(LogPrefix + $"Type d'ennemi « {key} » inconnu pour '{start.Letter}' : ennemi ignoré.", this);
+                return null;
+            }
+            GameObject prefab = entry.prefab != null ? entry.prefab : defaultEnemyPrefab;
+            if (prefab == null)
+            {
+                return null;
+            }
+            string letter = char.ToUpperInvariant(start.Letter).ToString();
+            GameObject enemy = Spawn(prefab, staging, enemiesRoot, "Enemy_" + letter, start.X, start.Z);
+            enemy.GetComponent<Unit>().Configure(entry.type.DisplayName + " " + letter, enemyColor, gridManager, UnitTeam.Enemy);
+            enemy.GetComponent<UnitEnemyType>().Configure(entry.type);
+            GetOrAdd<EnemyGroupMember>(enemy).Configure(group, behavior, new GridPosition(start.X, start.Z));
+            return enemy;
+        }
+
+        /// <summary>
+        /// Étape 43 : ennemis en réserve, qui arriveront par les anneaux de transport. Créés tout de suite, sous la carte et hors de la
+        /// grille, pour que tous les systèmes les connaissent. Tirés d'après la graine et le niveau de menace.
+        /// </summary>
+        private void CreateReserves(Transform staging, int squadSize)
+        {
+            EnemyAwareness awareness = enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>();
+            int waveCount = UsesTestMap ? 0 : ReinforcementRules.GetWaveCount(Plan.type, Plan.threatLevel);
+            if (waveCount == 0 || enemiesRoot == null || awareness == null || !awareness.TryGetComponent(out ReinforcementController reinforcements))
+            {
+                return;
+            }
+            char letter = 'a';
+            foreach (EnemyStart start in Layout.EnemyStarts)
+            {
+                letter = (char)Mathf.Max(letter, start.Letter + 1);
+            }
+            var random = new MapRandom(unchecked(Seed * 29 + 17));
+            EnemyForceTable table = enemyForces != null ? enemyForces.CreateTable() : null;
+            var waves = new List<List<Unit>>();
+            for (int wave = 0; wave < waveCount; wave++)
+            {
+                var units = new List<Unit>();
+                foreach (string key in ReinforcementRules.DrawWave(table, Plan.threatLevel, squadSize, random))
+                {
+                    GameObject enemy = CreateEnemy(staging, key, new EnemyStart(letter++, 0, 0), ReserveGroupBase + wave, EnemyGroupBehavior.Assault);
+                    if (enemy == null)
+                    {
+                        continue;
+                    }
+                    enemy.transform.position = new Vector3(2f * (letter - 'a'), ReserveHeight, 0f);
+                    var unit = enemy.GetComponent<Unit>();
+                    unit.SetInReserve();
+                    enemy.SetActive(true);
+                    units.Add(unit);
+                }
+                waves.Add(units);
+            }
+            MissionObjective objective = Objective;
+            reinforcements.SetWaves(waves, Layout.DeploymentCells, unchecked(Seed * 31 + 7), () => objective != null
+                ? objective.ShouldLeave && (mission == null || !mission.IsObjectiveFailed) // l'escouade tient son objectif : il faut rentrer
+                : awareness.IsAlerted);                                                     // élimination : l'alerte est donnée
         }
 
         private EnemyTypeEntry FindEnemyType(string key)

@@ -103,7 +103,8 @@ namespace DoorToHeaven.Combat
             }
             foreach (Unit unit in enemies)
             {
-                if (unit != null && IsStanding(unit))
+                // Étape 43 : un ennemi en réserve ne compte que si son arrivée est annoncée.
+                if (unit != null && IsStanding(unit) && (!unit.IsInReserve || unit.IsIncoming))
                 {
                     status.EnemiesAlive++;
                 }

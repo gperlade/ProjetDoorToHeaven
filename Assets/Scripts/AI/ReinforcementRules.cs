@@ -1,0 +1,239 @@
+using System;
+using System.Collections.Generic;
+using DoorToHeaven.Grid;
+using DoorToHeaven.Maps;
+using UnityEngine;
+
+namespace DoorToHeaven.AI
+{
+    /// <summary>
+    /// Renforts ennemis par anneaux de transport (étape 43) : combien de vagues, quels ennemis, où se posent les anneaux.
+    /// Logique pure, testée. Le déroulé dans la mission est dans ReinforcementController.
+    /// </summary>
+    public static class ReinforcementRules
+    {
+        /// <summary>Niveau de menace à partir duquel une mission à objectif a des renforts.</summary>
+        public const int ObjectiveMinLevel = 2;
+        /// <summary>Niveau de menace à partir duquel une élimination a des renforts, et une mission à objectif une seconde vague.</summary>
+        public const int HeavyMinLevel = 5;
+        /// <summary>Distance recherchée entre les anneaux et le soldat le plus proche, en cases.</summary>
+        public const float IdealDistance = 10f;
+        /// <summary>Distance minimale entre les anneaux et le soldat le plus proche, en cases.</summary>
+        public const float MinDistance = 6f;
+        /// <summary>Distance minimale entre les anneaux et la zone d'arrivée, en cases : la retraite n'est jamais bouchée.</summary>
+        public const float MinArrivalZoneDistance = 5f;
+
+        private static readonly int[] offsets = { 0, -1, 1 };
+
+        /// <summary>Nombre de vagues de la mission (0 à 2).</summary>
+        public static int GetWaveCount(MissionType type, int level)
+        {
+            int clamped = EnemyForceRules.ClampLevel(level);
+            if (type == MissionType.Elimination)
+            {
+                return clamped >= HeavyMinLevel ? 1 : 0;
+            }
+            return clamped >= HeavyMinLevel ? 2 : clamped >= ObjectiveMinLevel ? 1 : 0;
+        }
+
+        /// <summary>
+        /// Ennemis d'une vague : un groupe dispersé possible à ce niveau, sans les groupes uniques.
+        /// Une petite escouade (2 soldats ou moins) n'affronte que 2 ennemis par vague.
+        /// </summary>
+        public static string[] DrawWave(EnemyForceTable table, int level, int squadSize, MapRandom random)
+        {
+            var possible = new List<EnemyForceGroup>();
+            int total = 0;
+            foreach (EnemyForceGroup group in (table ?? EnemyForceTable.CreateDefault()).Groups)
+            {
+                if (group != null && !group.GuardsSite && !group.OncePerMission && group.IsAvailable(EnemyForceRules.ClampLevel(level)))
+                {
+                    possible.Add(group);
+                    total += group.Weight;
+                }
+            }
+            string[] members = { "jaffa", "jaffa" };
+            int roll = total > 0 ? random.Next(0, total) : 0;
+            foreach (EnemyForceGroup group in possible)
+            {
+                roll -= group.Weight;
+                if (roll < 0)
+                {
+                    members = (string[])group.Members.Clone();
+                    break;
+                }
+            }
+            if (squadSize <= 2 && members.Length > 2)
+            {
+                Array.Resize(ref members, 2);
+            }
+            return members;
+        }
+
+        /// <summary>
+        /// Case centrale des anneaux : un carré libre de 3 × 3 cases, plat, à ciel ouvert, à environ IdealDistance du soldat le plus
+        /// proche, plutôt du côté de la zone d'arrivée (les renforts coupent la retraite). Retourne false s'il n'y en a aucun.
+        /// </summary>
+        public static bool TryChooseSite(TacticalGrid grid, IReadOnlyList<GridPosition> soldiers, IReadOnlyList<Vector2Int> arrivalZone,
+            MapRandom random, out GridPosition site)
+        {
+            site = default;
+            float bestScore = float.MaxValue;
+            for (int z = 1; z < grid.Depth - 1; z++)
+            {
+                for (int x = 1; x < grid.Width - 1; x++)
+                {
+                    if (!IsOpenSquare(grid, x, z))
+                    {
+                        continue;
+                    }
+                    float toSoldier = float.MaxValue;
+                    for (int i = 0; i < soldiers.Count; i++)
+                    {
+                        toSoldier = Mathf.Min(toSoldier, Distance(x, z, soldiers[i].X, soldiers[i].Z));
+                    }
+                    float toArrival = 0f;
+                    if (arrivalZone != null && arrivalZone.Count > 0)
+                    {
+                        toArrival = float.MaxValue;
+                        for (int i = 0; i < arrivalZone.Count; i++)
+                        {
+                            toArrival = Mathf.Min(toArrival, Distance(x, z, arrivalZone[i].x, arrivalZone[i].y));
+                        }
+                        if (toArrival < MinArrivalZoneDistance)
+                        {
+                            continue;
+                        }
+                    }
+                    if (toSoldier < MinDistance)
+                    {
+                        continue;
+                    }
+                    float score = Mathf.Abs(toSoldier - IdealDistance) + 0.2f * toArrival + 2f * random.NextFloat();
+                    if (score < bestScore)
+                    {
+                        bestScore = score;
+                        site = new GridPosition(x, z);
+                    }
+                }
+            }
+            return bestScore < float.MaxValue;
+        }
+
+        /// <summary>Cases d'arrivée autour du centre : le centre, puis les voisines, en sautant les cases prises. Peut être plus courte que count.</summary>
+        public static List<GridPosition> GetArrivalCells(TacticalGrid grid, GridPosition site, int count)
+        {
+            var cells = new List<GridPosition>();
+            for (int radius = 0; radius <= 3 && cells.Count < count; radius++)
+            {
+                for (int dz = -radius; dz <= radius; dz++)
+                {
+                    for (int dx = -radius; dx <= radius; dx++)
+                    {
+                        if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dz)) != radius || cells.Count >= count)
+                        {
+                            continue;
+                        }
+                        var cell = new GridPosition(site.X + dx, site.Z + dz);
+                        if (grid.TryGetCell(cell, out GridCell gridCell) && gridCell.IsWalkable && !gridCell.IsOccupied
+                            && Mathf.Abs(gridCell.SurfaceHeight - grid.GetCell(site).SurfaceHeight) < 0.6f)
+                        {
+                            cells.Add(cell);
+                        }
+                    }
+                }
+            }
+            return cells;
+        }
+
+        private static bool IsOpenSquare(TacticalGrid grid, int centerX, int centerZ)
+        {
+            float height = grid.GetCell(new GridPosition(centerX, centerZ)).SurfaceHeight;
+            foreach (int dz in offsets)
+            {
+                foreach (int dx in offsets)
+                {
+                    GridCell cell = grid.GetCell(new GridPosition(centerX + dx, centerZ + dz));
+                    if (!cell.IsWalkable || cell.IsOccupied || cell.HasAnyEdge || grid.HasUpperLevel(centerX + dx, centerZ + dz)
+                        || Mathf.Abs(cell.SurfaceHeight - height) > 0.05f)
+                    {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        private static float Distance(int x, int z, int otherX, int otherZ)
+        {
+            float dx = x - otherX;
+            float dz = z - otherZ;
+            return Mathf.Sqrt(dx * dx + dz * dz);
+        }
+    }
+
+    /// <summary>Ce que les renforts font au début d'une phase ennemie.</summary>
+    public enum ReinforcementStep
+    {
+        /// <summary>Rien ce tour-ci.</summary>
+        None,
+        /// <summary>Les anneaux s'allument : la vague arrivera au prochain tour ennemi.</summary>
+        Announce,
+        /// <summary>La vague annoncée arrive.</summary>
+        Arrive
+    }
+
+    /// <summary>
+    /// Calendrier des vagues (logique pure) : la première est annoncée à la fin du tour où elle est déclenchée et arrive au tour ennemi
+    /// suivant. Une vague suivante laisse un tour de répit après l'arrivée de la précédente, puis est annoncée de la même façon.
+    /// </summary>
+    public sealed class ReinforcementSchedule
+    {
+        private readonly int waveCount;
+        private bool restTurn;
+
+        public ReinforcementSchedule(int waves)
+        {
+            waveCount = Math.Max(0, waves);
+        }
+
+        /// <summary>Numéro de la prochaine vague (0 pour la première), annoncée ou non.</summary>
+        public int NextWave { get; private set; }
+
+        /// <summary>Vrai entre l'annonce et l'arrivée.</summary>
+        public bool IsIncoming { get; private set; }
+
+        /// <summary>À appeler une fois au début de chaque phase ennemie. isTriggered : l'escouade a déclenché les renforts.</summary>
+        public ReinforcementStep Advance(bool isTriggered)
+        {
+            if (IsIncoming)
+            {
+                IsIncoming = false;
+                NextWave++;
+                restTurn = true;
+                return ReinforcementStep.Arrive;
+            }
+            if (!isTriggered || NextWave >= waveCount)
+            {
+                return ReinforcementStep.None;
+            }
+            if (restTurn)
+            {
+                restTurn = false;
+                return ReinforcementStep.None;
+            }
+            IsIncoming = true;
+            return ReinforcementStep.Announce;
+        }
+
+        /// <summary>La vague annoncée ne peut pas arriver (aucune place pour les anneaux) : elle est annulée.</summary>
+        public void Cancel()
+        {
+            if (IsIncoming)
+            {
+                IsIncoming = false;
+                NextWave++;
+            }
+        }
+    }
+}

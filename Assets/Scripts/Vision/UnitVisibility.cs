@@ -44,13 +44,19 @@ namespace DoorToHeaven.Vision
             }
 
             IsVisible = visible;
+            Reapply();
+            VisibilityChanged?.Invoke(this);
+        }
+
+        /// <summary>Montre ou cache de nouveau tous les éléments du personnage, y compris ceux ajoutés depuis le dernier changement.</summary>
+        public void Reapply()
+        {
             // Relu à chaque fois : la barre de vie ou d'autres éléments ont pu être ajoutés depuis.
             GetComponentsInChildren(true, renderers);
             for (int i = 0; i < renderers.Count; i++)
             {
-                renderers[i].enabled = visible;
+                renderers[i].enabled = IsVisible;
             }
-            VisibilityChanged?.Invoke(this);
         }
     }
 }

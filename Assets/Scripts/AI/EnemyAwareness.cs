@@ -209,12 +209,9 @@ namespace DoorToHeaven.AI
         {
             GroupState group = groups.Find(existing => existing.Id == groupId);
             AlertGroup(group, "Test");
-            for (int i = 0; knowsSquad && i < soldiers.Count; i++)
+            if (knowsSquad)
             {
-                if (TargetFinder.IsInPlay(soldiers[i]))
-                {
-                    group.Memory.Remember(soldiers[i], soldiers[i].GridPosition);
-                }
+                RememberSquad(group);
             }
         }
 
@@ -312,18 +309,35 @@ namespace DoorToHeaven.AI
                     if (!group.IsAlerted && group.Members.Exists(TargetFinder.IsInPlay))
                     {
                         AlertGroup(group, "Derniers ennemis : ils cherchent l'escouade");
-                        foreach (Unit soldier in soldiers)
-                        {
-                            if (TargetFinder.IsInPlay(soldier))
-                            {
-                                group.Memory.Remember(soldier, soldier.GridPosition);
-                            }
-                        }
+                        RememberSquad(group);
                         calls |= EnemyCalls.Hunt;
                     }
                 }
             }
             return calls;
+        }
+
+        /// <summary>Un groupe est appelé (renforts par les anneaux, étape 43) : il est en alerte et connaît la position de l'escouade.</summary>
+        public void CallGroup(int groupId, string reason)
+        {
+            GroupState group = groups.Find(existing => existing.Id == groupId);
+            if (group == null)
+            {
+                return;
+            }
+            AlertGroup(group, reason);
+            RememberSquad(group);
+        }
+
+        private void RememberSquad(GroupState group)
+        {
+            for (int i = 0; i < soldiers.Count; i++)
+            {
+                if (TargetFinder.IsInPlay(soldiers[i]))
+                {
+                    group.Memory.Remember(soldiers[i], soldiers[i].GridPosition);
+                }
+            }
         }
 
         private static bool CanCall(Unit member) => TargetFinder.IsInPlay(member) && !UnitStun.IsStunned(member);

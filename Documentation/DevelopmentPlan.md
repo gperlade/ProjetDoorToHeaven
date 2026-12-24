@@ -120,6 +120,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 39 | Modèles 3D des personnages, construits par des scripts Blender : 6 ennemis (un par type) et 4 soldats (un par classe), au plus près des costumes de la série ; le type qui a son modèle n'est plus teinté ; animations de corps à corps et propres aux Unas | Fait pour le guerrier jaffa seulement (rendu stylisé jugé trop éloigné du réalisme attendu : les autres modèles attendront une méthode plus réaliste) |
 | 41 | Comportements des groupes d'ennemis (demandé le 2026-12-22) : poste, patrouille, sentinelle, renforts, derniers ennemis qui cherchent l'escouade | Fait, à valider |
 | 42 | Compétences des ennemis : vigilance, abri, désignation de l'officier, suppression du garde d'élite, onde de choc du Goa'uld | Fait, à valider |
+| 43 | Renforts par anneaux de transport : vagues d'ennemis signalées un tour à l'avance, quand l'objectif est atteint ou l'alerte donnée | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -219,3 +220,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-24 | Difficulté selon la campagne, étape 40e : niveau de menace de 1 à 8 (jours et victoires), groupes d'ennemis tirés dans un fichier réglable, Unas, Goa'uld et super-soldats au fil de la campagne, nouveau garde d'élite ; 432 tests automatiques et 12 tests en mode Play |
 | 2026-12-24 | Comportements des groupes d'ennemis, étape 41 : poste, patrouille (déclenche la vigilance), sentinelle (alerte radio), renforts, derniers ennemis ; déplacements ennemis hors de vue accélérés ; 442 tests automatiques et 16 tests en mode Play |
 | 2026-12-24 | Compétences des ennemis, étape 42 : vigilance et abri pour tous, désignation (officier), suppression (garde d'élite), onde de choc (Goa'uld) ; cases surveillées par l'ennemi en rouge ; 465 tests automatiques et 21 tests en mode Play |
+| 2026-12-24 | Renforts par anneaux de transport, étape 43 : 0 à 2 vagues selon le type de mission et le niveau de menace, avertissement un tour avant, arrivée et course à couvert ; 473 tests automatiques et 23 tests en mode Play |

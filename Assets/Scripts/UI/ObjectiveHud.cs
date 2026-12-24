@@ -1,3 +1,4 @@
+using DoorToHeaven.AI;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
 using DoorToHeaven.Maps;
@@ -30,7 +31,11 @@ namespace DoorToHeaven.UI
         [Tooltip("Marge des repères au bord de l'écran, en pixels.")]
         [SerializeField, Min(0f)] private float screenMargin = 70f;
 
+        /// <summary>Rappel pendant le tour d'avertissement des anneaux de transport (étape 43).</summary>
+        public const string ReinforcementsText = "<color=#FF6A55><b>Anneaux allumés : renforts à la fin de ce tour</b></color>";
+
         private MissionObjective objective;
+        private ReinforcementController reinforcements;
         private Camera mainCamera;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
@@ -83,6 +88,7 @@ namespace DoorToHeaven.UI
                 map = FindAnyObjectByType<MissionMapBuilder>();
             }
             objective = map != null ? map.Objective : null;
+            reinforcements = FindAnyObjectByType<ReinforcementController>();
             if (objective != null)
             {
                 objective.Changed += Refresh;
@@ -130,7 +136,8 @@ namespace DoorToHeaven.UI
             string text = objective != null ? objective.Describe() : MissionTypeRules.GetBriefing(type);
             string turns = objective != null ? FormatTurnsLeft(objective.TurnsLeft) : string.Empty;
             string gate = extraction != null ? FormatGate(extraction.HasGate, extraction.IsGateOpen) : string.Empty;
-            bodyLabel.text = text + (turns.Length > 0 ? "\n" + turns : string.Empty) + (gate.Length > 0 ? "\n" + gate : string.Empty);
+            string warning = reinforcements != null && reinforcements.IsIncoming ? "\n" + ReinforcementsText : string.Empty;
+            bodyLabel.text = text + warning + (turns.Length > 0 ? "\n" + turns : string.Empty) + (gate.Length > 0 ? "\n" + gate : string.Empty);
         }
 
         private void LateUpdate()

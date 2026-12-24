@@ -177,6 +177,10 @@ namespace DoorToHeaven.Tests
             int count = 0;
             foreach (UnitEnemyType enemy in Object.FindObjectsByType<UnitEnemyType>())
             {
+                if (enemy.GetComponent<Unit>().IsInReserve)
+                {
+                    continue; // renforts par les anneaux (étape 43)
+                }
                 Assert.AreEqual(enemy.Data.MaxHealth, enemy.GetComponent<Health>().Max, enemy.name);
                 keys.Add(enemy.Data.Key);
                 count++;

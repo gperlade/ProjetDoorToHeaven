@@ -72,6 +72,7 @@ namespace DoorToHeaven.AI
 
         private EnemyAwareness awareness;
         private EnemySkillController enemySkills;
+        private ReinforcementController reinforcements;
         // Ordre de jeu : les officiers d'abord, pour que leur désignation profite aux autres.
         private readonly List<Unit> turnOrder = new List<Unit>();
         private int alliesStillToPlay;
@@ -136,6 +137,7 @@ namespace DoorToHeaven.AI
         {
             awareness = GetComponent<EnemyAwareness>();
             patrols = GetComponent<EnemyPatrolController>(); // facultatif : sans lui, personne ne patrouille
+            reinforcements = GetComponent<ReinforcementController>(); // facultatif : sans lui, pas de renforts par les anneaux
             enemySkills = GetComponent<EnemySkillController>(); // facultatif : sans lui, pas de compétence
             if (behavior == null)
             {
@@ -203,6 +205,15 @@ namespace DoorToHeaven.AI
                 RadioAlertAnnounced?.Invoke();
                 yield return GameSpeedRules.WaitAfterAnnouncement(behavior.DelayAfterAnnouncement);
             }
+            // Étape 43 : anneaux de transport (avertissement ou arrivée d'une vague).
+            if (reinforcements != null)
+            {
+                yield return reinforcements.PlayPhaseStart(this);
+                if (!IsEnemyPhase)
+                {
+                    yield break;
+                }
+            }
             if (patrols != null)
             {
                 yield return patrols.PlayPatrols();
@@ -241,7 +252,8 @@ namespace DoorToHeaven.AI
 
         private bool CanPlay(Unit enemy)
         {
-            return TargetFinder.IsInPlay(enemy) && awareness.IsEnemyAlerted(enemy);
+            return TargetFinder.IsInPlay(enemy) && awareness.IsEnemyAlerted(enemy)
+                && (reinforcements == null || !reinforcements.HasJustArrived(enemy)); // étape 43 : arrivé à l'instant, il joue au tour suivant
         }
 
         /// <summary>Ordre de jeu des ennemis : ceux qui savent désigner une cible, puis les autres dans l'ordre de la carte.</summary>

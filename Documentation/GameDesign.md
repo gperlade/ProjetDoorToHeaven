@@ -240,6 +240,23 @@ Une posture dépense tous les points restants et dure jusqu'au début du tour en
 - **À l'écran** : losange au-dessus de l'ennemi en vigilance et cases surveillées en rouge au sol, s'il est visible ; annonces « Garde A se met en vigilance », « Officier jaffa C : Désignation sur Bravo » ; textes « DÉSIGNÉ », « SUPPRESSION », « SONNÉ −2 » ; mention « SUPPRESSION » à côté du nom du soldat. La fenêtre F1 décrit la compétence de l'ennemi.
 - Réglages : `Assets/Data/Enemies/EnemyBehavior_Guard.asset` (partie « Postures et compétences ») et `Assets/Data/Skills/Skill_EnemyMark`, `Skill_EnemySuppression`, `Skill_Shockwave`.
 
+### Renforts par anneaux de transport (étape 43, mise en place le 2026-12-24 ; à valider)
+
+Décidé par le développeur, sur le modèle des renforts de XCOM 2 (signalés un tour à l'avance) et des anneaux de la série. Le but : garder de la tension sur le chemin du retour.
+
+| Type de mission | Déclenchement | Niveau 1 | Niveaux 2 à 4 | Niveaux 5 à 8 |
+|---|---|---|---|---|
+| Récupération, sauvetage, sabotage | l'objectif est atteint (artefact pris, prisonnier libéré, charge posée) | aucune vague | 1 vague | 2 vagues |
+| Élimination | un premier groupe passe en alerte | aucune | aucune | 1 vague |
+
+- **Avertissement** : au tour ennemi qui suit le déclenchement, des cercles dorés s'allument au sol et la caméra les montre : « ANNEAUX DE TRANSPORT : renforts ennemis au prochain tour ». Le panneau OBJECTIF le rappelle en rouge. Le joueur a un tour complet pour partir ou se placer en vigilance.
+- **Arrivée** : au tour ennemi d'après, les anneaux montent, un éclair, et les ennemis apparaissent. Ils courent se mettre à couvert (déplacement gratuit de 4 cases ; les soldats en vigilance peuvent tirer) mais n'attaquent qu'à partir du tour suivant. Ils connaissent la position de l'escouade.
+- **Seconde vague** : un tour de répit après l'arrivée de la première, puis un nouvel avertissement.
+- **Composition** : un groupe dispersé possible à ce niveau de menace (voir « Difficulté selon la campagne »), sans les groupes uniques. 2 ennemis au plus contre une escouade de 1 ou 2 soldats.
+- **Place des anneaux** : un carré libre de 3 × 3 cases, plat et à ciel ouvert, à 6 cases au moins des soldats (10 si possible) et à 5 cases au moins de la zone d'arrivée, plutôt du côté de la porte. S'il n'y en a aucun, la vague est annulée.
+- **Fin de mission** : une vague annoncée compte parmi les ennemis à vaincre. Une vague pas encore annoncée ne compte pas : tout éliminer avant l'avertissement termine la mission comme d'habitude.
+- Le niveau de menace n'est toujours pas montré au joueur. Carte de test : pas de renforts.
+
 ### Réaction à l'alerte (validé le 2026-12-22)
 
 - Quand un groupe passe en alerte **pendant le tour du joueur** (un garde voit un soldat, ou un garde du groupe est pris pour cible), il a droit à **1 déplacement gratuit** vers une couverture, qui interrompt le tour du joueur.

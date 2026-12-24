@@ -808,6 +808,15 @@ Changements :
 - **Interface** : `OverwatchConeView` affiche en rouge les cases vues par un ennemi visible en vigilance (matériau `M_OverwatchConeEnemy`) ; `EnemyActionAnnouncer`, `FloatingTextView` et `TacticalHud` ont les nouveaux textes.
 - **Tests** : `EnemySkillTests` (EditMode), `EnemySkillPlayModeTests` (mode Play). Les outils communs aux tests de mission sont dans `MissionPlayModeTestBase`.
 
+### Étape 43 : renforts par anneaux de transport
+
+- **`AI/ReinforcementRules`** (logique pure) : nombre de vagues, tirage d'une vague dans `EnemyForceTable`, choix de la place des anneaux, cases d'arrivée. **`ReinforcementSchedule`** (même fichier) est le calendrier : `Advance` est appelé une fois par phase ennemie et répond rien, avertir ou arriver.
+- **Ennemis en réserve** : `MissionMapBuilder.CreateReserves` les crée au lancement, sous la carte (hauteur −40) et hors de la grille (`Unit.SetInReserve`). Beaucoup de systèmes lisent la liste des personnages une seule fois, dans leur `Start` : créés plus tard, les renforts seraient inconnus d'eux. `TargetFinder.IsInPlay` les ignore, car ils ne sont pas placés sur la grille ; `Unit.ArriveFromReserve` les y place.
+- **`AI/ReinforcementController`** (sur `EnemyForces`) : `EnemyTurnController` lui donne la main au début de chaque phase ennemie (`PlayPhaseStart`), après les alertes radio et avant les patrouilles. `HasJustArrived` empêche un arrivant de jouer dans la même phase. Le déclenchement est une condition donnée par `MissionMapBuilder` (`MissionObjective.ShouldLeave`, ou `EnemyAwareness.IsAlerted` pour une élimination) ; une fois vraie, elle le reste.
+- **`MissionController.GetStatus`** compte un ennemi en réserve seulement si son arrivée est annoncée (`Unit.IsIncoming`).
+- **`AI/TransportRingsView`** : effet provisoire fait de `LineRenderer` et d'une lumière (matériau `M_TransportRings`). Un vrai modèle pourra le remplacer sans toucher au contrôleur (`ShowMarker`, `PlayArrival`).
+- **Tests** : `ReinforcementTests` (EditMode, 8) et `ReinforcementPlayModeTests` (mode Play, 2).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

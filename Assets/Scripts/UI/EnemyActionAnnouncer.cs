@@ -30,6 +30,7 @@ namespace DoorToHeaven.UI
         [SerializeField] private Text label;
 
         private EnemySkillController enemySkills;
+        private ReinforcementController reinforcements;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(EnemyTurnController enemyTurnController, TurnManager turns, GameObject panelRoot, Text text,
@@ -50,6 +51,7 @@ namespace DoorToHeaven.UI
                 enemyTurn = FindAnyObjectByType<EnemyTurnController>();
             }
             enemySkills = FindAnyObjectByType<EnemySkillController>(); // étape 42 (facultatif)
+            reinforcements = FindAnyObjectByType<ReinforcementController>(); // étape 43 (facultatif)
             if (reactionFire == null)
             {
                 reactionFire = FindAnyObjectByType<ReactionFireController>();
@@ -79,6 +81,10 @@ namespace DoorToHeaven.UI
             if (enemySkills != null)
             {
                 enemySkills.SkillAnnounced += OnSkillAnnounced;
+            }
+            if (reinforcements != null)
+            {
+                reinforcements.Announced += OnReinforcementsAnnounced;
             }
             if (reactionFire != null)
             {
@@ -110,6 +116,10 @@ namespace DoorToHeaven.UI
             if (enemySkills != null)
             {
                 enemySkills.SkillAnnounced -= OnSkillAnnounced;
+            }
+            if (reinforcements != null)
+            {
+                reinforcements.Announced -= OnReinforcementsAnnounced;
             }
             if (reactionFire != null)
             {
@@ -238,6 +248,17 @@ namespace DoorToHeaven.UI
 
         /// <summary>Annonce de l'alerte radio, au début du tour ennemi.</summary>
         public const string RadioAlertText = "ALERTE RADIO : tous les ennemis sont prévenus";
+
+        /// <summary>Annonce des anneaux qui s'allument (étape 43) : le joueur a un tour pour réagir.</summary>
+        public const string RingsWarningText = "ANNEAUX DE TRANSPORT : renforts ennemis au prochain tour";
+
+        /// <summary>Annonce de l'arrivée d'une vague de renforts.</summary>
+        public const string RingsArrivalText = "RENFORTS ENNEMIS";
+
+        private void OnReinforcementsAnnounced(bool isWarning)
+        {
+            Show(isWarning ? RingsWarningText : RingsArrivalText);
+        }
 
         private void OnAlertReactionAnnounced(int groupId)
         {

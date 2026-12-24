@@ -417,6 +417,7 @@ namespace DoorToHeaven.EditorTools
             enemyAwareness.Configure(gridManager, shots, sightBlockers, guardBehavior);
             enemyForces.AddComponent<EnemyPatrolController>(); // étape 41 : trajets réglés au lancement par MissionMapBuilder
             enemyForces.AddComponent<EnemySkillController>().Configure(turnManager, sightBlockers); // étape 42 : compétences des ennemis
+            enemyForces.AddComponent<ReinforcementController>().Configure(CreateTransportRings()); // étape 43 : renforts par les anneaux
             var enemyTurn = enemyForces.AddComponent<EnemyTurnController>();
             enemyTurn.Configure(turnManager, shots, gridManager, cameraController, sightBlockers, guardBehavior, reactionFire, grenadeThrower);
             // Groupe qui passe en alerte pendant le tour du joueur : déplacement gratuit vers une couverture.
@@ -1633,6 +1634,14 @@ namespace DoorToHeaven.EditorTools
                 GetOrCreateTransparentUnlitMaterial("M_OverwatchConeEnemy", OverwatchEnemyColor));
         }
 
+        /// <summary>Anneaux de transport (étape 43) : cercles au sol pendant le tour d'avertissement, puis arrivée des renforts.</summary>
+        private static TransportRingsView CreateTransportRings()
+        {
+            var view = new GameObject("TransportRings").AddComponent<TransportRingsView>();
+            view.Configure(GetOrCreateMaterial("M_TransportRings", FindShaderOrThrow("Universal Render Pipeline/Unlit"), new Color(1f, 0.82f, 0.45f)));
+            return view;
+        }
+
         /// <summary>Objet qui affiche le trait lumineux d'un tir (LineRenderer, invisible entre deux tirs).</summary>
         private static void CreateShotTracer(ShotController shots)
         {
@@ -2059,7 +2068,7 @@ namespace DoorToHeaven.EditorTools
             Text exitMarker = CreateObjectiveMarker("ExitMarker", root, uiLayer, font, ExitMarkerColor);
             // Haut, à droite, sous le bouton MENU : panneau OBJECTIF (type de mission, consigne, tours restants, porte).
             RectTransform objectivePanel = CreateUiPanel("ObjectivePanel", root, uiLayer, new Vector2(1f, 1f),
-                new Vector2(-HudMargin, -HudMargin - 52f - 10f - 48f - 12f), new Vector2(430f, 176f), HudPanelColor);
+                new Vector2(-HudMargin, -HudMargin - 52f - 10f - 48f - 12f), new Vector2(430f, 206f), HudPanelColor); // 206 : place pour l'alerte des anneaux
             objectivePanel.GetComponent<Image>().raycastTarget = false;
             Text objectiveTitle = CreateUiText("TitleLabel", objectivePanel, uiLayer, font, 26, FontStyle.Bold, TextAnchor.UpperLeft, "OBJECTIF");
             objectiveTitle.color = ObjectiveMarkerColor;

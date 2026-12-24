@@ -146,6 +146,48 @@ namespace DoorToHeaven.Units
             Eliminated?.Invoke(this);
         }
 
+        /// <summary>
+        /// Ennemi en réserve (étape 43) : créé avec la mission, mais hors de la carte jusqu'à son arrivée par les anneaux de transport.
+        /// </summary>
+        public bool IsInReserve { get; private set; }
+
+        /// <summary>Vrai une fois son arrivée annoncée : il compte parmi les ennemis encore à vaincre.</summary>
+        public bool IsIncoming { get; private set; }
+
+        /// <summary>Met le personnage en réserve, avant son démarrage (MissionMapBuilder).</summary>
+        public void SetInReserve()
+        {
+            IsInReserve = true;
+        }
+
+        /// <summary>L'arrivée du personnage est annoncée au joueur.</summary>
+        public void SetIncoming()
+        {
+            IsIncoming = IsInReserve;
+        }
+
+        /// <summary>L'arrivée est annulée : le personnage ne viendra pas.</summary>
+        public void StayInReserve()
+        {
+            IsIncoming = false;
+        }
+
+        /// <summary>Le personnage en réserve arrive sur une case libre. Retourne false, sans rien changer, si elle ne l'est pas.</summary>
+        public bool ArriveFromReserve(GridPosition cell)
+        {
+            TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
+            if (!IsInReserve || IsEliminated || grid == null || !grid.SetOccupant(cell, this))
+            {
+                return false;
+            }
+            IsInReserve = false;
+            IsIncoming = false;
+            GridPosition = cell;
+            IsPlacedOnGrid = true;
+            transform.position = grid.GridToWorld(cell);
+            return true;
+        }
+
         /// <summary>Prisonnier (avant son démarrage) ou libre.</summary>
         public void SetCaptive(bool captive)
         {
@@ -244,7 +286,10 @@ namespace DoorToHeaven.Units
         private void Start()
         {
             // Start est appelé après tous les Awake : la grille (scannée dans GridManager.Awake) est prête.
-            PlaceOnGrid();
+            if (!IsInReserve)
+            {
+                PlaceOnGrid();
+            }
         }
 
         private void OnDestroy()

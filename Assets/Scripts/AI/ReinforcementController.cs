@@ -1,0 +1,224 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using DoorToHeaven.CameraSystem;
+using DoorToHeaven.Combat;
+using DoorToHeaven.Core;
+using DoorToHeaven.Grid;
+using DoorToHeaven.Maps;
+using DoorToHeaven.Units;
+using DoorToHeaven.Vision;
+using UnityEngine;
+
+namespace DoorToHeaven.AI
+{
+    /// <summary>
+    /// Renforts ennemis par anneaux de transport (étape 43), placé sur "EnemyForces". Leurs personnages sont créés dès le début par
+    /// MissionMapBuilder, « en réserve » : hors de la grille et hors du combat, donc connus de tous les systèmes.
+    /// - Déclenchement : l'escouade tient son objectif (artefact pris, prisonnier libéré, charge posée), ou, pour une élimination,
+    ///   l'alerte est donnée.
+    /// - Au début de la phase ennemie suivante, les anneaux s'allument au sol : le joueur a un tour pour réagir.
+    /// - À la phase ennemie d'après, la vague arrive, court se mettre à couvert (les soldats en vigilance peuvent tirer) et joue
+    ///   normalement à partir du tour suivant.
+    /// Le calendrier est dans ReinforcementSchedule, les choix dans ReinforcementRules.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class ReinforcementController : MonoBehaviour
+    {
+        private const string LogPrefix = "[ReinforcementController] ";
+
+        [Tooltip("Effet des anneaux au sol et de l'arrivée. Sans lui, la vague apparaît directement.")]
+        [SerializeField] private TransportRingsView rings;
+
+        private readonly List<List<Unit>> waves = new List<List<Unit>>();
+        private ReinforcementSchedule schedule = new ReinforcementSchedule(0);
+        private readonly HashSet<Unit> justArrived = new HashSet<Unit>();
+        private IReadOnlyList<Vector2Int> arrivalZone;
+        private Func<bool> triggerCondition;
+        private bool isTriggered;
+        private MapRandom random = new MapRandom(1);
+        private EnemyAwareness awareness;
+        private CameraController cameraController;
+        private SquadVision vision;
+        private TurnManager turnManager;
+        private ReactionFireController reactionFire;
+
+        /// <summary>Prévient que les anneaux viennent de s'allumer (vrai) ou qu'une vague arrive (faux), pour l'annonce.</summary>
+        public event Action<bool> Announced;
+
+        /// <summary>Vrai entre l'allumage des anneaux et l'arrivée de la vague.</summary>
+        public bool IsIncoming => schedule.IsIncoming;
+
+        /// <summary>Centre des anneaux de la vague annoncée (valable si IsIncoming).</summary>
+        public GridPosition Site { get; private set; }
+
+        /// <summary>Vagues prévues dans cette mission.</summary>
+        public int WaveCount => waves.Count;
+
+        /// <summary>Vrai si cet ennemi est arrivé pendant cette phase ennemie : il ne joue qu'à partir de la suivante.</summary>
+        public bool HasJustArrived(Unit enemy) => justArrived.Contains(enemy);
+
+        /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
+        public void Configure(TransportRingsView ringsView)
+        {
+            rings = ringsView;
+        }
+
+        /// <summary>
+        /// Vagues de la mission, données au lancement par MissionMapBuilder (personnages en réserve).
+        /// triggered : vrai dès que l'escouade a déclenché les renforts.
+        /// </summary>
+        public void SetWaves(List<List<Unit>> reserveWaves, IReadOnlyList<Vector2Int> arrivalCells, int seed, Func<bool> triggered)
+        {
+            waves.Clear();
+            waves.AddRange(reserveWaves);
+            schedule = new ReinforcementSchedule(waves.Count);
+            arrivalZone = arrivalCells;
+            random = new MapRandom(seed);
+            triggerCondition = triggered;
+            isTriggered = false;
+            foreach (List<Unit> wave in waves)
+            {
+                foreach (Unit unit in wave)
+                {
+                    // Jamais vus avant leur arrivée : pas de silhouette « dernière position connue ».
+                    if (unit.TryGetComponent(out UnitVisibility visibility))
+                    {
+                        visibility.SetVisible(false);
+                    }
+                }
+            }
+        }
+
+        private void Awake()
+        {
+            awareness = GetComponent<EnemyAwareness>();
+            cameraController = FindAnyObjectByType<CameraController>();
+            vision = FindAnyObjectByType<SquadVision>();
+            turnManager = FindAnyObjectByType<TurnManager>();
+            reactionFire = FindAnyObjectByType<ReactionFireController>();
+        }
+
+        /// <summary>
+        /// Début de la phase ennemie : allumage des anneaux ou arrivée d'une vague. À utiliser avec « yield return ».
+        /// enemyTurn : fait courir les arrivants vers une couverture.
+        /// </summary>
+        public IEnumerator PlayPhaseStart(EnemyTurnController enemyTurn)
+        {
+            justArrived.Clear();
+            TacticalGrid grid = awareness != null ? awareness.Grid : null;
+            if (grid == null || waves.Count == 0)
+            {
+                yield break;
+            }
+            // Une fois déclenchés, ils viennent même si le porteur lâche l'artefact.
+            isTriggered |= triggerCondition != null && triggerCondition();
+            int wave = schedule.NextWave;
+            switch (schedule.Advance(isTriggered))
+            {
+                case ReinforcementStep.Announce:
+                    yield return Announce(grid, waves[wave], enemyTurn.Behavior);
+                    break;
+                case ReinforcementStep.Arrive:
+                    yield return Arrive(grid, waves[wave], enemyTurn);
+                    break;
+            }
+        }
+
+        private IEnumerator Announce(TacticalGrid grid, List<Unit> units, EnemyBehaviorData behavior)
+        {
+            var soldiers = new List<GridPosition>();
+            foreach (Unit soldier in awareness.Soldiers)
+            {
+                if (TargetFinder.IsInPlay(soldier))
+                {
+                    soldiers.Add(soldier.GridPosition);
+                }
+            }
+            if (!ReinforcementRules.TryChooseSite(grid, soldiers, arrivalZone, random, out GridPosition site))
+            {
+                Debug.LogWarning(LogPrefix + "Aucune place libre pour les anneaux : la vague est annulée.", this);
+                schedule.Cancel();
+                yield break;
+            }
+
+            Site = site;
+            foreach (Unit unit in units)
+            {
+                unit.SetIncoming(); // annoncés, ils comptent parmi les ennemis encore à vaincre
+            }
+            Vector3 center = grid.GridToWorld(site);
+            Debug.Log(LogPrefix + $"Les anneaux s'allument en {site} : {units.Count} ennemi(s) au prochain tour ennemi.", this);
+            if (rings != null)
+            {
+                rings.ShowMarker(center);
+            }
+            if (cameraController != null)
+            {
+                cameraController.FocusOn(center);
+            }
+            Announced?.Invoke(true);
+            yield return new WaitForSeconds(behavior.DelayAfterFocus);
+            yield return GameSpeedRules.WaitAfterAnnouncement(behavior.DelayAfterAnnouncement);
+        }
+
+        private IEnumerator Arrive(TacticalGrid grid, List<Unit> units, EnemyTurnController enemyTurn)
+        {
+            Vector3 center = grid.GridToWorld(Site);
+            if (cameraController != null)
+            {
+                cameraController.FocusOn(center);
+            }
+            Announced?.Invoke(false);
+            yield return new WaitForSeconds(enemyTurn.Behavior.DelayAfterFocus);
+            if (rings != null)
+            {
+                yield return rings.PlayArrival(center); // jusqu'à l'éclair : les arrivants apparaissent dedans
+            }
+
+            List<GridPosition> cells = ReinforcementRules.GetArrivalCells(grid, Site, units.Count);
+            var arrived = new List<Unit>();
+            for (int i = 0; i < units.Count; i++)
+            {
+                if (i < cells.Count && units[i].ArriveFromReserve(cells[i]))
+                {
+                    arrived.Add(units[i]);
+                    justArrived.Add(units[i]);
+                    if (units[i].TryGetComponent(out UnitVisibility visibility))
+                    {
+                        visibility.Reapply(); // sa barre de vie, créée après sa mise en réserve, suit le brouillard de guerre
+                    }
+                }
+                else
+                {
+                    Debug.LogWarning(LogPrefix + $"Pas de place pour {units[i].DisplayName} : il ne vient pas.", this);
+                    units[i].StayInReserve();
+                }
+            }
+            if (vision != null)
+            {
+                vision.Refresh();
+            }
+            Debug.Log(LogPrefix + $"{arrived.Count} ennemi(s) arrivé(s) par les anneaux en {Site}.", this);
+            if (arrived.Count == 0)
+            {
+                yield break;
+            }
+            awareness.CallGroup(awareness.GetGroupId(arrived[0]), "Renforts par les anneaux de transport");
+            yield return new WaitForSeconds(enemyTurn.Behavior.DelayAfterMove);
+
+            foreach (Unit unit in arrived)
+            {
+                if (turnManager != null && turnManager.Phase != TurnPhase.Enemy)
+                {
+                    yield break; // mission terminée pendant l'arrivée
+                }
+                yield return enemyTurn.PlayAlertMove(unit);
+                while (reactionFire != null && reactionFire.IsResolving)
+                {
+                    yield return null; // tirs des soldats en vigilance sur les arrivants
+                }
+            }
+        }
+    }
+}

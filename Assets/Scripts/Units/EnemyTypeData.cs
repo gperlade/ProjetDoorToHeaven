@@ -18,8 +18,11 @@ namespace DoorToHeaven.Units
         [TextArea(2, 4)]
         [SerializeField] private string description = string.Empty;
 
-        [Header("Apparence provisoire")]
-        [Tooltip("Teinte du modèle (blanc : aucune).")]
+        [Header("Apparence")]
+        [Tooltip("Modèle 3D humanoïde du type (fichier FBX dans Assets/Art/Characters, étape 39). "
+            + "Vide : modèle du garde, avec la teinte ci-dessous.")]
+        [SerializeField] private GameObject model;
+        [Tooltip("Teinte provisoire du modèle du garde (blanc : aucune). Ignorée quand le type a son propre modèle.")]
         [SerializeField] private Color tint = Color.white;
         [Tooltip("Taille du modèle (1 = 1,80 m).")]
         [SerializeField, Range(0.5f, 2f)] private float modelScale = 1f;
@@ -62,6 +65,10 @@ namespace DoorToHeaven.Units
         public string Description => description;
         public Color Tint => tint;
         public float ModelScale => modelScale;
+        public GameObject Model => model;
+
+        /// <summary>Vrai si le type a son propre modèle 3D (sinon : modèle du garde teinté).</summary>
+        public bool HasOwnModel => model != null;
         public int MaxHealth => maxHealth;
         public int Aim => aim;
         public WeaponData Weapon => weapon;
@@ -92,6 +99,12 @@ namespace DoorToHeaven.Units
             description = typeDescription ?? string.Empty;
             tint = modelTint;
             modelScale = Mathf.Clamp(scale, 0.5f, 2f);
+        }
+
+        /// <summary>Modèle 3D du type (outils d'éditeur, tests).</summary>
+        public void SetModel(GameObject modelAsset)
+        {
+            model = modelAsset;
         }
 
         /// <summary>Caractéristiques de combat (outils d'éditeur, tests).</summary>

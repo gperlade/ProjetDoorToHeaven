@@ -69,7 +69,10 @@ namespace DoorToHeaven.Units
             ApplyAppearance();
         }
 
-        /// <summary>Teinte et taille provisoires du modèle 3D (les barres de vie et d'armure ne sont pas touchées).</summary>
+        /// <summary>
+        /// Taille du modèle 3D, et teinte provisoire quand le type utilise le modèle du garde
+        /// (un type qui a son propre modèle garde ses couleurs). Les barres de vie et d'armure ne sont pas touchées.
+        /// </summary>
         private void ApplyAppearance()
         {
             if (!Application.isPlaying)
@@ -81,7 +84,7 @@ namespace DoorToHeaven.Units
             {
                 animator.transform.localScale *= data.ModelScale;
             }
-            if (data.Tint == Color.white)
+            if (data.Tint == Color.white || data.HasOwnModel)
             {
                 return;
             }

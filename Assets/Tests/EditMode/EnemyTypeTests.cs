@@ -116,6 +116,17 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
+        public void EnemyType_OwnModel_ReplacesTheGuardModel()
+        {
+            var type = Track(ScriptableObject.CreateInstance<EnemyTypeData>());
+            Assert.IsFalse(type.HasOwnModel, "Sans modèle : celui du garde, teinté.");
+            type.SetModel(Track(new GameObject("JaffaWarrior")));
+            Assert.IsTrue(type.HasOwnModel);
+            type.SetModel(null);
+            Assert.IsFalse(type.HasOwnModel);
+        }
+
+        [Test]
         public void EnemyType_MeleeOnly_AndTraitsText()
         {
             var unas = Track(ScriptableObject.CreateInstance<EnemyTypeData>());

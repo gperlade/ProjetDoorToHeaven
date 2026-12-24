@@ -209,6 +209,31 @@ namespace DoorToHeaven.EditorTools
             }
         }
 
+        /// <summary>
+        /// Règle l'import d'un modèle de personnage (squelette humanoïde, une seule fois par fichier) et vérifie que
+        /// Unity le reconnaît bien comme humanoïde (sinon les animations ne peuvent pas lui être appliquées).
+        /// Retourne vrai si le modèle est utilisable.
+        /// </summary>
+        public static bool ConfigureCharacterModel(string path)
+        {
+            ConfigureModel(path);
+            foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
+            {
+                if (asset is Avatar avatar)
+                {
+                    if (avatar.isValid && avatar.isHuman)
+                    {
+                        return true;
+                    }
+                    Debug.LogError(LogPrefix + $"{path} : squelette non reconnu comme humanoïde (avatar invalide). "
+                        + "Vérifiez les noms des os (Hips, Spine, LeftArm…) et la pose en T.");
+                    return false;
+                }
+            }
+            Debug.LogError(LogPrefix + $"{path} : aucun avatar créé à l'import.");
+            return false;
+        }
+
         private static void ConfigureModel(string path)
         {
             if (!(AssetImporter.GetAtPath(path) is ModelImporter importer))
@@ -242,9 +267,12 @@ namespace DoorToHeaven.EditorTools
             }
 
             AssetDatabase.CreateFolder(System.IO.Path.GetDirectoryName(folder).Replace('\\', '/'), "Textures");
-            if (!importer.ExtractTextures(folder))
+            if (!importer.ExtractTextures(folder) || AssetDatabase.FindAssets("t:Texture2D", new[] { folder }).Length == 0)
             {
-                Debug.LogWarning(LogPrefix + $"Aucune texture extraite de {modelPath} : le modèle restera sans texture.");
+                // Modèle sans texture intégrée (personnages construits dans Blender, étape 39) : ses matériaux ont
+                // leurs couleurs. Le dossier vide, créé juste avant, est retiré.
+                AssetDatabase.DeleteAsset(folder);
+                Debug.Log(LogPrefix + $"{modelPath} : pas de texture intégrée, couleurs des matériaux utilisées.");
                 return;
             }
             AssetDatabase.Refresh();

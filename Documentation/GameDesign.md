@@ -895,6 +895,14 @@ Le garde devient le **guerrier jaffa** ; cinq autres types d'ennemis s'y ajouten
 - Le rapport de mission les liste : « Armes récupérées : 2 × Lance Jaffa, 1 × Zat'nik'tel (armurerie) ».
 - Le zat'nik'tel entre au catalogue de l'armurerie (arme de poing, pas en vente) : un Soldat, un Scientifique ou un Archéologue peut l'emporter.
 
+## Modèles 3D des personnages (étape 39, le 2026-12-24 : guerrier jaffa seulement)
+
+- Choix du Game Director : un modèle par type d'ennemi (6) et un modèle par classe de soldat (4), au plus près des costumes de la série ; un type qui a son propre modèle n'est plus teinté (seule sa taille est gardée) ; animations : corps à corps pour tous et animations propres aux Unas.
+- Les modèles sont construits par des scripts Blender (aucun outil payant) ; les fichiers des modèles restent hors de GitHub, seuls les scripts sont versionnés.
+- Pilote : le **guerrier jaffa** (crâne rasé, emblème doré sur le front, armure de plaques sombres avec liseré doré, épaulières à 3 lames, cotte de mailles aux bras, ceinture à boucle dorée, jupe de lames, jambières et bottes de cuir). Rendu stylisé (« figurine détaillée »), il utilise les animations des autres personnages.
+- Sans le fichier du modèle (autre ordinateur), le type reprend l'apparence provisoire (modèle du garde).
+- Avis du Game Director : ce rendu n'est pas celui attendu. Le guerrier jaffa reste en jeu en attendant ; les autres modèles seront faits plus tard avec une méthode plus réaliste.
+
 ## Interface
 
 - Informations affichées : nom du soldat sélectionné, ses points d'action restants, numéro du tour, bouton « Fin de tour ».

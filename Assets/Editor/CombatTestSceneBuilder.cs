@@ -267,12 +267,27 @@ namespace DoorToHeaven.EditorTools
             GetOrCreateArmor("Armor_Guard", "Armure de garde", 2, "Armure lourde des gardes.");
             ArmorData guardArmor = GetOrCreateArmor("Armor_GuardLight", "Armure légère de garde", 1, "Armure légère des gardes.");
             SoldierClassData[] soldierClasses = GetOrCreateSoldierClasses(rifle);
-            GameObject enemyPrefab = GetOrCreateEnemyPrefab(unitLayer, characterMaterial, healthBarMaterial, GetOrCreateGuardRifle(), grenadeData, guardArmor, characterAnimator);
+            // Types d'ennemis (étape 38) et leurs modèles 3D (étape 39) : un prefab par modèle, celui du garde par défaut.
+            Dictionary<string, EnemyTypeData> enemyTypes = EnemyTypesBuilder.EnsureEnemyTypes();
+            WeaponData guardRifle = GetOrCreateGuardRifle();
+            GameObject enemyPrefab = GetOrCreateEnemyPrefab(unitLayer, characterMaterial, healthBarMaterial, guardRifle, grenadeData, guardArmor,
+                characterAnimator, UnitPrefabsFolder + "/Enemy_Placeholder.prefab", CharacterModelSetup.GuardModelPath);
+            var enemyPrefabsByType = new Dictionary<string, GameObject>();
+            foreach (EnemyTypeData type in enemyTypes.Values)
+            {
+                string modelPath = type.HasOwnModel ? AssetDatabase.GetAssetPath(type.Model) : null;
+                if (string.IsNullOrEmpty(modelPath) || !CharacterModelSetup.ConfigureCharacterModel(modelPath))
+                {
+                    continue; // pas de modèle propre, ou modèle inutilisable : modèle du garde
+                }
+                enemyPrefabsByType[type.Key] = GetOrCreateEnemyPrefab(unitLayer, characterMaterial, healthBarMaterial, guardRifle, grenadeData,
+                    guardArmor, characterAnimator, $"{UnitPrefabsFolder}/Enemy_{Path.GetFileNameWithoutExtension(modelPath)}.prefab", modelPath);
+            }
             TurnManager turnManager = new GameObject("TurnManager").AddComponent<TurnManager>();
             turnManager.SetStartsWithDeployment(layout.DeploymentCells.Count > 0); // zone D dans le plan : la mission commence par le déploiement
             UnitSelectionController selection = CreateSquad(layout, gridManager, soldierPrefab, soldierClasses, mainCamera, unitLayer);
             // Types d'ennemis (étape 38) : section [TYPES] du plan, guerrier jaffa par défaut.
-            CreateEnemies(layout, gridManager, enemyPrefab, EnemyTypesBuilder.EnsureEnemyTypes());
+            CreateEnemies(layout, gridManager, enemyPrefab, enemyTypes, enemyPrefabsByType);
 
             CreateSelectionRing(selection);
 
@@ -907,9 +922,9 @@ namespace DoorToHeaven.EditorTools
         /// et précision propre (GameDesign).
         /// </summary>
         private static GameObject GetOrCreateEnemyPrefab(int unitLayer, Material bodyMaterial, Material healthBarMaterial, WeaponData weapon,
-            GrenadeData grenade, ArmorData armor, RuntimeAnimatorController characterAnimator)
+            GrenadeData grenade, ArmorData armor, RuntimeAnimatorController characterAnimator, string prefabPath, string modelPath)
         {
-            return GetOrCreateCharacterPrefab(UnitPrefabsFolder + "/Enemy_Placeholder.prefab", unitLayer, bodyMaterial,
+            return GetOrCreateCharacterPrefab(prefabPath, unitLayer, bodyMaterial,
                 root =>
                 {
                     EnsureComponent<Unit>(root);
@@ -929,9 +944,9 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<UnitEnemyType>(root);
                     EnsureComponent<UnitStun>(root);
                     EnsureComponent<UnitEnergyShield>(root);
-                    CharacterModelSetup.AttachModel(root, CharacterModelSetup.GuardModelPath, characterAnimator);
+                    CharacterModelSetup.AttachModel(root, modelPath, characterAnimator);
                 },
-                existing => CharacterModelSetup.HasModelOrNone(existing, CharacterModelSetup.GuardModelPath, characterAnimator)
+                existing => CharacterModelSetup.HasModelOrNone(existing, modelPath, characterAnimator)
                     && existing.GetComponent<UnitMovement>() != null && existing.GetComponent<Health>() != null && existing.GetComponent<HealthBar>() != null
                     && existing.GetComponent<EliminationHandler>() != null && existing.GetComponent<UnitActionPoints>() != null
                     && existing.GetComponent<UnitSuppression>() != null
@@ -1409,8 +1424,9 @@ namespace DoorToHeaven.EditorTools
             return selection;
         }
 
-        /// <summary>Crée l'objet "Enemies" et un garde par lettre du plan (a, b, c…).</summary>
-        private static void CreateEnemies(MapLayout layout, GridManager gridManager, GameObject enemyPrefab, Dictionary<string, EnemyTypeData> types)
+        /// <summary>Crée l'objet "Enemies" et un ennemi par lettre du plan (a, b, c…), avec son type et son modèle.</summary>
+        private static void CreateEnemies(MapLayout layout, GridManager gridManager, GameObject enemyPrefab, Dictionary<string, EnemyTypeData> types,
+            Dictionary<string, GameObject> prefabsByType)
         {
             var enemies = new GameObject("Enemies");
             TacticalGrid grid = gridManager.Grid;
@@ -1423,18 +1439,21 @@ namespace DoorToHeaven.EditorTools
                     throw new InvalidOperationException($"L'ennemi '{start.Letter}' est sur une case non praticable {position}.");
                 }
 
-                var enemy = (GameObject)PrefabUtility.InstantiatePrefab(enemyPrefab);
-                string letter = char.ToUpperInvariant(start.Letter).ToString();
-                enemy.name = "Enemy_" + letter;
-                enemy.transform.SetParent(enemies.transform, false);
-                enemy.transform.position = grid.GridToWorld(position);
-                // Type du plan (section [TYPES]) : caractéristiques, arme, armure, nom (« Officier jaffa A »).
+                // Type du plan (section [TYPES]) : caractéristiques, arme, armure, nom (« Officier jaffa A »),
+                // et modèle 3D (prefab du type s'il a son propre modèle, sinon celui du garde).
                 string typeKey = layout.GetEnemyTypeKey(start.Letter);
                 if (!types.TryGetValue(typeKey, out EnemyTypeData type))
                 {
                     throw new InvalidOperationException($"L'ennemi '{start.Letter}' a un type inconnu « {typeKey} » "
                         + $"(types possibles : {string.Join(", ", types.Keys)}).");
                 }
+                GameObject prefab = prefabsByType.TryGetValue(typeKey, out GameObject typePrefab) ? typePrefab : enemyPrefab;
+
+                var enemy = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                string letter = char.ToUpperInvariant(start.Letter).ToString();
+                enemy.name = "Enemy_" + letter;
+                enemy.transform.SetParent(enemies.transform, false);
+                enemy.transform.position = grid.GridToWorld(position);
                 enemy.GetComponent<Unit>().Configure(type.DisplayName + " " + letter, EnemyColor, gridManager, UnitTeam.Enemy);
                 enemy.GetComponent<UnitEnemyType>().Configure(type);
                 // Groupe du plan (section [GROUPS]) : les membres passent en alerte ensemble.

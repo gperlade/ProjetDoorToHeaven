@@ -15,6 +15,7 @@ MonoBehaviour:
   key: jaffa
   displayName: Guerrier jaffa
   description: "Guerrier au service d'un Goa'uld, arm\xE9 d'une lance. Se met \xE0 couvert et frappe au contact."
+  model: {fileID: 919132149155446097, guid: 3d51c0ea1c261d7448cc75bd08c5797f, type: 3}
   tint: {r: 0.78, g: 0.66, b: 0.45, a: 1}
   modelScale: 1
   maxHealth: 5

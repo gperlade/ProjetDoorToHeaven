@@ -18,6 +18,7 @@ namespace DoorToHeaven.EditorTools
         private const string EnemiesFolder = "Assets/Data/Enemies";
         private const string WeaponsFolder = "Assets/Data/Weapons";
         private const string ArmorsFolder = "Assets/Data/Armors";
+        private const string CharactersFolder = "Assets/Art/Characters";
 
         /// <summary>Tous les types, par clé du plan de carte (section [TYPES]).</summary>
         internal static Dictionary<string, EnemyTypeData> EnsureEnemyTypes()
@@ -39,7 +40,7 @@ namespace DoorToHeaven.EditorTools
 
             EnsureFolder();
             var types = new Dictionary<string, EnemyTypeData>();
-            Add(types, "Jaffa", type =>
+            Add(types, "Jaffa", "JaffaWarrior", type =>
             {
                 type.ConfigureIdentity("jaffa", "Guerrier jaffa",
                     "Guerrier au service d'un Goa'uld, armé d'une lance. Se met à couvert et frappe au contact.",
@@ -48,7 +49,7 @@ namespace DoorToHeaven.EditorTools
                 type.ConfigureMelee("Coup de lance", 2, 3);
                 type.ConfigureTraits(true, false, 0, 6, 0, soldierStaff);
             });
-            Add(types, "Officier", type =>
+            Add(types, "Officier", "JaffaOfficer", type =>
             {
                 type.ConfigureIdentity("officier", "Officier jaffa",
                     "Chef d'un groupe de guerriers. Ses ordres rendent les ennemis proches plus précis.",
@@ -57,7 +58,7 @@ namespace DoorToHeaven.EditorTools
                 type.ConfigureMelee("Coup de lance", 2, 4);
                 type.ConfigureTraits(true, false, 10, 6, 0, soldierStaff);
             });
-            Add(types, "Zat", type =>
+            Add(types, "Zat", "ZatGuard", type =>
             {
                 type.ConfigureIdentity("zat", "Garde au zat",
                     "Garde armé d'un zat'nik'tel : un premier tir assomme, un second neutralise.",
@@ -66,7 +67,7 @@ namespace DoorToHeaven.EditorTools
                 type.ConfigureMelee(string.Empty, 0, 0);
                 type.ConfigureTraits(true, false, 0, 6, 0, zat);
             });
-            Add(types, "Unas", type =>
+            Add(types, "Unas", "Unas", type =>
             {
                 type.ConfigureIdentity("unas", "Unas",
                     "Créature massive et rapide, sans arme : elle fonce au contact et frappe de ses griffes.",
@@ -75,7 +76,7 @@ namespace DoorToHeaven.EditorTools
                 type.ConfigureMelee("Griffes", 3, 4);
                 type.ConfigureTraits(false, false, 0, 6, 0, null);
             });
-            Add(types, "Goauld", type =>
+            Add(types, "Goauld", "Goauld", type =>
             {
                 type.ConfigureIdentity("goauld", "Goa'uld",
                     "Seigneur protégé par un bouclier personnel, qui arrête tirs et grenades mais pas les coups au contact.",
@@ -84,7 +85,7 @@ namespace DoorToHeaven.EditorTools
                 type.ConfigureMelee("Appareil à main", 3, 5);
                 type.ConfigureTraits(true, false, 0, 6, 8, null);
             });
-            Add(types, "Kull", type =>
+            Add(types, "Kull", "SuperSoldier", type =>
             {
                 type.ConfigureIdentity("kull", "Super-soldat",
                     "Guerrier en armure noire, insensible au zat. Il avance sans se mettre à couvert.",
@@ -117,7 +118,11 @@ namespace DoorToHeaven.EditorTools
 
         private delegate void TypeSetup(EnemyTypeData type);
 
-        private static void Add(Dictionary<string, EnemyTypeData> types, string fileKey, TypeSetup setup)
+        /// <summary>
+        /// Crée le type s'il n'existe pas, puis lui branche son modèle 3D s'il n'en a pas et que le fichier attendu existe :
+        /// Assets/Art/Characters/&lt;modelName&gt;/&lt;modelName&gt;.fbx (construit par Tools/Blender/build_character.py, étape 39).
+        /// </summary>
+        private static void Add(Dictionary<string, EnemyTypeData> types, string fileKey, string modelName, TypeSetup setup)
         {
             string path = $"{EnemiesFolder}/EnemyType_{fileKey}.asset";
             var type = AssetDatabase.LoadAssetAtPath<EnemyTypeData>(path);
@@ -127,6 +132,16 @@ namespace DoorToHeaven.EditorTools
                 setup(type);
                 AssetDatabase.CreateAsset(type, path);
                 Debug.Log(LogPrefix + "Type d'ennemi créé : " + path);
+            }
+            if (!type.HasOwnModel)
+            {
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{CharactersFolder}/{modelName}/{modelName}.fbx");
+                if (model != null)
+                {
+                    type.SetModel(model);
+                    EditorUtility.SetDirty(type);
+                    Debug.Log(LogPrefix + $"Modèle 3D branché sur {path} : {AssetDatabase.GetAssetPath(model)}");
+                }
             }
             if (string.IsNullOrEmpty(type.Key) || types.ContainsKey(type.Key))
             {

@@ -96,7 +96,7 @@ namespace DoorToHeaven.Units
 
         private static bool IsSelectable(Unit unit)
         {
-            return unit != null && unit.isActiveAndEnabled && !unit.IsEliminated && !unit.IsDowned;
+            return unit != null && unit.isActiveAndEnabled && !unit.IsEliminated && !unit.IsDowned && !unit.IsCaptive && !unit.IsEvacuated;
         }
 
         private void Awake()
@@ -128,6 +128,7 @@ namespace DoorToHeaven.Units
             {
                 unit.Eliminated += OnUnitEliminated;
                 unit.DownedChanged += OnUnitDownedChanged;
+                unit.Evacuated += OnUnitEliminated; // parti par la porte : la sélection passe au suivant
             }
         }
 
@@ -139,6 +140,7 @@ namespace DoorToHeaven.Units
                 {
                     unit.Eliminated -= OnUnitEliminated;
                     unit.DownedChanged -= OnUnitDownedChanged;
+                    unit.Evacuated -= OnUnitEliminated;
                 }
             }
         }

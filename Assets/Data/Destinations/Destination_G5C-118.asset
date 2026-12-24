@@ -16,3 +16,4 @@ MonoBehaviour:
   description: "D\xE9sert de sable ; relev\xE9s d'\xE9nergie anormaux au nord de la porte. Pr\xE9sence ennemie probable."
   address: 270000000e000000030000001a0000001f00000008000000i
   sceneName: 
+  firstMission: 1

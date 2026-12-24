@@ -323,7 +323,7 @@ namespace DoorToHeaven.Maps
 
                     char symbol = objects[x, z];
                     if (symbol != EmptySymbol && symbol != TreeSymbol && symbol != RockSymbol && symbol != DialDeviceSymbol && !IsPropSymbol(symbol)
-                        && !IsLiquidSymbol(symbol))
+                        && !IsLiquidSymbol(symbol) && !IsObjectiveSymbol(symbol))
                     {
                         errors.Add($"case ({x}, {z}) : objet inconnu '{symbol}'");
                     }
@@ -798,7 +798,7 @@ namespace DoorToHeaven.Maps
                     bool isEnemy = symbol >= 'a' && symbol <= 'z';
 
                     if (symbol != EmptySymbol && symbol != TreeSymbol && symbol != RockSymbol && symbol != DeploymentSymbol && !IsPropSymbol(symbol)
-                        && !IsLiquidSymbol(symbol) && symbol != GateSymbol && symbol != DialDeviceSymbol && !isSoldier && !isEnemy)
+                        && !IsLiquidSymbol(symbol) && !IsObjectiveSymbol(symbol) && symbol != GateSymbol && symbol != DialDeviceSymbol && !isSoldier && !isEnemy)
                     {
                         errors.Add($"{location} : symbole d'objet inconnu '{symbol}'");
                         continue;
@@ -836,6 +836,19 @@ namespace DoorToHeaven.Maps
                         else
                         {
                             SetDialDevice(x, z);
+                        }
+                        continue;
+                    }
+
+                    if (IsObjectiveSymbol(symbol))
+                    {
+                        if (HasObjective)
+                        {
+                            errors.Add($"{location} : l'objectif de la mission (A, N ou Q) est placé plusieurs fois");
+                        }
+                        else
+                        {
+                            SetObjective(x, z, symbol, 0);
                         }
                         continue;
                     }

@@ -10,7 +10,8 @@ namespace DoorToHeaven.Combat
     /// à 0 point de vie, il ne meurt pas tout de suite. Il reste couché sur sa case, ne peut plus agir et est ignoré des gardes.
     /// Il a 3 tours du joueur pour être secouru (Soins, ou STABILISER par un soldat voisin) : il se relève alors
     /// et reprend le combat au tour suivant. Sinon il meurt ; il meurt aussi si la mission est perdue.
-    /// Si la mission est gagnée pendant qu'il est à terre, il survit (il revient gravement blessé).
+    /// Si la zone est sécurisée pendant qu'il est à terre, il survit (il revient gravement blessé) ; si l'escouade rentre par la
+    /// porte (étape 40d), il ne survit que s'il est tombé dans la zone d'arrivée.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Unit), typeof(Health))]
@@ -103,7 +104,7 @@ namespace DoorToHeaven.Combat
         private void OnDied(Health deadHealth)
         {
             WasDowned = true;
-            if (IsMissionLost())
+            if (IsLostWithMission())
             {
                 Die();
                 return;
@@ -132,21 +133,21 @@ namespace DoorToHeaven.Combat
             }
             else if (phase == TurnPhase.MissionOver && unit.IsDowned)
             {
-                if (IsMissionLost())
+                if (IsLostWithMission())
                 {
-                    Die(); // mission perdue : personne ne vient le chercher
+                    Die(); // mission perdue, ou escouade rentrée sans lui : personne ne vient le chercher
                 }
                 else
                 {
-                    timer.Stop(); // victoire : il est ramené à la base
+                    timer.Stop(); // zone sécurisée, ou tombé devant la porte : il est ramené à la base
                     Changed?.Invoke(this);
                 }
             }
         }
 
-        private bool IsMissionLost()
+        private bool IsLostWithMission()
         {
-            return mission != null && mission.Outcome == MissionOutcome.Defeat;
+            return mission != null && mission.Outcome != MissionOutcome.InProgress && !mission.IsDownedSoldierSaved(unit);
         }
 
         private void Die()

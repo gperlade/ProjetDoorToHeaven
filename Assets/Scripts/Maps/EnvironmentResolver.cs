@@ -85,6 +85,16 @@ namespace DoorToHeaven.Maps
             return new EnvironmentChoice(environment, terrain, liquid, ContainsAny(words, MistWords));
         }
 
+        /// <summary>Environnement annoncé par la fenêtre de la porte (étape 40d) : « Désert », « Forêt (mares, brume) ».</summary>
+        public static string Describe(string description)
+        {
+            EnvironmentChoice choice = Resolve(description);
+            string name = choice.EnvironmentId == EnvironmentChoice.Desert ? "Désert"
+                : choice.EnvironmentId == EnvironmentChoice.Snow ? "Neige" : "Forêt";
+            string variant = DescribeVariant(choice.Terrain, choice.Liquid, choice.Misty);
+            return variant.Length > 0 ? $"{name} ({variant})" : name;
+        }
+
         /// <summary>Nom affiché d'une particularité (Console, journal de mission) ; vide pour une carte sans particularité.</summary>
         public static string DescribeVariant(TerrainVariant terrain, LiquidKind liquid, bool misty)
         {

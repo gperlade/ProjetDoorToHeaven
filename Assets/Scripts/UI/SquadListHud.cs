@@ -20,6 +20,10 @@ namespace DoorToHeaven.UI
         [Tooltip("Modèle de vignette (objet désactivé), copié pour chaque soldat dans le même parent.")]
         [SerializeField] private SquadListTile tileTemplate;
 
+        /// <summary>Mentions des vignettes (étape 40d) : prisonnier à libérer, soldat rentré par la porte.</summary>
+        public const string CaptiveText = "PRISONNIER";
+        public const string EvacuatedText = "RENTRÉ";
+
         private readonly List<SquadListTile> tiles = new List<SquadListTile>();
         private readonly List<Unit> tileUnits = new List<Unit>();
 
@@ -81,12 +85,18 @@ namespace DoorToHeaven.UI
                 tile.gameObject.SetActive(true);
                 tile.Button.onClick.AddListener(() => OnTileClicked(unit));
                 unit.Eliminated += OnUnitEliminated;
+                unit.Evacuated += OnPresenceChanged;
+                unit.CaptivityChanged += OnPresenceChanged;
                 if (unit.TryGetComponent(out UnitDowned downed))
                 {
                     downed.Changed += OnDownedChanged;
                 }
                 tiles.Add(tile);
                 tileUnits.Add(unit);
+                if (unit.IsCaptive)
+                {
+                    tile.SetStatus(CaptiveText);
+                }
             }
 
             selection.SelectionChanged += OnSelectionChanged;
@@ -104,6 +114,8 @@ namespace DoorToHeaven.UI
                 if (tileUnits[i] != null)
                 {
                     tileUnits[i].Eliminated -= OnUnitEliminated;
+                    tileUnits[i].Evacuated -= OnPresenceChanged;
+                    tileUnits[i].CaptivityChanged -= OnPresenceChanged;
                     if (tileUnits[i].TryGetComponent(out UnitDowned downed))
                     {
                         downed.Changed -= OnDownedChanged;
@@ -152,6 +164,25 @@ namespace DoorToHeaven.UI
             {
                 tiles[index].SetEliminated(false);
                 tiles[index].SetSelected(unit == selection.SelectedUnit);
+            }
+        }
+
+        /// <summary>Prisonnier libéré, ou soldat rentré par la porte (étape 40d).</summary>
+        private void OnPresenceChanged(Unit unit)
+        {
+            int index = tileUnits.IndexOf(unit);
+            if (index < 0)
+            {
+                return;
+            }
+            if (unit.IsEvacuated || unit.IsCaptive)
+            {
+                tiles[index].SetStatus(unit.IsEvacuated ? EvacuatedText : CaptiveText);
+                tiles[index].SetSelected(false);
+            }
+            else
+            {
+                tiles[index].SetEliminated(false);
             }
         }
 

@@ -1,0 +1,58 @@
+using System;
+using System.Collections.Generic;
+using DoorToHeaven.Maps;
+using DoorToHeaven.Objectives;
+using DoorToHeaven.Units;
+
+namespace DoorToHeaven.Campaign
+{
+    /// <summary>
+    /// Prisonnier d'une mission de sauvetage (étape 40d) : sa classe et son identité, tirées d'après la graine de la mission
+    /// (« Recommencer la mission » redonne le même). S'il est sauvé, il rejoint la base : c'est le moyen d'obtenir un Jaffa,
+    /// que le recrutement ne propose pas.
+    /// </summary>
+    public static class CaptivePlanner
+    {
+        /// <summary>Chance que le prisonnier soit un Jaffa rebelle.</summary>
+        public const float JaffaChance = 0.5f;
+
+        /// <summary>Classe du prisonnier parmi celles du jeu (null si la liste est vide).</summary>
+        public static SoldierClassData ChooseClass(IReadOnlyList<SoldierClassData> classes, int seed)
+        {
+            var random = new MapRandom(unchecked(seed * 37 + 11));
+            bool wantsJaffa = random.Chance(JaffaChance);
+            var options = new List<SoldierClassData>();
+            var others = new List<SoldierClassData>();
+            foreach (SoldierClassData classData in classes ?? Array.Empty<SoldierClassData>())
+            {
+                if (classData != null)
+                {
+                    (classData.Origin == SoldierOrigin.Jaffa == wantsJaffa ? options : others).Add(classData);
+                }
+            }
+            List<SoldierClassData> list = options.Count > 0 ? options : others;
+            return list.Count > 0 ? list[random.Next(0, list.Count)] : null;
+        }
+
+        /// <summary>Nom et origine, différents de ceux des soldats de la partie (state peut être null hors campagne).</summary>
+        public static CaptiveIdentity CreateIdentity(SoldierClassData classData, int seed, CampaignState state)
+        {
+            var taken = new List<string>();
+            if (state != null)
+            {
+                foreach (SoldierRecord soldier in state.soldiers)
+                {
+                    taken.Add(soldier.name);
+                }
+            }
+            SoldierIdentity identity = SoldierNames.Generate(new Random(seed), taken, classData != null ? classData.Origin : SoldierOrigin.Earth);
+            return new CaptiveIdentity
+            {
+                Name = identity.Name,
+                ClassId = CampaignSettings.GetClassId(classData),
+                Nationality = identity.Nationality,
+                FormerGod = identity.FormerGod
+            };
+        }
+    }
+}

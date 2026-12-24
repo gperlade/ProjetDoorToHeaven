@@ -1,4 +1,5 @@
 using System;
+using DoorToHeaven.Maps;
 using UnityEngine;
 
 namespace DoorToHeaven.Campaign
@@ -21,12 +22,21 @@ namespace DoorToHeaven.Campaign
         [SerializeField] private string sceneName = string.Empty;
         [Tooltip("Mission de test (provisoire, étape 40) : la carte faite à la main ForestTest au lieu d'une carte générée.")]
         [SerializeField] private bool testMap;
+        [Tooltip("Type de la première mission sur cette planète (étape 40d). Ensuite, le type est tiré après chaque mission.")]
+        [SerializeField] private MissionType firstMission = MissionType.Elimination;
 
         public string Designation => designation;
         public string Description => description;
         public int[] Address => address;
         public string SceneName => sceneName;
         public bool UsesTestMap => testMap;
+        public MissionType FirstMission => firstMission;
+
+        /// <summary>Outils d'éditeur : type de la première mission.</summary>
+        public void SetFirstMission(MissionType type)
+        {
+            firstMission = type;
+        }
 
         /// <summary>Outils d'éditeur : destination de la mission de test.</summary>
         public void SetTestMap(bool value)

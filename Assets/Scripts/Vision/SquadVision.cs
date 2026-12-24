@@ -216,6 +216,8 @@ namespace DoorToHeaven.Vision
                 }
 
                 unit.Eliminated += OnUnitEliminated;
+                unit.Evacuated += OnUnitEliminated;
+                unit.CaptivityChanged += OnUnitEliminated; // prisonnier libéré : il voit, lui aussi
                 if (unit.TryGetComponent(out UnitMovement movement))
                 {
                     movements.Add(movement);
@@ -257,6 +259,8 @@ namespace DoorToHeaven.Vision
                 if (allUnits[i] != null)
                 {
                     allUnits[i].Eliminated -= OnUnitEliminated;
+                    allUnits[i].Evacuated -= OnUnitEliminated;
+                    allUnits[i].CaptivityChanged -= OnUnitEliminated;
                 }
             }
             for (int i = 0; i < movements.Count; i++)

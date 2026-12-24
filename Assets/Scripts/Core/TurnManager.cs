@@ -133,7 +133,7 @@ namespace DoorToHeaven.Core
             Phase = TurnPhase.Enemy;
             enemyPhaseTimeLeft = enemyPhaseDuration;
             Debug.Log(LogPrefix + "Tour " + TurnNumber + " : phase ennemie.", this);
-            PhaseChanged?.Invoke(Phase);
+            NotifyPhaseChanged();
             enemyPhaseRunner?.BeginEnemyPhase();
             return true;
         }
@@ -215,8 +215,27 @@ namespace DoorToHeaven.Core
             Phase = TurnPhase.Player;
             TurnNumber++;
             Debug.Log(LogPrefix + "Début du tour " + TurnNumber + ".", this);
-            PhaseChanged?.Invoke(Phase);
+            NotifyPhaseChanged();
             TurnStarted?.Invoke(TurnNumber);
+        }
+
+        /// <summary>
+        /// Vrai pendant l'annonce d'un changement de camp : les systèmes sont en train d'être prévenus un par un.
+        /// Une mission qui se termine à ce moment attend l'image suivante (MissionController).
+        /// </summary>
+        public bool IsChangingPhase { get; private set; }
+
+        private void NotifyPhaseChanged()
+        {
+            IsChangingPhase = true;
+            try
+            {
+                PhaseChanged?.Invoke(Phase);
+            }
+            finally
+            {
+                IsChangingPhase = false;
+            }
         }
     }
 }

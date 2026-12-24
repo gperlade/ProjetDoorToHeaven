@@ -16,3 +16,4 @@ MonoBehaviour:
   description: "For\xEAt temp\xE9r\xE9e autour d'un ancien poste avanc\xE9. Les relev\xE9s de la sonde montrent des gardes qui patrouillent pr\xE8s de la porte."
   address: 1e0000000c00000019000000040000002100000011000000i
   sceneName: 
+  firstMission: 0

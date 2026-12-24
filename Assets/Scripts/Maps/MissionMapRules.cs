@@ -3,13 +3,6 @@ using System.Collections.Generic;
 
 namespace DoorToHeaven.Maps
 {
-    /// <summary>Type de mission (étape 40). Pour l'instant, seulement l'élimination ; récupération, sauvetage et sabotage suivront.</summary>
-    public enum MissionType
-    {
-        /// <summary>Éliminer tous les ennemis.</summary>
-        Elimination = 0
-    }
-
     /// <summary>
     /// Règles qui préparent la génération d'une carte de mission (étape 40) : taille selon le type de mission
     /// (côtés de 48 ou 56 cases pour l'élimination, comme les cartes de XCOM), groupes d'ennemis.
@@ -38,6 +31,7 @@ namespace DoorToHeaven.Maps
             {
                 throw new ArgumentNullException(nameof(random));
             }
+            // Étape 40d : la même taille pour tous les types (le site et l'objectif restent à la même distance de la porte).
             int[] sides = EliminationSides;
             return (sides[random.Next(0, sides.Length)], sides[random.Next(0, sides.Length)]);
         }
@@ -75,7 +69,9 @@ namespace DoorToHeaven.Maps
             settings.EnemyGroups = CreateProvisionalEnemyGroups(settings.Width, settings.Depth, random);
             // Étape 40b : un site principal tiré parmi les cinq sortes, et quelques éléments isolés.
             // Étape 40c : chances de chaque sorte selon l'environnement (égales en forêt : mêmes tirages qu'avant).
-            settings.Site = ChooseSite(random, settings.SiteWeights);
+            // Étape 40d : un artefact est plutôt dans un temple, un prisonnier dans un camp… (élimination : tirage inchangé).
+            settings.Mission = type;
+            settings.Site = ChooseSite(random, MissionTypeRules.ApplySiteFactors(type, settings.SiteWeights));
             settings.IsolatedStructureCount = random.Next(3, 7);
             return settings;
         }

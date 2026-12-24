@@ -27,6 +27,9 @@ namespace DoorToHeaven.Maps
         public int Width = 48;
         public int Depth = 48;
 
+        /// <summary>Type de mission (étape 40d) : un objectif est posé dans le site pour tous les types sauf l'élimination.</summary>
+        public MissionType Mission = MissionType.Elimination;
+
         /// <summary>Nombre de soldats envoyés (1 à 9) : leurs positions de départ dans la zone d'arrivée.</summary>
         public int SquadSize = 4;
 

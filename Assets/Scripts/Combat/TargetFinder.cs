@@ -12,10 +12,10 @@ namespace DoorToHeaven.Combat
     /// </summary>
     public static class TargetFinder
     {
-        /// <summary>Vrai si le personnage est encore en jeu : actif, placé sur la grille, ni éliminé ni mort.</summary>
+        /// <summary>Vrai si le personnage est encore en jeu : actif, placé sur la grille, ni éliminé, ni mort, ni prisonnier.</summary>
         public static bool IsInPlay(Unit unit)
         {
-            if (unit == null || !unit.isActiveAndEnabled || !unit.IsPlacedOnGrid || unit.IsEliminated)
+            if (unit == null || !unit.isActiveAndEnabled || !unit.IsPlacedOnGrid || unit.IsEliminated || unit.IsCaptive)
             {
                 return false;
             }

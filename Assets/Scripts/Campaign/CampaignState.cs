@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using DoorToHeaven.BaseManagement;
+using DoorToHeaven.Combat;
+using DoorToHeaven.Maps;
 
 namespace DoorToHeaven.Campaign
 {
@@ -186,6 +188,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Carte de la mission en cours (étape 40) : graine de la carte générée, type, environnement, ou carte de test.</summary>
         public MissionPlan missionPlan = new MissionPlan();
 
+        /// <summary>Missions déjà faites sur chaque planète (étape 40d) : le type de la mission suivante en dépend.</summary>
+        public List<AddressVisit> addressVisits = new List<AddressVisit>();
+
         /// <summary>Date du jour dans la campagne.</summary>
         public DateTime CurrentDate => new DateTime(startYear, startMonth, startDay).AddDays(day).AddHours(hour);
 
@@ -239,6 +244,15 @@ namespace DoorToHeaven.Campaign
         public List<string> discoveredAddresses = new List<string>();
         /// <summary>Armes récupérées sur les ennemis éliminés, après une victoire (étape 38) : rangées à l'armurerie.</summary>
         public List<RecoveredItem> recoveredItems = new List<RecoveredItem>();
+
+        /// <summary>Type de la mission et raison de sa fin (étape 40d ; anciens bilans : élimination, sans raison).</summary>
+        public MissionType missionType;
+        public MissionEndReason endReason;
+        /// <summary>Prisonnier ramené d'une mission de sauvetage réussie.</summary>
+        public RescuedPrisoner rescued;
+        /// <summary>Récompenses d'objectif données au retour (MissionRewards) : argent et adresse de la porte.</summary>
+        public long rewardMoney;
+        public string rewardAddress = string.Empty;
 
         /// <summary>Ajoute un exemplaire récupéré (regroupé par objet).</summary>
         public void AddRecovered(string itemId, string displayName, int count = 1)

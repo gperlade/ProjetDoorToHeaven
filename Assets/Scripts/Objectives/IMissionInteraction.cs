@@ -1,0 +1,23 @@
+using DoorToHeaven.Units;
+
+namespace DoorToHeaven.Objectives
+{
+    /// <summary>
+    /// Une chose avec laquelle le soldat sélectionné peut agir (touche 0, étape 40d) : artefact, prisonnier, générateur, DHD, porte.
+    /// InteractController propose la première possible, de la plus petite priorité à la plus grande.
+    /// </summary>
+    public interface IMissionInteraction
+    {
+        /// <summary>Texte du bouton, en majuscules : « PRENDRE L'ARTEFACT ».</summary>
+        string Label { get; }
+
+        /// <summary>Ordre de proposition quand plusieurs actions sont possibles (petit d'abord).</summary>
+        int Priority { get; }
+
+        /// <summary>Vrai si ce soldat est bien placé et si l'action a un sens (les points d'action sont vérifiés ailleurs).</summary>
+        bool CanInteract(Unit unit);
+
+        /// <summary>Fait l'action (le point d'action est déjà dépensé).</summary>
+        void Interact(Unit unit);
+    }
+}

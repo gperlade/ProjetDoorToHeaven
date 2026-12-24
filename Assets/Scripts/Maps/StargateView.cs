@@ -5,7 +5,7 @@ namespace DoorToHeaven.Maps
 {
     /// <summary>
     /// Porte des étoiles d'une carte de mission (étape 40) : le vortex (horizon des événements) et les chevrons allumés
-    /// pendant l'arrivée de l'escouade (phase de déploiement) ; la porte se ferme quand la mission commence.
+    /// pendant l'arrivée de l'escouade (phase de déploiement) ; la porte se ferme quand la mission commence. Le DHD la rouvre pour le retour (ExtractionController).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class StargateView : MonoBehaviour
@@ -16,6 +16,7 @@ namespace DoorToHeaven.Maps
         [SerializeField] private Material chevronLit;
 
         private TurnManager turnManager;
+        private bool openForArrival;
 
         public bool IsOpen { get; private set; }
 
@@ -53,7 +54,8 @@ namespace DoorToHeaven.Maps
         private void Start()
         {
             turnManager = FindAnyObjectByType<TurnManager>();
-            SetOpen(turnManager != null && turnManager.IsDeployment);
+            openForArrival = turnManager != null && turnManager.IsDeployment;
+            SetOpen(openForArrival);
             if (turnManager != null)
             {
                 turnManager.PhaseChanged += OnPhaseChanged;
@@ -70,8 +72,10 @@ namespace DoorToHeaven.Maps
 
         private void OnPhaseChanged(TurnPhase phase)
         {
-            if (IsOpen && phase != TurnPhase.Deployment)
+            // Étape 40d : la porte rouverte au DHD pour le retour reste ouverte jusqu'à la fin de la mission.
+            if (openForArrival && phase != TurnPhase.Deployment)
             {
+                openForArrival = false;
                 SetOpen(false);
             }
         }

@@ -123,6 +123,14 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Nombre maximum de soldats dans l'équipe (positions de départ de la carte CombatTest). Le joueur en envoie de 1 à ce nombre.")]
         [SerializeField, Range(1, 9)] private int missionSquadSize = 4;
 
+        [Header("Récompenses d'objectif (étape 40d)")]
+        [Tooltip("Prime pour un artefact rapporté (en plus d'une nouvelle adresse), en dollars.")]
+        [SerializeField, Min(0)] private long recoveryReward = 40000;
+        [Tooltip("Prime pour un générateur détruit, en dollars.")]
+        [SerializeField, Min(0)] private long sabotageReward = 50000;
+        [Tooltip("Confiance gagnée pour un générateur détruit, en plus de celle d'une victoire.")]
+        [SerializeField, Min(0)] private int sabotageConfidence = 3;
+
         [Header("Scènes (elles doivent être dans la liste de build)")]
         [SerializeField] private string mainMenuScene = "MainMenu";
         [SerializeField] private string baseScene = "Base";
@@ -152,6 +160,9 @@ namespace DoorToHeaven.Campaign
         private FundingRules fundingRules;
 
         /// <summary>Règles du budget (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
+        /// <summary>Récompenses d'objectif (étape 40d).</summary>
+        public MissionRewardRules RewardRules => new MissionRewardRules(recoveryReward, sabotageReward, sabotageConfidence);
+
         public FundingRules FundingRules => fundingRules ??= new FundingRules(baseFunding, startingConfidence, victoryConfidence,
             defeatConfidence, deathConfidence, soldierPay, negativeReportsForDefeat, FindRoom);
 

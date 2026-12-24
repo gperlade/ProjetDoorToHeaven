@@ -1,14 +1,15 @@
 using System;
 using System.Collections.Generic;
 using DoorToHeaven.Core;
+using DoorToHeaven.Maps;
 using DoorToHeaven.Units;
 using UnityEngine;
 
 namespace DoorToHeaven.Combat
 {
     /// <summary>
-    /// Fin de mission, placé sur l'objet "Mission". Surveille les éliminations (événement Died de chaque personnage) :
-    /// victoire quand tous les ennemis sont éliminés, défaite quand toute l'escouade l'est (MissionRules).
+    /// Fin de mission, placé sur l'objet "Mission". Surveille les personnages (chute, sauvetage, départ par la porte) et l'objectif
+    /// de la mission (étape 40d), puis applique MissionRules : zone sécurisée, objectif rapporté, repli ou escouade perdue.
     /// Les tours s'arrêtent aussitôt ; MissionEnded est annoncé après un court délai, le temps de voir la chute.
     /// </summary>
     [DisallowMultipleComponent]
@@ -21,19 +22,93 @@ namespace DoorToHeaven.Combat
         [Tooltip("Délai avant d'afficher le résultat, en secondes.")]
         [SerializeField, Min(0f)] private float resultDelay = 1.5f;
 
-        private readonly List<Health> players = new List<Health>();
-        private readonly List<Health> enemies = new List<Health>();
+        private readonly List<Unit> players = new List<Unit>();
+        private readonly List<Unit> enemies = new List<Unit>();
+        private Func<Unit, bool> isInArrivalZone;
+        private MissionStatus finalStatus;
+        private bool endTurnsPending;
         private float resultTimeLeft = -1f;
 
         /// <summary>Prévient que la mission est terminée (victoire ou défaite).</summary>
         public event Action<MissionOutcome> MissionEnded;
 
         public MissionOutcome Outcome { get; private set; } = MissionOutcome.InProgress;
+        /// <summary>Pourquoi la mission s'est terminée (None tant qu'elle dure).</summary>
+        public MissionEndReason EndReason { get; private set; }
+        /// <summary>Type de la mission, donné par le constructeur de la carte (étape 40d).</summary>
+        public MissionType Type { get; private set; } = MissionType.Elimination;
+        public bool IsObjectiveDone { get; private set; }
+        public bool IsObjectiveFailed { get; private set; }
+
+        /// <summary>Vrai si la mission s'est terminée sans aucun ennemi debout : on peut ramasser leurs armes.</summary>
+        public bool IsZoneSecured => Outcome != MissionOutcome.InProgress && finalStatus.SoldiersInField > 0 && finalStatus.EnemiesAlive <= 0;
 
         /// <summary>Réglage appliqué par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(TurnManager turns)
         {
             turnManager = turns;
+        }
+
+        /// <summary>Type de la mission et zone d'arrivée (vrai si le personnage s'y trouve), donnés au lancement (étape 40d).</summary>
+        public void SetMission(MissionType type, Func<Unit, bool> arrivalZone)
+        {
+            Type = type;
+            isInArrivalZone = arrivalZone;
+        }
+
+        /// <summary>L'objectif est atteint (artefact ou prisonnier rentré, générateur détruit).</summary>
+        public void MarkObjectiveDone()
+        {
+            if (!IsObjectiveDone && !IsObjectiveFailed)
+            {
+                IsObjectiveDone = true;
+                Evaluate();
+            }
+        }
+
+        /// <summary>L'objectif est perdu : la mission continue tant que l'escouade n'est pas rentrée.</summary>
+        public void MarkObjectiveFailed()
+        {
+            if (!IsObjectiveDone && !IsObjectiveFailed)
+            {
+                IsObjectiveFailed = true;
+                Evaluate();
+            }
+        }
+
+        /// <summary>Soldat à terre à la fin de la mission : ramené à la base, ou perdu (MissionRules.IsDownedSoldierSaved).</summary>
+        public bool IsDownedSoldierSaved(Unit unit)
+        {
+            return MissionRules.IsDownedSoldierSaved(finalStatus, isInArrivalZone != null && isInArrivalZone(unit));
+        }
+
+        /// <summary>État de la mission en ce moment.</summary>
+        public MissionStatus GetStatus()
+        {
+            var status = new MissionStatus { Type = Type, ObjectiveDone = IsObjectiveDone, ObjectiveFailed = IsObjectiveFailed };
+            foreach (Unit unit in players)
+            {
+                if (unit == null)
+                {
+                    continue;
+                }
+                if (unit.IsEvacuated)
+                {
+                    status.Evacuated++;
+                }
+                else if (!unit.IsCaptive && IsStanding(unit))
+                {
+                    status.SoldiersInField++;
+                }
+            }
+            foreach (Unit unit in enemies)
+            {
+                if (unit != null && IsStanding(unit))
+                {
+                    status.EnemiesAlive++;
+                }
+            }
+            return status;
         }
 
         private void Awake()
@@ -53,20 +128,37 @@ namespace DoorToHeaven.Combat
                     continue;
                 }
 
-                (unit.Team == UnitTeam.Enemy ? enemies : players).Add(health);
+                (unit.Team == UnitTeam.Enemy ? enemies : players).Add(unit);
                 health.Died += OnUnitDied;
+                unit.Evacuated += OnUnitChanged;
             }
-            Debug.Log(LogPrefix + $"Mission : {players.Count} soldats contre {enemies.Count} ennemis.", this);
+            Debug.Log(LogPrefix + $"Mission ({MissionTypeRules.GetName(Type)}) : {players.Count} soldats contre {enemies.Count} ennemis.", this);
         }
 
         private void OnDestroy()
         {
-            foreach (Health health in players) if (health != null) health.Died -= OnUnitDied;
-            foreach (Health health in enemies) if (health != null) health.Died -= OnUnitDied;
+            Unsubscribe(players);
+            Unsubscribe(enemies);
+        }
+
+        private void Unsubscribe(List<Unit> units)
+        {
+            foreach (Unit unit in units)
+            {
+                if (unit != null)
+                {
+                    unit.GetComponent<Health>().Died -= OnUnitDied;
+                    unit.Evacuated -= OnUnitChanged;
+                }
+            }
         }
 
         private void Update()
         {
+            if (endTurnsPending)
+            {
+                EndTurns();
+            }
             if (resultTimeLeft < 0f)
             {
                 return;
@@ -79,38 +171,47 @@ namespace DoorToHeaven.Combat
             }
         }
 
-        private void OnUnitDied(Health health)
+        private void OnUnitDied(Health health) => Evaluate();
+
+        private void OnUnitChanged(Unit unit) => Evaluate();
+
+        private void Evaluate()
         {
             if (Outcome != MissionOutcome.InProgress)
             {
                 return;
             }
 
-            Outcome = MissionRules.Evaluate(CountAlive(players), CountAlive(enemies));
+            MissionStatus status = GetStatus();
+            Outcome = MissionRules.Evaluate(status, out MissionEndReason reason);
             if (Outcome == MissionOutcome.InProgress)
             {
                 return;
             }
 
-            Debug.Log(LogPrefix + (Outcome == MissionOutcome.Victory ? "Victoire !" : "Défaite."), this);
-            if (turnManager != null)
+            finalStatus = status;
+            EndReason = reason;
+            Debug.Log(LogPrefix + (Outcome == MissionOutcome.Victory ? "Victoire !" : "Défaite.") + $" ({reason})", this);
+            resultTimeLeft = resultDelay;
+            EndTurns();
+        }
+
+        /// <summary>
+        /// Arrête les tours. Si la mission se termine pendant un changement de camp (explosion de la charge à la fin du tour),
+        /// l'arrêt attend l'image suivante : tous les systèmes ont d'abord reçu l'annonce en cours.
+        /// </summary>
+        private void EndTurns()
+        {
+            endTurnsPending = turnManager != null && turnManager.IsChangingPhase;
+            if (turnManager != null && !endTurnsPending)
             {
                 turnManager.EndMission();
             }
-            resultTimeLeft = resultDelay;
         }
 
-        private static int CountAlive(List<Health> team)
+        private static bool IsStanding(Unit unit)
         {
-            int alive = 0;
-            foreach (Health health in team)
-            {
-                if (health != null && !health.IsDead)
-                {
-                    alive++;
-                }
-            }
-            return alive;
+            return !unit.IsEliminated && !(unit.TryGetComponent(out Health health) && health.IsDead);
         }
     }
 }

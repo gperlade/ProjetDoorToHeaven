@@ -1361,6 +1361,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Interact",
+                    "type": "Button",
+                    "id": "5c1f0d5e-9a0b-4a53-8f6d-2b7c41e0d3a9",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Skill2",
                     "type": "Button",
                     "id": "14f40518-ad9b-4e16-b88e-f21178972790",
@@ -1663,6 +1672,28 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "Stabilize",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e3a6b7a2-6d2c-4d0c-9c1e-74f0a5b8d611",
+                    "path": "<Keyboard>/0",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "Interact",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "b8f24c17-0f5e-4c7a-a5a4-1d9b62c3e702",
+                    "path": "<Keyboard>/numpad0",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "Interact",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

@@ -1,0 +1,103 @@
+using System;
+using System.Collections.Generic;
+using DoorToHeaven.Combat;
+using DoorToHeaven.Maps;
+
+namespace DoorToHeaven.Campaign
+{
+    /// <summary>Réglages des récompenses d'objectif (étape 40d), créés par CampaignSettings.RewardRules.</summary>
+    public sealed class MissionRewardRules
+    {
+        public static readonly MissionRewardRules Default = new MissionRewardRules(40000, 50000, 3);
+
+        public MissionRewardRules(long recoveryMoney, long sabotageMoney, int sabotageConfidence)
+        {
+            RecoveryMoney = recoveryMoney;
+            SabotageMoney = sabotageMoney;
+            SabotageConfidence = sabotageConfidence;
+        }
+
+        /// <summary>Prime de recherche pour un artefact rapporté (en plus de l'adresse qu'il contient).</summary>
+        public long RecoveryMoney { get; }
+        /// <summary>Prime pour un générateur détruit, et confiance en plus de celle d'une victoire.</summary>
+        public long SabotageMoney { get; }
+        public int SabotageConfidence { get; }
+    }
+
+    /// <summary>Prisonnier sauvé (étape 40d) : il rejoint la base.</summary>
+    [Serializable]
+    public sealed class RescuedPrisoner
+    {
+        public string name = string.Empty;
+        public string classId = string.Empty;
+        public string nationality = string.Empty;
+        public string formerGod = string.Empty;
+
+        /// <summary>JsonUtility recrée un objet vide à la place de null.</summary>
+        public bool IsValid => !string.IsNullOrEmpty(name);
+    }
+
+    /// <summary>
+    /// Récompenses d'une mission réussie selon son type (étape 40d, logique pure testée) :
+    /// récupération — une nouvelle adresse de la porte et une prime ; sauvetage — le prisonnier devient un soldat de la base ;
+    /// sabotage — une prime et plus de confiance. L'élimination garde les armes récupérées sur les ennemis (étape 38).
+    /// </summary>
+    public static class MissionRewards
+    {
+        public static void Apply(CampaignState state, MissionReport report, MissionRewardRules rules, DiscoveryRules discovery, Random random = null)
+        {
+            if (state == null || report == null || !report.victory)
+            {
+                return;
+            }
+            rules ??= MissionRewardRules.Default;
+            switch (report.missionType)
+            {
+                case MissionType.Recovery:
+                    report.rewardMoney = rules.RecoveryMoney;
+                    if (discovery != null)
+                    {
+                        DiscoveredAddress address = CampaignDiscovery.CreateAddress(state, discovery, random);
+                        state.discoveredAddresses ??= new List<DiscoveredAddress>();
+                        state.discoveredAddresses.Add(address);
+                        report.rewardAddress = address.designation;
+                    }
+                    break;
+                case MissionType.Rescue:
+                    if (report.rescued != null && report.rescued.IsValid)
+                    {
+                        CampaignRules.AddSoldier(state, report.rescued.name, report.rescued.classId, report.rescued.nationality,
+                            report.rescued.formerGod);
+                    }
+                    break;
+                case MissionType.Sabotage:
+                    report.rewardMoney = rules.SabotageMoney;
+                    state.confidence = Math.Clamp(state.confidence + rules.SabotageConfidence, 0, 100);
+                    break;
+            }
+            state.budget += report.rewardMoney;
+        }
+
+        /// <summary>Ligne du rapport : « Artefact rapporté : adresse G4K-731, prime de 40 000 $ ». Vide sans récompense d'objectif.</summary>
+        public static string Format(MissionReport report)
+        {
+            if (report == null || !report.victory)
+            {
+                return string.Empty;
+            }
+            string money = report.rewardMoney > 0 ? $"prime de {CampaignRules.FormatBudget(report.rewardMoney)}" : string.Empty;
+            switch (report.missionType)
+            {
+                case MissionType.Recovery:
+                    string address = string.IsNullOrEmpty(report.rewardAddress) ? string.Empty : $"adresse {report.rewardAddress}";
+                    return "Artefact étudié : " + string.Join(", ", Array.FindAll(new[] { address, money }, part => part.Length > 0));
+                case MissionType.Rescue:
+                    return report.rescued != null && report.rescued.IsValid ? $"{report.rescued.name} rejoint la base." : string.Empty;
+                case MissionType.Sabotage:
+                    return money.Length > 0 ? "Générateur détruit : " + money : string.Empty;
+                default:
+                    return string.Empty;
+            }
+        }
+    }
+}

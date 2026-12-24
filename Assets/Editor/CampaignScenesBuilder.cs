@@ -283,17 +283,17 @@ namespace DoorToHeaven.EditorTools
             settings.SetDestinations(new[]
             {
                 GetOrCreateDestination("G3X-219", "Forêt tempérée autour d'un ancien poste avancé. Les relevés de la sonde montrent des gardes qui patrouillent près de la porte.",
-                    new[] { 30, 12, 25, 4, 33, 17 }),
+                    new[] { 30, 12, 25, 4, 33, 17 }, MissionType.Elimination),
                 GetOrCreateDestination("G2R-604", "Toundra enneigée et brumeuse. Des ruines couvertes d'inscriptions inconnues, surveillées par une petite garnison.",
-                    new[] { 19, 6, 28, 36, 11, 22 }),
+                    new[] { 19, 6, 28, 36, 11, 22 }, MissionType.Rescue),
                 GetOrCreateDestination("G5C-118", "Désert de sable ; relevés d'énergie anormaux au nord de la porte. Présence ennemie probable.",
-                    new[] { 39, 14, 3, 26, 31, 8 })
+                    new[] { 39, 14, 3, 26, 31, 8 }, MissionType.Recovery)
             });
             EditorUtility.SetDirty(settings);
             AssetDatabase.SaveAssets();
         }
 
-        private static GateDestination GetOrCreateDestination(string designation, string description, int[] address)
+        private static GateDestination GetOrCreateDestination(string designation, string description, int[] address, MissionType firstMission)
         {
             string path = DestinationsFolder + "/Destination_" + designation + ".asset";
             var destination = AssetDatabase.LoadAssetAtPath<GateDestination>(path);
@@ -303,6 +303,7 @@ namespace DoorToHeaven.EditorTools
             }
             destination = ScriptableObject.CreateInstance<GateDestination>();
             destination.Configure(designation, description, address, string.Empty);
+            destination.SetFirstMission(firstMission); // étape 40d
             AssetDatabase.CreateAsset(destination, path);
             Debug.Log(LogPrefix + "Destination créée : " + path);
             return destination;

@@ -1,0 +1,197 @@
+using DoorToHeaven.Combat;
+using DoorToHeaven.Core;
+using DoorToHeaven.Maps;
+using DoorToHeaven.Objectives;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace DoorToHeaven.UI
+{
+    /// <summary>
+    /// Panneau OBJECTIF (étape 40d), placé sur le Canvas "TacticalHud" : type de mission, consigne du moment, tours restants
+    /// (en rouge pour les deux derniers) et état de la porte ; repères au-dessus de l'objectif et de la sortie, gardés au bord de l'écran
+    /// quand ils sont hors champ. Mis à jour aux changements de tour et d'état.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class ObjectiveHud : MonoBehaviour
+    {
+        /// <summary>Tours restants à partir desquels le compte s'affiche en rouge.</summary>
+        public const int UrgentTurns = 2;
+
+        [SerializeField] private MissionMapBuilder map;
+        [SerializeField] private MissionController mission;
+        [SerializeField] private ExtractionController extraction;
+        [SerializeField] private TurnManager turnManager;
+        [SerializeField] private Text titleLabel;
+        [SerializeField] private Text bodyLabel;
+        [Tooltip("Repères (textes du Canvas) de l'objectif et de la sortie.")]
+        [SerializeField] private Text objectiveMarker;
+        [SerializeField] private Text exitMarker;
+        [Tooltip("Marge des repères au bord de l'écran, en pixels.")]
+        [SerializeField, Min(0f)] private float screenMargin = 70f;
+
+        private MissionObjective objective;
+        private Camera mainCamera;
+
+        /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
+        public void Configure(MissionMapBuilder mapBuilder, MissionController missionController, ExtractionController extractionController,
+            TurnManager turns, Text title, Text body, Text objectiveLabel, Text exitLabel)
+        {
+            map = mapBuilder;
+            mission = missionController;
+            extraction = extractionController;
+            turnManager = turns;
+            titleLabel = title;
+            bodyLabel = body;
+            objectiveMarker = objectiveLabel;
+            exitMarker = exitLabel;
+        }
+
+        /// <summary>« Tours restants : 5 », « DERNIER TOUR » (rouge), vide sans limite.</summary>
+        public static string FormatTurnsLeft(int turnsLeft)
+        {
+            if (turnsLeft <= 0)
+            {
+                return string.Empty;
+            }
+            string text = turnsLeft == 1 ? "DERNIER TOUR" : $"Tours restants : {turnsLeft}";
+            return turnsLeft <= UrgentTurns ? $"<color=#FF6A55><b>{text}</b></color>" : $"<b>{text}</b>";
+        }
+
+        /// <summary>État de la porte : comment rentrer.</summary>
+        public static string FormatGate(bool hasGate, bool open)
+        {
+            if (!hasGate)
+            {
+                return string.Empty;
+            }
+            return open ? "<color=#7FC4FF>Porte ouverte : la zone bleue permet de rentrer.</color>"
+                : "<color=#9AA4AE>Porte fermée : le DHD la rouvre pour rentrer.</color>";
+        }
+
+        private void Awake()
+        {
+            SetActive(objectiveMarker, false);
+            SetActive(exitMarker, false);
+        }
+
+        // Start : la carte et l'objectif ont été créés dans l'Awake de MissionMapBuilder.
+        private void Start()
+        {
+            if (map == null)
+            {
+                map = FindAnyObjectByType<MissionMapBuilder>();
+            }
+            objective = map != null ? map.Objective : null;
+            if (objective != null)
+            {
+                objective.Changed += Refresh;
+            }
+            if (extraction != null)
+            {
+                extraction.GateOpened += Refresh;
+            }
+            if (turnManager != null)
+            {
+                turnManager.PhaseChanged += OnPhaseChanged;
+            }
+            Refresh();
+        }
+
+        private void OnDestroy()
+        {
+            if (objective != null)
+            {
+                objective.Changed -= Refresh;
+            }
+            if (extraction != null)
+            {
+                extraction.GateOpened -= Refresh;
+            }
+            if (turnManager != null)
+            {
+                turnManager.PhaseChanged -= OnPhaseChanged;
+            }
+        }
+
+        private void OnPhaseChanged(TurnPhase phase) => Refresh();
+
+        private void Refresh()
+        {
+            MissionType type = mission != null ? mission.Type : MissionType.Elimination;
+            if (titleLabel != null)
+            {
+                titleLabel.text = MissionTypeRules.GetName(type).ToUpperInvariant();
+            }
+            if (bodyLabel == null)
+            {
+                return;
+            }
+            string text = objective != null ? objective.Describe() : MissionTypeRules.GetBriefing(type);
+            string turns = objective != null ? FormatTurnsLeft(objective.TurnsLeft) : string.Empty;
+            string gate = extraction != null ? FormatGate(extraction.HasGate, extraction.IsGateOpen) : string.Empty;
+            bodyLabel.text = text + (turns.Length > 0 ? "\n" + turns : string.Empty) + (gate.Length > 0 ? "\n" + gate : string.Empty);
+        }
+
+        private void LateUpdate()
+        {
+            if (mainCamera == null)
+            {
+                mainCamera = Camera.main;
+            }
+            bool playing = mission == null || mission.Outcome == MissionOutcome.InProgress;
+            string objectiveText = playing && objective != null ? objective.MarkerText : string.Empty;
+            Place(objectiveMarker, objectiveText, objective != null ? objective.MarkerPosition : Vector3.zero);
+
+            // La sortie n'est signalée que lorsqu'il est temps de rentrer, ou une fois la porte ouverte.
+            bool showExit = playing && extraction != null && extraction.HasGate
+                && (extraction.IsGateOpen || (objective != null && objective.ShouldLeave));
+            string exitText = !showExit ? string.Empty : extraction.IsGateOpen ? "PORTE" : "DHD";
+            Vector3 exitPosition = !showExit ? Vector3.zero
+                : extraction.IsGateOpen ? extraction.GatePosition + Vector3.up * 6.5f : extraction.DialPosition + Vector3.up * 1.8f;
+            Place(exitMarker, exitText, exitPosition);
+        }
+
+        /// <summary>Texte au-dessus d'un point de la scène ; hors champ, il reste au bord de l'écran, du bon côté.</summary>
+        private void Place(Text marker, string text, Vector3 worldPosition)
+        {
+            bool visible = marker != null && mainCamera != null && !string.IsNullOrEmpty(text);
+            SetActive(marker, visible);
+            if (!visible)
+            {
+                return;
+            }
+            Vector3 screen = mainCamera.WorldToScreenPoint(worldPosition);
+            Vector2 clamped = ClampToScreen(screen, Screen.width, Screen.height, screenMargin);
+            marker.rectTransform.position = new Vector3(clamped.x, clamped.y, 0f);
+            string shown = text + "\n▼";
+            if (marker.text != shown)
+            {
+                marker.text = shown;
+            }
+        }
+
+        /// <summary>
+        /// Ramène un point projeté dans l'écran, avec une marge. Derrière la caméra (z négatif), la projection est inversée :
+        /// le point est retourné puis poussé au bord bas de l'écran.
+        /// </summary>
+        public static Vector2 ClampToScreen(Vector3 screen, float width, float height, float margin)
+        {
+            if (screen.z < 0f)
+            {
+                screen.x = width - screen.x;
+                screen.y = 0f;
+            }
+            return new Vector2(Mathf.Clamp(screen.x, margin, Mathf.Max(margin, width - margin)),
+                Mathf.Clamp(screen.y, margin, Mathf.Max(margin, height - margin)));
+        }
+
+        private static void SetActive(Text target, bool active)
+        {
+            if (target != null && target.gameObject.activeSelf != active)
+            {
+                target.gameObject.SetActive(active);
+            }
+        }
+    }
+}

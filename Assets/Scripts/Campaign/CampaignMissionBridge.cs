@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
+using DoorToHeaven.Objectives;
 using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
 using UnityEngine;
@@ -235,6 +236,23 @@ namespace DoorToHeaven.Campaign
             }
         }
 
+        /// <summary>Prisonnier sauvé (étape 40d) : rentré par la porte, ou encore en vie quand la zone est sécurisée.</summary>
+        private static void CollectRescuedPrisoner(MissionReport report)
+        {
+            CaptiveObjective rescue = report.victory ? FindAnyObjectByType<CaptiveObjective>() : null;
+            if (rescue == null || rescue.Identity == null || rescue.IsLost)
+            {
+                return;
+            }
+            report.rescued = new RescuedPrisoner
+            {
+                name = rescue.Identity.Name,
+                classId = rescue.Identity.ClassId,
+                nationality = rescue.Identity.Nationality,
+                formerGod = rescue.Identity.FormerGod
+            };
+        }
+
         /// <summary>Retour à la base (bouton de l'écran de fin de mission).</summary>
         public void ReturnToBase()
         {
@@ -256,13 +274,16 @@ namespace DoorToHeaven.Campaign
             {
                 victory = outcome == MissionOutcome.Victory,
                 turns = turnManager != null ? turnManager.TurnNumber : 0,
-                destination = CampaignSession.PendingDestination
+                destination = CampaignSession.PendingDestination,
+                missionType = mission.Type,
+                endReason = mission.EndReason
             };
             report.sentSoldierIds.AddRange(sentIds);
-            if (report.victory)
+            if (report.victory && mission.IsZoneSecured)
             {
-                CollectRecoveredWeapons(report);
+                CollectRecoveredWeapons(report); // rentrés par la porte sous le feu : personne n'a ramassé les armes
             }
+            CollectRescuedPrisoner(report);
             Dictionary<Unit, int> kills = CountKills();
             foreach (KeyValuePair<Unit, int> pair in soldierIds)
             {
@@ -293,13 +314,13 @@ namespace DoorToHeaven.Campaign
             }
 
             if (!CampaignSession.CompleteMission(report, settings.MissionDurationDays, settings.FundingRules, settings.MedicalRules,
-                settings.ProgressionRules, settings.DiscoveryRules))
+                settings.ProgressionRules, settings.DiscoveryRules, settings.RewardRules))
             {
                 return;
             }
 
             // Sauvegarde automatique « Retour de mission » (étape 36) ; en Ironman, quitter maintenant ne permet pas d'annuler les pertes.
-            if (!CampaignSession.Checkpoint(SaveTrigger.MissionEnd, settings, (report.victory ? "Victoire" : "Défaite")
+            if (!CampaignSession.Checkpoint(SaveTrigger.MissionEnd, settings, (report.victory ? "Victoire" : report.endReason == MissionEndReason.Withdrawn ? "Repli" : "Défaite")
                 + (string.IsNullOrEmpty(report.destination) ? string.Empty : " (" + report.destination + ")")))
             {
                 Debug.LogWarning(LogPrefix + "La sauvegarde du retour de mission a échoué.", this);

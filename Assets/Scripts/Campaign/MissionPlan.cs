@@ -39,24 +39,24 @@ namespace DoorToHeaven.Campaign
         public const string DefaultEnvironment = EnvironmentChoice.Forest;
 
         /// <summary>
-        /// Mission vers cette destination : élimination (les autres types de mission viendront ensuite), ou carte de test.
+        /// Mission vers cette destination, du type donné (étape 40d : MissionAssignment), ou carte de test (élimination).
         /// Étape 40c : l'environnement et ses particularités viennent de la description de l'adresse (EnvironmentResolver),
         /// le moment de la journée est tiré d'après la graine. La carte de test reste en forêt, de jour.
         /// </summary>
-        public static MissionPlan CreatePlan(IGateDestination destination, bool testMap, int seed)
+        public static MissionPlan CreatePlan(IGateDestination destination, bool testMap, int seed, MissionType type = MissionType.Elimination)
         {
-            return CreatePlanFromDescription(destination?.Description, testMap, seed);
+            return CreatePlanFromDescription(destination?.Description, testMap, seed, type);
         }
 
         /// <summary>Mission d'après la seule description de l'adresse (scène lancée hors campagne, tests).</summary>
-        public static MissionPlan CreatePlanFromDescription(string description, bool testMap, int seed)
+        public static MissionPlan CreatePlanFromDescription(string description, bool testMap, int seed, MissionType type = MissionType.Elimination)
         {
             int planSeed = testMap ? 0 : (seed != 0 ? seed : 1);
             EnvironmentChoice choice = testMap ? EnvironmentChoice.Default : EnvironmentResolver.Resolve(description);
             return new MissionPlan
             {
                 seed = planSeed,
-                type = MissionType.Elimination,
+                type = testMap ? MissionType.Elimination : type, // la carte de test n'a ni porte ni objectif
                 environmentId = choice.EnvironmentId,
                 testMap = testMap,
                 terrain = choice.Terrain,

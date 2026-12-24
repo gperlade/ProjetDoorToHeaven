@@ -96,7 +96,7 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 
 ## Actions possibles
 
-- Se déplacer (1 point, ou 2 en sprint), tirer (1 point), se mettre en vigilance (touche 2, tous les points restants), se mettre à l'abri (touche 3, tous les points restants). Recharger (touche 4) et lancer une grenade (touche 5) : voir la section « Arsenal » (phase 6). Compétences propres à chaque classe : voir « Classes et compétences » (phase 7).
+- Se déplacer (1 point, ou 2 en sprint), tirer (1 point), se mettre en vigilance (touche 2, tous les points restants), se mettre à l'abri (touche 3, tous les points restants). Recharger (touche 4) et lancer une grenade (touche 5) : voir la section « Arsenal » (phase 6). Compétences propres à chaque classe : voir « Classes et compétences » (phase 7). Interagir avec un objectif, le DHD ou la porte (touche 0, 1 point) : voir « Types de missions » (étape 40d).
 
 ## Combat (validé le 2026-12-21)
 
@@ -176,6 +176,7 @@ Le joueur commande une escouade de soldats en mission. Il doit utiliser intellig
 
 - Victoire : tous les ennemis sont éliminés.
 - Défaite : tous les soldats sont éliminés.
+- Depuis l'étape 40d, la fin dépend du type de mission et l'escouade peut rentrer par la porte : voir « Types de missions ».
 - Un message s'affiche avec un bouton « Recommencer ».
 
 ### Plus tard
@@ -912,7 +913,7 @@ Choix du Game Director (2026-12-24) :
 - **Porte des étoiles sur la carte** : l'escouade arrive par la porte (zone d'arrivée devant elle) et, selon le type de mission, y revient pour repartir.
 - **Types de missions** : **Élimination** (étape 40a) ; **Récupération** (rapporter un artefact à la porte), **Sauvetage** (escorter un prisonnier jusqu'à la porte) et **Sabotage**, à l'étape 40d. **Défense** : plus tard. Reconnaissance : non retenue.
 - **Fin de mission** : elle dépend du type. Une **limite de tours** seulement pour certains types (sabotage, sauvetage…).
-- **Fenêtre de la porte** : elle indiquera le type de mission et l'environnement, pas la difficulté (étape 40d).
+- **Fenêtre de la porte** : elle indique le type de mission et l'environnement, pas la difficulté (étape 40d, voir « Types de missions »).
 - **Difficulté** : elle suivra l'avancement de la campagne, avec un choix d'ennemis qui s'élargit au fil du temps (étape 40e).
 - **Mission de test** : 4e choix de la fenêtre de la porte (TEST), sur la carte faite à la main ForestTest ; elle sera retirée plus tard.
 
@@ -1060,11 +1061,56 @@ Choix du Game Director (2026-12-24) :
   - la nuit limite aussi la portée des tirs à 14 cases, pour les deux camps ;
   - dans un canyon, les hauteurs isolées reçoivent une rampe au lieu d'être aplanies.
 
+### Types de missions (étape 40d, mise en place le 2026-12-24 ; à valider)
+
+Étape faite pendant la session de travail autonome : les choix ci-dessous ont été pris par le développeur, sur le modèle de XCOM et de Stargate, à partir des réponses du Game Director du 2026-12-24.
+
+| Type | But | Limite de tours | Récompense |
+|---|---|---|---|
+| **Élimination** | éliminer tous les ennemis | non | les armes des ennemis |
+| **Récupération** | prendre l'artefact et le rapporter par la porte | non | une nouvelle adresse et 40 000 $ |
+| **Sauvetage** | libérer le prisonnier et le ramener par la porte | oui, jusqu'à sa libération | le prisonnier rejoint la base |
+| **Sabotage** | poser une charge sur le générateur ennemi | oui, jusqu'à la pose | 50 000 $ et +3 de confiance |
+
+**Quelle mission à quelle adresse**
+- Chaque adresse propose un type de mission, toujours le même tant qu'elle n'a pas été visitée. Après chaque mission, un autre tirage est fait. Chances : élimination 4 sur 10, les trois autres 2 sur 10 chacune.
+- Premières missions des destinations de départ : **G3X-219** élimination, **G5C-118** récupération, **G2R-604** sauvetage. La destination TEST reste une élimination.
+- La fenêtre de la porte et la préparation de l'équipe indiquent le type de mission, son but et l'environnement (« Forêt (mares, brume) »), jamais la difficulté.
+- Le site dépend aussi de la mission : l'artefact est plus souvent dans un temple, le prisonnier dans un camp jaffa, le générateur dans un camp jaffa ou un temple.
+
+**Interagir (touche 0, bouton bleu au-dessus de FIN DE TOUR)**
+- Le bouton n'apparaît que si le soldat sélectionné est à côté de quelque chose (8 cases autour ; pas à travers un mur, une fenêtre ou une porte fermée). Il coûte **1 point d'action**.
+- PRENDRE L'ARTEFACT, LIBÉRER LE PRISONNIER, POSER LA CHARGE, COMPOSER LA PORTE (à côté du DHD), PASSER LA PORTE (dans la zone d'arrivée, porte ouverte).
+
+**Repartir par la porte**
+- La porte se ferme au début de la mission. Un soldat la rouvre au DHD ; elle reste ouverte ensuite, et la zone d'arrivée est affichée en bleu.
+- Chaque soldat passe la porte un par un. Il quitte la carte et ne revient pas (vignette « RENTRÉ »).
+- On peut repartir à tout moment, dans toutes les missions. Sans l'objectif, c'est un **repli** : la mission est perdue, mais la baisse de confiance est deux fois plus faible que pour une défaite.
+- Un soldat à terre est sauvé s'il est dans la zone d'arrivée quand le dernier soldat part. Ailleurs, il est laissé derrière et perdu.
+
+**Récupération** : l'artefact est sur un socle (couverture partielle), le plus souvent dans un bâtiment du site. Son porteur se bat normalement. S'il tombe, l'artefact reste sur sa case et un autre soldat peut le reprendre.
+
+**Sauvetage** : le prisonnier est enfermé dans une cage. Avant sa libération, il n'est ni visé ni blessé. Ensuite le joueur le commande comme un soldat (arme de poing, pas de grenade). Environ une fois sur deux, c'est un Jaffa rebelle. S'il meurt, la mission est perdue. S'il rentre, il s'ajoute au personnel de la base, gratuitement.
+
+**Sabotage** : le générateur est une couverture totale. La charge explose à la fin du tour suivant : 6 dégâts, 3 cases autour, pour tout le monde.
+
+**Limite de tours** : 4 tours, plus 1 par tranche de 6 cases entre l'arrivée et l'objectif ; de 8 à 14 tours. Une fois la limite passée, le prisonnier est emmené ou le générateur évacué : l'objectif est perdu, il ne reste qu'à rentrer.
+
+**Fin de mission**
+- **Victoire** : tous les soldats encore debout sont rentrés avec l'objectif, ou tous les ennemis sont éliminés (l'objectif est alors acquis, sauf s'il était déjà perdu).
+- **Repli** : tous les soldats debout sont rentrés sans l'objectif.
+- **Défaite** : plus aucun soldat debout, ou objectif perdu.
+- Les armes des ennemis ne sont récupérées que si la zone est sécurisée (tous les ennemis éliminés).
+
+**Affichage** : un panneau en haut à droite rappelle la mission, l'objectif et les tours restants (« DERNIER TOUR » en rouge). Un repère à l'écran indique l'objectif et, quand elle sert, la porte ; il reste au bord de l'écran quand sa cible est hors de vue.
+
+- Limites : l'artefact, le générateur et la cage sont des formes simples ; on ne peut pas porter un soldat à terre ; la composition au DHD n'est pas animée.
+
 ## Interface
 
 - Informations affichées : nom du soldat sélectionné, ses points d'action restants, numéro du tour, bouton « Fin de tour ».
 - Disposition : « TOUR N » en haut au centre ; nom du soldat (dans sa couleur), « Points d'action : X/2 » et « Munitions : X/4 » en bas à gauche ; bouton « FIN DE TOUR (Entrée) » en bas à droite.
-- Actions : une ligne de boutons en bas au centre, dans l'ordre de leurs touches : TIRER (1), VIGILANCE (2), ABRI (3), RECHARGER (4), GRENADE (5), puis la compétence de la classe (6), STABILISER (7) quand un soldat est à terre, la compétence de spécialisation (8) à partir du 4e grade (étape 37), et CORPS À CORPS (9) quand un ennemi visible est au contact (étape 38). Un bouton indisponible pour le soldat (RECHARGER avec la lance Jaffa) est caché sans laisser de trou. Texte réduit en attendant des icônes (validé le 2026-12-22). Les panneaux d'aide (visée, vigilance, grenade) s'affichent juste au-dessus.
+- Actions : une ligne de boutons en bas au centre, dans l'ordre de leurs touches : TIRER (1), VIGILANCE (2), ABRI (3), RECHARGER (4), GRENADE (5), puis la compétence de la classe (6), STABILISER (7) quand un soldat est à terre, la compétence de spécialisation (8) à partir du 4e grade (étape 37), et CORPS À CORPS (9) quand un ennemi visible est au contact (étape 38). STABILISER, CORPS À CORPS et l'action du moment (0 : prendre, libérer, composer la porte…, étape 40d) sont empilées au-dessus de FIN DE TOUR. Un bouton indisponible pour le soldat (RECHARGER avec la lance Jaffa) est caché sans laisser de trou. Texte réduit en attendant des icônes (validé le 2026-12-22). Les panneaux d'aide (visée, vigilance, grenade) s'affichent juste au-dessus.
 - Liste des personnages (validé le 2026-12-22) : en haut à gauche, une vignette carrée par soldat, dans l'ordre de la touche Tab. Chaque vignette n'affiche qu'une icône : le portrait du soldat (à venir) ou, en attendant, l'initiale de son nom. Fond neutre ; contour cyan lumineux autour du soldat sélectionné. Un clic sélectionne le soldat (la caméra se centre sur lui), y compris pendant le tour ennemi et le déploiement. Un soldat éliminé garde sa vignette, grisée avec la mention « ÉLIMINÉ », et n'est plus cliquable. Pas de nouveau raccourci (Tab suffit).
 - Fenêtre de détail (validé le 2026-12-22) : touche **F1**, fenêtre au milieu de l'écran.
   - Personnage affiché : la cible choisie en visée, sinon le garde sélectionné, sinon le soldat sélectionné. Disponible pendant le tour du joueur et le déploiement ; elle se ferme si la phase change.

@@ -1,0 +1,131 @@
+using System;
+
+namespace DoorToHeaven.Maps
+{
+    /// <summary>Type de mission (étapes 40 et 40d). L'ordre est sauvegardé : ne jamais renuméroter.</summary>
+    public enum MissionType
+    {
+        /// <summary>Éliminer tous les ennemis.</summary>
+        [UnityEngine.InspectorName("Élimination")] Elimination = 0,
+        /// <summary>Prendre un artefact dans le site et le rapporter par la porte.</summary>
+        [UnityEngine.InspectorName("Récupération")] Recovery = 1,
+        /// <summary>Libérer un prisonnier avant son transfert et le ramener par la porte.</summary>
+        [UnityEngine.InspectorName("Sauvetage")] Rescue = 2,
+        /// <summary>Poser une charge sur un générateur ennemi avant son évacuation.</summary>
+        [UnityEngine.InspectorName("Sabotage")] Sabotage = 3
+    }
+
+    /// <summary>
+    /// Ce qui distingue les types de missions (étape 40d), sans Unity : noms et textes, objet posé sur la carte,
+    /// limite de tours, sites où l'objectif se trouve le plus souvent.
+    /// </summary>
+    public static class MissionTypeRules
+    {
+        /// <summary>Tours accordés en plus du trajet, pour une mission à limite de tours.</summary>
+        public const int BaseTurns = 4;
+        /// <summary>Cases parcourues par tour dans le calcul de la limite (un soldat prudent, qui garde son 2e point d'action).</summary>
+        public const int CellsPerTurn = 6;
+        /// <summary>Bornes de la limite de tours.</summary>
+        public const int MinTurns = 8;
+        public const int MaxTurns = 14;
+
+        public static readonly MissionType[] All =
+            { MissionType.Elimination, MissionType.Recovery, MissionType.Rescue, MissionType.Sabotage };
+
+        /// <summary>Nom affiché : « Récupération ».</summary>
+        public static string GetName(MissionType type)
+        {
+            switch (type)
+            {
+                case MissionType.Recovery: return "Récupération";
+                case MissionType.Rescue: return "Sauvetage";
+                case MissionType.Sabotage: return "Sabotage";
+                default: return "Élimination";
+            }
+        }
+
+        /// <summary>Consigne d'une phrase, affichée par la fenêtre de la porte.</summary>
+        public static string GetBriefing(MissionType type)
+        {
+            switch (type)
+            {
+                case MissionType.Recovery:
+                    return "Prendre l'artefact et le rapporter par la porte.";
+                case MissionType.Rescue:
+                    return "Libérer le prisonnier avant son transfert et le ramener par la porte.";
+                case MissionType.Sabotage:
+                    return "Faire sauter le générateur ennemi avant son évacuation.";
+                default:
+                    return "Éliminer tous les ennemis de la zone.";
+            }
+        }
+
+        /// <summary>Symbole de l'objectif dans le plan de la carte ('.' : pas d'objet, mission d'élimination).</summary>
+        public static char GetObjectiveSymbol(MissionType type)
+        {
+            switch (type)
+            {
+                case MissionType.Recovery: return MapLayout.ArtifactSymbol;
+                case MissionType.Rescue: return MapLayout.CaptiveSymbol;
+                case MissionType.Sabotage: return MapLayout.DeviceSymbol;
+                default: return MapLayout.EmptySymbol;
+            }
+        }
+
+        public static bool HasObjectiveObject(MissionType type) => GetObjectiveSymbol(type) != MapLayout.EmptySymbol;
+
+        /// <summary>Vrai si l'objectif doit être atteint avant un certain tour (sauvetage et sabotage, comme dans XCOM).</summary>
+        public static bool HasTurnLimit(MissionType type) => type == MissionType.Rescue || type == MissionType.Sabotage;
+
+        /// <summary>
+        /// Dernier tour pour libérer le prisonnier ou poser la charge (0 : pas de limite) : d'après la distance de marche
+        /// entre la zone d'arrivée et l'objectif, de 8 à 14 tours.
+        /// </summary>
+        public static int GetTurnLimit(MissionType type, int walkingDistance)
+        {
+            if (!HasTurnLimit(type))
+            {
+                return 0;
+            }
+            int travel = (Math.Max(0, walkingDistance) + CellsPerTurn - 1) / CellsPerTurn;
+            return Math.Max(MinTurns, Math.Min(MaxTurns, BaseTurns + travel));
+        }
+
+        /// <summary>
+        /// Importance d'une sorte de site pour ce type de mission : un artefact est plutôt dans un temple, un prisonnier
+        /// dans un camp ou un village, un générateur chez l'ennemi. 1 partout pour l'élimination (tirage inchangé).
+        /// </summary>
+        public static int GetSiteFactor(MissionType type, SiteKind site)
+        {
+            switch (type)
+            {
+                case MissionType.Recovery:
+                    return site == SiteKind.RuinedTemple || site == SiteKind.Temple ? 4 : 1;
+                case MissionType.Rescue:
+                    return site == SiteKind.JaffaCamp ? 4 : site == SiteKind.Village || site == SiteKind.Temple ? 2 : 1;
+                case MissionType.Sabotage:
+                    return site == SiteKind.JaffaCamp || site == SiteKind.Temple ? 3 : site == SiteKind.EarthOutpost ? 2 : 1;
+                default:
+                    return 1;
+            }
+        }
+
+        /// <summary>Chances de chaque sorte de site pour ce type (ordre de MissionMapRules.SiteKinds) ; élimination : inchangées.</summary>
+        public static int[] ApplySiteFactors(MissionType type, int[] weights)
+        {
+            if (type == MissionType.Elimination)
+            {
+                return weights;
+            }
+            var result = new int[MissionMapRules.SiteKinds.Length];
+            int total = 0;
+            for (int i = 0; i < result.Length; i++)
+            {
+                int weight = weights == null ? 1 : i < weights.Length ? Math.Max(0, weights[i]) : 0;
+                result[i] = weight * GetSiteFactor(type, MissionMapRules.SiteKinds[i]);
+                total += result[i];
+            }
+            return total > 0 ? result : weights;
+        }
+    }
+}

@@ -1,0 +1,115 @@
+using DoorToHeaven.Units;
+using UnityEngine;
+
+namespace DoorToHeaven.Objectives
+{
+    /// <summary>
+    /// Mission de récupération (étape 40d) : un artefact posé sur son socle. Un soldat voisin le prend (1 point d'action) et le porte ;
+    /// s'il tombe, l'artefact reste sur sa case et un autre soldat peut le reprendre. Objectif atteint quand le porteur passe la porte.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class ArtifactObjective : MissionObjective
+    {
+        [Tooltip("L'objet lui-même (le socle reste en place quand il est pris).")]
+        [SerializeField] private Transform artifact;
+
+        private Unit carrier;
+        private bool safe;
+
+        /// <summary>Soldat qui porte l'artefact (null : posé).</summary>
+        public Unit Carrier => carrier;
+        public bool IsSafe => safe;
+
+        public override bool IsTimed => false;
+        public override bool ShouldLeave => safe || carrier != null;
+        public override string Label => "PRENDRE L'ARTEFACT";
+        public override string MarkerText => safe ? string.Empty : "ARTEFACT";
+
+        public override Vector3 MarkerPosition => carrier != null
+            ? carrier.transform.position + Vector3.up * 2.5f
+            : (artifact != null ? artifact.position : transform.position) + Vector3.up * 0.8f;
+
+        /// <summary>Réglage appliqué par les outils d'éditeur (construction du modèle).</summary>
+        public void Configure(Transform artifactModel)
+        {
+            artifact = artifactModel;
+        }
+
+        public override string Describe()
+        {
+            if (safe)
+            {
+                return "Artefact en sûreté : rentrer par la porte.";
+            }
+            return carrier != null ? $"Rapporter l'artefact par la porte (porté par {carrier.DisplayName})." : "Prendre l'artefact.";
+        }
+
+        public override bool CanInteract(Unit unit)
+        {
+            return !safe && carrier == null && IsInReach(unit);
+        }
+
+        public override void Interact(Unit unit)
+        {
+            carrier = unit;
+            unit.DownedChanged += OnCarrierLost;
+            unit.Eliminated += OnCarrierLost;
+            if (artifact != null)
+            {
+                artifact.gameObject.SetActive(false);
+            }
+            Debug.Log(LogPrefix + $"{unit.DisplayName} prend l'artefact.", this);
+            NotifyChanged();
+        }
+
+        protected override void OnUnitLeaving(Unit unit)
+        {
+            if (unit != carrier)
+            {
+                return;
+            }
+            ReleaseCarrier();
+            safe = true;
+            Debug.Log(LogPrefix + "L'artefact a passé la porte.", this);
+            Mission.MarkObjectiveDone();
+            NotifyChanged();
+        }
+
+        protected override void OnTimeOut()
+        {
+        }
+
+        protected override void OnDestroy()
+        {
+            ReleaseCarrier();
+            base.OnDestroy();
+        }
+
+        private void OnCarrierLost(Unit unit)
+        {
+            if (unit != carrier || (!unit.IsDowned && !unit.IsEliminated))
+            {
+                return;
+            }
+            Cell = unit.GridPosition;
+            ReleaseCarrier();
+            if (artifact != null)
+            {
+                artifact.position = GridManager.Grid.GridToWorld(Cell) + new Vector3(0.25f, 0.2f, 0.25f);
+                artifact.gameObject.SetActive(true);
+            }
+            Debug.Log(LogPrefix + $"L'artefact est tombé en {Cell}.", this);
+            NotifyChanged();
+        }
+
+        private void ReleaseCarrier()
+        {
+            if (carrier != null)
+            {
+                carrier.DownedChanged -= OnCarrierLost;
+                carrier.Eliminated -= OnCarrierLost;
+            }
+            carrier = null;
+        }
+    }
+}

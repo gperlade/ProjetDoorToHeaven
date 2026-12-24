@@ -1,0 +1,110 @@
+using System;
+using System.Collections.Generic;
+using DoorToHeaven.Maps;
+
+namespace DoorToHeaven.Campaign
+{
+    /// <summary>Nombre de missions faites sur une planète (étape 40d), sauvegardé dans la partie.</summary>
+    [Serializable]
+    public sealed class AddressVisit
+    {
+        public string designation = string.Empty;
+        public int visits;
+    }
+
+    /// <summary>
+    /// Mission proposée par une adresse de la porte (étape 40d, logique pure testée). Elle ne dépend que de la désignation et du
+    /// nombre de missions déjà faites là-bas : elle est donc connue avant le départ, ne change pas si l'on recharge la partie,
+    /// et une nouvelle est proposée après chaque mission. La première mission d'une destination fixe est écrite dans son fichier.
+    /// Répartition : 4 éliminations sur 10, 2 récupérations, 2 sauvetages, 2 sabotages.
+    /// </summary>
+    public static class MissionAssignment
+    {
+        private static readonly MissionType[] Draw =
+        {
+            MissionType.Elimination, MissionType.Recovery, MissionType.Rescue, MissionType.Sabotage, MissionType.Elimination,
+            MissionType.Recovery, MissionType.Rescue, MissionType.Sabotage, MissionType.Elimination, MissionType.Elimination
+        };
+
+        public static MissionType GetType(CampaignState state, IGateDestination destination)
+        {
+            if (destination == null || MissionPlanner.UsesTestMap(destination))
+            {
+                return MissionType.Elimination; // la carte de test n'a ni porte ni objectif
+            }
+            int visits = GetVisits(state, destination.Designation);
+            if (visits == 0 && destination is GateDestination fixedDestination)
+            {
+                return fixedDestination.FirstMission;
+            }
+            return Draw[Hash(destination.Designation, visits) % (uint)Draw.Length];
+        }
+
+        public static int GetVisits(CampaignState state, string designation)
+        {
+            AddressVisit visit = Find(state?.addressVisits, designation);
+            return visit != null ? visit.visits : 0;
+        }
+
+        /// <summary>Une mission de plus sur cette planète (au retour, quel que soit le résultat).</summary>
+        public static void RecordVisit(CampaignState state, string designation)
+        {
+            if (state == null || string.IsNullOrEmpty(designation))
+            {
+                return;
+            }
+            state.addressVisits ??= new List<AddressVisit>();
+            AddressVisit visit = Find(state.addressVisits, designation);
+            if (visit == null)
+            {
+                visit = new AddressVisit { designation = designation };
+                state.addressVisits.Add(visit);
+            }
+            visit.visits++;
+        }
+
+        /// <summary>« Mission : RÉCUPÉRATION — Prendre l'artefact… » et « Environnement : Désert », pour la fenêtre de la porte.</summary>
+        public static string FormatBriefing(CampaignState state, IGateDestination destination)
+        {
+            if (destination == null)
+            {
+                return string.Empty;
+            }
+            MissionType type = GetType(state, destination);
+            return $"<b>Mission : {MissionTypeRules.GetName(type).ToUpperInvariant()}</b> — {MissionTypeRules.GetBriefing(type)}\n"
+                + $"Environnement : {EnvironmentResolver.Describe(destination.Description)}";
+        }
+
+        private static AddressVisit Find(List<AddressVisit> visits, string designation)
+        {
+            if (visits != null)
+            {
+                foreach (AddressVisit visit in visits)
+                {
+                    if (visit != null && visit.designation == designation)
+                    {
+                        return visit;
+                    }
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Nombre stable tiré d'un texte (FNV-1a) : string.GetHashCode change d'un lancement à l'autre.</summary>
+        private static uint Hash(string text, int salt)
+        {
+            unchecked
+            {
+                uint hash = 2166136261;
+                foreach (char character in text ?? string.Empty)
+                {
+                    hash = (hash ^ character) * 16777619;
+                }
+                hash = (hash ^ (uint)(salt + 1)) * 16777619;
+                hash ^= hash >> 15;
+                hash *= 2246822519;
+                return hash ^ (hash >> 13);
+            }
+        }
+    }
+}

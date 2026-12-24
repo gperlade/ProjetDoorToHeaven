@@ -213,7 +213,7 @@ namespace DoorToHeaven.EditorTools
             return group.transform;
         }
 
-        private static GameObject CreateBox(string name, Transform parent, Vector3 localPosition, Vector3 size, Material material, bool withCollider)
+        internal static GameObject CreateBox(string name, Transform parent, Vector3 localPosition, Vector3 size, Material material, bool withCollider)
         {
             GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
             box.name = name;
@@ -229,7 +229,7 @@ namespace DoorToHeaven.EditorTools
         }
 
         /// <summary>Matériau éclairé (URP Lit) avec son aspect métallique, créé s'il n'existe pas (un fichier existant est gardé).</summary>
-        private static Material GetOrCreateLitMaterial(string materialName, Color color, float metallic, float smoothness)
+        internal static Material GetOrCreateLitMaterial(string materialName, Color color, float metallic, float smoothness)
         {
             string path = MaterialsFolder + "/" + materialName + ".mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -245,7 +245,7 @@ namespace DoorToHeaven.EditorTools
             return material;
         }
 
-        private static GameObject SavePrefab(GameObject root, string path, int layer)
+        internal static GameObject SavePrefab(GameObject root, string path, int layer)
         {
             foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
             {

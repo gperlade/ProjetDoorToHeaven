@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using DoorToHeaven.BaseManagement;
+using DoorToHeaven.Combat;
 using DoorToHeaven.Units;
 
 namespace DoorToHeaven.Campaign
@@ -162,7 +163,7 @@ namespace DoorToHeaven.Campaign
         /// les jours passent, le compteur de victoires ou de défaites avance.
         /// </summary>
         public static void ApplyMissionResult(CampaignState state, MissionReport report, int durationDays, FundingRules funding = null,
-            MedicalRules medical = null, ProgressionRules progression = null, DiscoveryRules discovery = null)
+            MedicalRules medical = null, ProgressionRules progression = null, DiscoveryRules discovery = null, MissionRewardRules rewards = null)
         {
             if (state == null || report == null)
             {
@@ -213,7 +214,11 @@ namespace DoorToHeaven.Campaign
             }
 
             report.confidenceBefore = state.confidence;
-            CampaignFunding.RecordMission(state, report.victory, deaths, funding);
+            // Étape 40d : une escouade rentrée sans l'objectif perd moins de confiance qu'une escouade perdue.
+            bool withdrawn = !report.victory && (report.endReason == MissionEndReason.Withdrawn || report.endReason == MissionEndReason.ObjectiveFailed);
+            CampaignFunding.RecordMission(state, report.victory, deaths, funding, withdrawn);
+            MissionRewards.Apply(state, report, rewards, discovery);
+            MissionAssignment.RecordVisit(state, report.destination);
             report.confidenceAfter = state.confidence;
 
             // Les chantiers (et les soins des blessés restés à la base) continuent pendant la mission ;
@@ -301,7 +306,7 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append(report.destination).Append(" : ");
             }
-            builder.Append(report.victory ? "VICTOIRE" : "DÉFAITE");
+            builder.Append(MissionEndText.GetTitle(report.victory, report.endReason));
             if (report.turns > 0)
             {
                 builder.Append($" en {report.turns} tour{(report.turns > 1 ? "s" : string.Empty)}");

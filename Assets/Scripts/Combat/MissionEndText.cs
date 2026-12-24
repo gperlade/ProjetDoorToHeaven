@@ -1,0 +1,46 @@
+using DoorToHeaven.Maps;
+
+namespace DoorToHeaven.Combat
+{
+    /// <summary>Titre et phrase de fin de mission (étape 40d), pour l'écran de fin et le rapport de la base.</summary>
+    public static class MissionEndText
+    {
+        /// <summary>« VICTOIRE », « DÉFAITE », ou « REPLI » si l'escouade est rentrée sans avoir atteint l'objectif.</summary>
+        public static string GetTitle(bool victory, MissionEndReason reason)
+        {
+            if (victory)
+            {
+                return "VICTOIRE";
+            }
+            return reason == MissionEndReason.Withdrawn ? "REPLI" : "DÉFAITE";
+        }
+
+        /// <summary>Phrase sans point final : « L'artefact a été rapporté par la porte ».</summary>
+        public static string GetSentence(MissionType type, MissionEndReason reason)
+        {
+            switch (reason)
+            {
+                case MissionEndReason.SquadLost:
+                    return "Toute l'escouade a été éliminée";
+                case MissionEndReason.Withdrawn:
+                    return "L'escouade s'est repliée par la porte";
+                case MissionEndReason.ObjectiveFailed:
+                    return type == MissionType.Rescue ? "Le prisonnier n'a pas pu être sauvé"
+                        : type == MissionType.Sabotage ? "Le générateur n'a pas été détruit à temps"
+                        : "L'objectif est perdu";
+                case MissionEndReason.ObjectiveDone:
+                    return type == MissionType.Recovery ? "L'artefact a été rapporté par la porte"
+                        : type == MissionType.Rescue ? "Le prisonnier est rentré par la porte"
+                        : type == MissionType.Sabotage ? "Le générateur est détruit et l'escouade est rentrée"
+                        : "L'objectif est atteint";
+                case MissionEndReason.ZoneSecured:
+                    return type == MissionType.Recovery ? "Zone sécurisée : l'artefact est à nous"
+                        : type == MissionType.Rescue ? "Zone sécurisée : le prisonnier est sauvé"
+                        : type == MissionType.Sabotage ? "Zone sécurisée : le générateur est hors service"
+                        : "Tous les ennemis ont été éliminés";
+                default:
+                    return string.Empty;
+            }
+        }
+    }
+}

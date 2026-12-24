@@ -215,7 +215,8 @@ namespace DoorToHeaven.UI
             string designation = destination != null ? destination.Designation : string.Empty;
             string scene = settings.GetMissionScene(destination);
             // Carte de la mission (étape 40) : une nouvelle graine à chaque départ, ou la carte de test.
-            MissionPlan plan = MissionPlanner.CreatePlan(destination, MissionPlanner.UsesTestMap(destination), MissionPlanner.NewSeed(new System.Random()));
+            MissionPlan plan = MissionPlanner.CreatePlan(destination, MissionPlanner.UsesTestMap(destination), MissionPlanner.NewSeed(new System.Random()),
+                MissionAssignment.GetType(state, destination)); // étape 40d : le type annoncé par la fenêtre de la porte
             CampaignSession.BeginMission(squad, designation, scene, plan);
             if (!CampaignSession.Checkpoint(SaveTrigger.MissionStart, settings, designation))
             {

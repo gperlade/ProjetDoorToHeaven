@@ -50,6 +50,21 @@ namespace DoorToHeaven.Units
         /// <summary>Prévient que le soldat vient de tomber à terre ou de se relever.</summary>
         public event Action<Unit> DownedChanged;
 
+        /// <summary>
+        /// Prisonnier à libérer (étape 40d) : sur la carte, mais pas en jeu (ni sélectionnable, ni visé, ni blessé) tant qu'un soldat
+        /// ne l'a pas libéré.
+        /// </summary>
+        public bool IsCaptive { get; private set; }
+
+        /// <summary>Vrai une fois rentré par la porte des étoiles (étape 40d) : hors de la carte, mais vivant.</summary>
+        public bool IsEvacuated { get; private set; }
+
+        /// <summary>Prévient que le personnage vient de passer la porte des étoiles.</summary>
+        public event Action<Unit> Evacuated;
+
+        /// <summary>Prévient que le prisonnier vient d'être libéré.</summary>
+        public event Action<Unit> CaptivityChanged;
+
         /// <summary>Prévient que le personnage vient d'être éliminé (ex. la sélection passe au soldat suivant).</summary>
         public event Action<Unit> Eliminated;
 
@@ -127,14 +142,47 @@ namespace DoorToHeaven.Units
 
             IsEliminated = true;
             IsDowned = false;
-            if (IsPlacedOnGrid)
-            {
-                TacticalGrid grid = Grid;
-                grid?.ClearOccupant(GridPosition, this);
-                IsPlacedOnGrid = false;
-            }
-
+            LeaveGrid();
             Eliminated?.Invoke(this);
+        }
+
+        /// <summary>Prisonnier (avant son démarrage) ou libre.</summary>
+        public void SetCaptive(bool captive)
+        {
+            if (IsCaptive == captive)
+            {
+                return;
+            }
+            IsCaptive = captive;
+            CaptivityChanged?.Invoke(this);
+        }
+
+        /// <summary>Prisonnier emmené par l'ennemi : il disparaît de la carte, toujours prisonnier.</summary>
+        public void RemoveCaptive()
+        {
+            if (!IsCaptive)
+            {
+                return;
+            }
+            LeaveGrid();
+            gameObject.SetActive(false);
+        }
+
+        /// <summary>
+        /// Rentre par la porte : sa case est libérée et le personnage disparaît de la carte, vivant.
+        /// Retourne false s'il n'est pas en état de le faire (à terre, prisonnier, déjà parti).
+        /// </summary>
+        public bool Evacuate()
+        {
+            if (IsEvacuated || IsEliminated || IsDowned || IsCaptive)
+            {
+                return false;
+            }
+            IsEvacuated = true;
+            LeaveGrid();
+            gameObject.SetActive(false);
+            Evacuated?.Invoke(this);
+            return true;
         }
 
         /// <summary>Soldat à terre ou relevé (appelé par UnitDowned).</summary>
@@ -146,6 +194,16 @@ namespace DoorToHeaven.Units
             }
             IsDowned = downed;
             DownedChanged?.Invoke(this);
+        }
+
+        /// <summary>Libère la case : le personnage n'est plus sur la grille.</summary>
+        private void LeaveGrid()
+        {
+            if (IsPlacedOnGrid)
+            {
+                Grid?.ClearOccupant(GridPosition, this);
+                IsPlacedOnGrid = false;
+            }
         }
 
         /// <summary>Change le nom affiché (campagne : le soldat de la base envoyé à cette position de départ).</summary>

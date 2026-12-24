@@ -204,7 +204,8 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>Résultat d'une mission : compteurs de la période, et confiance si les règles sont connues.</summary>
-        public static void RecordMission(CampaignState state, bool victory, int deaths, FundingRules rules)
+        /// <param name="withdrawn">Escouade rentrée sans l'objectif (étape 40d) : la baisse de confiance est de moitié.</param>
+        public static void RecordMission(CampaignState state, bool victory, int deaths, FundingRules rules, bool withdrawn = false)
         {
             if (state == null)
             {
@@ -224,7 +225,7 @@ namespace DoorToHeaven.Campaign
                 return;
             }
             EnsureFunding(state, rules);
-            int change = (victory ? rules.VictoryConfidence : rules.DefeatConfidence) + Math.Max(0, deaths) * rules.DeathConfidence;
+            int change = (victory ? rules.VictoryConfidence : withdrawn ? rules.DefeatConfidence / 2 : rules.DefeatConfidence) + Math.Max(0, deaths) * rules.DeathConfidence;
             state.confidence = Math.Clamp(state.confidence + change, 0, 100);
         }
 

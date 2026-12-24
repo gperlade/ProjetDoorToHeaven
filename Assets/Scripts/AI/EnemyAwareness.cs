@@ -369,7 +369,7 @@ namespace DoorToHeaven.AI
                 Unit victim = explosion.Victims[i];
                 if (victim != null && victim.Team == UnitTeam.Enemy)
                 {
-                    AlertGroupOf(victim, $"{victim.DisplayName} est touché par une grenade");
+                    AlertGroupOf(victim, $"{victim.DisplayName} est touché par une explosion");
                 }
             }
         }

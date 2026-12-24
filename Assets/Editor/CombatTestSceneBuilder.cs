@@ -9,6 +9,7 @@ using DoorToHeaven.Core;
 using DoorToHeaven.Deployment;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Maps;
+using DoorToHeaven.Objectives;
 using DoorToHeaven.Skills;
 using DoorToHeaven.UI;
 using DoorToHeaven.Units;
@@ -157,6 +158,10 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color SightLineColor = new Color(1.3f, 1.3f, 1.3f); // blanc légèrement lumineux
         private static readonly Color FogColor = new Color(0.02f, 0.03f, 0.05f, 0.5f);   // voile sombre : cases non vues
         private static readonly Color GhostColor = new Color(0.65f, 0.67f, 0.72f, 0.35f); // silhouette grise translucide
+        private static readonly Color InteractButtonColor = new Color(0.10f, 0.34f, 0.52f, 0.95f);
+        private static readonly Color ObjectiveMarkerColor = new Color(1f, 0.80f, 0.30f);
+        private static readonly Color ExitMarkerColor = new Color(0.50f, 0.80f, 1f);
+        private static readonly Color ExtractionZoneColor = new Color(0.30f, 0.65f, 1.0f, 0.34f); // bleu translucide
         private static readonly Color DeploymentZoneColor = new Color(0.25f, 1.0f, 0.45f, 0.32f); // vert translucide
         private static readonly Color StartMissionButtonColor = new Color(0.12f, 0.40f, 0.20f, 0.95f);
         private static readonly Color SquadTileColor = new Color(0.10f, 0.13f, 0.17f, 0.85f);   // vignette neutre
@@ -351,6 +356,10 @@ namespace DoorToHeaven.EditorTools
             var stabilize = selection.gameObject.AddComponent<StabilizeController>();
             stabilize.Configure(turnManager);
 
+            // Action « Interagir » (touche 0, étape 40d) : artefact, prisonnier, charge, DHD, porte des étoiles.
+            var interact = selection.gameObject.AddComponent<InteractController>();
+            interact.Configure(turnManager);
+
             // Corps à corps (touche 9, étape 38) : frapper un ennemi voisin. Aussi utilisé par les ennemis pendant leur tour.
             var melee = selection.gameObject.AddComponent<MeleeController>();
             melee.Configure(turnManager, gridManager);
@@ -387,6 +396,10 @@ namespace DoorToHeaven.EditorTools
             // Mission : surveille les éliminations et déclare la victoire ou la défaite.
             var mission = new GameObject("Mission").AddComponent<MissionController>();
             mission.Configure(turnManager);
+            // Retour par la porte (étape 40d) : DHD, zone bleue, départ des soldats.
+            var extraction = mission.gameObject.AddComponent<ExtractionController>();
+            extraction.Configure(deployment, gridManager);
+            CreateExtractionZoneView(extraction);
 
             // Campagne : les soldats envoyés depuis la base remplacent ceux de la scène ; le bilan revient à la base.
             CampaignSettings campaignSettings = CampaignScenesBuilder.GetOrCreateSettings(soldierClasses, layout.SoldierStarts.Count);
@@ -407,11 +420,11 @@ namespace DoorToHeaven.EditorTools
             enemyForces.AddComponent<EnemyAlertReaction>().Configure(turnManager, cameraController, selection, reactionFire, grenadeThrower);
 
             cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection, turnManager);
-            CreateHud(turnManager, selection, targeting, overwatch, hunker, reload, grenade, grenadeThrower, shots, mission, enemyTurn, reactionFire,
-                skills, passiveEffects, deployment, stabilize, melee, campaignSettings);
-
             // Carte de la mission, construite au lancement avant tous les autres systèmes (étape 40).
             var mapBuilder = new GameObject("MissionMap").AddComponent<MissionMapBuilder>();
+            CreateHud(turnManager, selection, targeting, overwatch, hunker, reload, grenade, grenadeThrower, shots, mission, enemyTurn, reactionFire,
+                skills, passiveEffects, deployment, stabilize, melee, campaignSettings, interact, extraction, mapBuilder);
+
             mapBuilder.Configure(environmentAssets.Environments, testMap, stargatePrefab, dialDevicePrefab, groundLayer, soldierPrefab, enemyPrefab,
                 enemyTypeEntries, soldierClasses, SoldierNames, SoldierColors, EnemyColor, SoldierAim, SoldierNames.Length);
             mapBuilder.ConfigureScene(gridManager, cameraController.transform, selection.transform, enemiesRoot, deployment, turnManager, campaignBridge);
@@ -419,6 +432,10 @@ namespace DoorToHeaven.EditorTools
             mapBuilder.ConfigureStructures(StructureAssetsBuilder.GetOrCreateKit(obstacleLayer), obstacleLayer);
             // Étape 40c : éclairage selon l'environnement et le moment de la journée, vue réduite la nuit, eau et lave.
             mapBuilder.ConfigureConditions(CreateLightingController(environmentAssets.Sky), squadVision, enemyAwareness, waterLayer);
+            // Étape 40d : objectifs des missions (modèles provisoires) et arme du prisonnier libéré.
+            mapBuilder.ConfigureObjectives(mission, extraction, interact, grenadeThrower, MissionObjectivesBuilder.GetOrCreateArtifact(obstacleLayer),
+                MissionObjectivesBuilder.GetOrCreateGenerator(obstacleLayer), MissionObjectivesBuilder.GetOrCreateCage(),
+                AssetDatabase.LoadAssetAtPath<WeaponData>(SidearmPath));
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -1505,6 +1522,33 @@ namespace DoorToHeaven.EditorTools
             zone.AddComponent<DeploymentZoneView>().Configure(deployment, turnManager);
         }
 
+        /// <summary>Zone de retour (étape 40d) : la zone d'arrivée en bleu, une fois la porte rouverte au DHD.</summary>
+        private static void CreateExtractionZoneView(ExtractionController extraction)
+        {
+            var zone = new GameObject("ExtractionZone");
+            zone.AddComponent<MeshFilter>();
+            var zoneRenderer = zone.AddComponent<MeshRenderer>();
+            zoneRenderer.sharedMaterial = GetOrCreateTransparentUnlitMaterial("M_ExtractionZone", ExtractionZoneColor);
+            zoneRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            zoneRenderer.receiveShadows = false;
+            zone.AddComponent<ExtractionZoneView>().Configure(extraction);
+        }
+
+        /// <summary>Repère : un texte du Canvas avec un contour noir, placé au-dessus d'un point de la scène par ObjectiveHud.</summary>
+        private static Text CreateObjectiveMarker(string objectName, Transform root, int uiLayer, Font font, Color color)
+        {
+            Text marker = CreateUiText(objectName, root, uiLayer, font, 24, FontStyle.Bold, TextAnchor.LowerCenter, string.Empty);
+            marker.color = color;
+            marker.lineSpacing = 0.85f;
+            marker.rectTransform.pivot = new Vector2(0.5f, 0f);
+            marker.rectTransform.sizeDelta = new Vector2(220f, 60f);
+            var outline = marker.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.9f);
+            outline.effectDistance = new Vector2(2f, -2f);
+            marker.gameObject.SetActive(false);
+            return marker;
+        }
+
         /// <summary>Brouillard de guerre : voile sombre sur les cases non vues et silhouettes grises des gardes sortis de la vue.</summary>
         private static void CreateFogOfWarViews(SquadVision squadVision)
         {
@@ -1794,7 +1838,8 @@ namespace DoorToHeaven.EditorTools
         private static void CreateHud(TurnManager turnManager, UnitSelectionController selection, TargetingController targeting,
             OverwatchController overwatch, HunkerController hunker, ReloadController reload, GrenadeController grenade, GrenadeThrower grenadeThrower,
             ShotController shots, MissionController mission, EnemyTurnController enemyTurn, ReactionFireController reactionFire, SkillController skills, PassiveEffectsController passiveEffects, DeploymentController deployment,
-            StabilizeController stabilize, MeleeController melee, CampaignSettings campaignSettings)
+            StabilizeController stabilize, MeleeController melee, CampaignSettings campaignSettings, InteractController interact,
+            ExtractionController extraction, MissionMapBuilder mapBuilder)
         {
             // Le projet n'utilise que le nouvel Input System : il faut son module d'interface,
             // pas le StandaloneInputModule classique (qui provoquerait des erreurs).
@@ -1870,20 +1915,22 @@ namespace DoorToHeaven.EditorTools
             deploymentHint.horizontalOverflow = HorizontalWrapMode.Wrap;
             StretchInParent(deploymentHint.rectTransform, new Vector2(22f, 10f), new Vector2(-22f, -52f));
             // Bas, au centre : les actions en ligne, dans l'ordre de leurs touches (1 à 5). Texte réduit en attendant des icônes.
-            const float actionButtonWidth = 160f;
             const float actionButtonHeight = 64f;
             const float actionButtonSpacing = 10f;
-            Vector2 actionSize = new Vector2(actionButtonWidth, actionButtonHeight);
+            Vector2 shortActionSize = new Vector2(120f, actionButtonHeight); // TIRER, ABRI
+            Vector2 actionSize = new Vector2(150f, actionButtonHeight);
+            Vector2 skillActionSize = new Vector2(220f, actionButtonHeight);
+            Vector2 contextActionSize = new Vector2(300f, actionButtonHeight);
             // Rangée automatique : un bouton caché (ex. Recharger avec la lance Jaffa) ne laisse pas de trou, les autres se recentrent.
             RectTransform actionBar = CreateActionBar(root, uiLayer, actionButtonHeight, actionButtonSpacing);
             Button aimButton = CreateUiButton("AimButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
-                Vector2.zero, actionSize, AimButtonColor,
+                Vector2.zero, shortActionSize, AimButtonColor,
                 "TIRER\n<size=16>(1)</size>", out Text aimButtonText, ActionButtonFontSize);
             Button overwatchButton = CreateUiButton("OverwatchButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
                 Vector2.zero, actionSize, OverwatchButtonColor,
                 "VIGILANCE\n<size=16>(2)</size>", out Text overwatchButtonText, ActionButtonFontSize);
             Button hunkerButton = CreateUiButton("HunkerButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
-                Vector2.zero, actionSize, HunkerButtonColor,
+                Vector2.zero, shortActionSize, HunkerButtonColor,
                 "ABRI\n<size=16>(3)</size>", out _, ActionButtonFontSize);
             Button reloadButton = CreateUiButton("ReloadButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
                 Vector2.zero, actionSize, ReloadButtonColor,
@@ -1893,23 +1940,30 @@ namespace DoorToHeaven.EditorTools
                 GrenadeHud.FormatButtonLabel(1), out Text grenadeButtonText, ActionButtonFontSize);
             // Compétence de la classe (touche 6), à la fin de la ligne : plus large, son nom est plus long.
             Button skillButton = CreateUiButton("SkillButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
-                Vector2.zero, new Vector2(240f, actionButtonHeight), SkillButtonColor,
+                Vector2.zero, skillActionSize, SkillButtonColor,
                 SkillHud.FormatButtonLabel("Compétence", -1, 0), out Text skillButtonText, ActionButtonFontSize - 2);
             // Compétence de la spécialisation (touche 8, étape 37) : visible seulement si le soldat en a une.
             Button specialSkillButton = CreateUiButton("SpecialSkillButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
-                Vector2.zero, new Vector2(240f, actionButtonHeight), SkillButtonColor,
+                Vector2.zero, skillActionSize, SkillButtonColor,
                 SkillHud.FormatButtonLabel("Spécialisation", -1, 0, "8"), out Text specialSkillButtonText, ActionButtonFontSize - 2);
             specialSkillButton.gameObject.SetActive(false);
+            // Actions du moment, empilées au-dessus de FIN DE TOUR : elles n'apparaissent que si elles sont possibles.
+            RectTransform contextBar = CreateContextBar(root, uiLayer, HudMargin + endTurnButtonHeight + 12f, contextActionSize.x, actionButtonSpacing);
             // Stabiliser (touche 7, étape 33) : visible seulement quand un soldat est à terre.
-            Button stabilizeButton = CreateUiButton("StabilizeButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
-                Vector2.zero, actionSize, StabilizeButtonColor,
+            Button stabilizeButton = CreateUiButton("StabilizeButton", contextBar, uiLayer, font, new Vector2(0.5f, 0f),
+                Vector2.zero, contextActionSize, StabilizeButtonColor,
                 "STABILISER\n<size=16>(7)</size>", out _, ActionButtonFontSize - 2);
             stabilizeButton.gameObject.SetActive(false);
             // Corps à corps (touche 9, étape 38) : visible seulement quand un ennemi visible est à portée de coup.
-            Button meleeButton = CreateUiButton("MeleeButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
-                Vector2.zero, new Vector2(200f, actionButtonHeight), MeleeButtonColor,
+            Button meleeButton = CreateUiButton("MeleeButton", contextBar, uiLayer, font, new Vector2(0.5f, 0f),
+                Vector2.zero, contextActionSize, MeleeButtonColor,
                 "CORPS À CORPS\n<size=16>(9)</size>", out _, ActionButtonFontSize - 2);
             meleeButton.gameObject.SetActive(false);
+            // Interagir (touche 0, étape 40d) : visible seulement à côté d'un objectif, du DHD ou devant la porte ouverte.
+            Button interactButton = CreateUiButton("InteractButton", contextBar, uiLayer, font, new Vector2(0.5f, 0f),
+                Vector2.zero, contextActionSize, InteractButtonColor,
+                InteractHud.FormatLabel("INTERAGIR"), out Text interactButtonText, ActionButtonFontSize - 2);
+            interactButton.gameObject.SetActive(false);
             // Ciblage rapide : rangée d'icônes de cibles juste au-dessus de la ligne d'actions (visible pendant la visée).
             const float targetIconsBottom = HudMargin + actionButtonHeight + 10f;
             TargetIcon targetIconTemplate = CreateTargetIconsTemplate(root, uiLayer, font, targetIconsBottom, out float targetIconsHeight);
@@ -1988,6 +2042,19 @@ namespace DoorToHeaven.EditorTools
             downedOutline.effectColor = new Color(0f, 0f, 0f, 0.9f);
             downedOutline.effectDistance = new Vector2(2f, -2f);
             downedTemplate.gameObject.SetActive(false);
+            // Repères de l'objectif (doré) et de la sortie (bleu), étape 40d.
+            Text objectiveMarker = CreateObjectiveMarker("ObjectiveMarker", root, uiLayer, font, ObjectiveMarkerColor);
+            Text exitMarker = CreateObjectiveMarker("ExitMarker", root, uiLayer, font, ExitMarkerColor);
+            // Haut, à droite, sous le bouton MENU : panneau OBJECTIF (type de mission, consigne, tours restants, porte).
+            RectTransform objectivePanel = CreateUiPanel("ObjectivePanel", root, uiLayer, new Vector2(1f, 1f),
+                new Vector2(-HudMargin, -HudMargin - 52f - 10f - 48f - 12f), new Vector2(430f, 176f), HudPanelColor);
+            objectivePanel.GetComponent<Image>().raycastTarget = false;
+            Text objectiveTitle = CreateUiText("TitleLabel", objectivePanel, uiLayer, font, 26, FontStyle.Bold, TextAnchor.UpperLeft, "OBJECTIF");
+            objectiveTitle.color = ObjectiveMarkerColor;
+            StretchInParent(objectiveTitle.rectTransform, new Vector2(18f, 0f), new Vector2(-18f, -12f));
+            Text objectiveBody = CreateUiText("BodyLabel", objectivePanel, uiLayer, font, 21, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            objectiveBody.horizontalOverflow = HorizontalWrapMode.Wrap;
+            StretchInParent(objectiveBody.rectTransform, new Vector2(18f, 8f), new Vector2(-18f, -48f));
             Material downedRingMaterial = GetOrCreateMaterial("M_HealthBar", FindShaderOrThrow("Universal Render Pipeline/Unlit"), Color.white);
 
             // Haut, à gauche : colonne de la liste des personnages (avant l'écran de fin, qui doit rester par-dessus).
@@ -2030,6 +2097,9 @@ namespace DoorToHeaven.EditorTools
             canvasObject.AddComponent<ReloadHud>().Configure(reload, reloadButton);
             canvasObject.AddComponent<StabilizeHud>().Configure(stabilize, stabilizeButton);
             canvasObject.AddComponent<MeleeHud>().Configure(melee, meleeButton);
+            canvasObject.AddComponent<InteractHud>().Configure(interact, interactButton, interactButtonText);
+            canvasObject.AddComponent<ObjectiveHud>().Configure(mapBuilder, mission, extraction, turnManager, objectiveTitle, objectiveBody,
+                objectiveMarker, exitMarker);
             canvasObject.AddComponent<GrenadeHud>().Configure(grenade, grenadePanel.gameObject, grenadeTitle, grenadeDetails, grenadeHint,
                 grenadeButton, grenadeButtonText);
             canvasObject.AddComponent<OverwatchHud>().Configure(overwatch, overwatchPanel.gameObject, overwatchTitle, overwatchDetails, overwatchHint,
@@ -2257,11 +2327,33 @@ namespace DoorToHeaven.EditorTools
             rect.anchorMin = new Vector2(0f, 0f);
             rect.anchorMax = new Vector2(1f, 0f);
             rect.pivot = new Vector2(0.5f, 0f);
-            rect.anchoredPosition = new Vector2(0f, HudMargin);
+            rect.anchoredPosition = new Vector2(50f, HudMargin); // décalée : le panneau du soldat est plus large que FIN DE TOUR
             rect.sizeDelta = new Vector2(0f, height);
 
             var layout = bar.AddComponent<HorizontalLayoutGroup>();
             layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.spacing = spacing;
+            layout.childControlWidth = false;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            return rect;
+        }
+
+        /// <summary>Pile de boutons en bas à droite, qui grandit vers le haut ; un bouton caché ne laisse pas de trou.</summary>
+        private static RectTransform CreateContextBar(Transform parent, int layer, float bottom, float width, float spacing)
+        {
+            var bar = new GameObject("ContextActionBar", typeof(RectTransform)) { layer = layer };
+            var rect = (RectTransform)bar.transform;
+            rect.SetParent(parent, false);
+            rect.anchorMin = new Vector2(1f, 0f);
+            rect.anchorMax = new Vector2(1f, 0f);
+            rect.pivot = new Vector2(1f, 0f);
+            rect.anchoredPosition = new Vector2(-HudMargin, bottom);
+            rect.sizeDelta = new Vector2(width, 240f);
+
+            var layout = bar.AddComponent<VerticalLayoutGroup>();
+            layout.childAlignment = TextAnchor.LowerRight;
             layout.spacing = spacing;
             layout.childControlWidth = false;
             layout.childControlHeight = false;

@@ -67,10 +67,11 @@ namespace DoorToHeaven.Units
 
         private void OnDisable()
         {
+            // Toujours, même si le contrôleur est déjà détruit (fin de scène) : un événement statique garderait l'ancienne vue en vie.
+            RoofSection.VisibilityChanged -= Rebuild;
             if (moveController != null)
             {
                 moveController.AreaChanged -= Rebuild;
-                RoofSection.VisibilityChanged -= Rebuild;
             }
         }
 

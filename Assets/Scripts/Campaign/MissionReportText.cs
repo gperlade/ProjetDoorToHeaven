@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using DoorToHeaven.Combat;
 
 namespace DoorToHeaven.Campaign
 {
@@ -120,18 +121,24 @@ namespace DoorToHeaven.Campaign
             int beds = CampaignMedical.GetBeds(state, rules);
 
             var builder = new StringBuilder();
-            builder.Append(report.victory ? "VICTOIRE" : "DÉFAITE");
+            builder.Append(MissionEndText.GetTitle(report.victory, report.endReason));
             if (report.turns > 0)
             {
                 builder.Append($" en {report.turns} tour{(report.turns > 1 ? "s" : string.Empty)}");
             }
-            builder.Append(".\n\n");
+            string sentence = MissionEndText.GetSentence(report.missionType, report.endReason);
+            builder.Append(sentence.Length > 0 ? $" — {sentence}.\n\n" : ".\n\n");
 
             foreach (int id in report.sentSoldierIds)
             {
                 builder.Append("• ").Append(FormatSoldier(state, report, id, rules, beds, progression)).Append('\n');
             }
             builder.Append('\n').Append(FormatConfidence(report));
+            string reward = MissionRewards.Format(report); // étape 40d
+            if (reward.Length > 0)
+            {
+                builder.Append('\n').Append(reward);
+            }
             string recovered = FormatRecovered(report);
             if (recovered.Length > 0)
             {

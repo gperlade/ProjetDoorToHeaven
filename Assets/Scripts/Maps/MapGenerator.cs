@@ -14,6 +14,7 @@ namespace DoorToHeaven.Maps
     /// 5. les arbres (en bosquets) et les rochers, sans jamais fermer un passage ;
     /// 6. les groupes d'ennemis, loin de la zone d'arrivée (plus loin que la vue des soldats) et éloignés entre eux,
     ///    de préférence près d'une couverture.
+    /// 7. l'objectif de la mission dans le site (étape 40d : artefact, prisonnier ou générateur ; rien pour une élimination).
     /// La même graine et les mêmes réglages donnent toujours la même carte. Aucune dépendance à la scène : testable seul.
     /// </summary>
     public static class MapGenerator
@@ -68,6 +69,7 @@ namespace DoorToHeaven.Maps
             generation.OpenWalledPockets();
             generation.PlaceArrival();
             generation.PlaceEnemies();
+            generation.PlaceObjective();
 
             List<string> errors = generation.Layout.Validate();
             if (errors.Count > 0)
@@ -1438,6 +1440,132 @@ namespace DoorToHeaven.Maps
                     }
                 }
                 return count;
+            }
+
+            // ------------------------------------------------------------------
+            // 6. Objectif de la mission (étape 40d)
+            // ------------------------------------------------------------------
+
+            /// <summary>
+            /// Pose l'artefact, le prisonnier ou le générateur dans le site, de préférence à l'intérieur d'un bâtiment, sur une case
+            /// atteinte par au moins deux côtés, sans rien couper. Fait en dernier : une carte d'élimination reste la même qu'avant.
+            /// </summary>
+            public void PlaceObjective()
+            {
+                char symbol = MissionTypeRules.GetObjectiveSymbol(settings.Mission);
+                if (symbol == MapLayout.EmptySymbol)
+                {
+                    return;
+                }
+                ComputeDistances();
+                var before = (int[,])distances.Clone();
+                List<Vector2Int> options = FindObjectiveCells(before);
+                foreach (Vector2Int cell in options)
+                {
+                    char previous = Layout.GetObject(cell.x, cell.y);
+                    Layout.SetObject(cell.x, cell.y, symbol);
+                    ComputeDistances();
+                    if (CutsNothing(before, cell))
+                    {
+                        Layout.SetObjective(cell.x, cell.y, symbol, before[cell.x, cell.y]);
+                        return;
+                    }
+                    Layout.SetObject(cell.x, cell.y, previous);
+                }
+                throw new InvalidOperationException($"Aucune case possible pour l'objectif de la mission (graine {seed}).");
+            }
+
+            /// <summary>Cases possibles pour l'objectif, la meilleure d'abord : dans le site, sinon loin de la zone d'arrivée.</summary>
+            private List<Vector2Int> FindObjectiveCells(int[,] reach)
+            {
+                int farthest = 0;
+                foreach (int distance in reach)
+                {
+                    farthest = Math.Max(farthest, distance);
+                }
+                bool hasSite = Layout.Site != SiteKind.None;
+                var options = new List<(Vector2Int cell, float score)>();
+                for (int z = 1; z < depth - 1; z++)
+                {
+                    for (int x = 1; x < width - 1; x++)
+                    {
+                        // La zone du site est « à garder libre » (d'arbres) : c'est pourtant là que l'objectif doit aller.
+                        bool isInSite = hasSite && Layout.SiteArea.Contains(new Vector2Int(x, z));
+                        if (reach[x, z] < 0 || (keepClear[x, z] && !isInSite) || enemyCells[x, z] || Layout.GetRamp(x, z) != RampDirection.None
+                            || IsRampEnd(x, z) || Layout.IsDeploymentCell(x, z) || IsAtDoorOrLadder(x, z))
+                        {
+                            continue;
+                        }
+                        int sides = CountOpenSides(x, z);
+                        if (sides < 2)
+                        {
+                            continue;
+                        }
+                        // Dans le site d'abord, et surtout dans un bâtiment ; en dernier recours, n'importe où au loin.
+                        float score = 4f * reach[x, z] / Math.Max(1, farthest) + random.NextFloat() * 2f;
+                        if (isInSite)
+                        {
+                            score += 20f + (Layout.GetStructureAt(x, z) >= 0 ? 6f : 0f) - (Layout.IsPath(x, z) ? 2f : 0f);
+                        }
+                        options.Add((new Vector2Int(x, z), score));
+                    }
+                }
+                options.Sort((first, second) => second.score.CompareTo(first.score));
+                var cells = new List<Vector2Int>(options.Count);
+                foreach ((Vector2Int cell, float _) in options)
+                {
+                    cells.Add(cell);
+                }
+                return cells;
+            }
+
+            /// <summary>Vrai si une porte donne sur la case, ou si une échelle y arrive : un objet y fermerait le passage.</summary>
+            private bool IsAtDoorOrLadder(int x, int z)
+            {
+                foreach ((int dx, int dz) in Directions)
+                {
+                    if (Layout.GetEdge(x, z, MapLayout.ToDirection(dx, dz)).Kind == EdgeKind.Door)
+                    {
+                        return true;
+                    }
+                }
+                foreach (MapStructure structure in Layout.Structures)
+                {
+                    if (structure.HasLadder && structure.LadderCell.x == x && structure.LadderCell.y == z)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            private int CountOpenSides(int x, int z)
+            {
+                int count = 0;
+                foreach ((int dx, int dz) in Directions)
+                {
+                    if (CanStep(x, z, x + dx, z + dz))
+                    {
+                        count++;
+                    }
+                }
+                return count;
+            }
+
+            /// <summary>Vrai si toutes les cases accessibles avant le sont encore (sauf celle de l'objectif).</summary>
+            private bool CutsNothing(int[,] before, Vector2Int objective)
+            {
+                for (int z = 0; z < depth; z++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        if (before[x, z] >= 0 && distances[x, z] < 0 && (x != objective.x || z != objective.y))
+                        {
+                            return false;
+                        }
+                    }
+                }
+                return true;
             }
 
             // ------------------------------------------------------------------

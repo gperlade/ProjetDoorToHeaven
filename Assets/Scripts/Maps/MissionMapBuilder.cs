@@ -6,6 +6,7 @@ using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
 using DoorToHeaven.Deployment;
 using DoorToHeaven.Grid;
+using DoorToHeaven.Objectives;
 using DoorToHeaven.Units;
 using DoorToHeaven.Vision;
 using UnityEngine;
@@ -17,6 +18,7 @@ namespace DoorToHeaven.Maps
     /// 1. choisit le plan : carte générée (graine, type et environnement de la mission en cours) ou carte de test (ForestTest) ;
     /// 2. construit le décor (MapWorldBuilder) et règle la grille, la caméra, la zone de déploiement et le début de la mission ;
     /// 3. crée les soldats (configurés par la campagne avant leur démarrage) et les ennemis (type, nom, groupe).
+    /// 4. pose l'objectif (étape 40d : artefact, prisonnier ou générateur), avec sa limite de tours, et prépare le retour par la porte.
     /// Les personnages sont créés désactivés, réglés, puis activés : leur Awake voit leurs réglages définitifs.
     /// Hors campagne (scène lancée directement dans l'éditeur) : carte générée au hasard, ou réglages « Hors campagne » ci-dessous.
     /// </summary>
@@ -51,6 +53,8 @@ namespace DoorToHeaven.Maps
         [SerializeField] private string offCampaignDescription = string.Empty;
         [Tooltip("Moment de la journée (Au hasard : comme au départ par la porte).")]
         [SerializeField] private OffCampaignTime offCampaignTime = OffCampaignTime.Random;
+        [Tooltip("Type de mission (Au hasard : un des quatre, tiré d'après la graine).")]
+        [SerializeField] private OffCampaignMission offCampaignMission = OffCampaignMission.Random;
 
         [Header("Décor commun")]
         [SerializeField] private GameObject stargatePrefab;
@@ -95,6 +99,30 @@ namespace DoorToHeaven.Maps
         [Tooltip("Calque de l'eau et de la lave (le calque « Water » de Unity) : lu par la grille, ignoré par la vue.")]
         [SerializeField] private int liquidLayer = 4;
 
+        [Header("Objectif et retour (étape 40d)")]
+        [SerializeField] private MissionController mission;
+        [SerializeField] private ExtractionController extraction;
+        [SerializeField] private InteractController interactions;
+        [Tooltip("Système d'explosion (celui des grenades), pour la charge de sabotage.")]
+        [SerializeField] private GrenadeThrower explosives;
+        [SerializeField] private GameObject artifactPrefab;
+        [SerializeField] private GameObject devicePrefab;
+        [Tooltip("Cage autour du prisonnier (décor sans collider).")]
+        [SerializeField] private GameObject cagePrefab;
+        [Tooltip("Arme donnée au prisonnier libéré.")]
+        [SerializeField] private WeaponData captiveWeapon;
+        [SerializeField] private Color captiveColor = new Color(0.95f, 0.75f, 0.25f);
+
+        /// <summary>Type de mission hors campagne (réglage de l'Inspector).</summary>
+        public enum OffCampaignMission
+        {
+            [InspectorName("Au hasard")] Random = 0,
+            [InspectorName("Élimination")] Elimination = 1,
+            [InspectorName("Récupération")] Recovery = 2,
+            [InspectorName("Sauvetage")] Rescue = 3,
+            [InspectorName("Sabotage")] Sabotage = 4
+        }
+
         /// <summary>Moment de la journée hors campagne (réglage de l'Inspector).</summary>
         public enum OffCampaignTime
         {
@@ -119,6 +147,8 @@ namespace DoorToHeaven.Maps
         public MapEnvironmentData Environment { get; private set; }
         /// <summary>Plan de la mission construite (étape 40c : environnement, particularités, moment de la journée).</summary>
         public MissionPlan Plan { get; private set; }
+        /// <summary>Objectif posé sur la carte (null pour une élimination, étape 40d).</summary>
+        public MissionObjective Objective { get; private set; }
         public TimeOfDay TimeOfDay => Plan != null ? Plan.timeOfDay : TimeOfDay.Day;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique de la scène).</summary>
@@ -171,6 +201,20 @@ namespace DoorToHeaven.Maps
             liquidLayer = liquids;
         }
 
+        /// <summary>Objectif de la mission et retour par la porte (outils d'éditeur, étape 40d).</summary>
+        public void ConfigureObjectives(MissionController missionController, ExtractionController extractionController, InteractController interactController,
+            GrenadeThrower explosionSystem, GameObject artifact, GameObject device, GameObject cage, WeaponData prisonerWeapon)
+        {
+            mission = missionController;
+            extraction = extractionController;
+            interactions = interactController;
+            explosives = explosionSystem;
+            artifactPrefab = artifact;
+            devicePrefab = device;
+            cagePrefab = cage;
+            captiveWeapon = prisonerWeapon;
+        }
+
         private void Awake()
         {
             bool campaignMission = CampaignSession.IsMissionInProgress;
@@ -188,7 +232,7 @@ namespace DoorToHeaven.Maps
             MapWorldBuilder.BuildLiquids(Layout, Environment, liquidLayer > 0 ? liquidLayer : Mathf.Max(0, LayerMask.NameToLayer("Water")));
             MapWorldBuilder.PlaceObstacles(Layout, Environment, Seed);
             BuildStructures();
-            MapWorldBuilder.PlaceGate(Layout, stargatePrefab, dialDevicePrefab);
+            GameObject gate = MapWorldBuilder.PlaceGate(Layout, stargatePrefab, dialDevicePrefab);
             ConfigureSceneForMap();
             ApplyConditions();
 
@@ -206,6 +250,7 @@ namespace DoorToHeaven.Maps
                     soldier.SetActive(true);
                 }
             }
+            CreateObjective(gate, staging.transform); // après PrepareSquad : le prisonnier n'est pas un soldat envoyé
             foreach (GameObject enemy in CreateEnemies(staging.transform))
             {
                 enemy.SetActive(true);
@@ -213,7 +258,7 @@ namespace DoorToHeaven.Maps
             Destroy(staging);
 
             Debug.Log(LogPrefix + (UsesTestMap ? $"Carte de test « {(testMap != null ? testMap.name : "?")} »"
-                : $"Carte générée (graine {Seed}, {DescribeEnvironment()}, site : {SiteKindNames.Get(Layout.Site)})")
+                : $"Carte générée (graine {Seed}, {MissionTypeRules.GetName(Plan.type)}, {DescribeEnvironment()}, site : {SiteKindNames.Get(Layout.Site)})")
                 + $" : {Layout.Width} × {Layout.Depth} cases, {soldiers.Count} soldats, {Layout.EnemyStarts.Count} ennemis.", this);
         }
 
@@ -281,6 +326,7 @@ namespace DoorToHeaven.Maps
             if (useTestMap)
             {
                 // Carte de test et missions commencées avant l'étape 40 : en forêt, de jour.
+                Plan.type = MissionType.Elimination;
                 Plan.environmentId = MissionPlanner.DefaultEnvironment;
                 Plan.terrain = TerrainVariant.Standard;
                 Plan.liquid = LiquidKind.None;
@@ -326,6 +372,7 @@ namespace DoorToHeaven.Maps
             Seed = 0;
             UsesTestMap = true;
             Plan.testMap = true;
+            Plan.type = MissionType.Elimination;
             Plan.timeOfDay = TimeOfDay.Day;
             Plan.misty = false;
             Environment = FindEnvironment(MissionPlanner.DefaultEnvironment);
@@ -349,6 +396,12 @@ namespace DoorToHeaven.Maps
             if (!offCampaignUseTestMap && offCampaignTime != OffCampaignTime.Random)
             {
                 offCampaignPlan.timeOfDay = (TimeOfDay)((int)offCampaignTime - 1);
+            }
+            if (!offCampaignUseTestMap)
+            {
+                offCampaignPlan.type = offCampaignMission != OffCampaignMission.Random
+                    ? (MissionType)((int)offCampaignMission - 1)
+                    : MissionTypeRules.All[new MapRandom(unchecked(seed * 19 + 3)).Next(0, MissionTypeRules.All.Length)];
             }
             return offCampaignPlan;
         }
@@ -437,6 +490,101 @@ namespace DoorToHeaven.Maps
                 soldiers.Add(soldier);
             }
             return soldiers;
+        }
+
+        /// <summary>
+        /// Étape 40d : type de la mission, retour par la porte, et l'objectif posé dans le site avec sa limite de tours.
+        /// </summary>
+        private void CreateObjective(GameObject gate, Transform staging)
+        {
+            if (mission == null || extraction == null || interactions == null)
+            {
+                if (Plan.type != MissionType.Elimination)
+                {
+                    Debug.LogError(LogPrefix + "Objectif impossible : MissionController, ExtractionController ou InteractController manquant "
+                        + "(reconstruire la scène CombatTest).", this);
+                }
+                return;
+            }
+            mission.SetMission(Plan.type, extraction.IsInArrivalZone);
+            if (gate != null && gate.TryGetComponent(out StargateView gateView))
+            {
+                GridPosition? dial = null;
+                Vector3 dialPosition = gate.transform.position;
+                if (Layout.HasDialDevice)
+                {
+                    dial = new GridPosition(Layout.DialDeviceCell.x, Layout.DialDeviceCell.y);
+                    dialPosition = MapWorldBuilder.CellCenter(Layout, Layout.DialDeviceCell.x, Layout.DialDeviceCell.y);
+                }
+                extraction.Setup(gateView, dial, dialPosition, interactions);
+            }
+            if (!Layout.HasObjective)
+            {
+                return;
+            }
+
+            Vector2Int cell = Layout.ObjectiveCell;
+            Vector3 position = MapWorldBuilder.CellCenter(Layout, cell.x, cell.y);
+            GameObject prefab = Plan.type == MissionType.Recovery ? artifactPrefab : Plan.type == MissionType.Sabotage ? devicePrefab : cagePrefab;
+            GameObject instance = prefab != null ? Instantiate(prefab, position, Quaternion.identity) : new GameObject();
+            instance.name = "Objective_" + Plan.type;
+            instance.transform.position = position;
+            switch (Plan.type)
+            {
+                case MissionType.Recovery:
+                    Objective = GetOrAdd<ArtifactObjective>(instance);
+                    break;
+                case MissionType.Sabotage:
+                    var sabotage = GetOrAdd<SabotageObjective>(instance);
+                    sabotage.SetExplosives(explosives);
+                    Objective = sabotage;
+                    break;
+                default:
+                    var rescue = GetOrAdd<CaptiveObjective>(instance);
+                    CreateCaptive(rescue, staging, cell);
+                    Objective = rescue;
+                    break;
+            }
+            Objective.Initialize(mission, turnManager, gridManager, extraction, new GridPosition(cell.x, cell.y),
+                MissionTypeRules.GetTurnLimit(Plan.type, Layout.ObjectiveDistance));
+            interactions.Register(Objective);
+        }
+
+        private static T GetOrAdd<T>(GameObject target) where T : Component
+        {
+            return target.TryGetComponent(out T existing) ? existing : target.AddComponent<T>();
+        }
+
+        /// <summary>
+        /// Le prisonnier : un soldat de la carte, à la fin de la liste de l'escouade, armé d'une arme de poing une fois libre.
+        /// Une fois sur deux un Jaffa rebelle, sinon un membre d'une équipe disparue ; nom et classe tirés d'après la graine.
+        /// </summary>
+        private void CreateCaptive(CaptiveObjective rescue, Transform staging, Vector2Int cell)
+        {
+            if (soldierPrefab == null || squadRoot == null)
+            {
+                return;
+            }
+            SoldierClassData captiveClass = CaptivePlanner.ChooseClass(defaultClasses, Seed);
+            CaptiveIdentity identity = CaptivePlanner.CreateIdentity(captiveClass, Seed, CampaignSession.Current);
+            GameObject captive = Spawn(soldierPrefab, staging, squadRoot, "Captive", cell.x, cell.y);
+            var unit = captive.GetComponent<Unit>();
+            unit.Configure(identity.Name, captiveColor, gridManager);
+            if (captiveClass != null)
+            {
+                captive.GetComponent<UnitClass>().Configure(captiveClass);
+                captive.GetComponent<Combatant>().Configure(captiveClass.Weapon, soldierAim);
+            }
+            if (captiveWeapon != null)
+            {
+                captive.GetComponent<UnitClass>().SetEquipment(captiveWeapon, null);
+            }
+            if (captive.TryGetComponent(out UnitGrenades grenades))
+            {
+                grenades.SetLoadout(null);
+            }
+            rescue.SetCaptive(unit, identity);
+            captive.SetActive(true);
         }
 
         /// <summary>Ennemis du plan : type (caractéristiques et modèle), nom (« Officier jaffa A »), groupe d'alerte ; désactivés.</summary>

@@ -763,6 +763,22 @@ Changements :
   - Blocs et rampes : `MapWorldBuilder` leur donne des maillages dont la texture suit la position dans la scène (`StructureMeshes.Box`, `WithWorldUv`), comme le terrain : le motif continue d'une case à l'autre.
   - Une couche de terrain multiplie la texture par sa teinte sans la convertir, un matériau la convertit : l'outil écrit `tint.linear` dans la couche pour obtenir la même couleur.
 
+### Livraison 40d : types de missions
+
+- Règles (`Assets/Scripts/Maps/`) : `MissionType` et `MissionTypeRules` (noms, consignes, limite de tours, chances des sites). `MapLayoutObjective` ajoute l'objectif au plan : symboles `A` (artefact), `N` (générateur), `Q` (prisonnier) dans `[OBJECTS]`. `MapGenerator.PlaceObjective` le pose en tout dernier, dans le site, sans couper aucun passage : une carte d'élimination reste la même qu'avant.
+- Objectifs (`Assets/Scripts/Objectives/`) :
+  - `MissionObjective` (base commune : case, limite de tours, texte du panneau, repère) et ses trois versions : `ArtifactObjective`, `CaptiveObjective`, `SabotageObjective`. Créés au lancement par `MissionMapBuilder.CreateObjective`.
+  - `IMissionInteraction` : ce qu'un soldat peut faire à côté de lui (libellé, priorité, condition, effet). `InteractController` (sur Squad, action « Interact », touches 0 et pavé 0) garde la liste et propose la plus prioritaire. **Pour ajouter une interaction** (ouvrir un coffre, par exemple) : écrire une classe qui suit cette interface et l'enregistrer avec `Register`.
+  - `InteractionRules.CanReach` : 8 cases autour, 1,05 m de dénivelé au plus, pas à travers un mur, une fenêtre ou une porte fermée.
+  - `ExtractionController` (sur Mission) : DHD, porte rouverte (`OpenGate`), départ d'un soldat (`Leave`). L'événement `UnitLeaving` est envoyé **avant** que le soldat quitte la carte : l'objectif est marqué réussi avant que la fin de mission soit évaluée.
+- Fin de mission : `MissionRules.Evaluate(MissionStatus, out MissionEndReason)` est une logique pure, testée seule. `MissionController` rassemble l'état et attend l'image suivante si un changement de phase est en cours (`TurnManager.IsChangingPhase`).
+- `Unit` : `IsCaptive` (ni sélectionnable, ni visé, ni soigné) et `IsEvacuated` (sorti de la carte, vivant). `TargetFinder.IsInPlay` tient compte des deux.
+- Campagne (`Assets/Scripts/Campaign/`) : `MissionAssignment` (type proposé par une adresse, d'après sa désignation et le nombre de visites `CampaignState.addressVisits`), `MissionRewards` (récompenses, réglables dans `CampaignSettings`), `CaptivePlanner` (identité du prisonnier d'après la graine). `MissionReport` garde le type, la raison de la fin et la récompense. Une ancienne sauvegarde n'a pas ces champs : élimination, comme avant.
+- Interface : `ObjectiveHud` (panneau et repères), `InteractHud` (bouton), `ExtractionZoneView` (zone bleue ; `CellAreaMesh` partagé avec la zone de déploiement). STABILISER, CORPS À CORPS et INTERAGIR sont dans une pile à part, `ContextActionBar`, au-dessus de FIN DE TOUR : la ligne d'actions ne déborde plus sur les panneaux voisins.
+- Éditeur : `MissionObjectivesBuilder` crée les prefabs `Objective_Artifact`, `Objective_Generator`, `Objective_Cage` (formes simples) s'ils manquent. L'objet « MissionMap » a un réglage « Mission hors campagne » pour essayer un type précis dans l'éditeur.
+- Correction : `MovementRangeView` restait abonnée à l'événement statique `RoofSection.VisibilityChanged` après la fin d'une scène ; un toit effacé pendant la mission suivante provoquait une erreur. **Un abonnement à un événement statique doit toujours être retiré, même si les autres références sont déjà détruites.**
+- Tests : `MissionTypeTests` (EditMode, 25) et `MissionObjectivePlayModeTests` (PlayMode, 4 missions jouées : artefact perdu puis rapporté, prisonnier ramené à la base, générateur détruit, délai dépassé).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

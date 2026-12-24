@@ -8,8 +8,8 @@ using UnityEngine.UI;
 namespace DoorToHeaven.UI
 {
     /// <summary>
-    /// Écran de fin de mission, placé sur le Canvas de l'interface : « VICTOIRE » ou « DÉFAITE »,
-    /// le nombre de tours, et un bouton « Recommencer » qui recharge la scène.
+    /// Écran de fin de mission, placé sur le Canvas de l'interface : « VICTOIRE », « DÉFAITE » ou « REPLI »,
+    /// la raison (étape 40d), le nombre de tours, et un bouton « Recommencer » qui recharge la scène.
     /// En campagne, « Retour à la base » remplace « Recommencer » (les pertes sont définitives).
     /// </summary>
     [DisallowMultipleComponent]
@@ -105,12 +105,12 @@ namespace DoorToHeaven.UI
 
             if (titleLabel != null)
             {
-                titleLabel.text = victory ? "VICTOIRE" : "DÉFAITE";
+                titleLabel.text = MissionEndText.GetTitle(victory, mission.EndReason);
                 titleLabel.color = victory ? victoryColor : defeatColor;
             }
             if (subtitleLabel != null)
             {
-                string reason = victory ? "Tous les gardes ont été éliminés" : "Toute l'escouade a été éliminée";
+                string reason = MissionEndText.GetSentence(mission.Type, mission.EndReason);
                 subtitleLabel.text = turns > 0 ? $"{reason}, en {turns} tour{(turns > 1 ? "s" : "")}." : reason + ".";
             }
             bool campaign = campaignBridge != null && campaignBridge.IsCampaignMission;

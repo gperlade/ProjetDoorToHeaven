@@ -201,7 +201,7 @@ namespace DoorToHeaven.Combat
                 yield return new WaitForSeconds(flightDuration);
             }
 
-            Explode(thrower, target, impact, data);
+            Explode(thrower, target, impact, data.Damage, data.BlastRadius);
 
             if (delayAfterExplosion > 0f)
             {
@@ -210,18 +210,29 @@ namespace DoorToHeaven.Combat
             IsThrowing = false;
         }
 
-        private void Explode(Unit thrower, GridPosition target, Vector3 impact, GrenadeData data)
+        /// <summary>
+        /// Explosion sans lancer (charge de sabotage, étape 40d) : mêmes règles qu'une grenade, avec ses propres dégâts et son rayon.
+        /// </summary>
+        public void Detonate(Unit source, GridPosition center, int damage, int radius)
+        {
+            if (gridManager != null && gridManager.Grid != null)
+            {
+                Explode(source, center, gridManager.Grid.GridToWorld(center), damage, radius);
+            }
+        }
+
+        private void Explode(Unit thrower, GridPosition target, Vector3 impact, int damage, int radius)
         {
             // 1. Rochers, caisses et murets : retirés de la scène, puis leurs cases relues (couvertures et passages à jour).
             var covers = new List<DestructibleCover>();
-            CollectDestructibleCovers(target, data.BlastRadius, covers);
+            CollectDestructibleCovers(target, radius, covers);
             for (int i = 0; i < covers.Count; i++)
             {
                 covers[i].DestroyCover();
             }
             if (covers.Count > 0)
             {
-                GrenadeRules.GetBlastCells(gridManager.Grid, target, data.BlastRadius, blastCells);
+                GrenadeRules.GetBlastCells(gridManager.Grid, target, radius, blastCells);
                 for (int i = 0; i < blastCells.Count; i++)
                 {
                     gridManager.RescanCell(blastCells[i]);
@@ -230,17 +241,17 @@ namespace DoorToHeaven.Combat
 
             // 2. Dégâts : tout personnage de la zone, soldats compris (tir ami), sans tenir compte de la couverture.
             var victims = new List<Unit>();
-            CollectVictims(target, data.BlastRadius, victims);
+            CollectVictims(target, radius, victims);
             // L'armure encaisse d'abord ; une grenade est destructrice d'armure (1 dégât absorbé = 1 point détruit).
             var healthDamages = new List<int>(victims.Count);
             for (int i = 0; i < victims.Count; i++)
             {
-                healthDamages.Add(DamageRules.ApplyDamage(victims[i], data.Damage, true, false, thrower).HealthDamage);
+                healthDamages.Add(DamageRules.ApplyDamage(victims[i], damage, true, false, thrower).HealthDamage);
             }
 
-            Debug.Log(LogPrefix + $"Explosion en {target} : {victims.Count} personnage(s) touché(s) ({data.Damage} dégâts), "
+            Debug.Log(LogPrefix + $"Explosion en {target} : {victims.Count} personnage(s) touché(s) ({damage} dégâts), "
                 + $"{covers.Count} rocher(s) détruit(s).", this);
-            Exploded?.Invoke(new GrenadeExplosion(thrower, target, impact, data.Damage, victims, covers.Count, healthDamages));
+            Exploded?.Invoke(new GrenadeExplosion(thrower, target, impact, damage, victims, covers.Count, healthDamages));
         }
 
         private void Awake()

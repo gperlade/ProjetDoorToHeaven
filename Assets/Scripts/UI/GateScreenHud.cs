@@ -213,6 +213,10 @@ namespace DoorToHeaven.UI
                 : chosen == null ? $"<color={ErrorColor}>Aucune destination disponible.</color>"
                 : check != GateAddressCheck.Ok ? $"<color={ErrorColor}>Adresse invalide : {GateGlyphs.FormatCheck(check)}</color>"
                 : $"<color={MutedColor}>L'adresse sera composée automatiquement.</color>";
+            if (chosen != null)
+            {
+                message = MissionAssignment.FormatBriefing(state, chosen) + "\n\n" + message; // étape 40d : type de mission et environnement
+            }
             SetText(messageLabel, message);
             if (confirmButton != null)
             {

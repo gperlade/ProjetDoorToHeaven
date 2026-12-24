@@ -91,6 +91,17 @@ namespace DoorToHeaven.UI
             Button.interactable = false;
         }
 
+        /// <summary>Soldat absent du combat (étape 40d) : voile et mention, « PRISONNIER » ou « RENTRÉ ».</summary>
+        public void SetStatus(string status)
+        {
+            if (eliminatedOverlay != null && !eliminatedOverlay.activeSelf)
+            {
+                eliminatedOverlay.SetActive(true);
+            }
+            SetOverlayText(status);
+            Button.interactable = false;
+        }
+
         /// <summary>« À TERRE\n3 tours » (« À TERRE » seul hors compte à rebours).</summary>
         public static string FormatDowned(int turnsLeft)
         {

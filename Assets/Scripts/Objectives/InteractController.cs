@@ -10,7 +10,7 @@ namespace DoorToHeaven.Objectives
 {
     /// <summary>
     /// Action « Interagir » (étape 40d), placée sur "Squad" : touche 0 (ou bouton). Le soldat sélectionné agit sur ce qui est à côté de
-    /// lui : prendre l'artefact, libérer le prisonnier, poser la charge, composer la porte, passer la porte. Coûte 1 point d'action.
+    /// lui : prendre l'artefact, libérer le prisonnier, poser la charge, composer la porte, passer la porte, porter ou poser un soldat à terre. Coûte 1 point d'action (sauf poser).
     /// Les objets de la mission s'inscrivent au lancement (Register) ; ce script ne connaît pas leur détail.
     /// </summary>
     [DisallowMultipleComponent]
@@ -69,20 +69,26 @@ namespace DoorToHeaven.Objectives
         }
 
         /// <summary>Vrai si l'action proposée peut être faite maintenant (mode déplacement, 1 point d'action, personne en mouvement).</summary>
-        public bool CanInteract => Available != null && modeState.Current == TacticalMode.Move
-            && selection.SelectedUnit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(InteractionRules.ActionCost)
-            && !IsAnySquadMemberMoving();
+        public bool CanInteract => CanDo(Available);
+
+        private bool CanDo(IMissionInteraction interaction)
+        {
+            return interaction != null && modeState.Current == TacticalMode.Move
+                && (interaction.ActionCost <= 0
+                    || (selection.SelectedUnit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(interaction.ActionCost)))
+                && !IsAnySquadMemberMoving();
+        }
 
         /// <summary>Le soldat sélectionné fait l'action proposée. Retourne false, sans rien dépenser, si c'est impossible.</summary>
         public bool TryInteract()
         {
-            if (!CanInteract)
+            IMissionInteraction interaction = Available;
+            if (!CanDo(interaction))
             {
                 return false;
             }
-            IMissionInteraction interaction = Available;
             Unit unit = selection.SelectedUnit;
-            if (!unit.GetComponent<UnitActionPoints>().TrySpend(InteractionRules.ActionCost))
+            if (interaction.ActionCost > 0 && !unit.GetComponent<UnitActionPoints>().TrySpend(interaction.ActionCost))
             {
                 return false;
             }

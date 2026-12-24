@@ -39,7 +39,7 @@ namespace DoorToHeaven.Combat
                 Unit unit = selection != null ? selection.SelectedUnit : null;
                 return (turnManager == null || turnManager.IsPlayerTurn)
                     && modeState.Current == TacticalMode.Move
-                    && unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid
+                    && unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid && !unit.IsCarrying
                     && unit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(1)
                     && unit.TryGetComponent(out UnitHunker hunker) && !hunker.IsActive
                     && gridManager != null && CoverEvaluator.HasAnyCover(gridManager.Grid, unit.GridPosition)

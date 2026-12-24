@@ -95,7 +95,7 @@ namespace DoorToHeaven.Combat
                 return !IsChoosing
                     && (turnManager == null || turnManager.IsPlayerTurn)
                     && modeState.Current == TacticalMode.Move
-                    && unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid
+                    && unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid && !unit.IsCarrying
                     && thrower.CanThrow(unit)
                     && !IsAnySquadMemberMoving();
             }

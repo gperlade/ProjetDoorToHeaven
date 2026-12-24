@@ -62,7 +62,7 @@ namespace DoorToHeaven.Combat
                 Unit unit = selection != null ? selection.SelectedUnit : null;
                 return (turnManager == null || turnManager.IsPlayerTurn)
                     && modeState.Current == TacticalMode.Move
-                    && unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid && !unit.IsDowned
+                    && unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid && !unit.IsDowned && !unit.IsCarrying
                     && unit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(StabilizeActionCost)
                     && FindTarget(unit) != null
                     && !IsAnySquadMemberMoving();

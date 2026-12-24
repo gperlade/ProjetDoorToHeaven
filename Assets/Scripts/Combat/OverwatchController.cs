@@ -100,7 +100,7 @@ namespace DoorToHeaven.Combat
                 return !IsChoosing
                     && (turnManager == null || turnManager.IsPlayerTurn)
                     && modeState.Current == TacticalMode.Move
-                    && unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid
+                    && unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid && !unit.IsCarrying
                     && unit.TryGetComponent(out Combatant combatant) && combatant.Weapon != null
                     && unit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(1)
                     && unit.TryGetComponent(out UnitOverwatch overwatch) && !overwatch.IsActive

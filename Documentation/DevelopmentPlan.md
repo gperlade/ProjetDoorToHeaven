@@ -122,6 +122,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 42 | Compétences des ennemis : vigilance, abri, désignation de l'officier, suppression du garde d'élite, onde de choc du Goa'uld | Fait, à valider |
 | 43 | Renforts par anneaux de transport : vagues d'ennemis signalées un tour à l'avance, quand l'objectif est atteint ou l'alerte donnée | Fait, à valider |
 | 44 | Menu des options (demandé le 2026-12-23) : jeu, caméra, affichage, son, liste des commandes | Fait, à valider |
+| 45 | Porter un soldat à terre jusqu'à la porte | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -138,7 +139,7 @@ Elles ne seront pas commencées sans validation du Game Director :
 - Recherche d'adresses et soldats (piste, 2026-12-23) : des Scientifiques affectés aux super-ordinateurs pourraient accélérer le calcul.
 - Animation de composition de la porte (demandé le 2026-12-23) : symboles qui s'allument et chevrons qui se verrouillent, ouverture du vortex, puis éventuellement une petite cinématique.
 - Menu des options, suite (fait à l'étape 44) : changer les touches, volumes séparés, qualité graphique.
-- Évacuation en cours de mission (demandé le 2026-12-23) : faite à l'étape 40d (retour par la porte rouverte au DHD). Suite possible : porter un soldat à terre jusqu'à la porte.
+- Évacuation en cours de mission (demandé le 2026-12-23) : faite à l'étape 40d (retour par la porte rouverte au DHD) et à l'étape 45 (porter un soldat à terre).
 - Missions de défense (demandé le 2026-12-24, à inscrire pour plus tard) : un type de mission à part, après ceux de l'étape 40.
 - Retirer la mission de test (destination TEST de la porte, carte ForestTest, ajoutée le 2026-12-24) quand les cartes générées seront validées.
 - Bâtiments, suite (pistes de l'étape 40b, faite le 2026-12-24) : décrire les murs et les bâtiments dans le plan texte des cartes (la carte ForestTest n'en a pas) ; fût explosif ; animation propre pour monter à l'échelle ; murs qui s'effacent quand ils cachent un soldat ; textures et modèles plus variés.
@@ -223,3 +224,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-24 | Compétences des ennemis, étape 42 : vigilance et abri pour tous, désignation (officier), suppression (garde d'élite), onde de choc (Goa'uld) ; cases surveillées par l'ennemi en rouge ; 465 tests automatiques et 21 tests en mode Play |
 | 2026-12-24 | Renforts par anneaux de transport, étape 43 : 0 à 2 vagues selon le type de mission et le niveau de menace, avertissement un tour avant, arrivée et course à couvert ; 473 tests automatiques et 23 tests en mode Play |
 | 2026-12-24 | Menu des options, étape 44 : vitesse de départ des missions, pauses automatiques de la base, caméra, affichage, volume, liste des touches ; 481 tests automatiques et 26 tests en mode Play |
+| 2026-12-24 | Porter un soldat à terre, étape 45 : touche 0 pour le prendre ou le poser, 2 cases de moins par action, pas de tir ; il passe la porte avec son porteur ; 484 tests automatiques et 28 tests en mode Play |

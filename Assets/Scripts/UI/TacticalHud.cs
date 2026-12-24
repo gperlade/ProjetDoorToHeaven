@@ -23,6 +23,7 @@ namespace DoorToHeaven.UI
     {
         private const string LogPrefix = "[TacticalHud] ";
         private const string ActionMapName = "Tactical";
+        private const string CarryingMention = "   <size=24><color=#FFD060>PORTEUR</color></size>";
         private const string SuppressedMention = "   <size=24><color=#FF8060>SUPPRESSION</color></size>";
         private const string OverwatchMention = "   <size=24><color=#7CFFA0>VIGILANCE</color></size>";
         private const string HunkerMention = "   <size=24><color=#8FC8FF>À L'ABRI</color></size>";
@@ -49,6 +50,7 @@ namespace DoorToHeaven.UI
         private UnitActionPoints watchedPoints;
         private UnitOverwatch watchedOverwatch;
         private UnitSuppression watchedSuppression;
+        private Unit watchedUnit;
         private UnitHunker watchedHunker;
         private UnitAmmo watchedAmmo;
 
@@ -117,6 +119,8 @@ namespace DoorToHeaven.UI
             WatchActionPoints(null);
             WatchOverwatch(null);
             WatchHunker(null);
+            WatchSuppression(null);
+            WatchCarry(null);
             WatchAmmo(null);
         }
 
@@ -170,6 +174,7 @@ namespace DoorToHeaven.UI
             WatchOverwatch(unit != null ? unit.GetComponent<UnitOverwatch>() : null);
             WatchHunker(unit != null ? unit.GetComponent<UnitHunker>() : null);
             WatchSuppression(unit != null ? unit.GetComponent<UnitSuppression>() : null);
+            WatchCarry(unit);
             WatchAmmo(unit != null ? unit.GetComponent<UnitAmmo>() : null);
 
             if (unitNameLabel != null)
@@ -260,6 +265,24 @@ namespace DoorToHeaven.UI
             }
         }
 
+        /// <summary>Écoute le soldat sélectionné : il prend ou pose un blessé (étape 45).</summary>
+        private void WatchCarry(Unit unit)
+        {
+            if (watchedUnit == unit)
+            {
+                return;
+            }
+            if (watchedUnit != null)
+            {
+                watchedUnit.CarryChanged -= RefreshUnitName;
+            }
+            watchedUnit = unit;
+            if (watchedUnit != null)
+            {
+                watchedUnit.CarryChanged += RefreshUnitName;
+            }
+        }
+
         private void OnSuppressionChanged(UnitSuppression suppression)
         {
             RefreshUnitName(selection.SelectedUnit);
@@ -335,6 +358,10 @@ namespace DoorToHeaven.UI
             if (watchedSuppression != null && watchedSuppression.IsActive)
             {
                 unitName += SuppressedMention;
+            }
+            if (unit != null && unit.IsCarrying)
+            {
+                unitName += CarryingMention;
             }
             unitNameLabel.text = unitName;
         }

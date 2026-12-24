@@ -147,7 +147,7 @@ namespace DoorToHeaven.Skills
             if (skill == null || IsChoosing || pendingAssaultUnit != null
                 || (turnManager != null && !turnManager.IsPlayerTurn)
                 || modeState.Current != TacticalMode.Move
-                || unit.Team != UnitTeam.Player || !unit.IsPlacedOnGrid
+                || unit.Team != UnitTeam.Player || !unit.IsPlacedOnGrid || unit.IsCarrying
                 || !skills.IsReady(slot, CurrentTurn) || IsAnySquadMemberMoving())
             {
                 return false;

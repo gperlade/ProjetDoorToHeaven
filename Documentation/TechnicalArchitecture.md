@@ -825,6 +825,14 @@ Changements :
 - **Lecteurs** : `BaseClock` (pauses automatiques ; `pauseOnHealed` et `pauseOnAddressFound` ne sont plus dans `CampaignSettings`), `GameSpeedController` (vitesse de départ), `CameraController` (vitesses, rotation, bord de l'écran).
 - **Tests** : `OptionsTests` (EditMode, 8) et `MenuPlayModeTests` (mode Play, 3 : menu principal, base, mission). Les tests en mode Play utilisent `GameOptionsStore.UseForTests` : ni lecture ni écriture des préférences du joueur.
 
+### Étape 45 : porter un soldat à terre
+
+- **`Units/Unit`** : `PickUp`, `PutDown`, `Carried` (le blessé), `Carrier` (son porteur) et l'événement `CarryChanged`. Un blessé porté n'est plus sur la grille ; `Evacuate` fait passer la porte aux deux, le blessé d'abord, pour que `MissionController` compte juste.
+- **`Objectives/CarryController`** (sur `Squad`) : ajoute PORTER et POSER à la touche 0 et fait suivre le corps. **`Objectives/CarryRules`** (logique pure) choisit la case où poser le blessé ou celle où il tombe. `IMissionInteraction.ActionCost` permet une action gratuite.
+- **Porteur** : `UnitMovement.MovementRange` retire `Unit.CarryMovementPenalty` ; les contrôleurs d'action (tir, vigilance, abri, rechargement, grenade, corps à corps, stabiliser, compétences) refusent un soldat dont `IsCarrying` est vrai.
+- **`UnitDowned`** : `IsBleeding` (le compte tourne, au sol ou porté) est distinct de `CanBeRescued` (au sol seulement).
+- **Tests** : `CarryTests` (EditMode, 3) et `CarryPlayModeTests` (mode Play, 2).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

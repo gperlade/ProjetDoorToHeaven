@@ -34,8 +34,11 @@ namespace DoorToHeaven.Combat
         /// <summary>Prévient que l'état a changé (chute, tour perdu, sauvetage, mort).</summary>
         public event Action<UnitDowned> Changed;
 
-        /// <summary>Vrai si le soldat est à terre et peut encore être secouru.</summary>
-        public bool CanBeRescued => unit != null && unit.IsDowned && timer.IsBleeding;
+        /// <summary>Vrai si le soldat est à terre, posé au sol, et peut encore être secouru.</summary>
+        public bool CanBeRescued => IsBleeding && unit.Carrier == null;
+
+        /// <summary>Vrai si son compte à rebours tourne, au sol ou porté par un camarade (étape 45).</summary>
+        public bool IsBleeding => unit != null && unit.IsDowned && timer.IsBleeding;
 
         /// <summary>Tours du joueur restants pour le secourir (0 hors compte à rebours).</summary>
         public int TurnsLeft => timer.TurnsLeft;
@@ -64,6 +67,7 @@ namespace DoorToHeaven.Combat
         private void OnEnable()
         {
             health.Died += OnDied;
+            unit.CarryChanged += OnCarryChanged;
             if (turnManager != null)
             {
                 turnManager.PhaseChanged += OnPhaseChanged;
@@ -73,6 +77,7 @@ namespace DoorToHeaven.Combat
         private void OnDisable()
         {
             health.Died -= OnDied;
+            unit.CarryChanged -= OnCarryChanged;
             if (turnManager != null)
             {
                 turnManager.PhaseChanged -= OnPhaseChanged;
@@ -113,6 +118,16 @@ namespace DoorToHeaven.Combat
             unit.SetDowned(true);
             elimination?.LieDown();
             Debug.Log(LogPrefix + $"{unit.DisplayName} est à terre : {BleedOutTurns} tour(s) pour le secourir.", this);
+            Changed?.Invoke(this);
+        }
+
+        /// <summary>Pris sur les épaules, posé, ou ramené par la porte : là, il est sauvé.</summary>
+        private void OnCarryChanged(Unit changed)
+        {
+            if (unit.IsEvacuated)
+            {
+                timer.Stop();
+            }
             Changed?.Invoke(this);
         }
 

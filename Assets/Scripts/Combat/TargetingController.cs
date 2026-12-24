@@ -123,7 +123,7 @@ namespace DoorToHeaven.Combat
                 return !IsAiming
                     && (turnManager == null || turnManager.IsPlayerTurn)
                     && modeState.Current == TacticalMode.Move
-                    && unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid
+                    && unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid && !unit.IsCarrying
                     && unit.TryGetComponent(out Combatant combatant) && combatant.Weapon != null
                     && unit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(1)
                     && UnitAmmo.HasAmmo(unit)

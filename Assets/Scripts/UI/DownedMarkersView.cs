@@ -100,7 +100,7 @@ namespace DoorToHeaven.UI
             shown.Clear();
             foreach (UnitDowned soldier in soldiers)
             {
-                if (soldier != null && soldier.CanBeRescued)
+                if (soldier != null && soldier.IsBleeding)
                 {
                     shown.Add(soldier);
                 }

@@ -360,6 +360,7 @@ namespace DoorToHeaven.EditorTools
             // Action « Interagir » (touche 0, étape 40d) : artefact, prisonnier, charge, DHD, porte des étoiles.
             var interact = selection.gameObject.AddComponent<InteractController>();
             interact.Configure(turnManager);
+            selection.gameObject.AddComponent<CarryController>(); // étape 45 : porter un soldat à terre (touche 0 aussi)
 
             // Corps à corps (touche 9, étape 38) : frapper un ennemi voisin. Aussi utilisé par les ennemis pendant leur tour.
             var melee = selection.gameObject.AddComponent<MeleeController>();

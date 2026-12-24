@@ -88,6 +88,10 @@ namespace DoorToHeaven.Objectives
             {
                 return false;
             }
+            if (unit.IsCarrying)
+            {
+                UnitLeaving?.Invoke(unit.Carried); // étape 45 : le blessé (peut-être le prisonnier) rentre avec son porteur
+            }
             UnitLeaving?.Invoke(unit); // l'objectif sait que l'artefact (ou le prisonnier) rentre, avant le décompte de fin de mission
             Debug.Log(LogPrefix + $"{unit.DisplayName} passe la porte.", this);
             return unit.Evacuate();

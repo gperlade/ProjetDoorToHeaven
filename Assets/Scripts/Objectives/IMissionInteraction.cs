@@ -14,6 +14,9 @@ namespace DoorToHeaven.Objectives
         /// <summary>Ordre de proposition quand plusieurs actions sont possibles (petit d'abord).</summary>
         int Priority { get; }
 
+        /// <summary>Coût en points d'action (0 : gratuit).</summary>
+        int ActionCost => InteractionRules.ActionCost;
+
         /// <summary>Vrai si ce soldat est bien placé et si l'action a un sens (les points d'action sont vérifiés ailleurs).</summary>
         bool CanInteract(Unit unit);
 

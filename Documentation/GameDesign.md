@@ -730,6 +730,11 @@ Au départ : 360 000 $ − 145 000 $ d'entretien − 30 000 $ de solde = **+185 
 - Deux façons de le secourir, depuis sa case ou l'une des 8 cases autour (diagonales comprises) :
   - **Soins** du Scientifique : il se relève avec les points de la compétence (3 PV).
   - **STABILISER** (touche **7**, 1 point d'action), pour n'importe quel soldat : il se relève avec 1 PV. Le bouton n'apparaît que si un soldat est à terre ; il est grisé si aucun soldat à terre n'est à côté. S'il y en a plusieurs, celui qui a le moins de tours devant lui est secouru.
+- **Le porter** (étape 45, mis en place le 2026-12-24, à valider ; comme dans XCOM 2) : à côté de lui, touche **0** « PORTER BRAVO » (1 point d'action).
+  - Le porteur avance de **2 cases de moins** par action et ne peut ni tirer, ni utiliser ses autres actions (mention « PORTEUR »). Il peut encore interagir : prendre l'artefact, composer la porte…
+  - Le compte à rebours **continue** : pour le secourir, il faut le poser (touche **0** « POSER LE BLESSÉ », gratuit, sur une case libre à côté).
+  - Le porteur qui **passe la porte** l'emmène : il est sauvé, avec tous ses points de vie à soigner. Le prisonnier à terre se ramène de la même façon.
+  - Si le porteur tombe, le blessé tombe à côté de lui.
 - Un soldat relevé se bat de nouveau au tour suivant (ses points d'action du tour sont perdus).
 - Victoire avec des soldats encore à terre : ils sont ramenés à la base, avec tous leurs points de vie à soigner. Défaite (tous les soldats morts ou à terre) : les soldats à terre meurent.
 
@@ -747,7 +752,7 @@ Au départ : 360 000 $ − 145 000 $ d'entretien − 30 000 $ de solde = **+185 
 - Les soins commencent au retour : les jours de la mission ne comptent pas pour les nouveaux blessés (ceux restés à la base continuent de guérir).
 - Affichage : PERSONNEL (« blessé — 4 j 6 h », « (sans lit : soins 2 fois plus lents) ») et la liste des chantiers (« Soins : Nom — 4 j », « (sans lit) »). Quand un soldat guérit, un message s'affiche (« Guéri : Nom ») sans mettre le temps en pause. La pause à la guérison s'active dans le menu des options.
 - Valeurs modifiables dans `CampaignSettings.asset` (section Soins) : heures de soins par PV manquant (48), ralentissement sans lit (2), pause à la guérison. Délai avant la mort d'un soldat à terre : composant `UnitDowned` du soldat (3 tours).
-- Pas d'évacuation en cours de mission pour l'instant : elle dépendra des types de missions (voir le plan de développement).
+- Rentrer avant la fin des combats : voir « Types de missions » (retour par la porte, étape 40d).
 
 ### Progression des soldats (validé le 2026-12-23)
 

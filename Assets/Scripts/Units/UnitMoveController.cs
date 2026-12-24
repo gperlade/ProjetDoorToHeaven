@@ -202,12 +202,20 @@ namespace DoorToHeaven.Units
                     suppressions.Add(suppression);
                     suppression.Changed += OnSuppressionChanged;
                 }
+                unit.CarryChanged += OnCarryChanged; // étape 45 : un porteur avance moins loin
             }
             areaDirty = true;
         }
 
         private void OnDestroy()
         {
+            foreach (Unit unit in selection.Units)
+            {
+                if (unit != null)
+                {
+                    unit.CarryChanged -= OnCarryChanged;
+                }
+            }
             foreach (UnitMovement movement in movements)
             {
                 if (movement != null)
@@ -270,6 +278,11 @@ namespace DoorToHeaven.Units
         }
 
         private void OnMovementFinished(UnitMovement movement)
+        {
+            areaDirty = true;
+        }
+
+        private void OnCarryChanged(Unit unit)
         {
             areaDirty = true;
         }

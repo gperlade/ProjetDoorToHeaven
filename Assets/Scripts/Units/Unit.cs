@@ -143,6 +143,12 @@ namespace DoorToHeaven.Units
             IsEliminated = true;
             IsDowned = false;
             LeaveGrid();
+            Unit carrier = Carrier;
+            if (carrier != null)
+            {
+                carrier.Unlink(); // mort dans les bras de son porteur
+                carrier.CarryChanged?.Invoke(carrier);
+            }
             Eliminated?.Invoke(this);
         }
 
@@ -188,6 +194,85 @@ namespace DoorToHeaven.Units
             return true;
         }
 
+        /// <summary>Cases de moins par action de déplacement pour un soldat qui en porte un autre (étape 45).</summary>
+        public const int CarryMovementPenalty = 2;
+
+        /// <summary>Soldat à terre porté par celui-ci (null : personne).</summary>
+        public Unit Carried { get; private set; }
+
+        /// <summary>Camarade qui porte ce soldat à terre (null : personne). Porté, il n'est plus sur la grille.</summary>
+        public Unit Carrier { get; private set; }
+
+        public bool IsCarrying => Carried != null;
+
+        /// <summary>Grille de la scène, même si le personnage n'y est pas placé (corps porté, porteur qui tombe).</summary>
+        public TacticalGrid CarryGrid => gridManager != null ? gridManager.Grid : null;
+
+        /// <summary>Prévient, chez le porteur et chez le porté, que l'un prend ou pose l'autre.</summary>
+        public event Action<Unit> CarryChanged;
+
+        /// <summary>Prend un soldat à terre sur les épaules : sa case est libérée. Retourne false si c'est impossible.</summary>
+        public bool PickUp(Unit downed)
+        {
+            if (IsCarrying || IsDowned || IsEliminated || !IsPlacedOnGrid || downed == null || downed == this || !downed.IsDowned
+                || downed.IsEliminated || !downed.IsPlacedOnGrid)
+            {
+                return false;
+            }
+            downed.LeaveGrid();
+            Carried = downed;
+            downed.Carrier = this;
+            NotifyCarryChanged(downed);
+            return true;
+        }
+
+        /// <summary>Pose le soldat porté, toujours à terre, sur une case libre. Retourne false, sans rien changer, si elle ne l'est pas.</summary>
+        public bool PutDown(GridPosition cell)
+        {
+            TacticalGrid grid = CarryGrid;
+            Unit downed = Carried;
+            if (downed == null || grid == null || !grid.SetOccupant(cell, downed))
+            {
+                return false;
+            }
+            downed.GridPosition = cell;
+            downed.IsPlacedOnGrid = true;
+            downed.transform.position = grid.GridToWorld(cell);
+            Unlink();
+            NotifyCarryChanged(downed);
+            return true;
+        }
+
+        private void Unlink()
+        {
+            if (Carried != null)
+            {
+                Carried.Carrier = null;
+            }
+            Carried = null;
+        }
+
+        private void NotifyCarryChanged(Unit downed)
+        {
+            CarryChanged?.Invoke(this);
+            downed.CarryChanged?.Invoke(downed);
+        }
+
+        /// <summary>Le blessé porté passe la porte avec son porteur : il rentre à terre, mais vivant.</summary>
+        private void EvacuateCarried()
+        {
+            Unit downed = Carried;
+            if (downed == null)
+            {
+                return;
+            }
+            Unlink();
+            downed.IsEvacuated = true;
+            NotifyCarryChanged(downed);
+            downed.gameObject.SetActive(false);
+            downed.Evacuated?.Invoke(downed);
+        }
+
         /// <summary>Prisonnier (avant son démarrage) ou libre.</summary>
         public void SetCaptive(bool captive)
         {
@@ -220,6 +305,7 @@ namespace DoorToHeaven.Units
             {
                 return false;
             }
+            EvacuateCarried(); // étape 45 : avant son porteur, pour que la mission compte les deux
             IsEvacuated = true;
             LeaveGrid();
             gameObject.SetActive(false);

@@ -535,7 +535,7 @@ Une compétence active et une passive par classe. Chaque compétence active a so
 - La vitesse accélère tout le jeu : déplacements et tirs des soldats et des gardes, pauses du tour ennemi, tirs de réaction, grenades, animations.
 - La caméra pilotée au clavier et à la souris garde sa vitesse ; ses recentrages automatiques (sur un garde qui joue) suivent la vitesse choisie.
 - Les annonces (« Garde A tire sur Bravo (55 %) ») accélèrent aussi, mais restent affichées au moins 0,4 seconde avant l'action.
-- La vitesse n'est pas enregistrée : chaque lancement, et chaque « Recommencer », repart à ×1.
+- La vitesse en cours n'est pas enregistrée : chaque lancement, et chaque « Recommencer », repart à la vitesse choisie dans le menu des options (×1 au départ).
 
 ## Prévisualisation des lignes de vue (validé le 2026-12-22)
 
@@ -713,7 +713,7 @@ Au départ : 360 000 $ − 145 000 $ d'entretien − 30 000 $ de solde = **+185 
 - Un super-ordinateur désactivé faute d'énergie ne calcule plus (il s'arrête après la caserne et avant la salle de commandement) ; le calcul déjà fait n'est pas perdu. Un super-ordinateur peut être démoli, même le dernier : la recherche s'arrête alors.
 - Chaque nouvelle adresse est créée au hasard : une désignation au format de la série (« G4K-731 »), 6 symboles différents (jamais le point d'origine), et une courte description (un environnement et un détail, par exemple « Désert de sable rouge. Traces d'un ancien champ de bataille. »). Elle ne reprend jamais une désignation ou une adresse déjà connue. Elle mène, comme les autres, à une carte générée, dans l'environnement de sa description (étape 40c).
 - Les adresses découvertes **restent disponibles** et s'ajoutent à la liste de la fenêtre de la porte, après les 3 destinations de départ.
-- Découverte à la base : le **temps se met en pause** avec le message « Nouvelle adresse : G4K-731 — À choisir dans la fenêtre de la porte ». Cette pause pourra être désactivée dans le futur menu des options (réglage `pauseOnAddressFound`, activé). Découverte pendant une mission : le rapport de mission l'annonce.
+- Découverte à la base : le **temps se met en pause** avec le message « Nouvelle adresse : G4K-731 — À choisir dans la fenêtre de la porte ». Cette pause se désactive dans le menu des options. Découverte pendant une mission : le rapport de mission l'annonce.
 - Affichage : la liste CHANTIERS montre « Recherche d'adresse — 4 j 6 h » (« (2 super-ordinateurs) » s'il y en a plusieurs, « arrêtée » sans super-ordinateur actif). La fiche d'un super-ordinateur indique la prochaine adresse, le nombre de super-ordinateurs actifs et le nombre d'adresses découvertes. Au-dessus de la salle, le nom passe sur deux lignes (« SUPER- / ORDINATEUR »).
 - Les soldats n'influencent pas la recherche pour l'instant (des Scientifiques affectés au calcul, par exemple, pourront venir plus tard).
 - Valeurs proposées, modifiables : fiche `Assets/Data/Rooms/Room_Supercomputer.asset` (prix 160 000 $, 5 jours, énergie −2, entretien 15 000 $ par mois) ; `CampaignSettings.asset`, section « Découverte des adresses » (240 heures de calcul par adresse, pause à la découverte, listes d'environnements et de détails ; vides = listes proposées par le jeu). Le générateur produit maintenant +14 au lieu de +12, pour que la base de départ garde 1 point d'énergie libre.
@@ -745,7 +745,7 @@ Au départ : 360 000 $ − 145 000 $ d'entretien − 30 000 $ de solde = **+185 
 - Tout survivant revenu avec des points de vie en moins est **blessé** et ne peut pas partir en mission.
 - Durée des soins : **2 jours par PV manquant** dans un lit d'infirmerie. Chaque infirmerie active a **2 lits** ; les lits vont aux blessés dans l'ordre de la liste des soldats. Les blessés sans lit (en trop, ou sans infirmerie active, par exemple faute d'énergie) guérissent **2 fois plus lentement**.
 - Les soins commencent au retour : les jours de la mission ne comptent pas pour les nouveaux blessés (ceux restés à la base continuent de guérir).
-- Affichage : PERSONNEL (« blessé — 4 j 6 h », « (sans lit : soins 2 fois plus lents) ») et la liste des chantiers (« Soins : Nom — 4 j », « (sans lit) »). Quand un soldat guérit, un message s'affiche (« Guéri : Nom ») sans mettre le temps en pause. La pause à la guérison pourra être activée dans un futur menu des options (réglage `pauseOnHealed`, désactivé pour l'instant).
+- Affichage : PERSONNEL (« blessé — 4 j 6 h », « (sans lit : soins 2 fois plus lents) ») et la liste des chantiers (« Soins : Nom — 4 j », « (sans lit) »). Quand un soldat guérit, un message s'affiche (« Guéri : Nom ») sans mettre le temps en pause. La pause à la guérison s'active dans le menu des options.
 - Valeurs modifiables dans `CampaignSettings.asset` (section Soins) : heures de soins par PV manquant (48), ralentissement sans lit (2), pause à la guérison. Délai avant la mort d'un soldat à terre : composant `UnitDowned` du soldat (3 tours).
 - Pas d'évacuation en cours de mission pour l'instant : elle dépendra des types de missions (voir le plan de développement).
 
@@ -891,14 +891,30 @@ Le Game Director a demandé un système « comme dans les jeux du même type »,
   - **Automatique** : au début de la campagne, au **départ en mission**, au **retour de mission** (victoire ou défaite) et au **bilan mensuel**. Les **3 plus récentes** de chaque campagne sont gardées (réglage `maxAutosaves`), les plus anciennes sont effacées. Les actions à la base (construire, acheter, recruter, laisser passer le temps) ne créent pas de sauvegarde : comme dans XCOM 2, il faut sauvegarder soi-même.
   - **Ironman** : choisi en créant la campagne. Une **seule** sauvegarde, réécrite **après chaque action** (et en quittant). Pas de sauvegarde manuelle, pas de F5 / F9, pas de chargement en cours de partie, pas de « Recommencer la mission ». Les boutons de quitter deviennent « SAUVEGARDER ET QUITTER ».
 - **Sauvegarde du départ en mission** : elle garde la mission en cours ; la charger relance directement la mission (mêmes soldats, même équipement, même destination). Le combat lui-même n'est pas sauvegardé (pas de sauvegarde en plein combat pour l'instant).
-- **Menu principal** : CONTINUER (la sauvegarde la plus récente, toutes campagnes confondues ; son résumé est écrit sous le bouton), NOUVELLE CAMPAGNE (bouton « MODE IRONMAN : NON / OUI » avec son explication, puis COMMENCER), CHARGER, OPTIONS (à venir, grisé), QUITTER.
+- **Menu principal** : CONTINUER (la sauvegarde la plus récente, toutes campagnes confondues ; son résumé est écrit sous le bouton), NOUVELLE CAMPAGNE (bouton « MODE IRONMAN : NON / OUI » avec son explication, puis COMMENCER), CHARGER, OPTIONS, QUITTER.
 - **Fenêtre des sauvegardes** (CHARGER et SAUVEGARDER) : liste à gauche, la plus récente en haut. Chaque ligne : nom, type (Manuelle, Automatique, Rapide, Ironman), campagne, lieu (« Base » ou « En mission : P3X-774 »), date du jeu, budget, soldats en vie, et « Enregistrée le 23/12/2026 à 22:23 » (heure du PC). À droite : le détail de la sauvegarde choisie, les boutons CHARGER (ou ÉCRASER) et SUPPRIMER (confirmation demandée ; supprimer une sauvegarde Ironman prévient que la campagne sera perdue). En sauvegardant, seules les sauvegardes de la campagne en cours sont montrées. RETOUR ou Échap ferme la fenêtre.
-- **Menu pause** (à la base et en mission) : touche **Échap** ou bouton **MENU (Échap)** (en bas à gauche à la base, en haut à droite sous la vitesse en mission). Échap ferme d'abord ce qui est ouvert (fenêtre, visée, construction en cours…) ; c'est quand il n'y a plus rien à fermer qu'il ouvre le menu pause. Le jeu est arrêté pendant le menu (temps de la base en pause, combat figé, touches du jeu coupées). Boutons : REPRENDRE, SAUVEGARDER (grisé en mission), CHARGER, RECOMMENCER LA MISSION (en mission seulement : retour à l'état du départ en mission, confirmation demandée), OPTIONS (à venir), MENU PRINCIPAL, QUITTER LE JEU. Un texte indique la campagne et si des progrès ne sont pas sauvegardés.
+- **Menu pause** (à la base et en mission) : touche **Échap** ou bouton **MENU (Échap)** (en bas à gauche à la base, en haut à droite sous la vitesse en mission). Échap ferme d'abord ce qui est ouvert (fenêtre, visée, construction en cours…) ; c'est quand il n'y a plus rien à fermer qu'il ouvre le menu pause. Le jeu est arrêté pendant le menu (temps de la base en pause, combat figé, touches du jeu coupées). Boutons : REPRENDRE, SAUVEGARDER (grisé en mission), CHARGER, RECOMMENCER LA MISSION (en mission seulement : retour à l'état du départ en mission, confirmation demandée), OPTIONS, MENU PRINCIPAL, QUITTER LE JEU. Un texte indique la campagne et si des progrès ne sont pas sauvegardés.
 - **Progrès non sauvegardés** : quitter (menu principal, quitter le jeu, charger une autre partie) demande une confirmation s'il y a des progrès non sauvegardés ou une mission en cours. La ligne en bas à droite de la base l'indique aussi (« Campagne 1 — progrès non sauvegardés · F5 : sauvegarde rapide · F9 : chargement rapide · Échap : menu »).
 - **Anciennes sauvegardes** (emplacements 1 à 3) : converties automatiquement en sauvegardes manuelles « Ancienne sauvegarde (emplacement N) », chacune dans sa propre campagne. L'ancien fichier est gardé, renommé en `.bak`.
 - **Partie d'essai** (scène Base lancée directement dans l'éditeur) : rien n'est sauvegardé automatiquement ; SAUVEGARDER en fait une campagne.
 - Emplacement des fichiers : `%USERPROFILE%\AppData\LocalLow\<société>\<jeu>\Saves` (un fichier `.json` par sauvegarde).
-- Plus tard : le menu des **options** ; la sauvegarde en plein combat (XCOM 2 la permet) ; l'Ironman qui reprend la mission au tour où on l'a quittée (aujourd'hui elle reprend depuis son départ).
+- Plus tard : la sauvegarde en plein combat (XCOM 2 la permet) ; l'Ironman qui reprend la mission au tour où on l'a quittée (aujourd'hui elle reprend depuis son départ).
+
+### Menu des options (demandé le 2026-12-23, étape 44 mise en place le 2026-12-24 ; à valider)
+
+- Ouvert par le bouton **OPTIONS** du menu principal et du menu pause (à la base et en mission). RETOUR ou Échap le ferme.
+- Chaque changement s'applique tout de suite. **VALEURS DE DÉPART** remet tous les réglages comme au début.
+- Les préférences sont communes à toutes les campagnes, dans un fichier à part (`options.json`, à côté du dossier `Saves`).
+
+| Onglet | Réglages (valeur de départ) |
+|---|---|
+| **JEU** | Vitesse au début des missions (×1) ; pauses automatiques du temps de la base : chantier terminé ou recrue arrivée (oui), soldat guéri (non), adresse trouvée (oui) |
+| **CAMÉRA** | Vitesse de déplacement, sensibilité du clic molette, vitesse du zoom (100 %, de 50 à 200 %) ; inverser la rotation (non) ; défilement au bord de l'écran (non) |
+| **AFFICHAGE** | Plein écran ou fenêtre, résolution (celle de l'écran), synchronisation verticale (oui), limite d'images par seconde (aucune). Sans effet dans l'éditeur Unity : ces réglages servent dans le jeu compilé |
+| **SON** | Volume général (100 %). Le jeu n'a pas encore de sons |
+| **COMMANDES** | Liste des touches (lecture seule), avec les lettres du clavier branché |
+
+- Plus tard : changer les touches, volumes séparés (musique, effets, voix) quand il y aura des sons, qualité graphique.
 
 ## Types d'ennemis (étape 38, mis en place le 2026-12-24 ; valeurs à ajuster après les essais)
 

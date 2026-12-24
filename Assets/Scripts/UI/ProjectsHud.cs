@@ -160,7 +160,7 @@ namespace DoorToHeaven.UI
             Refresh();
         }
 
-        /// <summary>Soldats guéris : message, sans pause sauf si le réglage pauseOnHealed est coché.</summary>
+        /// <summary>Soldats guéris : message, sans pause sauf choix contraire dans les options.</summary>
         private void OnSoldiersHealed(IReadOnlyList<SoldierRecord> healed)
         {
             var builder = new StringBuilder();
@@ -173,7 +173,7 @@ namespace DoorToHeaven.UI
             Refresh();
         }
 
-        /// <summary>Adresse trouvée : message, avec la pause si le réglage pauseOnAddressFound est coché (par défaut).</summary>
+        /// <summary>Adresse trouvée : message, avec la pause sauf choix contraire dans les options.</summary>
         private void OnAddressesDiscovered(IReadOnlyList<DiscoveredAddress> found)
         {
             bool paused = clock != null && clock.IsPaused;

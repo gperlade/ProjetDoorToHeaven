@@ -7,7 +7,7 @@ namespace DoorToHeaven.Core
     /// Vitesse du jeu (GameDesign, « Vitesse du jeu »), placé sur l'objet "GameSpeed" de la scène.
     /// Applique la vitesse choisie (×1, ×2 ou ×4) à tout le jeu grâce à Time.timeScale : déplacements, tirs, pauses,
     /// tour ennemi. La caméra pilotée au clavier et à la souris reste en temps réel.
-    /// Chaque lancement (et chaque « Recommencer ») repart à ×1 : la vitesse n'est pas enregistrée.
+    /// Chaque lancement (et chaque « Recommencer ») repart à la vitesse choisie dans les options (×1 au départ).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class GameSpeedController : MonoBehaviour
@@ -37,9 +37,8 @@ namespace DoorToHeaven.Core
 
         private void Awake()
         {
-            // Nouvelle partie : vitesse normale.
-            CurrentSpeed = 1f;
-            Time.timeScale = 1f;
+            CurrentSpeed = GameSpeedRules.Sanitize(GameOptionsStore.Current.combatStartSpeed);
+            Time.timeScale = CurrentSpeed;
         }
 
         private void OnDestroy()

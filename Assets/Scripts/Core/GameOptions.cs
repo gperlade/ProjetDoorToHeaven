@@ -1,0 +1,69 @@
+using System;
+using UnityEngine;
+
+namespace DoorToHeaven.Core
+{
+    /// <summary>
+    /// Préférences du joueur (menu des options, étape 44). Communes à toutes les campagnes, et séparées des sauvegardes.
+    /// Les valeurs ci-dessous sont celles de départ. Lecture et écriture : GameOptionsStore.
+    /// </summary>
+    [Serializable]
+    public sealed class GameOptions
+    {
+        /// <summary>Réglages en pourcentage de la caméra : de 50 à 200 %, par pas de 10.</summary>
+        public const int MinCameraPercent = 50;
+        public const int MaxCameraPercent = 200;
+        /// <summary>Limites d'images par seconde proposées (0 : aucune).</summary>
+        public static readonly int[] FrameLimits = { 0, 30, 60, 120, 144, 240 };
+
+        // Jeu
+        /// <summary>Vitesse au début de chaque mission (1, 2 ou 4).</summary>
+        public int combatStartSpeed = 1;
+        /// <summary>Base : pause quand un chantier se termine ou qu'une recrue arrive.</summary>
+        public bool pauseOnProjectDone = true;
+        /// <summary>Base : pause quand un soldat est guéri.</summary>
+        public bool pauseOnHealed;
+        /// <summary>Base : pause quand une adresse est trouvée.</summary>
+        public bool pauseOnAddressFound = true;
+
+        // Caméra
+        public int cameraMovePercent = 100;
+        public int cameraDragPercent = 100;
+        public int cameraZoomPercent = 100;
+        public bool invertCameraRotation;
+        /// <summary>La caméra avance quand la souris touche le bord de l'écran.</summary>
+        public bool edgeScrolling;
+
+        // Affichage (0 × 0 : résolution de l'écran)
+        public bool fullscreen = true;
+        public int resolutionWidth;
+        public int resolutionHeight;
+        public bool vSync = true;
+        public int frameLimit;
+
+        // Son
+        public int masterVolume = 100;
+
+        public GameOptions Clone() => (GameOptions)MemberwiseClone();
+
+        /// <summary>Ramène chaque valeur dans ses limites (fichier modifié à la main ou venant d'une autre version).</summary>
+        public void Sanitize()
+        {
+            combatStartSpeed = Mathf.RoundToInt(GameSpeedRules.Sanitize(combatStartSpeed));
+            cameraMovePercent = SanitizePercent(cameraMovePercent, MinCameraPercent, MaxCameraPercent);
+            cameraDragPercent = SanitizePercent(cameraDragPercent, MinCameraPercent, MaxCameraPercent);
+            cameraZoomPercent = SanitizePercent(cameraZoomPercent, MinCameraPercent, MaxCameraPercent);
+            masterVolume = SanitizePercent(masterVolume, 0, 100);
+            frameLimit = Array.IndexOf(FrameLimits, frameLimit) >= 0 ? frameLimit : 0;
+            if (resolutionWidth < 640 || resolutionHeight < 480)
+            {
+                resolutionWidth = resolutionHeight = 0;
+            }
+        }
+
+        private static int SanitizePercent(int value, int minimum, int maximum)
+        {
+            return Mathf.Clamp(Mathf.RoundToInt(value / 10f) * 10, minimum, maximum);
+        }
+    }
+}

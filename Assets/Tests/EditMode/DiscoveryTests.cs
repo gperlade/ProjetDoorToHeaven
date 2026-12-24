@@ -231,7 +231,7 @@ namespace DoorToHeaven.Tests
             var settings = ScriptableObject.CreateInstance<CampaignSettings>();
             created.Add(settings);
             Assert.AreEqual(240, settings.DiscoveryRules.HoursPerAddress);
-            Assert.IsTrue(settings.PauseOnAddressFound, "Pause à la découverte (réglable plus tard dans le menu des options).");
+            Assert.IsTrue(new DoorToHeaven.Core.GameOptions().pauseOnAddressFound, "Pause à la découverte (réglable plus tard dans le menu des options).");
             Assert.IsNotEmpty(settings.DiscoveryRules.Environments);
             Assert.AreEqual(settings.MissionScene, settings.GetMissionScene(new DiscoveredAddress { designation = "G4K-731" }),
                 "Une adresse découverte mène à la carte des réglages.");

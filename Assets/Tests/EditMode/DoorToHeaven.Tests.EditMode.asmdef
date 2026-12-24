@@ -3,6 +3,7 @@
     "rootNamespace": "DoorToHeaven.Tests",
     "references": [
         "DoorToHeaven",
+        "Unity.InputSystem",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

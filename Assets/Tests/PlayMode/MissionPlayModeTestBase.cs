@@ -32,6 +32,13 @@ namespace DoorToHeaven.Tests
         protected TurnManager turns;
         protected TacticalGrid grid;
 
+        /// <summary>Préférences de départ, sans lire ni écrire celles du joueur (sa vitesse de combat changerait les tests).</summary>
+        [SetUp]
+        public void SetUpOptions()
+        {
+            GameOptionsStore.UseForTests(new GameOptions());
+        }
+
         [TearDown]
         public void TearDown()
         {

@@ -10,7 +10,7 @@ namespace DoorToHeaven.UI
     /// <summary>
     /// Menu principal (scène MainMenu, étape 36, sur le modèle de XCOM 2) :
     /// CONTINUER (la sauvegarde la plus récente, résumée sous le bouton), NOUVELLE CAMPAGNE (avec le choix du mode Ironman),
-    /// CHARGER (fenêtre des sauvegardes, SaveLoadPanel), OPTIONS (à venir) et QUITTER.
+    /// CHARGER (fenêtre des sauvegardes, SaveLoadPanel), OPTIONS (étape 44) et QUITTER.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class MainMenuView : MonoBehaviour
@@ -26,6 +26,7 @@ namespace DoorToHeaven.UI
         [SerializeField] private Button optionsButton;
         [SerializeField] private Button quitButton;
         [SerializeField] private SaveLoadPanel saveLoad;
+        [SerializeField] private OptionsPanel options;
         [Header("Nouvelle campagne")]
         [SerializeField] private GameObject newCampaignPanel;
         [SerializeField] private Button ironmanButton;
@@ -43,7 +44,7 @@ namespace DoorToHeaven.UI
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(CampaignSettings campaignSettings, Button continueGame, Text continueText, Button newGame, Button load,
-            Button options, Button quit, SaveLoadPanel saveLoadPanel, GameObject newCampaignRoot, Button ironmanToggle, Text ironmanText,
+            Button optionsMenu, Button quit, SaveLoadPanel saveLoadPanel, OptionsPanel optionsPanel, GameObject newCampaignRoot, Button ironmanToggle, Text ironmanText,
             Text ironmanHelp, Button start, Button newCampaignBack, Text message)
         {
             settings = campaignSettings;
@@ -51,7 +52,8 @@ namespace DoorToHeaven.UI
             continueDetails = continueText;
             newGameButton = newGame;
             loadButton = load;
-            optionsButton = options;
+            optionsButton = optionsMenu;
+            options = optionsPanel;
             quitButton = quit;
             saveLoad = saveLoadPanel;
             newCampaignPanel = newCampaignRoot;
@@ -81,6 +83,7 @@ namespace DoorToHeaven.UI
             continueButton?.onClick.AddListener(ContinueGame);
             newGameButton?.onClick.AddListener(OpenNewCampaign);
             loadButton?.onClick.AddListener(OpenLoad);
+            optionsButton?.onClick.AddListener(OpenOptions);
             quitButton?.onClick.AddListener(Quit);
             ironmanButton?.onClick.AddListener(ToggleIronman);
             startButton?.onClick.AddListener(StartCampaign);
@@ -97,6 +100,7 @@ namespace DoorToHeaven.UI
             continueButton?.onClick.RemoveListener(ContinueGame);
             newGameButton?.onClick.RemoveListener(OpenNewCampaign);
             loadButton?.onClick.RemoveListener(OpenLoad);
+            optionsButton?.onClick.RemoveListener(OpenOptions);
             quitButton?.onClick.RemoveListener(Quit);
             ironmanButton?.onClick.RemoveListener(ToggleIronman);
             startButton?.onClick.RemoveListener(StartCampaign);
@@ -111,7 +115,7 @@ namespace DoorToHeaven.UI
         {
             if (optionsButton != null)
             {
-                optionsButton.interactable = false; // menu des options : étape à venir
+                optionsButton.interactable = options != null;
             }
             newCampaignPanel?.SetActive(false);
             SetText(messageLabel, string.Empty);
@@ -162,6 +166,12 @@ namespace DoorToHeaven.UI
         {
             SetText(messageLabel, string.Empty);
             saveLoad?.OpenLoad();
+        }
+
+        private void OpenOptions()
+        {
+            SetText(messageLabel, string.Empty);
+            options?.Open();
         }
 
         private void OpenNewCampaign()

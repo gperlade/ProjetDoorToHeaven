@@ -12,7 +12,7 @@ namespace DoorToHeaven.UI
 {
     /// <summary>
     /// Menu pause (étape 36, sur le modèle de XCOM 2), à la base et en mission : Échap (quand aucune fenêtre ne l'utilise)
-    /// ou le bouton MENU. REPRENDRE, SAUVEGARDER, CHARGER, RECOMMENCER LA MISSION (en mission), OPTIONS (à venir),
+    /// ou le bouton MENU. REPRENDRE, SAUVEGARDER, CHARGER, RECOMMENCER LA MISSION (en mission), OPTIONS (étape 44),
     /// MENU PRINCIPAL et QUITTER LE JEU. En Ironman : ni sauvegarde ni chargement, « SAUVEGARDER ET QUITTER ».
     /// Pendant le menu, le jeu est arrêté : temps de la base en pause, ou temps du combat figé, et touches du jeu coupées.
     /// À la base, F5 fait une sauvegarde rapide et F9 la recharge (hors Ironman).
@@ -39,6 +39,7 @@ namespace DoorToHeaven.UI
         [SerializeField] private Button quitButton;
         [SerializeField] private Text quitLabel;
         [SerializeField] private SaveLoadPanel saveLoad;
+        [SerializeField] private OptionsPanel options;
         [SerializeField] private GameObject confirmPanel;
         [SerializeField] private Text confirmMessage;
         [SerializeField] private Button confirmYesButton;
@@ -64,7 +65,8 @@ namespace DoorToHeaven.UI
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(CampaignSettings campaignSettings, GameObject root, Text info, Button open, Button resume, Button save, Button load,
-            Button restart, Button options, Button mainMenu, Text mainMenuText, Button quit, Text quitText, SaveLoadPanel saveLoadPanel,
+            Button restart, Button optionsMenu, Button mainMenu, Text mainMenuText, Button quit, Text quitText, SaveLoadPanel saveLoadPanel,
+            OptionsPanel optionsPanel,
             GameObject confirmRoot, Text confirmText, Button confirmYes, Button confirmNo, Text toast, BaseClock baseClock, bool inMission,
             bool quickKeys)
         {
@@ -76,7 +78,8 @@ namespace DoorToHeaven.UI
             saveButton = save;
             loadButton = load;
             restartButton = restart;
-            optionsButton = options;
+            optionsButton = optionsMenu;
+            options = optionsPanel;
             mainMenuButton = mainMenu;
             mainMenuLabel = mainMenuText;
             quitButton = quit;
@@ -113,6 +116,7 @@ namespace DoorToHeaven.UI
             saveButton?.onClick.AddListener(OnSave);
             loadButton?.onClick.AddListener(OnLoad);
             restartButton?.onClick.AddListener(OnRestart);
+            optionsButton?.onClick.AddListener(OnOptions);
             mainMenuButton?.onClick.AddListener(OnMainMenu);
             quitButton?.onClick.AddListener(OnQuit);
             confirmYesButton?.onClick.AddListener(OnConfirmYes);
@@ -131,6 +135,7 @@ namespace DoorToHeaven.UI
             saveButton?.onClick.RemoveListener(OnSave);
             loadButton?.onClick.RemoveListener(OnLoad);
             restartButton?.onClick.RemoveListener(OnRestart);
+            optionsButton?.onClick.RemoveListener(OnOptions);
             mainMenuButton?.onClick.RemoveListener(OnMainMenu);
             quitButton?.onClick.RemoveListener(OnQuit);
             confirmYesButton?.onClick.RemoveListener(OnConfirmYes);
@@ -211,6 +216,10 @@ namespace DoorToHeaven.UI
             {
                 saveLoad.Close();
             }
+            if (options != null)
+            {
+                options.Close();
+            }
             panel.SetActive(false);
             RestoreGame();
         }
@@ -227,7 +236,7 @@ namespace DoorToHeaven.UI
             SetInteractable(saveButton, !missionContext && SavePolicy.CanSaveManually(state));
             SetInteractable(loadButton, saveLoad != null && SavePolicy.CanLoadInGame(state));
             SetInteractable(restartButton, CampaignSession.CanRestartMission || (state == null && missionContext));
-            SetInteractable(optionsButton, false); // menu des options : étape à venir
+            SetInteractable(optionsButton, options != null);
             SetInteractable(mainMenuButton, settings != null);
             SetText(mainMenuLabel, ironman ? "SAUVEGARDER ET QUITTER" : "MENU PRINCIPAL");
             SetText(quitLabel, ironman ? "SAUVEGARDER ET QUITTER LE JEU" : "QUITTER LE JEU");
@@ -273,6 +282,11 @@ namespace DoorToHeaven.UI
         private void OnLoad()
         {
             saveLoad?.OpenLoad();
+        }
+
+        private void OnOptions()
+        {
+            options?.Open();
         }
 
         private void OnRestart()

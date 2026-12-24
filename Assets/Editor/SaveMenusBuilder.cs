@@ -95,7 +95,7 @@ namespace DoorToHeaven.EditorTools
         /// confirmation, et message bref de sauvegarde rapide en bas de l'écran.
         /// </summary>
         internal static PauseMenuHud BuildPauseMenu(Transform root, int uiLayer, Font font, CampaignSettings settings, SaveLoadPanel saveLoad,
-            Button openButton, BaseClock clock, bool inMission, bool quickSaveKeys)
+            OptionsPanel optionsPanel, Button openButton, BaseClock clock, bool inMission, bool quickSaveKeys)
         {
             Text toast = CombatTestSceneBuilder.CreateUiText("QuickSaveToast", root, uiLayer, font, 26, FontStyle.Bold, TextAnchor.MiddleCenter, string.Empty);
             toast.color = MessageColor;
@@ -126,7 +126,7 @@ namespace DoorToHeaven.EditorTools
             Button save = CreateMenuButton("SaveButton", buttons, uiLayer, font, SecondaryButtonColor, "SAUVEGARDER", out _);
             Button load = CreateMenuButton("LoadButton", buttons, uiLayer, font, SecondaryButtonColor, "CHARGER", out _);
             Button restart = CreateMenuButton("RestartMissionButton", buttons, uiLayer, font, SecondaryButtonColor, "RECOMMENCER LA MISSION", out _);
-            Button options = CreateMenuButton("OptionsButton", buttons, uiLayer, font, SecondaryButtonColor, "OPTIONS (à venir)", out _);
+            Button options = CreateMenuButton("OptionsButton", buttons, uiLayer, font, SecondaryButtonColor, "OPTIONS", out _);
             Button mainMenu = CreateMenuButton("MainMenuButton", buttons, uiLayer, font, SecondaryButtonColor, "MENU PRINCIPAL", out Text mainMenuLabel);
             Button quit = CreateMenuButton("QuitButton", buttons, uiLayer, font, DangerButtonColor, "QUITTER LE JEU", out Text quitLabel);
 
@@ -135,7 +135,7 @@ namespace DoorToHeaven.EditorTools
 
             PauseMenuHud component = root.gameObject.AddComponent<PauseMenuHud>();
             component.Configure(settings, panel.gameObject, info, openButton, resume, save, load, restart, options, mainMenu, mainMenuLabel,
-                quit, quitLabel, saveLoad, confirm, confirmText, yes, no, toast, clock, inMission, quickSaveKeys);
+                quit, quitLabel, saveLoad, optionsPanel, confirm, confirmText, yes, no, toast, clock, inMission, quickSaveKeys);
             return component;
         }
 
@@ -166,7 +166,7 @@ namespace DoorToHeaven.EditorTools
             return button;
         }
 
-        private static RectTransform CreateFullScreen(string name, Transform parent, int uiLayer, Color color)
+        internal static RectTransform CreateFullScreen(string name, Transform parent, int uiLayer, Color color)
         {
             RectTransform rect = CreateGroup(name, parent, uiLayer);
             CombatTestSceneBuilder.StretchInParent(rect, Vector2.zero, Vector2.zero);
@@ -174,7 +174,7 @@ namespace DoorToHeaven.EditorTools
             return rect;
         }
 
-        private static RectTransform CreateGroup(string name, Transform parent, int uiLayer)
+        internal static RectTransform CreateGroup(string name, Transform parent, int uiLayer)
         {
             var group = new GameObject(name, typeof(RectTransform)) { layer = uiLayer };
             var rect = (RectTransform)group.transform;
@@ -183,7 +183,7 @@ namespace DoorToHeaven.EditorTools
         }
 
         /// <summary>Place un élément par rapport à un bord (ancre et pivot au même point).</summary>
-        private static void Place(RectTransform rect, Vector2 anchor, Vector2 position, Vector2 size)
+        internal static void Place(RectTransform rect, Vector2 anchor, Vector2 position, Vector2 size)
         {
             rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
             rect.anchoredPosition = position;

@@ -26,6 +26,12 @@ namespace DoorToHeaven.Tests
     {
         private const string MissionScene = "CombatTest";
 
+        [SetUp]
+        public void SetUpOptions()
+        {
+            GameOptionsStore.UseForTests(new GameOptions()); // pas les préférences du joueur
+        }
+
         [TearDown]
         public void TearDown()
         {

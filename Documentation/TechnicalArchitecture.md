@@ -464,7 +464,7 @@ Changements :
 ### Confort — livraison 15 : vitesse du jeu
 
 - `Core/GameSpeedRules` (logique pure, testée) : vitesses proposées (1, 2, 4), `Sanitize`, `GetAnnouncementRealSeconds` (pause d'annonce divisée par la vitesse, au moins 0,4 s, jamais plus que la pause prévue) et `WaitAfterAnnouncement` (attente en temps réel), utilisée par `EnemyTurnController` et `ReactionFireController` après chaque annonce.
-- `Core/GameSpeedController` (objet "GameSpeed") : `SetSpeed`, `CurrentSpeed`, `SpeedChanged` ; applique la vitesse à `Time.timeScale` (tout ce qui utilise `Time.deltaTime` et `WaitForSeconds` accélère). Remis à 1 dans `Awake` (nouvelle partie) et `OnDestroy`.
+- `Core/GameSpeedController` (objet "GameSpeed") : `SetSpeed`, `CurrentSpeed`, `SpeedChanged` ; applique la vitesse à `Time.timeScale` (tout ce qui utilise `Time.deltaTime` et `WaitForSeconds` accélère). Dans `Awake` : vitesse de départ des options (étape 44) ; remis à 1 dans `OnDestroy`.
 - `CameraController` : la caméra reste en temps réel (`Time.unscaledDeltaTime`), sauf les recentrages (`UpdateFocus`) qui suivent la vitesse (jamais plus lents que le temps réel).
 - `UI/GameSpeedHud` : 3 boutons « ×1 », « ×2 », « ×4 » en haut à droite, couleur mise en évidence pour la vitesse en cours.
 
@@ -816,6 +816,14 @@ Changements :
 - **`MissionController.GetStatus`** compte un ennemi en réserve seulement si son arrivée est annoncée (`Unit.IsIncoming`).
 - **`AI/TransportRingsView`** : effet provisoire fait de `LineRenderer` et d'une lumière (matériau `M_TransportRings`). Un vrai modèle pourra le remplacer sans toucher au contrôleur (`ShowMarker`, `PlayArrival`).
 - **Tests** : `ReinforcementTests` (EditMode, 8) et `ReinforcementPlayModeTests` (mode Play, 2).
+
+### Étape 44 : menu des options
+
+- **`Core/GameOptions`** : les préférences (données simples, avec leurs valeurs de départ) et `Sanitize`, qui ramène une valeur invalide dans ses limites. **`Core/GameOptionsStore`** : `Current` (toujours valable), lecture au lancement et écriture dans `options.json` (`Application.persistentDataPath`), application du son, de la synchronisation verticale et de la fenêtre. L'affichage n'est jamais modifié dans l'éditeur : Unity garderait le réglage dans le projet.
+- **`UI/OptionCatalog`** : la liste des réglages (onglet, texte, aide, valeur affichée, effet des flèches). Ajouter un réglage : une variable dans `GameOptions`, une ligne dans `OptionCatalog`, et sa lecture dans le système concerné. Pas de scène à reconstruire.
+- **`UI/OptionsPanel`** et **`UI/OptionRow`** : la fenêtre et ses lignes, dessinées par `Editor/OptionsMenuBuilder` dans les trois scènes. **`UI/ControlsCatalog`** lit les touches dans `InputSystem_Actions`.
+- **Lecteurs** : `BaseClock` (pauses automatiques ; `pauseOnHealed` et `pauseOnAddressFound` ne sont plus dans `CampaignSettings`), `GameSpeedController` (vitesse de départ), `CameraController` (vitesses, rotation, bord de l'écran).
+- **Tests** : `OptionsTests` (EditMode, 8) et `MenuPlayModeTests` (mode Play, 3 : menu principal, base, mission). Les tests en mode Play utilisent `GameOptionsStore.UseForTests` : ni lecture ni écriture des préférences du joueur.
 
 ### Assemblies et tests automatiques
 

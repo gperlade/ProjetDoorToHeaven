@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DoorToHeaven.Campaign;
+using DoorToHeaven.Core;
 using UnityEngine;
 
 namespace DoorToHeaven.BaseManagement
@@ -11,10 +12,11 @@ namespace DoorToHeaven.BaseManagement
     /// Le temps se met en pause tout seul quand un chantier se termine ou qu'une recrue arrive, pour que le joueur le remarque.
     /// Le 1er de chaque mois, le bilan mensuel est fait (CampaignFunding) : le temps se met en pause et reste arrêté
     /// tant que le bilan n'a pas été lu, ou si la campagne est perdue.
-    /// Les blessés guérissent avec le temps (étape 33) : un message s'affiche, sans pause (réglage pauseOnHealed des réglages de campagne).
+    /// Les blessés guérissent avec le temps (étape 33) : un message s'affiche. Les pauses automatiques (guérison, adresse, chantier)
+    /// se choisissent dans le menu des options (GameOptions, étape 44).
     /// Au retour de mission, le temps reste arrêté tant que le rapport de mission n'a pas été lu.
     /// Les super-ordinateurs calculent de nouvelles adresses (étape 35) : le temps se met en pause quand une adresse est trouvée
-    /// (réglage pauseOnAddressFound des réglages de campagne).
+    /// (sauf choix contraire dans les options).
     /// La partie est sauvegardée à chaque chantier terminé, à chaque bilan et quand le jeu est quitté.
     /// </summary>
     [DisallowMultipleComponent]
@@ -31,8 +33,6 @@ namespace DoorToHeaven.BaseManagement
         [SerializeField] private CampaignSettings settings;
         [Tooltip("Vitesse au lancement de la scène (index dans HoursPerSecond : 0 pause, 1 ×1, 2 ×6, 3 ×24).")]
         [SerializeField, Range(0, 3)] private int startingSpeed = 1;
-        [Tooltip("Mettre le temps en pause quand un chantier se termine ou qu'une recrue arrive.")]
-        [SerializeField] private bool pauseOnCompletion = true;
 
         private readonly List<BaseProject> completedBuffer = new List<BaseProject>();
         private readonly List<SoldierRecord> arrivedBuffer = new List<SoldierRecord>();
@@ -142,7 +142,7 @@ namespace DoorToHeaven.BaseManagement
 
             if (healedBuffer.Count > 0)
             {
-                if (settings != null && settings.PauseOnHealed)
+                if (GameOptionsStore.Current.pauseOnHealed)
                 {
                     Pause();
                 }
@@ -152,7 +152,7 @@ namespace DoorToHeaven.BaseManagement
 
             if (discoveredBuffer.Count > 0)
             {
-                if (settings == null || settings.PauseOnAddressFound)
+                if (GameOptionsStore.Current.pauseOnAddressFound)
                 {
                     Pause();
                 }
@@ -164,7 +164,7 @@ namespace DoorToHeaven.BaseManagement
             {
                 return;
             }
-            if (pauseOnCompletion)
+            if (GameOptionsStore.Current.pauseOnProjectDone)
             {
                 Pause();
             }

@@ -15,6 +15,8 @@ namespace DoorToHeaven.CameraSystem
     /// Si un GridManager est présent, le pivot reste dans les limites de la grille
     /// et suit en douceur la hauteur du relief.
     ///
+    /// Vitesses, rotation inversée et défilement au bord de l'écran : menu des options (GameOptions, étape 44).
+    ///
     /// Touches : carte d'actions "Camera" du fichier Assets/InputSystem_Actions.inputactions.
     /// </summary>
     [DisallowMultipleComponent]
@@ -24,6 +26,8 @@ namespace DoorToHeaven.CameraSystem
         private const string ActionMapName = "Camera";
         private const float FocusArrivalDistance = 0.01f;
         private const float ScrollDeadZone = 0.01f;
+        /// <summary>Largeur du bord de l'écran qui fait avancer la caméra (option), en pixels.</summary>
+        private const float EdgePixels = 6f;
 
         [Header("Références")]
         [Tooltip("Caméra placée en enfant de ce pivot. Si vide, la première caméra enfant est utilisée.")]
@@ -235,7 +239,7 @@ namespace DoorToHeaven.CameraSystem
         private void ReadRotationInput()
         {
             // A tourne la vue vers la gauche, E vers la droite (sauf si invertRotation).
-            float direction = invertRotation ? -1f : 1f;
+            float direction = invertRotation != GameOptionsStore.Current.invertCameraRotation ? -1f : 1f;
             if (rotateLeftAction.WasPressedThisFrame())
             {
                 targetYaw -= rotationStep * direction;
@@ -253,7 +257,7 @@ namespace DoorToHeaven.CameraSystem
             float scroll = zoomAction.ReadValue<float>();
             if (Mathf.Abs(scroll) > ScrollDeadZone && !UiPointerGuard.IsPointerOverUi())
             {
-                targetDistance = Mathf.Clamp(targetDistance - Mathf.Sign(scroll) * zoomStep, minDistance, maxDistance);
+                targetDistance = Mathf.Clamp(targetDistance - Mathf.Sign(scroll) * zoomStep * GameOptionsStore.Current.cameraZoomPercent / 100f, minDistance, maxDistance);
             }
         }
 
@@ -263,10 +267,16 @@ namespace DoorToHeaven.CameraSystem
             float zoomFactor = currentDistance / Mathf.Max(startDistance, 0.01f);
 
             Vector2 keyboard = ignoreKeyboard ? Vector2.zero : moveAction.ReadValue<Vector2>();
+            GameOptions options = GameOptionsStore.Current;
+            if (options.edgeScrolling && keyboard.sqrMagnitude <= 0f && !isPanning && moveAction.enabled && Application.isFocused
+                && Mouse.current != null)
+            {
+                keyboard = GetEdgeDirection(Mouse.current.position.ReadValue(), Screen.width, Screen.height);
+            }
             if (keyboard.sqrMagnitude > 0f)
             {
                 Vector3 direction = yawRotation * new Vector3(keyboard.x, 0f, keyboard.y);
-                focusPoint += direction * (moveSpeed * zoomFactor * deltaTime);
+                focusPoint += direction * (moveSpeed * options.cameraMovePercent / 100f * zoomFactor * deltaTime);
                 isFocusing = false;
             }
 
@@ -287,10 +297,23 @@ namespace DoorToHeaven.CameraSystem
                 if (mouseDelta.sqrMagnitude > 0f)
                 {
                     Vector3 direction = yawRotation * new Vector3(-mouseDelta.x, 0f, -mouseDelta.y);
-                    focusPoint += direction * (panSensitivity * currentDistance);
+                    focusPoint += direction * (panSensitivity * options.cameraDragPercent / 100f * currentDistance);
                     isFocusing = false;
                 }
             }
+        }
+
+        /// <summary>Sens du défilement quand la souris touche un bord de l'écran (zéro ailleurs, ou hors de la fenêtre).</summary>
+        public static Vector2 GetEdgeDirection(Vector2 pointer, float width, float height)
+        {
+            if (pointer.x < 0f || pointer.y < 0f || pointer.x > width || pointer.y > height)
+            {
+                return Vector2.zero;
+            }
+            var direction = new Vector2(
+                pointer.x <= EdgePixels ? -1f : pointer.x >= width - EdgePixels ? 1f : 0f,
+                pointer.y <= EdgePixels ? -1f : pointer.y >= height - EdgePixels ? 1f : 0f);
+            return direction.normalized;
         }
 
         private void UpdateFocus(float deltaTime)

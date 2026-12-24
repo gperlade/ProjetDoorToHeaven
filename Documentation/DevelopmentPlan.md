@@ -121,6 +121,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 41 | Comportements des groupes d'ennemis (demandé le 2026-12-22) : poste, patrouille, sentinelle, renforts, derniers ennemis qui cherchent l'escouade | Fait, à valider |
 | 42 | Compétences des ennemis : vigilance, abri, désignation de l'officier, suppression du garde d'élite, onde de choc du Goa'uld | Fait, à valider |
 | 43 | Renforts par anneaux de transport : vagues d'ennemis signalées un tour à l'avance, quand l'objectif est atteint ou l'alerte donnée | Fait, à valider |
+| 44 | Menu des options (demandé le 2026-12-23) : jeu, caméra, affichage, son, liste des commandes | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -136,7 +137,7 @@ Elles ne seront pas commencées sans validation du Game Director :
 - Adresses de l'histoire et récompenses (demandé le 2026-12-23) : des adresses fixes nécessaires à l'avancement de l'histoire, et des adresses données en récompense de certaines missions (comme un chemin de quête ; un artefact rapporté donne déjà une adresse au hasard, étape 40d). Les super-ordinateurs (étape 35) trouvent déjà des adresses au hasard. Les transmissions du commandement ne sont pas retenues.
 - Recherche d'adresses et soldats (piste, 2026-12-23) : des Scientifiques affectés aux super-ordinateurs pourraient accélérer le calcul.
 - Animation de composition de la porte (demandé le 2026-12-23) : symboles qui s'allument et chevrons qui se verrouillent, ouverture du vortex, puis éventuellement une petite cinématique.
-- Menu des options (demandé le 2026-12-23) : un menu classique de réglages (le bouton OPTIONS, grisé, est déjà dans le menu principal et le menu pause depuis l'étape 36), comme dans la plupart des jeux, dont les pauses automatiques du temps de la base (la pause quand un soldat guérit, désactivée pour l'instant : `pauseOnHealed` ; la pause quand une adresse est trouvée, activée : `pauseOnAddressFound`, dans `CampaignSettings.asset`).
+- Menu des options, suite (fait à l'étape 44) : changer les touches, volumes séparés, qualité graphique.
 - Évacuation en cours de mission (demandé le 2026-12-23) : faite à l'étape 40d (retour par la porte rouverte au DHD). Suite possible : porter un soldat à terre jusqu'à la porte.
 - Missions de défense (demandé le 2026-12-24, à inscrire pour plus tard) : un type de mission à part, après ceux de l'étape 40.
 - Retirer la mission de test (destination TEST de la porte, carte ForestTest, ajoutée le 2026-12-24) quand les cartes générées seront validées.
@@ -221,3 +222,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-24 | Comportements des groupes d'ennemis, étape 41 : poste, patrouille (déclenche la vigilance), sentinelle (alerte radio), renforts, derniers ennemis ; déplacements ennemis hors de vue accélérés ; 442 tests automatiques et 16 tests en mode Play |
 | 2026-12-24 | Compétences des ennemis, étape 42 : vigilance et abri pour tous, désignation (officier), suppression (garde d'élite), onde de choc (Goa'uld) ; cases surveillées par l'ennemi en rouge ; 465 tests automatiques et 21 tests en mode Play |
 | 2026-12-24 | Renforts par anneaux de transport, étape 43 : 0 à 2 vagues selon le type de mission et le niveau de menace, avertissement un tour avant, arrivée et course à couvert ; 473 tests automatiques et 23 tests en mode Play |
+| 2026-12-24 | Menu des options, étape 44 : vitesse de départ des missions, pauses automatiques de la base, caméra, affichage, volume, liste des touches ; 481 tests automatiques et 26 tests en mode Play |

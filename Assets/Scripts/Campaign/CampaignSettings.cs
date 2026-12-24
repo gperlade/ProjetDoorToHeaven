@@ -98,8 +98,6 @@ namespace DoorToHeaven.Campaign
         [Header("Découverte des adresses (étape 35)")]
         [Tooltip("Heures de calcul d'un seul super-ordinateur pour trouver une adresse (240 = 10 jours). Avec 2 super-ordinateurs actifs, 2 fois plus vite.")]
         [SerializeField, Min(1)] private int hoursPerAddress = 240;
-        [Tooltip("Mettre le temps en pause quand une adresse est trouvée. Sera réglable plus tard dans le menu des options.")]
-        [SerializeField] private bool pauseOnAddressFound = true;
         [Tooltip("Environnements tirés au hasard pour décrire une planète découverte (vide : liste proposée par le jeu).")]
         [SerializeField] private string[] discoveryEnvironments = Array.Empty<string>();
         [Tooltip("Détails tirés au hasard pour décrire une planète découverte (vide : liste proposée par le jeu).")]
@@ -110,8 +108,6 @@ namespace DoorToHeaven.Campaign
         [SerializeField, Min(1)] private int hoursPerMissingHealth = 48;
         [Tooltip("Les blessés sans lit d'infirmerie guérissent ce nombre de fois plus lentement.")]
         [SerializeField, Range(1, 5)] private int noBedSlowdown = 2;
-        [Tooltip("Mettre le temps en pause quand un soldat est guéri. Sera réglable plus tard dans le menu des options.")]
-        [SerializeField] private bool pauseOnHealed = false;
 
         [Header("Progression (étape 34)")]
         [Tooltip("Expérience, seuils et noms des grades. Les améliorations et les compétences de chaque grade sont dans la fiche de chaque classe.")]
@@ -183,9 +179,6 @@ namespace DoorToHeaven.Campaign
         public DiscoveryRules DiscoveryRules => discoveryRules ??= new DiscoveryRules(hoursPerAddress, FindRoom, discoveryEnvironments,
             discoveryDetails, destinations);
 
-        /// <summary>Mettre le temps en pause quand une adresse est trouvée (réglage du futur menu des options).</summary>
-        public bool PauseOnAddressFound => pauseOnAddressFound;
-
         public ProgressionSettings Progression => progression;
 
         /// <summary>Règles de la progression (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
@@ -216,8 +209,6 @@ namespace DoorToHeaven.Campaign
         /// <summary>Règles des soins (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
         public MedicalRules MedicalRules => medicalRules ??= new MedicalRules(hoursPerMissingHealth, noBedSlowdown, FindRoom);
 
-        /// <summary>Vrai si le temps se met en pause quand un soldat est guéri.</summary>
-        public bool PauseOnHealed => pauseOnHealed;
         private ArmoryRules armoryRules;
 
         public ArmoryCatalog ArmoryCatalog => armoryCatalog;

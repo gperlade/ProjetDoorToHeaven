@@ -2163,7 +2163,8 @@ namespace DoorToHeaven.EditorTools
             Button menuButton = CreateUiButton("MenuButton", root, uiLayer, font, new Vector2(1f, 1f), new Vector2(-HudMargin, -HudMargin - 52f - 10f),
                 new Vector2(240f, 48f), SpeedButtonColor, "MENU (Échap)", out _, 22);
             SaveLoadPanel saveLoad = SaveMenusBuilder.BuildSaveLoadPanel(root, uiLayer, font, campaignSettings);
-            SaveMenusBuilder.BuildPauseMenu(root, uiLayer, font, campaignSettings, saveLoad, menuButton, null, true, false);
+            OptionsPanel options = OptionsMenuBuilder.Build(root, uiLayer, font);
+            SaveMenusBuilder.BuildPauseMenu(root, uiLayer, font, campaignSettings, saveLoad, options, menuButton, null, true, false);
         }
 
         /// <summary>Bouton : panneau coloré cliquable avec un texte centré (texte enrichi accepté, ex. &lt;size=20&gt;).</summary>

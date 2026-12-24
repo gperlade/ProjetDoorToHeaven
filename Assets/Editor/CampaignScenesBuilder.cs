@@ -444,7 +444,7 @@ namespace DoorToHeaven.EditorTools
             PlaceText(continueDetails, center, new Vector2(0f, 118f), new Vector2(1500f, 30f));
             Button newGameButton = CombatTestSceneBuilder.CreateUiButton("NewGameButton", root, uiLayer, font, center, new Vector2(0f, 40f), buttonSize, MenuButtonColor, "NOUVELLE CAMPAGNE", out _);
             Button loadButton = CombatTestSceneBuilder.CreateUiButton("LoadButton", root, uiLayer, font, center, new Vector2(0f, -60f), buttonSize, MenuButtonColor, "CHARGER", out _);
-            Button optionsButton = CombatTestSceneBuilder.CreateUiButton("OptionsButton", root, uiLayer, font, center, new Vector2(0f, -160f), buttonSize, SecondaryButtonColor, "OPTIONS (à venir)", out _);
+            Button optionsButton = CombatTestSceneBuilder.CreateUiButton("OptionsButton", root, uiLayer, font, center, new Vector2(0f, -160f), buttonSize, SecondaryButtonColor, "OPTIONS", out _);
             Button quitButton = CombatTestSceneBuilder.CreateUiButton("QuitButton", root, uiLayer, font, center, new Vector2(0f, -260f), buttonSize, SecondaryButtonColor, "QUITTER", out _);
             Text message = CombatTestSceneBuilder.CreateUiText("MessageLabel", root, uiLayer, font, 24, FontStyle.Normal, TextAnchor.MiddleCenter, string.Empty);
             message.color = SaveMenusBuilder.MessageColor;
@@ -472,8 +472,9 @@ namespace DoorToHeaven.EditorTools
             // Fenêtre des sauvegardes (CHARGER), par-dessus tout.
             SaveLoadPanel saveLoad = SaveMenusBuilder.BuildSaveLoadPanel(root, uiLayer, font, settings);
 
+            OptionsPanel options = OptionsMenuBuilder.Build(root, uiLayer, font);
             root.gameObject.AddComponent<MainMenuView>().Configure(settings, continueButton, continueDetails, newGameButton, loadButton,
-                optionsButton, quitButton, saveLoad, newPanel, ironman, ironmanLabel, ironmanHelp, start, newBack, message);
+                optionsButton, quitButton, saveLoad, options, newPanel, ironman, ironmanLabel, ironmanHelp, start, newBack, message);
 
             SaveScene(scene, MainMenuScenePath);
         }
@@ -704,7 +705,8 @@ namespace DoorToHeaven.EditorTools
 
             // Menu pause et fenêtre des sauvegardes (étape 36) : cachés, ils passent par-dessus tout quand ils s'ouvrent.
             SaveLoadPanel saveLoad = SaveMenusBuilder.BuildSaveLoadPanel(root, uiLayer, font, settings);
-            SaveMenusBuilder.BuildPauseMenu(root, uiLayer, font, settings, saveLoad, menu, clock, false, true);
+            OptionsPanel options = OptionsMenuBuilder.Build(root, uiLayer, font);
+            SaveMenusBuilder.BuildPauseMenu(root, uiLayer, font, settings, saveLoad, options, menu, clock, false, true);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))

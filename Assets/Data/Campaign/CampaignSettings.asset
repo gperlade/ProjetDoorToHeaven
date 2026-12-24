@@ -67,6 +67,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8ea6b34439f5bd84b924e69b11777101, type: 2}
   - {fileID: 11400000, guid: 1d450b18f2a6994498095d5673620fed, type: 2}
   - {fileID: 11400000, guid: fb121a221dc53ee4ebb106cc5463e095, type: 2}
+  testDestination: {fileID: 11400000, guid: bc4052ee42f73ae47a7a46cf21bf2411, type: 2}
+  showTestDestination: 1
   hoursPerAddress: 240
   pauseOnAddressFound: 1
   discoveryEnvironments: []

@@ -214,7 +214,9 @@ namespace DoorToHeaven.UI
             // Départ : la partie est sauvegardée avec la mission en cours (charger cette sauvegarde relance la mission).
             string designation = destination != null ? destination.Designation : string.Empty;
             string scene = settings.GetMissionScene(destination);
-            CampaignSession.BeginMission(squad, designation, scene);
+            // Carte de la mission (étape 40) : une nouvelle graine à chaque départ, ou la carte de test.
+            MissionPlan plan = MissionPlanner.CreatePlan(destination, MissionPlanner.UsesTestMap(destination), MissionPlanner.NewSeed(new System.Random()));
+            CampaignSession.BeginMission(squad, designation, scene, plan);
             if (!CampaignSession.Checkpoint(SaveTrigger.MissionStart, settings, designation))
             {
                 Debug.LogWarning(LogPrefix + "La sauvegarde du départ en mission a échoué.", this);

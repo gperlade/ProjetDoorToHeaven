@@ -68,6 +68,13 @@ namespace DoorToHeaven.Grid
             obstacleLayers = obstacles;
         }
 
+        /// <summary>Taille de la carte construite au lancement de la mission (étape 40), réglée avant le scan.</summary>
+        public void SetSize(int gridWidth, int gridDepth)
+        {
+            width = Mathf.Max(1, gridWidth);
+            depth = Mathf.Max(1, gridDepth);
+        }
+
         /// <summary>
         /// Construit la grille en scannant la scène.
         /// Aussi disponible hors du mode Play : clic droit sur le composant > "Scanner maintenant".

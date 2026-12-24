@@ -19,11 +19,20 @@ namespace DoorToHeaven.Campaign
         [SerializeField] private int[] address = Array.Empty<int>();
         [Tooltip("Scène de la mission (vide : celle des réglages de la campagne).")]
         [SerializeField] private string sceneName = string.Empty;
+        [Tooltip("Mission de test (provisoire, étape 40) : la carte faite à la main ForestTest au lieu d'une carte générée.")]
+        [SerializeField] private bool testMap;
 
         public string Designation => designation;
         public string Description => description;
         public int[] Address => address;
         public string SceneName => sceneName;
+        public bool UsesTestMap => testMap;
+
+        /// <summary>Outils d'éditeur : destination de la mission de test.</summary>
+        public void SetTestMap(bool value)
+        {
+            testMap = value;
+        }
 
         /// <summary>Réglage appliqué par les outils d'éditeur.</summary>
         public void Configure(string planetDesignation, string text, int[] glyphs, string scene)

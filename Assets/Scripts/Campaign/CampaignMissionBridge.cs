@@ -32,6 +32,10 @@ namespace DoorToHeaven.Campaign
         private readonly Dictionary<Unit, int> soldierIds = new Dictionary<Unit, int>();
         private readonly List<int> sentIds = new List<int>();
 
+        /// <summary>Soldats de la scène sans soldat de la campagne (désactivés).</summary>
+        private readonly HashSet<Unit> excludedUnits = new HashSet<Unit>();
+        private bool prepared;
+
         /// <summary>Vrai si cette mission fait partie d'une campagne (l'écran de fin propose alors le retour à la base).</summary>
         public bool IsCampaignMission { get; private set; }
 
@@ -46,6 +50,27 @@ namespace DoorToHeaven.Campaign
 
         private void Awake()
         {
+            PrepareSquad();
+        }
+
+        /// <summary>Vrai si ce personnage n'a pas de soldat de la campagne (il reste désactivé).</summary>
+        public bool IsExcluded(Unit unit)
+        {
+            return unit != null && excludedUnits.Contains(unit);
+        }
+
+        /// <summary>
+        /// Donne aux personnages de « Squad » le nom, la classe, l'équipement, les compétences et le grade des soldats envoyés,
+        /// avant leur démarrage ; désactive les positions en trop. Une seule fois : appelé par MissionMapBuilder (étape 40,
+        /// soldats créés au lancement), sinon par Awake.
+        /// </summary>
+        public void PrepareSquad()
+        {
+            if (prepared)
+            {
+                return;
+            }
+            prepared = true;
             IsCampaignMission = CampaignSession.IsMissionInProgress && settings != null && squadRoot != null;
             if (!IsCampaignMission)
             {
@@ -62,6 +87,7 @@ namespace DoorToHeaven.Campaign
                 if (record == null)
                 {
                     units[i].gameObject.SetActive(false);
+                    excludedUnits.Add(units[i]);
                     continue;
                 }
 

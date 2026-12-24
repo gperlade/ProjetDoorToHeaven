@@ -16,6 +16,6 @@ EditorBuildSettings:
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
     path: Assets/Scenes/CombatTest/CombatTest.unity
-    guid: abf1ef7c5abb73740b46d3ed78ca25bf
+    guid: 1ff2b2303a1c0c5488f80361ed03d288
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

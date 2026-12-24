@@ -64,6 +64,12 @@ namespace DoorToHeaven.Deployment
             vision = squadVision;
         }
 
+        /// <summary>Zone de la carte construite au lancement de la mission (étape 40).</summary>
+        public void SetZone(IReadOnlyList<Vector2Int> zone)
+        {
+            zoneCells = zone != null ? new List<Vector2Int>(zone) : new List<Vector2Int>();
+        }
+
         /// <summary>Vrai si la case fait partie de la zone de déploiement.</summary>
         public bool IsZoneCell(GridPosition cell)
         {

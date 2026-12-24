@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5097de4e4b0e7e429126cb00b162419, type: 3}
+  m_Name: Environment_Forest
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Maps.MapEnvironmentData
+  id: forest
+  displayName: "For\xEAt"
+  groundLayer: {fileID: 8574412962073106934, guid: 5b65c3ea458e34c459e5be9a68ec3519, type: 2}
+  terrainMaterial: {fileID: 2100000, guid: 5bd6748fd3c527240bfc97dbb4bf12ba, type: 2}
+  cliffMaterial: {fileID: 2100000, guid: a295ab481bff9e0438aedaff3666076b, type: 2}
+  topMaterial: {fileID: 2100000, guid: caab8faad825cb94a81f4768dd5ab9bf, type: 2}
+  rampMaterial: {fileID: 2100000, guid: 83074836edb8a95469a921fe273485e3, type: 2}
+  rampMesh: {fileID: 4300000, guid: 779ef6e93ca66fe4d8ba3c62993ed272, type: 2}
+  treePrefabs:
+  - {fileID: 1989988992130890848, guid: 12b81d30b6e5adb4281a3c5d3eb7b195, type: 3}
+  rockPrefabs:
+  - {fileID: 5294297381160640834, guid: a912204b3b2b0ec4abc7031bbf781966, type: 3}
+  hillCoverage: 0.22
+  highGroundShare: 0.3
+  maxLevel: 2
+  reliefScale: 11
+  treeDensity: 0.08
+  forestPatchiness: 0.7
+  forestScale: 9
+  rockDensity: 0.03

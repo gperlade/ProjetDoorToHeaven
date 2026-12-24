@@ -177,4 +177,5 @@ Pas de gestion à la manette.
 ## 12. Vérifications automatiques (Unity fermé)
 
 - Tests : `"C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults results.xml` (ajouter `-testFilter NomDuTest` pour un seul test). Dans Unity : Window > General > Test Runner, onglet EditMode.
+- Tests en mode Play (la scène de mission est vraiment lancée) : même commande avec `-testPlatform PlayMode`, après avoir reconstruit la scène CombatTest. Dans Unity : onglet PlayMode du Test Runner.
 - Compilation et scène de test : `Unity.exe -batchmode -quit -projectPath . -executeMethod DoorToHeaven.EditorTools.CombatTestSceneBuilder.Build`. L'outil refuse d'écraser une scène existante.

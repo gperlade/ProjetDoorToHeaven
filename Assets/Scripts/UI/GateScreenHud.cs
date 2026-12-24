@@ -117,7 +117,7 @@ namespace DoorToHeaven.UI
                 resumeSpeed = clock.SpeedIndex;
                 clock.Pause();
             }
-            CampaignDiscovery.GetAvailableDestinations(settings.Destinations, state, available);
+            settings.GetGateDestinations(state, available);
             int count = available.Count;
             selectedIndex = count > 0 ? Mathf.Clamp(selectedIndex, 0, count - 1) : 0;
             panel.SetActive(true);
@@ -170,7 +170,7 @@ namespace DoorToHeaven.UI
             }
 
             UiList.Clear(destinationLines);
-            CampaignDiscovery.GetAvailableDestinations(settings.Destinations, state, available);
+            settings.GetGateDestinations(state, available);
             for (int i = 0; i < available.Count; i++)
             {
                 IGateDestination destination = available[i];

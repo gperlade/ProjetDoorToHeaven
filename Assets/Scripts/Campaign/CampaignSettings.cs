@@ -90,6 +90,10 @@ namespace DoorToHeaven.Campaign
         [Header("Porte des étoiles (étape 32)")]
         [Tooltip("Destinations fixes proposées par l'écran de la porte. Les super-ordinateurs en découvrent d'autres (étape 35).")]
         [SerializeField] private GateDestination[] destinations = Array.Empty<GateDestination>();
+        [Tooltip("Mission de test (provisoire, étape 40) : la carte faite à la main ForestTest, proposée en dernier par la porte.")]
+        [SerializeField] private GateDestination testDestination;
+        [Tooltip("Proposer la mission de test à la porte. À décocher quand elle ne sera plus utile.")]
+        [SerializeField] private bool showTestDestination = true;
 
         [Header("Découverte des adresses (étape 35)")]
         [Tooltip("Heures de calcul d'un seul super-ordinateur pour trouver une adresse (240 = 10 jours). Avec 2 super-ordinateurs actifs, 2 fois plus vite.")]
@@ -215,6 +219,30 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Outils d'éditeur : catalogue de l'armurerie.</summary>
         public GateDestination[] Destinations => destinations;
+
+        public GateDestination TestDestination => testDestination;
+
+        /// <summary>Vrai si la porte propose la mission de test.</summary>
+        public bool ShowTestDestination => showTestDestination && testDestination != null;
+
+        /// <summary>
+        /// Destinations proposées par la porte : les destinations fixes, les adresses découvertes, puis la mission de test
+        /// (si elle est proposée).
+        /// </summary>
+        public void GetGateDestinations(CampaignState state, System.Collections.Generic.List<IGateDestination> result)
+        {
+            CampaignDiscovery.GetAvailableDestinations(destinations, state, result);
+            if (ShowTestDestination)
+            {
+                result.Add(testDestination);
+            }
+        }
+
+        /// <summary>Outils d'éditeur : destination de la mission de test.</summary>
+        public void SetTestDestination(GateDestination destination)
+        {
+            testDestination = destination;
+        }
 
         /// <summary>Destination de cette désignation (null si elle n'est pas dans la liste).</summary>
         public GateDestination FindDestination(string designation)

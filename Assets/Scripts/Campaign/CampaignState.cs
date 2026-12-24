@@ -183,6 +183,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Scène de la mission en cours (vide : scène de mission des réglages).</summary>
         public string missionScene = string.Empty;
 
+        /// <summary>Carte de la mission en cours (étape 40) : graine de la carte générée, type, environnement, ou carte de test.</summary>
+        public MissionPlan missionPlan = new MissionPlan();
+
         /// <summary>Date du jour dans la campagne.</summary>
         public DateTime CurrentDate => new DateTime(startYear, startMonth, startDay).AddDays(day).AddHours(hour);
 

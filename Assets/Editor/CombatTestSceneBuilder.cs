@@ -8,6 +8,7 @@ using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
 using DoorToHeaven.Deployment;
 using DoorToHeaven.Grid;
+using DoorToHeaven.Maps;
 using DoorToHeaven.Skills;
 using DoorToHeaven.UI;
 using DoorToHeaven.Units;
@@ -19,14 +20,14 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
-using Random = System.Random;
 
 namespace DoorToHeaven.EditorTools
 {
     /// <summary>
-    /// Outil d'éditeur qui construit la scène de test CombatTest à partir du plan
-    /// Assets/Data/Maps/ForestTest.txt : sol plat, blocs de relief, rampes, arbres, rochers, caméra,
-    /// escouade, gestion des tours et interface.
+    /// Outil d'éditeur qui construit la scène de mission CombatTest : caméra, grille, gestion des tours, contrôles,
+    /// intelligence artificielle et interface. Depuis l'étape 40, la carte (relief, arbres, rochers, porte des étoiles),
+    /// les soldats et les ennemis ne sont plus dans la scène : MissionMapBuilder les crée au lancement de la mission
+    /// (carte générée d'après la graine de la mission, ou carte de test Assets/Data/Maps/ForestTest.txt).
     ///
     /// Utilisation :
     /// - dans Unity : menu "Door to Heaven > Build Combat Test Scene" ;
@@ -45,7 +46,6 @@ namespace DoorToHeaven.EditorTools
         internal const string MapPath = "Assets/Data/Maps/ForestTest.txt";
         internal const string SampleScenePath = "Assets/Scenes/SampleScene.unity";
         private const string ScenePath = "Assets/Scenes/CombatTest/CombatTest.unity";
-        private const string TerrainDataPath = "Assets/Scenes/CombatTest/CombatTest_TerrainData.asset";
         private const string ForestArtFolder = "Assets/Art/Environments/Forest";
         private const string MaterialsFolder = "Assets/Materials";
         private const string EnvironmentPrefabsFolder = "Assets/Prefabs/Environment";
@@ -74,19 +74,12 @@ namespace DoorToHeaven.EditorTools
         private const string UnitLayerName = "Unit";
         private const int FirstUserLayerIndex = 6;
 
-        // Relief : un niveau = 1 m
-        private const float LevelHeight = 1f;
-        private const float GrassThickness = GroundOverlay.DecorationThickness; // les affichages au sol se placent au-dessus
-        private const int TerrainHeightmapResolution = 33;
-
-        // Orientation aléatoire des obstacles (la graine fixe donne toujours le même résultat)
-        private const int RandomSeed = 1234;
-
         // Cartes d'actions nécessaires aux scripts de la scène
         private const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
         private static readonly string[] RequiredActionMaps = { "Camera", "Tactical" };
 
-        // Soldats : noms et couleurs provisoires, dans l'ordre des numéros du plan (1, 2, 3, 4)
+        // Soldats hors campagne : noms et couleurs provisoires, dans l'ordre des numéros du plan (1, 2, 3, 4) ;
+        // une carte générée hors campagne en place autant que de noms.
         private static readonly string[] SoldierNames = { "Alpha", "Bravo", "Charlie", "Delta" };
         private static readonly Color[] SoldierColors =
         {
@@ -197,7 +190,7 @@ namespace DoorToHeaven.EditorTools
 
         private static void BuildScene()
         {
-            // Le plan est lu et vérifié en premier : s'il contient une erreur, rien n'est créé.
+            // Le plan de la carte de test est lu et vérifié en premier : s'il contient une erreur, rien n'est créé.
             MapLayout layout = MapLayout.Parse(File.ReadAllLines(MapPath), MapPath);
             CheckInputActionMaps();
 
@@ -237,19 +230,24 @@ namespace DoorToHeaven.EditorTools
 
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
-            CreateFlatTerrain(layout, groundLayer);
-            BuildRelief(layout, groundLayer, materials, rampMesh);
-
             // Couvertures (GameDesign) : arbre = totale, rocher = partielle. Le scan de la grille les lit.
             GameObject treePrefab = EnsureObstacleCover(GetOrCreateTreePrefab(obstacleLayer, trunkMaterial, foliageMaterial), CoverLevel.Full);
             // Les rochers peuvent être détruits par une grenade (GameDesign, « Arsenal ») ; les arbres résistent.
             GameObject rockPrefab = EnsureDestructible(EnsureObstacleCover(GetOrCreateRockPrefab(obstacleLayer, rockMaterial), CoverLevel.Partial));
-            PlaceObstacles(layout, treePrefab, rockPrefab);
+            // Étape 40 : la carte n'est plus dans la scène. MissionMapBuilder la construit au lancement de la mission avec ces
+            // fichiers : environnement (matériaux du relief, sol, arbres, rochers), porte des étoiles et DHD.
+            MapEnvironmentData forest = MissionMapAssetsBuilder.GetOrCreateForestEnvironment(GetOrCreateForestGroundLayer(),
+                GetOrCreateTerrainMaterial(), materials.Cliff, materials.Grass, materials.Ramp, rampMesh, new[] { treePrefab }, new[] { rockPrefab });
+            GameObject stargatePrefab = MissionMapAssetsBuilder.GetOrCreateStargatePrefab(obstacleLayer);
+            GameObject dialDevicePrefab = MissionMapAssetsBuilder.GetOrCreateDialDevicePrefab(obstacleLayer);
+            var testMap = AssetDatabase.LoadAssetAtPath<TextAsset>(MapPath);
+            if (testMap == null)
+            {
+                throw new InvalidOperationException("Carte de test introuvable : " + MapPath);
+            }
 
+            // Grille et caméra réglées sur la carte de test ; MissionMapBuilder les règle sur la carte construite au lancement.
             GridManager gridManager = CreateGrid(layout, groundLayer, obstacleLayer);
-            // Scan de contrôle : affiche dans la Console le bilan de la grille, et permet
-            // de placer la caméra de départ à la hauteur du relief.
-            gridManager.Scan();
             CameraController cameraController = CreateCameraRig(layout, gridManager);
             Camera mainCamera = cameraController.GetComponentInChildren<Camera>();
 
@@ -284,10 +282,13 @@ namespace DoorToHeaven.EditorTools
                     guardArmor, characterAnimator, $"{UnitPrefabsFolder}/Enemy_{Path.GetFileNameWithoutExtension(modelPath)}.prefab", modelPath);
             }
             TurnManager turnManager = new GameObject("TurnManager").AddComponent<TurnManager>();
-            turnManager.SetStartsWithDeployment(layout.DeploymentCells.Count > 0); // zone D dans le plan : la mission commence par le déploiement
-            UnitSelectionController selection = CreateSquad(layout, gridManager, soldierPrefab, soldierClasses, mainCamera, unitLayer);
-            // Types d'ennemis (étape 38) : section [TYPES] du plan, guerrier jaffa par défaut.
-            CreateEnemies(layout, gridManager, enemyPrefab, enemyTypes, enemyPrefabsByType);
+            // Zone d'arrivée (D dans le plan) : la mission commence par le déploiement. Réglé de nouveau au lancement, d'après la carte.
+            turnManager.SetStartsWithDeployment(layout.DeploymentCells.Count > 0);
+            // Soldats et ennemis : créés au lancement par MissionMapBuilder, sous les objets "Squad" et "Enemies" (vides dans la scène).
+            UnitSelectionController selection = CreateSquad(mainCamera, unitLayer);
+            Transform enemiesRoot = new GameObject("Enemies").transform;
+            // Types d'ennemis (étape 38) : section [TYPES] du plan, guerrier jaffa par défaut ; un prefab par modèle 3D (étape 39).
+            MissionMapBuilder.EnemyTypeEntry[] enemyTypeEntries = CreateEnemyTypeEntries(layout, enemyTypes, enemyPrefabsByType);
 
             CreateSelectionRing(selection);
 
@@ -378,7 +379,10 @@ namespace DoorToHeaven.EditorTools
 
             // Campagne : les soldats envoyés depuis la base remplacent ceux de la scène ; le bilan revient à la base.
             CampaignSettings campaignSettings = CampaignScenesBuilder.GetOrCreateSettings(soldierClasses, layout.SoldierStarts.Count);
-            new GameObject("Campaign").AddComponent<CampaignMissionBridge>().Configure(campaignSettings, selection.transform, mission, turnManager);
+            // Mission de test (provisoire, étape 40) : 4e destination de la porte, sur la carte ForestTest.
+            MissionMapAssetsBuilder.EnsureTestDestination(campaignSettings);
+            var campaignBridge = new GameObject("Campaign").AddComponent<CampaignMissionBridge>();
+            campaignBridge.Configure(campaignSettings, selection.transform, mission, turnManager);
 
             // Intelligence artificielle des gardes : alerte collective et déroulé du tour ennemi.
             LayerMask sightBlockers = (1 << groundLayer) | (1 << obstacleLayer);
@@ -393,6 +397,12 @@ namespace DoorToHeaven.EditorTools
             cameraController.gameObject.AddComponent<SelectionCameraFocus>().Configure(selection, turnManager);
             CreateHud(turnManager, selection, targeting, overwatch, hunker, reload, grenade, grenadeThrower, shots, mission, enemyTurn, reactionFire,
                 skills, passiveEffects, deployment, stabilize, melee, campaignSettings);
+
+            // Carte de la mission, construite au lancement avant tous les autres systèmes (étape 40).
+            var mapBuilder = new GameObject("MissionMap").AddComponent<MissionMapBuilder>();
+            mapBuilder.Configure(new[] { forest }, testMap, stargatePrefab, dialDevicePrefab, groundLayer, soldierPrefab, enemyPrefab, enemyTypeEntries,
+                soldierClasses, SoldierNames, SoldierColors, EnemyColor, SoldierAim, SoldierNames.Length);
+            mapBuilder.ConfigureScene(gridManager, cameraController.transform, selection.transform, enemiesRoot, deployment, turnManager, campaignBridge);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -548,27 +558,8 @@ namespace DoorToHeaven.EditorTools
         }
 
         // ------------------------------------------------------------------
-        // Terrain plat (niveau 0)
+        // Sol de la forêt (terrain construit au lancement par MapWorldBuilder)
         // ------------------------------------------------------------------
-
-        private static void CreateFlatTerrain(MapLayout layout, int groundLayer)
-        {
-            var terrainData = new TerrainData();
-            // La résolution doit être définie avant la taille : la changer réinitialise la taille.
-            terrainData.heightmapResolution = TerrainHeightmapResolution;
-            terrainData.size = new Vector3(layout.Width, LevelHeight, layout.Depth);
-            // Le TerrainData doit être enregistré avant de recevoir ses couches de texture,
-            // sinon Unity n'enregistre pas la répartition des couches (alpha map).
-            AssetDatabase.CreateAsset(terrainData, TerrainDataPath);
-            terrainData.terrainLayers = new[] { GetOrCreateForestGroundLayer() };
-            EditorUtility.SetDirty(terrainData);
-
-            GameObject terrainObject = Terrain.CreateTerrainGameObject(terrainData);
-            terrainObject.name = "Terrain";
-            terrainObject.layer = groundLayer;
-            terrainObject.transform.position = Vector3.zero;
-            terrainObject.GetComponent<Terrain>().materialTemplate = GetOrCreateTerrainMaterial();
-        }
 
         private static TerrainLayer GetOrCreateForestGroundLayer()
         {
@@ -619,97 +610,6 @@ namespace DoorToHeaven.EditorTools
             AssetDatabase.CreateAsset(material, path);
             return material;
         }
-
-        // ------------------------------------------------------------------
-        // Relief : blocs et rampes
-        // ------------------------------------------------------------------
-
-        private static void BuildRelief(MapLayout layout, int groundLayer, ReliefMaterials materials, Mesh rampMesh)
-        {
-            Transform relief = new GameObject("Relief").transform;
-            Transform blocks = new GameObject("Blocks").transform;
-            Transform ramps = new GameObject("Ramps").transform;
-            blocks.SetParent(relief, false);
-            ramps.SetParent(relief, false);
-
-            for (int z = 0; z < layout.Depth; z++)
-            {
-                for (int x = 0; x < layout.Width; x++)
-                {
-                    int level = layout.GetLevel(x, z);
-                    RampDirection ramp = layout.GetRamp(x, z);
-
-                    if (level > 0)
-                    {
-                        CreateBlockColumn(x, z, level, ramp == RampDirection.None, blocks, groundLayer, materials);
-                    }
-                    if (ramp != RampDirection.None)
-                    {
-                        CreateRamp(x, z, level, ramp, ramps, groundLayer, materials.Ramp, rampMesh);
-                    }
-                }
-            }
-        }
-
-        /// <summary>
-        /// Colonne de roche qui monte du sol jusqu'au niveau de la case.
-        /// Une fine couche d'herbe (sans collider) est posée dessus, sauf sous une rampe.
-        /// </summary>
-        private static void CreateBlockColumn(int x, int z, int level, bool withGrass, Transform parent, int groundLayer, ReliefMaterials materials)
-        {
-            float height = level * LevelHeight;
-            Vector3 cellCenter = CellCenter(x, z);
-
-            GameObject column = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            column.name = $"Block_{x}_{z}";
-            column.layer = groundLayer;
-            column.transform.SetParent(parent, false);
-            column.transform.position = cellCenter + new Vector3(0f, height / 2f, 0f);
-            column.transform.localScale = new Vector3(1f, height, 1f);
-            column.GetComponent<Renderer>().sharedMaterial = materials.Cliff;
-
-            if (!withGrass)
-            {
-                return;
-            }
-
-            GameObject grass = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            grass.name = "Grass";
-            grass.layer = groundLayer;
-            grass.transform.SetParent(column.transform, true);
-            grass.transform.position = cellCenter + new Vector3(0f, height + GrassThickness / 2f, 0f);
-            grass.transform.localScale = new Vector3(1f, GrassThickness / height, 1f);
-            grass.GetComponent<Renderer>().sharedMaterial = materials.Grass;
-            UnityEngine.Object.DestroyImmediate(grass.GetComponent<Collider>());
-        }
-
-        private static void CreateRamp(int x, int z, int baseLevel, RampDirection direction, Transform parent, int groundLayer, Material material, Mesh rampMesh)
-        {
-            var ramp = new GameObject($"Ramp_{x}_{z}") { layer = groundLayer };
-            ramp.transform.SetParent(parent, false);
-            ramp.transform.SetPositionAndRotation(
-                CellCenter(x, z) + new Vector3(0f, baseLevel * LevelHeight, 0f),
-                Quaternion.Euler(0f, RampYaw(direction), 0f));
-            ramp.transform.localScale = new Vector3(1f, LevelHeight, 1f);
-
-            ramp.AddComponent<MeshFilter>().sharedMesh = rampMesh;
-            ramp.AddComponent<MeshRenderer>().sharedMaterial = material;
-            ramp.AddComponent<MeshCollider>().sharedMesh = rampMesh;
-        }
-
-        /// <summary>Rotation à appliquer au maillage de rampe (qui monte vers le nord) selon sa direction.</summary>
-        private static float RampYaw(RampDirection direction)
-        {
-            switch (direction)
-            {
-                case RampDirection.East: return 90f;
-                case RampDirection.South: return 180f;
-                case RampDirection.West: return 270f;
-                default: return 0f;
-            }
-        }
-
-        private static Vector3 CellCenter(int x, int z) => new Vector3(x + 0.5f, 0f, z + 0.5f);
 
         // ------------------------------------------------------------------
         // Obstacles
@@ -781,49 +681,6 @@ namespace DoorToHeaven.EditorTools
                 throw new InvalidOperationException("Impossible de créer le prefab " + path);
             }
             return prefab;
-        }
-
-        /// <summary>Place les arbres et les rochers du plan, au centre de leur case et au niveau de celle-ci.</summary>
-        private static void PlaceObstacles(MapLayout layout, GameObject treePrefab, GameObject rockPrefab)
-        {
-            Transform parent = new GameObject("Obstacles").transform;
-            var random = new Random(RandomSeed);
-            int treeCount = 0;
-            int rockCount = 0;
-
-            for (int z = 0; z < layout.Depth; z++)
-            {
-                for (int x = 0; x < layout.Width; x++)
-                {
-                    char symbol = layout.GetObject(x, z);
-                    GameObject prefab;
-                    string name;
-                    int maxYaw;
-
-                    if (symbol == MapLayout.TreeSymbol)
-                    {
-                        prefab = treePrefab;
-                        name = "Tree_" + (++treeCount).ToString("00");
-                        maxYaw = 180;
-                    }
-                    else if (symbol == MapLayout.RockSymbol)
-                    {
-                        prefab = rockPrefab;
-                        name = "Rock_" + (++rockCount).ToString("00");
-                        maxYaw = 15; // petite rotation : le rocher reste dans sa case
-                    }
-                    else
-                    {
-                        continue;
-                    }
-
-                    Vector3 position = CellCenter(x, z) + new Vector3(0f, layout.GetLevel(x, z) * LevelHeight, 0f);
-                    var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-                    instance.name = name;
-                    instance.transform.SetParent(parent, false);
-                    instance.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, random.Next(-maxYaw, maxYaw + 1), 0f));
-                }
-            }
         }
 
         // ------------------------------------------------------------------
@@ -1381,84 +1238,44 @@ namespace DoorToHeaven.EditorTools
         }
 
         /// <summary>
-        /// Crée l'objet "Squad" (contrôleur de sélection) et un soldat par numéro du plan.
-        /// Les soldats sont ajoutés dans l'ordre des numéros : c'est l'ordre de la touche Tab.
+        /// Crée l'objet "Squad" (contrôleur de sélection), vide : MissionMapBuilder y crée les soldats au lancement,
+        /// dans l'ordre des numéros du plan (c'est l'ordre de la touche Tab).
         /// </summary>
-        private static UnitSelectionController CreateSquad(MapLayout layout, GridManager gridManager, GameObject soldierPrefab,
-            SoldierClassData[] soldierClasses, Camera mainCamera, int unitLayer)
+        private static UnitSelectionController CreateSquad(Camera mainCamera, int unitLayer)
         {
-            if (layout.SoldierStarts.Count == 0)
-            {
-                throw new InvalidOperationException("Le plan ne contient aucun soldat (chiffres 1 à 9 dans [OBJECTS]).");
-            }
-
             var squad = new GameObject("Squad");
             var selection = squad.AddComponent<UnitSelectionController>();
             selection.Configure(mainCamera, 1 << unitLayer);
-
-            TacticalGrid grid = gridManager.Grid;
-            for (int i = 0; i < layout.SoldierStarts.Count; i++)
-            {
-                SoldierStart start = layout.SoldierStarts[i];
-                var position = new GridPosition(start.X, start.Z);
-                if (!grid.GetCell(position).IsWalkable)
-                {
-                    throw new InvalidOperationException($"Le soldat n° {start.Number} est sur une case non praticable {position}.");
-                }
-
-                var soldier = (GameObject)PrefabUtility.InstantiatePrefab(soldierPrefab);
-                soldier.name = "Soldier_" + start.Number;
-                soldier.transform.SetParent(squad.transform, false);
-                soldier.transform.position = grid.GridToWorld(position);
-
-                string soldierName = i < SoldierNames.Length ? SoldierNames[i] : "Soldat " + start.Number;
-                Color soldierColor = SoldierColors[i % SoldierColors.Length];
-                soldier.GetComponent<Unit>().Configure(soldierName, soldierColor, gridManager);
-
-                // Classe du soldat, dans l'ordre validé : Alpha Soldat, Bravo Scientifique, Charlie Jaffa, Delta Archéologue.
-                SoldierClassData soldierClass = soldierClasses[i % soldierClasses.Length];
-                soldier.GetComponent<UnitClass>().Configure(soldierClass);
-                soldier.GetComponent<Combatant>().Configure(soldierClass.Weapon, SoldierAim);
-            }
-
             return selection;
         }
 
-        /// <summary>Crée l'objet "Enemies" et un ennemi par lettre du plan (a, b, c…), avec son type et son modèle.</summary>
-        private static void CreateEnemies(MapLayout layout, GridManager gridManager, GameObject enemyPrefab, Dictionary<string, EnemyTypeData> types,
+        /// <summary>
+        /// Types d'ennemis donnés à MissionMapBuilder, chacun avec son prefab (son propre modèle 3D, sinon celui du garde).
+        /// Vérifie aussi que les types de la carte de test existent (section [TYPES]).
+        /// </summary>
+        private static MissionMapBuilder.EnemyTypeEntry[] CreateEnemyTypeEntries(MapLayout testLayout, Dictionary<string, EnemyTypeData> types,
             Dictionary<string, GameObject> prefabsByType)
         {
-            var enemies = new GameObject("Enemies");
-            TacticalGrid grid = gridManager.Grid;
-
-            foreach (EnemyStart start in layout.EnemyStarts)
+            foreach (EnemyStart start in testLayout.EnemyStarts)
             {
-                var position = new GridPosition(start.X, start.Z);
-                if (!grid.GetCell(position).IsWalkable)
-                {
-                    throw new InvalidOperationException($"L'ennemi '{start.Letter}' est sur une case non praticable {position}.");
-                }
-
-                // Type du plan (section [TYPES]) : caractéristiques, arme, armure, nom (« Officier jaffa A »),
-                // et modèle 3D (prefab du type s'il a son propre modèle, sinon celui du garde).
-                string typeKey = layout.GetEnemyTypeKey(start.Letter);
-                if (!types.TryGetValue(typeKey, out EnemyTypeData type))
+                string typeKey = testLayout.GetEnemyTypeKey(start.Letter);
+                if (!types.ContainsKey(typeKey))
                 {
                     throw new InvalidOperationException($"L'ennemi '{start.Letter}' a un type inconnu « {typeKey} » "
                         + $"(types possibles : {string.Join(", ", types.Keys)}).");
                 }
-                GameObject prefab = prefabsByType.TryGetValue(typeKey, out GameObject typePrefab) ? typePrefab : enemyPrefab;
-
-                var enemy = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-                string letter = char.ToUpperInvariant(start.Letter).ToString();
-                enemy.name = "Enemy_" + letter;
-                enemy.transform.SetParent(enemies.transform, false);
-                enemy.transform.position = grid.GridToWorld(position);
-                enemy.GetComponent<Unit>().Configure(type.DisplayName + " " + letter, EnemyColor, gridManager, UnitTeam.Enemy);
-                enemy.GetComponent<UnitEnemyType>().Configure(type);
-                // Groupe du plan (section [GROUPS]) : les membres passent en alerte ensemble.
-                enemy.AddComponent<EnemyGroupMember>().Configure(layout.GetEnemyGroup(start.Letter));
             }
+
+            var entries = new List<MissionMapBuilder.EnemyTypeEntry>();
+            foreach (EnemyTypeData type in types.Values)
+            {
+                entries.Add(new MissionMapBuilder.EnemyTypeEntry
+                {
+                    type = type,
+                    prefab = prefabsByType.TryGetValue(type.Key, out GameObject prefab) ? prefab : null
+                });
+            }
+            return entries.ToArray();
         }
 
         /// <summary>Anneau lumineux posé au sol sous le soldat sélectionné (piloté par SelectionIndicator).</summary>
@@ -1749,7 +1566,7 @@ namespace DoorToHeaven.EditorTools
         /// Matériau URP Unlit semi-transparent. Les réglages ci-dessous sont ceux qu'applique
         /// l'Inspector quand on choisit "Surface Type : Transparent" et "Blending Mode : Alpha".
         /// </summary>
-        private static Material GetOrCreateTransparentUnlitMaterial(string materialName, Color color)
+        internal static Material GetOrCreateTransparentUnlitMaterial(string materialName, Color color)
         {
             string path = MaterialsFolder + "/" + materialName + ".mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);

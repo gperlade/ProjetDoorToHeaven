@@ -5,6 +5,7 @@ using DoorToHeaven.BaseManagement;
 using DoorToHeaven.CameraSystem;
 using DoorToHeaven.Campaign;
 using DoorToHeaven.Combat;
+using DoorToHeaven.Maps;
 using DoorToHeaven.UI;
 using DoorToHeaven.Units;
 using UnityEditor;
@@ -71,6 +72,7 @@ namespace DoorToHeaven.EditorTools
                 CampaignSettings settings = GetOrCreateSettings(classes, squadSize);
                 EnsureArmoryCatalog(settings, classes);
                 EnsureDestinations(settings);
+                MissionMapAssetsBuilder.EnsureTestDestination(settings); // mission de test provisoire (étape 40)
                 EnsureProgression(settings, classes);
 
                 bool built = false;

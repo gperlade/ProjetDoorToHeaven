@@ -1,0 +1,984 @@
+using System;
+using System.Collections.Generic;
+using Vector2Int = UnityEngine.Vector2Int;
+
+namespace DoorToHeaven.Maps
+{
+    /// <summary>
+    /// Générateur de cartes de mission (étape 40). À partir des réglages et d'une graine, il remplit un plan (MapLayout) :
+    /// 1. la porte des étoiles près d'un bord, tournée vers l'intérieur, avec la zone d'arrivée devant elle et le DHD à côté ;
+    /// 2. le relief (collines de 1 ou 2 niveaux tirées d'un bruit, lissées, sans plateau minuscule) ;
+    /// 3. des rampes pour monter sur chaque plateau ; une partie de la carte inaccessible est aplanie ;
+    /// 4. les arbres (en bosquets) et les rochers, sans jamais fermer un passage ;
+    /// 5. les groupes d'ennemis, loin de la zone d'arrivée (plus loin que la vue des soldats) et éloignés entre eux,
+    ///    de préférence près d'une couverture.
+    /// La même graine et les mêmes réglages donnent toujours la même carte. Aucune dépendance à la scène : testable seul.
+    /// </summary>
+    public static class MapGenerator
+    {
+        /// <summary>Distance entre la rangée de la porte et le bord de la carte derrière elle.</summary>
+        public const int GateEdgeMargin = 4;
+        /// <summary>Écart de hauteur franchissable entre deux cases voisines (même valeur que la grille tactique).</summary>
+        public const float MaxStepHeight = 0.6f;
+
+        // Zone d'arrivée devant la porte, en coordonnées de la porte : a = cases devant l'anneau, b = cases sur le côté.
+        private const int ZoneFirstRow = 2;
+        private const int ZoneLastRow = 5;
+        private const int ZoneHalfWidth = 3;
+        private const int DialDeviceRow = 3;
+        private const int DialDeviceSide = 6;
+        // Zone gardée plate (pas de colline) et zone sans obstacle autour de la porte.
+        private const int FlatLastRow = 9;
+        private const int FlatHalfWidth = 8;
+        private const int ClearFirstRow = -1;
+        private const int ClearLastRow = 6;
+        private const int ClearHalfWidth = 5;
+
+        /// <summary>Positions de départ des soldats 1 à 9 dans la zone d'arrivée (a, b), espacées comme sur ForestTest.</summary>
+        private static readonly (int a, int b)[] SoldierPattern =
+        {
+            (3, -1), (3, 1), (4, -2), (4, 2), (3, -3), (3, 3), (4, 0), (5, -1), (5, 1)
+        };
+
+        private static readonly (int dx, int dz)[] Directions = { (0, 1), (1, 0), (0, -1), (-1, 0) };
+
+        /// <summary>Génère une carte. Lève une InvalidOperationException si le plan obtenu n'est pas valide (ne devrait pas arriver).</summary>
+        public static MapLayout Generate(MapGenerationSettings settings, int seed)
+        {
+            if (settings == null)
+            {
+                throw new ArgumentNullException(nameof(settings));
+            }
+
+            var generation = new Generation(settings, seed);
+            generation.PlaceGate();
+            generation.BuildRelief();
+            generation.PlaceRamps();
+            generation.EnsureEverythingReachable();
+            generation.PlaceObstacles();
+            generation.OpenClosedPassages();
+            generation.PlaceArrival();
+            generation.PlaceEnemies();
+
+            List<string> errors = generation.Layout.Validate();
+            if (errors.Count > 0)
+            {
+                throw new InvalidOperationException($"Carte générée invalide (graine {seed}) : {string.Join(" ; ", errors)}");
+            }
+            return generation.Layout;
+        }
+
+        /// <summary>Direction de la rampe pour un pas (dx, dz) vers le haut.</summary>
+        private static RampDirection ToRamp(int dx, int dz)
+        {
+            if (dz > 0) return RampDirection.North;
+            if (dx > 0) return RampDirection.East;
+            if (dz < 0) return RampDirection.South;
+            return RampDirection.West;
+        }
+
+        /// <summary>Une génération en cours : le plan et les zones réservées.</summary>
+        private sealed class Generation
+        {
+            private readonly MapGenerationSettings settings;
+            private readonly MapRandom random;
+            private readonly int seed;
+            private readonly int width;
+            private readonly int depth;
+            private readonly bool[,] keepFlat;
+            private readonly bool[,] keepClear;
+            private readonly bool[,] enemyCells;
+            private readonly int[,] distances;
+            private float[,] zoneDistances;
+            private readonly Queue<Vector2Int> frontier = new Queue<Vector2Int>();
+            private readonly List<Vector2Int> zone = new List<Vector2Int>();
+
+            // Repère de la porte : case du centre, direction « devant » (fx, fz) et « à droite » (rx, rz).
+            private int gateX, gateZ, fx, fz, rx, rz;
+
+            public MapLayout Layout { get; }
+
+            public Generation(MapGenerationSettings generationSettings, int generationSeed)
+            {
+                settings = generationSettings;
+                seed = generationSeed;
+                random = new MapRandom(generationSeed);
+                width = Math.Max(MapGenerationSettings.MinSize, settings.Width);
+                depth = Math.Max(MapGenerationSettings.MinSize, settings.Depth);
+                Layout = MapLayout.CreateEmpty(width, depth);
+                keepFlat = new bool[width, depth];
+                keepClear = new bool[width, depth];
+                enemyCells = new bool[width, depth];
+                distances = new int[width, depth];
+            }
+
+            private (int x, int z) GateCell(int a, int b) => (gateX + fx * a + rx * b, gateZ + fz * a + rz * b);
+
+            // ------------------------------------------------------------------
+            // 1. Porte, zone d'arrivée, DHD
+            // ------------------------------------------------------------------
+
+            public void PlaceGate()
+            {
+                var facing = (CardinalDirection)random.Next(0, 4);
+                (fx, fz) = MapLayout.GetOffset(facing);
+                // « À droite » quand on regarde vers l'intérieur de la carte.
+                (rx, rz) = (fz, -fx);
+
+                bool alongX = facing == CardinalDirection.North || facing == CardinalDirection.South;
+                int side = alongX ? width : depth;
+                int across = random.Next(side * 3 / 10, side * 7 / 10 + 1);
+                switch (facing)
+                {
+                    case CardinalDirection.North: gateX = across; gateZ = GateEdgeMargin; break;
+                    case CardinalDirection.South: gateX = across; gateZ = depth - 1 - GateEdgeMargin; break;
+                    case CardinalDirection.East: gateX = GateEdgeMargin; gateZ = across; break;
+                    default: gateX = width - 1 - GateEdgeMargin; gateZ = across; break;
+                }
+                Layout.SetGate(gateX, gateZ, facing);
+
+                for (int a = -GateEdgeMargin; a <= FlatLastRow; a++)
+                {
+                    for (int b = -FlatHalfWidth; b <= FlatHalfWidth; b++)
+                    {
+                        Mark(keepFlat, GateCell(a, b));
+                    }
+                }
+                for (int a = ClearFirstRow; a <= ClearLastRow; a++)
+                {
+                    for (int b = -ClearHalfWidth; b <= ClearHalfWidth; b++)
+                    {
+                        Mark(keepClear, GateCell(a, b));
+                    }
+                }
+
+                // Le DHD, d'un côté de la zone d'arrivée, avec un peu d'espace autour.
+                int dialSide = random.Chance(0.5f) ? DialDeviceSide : -DialDeviceSide;
+                (int dialX, int dialZ) = GateCell(DialDeviceRow, dialSide);
+                if (Layout.IsInside(dialX, dialZ))
+                {
+                    Layout.SetDialDevice(dialX, dialZ);
+                    for (int dz = -1; dz <= 1; dz++)
+                    {
+                        for (int dx = -1; dx <= 1; dx++)
+                        {
+                            Mark(keepClear, (dialX + dx, dialZ + dz));
+                        }
+                    }
+                }
+
+                for (int a = ZoneFirstRow; a <= ZoneLastRow; a++)
+                {
+                    for (int b = -ZoneHalfWidth; b <= ZoneHalfWidth; b++)
+                    {
+                        (int x, int z) = GateCell(a, b);
+                        if (Layout.IsInside(x, z))
+                        {
+                            zone.Add(new Vector2Int(x, z));
+                        }
+                    }
+                }
+            }
+
+            private void Mark(bool[,] mask, (int x, int z) cell)
+            {
+                if (Layout.IsInside(cell.x, cell.z))
+                {
+                    mask[cell.x, cell.z] = true;
+                }
+            }
+
+            // ------------------------------------------------------------------
+            // 2. Relief
+            // ------------------------------------------------------------------
+
+            public void BuildRelief()
+            {
+                int maxLevel = Math.Max(0, Math.Min(MapLayout.MaxLevel, settings.MaxLevel));
+                if (maxLevel == 0 || settings.HillCoverage <= 0f)
+                {
+                    return;
+                }
+
+                float scale = Math.Max(2f, settings.ReliefScale);
+                var noise = new float[width, depth];
+                var values = new List<float>(width * depth);
+                for (int z = 0; z < depth; z++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        float value = 0.65f * ValueNoise(x / scale, z / scale, 11) + 0.35f * ValueNoise(x * 2f / scale, z * 2f / scale, 12);
+                        noise[x, z] = value;
+                        if (!keepFlat[x, z])
+                        {
+                            values.Add(value);
+                        }
+                    }
+                }
+                if (values.Count == 0)
+                {
+                    return;
+                }
+                values.Sort();
+
+                // Seuils : la part demandée de la carte monte au niveau 1, une partie de celle-ci au niveau 2, etc.
+                var thresholds = new float[maxLevel + 1];
+                int start = Clamp((int)((1f - Clamp01(settings.HillCoverage)) * values.Count), 0, values.Count - 1);
+                thresholds[1] = values[start];
+                for (int level = 2; level <= maxLevel; level++)
+                {
+                    int above = values.Count - start;
+                    start = Clamp(start + (int)((1f - Clamp01(settings.HighGroundShare)) * above), start, values.Count - 1);
+                    thresholds[level] = values[start];
+                }
+
+                for (int z = 0; z < depth; z++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        int level = 0;
+                        if (!keepFlat[x, z])
+                        {
+                            while (level < maxLevel && noise[x, z] >= thresholds[level + 1])
+                            {
+                                level++;
+                            }
+                        }
+                        Layout.SetLevel(x, z, level);
+                    }
+                }
+
+                // Lissage niveau par niveau : pas de crête ni de creux d'une case.
+                for (int level = 1; level <= maxLevel; level++)
+                {
+                    var mask = new bool[width, depth];
+                    for (int z = 0; z < depth; z++)
+                    {
+                        for (int x = 0; x < width; x++)
+                        {
+                            mask[x, z] = Layout.GetLevel(x, z) >= level;
+                        }
+                    }
+                    mask = Smooth(Smooth(mask));
+                    for (int z = 0; z < depth; z++)
+                    {
+                        for (int x = 0; x < width; x++)
+                        {
+                            int current = Layout.GetLevel(x, z);
+                            bool raised = mask[x, z] && !keepFlat[x, z] && current >= level - 1;
+                            Layout.SetLevel(x, z, raised ? Math.Max(current, level) : Math.Min(current, level - 1));
+                        }
+                    }
+                }
+
+                // Plateaux trop petits aplanis, du plus haut au plus bas.
+                for (int level = maxLevel; level >= 1; level--)
+                {
+                    foreach (List<Vector2Int> plateau in FindRegions(cell => Layout.GetLevel(cell.x, cell.y) >= level))
+                    {
+                        if (plateau.Count < settings.MinPlateauArea)
+                        {
+                            foreach (Vector2Int cell in plateau)
+                            {
+                                Layout.SetLevel(cell.x, cell.y, level - 1);
+                            }
+                        }
+                    }
+                }
+            }
+
+            /// <summary>Lissage « automate cellulaire » : une case suit la majorité de ses 8 voisines.</summary>
+            private bool[,] Smooth(bool[,] mask)
+            {
+                var result = new bool[width, depth];
+                for (int z = 0; z < depth; z++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        int count = 0;
+                        for (int dz = -1; dz <= 1; dz++)
+                        {
+                            for (int dx = -1; dx <= 1; dx++)
+                            {
+                                if ((dx != 0 || dz != 0) && Layout.IsInside(x + dx, z + dz) && mask[x + dx, z + dz])
+                                {
+                                    count++;
+                                }
+                            }
+                        }
+                        result[x, z] = count >= 5 || (count >= 3 && mask[x, z]);
+                    }
+                }
+                return result;
+            }
+
+            /// <summary>Bruit de valeur (valeurs fixes aux coins d'une grille, interpolées en douceur) : collines et bosquets.</summary>
+            private float ValueNoise(float x, float z, int salt)
+            {
+                int x0 = (int)Math.Floor(x);
+                int z0 = (int)Math.Floor(z);
+                float tx = SmoothStep(x - x0);
+                float tz = SmoothStep(z - z0);
+                float v00 = MapRandom.Hash01(x0, z0, seed, salt);
+                float v10 = MapRandom.Hash01(x0 + 1, z0, seed, salt);
+                float v01 = MapRandom.Hash01(x0, z0 + 1, seed, salt);
+                float v11 = MapRandom.Hash01(x0 + 1, z0 + 1, seed, salt);
+                float bottom = v00 + (v10 - v00) * tx;
+                float top = v01 + (v11 - v01) * tx;
+                return bottom + (top - bottom) * tz;
+            }
+
+            // ------------------------------------------------------------------
+            // 3. Rampes et accès
+            // ------------------------------------------------------------------
+
+            public void PlaceRamps()
+            {
+                int maxLevel = Math.Min(MapLayout.MaxLevel, Math.Max(0, settings.MaxLevel));
+                for (int iteration = 0; iteration < 8; iteration++)
+                {
+                    bool changed = false;
+                    for (int level = 1; level <= maxLevel; level++)
+                    {
+                        foreach (List<Vector2Int> plateau in FindRegions(cell => Layout.GetLevel(cell.x, cell.y) >= level
+                            && Layout.GetRamp(cell.x, cell.y) == RampDirection.None))
+                        {
+                            if (HasRampInto(plateau, level))
+                            {
+                                continue;
+                            }
+                            List<(int x, int z, RampDirection direction)> candidates = FindRampCandidates(plateau, level);
+                            if (candidates.Count == 0)
+                            {
+                                // Aucun accès possible : le plateau descend d'un niveau.
+                                foreach (Vector2Int cell in plateau)
+                                {
+                                    Layout.SetLevel(cell.x, cell.y, Layout.GetLevel(cell.x, cell.y) - 1);
+                                }
+                                changed = true;
+                                continue;
+                            }
+                            int wanted = Math.Min(3, 1 + plateau.Count / 70);
+                            var chosen = new List<(int x, int z)>();
+                            for (int attempt = 0; attempt < candidates.Count * 2 && chosen.Count < wanted; attempt++)
+                            {
+                                var candidate = candidates[random.Next(0, candidates.Count)];
+                                if (!CanStillPlaceRamp(candidate.x, candidate.z, candidate.direction) || IsNear(chosen, candidate.x, candidate.z, 6))
+                                {
+                                    continue;
+                                }
+                                Layout.SetRamp(candidate.x, candidate.z, candidate.direction);
+                                chosen.Add((candidate.x, candidate.z));
+                            }
+                        }
+                    }
+                    if (!changed)
+                    {
+                        return;
+                    }
+                }
+            }
+
+            private bool HasRampInto(List<Vector2Int> plateau, int level)
+            {
+                foreach (Vector2Int cell in plateau)
+                {
+                    foreach ((int dx, int dz) in Directions)
+                    {
+                        int x = cell.x - dx, z = cell.y - dz;
+                        if (Layout.IsInside(x, z) && Layout.GetRamp(x, z) == ToRamp(dx, dz) && Layout.GetLevel(x, z) == level - 1
+                            && Layout.GetLevel(cell.x, cell.y) == level)
+                        {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
+
+            private List<(int x, int z, RampDirection direction)> FindRampCandidates(List<Vector2Int> plateau, int level)
+            {
+                var candidates = new List<(int x, int z, RampDirection direction)>();
+                foreach (Vector2Int high in plateau)
+                {
+                    if (Layout.GetLevel(high.x, high.y) != level)
+                    {
+                        continue;
+                    }
+                    foreach ((int dx, int dz) in Directions)
+                    {
+                        // La rampe est juste devant la falaise, la case du bas juste avant la rampe.
+                        int rampX = high.x - dx, rampZ = high.y - dz;
+                        RampDirection direction = ToRamp(dx, dz);
+                        if (CanStillPlaceRamp(rampX, rampZ, direction))
+                        {
+                            candidates.Add((rampX, rampZ, direction));
+                        }
+                    }
+                }
+                return candidates;
+            }
+
+            /// <summary>Une rampe est possible ici : bas et haut de la rampe libres, niveaux N et N+1, rien de réservé.</summary>
+            private bool CanStillPlaceRamp(int x, int z, RampDirection direction)
+            {
+                var (dx, dz) = MapLayout.GetRampOffset(direction);
+                int lowX = x - dx, lowZ = z - dz, highX = x + dx, highZ = z + dz;
+                if (!Layout.IsInside(lowX, lowZ) || !Layout.IsInside(highX, highZ) || !Layout.IsInside(x, z))
+                {
+                    return false;
+                }
+                int baseLevel = Layout.GetLevel(lowX, lowZ);
+                if (Layout.GetLevel(x, z) != baseLevel || Layout.GetLevel(highX, highZ) != baseLevel + 1)
+                {
+                    return false;
+                }
+                if (Layout.GetRamp(x, z) != RampDirection.None || Layout.GetRamp(lowX, lowZ) != RampDirection.None
+                    || Layout.GetRamp(highX, highZ) != RampDirection.None)
+                {
+                    return false;
+                }
+                if (keepClear[x, z] || keepClear[lowX, lowZ] || Layout.IsGateFootprint(lowX, lowZ) || IsRampEnd(x, z))
+                {
+                    return false;
+                }
+                return true;
+            }
+
+            /// <summary>Vrai si la case est le bas ou le haut d'une rampe existante (une autre rampe ne peut pas s'y coller).</summary>
+            private bool IsRampEnd(int x, int z)
+            {
+                foreach ((int dx, int dz) in Directions)
+                {
+                    int nx = x + dx, nz = z + dz;
+                    if (!Layout.IsInside(nx, nz))
+                    {
+                        continue;
+                    }
+                    RampDirection ramp = Layout.GetRamp(nx, nz);
+                    if (ramp == RampDirection.None)
+                    {
+                        continue;
+                    }
+                    var (rdx, rdz) = MapLayout.GetRampOffset(ramp);
+                    // La voisine est une rampe qui monte vers cette case, ou qui part de cette case.
+                    if ((rdx == -dx && rdz == -dz) || (rdx == dx && rdz == dz))
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            private static bool IsNear(List<(int x, int z)> cells, int x, int z, int distance)
+            {
+                foreach ((int cx, int cz) in cells)
+                {
+                    if (Math.Abs(cx - x) + Math.Abs(cz - z) < distance)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            /// <summary>
+            /// Toute case praticable doit pouvoir être atteinte depuis la zone d'arrivée. Une partie isolée prend la hauteur
+            /// de ses voisines accessibles (une cuvette fermée est comblée, un plateau sans rampe est aplani).
+            /// </summary>
+            public void EnsureEverythingReachable()
+            {
+                for (int iteration = 0; iteration < 20; iteration++)
+                {
+                    ComputeDistances();
+                    List<List<Vector2Int>> isolated = FindRegions(cell => IsWalkable(cell.x, cell.y) && distances[cell.x, cell.y] < 0);
+                    if (isolated.Count == 0)
+                    {
+                        return;
+                    }
+                    foreach (List<Vector2Int> region in isolated)
+                    {
+                        int level = MostCommonReachableNeighborLevel(region);
+                        foreach (Vector2Int cell in region)
+                        {
+                            Layout.SetRamp(cell.x, cell.y, RampDirection.None);
+                            if (level >= 0)
+                            {
+                                Layout.SetLevel(cell.x, cell.y, level);
+                            }
+                        }
+                        RemoveBrokenRamps();
+                    }
+                }
+            }
+
+            private int MostCommonReachableNeighborLevel(List<Vector2Int> region)
+            {
+                var counts = new int[MapLayout.MaxLevel + 1];
+                bool found = false;
+                foreach (Vector2Int cell in region)
+                {
+                    foreach ((int dx, int dz) in Directions)
+                    {
+                        int x = cell.x + dx, z = cell.y + dz;
+                        if (Layout.IsInside(x, z) && distances[x, z] >= 0)
+                        {
+                            counts[Layout.GetLevel(x, z)]++;
+                            found = true;
+                        }
+                    }
+                }
+                if (!found)
+                {
+                    return -1;
+                }
+                int best = 0;
+                for (int level = 1; level < counts.Length; level++)
+                {
+                    if (counts[level] > counts[best])
+                    {
+                        best = level;
+                    }
+                }
+                return best;
+            }
+
+            /// <summary>Retire les rampes devenues impossibles après un changement de relief.</summary>
+            private void RemoveBrokenRamps()
+            {
+                for (int z = 0; z < depth; z++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        RampDirection ramp = Layout.GetRamp(x, z);
+                        if (ramp == RampDirection.None)
+                        {
+                            continue;
+                        }
+                        Layout.SetRamp(x, z, RampDirection.None);
+                        var (dx, dz) = MapLayout.GetRampOffset(ramp);
+                        bool valid = Layout.IsInside(x - dx, z - dz) && Layout.IsInside(x + dx, z + dz)
+                            && Layout.GetLevel(x, z) == Layout.GetLevel(x - dx, z - dz)
+                            && Layout.GetLevel(x + dx, z + dz) == Layout.GetLevel(x, z) + 1
+                            && Layout.GetRamp(x - dx, z - dz) == RampDirection.None && Layout.GetRamp(x + dx, z + dz) == RampDirection.None;
+                        if (valid)
+                        {
+                            Layout.SetRamp(x, z, ramp);
+                        }
+                    }
+                }
+            }
+
+            // ------------------------------------------------------------------
+            // 4. Arbres et rochers
+            // ------------------------------------------------------------------
+
+            public void PlaceObstacles()
+            {
+                float forestScale = Math.Max(2f, settings.ForestScale);
+                float patchiness = Clamp01(settings.ForestPatchiness);
+                for (int z = 0; z < depth; z++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        if (!CanHoldObstacle(x, z))
+                        {
+                            continue;
+                        }
+                        // Bosquets : densité forte là où le bruit est haut, clairières ailleurs.
+                        float grove = 0.7f * ValueNoise(x / forestScale, z / forestScale, 21)
+                            + 0.3f * ValueNoise(x * 2f / forestScale, z * 2f / forestScale, 22);
+                        float groveFactor = Clamp01((grove - 0.5f) / 0.16f) * 6f;
+                        float treeChance = settings.TreeDensity * (1f - patchiness + patchiness * groveFactor);
+                        float rockChance = settings.RockDensity * (IsCliffEdge(x, z) ? 2f : 1f);
+                        float roll = random.NextFloat();
+                        if (roll < treeChance)
+                        {
+                            Layout.SetObject(x, z, MapLayout.TreeSymbol);
+                        }
+                        else if (roll < treeChance + rockChance)
+                        {
+                            Layout.SetObject(x, z, MapLayout.RockSymbol);
+                        }
+                    }
+                }
+            }
+
+            private bool CanHoldObstacle(int x, int z)
+            {
+                return !keepClear[x, z] && !Layout.IsGateFootprint(x, z) && Layout.GetObject(x, z) == MapLayout.EmptySymbol
+                    && Layout.GetRamp(x, z) == RampDirection.None && !IsRampEnd(x, z);
+            }
+
+            /// <summary>Vrai si une voisine est plus haute ou plus basse (bord d'un plateau, pied d'une falaise).</summary>
+            private bool IsCliffEdge(int x, int z)
+            {
+                foreach ((int dx, int dz) in Directions)
+                {
+                    int nx = x + dx, nz = z + dz;
+                    if (Layout.IsInside(nx, nz) && Layout.GetRamp(nx, nz) == RampDirection.None && Layout.GetLevel(nx, nz) != Layout.GetLevel(x, z))
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            /// <summary>Retire les obstacles qui enferment des cases (bosquet fermé) jusqu'à ce que tout soit accessible.</summary>
+            public void OpenClosedPassages()
+            {
+                for (int iteration = 0; iteration < 60; iteration++)
+                {
+                    ComputeDistances();
+                    var toRemove = new List<Vector2Int>();
+                    var fallback = new List<Vector2Int>();
+                    for (int z = 0; z < depth; z++)
+                    {
+                        for (int x = 0; x < width; x++)
+                        {
+                            if (!IsWalkable(x, z) || distances[x, z] >= 0)
+                            {
+                                continue;
+                            }
+                            // Case isolée : ses obstacles voisins ; d'abord ceux qui touchent aussi la partie accessible.
+                            foreach ((int dx, int dz) in Directions)
+                            {
+                                int nx = x + dx, nz = z + dz;
+                                if (!Layout.IsInside(nx, nz) || !IsRemovableObstacle(nx, nz))
+                                {
+                                    continue;
+                                }
+                                var cell = new Vector2Int(nx, nz);
+                                if (TouchesReachable(nx, nz))
+                                {
+                                    toRemove.Add(cell);
+                                }
+                                else
+                                {
+                                    fallback.Add(cell);
+                                }
+                            }
+                        }
+                    }
+                    if (toRemove.Count == 0 && fallback.Count == 0)
+                    {
+                        return;
+                    }
+                    foreach (Vector2Int cell in toRemove.Count > 0 ? toRemove : fallback)
+                    {
+                        Layout.SetObject(cell.x, cell.y, MapLayout.EmptySymbol);
+                    }
+                }
+            }
+
+            private bool IsRemovableObstacle(int x, int z)
+            {
+                char symbol = Layout.GetObject(x, z);
+                return symbol == MapLayout.TreeSymbol || symbol == MapLayout.RockSymbol;
+            }
+
+            private bool TouchesReachable(int x, int z)
+            {
+                foreach ((int dx, int dz) in Directions)
+                {
+                    int nx = x + dx, nz = z + dz;
+                    if (Layout.IsInside(nx, nz) && distances[nx, nz] >= 0 && CanStep(nx, nz, x, z, ignoreObstacles: true))
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            // ------------------------------------------------------------------
+            // 5. Zone d'arrivée, soldats, ennemis
+            // ------------------------------------------------------------------
+
+            public void PlaceArrival()
+            {
+                foreach (Vector2Int cell in zone)
+                {
+                    Layout.AddDeploymentCell(cell.x, cell.y);
+                }
+                int count = Math.Max(1, Math.Min(SoldierPattern.Length, settings.SquadSize));
+                for (int i = 0; i < count; i++)
+                {
+                    (int x, int z) = GateCell(SoldierPattern[i].a, SoldierPattern[i].b);
+                    Layout.AddSoldierStart(i + 1, x, z);
+                }
+            }
+
+            public void PlaceEnemies()
+            {
+                List<string[]> groups = settings.EnemyGroups;
+                if (groups == null || groups.Count == 0)
+                {
+                    return;
+                }
+                ComputeDistances();
+                ComputeZoneDistances();
+
+                int minimum = Math.Max(4, settings.MinEnemyDistance);
+                List<Vector2Int> candidates = FindGroupCenters(minimum);
+                while (candidates.Count < groups.Count * 4 && minimum > 6)
+                {
+                    minimum = minimum * 4 / 5;
+                    candidates = FindGroupCenters(minimum);
+                }
+                if (candidates.Count == 0)
+                {
+                    return;
+                }
+
+                var centers = new List<Vector2Int>();
+                char letter = 'a';
+                for (int group = 0; group < groups.Count && letter <= 'z'; group++)
+                {
+                    Vector2Int center = ChooseGroupCenter(candidates, centers);
+                    centers.Add(center);
+                    string[] members = groups[group] ?? Array.Empty<string>();
+                    List<Vector2Int> cells = ChooseMemberCells(center, members.Length, minimum);
+                    for (int i = 0; i < cells.Count && letter <= 'z'; i++)
+                    {
+                        enemyCells[cells[i].x, cells[i].y] = true;
+                        Layout.AddEnemy(letter, cells[i].x, cells[i].y, group + 1, members[i]);
+                        letter++;
+                    }
+                }
+            }
+
+            private List<Vector2Int> FindGroupCenters(int minimumDistance)
+            {
+                var result = new List<Vector2Int>();
+                for (int z = 2; z < depth - 2; z++)
+                {
+                    for (int x = 2; x < width - 2; x++)
+                    {
+                        // Assez loin à pied ET à vol d'oiseau : pas visible depuis la zone d'arrivée au premier tour.
+                        if (IsWalkable(x, z) && distances[x, z] >= minimumDistance && zoneDistances[x, z] >= minimumDistance && !keepClear[x, z])
+                        {
+                            result.Add(new Vector2Int(x, z));
+                        }
+                    }
+                }
+                return result;
+            }
+
+            /// <summary>Le meilleur de plusieurs tirages : le plus loin des groupes déjà placés (groupes bien répartis).</summary>
+            private Vector2Int ChooseGroupCenter(List<Vector2Int> candidates, List<Vector2Int> centers)
+            {
+                Vector2Int best = candidates[random.Next(0, candidates.Count)];
+                if (centers.Count == 0)
+                {
+                    return best;
+                }
+                float bestScore = float.MinValue;
+                for (int attempt = 0; attempt < 24; attempt++)
+                {
+                    Vector2Int candidate = candidates[random.Next(0, candidates.Count)];
+                    float nearest = float.MaxValue;
+                    foreach (Vector2Int center in centers)
+                    {
+                        float dx = candidate.x - center.x, dz = candidate.y - center.y;
+                        nearest = Math.Min(nearest, (float)Math.Sqrt(dx * dx + dz * dz));
+                    }
+                    float score = nearest + random.NextFloat() * 3f - (nearest < settings.MinGroupSpacing ? 100f : 0f);
+                    if (score > bestScore)
+                    {
+                        bestScore = score;
+                        best = candidate;
+                    }
+                }
+                return best;
+            }
+
+            /// <summary>Cases des membres d'un groupe autour de son centre, de préférence à côté d'une couverture.</summary>
+            private List<Vector2Int> ChooseMemberCells(Vector2Int center, int count, int minimumDistance)
+            {
+                var chosen = new List<Vector2Int>();
+                for (int radius = 4; radius <= 8 && chosen.Count < count; radius += 2)
+                {
+                    var options = new List<(Vector2Int cell, float score)>();
+                    for (int z = center.y - radius; z <= center.y + radius; z++)
+                    {
+                        for (int x = center.x - radius; x <= center.x + radius; x++)
+                        {
+                            if (!Layout.IsInside(x, z) || !IsWalkable(x, z) || enemyCells[x, z] || keepClear[x, z]
+                                || distances[x, z] < 0 || zoneDistances[x, z] < minimumDistance - 2)
+                            {
+                                continue;
+                            }
+                            var cell = new Vector2Int(x, z);
+                            if (chosen.Contains(cell))
+                            {
+                                continue;
+                            }
+                            float score = CountCover(x, z) * 1.5f - (Math.Abs(x - center.x) + Math.Abs(z - center.y)) * 0.6f + random.NextFloat() * 0.5f;
+                            options.Add((cell, score));
+                        }
+                    }
+                    options.Sort((first, second) => second.score.CompareTo(first.score));
+                    foreach ((Vector2Int cell, float _) in options)
+                    {
+                        if (chosen.Count >= count)
+                        {
+                            break;
+                        }
+                        // Pas collés les uns aux autres (une grenade ne les touche pas tous), sauf faute de place.
+                        if (radius < 8 && IsTouching(chosen, cell))
+                        {
+                            continue;
+                        }
+                        chosen.Add(cell);
+                    }
+                }
+                return chosen;
+            }
+
+            private static bool IsTouching(List<Vector2Int> cells, Vector2Int cell)
+            {
+                foreach (Vector2Int other in cells)
+                {
+                    if (Math.Abs(other.x - cell.x) <= 1 && Math.Abs(other.y - cell.y) <= 1)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            /// <summary>Nombre de côtés protégés : obstacle voisin, ou voisine nettement plus haute (falaise).</summary>
+            private int CountCover(int x, int z)
+            {
+                int count = 0;
+                foreach ((int dx, int dz) in Directions)
+                {
+                    int nx = x + dx, nz = z + dz;
+                    if (!Layout.IsInside(nx, nz))
+                    {
+                        continue;
+                    }
+                    if (Layout.GetObject(nx, nz) != MapLayout.EmptySymbol || Layout.IsGateFootprint(nx, nz) || Height(nx, nz) > Height(x, z) + MaxStepHeight)
+                    {
+                        count++;
+                    }
+                }
+                return count;
+            }
+
+            // ------------------------------------------------------------------
+            // Déplacements (mêmes règles que la grille tactique : 4 directions, marche de 0,6 m au plus)
+            // ------------------------------------------------------------------
+
+            private float Height(int x, int z) => Layout.GetLevel(x, z) + (Layout.GetRamp(x, z) != RampDirection.None ? 0.5f : 0f);
+
+            private bool IsWalkable(int x, int z)
+            {
+                return Layout.IsInside(x, z) && Layout.GetObject(x, z) == MapLayout.EmptySymbol && !Layout.IsGateFootprint(x, z);
+            }
+
+            private bool CanStep(int fromX, int fromZ, int toX, int toZ, bool ignoreObstacles = false)
+            {
+                if (!Layout.IsInside(toX, toZ) || (!ignoreObstacles && !IsWalkable(toX, toZ)) || Layout.IsGateFootprint(toX, toZ))
+                {
+                    return false;
+                }
+                return Math.Abs(Height(fromX, fromZ) - Height(toX, toZ)) <= MaxStepHeight + 0.001f;
+            }
+
+            /// <summary>Distance de marche (en pas) depuis la zone d'arrivée ; −1 pour une case inaccessible.</summary>
+            private void ComputeDistances()
+            {
+                for (int z = 0; z < depth; z++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        distances[x, z] = -1;
+                    }
+                }
+                frontier.Clear();
+                foreach (Vector2Int cell in zone)
+                {
+                    if (IsWalkable(cell.x, cell.y))
+                    {
+                        distances[cell.x, cell.y] = 0;
+                        frontier.Enqueue(cell);
+                    }
+                }
+                while (frontier.Count > 0)
+                {
+                    Vector2Int current = frontier.Dequeue();
+                    foreach ((int dx, int dz) in Directions)
+                    {
+                        int x = current.x + dx, z = current.y + dz;
+                        if (Layout.IsInside(x, z) && distances[x, z] < 0 && CanStep(current.x, current.y, x, z))
+                        {
+                            distances[x, z] = distances[current.x, current.y] + 1;
+                            frontier.Enqueue(new Vector2Int(x, z));
+                        }
+                    }
+                }
+            }
+
+            /// <summary>Distance à vol d'oiseau (en cases) jusqu'à la case la plus proche de la zone d'arrivée.</summary>
+            private void ComputeZoneDistances()
+            {
+                zoneDistances = new float[width, depth];
+                for (int z = 0; z < depth; z++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        float nearest = float.MaxValue;
+                        foreach (Vector2Int cell in zone)
+                        {
+                            float dx = cell.x - x, dz = cell.y - z;
+                            nearest = Math.Min(nearest, dx * dx + dz * dz);
+                        }
+                        zoneDistances[x, z] = (float)Math.Sqrt(nearest);
+                    }
+                }
+            }
+
+            /// <summary>Groupes de cases voisines (4 directions) qui vérifient la condition.</summary>
+            private List<List<Vector2Int>> FindRegions(Func<Vector2Int, bool> belongs)
+            {
+                var regions = new List<List<Vector2Int>>();
+                var seen = new bool[width, depth];
+                for (int z = 0; z < depth; z++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        if (seen[x, z] || !belongs(new Vector2Int(x, z)))
+                        {
+                            continue;
+                        }
+                        var region = new List<Vector2Int>();
+                        frontier.Clear();
+                        frontier.Enqueue(new Vector2Int(x, z));
+                        seen[x, z] = true;
+                        while (frontier.Count > 0)
+                        {
+                            Vector2Int current = frontier.Dequeue();
+                            region.Add(current);
+                            foreach ((int dx, int dz) in Directions)
+                            {
+                                int nx = current.x + dx, nz = current.y + dz;
+                                if (Layout.IsInside(nx, nz) && !seen[nx, nz] && belongs(new Vector2Int(nx, nz)))
+                                {
+                                    seen[nx, nz] = true;
+                                    frontier.Enqueue(new Vector2Int(nx, nz));
+                                }
+                            }
+                        }
+                        regions.Add(region);
+                    }
+                }
+                return regions;
+            }
+
+            private static float SmoothStep(float t) => t * t * (3f - 2f * t);
+            private static float Clamp01(float value) => value < 0f ? 0f : value > 1f ? 1f : value;
+            private static int Clamp(int value, int min, int max) => value < min ? min : value > max ? max : value;
+        }
+    }
+}

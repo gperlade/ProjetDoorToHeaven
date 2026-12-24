@@ -33,6 +33,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Soldats envoyés dans la mission en cours (identifiants, dans l'ordre des positions de départ).</summary>
         public static IReadOnlyList<int> PendingSquad => Current != null && Current.missionSquad != null ? Current.missionSquad : NoSquad;
 
+        /// <summary>Carte de la mission en cours (étape 40), null hors mission de campagne.</summary>
+        public static MissionPlan PendingMissionPlan => IsMissionInProgress ? Current.missionPlan : null;
+
         /// <summary>Désignation de la destination de la mission en cours (vide si inconnue).</summary>
         public static string PendingDestination => Current != null && Current.missionDestination != null ? Current.missionDestination : string.Empty;
 
@@ -68,8 +71,8 @@ namespace DoorToHeaven.Campaign
             }
         }
 
-        /// <summary>Départ en mission avec ces soldats. Sans campagne, rien ne se passe.</summary>
-        public static void BeginMission(IEnumerable<int> squad, string destination = "", string scene = "")
+        /// <summary>Départ en mission avec ces soldats et cette carte (étape 40). Sans campagne, rien ne se passe.</summary>
+        public static void BeginMission(IEnumerable<int> squad, string destination = "", string scene = "", MissionPlan plan = null)
         {
             if (Current == null)
             {
@@ -83,6 +86,7 @@ namespace DoorToHeaven.Campaign
             }
             Current.missionDestination = destination ?? string.Empty;
             Current.missionScene = scene ?? string.Empty;
+            Current.missionPlan = plan != null ? plan.Clone() : new MissionPlan();
             Current.missionInProgress = Current.missionSquad.Count > 0;
             missionStartSnapshot = Current.missionInProgress ? JsonUtility.ToJson(Current) : null;
             HasUnsavedChanges = true;
@@ -264,6 +268,7 @@ namespace DoorToHeaven.Campaign
             Current.missionSquad?.Clear();
             Current.missionDestination = string.Empty;
             Current.missionScene = string.Empty;
+            Current.missionPlan = new MissionPlan();
             missionStartSnapshot = null;
         }
     }

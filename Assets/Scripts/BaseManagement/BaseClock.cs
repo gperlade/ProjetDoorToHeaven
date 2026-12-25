@@ -18,6 +18,7 @@ namespace DoorToHeaven.BaseManagement
     /// Une recherche ou un programme d'entraînement terminé (étape 46) met aussi le temps en pause, comme un chantier.
     /// Les super-ordinateurs calculent de nouvelles adresses (étape 35) : le temps se met en pause quand une adresse est trouvée
     /// (sauf choix contraire dans les options).
+    /// Pendant une attaque de la base (étape 56), le temps reste en pause jusqu'au combat ; les fenêtres de la base restent utilisables.
     /// La partie est sauvegardée à chaque chantier terminé, à chaque bilan et quand le jeu est quitté.
     /// </summary>
     [DisallowMultipleComponent]
@@ -86,7 +87,7 @@ namespace DoorToHeaven.BaseManagement
 
         public void SetSpeed(int index)
         {
-            int clamped = Mathf.Clamp(index, 0, HoursPerSecond.Length - 1);
+            int clamped = CampaignBaseAttack.IsUnderAttack(CampaignSession.Current) ? 0 : Mathf.Clamp(index, 0, HoursPerSecond.Length - 1);
             if (clamped == SpeedIndex)
             {
                 return;
@@ -103,13 +104,13 @@ namespace DoorToHeaven.BaseManagement
 
         private void Awake()
         {
-            SpeedIndex = Mathf.Clamp(startingSpeed, 0, HoursPerSecond.Length - 1);
+            SpeedIndex = CampaignBaseAttack.IsUnderAttack(CampaignSession.Current) ? 0 : Mathf.Clamp(startingSpeed, 0, HoursPerSecond.Length - 1);
         }
 
         private void Update()
         {
             CampaignState state = CampaignSession.Current;
-            if (state == null || IsPaused || IsBlocked(state))
+            if (state == null || IsPaused || IsBlocked(state) || CampaignBaseAttack.IsUnderAttack(state))
             {
                 return;
             }

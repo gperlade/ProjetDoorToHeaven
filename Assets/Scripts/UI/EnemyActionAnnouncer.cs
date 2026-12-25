@@ -271,8 +271,17 @@ namespace DoorToHeaven.UI
         /// <summary>Annonce de l'arrivée d'une vague de renforts.</summary>
         public const string RingsArrivalText = "RENFORTS ENNEMIS";
 
+        /// <summary>Défense de la base (étape 56) : les chevrons s'allument, puis la vague passe la porte.</summary>
+        public const string GateWarningText = "LA PORTE S'ACTIVE : intrusion au prochain tour, éloignez-vous de l'anneau";
+        public const string GateArrivalText = "INTRUSION : ils passent la porte";
+
         private void OnReinforcementsAnnounced(bool isWarning)
         {
+            if (reinforcements != null && reinforcements.UsesGate)
+            {
+                Show(isWarning ? GateWarningText : GateArrivalText);
+                return;
+            }
             Show(isWarning ? RingsWarningText : RingsArrivalText);
         }
 

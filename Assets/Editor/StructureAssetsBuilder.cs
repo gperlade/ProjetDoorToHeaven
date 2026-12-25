@@ -41,6 +41,7 @@ namespace DoorToHeaven.EditorTools
             var kit = AssetDatabase.LoadAssetAtPath<StructureKitData>(KitPath);
             if (kit != null)
             {
+                AddBasePillar(kit, obstacleLayer);
                 return kit; // fichier existant : ses réglages (peut-être modifiés à la main) sont gardés
             }
 
@@ -65,9 +66,35 @@ namespace DoorToHeaven.EditorTools
                 GetOrCreatePrefab("Brazier", obstacleLayer, () => BuildBrazier(palette)),
                 GetOrCreatePrefab("FirePit", obstacleLayer, () => BuildFirePit(palette)));
             AssetDatabase.CreateAsset(kit, KitPath);
+            AddBasePillar(kit, obstacleLayer);
             AssetDatabase.SaveAssets();
             Debug.Log(LogPrefix + "Kit de construction créé : " + KitPath);
             return kit;
+        }
+
+        /// <summary>Étape 56 : pilier de l'intérieur de la base, ajouté au kit s'il n'en a pas.</summary>
+        private static void AddBasePillar(StructureKitData kit, int obstacleLayer)
+        {
+            if (kit.HasBasePillar)
+            {
+                return;
+            }
+            kit.ConfigureBasePillar(GetOrCreatePrefab("Pillar_Base", obstacleLayer, BuildBasePillar));
+            EditorUtility.SetDirty(kit);
+            AssetDatabase.SaveAssets();
+            Debug.Log(LogPrefix + "Pilier de la base ajouté au kit.");
+        }
+
+        /// <summary>Pilier carré de béton, à la hauteur des murs de la base : couverture totale, résiste aux grenades.</summary>
+        private static PropShape BuildBasePillar()
+        {
+            var root = new GameObject();
+            Material concrete = EnvironmentAssetsBuilder.GetOrCreateBaseWall();
+            Material trim = EnvironmentAssetsBuilder.GetOrCreateBaseTrim();
+            AddCube(root.transform, "Shaft", new Vector3(0f, 1.3f, 0f), new Vector3(0.6f, 2.6f, 0.6f), concrete);
+            AddCube(root.transform, "Foot", new Vector3(0f, 0.12f, 0f), new Vector3(0.72f, 0.24f, 0.72f), trim);
+            AddCube(root.transform, "Top", new Vector3(0f, 2.55f, 0f), new Vector3(0.72f, 0.12f, 0.72f), trim);
+            return new PropShape { Root = root, ColliderSize = new Vector3(0.62f, 2.6f, 0.62f), Cover = CoverLevel.Full };
         }
 
         // ------------------------------------------------------------------

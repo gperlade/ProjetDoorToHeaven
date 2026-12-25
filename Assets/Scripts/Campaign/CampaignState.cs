@@ -239,6 +239,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Heures avant le prochain appel à l'aide (0 : pas encore tiré).</summary>
         public int distressDelay;
 
+        /// <summary>Attaques de la base par la porte (étape 56).</summary>
+        public BaseAttackState baseAttack = new BaseAttackState();
+
         /// <summary>Heures avant que le commandement puisse envoyer d'autres volontaires (étape 50 ; 0 : tout de suite).</summary>
         public int supportDelay;
 
@@ -327,6 +330,10 @@ namespace DoorToHeaven.Campaign
         public bool distressLost;
         public int giftNaquadah;
         public int giftTrinium;
+
+        /// <summary>Défense de la base (étape 56) : générateur détruit, et prix de sa réparation.</summary>
+        public bool baseGeneratorLost;
+        public long repairCost;
 
         /// <summary>Recherches et programmes terminés pendant la mission (noms affichés).</summary>
         public List<string> finishedProjects = new List<string>();

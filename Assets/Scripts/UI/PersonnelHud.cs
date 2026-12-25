@@ -555,8 +555,9 @@ namespace DoorToHeaven.UI
             {
                 return;
             }
-            OpenDialog(DialogMode.Dismiss, soldierId,
-                $"Renvoyer {soldier.name} ?\nCe soldat quitte définitivement la base : son lit est libéré et sa solde n'est plus payée.", false);
+            OpenDialog(DialogMode.Dismiss, soldierId, CampaignBaseAttack.IsUnderAttack(CampaignSession.Current)
+                ? "La base est attaquée : personne ne peut la quitter maintenant."
+                : $"Renvoyer {soldier.name} ?\nCe soldat quitte définitivement la base : son lit est libéré et sa solde n'est plus payée.", false);
         }
 
         private void OpenDialog(DialogMode mode, int soldierId, string message, bool showInput)

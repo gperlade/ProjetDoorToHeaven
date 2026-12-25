@@ -250,6 +250,11 @@ namespace DoorToHeaven.Audio
         private void OnReinforcements(bool announced)
         {
             SoundPlayer.Play(announced ? SoundId.Reinforcements : SoundId.None);
+            if (reinforcements != null && reinforcements.UsesGate)
+            {
+                SoundPlayer.Play(announced ? SoundId.GateTurn : SoundId.GateOpen); // étape 56 : par notre porte
+                return;
+            }
             if (!announced && gridManager != null && gridManager.Grid != null)
             {
                 SoundPlayer.PlayAt(SoundId.TransportRings, gridManager.Grid.GridToWorld(reinforcements.Site));

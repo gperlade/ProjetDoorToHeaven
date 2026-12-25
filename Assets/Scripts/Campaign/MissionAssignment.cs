@@ -32,6 +32,10 @@ namespace DoorToHeaven.Campaign
             {
                 return MissionType.Elimination; // la carte de test n'a ni porte ni objectif
             }
+            if (destination is BaseDefenseDestination)
+            {
+                return MissionType.BaseDefense; // étape 56 : l'ennemi arrive par notre porte
+            }
             if (CampaignDistress.IsDistress(state, destination.Designation))
             {
                 return MissionType.Defense; // étape 49 : village allié attaqué

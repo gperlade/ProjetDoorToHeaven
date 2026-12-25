@@ -85,7 +85,10 @@ namespace DoorToHeaven.Campaign
         public static MissionPlan CreatePlanFromDescription(string description, bool testMap, int seed, MissionType type = MissionType.Elimination)
         {
             int planSeed = testMap ? 0 : (seed != 0 ? seed : 1);
-            EnvironmentChoice choice = testMap ? EnvironmentChoice.Default : EnvironmentResolver.Resolve(description);
+            bool insideBase = !testMap && type == MissionType.BaseDefense; // étape 56 : sous terre, toujours la même lumière
+            EnvironmentChoice choice = testMap ? EnvironmentChoice.Default
+                : insideBase ? new EnvironmentChoice(EnvironmentChoice.Base, TerrainVariant.Standard, LiquidKind.None, false)
+                : EnvironmentResolver.Resolve(description);
             return new MissionPlan
             {
                 seed = planSeed,
@@ -95,7 +98,7 @@ namespace DoorToHeaven.Campaign
                 terrain = choice.Terrain,
                 liquid = choice.Liquid,
                 misty = choice.Misty,
-                timeOfDay = testMap ? TimeOfDay.Day : TimeOfDayRules.Draw(planSeed)
+                timeOfDay = testMap || insideBase ? TimeOfDay.Day : TimeOfDayRules.Draw(planSeed)
             };
         }
 

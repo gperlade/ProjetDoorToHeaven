@@ -138,6 +138,13 @@ namespace DoorToHeaven.UI
                 resumeSpeed = clock.SpeedIndex;
                 clock.Pause();
             }
+            if (CampaignBaseAttack.IsUnderAttack(state))
+            {
+                // Étape 56 : l'ennemi tient la porte, la seule mission possible est la défense de la base.
+                preparation?.Open(CampaignBaseAttack.Destination, resumeSpeed);
+                resumeSpeed = -1;
+                return;
+            }
             settings.GetGateDestinations(state, available);
             int count = available.Count;
             int wanted = string.IsNullOrEmpty(designation) ? -1

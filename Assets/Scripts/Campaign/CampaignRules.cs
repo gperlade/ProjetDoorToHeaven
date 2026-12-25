@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using DoorToHeaven.BaseManagement;
 using DoorToHeaven.Combat;
+using DoorToHeaven.Maps;
 using DoorToHeaven.Units;
 
 namespace DoorToHeaven.Campaign
@@ -135,6 +136,7 @@ namespace DoorToHeaven.Campaign
             CampaignStory.Progress(state, hours, story); // étape 48, après la recherche
             CampaignDistress.Progress(state, hours, story, discovery); // étape 49
             CampaignSupport.Progress(state, hours, story); // étape 50
+            CampaignBaseAttack.Progress(state, hours, story); // étape 56
             CampaignProbe.Progress(state, hours); // étape 51
             CampaignFunding.ProcessMonths(state, funding);
         }
@@ -246,8 +248,16 @@ namespace DoorToHeaven.Campaign
             bool withdrawn = !report.victory && (report.endReason == MissionEndReason.Withdrawn || report.endReason == MissionEndReason.ObjectiveFailed);
             CampaignFunding.RecordMission(state, report.victory, deaths, funding, withdrawn);
             MissionRewards.Apply(state, report, rewards, discovery);
-            MissionAssignment.RecordVisit(state, report.destination);
+            if (report.missionType == MissionType.BaseDefense)
+            {
+                durationDays = 0; // étape 56 : le combat a lieu à la base, personne n'est parti
+            }
+            else
+            {
+                MissionAssignment.RecordVisit(state, report.destination);
+            }
             CampaignDistress.ApplyMission(state, report, story); // étape 49 : le monde allié est sauvé ou perdu
+            CampaignBaseAttack.ApplyMission(state, report, story); // étape 56 : la base est sauvée ou perdue
             CampaignStory.ApplyMission(state, report, story); // étape 48, avant que le temps passe : la flotte peut être retenue au dernier moment
             report.confidenceAfter = state.confidence;
 

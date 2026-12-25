@@ -73,6 +73,11 @@ namespace DoorToHeaven.Maps
             bool night = time == TimeOfDay.Night;
             switch (environmentId)
             {
+                case EnvironmentChoice.Base:
+                    // Étape 56 : néons au plafond d'une salle sans fenêtre, ciel noir autour ; la même lumière à toute heure.
+                    return Create(new Color(0.93f, 0.96f, 1f), 1.25f, 72f, 0.65f, new Color(0.42f, 0.45f, 0.50f), new Color(0.34f, 0.35f, 0.38f),
+                        new Color(0.17f, 0.17f, 0.18f), 0.35f, new Color(0.03f, 0.035f, 0.045f), 0f,
+                        new Color(0.05f, 0.06f, 0.08f), new Color(0.03f, 0.03f, 0.035f), 0.05f, 0.2f);
                 case EnvironmentChoice.Desert:
                     if (night)
                     {

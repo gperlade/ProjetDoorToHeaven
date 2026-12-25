@@ -80,6 +80,9 @@ namespace DoorToHeaven.AI
         private Coroutine phaseRoutine;
         private readonly GridPathfinder pathfinder = new GridPathfinder();
         private readonly ReachableArea reachableArea = new ReachableArea();
+        private readonly ApproachField approachField = new ApproachField();
+        // Vrai tant que les distances de marche calculées valent pour l'ennemi en train de choisir où avancer.
+        private bool usesApproachField;
         private readonly IRandomSource random = new CombatRandomSource();
 
         /// <summary>État des dés, enregistré avec la mission (étape 55).</summary>
@@ -406,8 +409,12 @@ namespace DoorToHeaven.AI
                     searchTimer.Restart();
                     pathfinder.ComputeReachableArea(grid, enemy.GridPosition, movement.MovementRange, 1, reachableArea);
                     cellOptions.Clear();
+                    // Étape 56 : distance de marche, pas à vol d'oiseau : il contourne les murs au lieu de rester derrière.
+                    usesApproachField = PrepareApproachField(grid, enemy);
+                    float currentDistance = usesApproachField ? approachField.GetDistance(enemy.GridPosition) : here.DistanceToNearestSoldier;
                     AddCellOptions(grid, combatant, 1);
-                    int choice = EnemyDecisionMaker.ChooseAdvanceCell(cellOptions, here.DistanceToNearestSoldier, random, behavior.DecisionSettings);
+                    usesApproachField = false;
+                    int choice = EnemyDecisionMaker.ChooseAdvanceCell(cellOptions, currentDistance, random, behavior.DecisionSettings);
                     LogSearchTime(enemy, "avancée", "zone bleue");
                     if (choice >= 0)
                     {
@@ -910,9 +917,24 @@ namespace DoorToHeaven.AI
                 }
             }
 
+            if (usesApproachField)
+            {
+                int steps = approachField.GetDistance(cell);
+                nearestDistance = steps != ApproachField.Unreachable ? steps : float.MaxValue;
+            }
+
             bool coveredTowardNearest = hasNearest && CoverEvaluator.GetCover(grid, cell, nearestSoldier) != CoverLevel.None;
             return new CellOption(cell, actionCost, threats, uncovered, threats > 0 && fullAgainstAll,
                 bestHitChance, hasNearest ? nearestDistance : 0f, coveredTowardNearest);
+        }
+
+        /// <summary>
+        /// Distances de marche jusqu'aux soldats connus. Retourne false si l'ennemi ne peut en rejoindre aucun à pied (soldat sur un toit
+        /// sans échelle, de l'autre côté de l'eau) : il s'approche alors à vol d'oiseau.
+        /// </summary>
+        private bool PrepareApproachField(TacticalGrid grid, Unit enemy)
+        {
+            return approachField.Compute(grid, knownSoldierCells) && approachField.GetDistance(enemy.GridPosition) != ApproachField.Unreachable;
         }
 
         private int CountVisibleTargets(TacticalGrid grid, Unit enemy, Combatant combatant)
@@ -1193,7 +1215,8 @@ namespace DoorToHeaven.AI
                 return true;
             }
 
-            // Aucune case au contact : la case la plus proche du soldat connu le plus proche.
+            // Aucune case au contact : la case la plus proche du soldat connu le plus proche (en marchant, s'il y a un chemin).
+            usesApproachField = PrepareApproachField(grid, enemy);
             float currentDistance = DistanceToNearestKnownSoldier(grid, enemy.GridPosition);
             float bestDistance = float.MaxValue;
             for (int i = 0; i < meleeCells.Count; i++)
@@ -1209,11 +1232,17 @@ namespace DoorToHeaven.AI
                     destination = meleeCells[i];
                 }
             }
+            usesApproachField = false;
             return bestDistance < float.MaxValue && currentDistance - bestDistance >= behavior.DecisionSettings.MinAdvanceProgress;
         }
 
         private float DistanceToNearestKnownSoldier(TacticalGrid grid, GridPosition cell)
         {
+            if (usesApproachField)
+            {
+                int steps = approachField.GetDistance(cell);
+                return steps != ApproachField.Unreachable ? steps : float.MaxValue;
+            }
             Vector3 feet = grid.GridToWorld(cell);
             float nearest = float.MaxValue;
             for (int k = 0; k < knownSoldierCells.Count; k++)

@@ -228,7 +228,20 @@ namespace DoorToHeaven.Combat
             }
         }
 
-        private void Explode(Unit thrower, GridPosition target, Vector3 impact, int damage, int radius, bool stuns = false, bool destroysCovers = true)
+        /// <summary>
+        /// Grenade incapacitante (étape 56) : assomme les personnages de ce camp dans la zone, sans dégâts ni destruction.
+        /// Même effet et mêmes protections qu'une grenade étourdissante (bouclier personnel, super-soldats).
+        /// </summary>
+        public void Shock(UnitTeam victimTeam, GridPosition center, int radius)
+        {
+            if (gridManager != null && gridManager.Grid != null)
+            {
+                Explode(null, center, gridManager.Grid.GridToWorld(center), 0, radius, true, false, victimTeam);
+            }
+        }
+
+        private void Explode(Unit thrower, GridPosition target, Vector3 impact, int damage, int radius, bool stuns = false, bool destroysCovers = true,
+            UnitTeam? victimTeam = null)
         {
             // 1. Rochers, caisses et murets : retirés de la scène, puis leurs cases relues (couvertures et passages à jour).
             var covers = new List<DestructibleCover>();
@@ -252,6 +265,10 @@ namespace DoorToHeaven.Combat
             // 2. Dégâts : tout personnage de la zone, soldats compris (tir ami), sans tenir compte de la couverture.
             var victims = new List<Unit>();
             CollectVictims(target, radius, victims);
+            if (victimTeam.HasValue)
+            {
+                victims.RemoveAll(victim => victim.Team != victimTeam.Value);
+            }
             // L'armure encaisse d'abord ; une grenade est destructrice d'armure (1 dégât absorbé = 1 point détruit).
             var healthDamages = new List<int>(victims.Count);
             List<StunOutcome> outcomes = stuns ? new List<StunOutcome>(victims.Count) : null;

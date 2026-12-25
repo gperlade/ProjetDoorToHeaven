@@ -10,6 +10,8 @@ namespace DoorToHeaven.Objectives
     /// Mission de défense (étape 49) : le générateur du bouclier d'un village allié. Les ennemis au contact le frappent
     /// (EnemyTurnController, comportement « assaut ») ; un soldat voisin peut le réparer (1 point d'action, 3 fois par mission).
     /// Il tient jusqu'au tour prévu : le bouclier se lève, la mission est gagnée. Détruit : il explose, il ne reste qu'à se replier.
+    /// Étape 56 : c'est aussi le générateur de la base attaquée. Pas de bouclier alors : il faut battre toutes les vagues, et le
+    /// générateur détruit devra être réparé, mais la mission continue.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class DefenseObjective : MissionObjective
@@ -22,7 +24,9 @@ namespace DoorToHeaven.Objectives
         public int MaxHealth { get; private set; } = 1;
         public int Health { get; private set; } = 1;
         public int RepairsLeft { get; private set; }
-        /// <summary>Tour à la fin duquel le bouclier se lève.</summary>
+        /// <summary>Vrai pour le générateur de la base (étape 56), faux pour celui d'un village.</summary>
+        public bool IsBase { get; private set; }
+        /// <summary>Tour à la fin duquel le bouclier se lève (sans objet pour la base).</summary>
         public int ShieldTurn { get; private set; } = 1;
         public bool IsDestroyed { get; private set; }
         public bool IsShieldUp { get; private set; }
@@ -34,10 +38,17 @@ namespace DoorToHeaven.Objectives
         public int TurnsToHold => IsOver ? 0 : Mathf.Max(1, ShieldTurn - (Turns != null ? Turns.TurnNumber : 1) + 1);
 
         public override bool IsTimed => false; // la limite de tours est ici une bonne nouvelle : elle a son propre texte
-        public override bool ShouldLeave => IsDestroyed;
+        public override bool ShouldLeave => IsDestroyed && !IsBase; // on n'abandonne pas la base
         public override string Label => $"RÉPARER (+{DefenseRules.RepairAmount})";
         public override string MarkerText => IsOver ? string.Empty : $"GÉNÉRATEUR {Health}/{MaxHealth}";
         public override Vector3 MarkerPosition => transform.position + Vector3.up * 2.4f;
+
+        /// <summary>Réglages de la défense de la base (étape 56), avant Initialize.</summary>
+        public void SetupBase(int maxHealth, GrenadeThrower thrower)
+        {
+            Setup(maxHealth, 1, thrower);
+            IsBase = true;
+        }
 
         /// <summary>Réglages de la mission, avant Initialize : points du générateur, tour du bouclier, système d'explosion de la scène.</summary>
         public void Setup(int maxHealth, int shieldTurn, GrenadeThrower thrower)
@@ -51,6 +62,11 @@ namespace DoorToHeaven.Objectives
 
         public override string Describe()
         {
+            if (IsBase)
+            {
+                return IsDestroyed ? "Générateur détruit : repousser les derniers assaillants."
+                    : $"Repousser l'attaque et protéger le générateur ({Health} / {MaxHealth}).";
+            }
             if (IsDestroyed)
             {
                 return "Générateur détruit : se replier par la porte.";
@@ -90,7 +106,7 @@ namespace DoorToHeaven.Objectives
             {
                 IsDestroyed = true;
                 RemoveFromMap();
-                Debug.Log(LogPrefix + "Le générateur explose : objectif perdu.", this);
+                Debug.Log(LogPrefix + (IsBase ? "Le générateur de la base explose." : "Le générateur explose : objectif perdu."), this);
                 Mission.MarkObjectiveFailed();
                 if (explosives != null)
                 {
@@ -124,7 +140,7 @@ namespace DoorToHeaven.Objectives
 
         protected override void OnPlayerTurnEnded(int turnNumber)
         {
-            if (IsOver || turnNumber < ShieldTurn)
+            if (IsBase || IsOver || turnNumber < ShieldTurn)
             {
                 return;
             }

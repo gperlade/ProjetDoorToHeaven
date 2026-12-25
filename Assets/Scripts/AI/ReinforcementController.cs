@@ -21,6 +21,8 @@ namespace DoorToHeaven.AI
     /// - Au début de la phase ennemie suivante, les anneaux s'allument au sol : le joueur a un tour pour réagir.
     /// - À la phase ennemie d'après, la vague arrive, court se mettre à couvert (les soldats en vigilance peuvent tirer) et joue
     ///   normalement à partir du tour suivant.
+    /// Défense de la base (étape 56) : les vagues entrent par la porte des étoiles (SetGate). Les chevrons s'allument un tour avant ;
+    /// à l'ouverture, une grenade incapacitante assomme les soldats postés devant l'anneau.
     /// Le calendrier est dans ReinforcementSchedule, les choix dans ReinforcementRules.
     /// </summary>
     [DisallowMultipleComponent]
@@ -44,6 +46,15 @@ namespace DoorToHeaven.AI
         private SquadVision vision;
         private TurnManager turnManager;
         private ReactionFireController reactionFire;
+
+        // Étape 56 : arrivée par la porte au lieu des anneaux.
+        private StargateView gate;
+        private GrenadeThrower shockGrenade;
+        private GridPosition gateSite;
+        private int shockRadius;
+
+        /// <summary>Vrai si les vagues entrent par la porte des étoiles (défense de la base).</summary>
+        public bool UsesGate => gate != null;
 
         /// <summary>Prévient que les anneaux viennent de s'allumer (vrai) ou qu'une vague arrive (faux), pour l'annonce.</summary>
         public event Action<bool> Announced;
@@ -98,6 +109,18 @@ namespace DoorToHeaven.AI
             }
         }
 
+        /// <summary>
+        /// Défense de la base (étape 56) : les vagues passent la porte et arrivent autour de site. thrower : système d'explosion de la
+        /// scène, pour la grenade incapacitante (radius : distance en cases autour de site).
+        /// </summary>
+        public void SetGate(StargateView gateView, GridPosition site, GrenadeThrower thrower, int radius)
+        {
+            gate = gateView;
+            gateSite = site;
+            shockGrenade = thrower;
+            shockRadius = radius;
+        }
+
         /// <summary>L'ennemi n'envoie plus personne : seule une vague déjà annoncée arrive encore (étape 49, générateur détruit).</summary>
         public void StopWaves()
         {
@@ -130,6 +153,11 @@ namespace DoorToHeaven.AI
             schedule.Restore(saved.waveCount, saved.nextWave, saved.incoming, saved.restLeft);
             Site = saved.site.ToPosition();
             random.State = saved.random;
+            if (saved.incoming && UsesGate)
+            {
+                gate.ShowDialing();
+                return;
+            }
             TacticalGrid grid = awareness != null ? awareness.Grid : null;
             if (saved.incoming && rings != null && grid != null)
             {
@@ -182,15 +210,8 @@ namespace DoorToHeaven.AI
 
         private IEnumerator Announce(TacticalGrid grid, List<Unit> units, EnemyBehaviorData behavior)
         {
-            var soldiers = new List<GridPosition>();
-            foreach (Unit soldier in awareness.Soldiers)
-            {
-                if (TargetFinder.IsInPlay(soldier))
-                {
-                    soldiers.Add(soldier.GridPosition);
-                }
-            }
-            if (!ReinforcementRules.TryChooseSite(grid, soldiers, arrivalZone, random, out GridPosition site, attackedCell))
+            GridPosition site = gateSite;
+            if (!UsesGate && !TryChooseRingSite(grid, out site))
             {
                 Debug.LogWarning(LogPrefix + "Aucune place libre pour les anneaux : la vague est annulée.", this);
                 schedule.Cancel();
@@ -204,8 +225,13 @@ namespace DoorToHeaven.AI
                 unit.SetIncoming(); // annoncés, ils comptent parmi les ennemis encore à vaincre
             }
             Vector3 center = grid.GridToWorld(site);
-            Debug.Log(LogPrefix + $"Les anneaux s'allument en {site} : {units.Count} ennemi(s) au prochain tour ennemi.", this);
-            if (rings != null)
+            Debug.Log(LogPrefix + (UsesGate ? "La porte compose" : $"Les anneaux s'allument en {site}")
+                + $" : {units.Count} ennemi(s) au prochain tour ennemi.", this);
+            if (UsesGate)
+            {
+                gate.ShowDialing();
+            }
+            else if (rings != null)
             {
                 rings.ShowMarker(center);
             }
@@ -218,6 +244,31 @@ namespace DoorToHeaven.AI
             yield return GameSpeedRules.WaitAfterAnnouncement(behavior.DelayAfterAnnouncement);
         }
 
+        private bool TryChooseRingSite(TacticalGrid grid, out GridPosition site)
+        {
+            var soldiers = new List<GridPosition>();
+            foreach (Unit soldier in awareness.Soldiers)
+            {
+                if (TargetFinder.IsInPlay(soldier))
+                {
+                    soldiers.Add(soldier.GridPosition);
+                }
+            }
+            return ReinforcementRules.TryChooseSite(grid, soldiers, arrivalZone, random, out site, attackedCell);
+        }
+
+        /// <summary>Étape 56 : le vortex s'ouvre, la grenade incapacitante passe d'abord.</summary>
+        private IEnumerator OpenGate(EnemyBehaviorData behavior)
+        {
+            gate.SetOpen(true);
+            yield return new WaitForSeconds(behavior.DelayAfterMove);
+            if (shockGrenade != null)
+            {
+                shockGrenade.Shock(UnitTeam.Player, gateSite, shockRadius);
+                yield return new WaitForSeconds(behavior.DelayAfterShot);
+            }
+        }
+
         private IEnumerator Arrive(TacticalGrid grid, List<Unit> units, EnemyTurnController enemyTurn)
         {
             Vector3 center = grid.GridToWorld(Site);
@@ -227,7 +278,11 @@ namespace DoorToHeaven.AI
             }
             Announced?.Invoke(false);
             yield return new WaitForSeconds(enemyTurn.Behavior.DelayAfterFocus);
-            if (rings != null)
+            if (UsesGate)
+            {
+                yield return OpenGate(enemyTurn.Behavior);
+            }
+            else if (rings != null)
             {
                 yield return rings.PlayArrival(center); // jusqu'à l'éclair : les arrivants apparaissent dedans
             }
@@ -255,14 +310,22 @@ namespace DoorToHeaven.AI
             {
                 vision.Refresh();
             }
-            Debug.Log(LogPrefix + $"{arrived.Count} ennemi(s) arrivé(s) par les anneaux en {Site}.", this);
-            if (arrived.Count == 0)
+            Debug.Log(LogPrefix + $"{arrived.Count} ennemi(s) arrivé(s) par {(UsesGate ? "la porte" : "les anneaux")} en {Site}.", this);
+            if (arrived.Count > 0)
             {
-                yield break;
+                awareness.CallGroup(awareness.GetGroupId(arrived[0]), UsesGate ? "Attaque par la porte" : "Renforts par les anneaux de transport");
+                yield return new WaitForSeconds(enemyTurn.Behavior.DelayAfterMove);
+                yield return RunToCover(arrived, enemyTurn);
             }
-            awareness.CallGroup(awareness.GetGroupId(arrived[0]), "Renforts par les anneaux de transport");
-            yield return new WaitForSeconds(enemyTurn.Behavior.DelayAfterMove);
+            if (UsesGate)
+            {
+                gate.SetOpen(false);
+            }
+        }
 
+        /// <summary>Les arrivants courent se mettre à couvert ; les soldats en vigilance peuvent tirer.</summary>
+        private IEnumerator RunToCover(List<Unit> arrived, EnemyTurnController enemyTurn)
+        {
             foreach (Unit unit in arrived)
             {
                 if (turnManager != null && turnManager.Phase != TurnPhase.Enemy)

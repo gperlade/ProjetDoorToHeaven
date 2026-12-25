@@ -48,6 +48,7 @@ namespace DoorToHeaven.Combat
     ///   si l'objectif est atteint, défaite (repli) s'il ne l'est pas.
     /// - Une mission dont l'objectif est perdu continue : il reste à rentrer par la porte.
     /// - Défense (étape 49) : l'objectif atteint (bouclier levé) termine la mission aussitôt, l'escouade est à l'abri dessous.
+    /// - Défense de la base (étape 56) : victoire quand toutes les vagues sont battues, même si le générateur a été détruit.
     /// </summary>
     public static class MissionRules
     {
@@ -78,7 +79,7 @@ namespace DoorToHeaven.Combat
             {
                 return MissionOutcome.InProgress;
             }
-            if (status.ObjectiveFailed && !status.ObjectiveDone)
+            if (status.ObjectiveFailed && !status.ObjectiveDone && status.Type != MissionType.BaseDefense)
             {
                 reason = MissionEndReason.ObjectiveFailed;
                 return MissionOutcome.Defeat;

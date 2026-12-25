@@ -215,7 +215,7 @@ namespace DoorToHeaven.UI
                 return;
             }
             CampaignArmory.GetSquad(state, squad);
-            if (squad.Count == 0 || !IsGateOperational(state))
+            if (squad.Count == 0 || !CanLeave(state))
             {
                 return;
             }
@@ -285,8 +285,10 @@ namespace DoorToHeaven.UI
             RefreshEquipment(state, rules, armoryActive);
 
             CampaignArmory.GetSquad(state, squad);
-            bool gate = IsGateOperational(state);
-            string target = destination != null ? $"Destination : <color={HighlightColor}>{destination.Designation}</color>     " : string.Empty;
+            bool gate = CanLeave(state);
+            string target = destination == null ? string.Empty
+                : IsBaseDefense ? $"<color={ErrorColor}><b>DÉFENSE DE LA BASE</b></color>     " // étape 56
+                : $"Destination : <color={HighlightColor}>{destination.Designation}</color>     ";
             ProbeData probe = destination != null ? CampaignProbe.Get(state, destination.Designation) : null;
             string scouted = probe != null
                 ? $"\n<color={HighlightColor}>Sonde : {CampaignProbe.FormatEnemies(probe, settings.ProbeRules, out _, out _)}</color>" : string.Empty; // étape 51
@@ -553,6 +555,11 @@ namespace DoorToHeaven.UI
             BaseRules.GetDisabledRooms(state.facility.rooms, settings.FindRoom, disabledRooms);
             return BaseRules.HasActiveRoom(state.facility.rooms, RoomType.Armory, disabledRooms);
         }
+
+        /// <summary>Vrai quand on prépare la défense de la base (étape 56) : personne ne part, la porte n'a pas à être composée.</summary>
+        private bool IsBaseDefense => destination is BaseDefenseDestination;
+
+        private bool CanLeave(CampaignState state) => IsBaseDefense || IsGateOperational(state);
 
         private bool IsGateOperational(CampaignState state)
         {

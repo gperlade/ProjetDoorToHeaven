@@ -125,7 +125,8 @@ namespace DoorToHeaven.Maps
             [InspectorName("Récupération")] Recovery = 2,
             [InspectorName("Sauvetage")] Rescue = 3,
             [InspectorName("Sabotage")] Sabotage = 4,
-            [InspectorName("Défense")] Defense = 5
+            [InspectorName("Défense")] Defense = 5,
+            [InspectorName("Défense de la base")] BaseDefense = 6
         }
 
         /// <summary>Moment de la journée hors campagne (réglage de l'Inspector).</summary>
@@ -157,6 +158,10 @@ namespace DoorToHeaven.Maps
         public MapEnvironmentData Environment { get; private set; }
         /// <summary>Plan de la mission construite (étape 40c : environnement, particularités, moment de la journée).</summary>
         public MissionPlan Plan { get; private set; }
+        /// <summary>Gardes de la base qui se battent avec l'équipe (étape 56 ; vide pour les autres missions).</summary>
+        public IReadOnlyList<Unit> Guards => guards;
+        private readonly List<Unit> guards = new List<Unit>();
+        private StargateView stargate;
         /// <summary>Objectif posé sur la carte (null pour une élimination, étape 40d).</summary>
         public MissionObjective Objective { get; private set; }
         public TimeOfDay TimeOfDay => Plan != null ? Plan.timeOfDay : TimeOfDay.Day;
@@ -267,6 +272,7 @@ namespace DoorToHeaven.Maps
                 }
             }
             CreateObjective(gate, staging.transform); // après PrepareSquad : le prisonnier n'est pas un soldat envoyé
+            CreateGuards(staging.transform); // les gardes non plus
             foreach (GameObject enemy in CreateEnemies(staging.transform))
             {
                 enemy.SetActive(true);
@@ -381,6 +387,12 @@ namespace DoorToHeaven.Maps
                 {
                     try
                     {
+                        if (Plan.type == MissionType.BaseDefense)
+                        {
+                            Seed = seed;
+                            UsesTestMap = false;
+                            return BaseMapPlanner.Generate(seed, Mathf.Max(1, squadSize)); // étape 56 : le plan de notre base
+                        }
                         MapGenerationSettings settings = MissionMapRules.CreateSettings(Environment.CreateGenerationSettings(), Plan.type, seed,
                             Mathf.Max(1, squadSize), Plan.threatLevel, enemyForces != null ? enemyForces.CreateTable() : null);
                         MissionMapRules.ApplyVariant(settings, Plan.terrain, Plan.liquid);
@@ -428,16 +440,13 @@ namespace DoorToHeaven.Maps
                 string[] known = DiscoveryRules.DefaultEnvironments;
                 description = known[new MapRandom(unchecked(seed * 13 + 5)).Next(0, known.Length)];
             }
-            MissionPlan offCampaignPlan = MissionPlanner.CreatePlanFromDescription(description, offCampaignUseTestMap, seed);
+            MissionType type = offCampaignMission != OffCampaignMission.Random
+                ? (MissionType)((int)offCampaignMission - 1)
+                : MissionTypeRules.All[new MapRandom(unchecked(seed * 19 + 3)).Next(0, MissionTypeRules.All.Length)];
+            MissionPlan offCampaignPlan = MissionPlanner.CreatePlanFromDescription(description, offCampaignUseTestMap, seed, type);
             if (!offCampaignUseTestMap && offCampaignTime != OffCampaignTime.Random)
             {
                 offCampaignPlan.timeOfDay = (TimeOfDay)((int)offCampaignTime - 1);
-            }
-            if (!offCampaignUseTestMap)
-            {
-                offCampaignPlan.type = offCampaignMission != OffCampaignMission.Random
-                    ? (MissionType)((int)offCampaignMission - 1)
-                    : MissionTypeRules.All[new MapRandom(unchecked(seed * 19 + 3)).Next(0, MissionTypeRules.All.Length)];
             }
             offCampaignPlan.threatLevel = offCampaignThreat > 0
                 ? offCampaignThreat
@@ -496,8 +505,12 @@ namespace DoorToHeaven.Maps
                 {
                     center += new Vector3(cell.x + 0.5f, 0f, cell.y + 0.5f);
                 }
-                cameraRig.SetPositionAndRotation(center / Layout.StartCells.Count,
-                    Quaternion.Euler(0f, MapWorldBuilder.FacingYaw(Layout.GateFacing), 0f));
+                float yaw = MapWorldBuilder.FacingYaw(Layout.GateFacing);
+                if (Plan.type == MissionType.BaseDefense)
+                {
+                    yaw += 180f; // l'ennemi vient de la porte : la caméra la regarde
+                }
+                cameraRig.SetPositionAndRotation(center / Layout.StartCells.Count, Quaternion.Euler(0f, yaw, 0f));
             }
             else
             {
@@ -547,7 +560,15 @@ namespace DoorToHeaven.Maps
                 return;
             }
             mission.SetMission(Plan.type, extraction.IsInArrivalZone);
-            if (gate != null && gate.TryGetComponent(out StargateView gateView))
+            stargate = gate != null ? gate.GetComponent<StargateView>() : null;
+            if (Plan.type == MissionType.BaseDefense)
+            {
+                if (stargate != null)
+                {
+                    stargate.KeepClosedAtStart(); // étape 56 : l'équipe est chez elle, il n'y a pas de retour par la porte
+                }
+            }
+            else if (stargate != null)
             {
                 GridPosition? dial = null;
                 Vector3 dialPosition = gate.transform.position;
@@ -556,7 +577,7 @@ namespace DoorToHeaven.Maps
                     dial = new GridPosition(Layout.DialDeviceCell.x, Layout.DialDeviceCell.y);
                     dialPosition = MapWorldBuilder.CellCenter(Layout, Layout.DialDeviceCell.x, Layout.DialDeviceCell.y);
                 }
-                extraction.Setup(gateView, dial, dialPosition, interactions);
+                extraction.Setup(stargate, dial, dialPosition, interactions);
             }
             if (!Layout.HasObjective)
             {
@@ -566,7 +587,7 @@ namespace DoorToHeaven.Maps
             Vector2Int cell = Layout.ObjectiveCell;
             Vector3 position = MapWorldBuilder.CellCenter(Layout, cell.x, cell.y);
             GameObject prefab = Plan.type == MissionType.Recovery ? artifactPrefab
-                : Plan.type == MissionType.Sabotage || Plan.type == MissionType.Defense ? devicePrefab : cagePrefab;
+                : MissionTypeRules.GetObjectiveSymbol(Plan.type) == MapLayout.DeviceSymbol ? devicePrefab : cagePrefab;
             GameObject instance = prefab != null ? Instantiate(prefab, position, Quaternion.identity) : new GameObject();
             instance.name = "Objective_" + Plan.type;
             instance.transform.position = position;
@@ -581,12 +602,20 @@ namespace DoorToHeaven.Maps
                     Objective = sabotage;
                     break;
                 case MissionType.Defense:
+                case MissionType.BaseDefense:
                     if (instance.TryGetComponent(out SabotageObjective enemyDevice))
                     {
                         Destroy(enemyDevice); // le même générateur, mais à nous cette fois
                     }
                     var defense = GetOrAdd<DefenseObjective>(instance);
-                    defense.Setup(DefenseRules.GetDeviceHealth(Plan.threatLevel), DefenseRules.GetShieldTurn(Plan.threatLevel), explosives);
+                    if (Plan.type == MissionType.BaseDefense)
+                    {
+                        defense.SetupBase(BaseDefenseRules.GetDeviceHealth(Plan.threatLevel), explosives);
+                    }
+                    else
+                    {
+                        defense.Setup(DefenseRules.GetDeviceHealth(Plan.threatLevel), DefenseRules.GetShieldTurn(Plan.threatLevel), explosives);
+                    }
                     Objective = defense;
                     break;
                 default:
@@ -603,6 +632,40 @@ namespace DoorToHeaven.Maps
         private static T GetOrAdd<T>(GameObject target) where T : Component
         {
             return target.TryGetComponent(out T existing) ? existing : target.AddComponent<T>();
+        }
+
+        /// <summary>
+        /// Étape 56 : gardes de la base, joués par le joueur à la fin de l'escouade. Ils ne font pas partie de l'effectif de la campagne :
+        /// ni expérience, ni blessures à soigner.
+        /// </summary>
+        private void CreateGuards(Transform staging)
+        {
+            guards.Clear();
+            if (soldierPrefab == null || squadRoot == null)
+            {
+                return;
+            }
+            SoldierClassData guardClass = defaultClasses.Length > 0 ? defaultClasses[0] : null;
+            List<string> names = BaseDefenseRules.CreateGuardNames(Mathf.Min(BaseDefenseRules.GuardCount, Layout.GuardStarts.Count), Seed,
+                CampaignSession.Current);
+            for (int i = 0; i < names.Count; i++)
+            {
+                Vector2Int cell = Layout.GuardStarts[i];
+                GameObject guard = Spawn(soldierPrefab, staging, squadRoot, "Guard_" + (i + 1), cell.x, cell.y);
+                var unit = guard.GetComponent<Unit>();
+                unit.Configure(names[i], captiveColor, gridManager);
+                if (guardClass != null)
+                {
+                    guard.GetComponent<UnitClass>().Configure(guardClass);
+                    guard.GetComponent<Combatant>().Configure(guardClass.Weapon, BaseDefenseRules.GuardAim);
+                }
+                if (guard.TryGetComponent(out UnitGrenades grenades))
+                {
+                    grenades.SetLoadout(null);
+                }
+                guards.Add(unit);
+                guard.SetActive(true);
+            }
         }
 
         /// <summary>
@@ -704,7 +767,12 @@ namespace DoorToHeaven.Maps
             for (int wave = 0; wave < waveCount; wave++)
             {
                 var units = new List<Unit>();
-                foreach (string key in ReinforcementRules.DrawWave(table, Plan.threatLevel, squadSize, random))
+                var keys = new List<string>(ReinforcementRules.DrawWave(table, Plan.threatLevel, squadSize, random));
+                for (int extra = Plan.type == MissionType.BaseDefense ? BaseDefenseRules.GetExtraEnemies(Plan.threatLevel, wave, squadSize) : 0; extra > 0; extra--)
+                {
+                    keys.Add(MapLayout.DefaultEnemyType); // étape 56 : l'attaque de la base est plus massive
+                }
+                foreach (string key in keys)
                 {
                     GameObject enemy = CreateEnemy(staging, key, new EnemyStart(letter++, 0, 0), ReserveGroupBase + wave, EnemyGroupBehavior.Assault);
                     if (enemy == null)
@@ -726,16 +794,26 @@ namespace DoorToHeaven.Maps
             MissionObjective objective = Objective;
             if (objective is DefenseObjective defended)
             {
-                // Étape 49 : les vagues se suivent dès le premier tour, autour du générateur ; plus aucune une fois qu'il est détruit.
-                reinforcements.SetWaves(waves, null, unchecked(Seed * 31 + 7), () => !defended.IsOver, DefenseRules.GetRestTurns(Plan.threatLevel),
-                    defended.Cell);
-                defended.Changed += () =>
+                if (defended.IsBase)
                 {
-                    if (defended.IsDestroyed)
+                    // Étape 56 : toutes les vagues passent la porte, que le générateur tienne ou non.
+                    reinforcements.SetWaves(waves, null, unchecked(Seed * 31 + 7), () => true, BaseDefenseRules.RestTurns, defended.Cell);
+                    Vector2Int arrival = BaseMapPlanner.GetArrivalCell(Layout);
+                    reinforcements.SetGate(stargate, new GridPosition(arrival.x, arrival.y), explosives, BaseDefenseRules.ShockRadius);
+                }
+                else
+                {
+                    // Étape 49 : les vagues se suivent dès le premier tour, autour du générateur ; plus aucune une fois qu'il est détruit.
+                    reinforcements.SetWaves(waves, null, unchecked(Seed * 31 + 7), () => !defended.IsOver,
+                        DefenseRules.GetRestTurns(Plan.threatLevel), defended.Cell);
+                    defended.Changed += () =>
                     {
-                        reinforcements.StopWaves();
-                    }
-                };
+                        if (defended.IsDestroyed)
+                        {
+                            reinforcements.StopWaves();
+                        }
+                    };
+                }
                 if (awareness.TryGetComponent(out EnemyTurnController enemyTurn))
                 {
                     enemyTurn.SetAssault(defended, assaulters);

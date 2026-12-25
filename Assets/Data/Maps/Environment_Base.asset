@@ -1,0 +1,96 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5097de4e4b0e7e429126cb00b162419, type: 3}
+  m_Name: Environment_Base
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Maps.MapEnvironmentData
+  id: base
+  displayName: Base
+  groundLayer: {fileID: 8574412962073106934, guid: d57cec2de10bc00479cdc1a0c49fda4a, type: 2}
+  terrainMaterial: {fileID: 2100000, guid: 5bd6748fd3c527240bfc97dbb4bf12ba, type: 2}
+  cliffMaterial: {fileID: 2100000, guid: 2fb1408196cfe2e4490bf9532ff0bf0d, type: 2}
+  topMaterial: {fileID: 2100000, guid: 2fb1408196cfe2e4490bf9532ff0bf0d, type: 2}
+  rampMaterial: {fileID: 2100000, guid: 2fb1408196cfe2e4490bf9532ff0bf0d, type: 2}
+  rampMesh: {fileID: 4300000, guid: 779ef6e93ca66fe4d8ba3c62993ed272, type: 2}
+  treePrefabs: []
+  rockPrefabs: []
+  hillCoverage: 0
+  highGroundShare: 0
+  maxLevel: 0
+  reliefScale: 10
+  treeDensity: 0
+  forestPatchiness: 0
+  forestScale: 10
+  rockDensity: 0
+  waterMaterial: {fileID: 0}
+  lavaMaterial: {fileID: 0}
+  lavaLightColor: {r: 1, g: 0.45, b: 0.12, a: 1}
+  dayLighting:
+    sunColor: {r: 0.93, g: 0.96, b: 1, a: 1}
+    sunIntensity: 1.25
+    sunPitch: 72
+    shadowStrength: 0.65
+    skyAmbient: {r: 0.42, g: 0.45, b: 0.5, a: 1}
+    equatorAmbient: {r: 0.34, g: 0.35, b: 0.38, a: 1}
+    groundAmbient: {r: 0.17, g: 0.17, b: 0.18, a: 1}
+    reflectionIntensity: 0.35
+    fogColor: {r: 0.03, g: 0.035, b: 0.045, a: 1}
+    fogDensity: 0
+    skyTint: {r: 0.05, g: 0.06, b: 0.08, a: 1}
+    skyGround: {r: 0.03, g: 0.03, b: 0.035, a: 1}
+    skyExposure: 0.05
+    atmosphereThickness: 0.2
+  twilightLighting:
+    sunColor: {r: 0.93, g: 0.96, b: 1, a: 1}
+    sunIntensity: 1.25
+    sunPitch: 72
+    shadowStrength: 0.65
+    skyAmbient: {r: 0.42, g: 0.45, b: 0.5, a: 1}
+    equatorAmbient: {r: 0.34, g: 0.35, b: 0.38, a: 1}
+    groundAmbient: {r: 0.17, g: 0.17, b: 0.18, a: 1}
+    reflectionIntensity: 0.35
+    fogColor: {r: 0.03, g: 0.035, b: 0.045, a: 1}
+    fogDensity: 0
+    skyTint: {r: 0.05, g: 0.06, b: 0.08, a: 1}
+    skyGround: {r: 0.03, g: 0.03, b: 0.035, a: 1}
+    skyExposure: 0.05
+    atmosphereThickness: 0.2
+  nightLighting:
+    sunColor: {r: 0.93, g: 0.96, b: 1, a: 1}
+    sunIntensity: 1.25
+    sunPitch: 72
+    shadowStrength: 0.65
+    skyAmbient: {r: 0.42, g: 0.45, b: 0.5, a: 1}
+    equatorAmbient: {r: 0.34, g: 0.35, b: 0.38, a: 1}
+    groundAmbient: {r: 0.17, g: 0.17, b: 0.18, a: 1}
+    reflectionIntensity: 0.35
+    fogColor: {r: 0.03, g: 0.035, b: 0.045, a: 1}
+    fogDensity: 0
+    skyTint: {r: 0.05, g: 0.06, b: 0.08, a: 1}
+    skyGround: {r: 0.03, g: 0.03, b: 0.035, a: 1}
+    skyExposure: 0.05
+    atmosphereThickness: 0.2
+  villageChance: 1
+  ruinedTempleChance: 1
+  templeChance: 1
+  jaffaCampChance: 1
+  earthOutpostChance: 1
+  villageStoneShare: 0
+  villageAdobeShare: 0
+  villageWoodShare: 0
+  styleOverrides:
+  - style: 7
+    wall: {fileID: 2100000, guid: 5e26184f0ebdf9849bc3d9074dc2198b, type: 2}
+    floor: {fileID: 2100000, guid: 29179cf7d84ec4e4c9b74dfae1e7efd2, type: 2}
+    roof: {fileID: 2100000, guid: 5e26184f0ebdf9849bc3d9074dc2198b, type: 2}
+    trim: {fileID: 2100000, guid: 4f4fe550d908331439f3ff57dcbf7091, type: 2}
+  pathLayer: {fileID: 0}
+  pathTop: {fileID: 0}

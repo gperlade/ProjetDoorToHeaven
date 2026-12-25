@@ -33,6 +33,8 @@ namespace DoorToHeaven.UI
 
         /// <summary>Rappel pendant le tour d'avertissement des anneaux de transport (étape 43).</summary>
         public const string ReinforcementsText = "<color=#FF6A55><b>Anneaux allumés : renforts à la fin de ce tour</b></color>";
+        /// <summary>Même rappel dans la base attaquée (étape 56) : les chevrons sont allumés.</summary>
+        public const string GateIntrusionText = "<color=#FF6A55><b>La porte s'active : intrusion à la fin de ce tour</b></color>";
 
         private MissionObjective objective;
         private ReinforcementController reinforcements;
@@ -136,8 +138,8 @@ namespace DoorToHeaven.UI
             string text = objective != null ? objective.Describe() : MissionTypeRules.GetBriefing(type);
             string turns = objective != null ? FormatTurnsLeft(objective.TurnsLeft) : string.Empty;
             string gate = extraction != null ? FormatGate(extraction.HasGate, extraction.IsGateOpen) : string.Empty;
-            string warning = reinforcements != null && reinforcements.IsIncoming ? "\n" + ReinforcementsText : string.Empty;
-            if (objective is DefenseObjective defense && !defense.IsOver && reinforcements != null)
+            string warning = reinforcements != null && reinforcements.IsIncoming ? "\n" + (reinforcements.UsesGate ? GateIntrusionText : ReinforcementsText) : string.Empty;
+            if (objective is DefenseObjective defense && (defense.IsBase || !defense.IsOver) && reinforcements != null)
             {
                 warning = "\n" + DefenseRules.FormatWaves(reinforcements.WavesLeft) + warning; // étape 49
             }

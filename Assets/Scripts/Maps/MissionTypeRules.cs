@@ -14,7 +14,9 @@ namespace DoorToHeaven.Maps
         /// <summary>Poser une charge sur un générateur ennemi avant son évacuation.</summary>
         [UnityEngine.InspectorName("Sabotage")] Sabotage = 3,
         /// <summary>Protéger le générateur d'un village allié jusqu'à ce que son bouclier soit levé (étape 49).</summary>
-        [UnityEngine.InspectorName("Défense")] Defense = 4
+        [UnityEngine.InspectorName("Défense")] Defense = 4,
+        /// <summary>Repousser une attaque de la base, par vagues, à travers la porte des étoiles (étape 56).</summary>
+        [UnityEngine.InspectorName("Défense de la base")] BaseDefense = 5
     }
 
     /// <summary>
@@ -33,6 +35,7 @@ namespace DoorToHeaven.Maps
 
         /// <summary>
         /// Types proposés par les adresses ordinaires. La défense n'en fait pas partie : elle ne vient que d'un appel à l'aide.
+        /// La défense de la base non plus : c'est l'ennemi qui vient.
         /// </summary>
         public static readonly MissionType[] All =
             { MissionType.Elimination, MissionType.Recovery, MissionType.Rescue, MissionType.Sabotage };
@@ -46,6 +49,7 @@ namespace DoorToHeaven.Maps
                 case MissionType.Rescue: return "Sauvetage";
                 case MissionType.Sabotage: return "Sabotage";
                 case MissionType.Defense: return "Défense";
+                case MissionType.BaseDefense: return "Défense de la base";
                 default: return "Élimination";
             }
         }
@@ -63,6 +67,8 @@ namespace DoorToHeaven.Maps
                     return "Faire sauter le générateur ennemi avant son évacuation.";
                 case MissionType.Defense:
                     return "Protéger le générateur du village jusqu'à ce que son bouclier soit levé.";
+                case MissionType.BaseDefense:
+                    return "Repousser toutes les vagues qui passent la porte et protéger le générateur de la base.";
                 default:
                     return "Éliminer tous les ennemis de la zone.";
             }
@@ -77,6 +83,7 @@ namespace DoorToHeaven.Maps
                 case MissionType.Rescue: return MapLayout.CaptiveSymbol;
                 case MissionType.Sabotage: return MapLayout.DeviceSymbol;
                 case MissionType.Defense: return MapLayout.DeviceSymbol;
+                case MissionType.BaseDefense: return MapLayout.DeviceSymbol;
                 default: return MapLayout.EmptySymbol;
             }
         }

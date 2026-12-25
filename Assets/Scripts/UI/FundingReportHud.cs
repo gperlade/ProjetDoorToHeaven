@@ -119,6 +119,7 @@ namespace DoorToHeaven.UI
             else if (state.campaignLost)
             {
                 SetTexts("CAMPAGNE PERDUE", state.lossReason == CampaignLossReason.Invasion ? StoryText.FormatInvasionDefeat(state)
+                    : state.lossReason == CampaignLossReason.BaseLost ? CampaignBaseAttack.FormatDefeat(state)
                     : FormatCampaignLost(state, settings.FundingRules.NegativeReportsForDefeat), "MENU PRINCIPAL");
             }
             else

@@ -41,6 +41,8 @@ namespace DoorToHeaven.UI
         private readonly List<int> nextSquad = new List<int>();
         private readonly List<BaseRoomRecord> disabledRooms = new List<BaseRoomRecord>();
         private bool gateOperational = true;
+        private Text launchLabel;
+        private string launchText = string.Empty;
         private bool shownUnsavedChanges;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
@@ -180,6 +182,8 @@ namespace DoorToHeaven.UI
 
         private void Start()
         {
+            launchLabel = launchButton != null ? launchButton.GetComponentInChildren<Text>(true) : null;
+            launchText = launchLabel != null ? launchLabel.text : string.Empty;
             Refresh();
         }
 
@@ -219,15 +223,17 @@ namespace DoorToHeaven.UI
             CampaignRecruitment.EnsureCandidates(state, settings.RecruitmentRules);
             SetText(baseStatsLabel, energy + "\n" + BaseRules.FormatBeds(CampaignRecruitment.GetOccupiedBeds(state), beds) + " — " + CampaignMaterials.FormatStock(state) + "\n" + CampaignFunding.FormatFundingLine(state));
             SetText(reportLabel, "Dernière mission : " + CampaignRules.FormatMissionReport(state, state.lastMission));
-            SetText(squadLabel, !gateOperational ? "Salle de la porte désactivée : énergie insuffisante."
+            bool underAttack = CampaignBaseAttack.IsUnderAttack(state); // étape 56 : on se bat ici, même si la porte n'a plus d'énergie
+            SetText(squadLabel, !gateOperational && !underAttack ? "Salle de la porte désactivée : énergie insuffisante."
                 : nextSquad.Count == 0 && anyAvailable ? "Équipe vide : composez la porte pour choisir les soldats."
                 : FormatSquad(state, nextSquad, settings != null ? settings.ProgressionRules : null));
             shownUnsavedChanges = CampaignSession.HasUnsavedChanges;
             SetText(saveLabel, FormatSaveStatus(state, shownUnsavedChanges));
             if (launchButton != null)
             {
-                launchButton.interactable = anyAvailable && gateOperational;
+                launchButton.interactable = anyAvailable && (gateOperational || underAttack);
             }
+            SetText(launchLabel, underAttack ? "DÉFENDRE LA BASE" : launchText);
         }
 
         /// <summary>Ligne d'état de la sauvegarde, en bas à droite (étape 36).</summary>

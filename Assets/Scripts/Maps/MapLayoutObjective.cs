@@ -43,6 +43,16 @@ namespace DoorToHeaven.Maps
             }
         }
 
+        /// <summary>Défense de la base (étape 56) : cases de départ des gardes qui se battent avec l'équipe (vide pour les autres missions).</summary>
+        public IReadOnlyList<Vector2Int> GuardStarts => guardStarts;
+
+        private readonly List<Vector2Int> guardStarts = new List<Vector2Int>();
+
+        public void AddGuardStart(Vector2Int cell)
+        {
+            guardStarts.Add(cell);
+        }
+
         public static bool IsObjectiveSymbol(char symbol)
         {
             return symbol == ArtifactSymbol || symbol == DeviceSymbol || symbol == CaptiveSymbol;

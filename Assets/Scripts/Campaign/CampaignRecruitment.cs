@@ -305,11 +305,12 @@ namespace DoorToHeaven.Campaign
         /// <summary>
         /// Renvoie un soldat vivant : il quitte la base définitivement (retiré de la liste : son lit est libéré,
         /// sa solde n'est plus payée, son équipement retourne à l'armurerie). Les morts restent au mémorial.
+        /// Personne ne peut partir pendant une attaque de la base (étape 56).
         /// </summary>
         public static bool Dismiss(CampaignState state, int soldierId)
         {
             SoldierRecord soldier = state?.FindSoldier(soldierId);
-            if (soldier == null || !soldier.IsAlive)
+            if (soldier == null || !soldier.IsAlive || CampaignBaseAttack.IsUnderAttack(state))
             {
                 return false;
             }

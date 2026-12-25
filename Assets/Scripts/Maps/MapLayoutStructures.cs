@@ -17,7 +17,9 @@ namespace DoorToHeaven.Maps
         /// <summary>Camp jaffa : palissade, tentes, caisses goa'uld, braseros.</summary>
         JaffaCamp,
         /// <summary>Avant-poste terrien : bâtiments préfabriqués, sacs de sable, caisses militaires.</summary>
-        EarthOutpost
+        EarthOutpost,
+        /// <summary>L'intérieur de la base, attaquée par la porte (étape 56) : voir BaseMapPlanner.</summary>
+        StargateBase
     }
 
     /// <summary>Noms des sites en français (message de la Console au lancement de la mission).</summary>
@@ -32,6 +34,7 @@ namespace DoorToHeaven.Maps
                 case SiteKind.Temple: return "temple goa'uld";
                 case SiteKind.JaffaCamp: return "camp jaffa";
                 case SiteKind.EarthOutpost: return "avant-poste terrien";
+                case SiteKind.StargateBase: return "base";
                 default: return "aucun";
             }
         }

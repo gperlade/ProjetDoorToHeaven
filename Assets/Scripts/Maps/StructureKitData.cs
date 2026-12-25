@@ -53,6 +53,8 @@ namespace DoorToHeaven.Maps
         [SerializeField] private GameObject statue;
         [SerializeField] private GameObject brazier;
         [SerializeField] private GameObject firePit;
+        [Tooltip("Pilier de béton de l'intérieur de la base (étape 56).")]
+        [SerializeField] private GameObject basePillar;
 
         public TerrainLayer PathLayer => pathLayer;
         public Material PathTop => pathTop;
@@ -82,6 +84,9 @@ namespace DoorToHeaven.Maps
             }
         }
 
+        /// <summary>Sites tenus par les Terriens : caisses militaires et fûts.</summary>
+        private static bool IsMilitary(SiteKind site) => site == SiteKind.EarthOutpost || site == SiteKind.StargateBase;
+
         /// <summary>
         /// Prefab d'un objet de décor du plan, selon le site : caisses goa'uld au camp et aux temples, caisses militaires et fûts
         /// à l'avant-poste, colonnes dorées au temple intact.
@@ -91,11 +96,13 @@ namespace DoorToHeaven.Maps
             switch (symbol)
             {
                 case MapLayout.CrateSymbol:
-                    if (site == SiteKind.EarthOutpost) return militaryCrate;
+                    if (IsMilitary(site)) return militaryCrate;
                     if (site == SiteKind.JaffaCamp || site == SiteKind.Temple || site == SiteKind.RuinedTemple) return goauldCrate;
                     return woodenCrate;
-                case MapLayout.BarrelSymbol: return site == SiteKind.EarthOutpost && fuelDrum != null ? fuelDrum : barrel;
-                case MapLayout.ColumnSymbol: return site == SiteKind.Temple ? templeColumn : column;
+                case MapLayout.BarrelSymbol: return IsMilitary(site) && fuelDrum != null ? fuelDrum : barrel;
+                case MapLayout.ColumnSymbol:
+                    if (site == SiteKind.StargateBase && basePillar != null) return basePillar;
+                    return site == SiteKind.Temple ? templeColumn : column;
                 case MapLayout.StatueSymbol: return statue;
                 case MapLayout.BrazierSymbol: return brazier;
                 case MapLayout.FirePitSymbol: return firePit != null ? firePit : brazier;
@@ -115,6 +122,14 @@ namespace DoorToHeaven.Maps
             pathLayer = path;
             pathTop = pathTopMaterial;
         }
+
+        /// <summary>Pilier de la base (outil d'éditeur, étape 56), ajouté à un kit déjà créé sans toucher à ses autres réglages.</summary>
+        public void ConfigureBasePillar(GameObject pillar)
+        {
+            basePillar = pillar;
+        }
+
+        public bool HasBasePillar => basePillar != null;
 
         /// <summary>Prefabs des objets de décor (outil d'éditeur).</summary>
         public void ConfigureProps(GameObject wooden, GameObject goauld, GameObject military, GameObject barrelPrefab, GameObject fuelDrumPrefab,

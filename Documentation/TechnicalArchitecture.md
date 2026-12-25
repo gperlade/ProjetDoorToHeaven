@@ -933,6 +933,18 @@ Principe : la carte et les personnages sont reconstruits à l'identique par le n
 - **Défaut corrigé au passage** : ce que voyait un soldat restait affiché après sa chute ; `SquadVision` se recalcule maintenant quand un soldat tombe ou se relève.
 - **Tests** : `SaveTests` (EditMode) et `CombatSavePlayModeTests` (PlayMode, 4). Un robot de test, hors du projet, a aussi sauvegardé et rechargé le combat à chaque tour de plusieurs dizaines de missions.
 
+### Étape 56 : attaque de la base
+
+- **`Campaign/CampaignBaseAttack.cs`** (logique pure) : `BaseAttackState` est sauvegardé dans la partie (attaques déjà lancées, heures restantes, attaque en cours). `Progress` annonce puis déclenche l'attaque, appelé par `CampaignRules.AdvanceHours` ; `ApplyMission` applique le résultat. Les réglages sont dans `CampaignSettings` et arrivent par `StoryRules.BaseAttack`.
+- **`BaseDefenseDestination`** : la base est une « destination » comme une autre (`IGateDestination`), sans adresse. Toute la préparation de l'équipe et le départ en mission sont donc réutilisés ; `GateScreenHud.Open` renvoie vers elle pendant une attaque.
+- **`BaseClock`** : la vitesse reste à 0 pendant une attaque. Ce n'est pas `IsBlocked`, qui fermerait aussi les fenêtres.
+- **`Maps/BaseMapPlanner.cs`** : plan de la base (tables de salles, couloirs et portes), en miroir selon la graine, mobilier au hasard sans jamais couper un passage. Il produit un `MapLayout` ordinaire, construit par `MissionMapBuilder`.
+- **`Objectives/BaseDefenseRules.cs`** : nombre de vagues, ennemis en plus, rayon de la grenade incapacitante, gardes.
+- **`ReinforcementController.SetGate`** : les vagues passent par la porte au lieu des anneaux ; `StargateView.ShowDialing` allume les chevrons un tour avant.
+- **`AI/ApproachField.cs`** : distance de marche depuis les soldats connus (parcours en largeur, portes comprises). `EnemyTurnController` s'en sert pour choisir vers où avancer, à la place de la distance en ligne droite.
+- **Numéros à ne jamais changer** (sauvegardés) : `MissionType.BaseDefense` = 5, `StoryNewsType.BaseWarning` = 5 et `BaseAttack` = 6, `CampaignLossReason.BaseLost` = 2.
+- **Tests** : `BaseDefenseTests` et `BaseAttackTests` (EditMode, 8 et 8), `BaseDefensePlayModeTests` et `BaseAttackPlayModeTests` (PlayMode, 3 et 2).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

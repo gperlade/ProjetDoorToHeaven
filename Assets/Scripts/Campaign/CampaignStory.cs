@@ -17,7 +17,11 @@ namespace DoorToHeaven.Campaign
         /// <summary>L'appel à l'aide est resté sans réponse (detail : son adresse).</summary>
         DistressLost = 3,
         /// <summary>Le commandement envoie des volontaires (étape 50 ; chapter : leur nombre).</summary>
-        Support = 4
+        Support = 4,
+        /// <summary>L'ennemi prépare une attaque de la base (étape 56).</summary>
+        BaseWarning = 5,
+        /// <summary>La base est attaquée par la porte (étape 56) : le temps est arrêté jusqu'au combat.</summary>
+        BaseAttack = 6
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -35,17 +39,21 @@ namespace DoorToHeaven.Campaign
         /// <summary>Trop de bilans négatifs : le gouvernement arrête le programme.</summary>
         Funding = 0,
         /// <summary>La flotte est partie : la Terre est envahie (étape 48).</summary>
-        Invasion = 1
+        Invasion = 1,
+        /// <summary>La base est tombée pendant une attaque (étape 56).</summary>
+        BaseLost = 2
     }
 
     /// <summary>Règles de l'histoire (créées par CampaignSettings.StoryRules) : chapitres et préparatifs de l'invasion.</summary>
     public sealed class StoryRules
     {
         public StoryRules(IReadOnlyList<StoryChapterData> chapters, int daysPerSegment, int segmentCount, int countdownDays,
-            int sabotageReduction, string epilogue = "", DistressRules distress = null, SupportRules support = null)
+            int sabotageReduction, string epilogue = "", DistressRules distress = null, SupportRules support = null,
+            BaseAttackRules baseAttack = null)
         {
             Distress = distress;
             Support = support;
+            BaseAttack = baseAttack;
             var known = new List<StoryChapterData>();
             foreach (StoryChapterData chapter in chapters ?? Array.Empty<StoryChapterData>())
             {
@@ -75,6 +83,8 @@ namespace DoorToHeaven.Campaign
         public DistressRules Distress { get; }
         /// <summary>Renfort du commandement quand il ne reste presque plus de soldats (étape 50 ; null : aucun).</summary>
         public SupportRules Support { get; }
+        /// <summary>Attaques de la base (étape 56 ; null : aucune).</summary>
+        public BaseAttackRules BaseAttack { get; }
         /// <summary>Texte de la victoire.</summary>
         public string Epilogue { get; }
     }
@@ -169,6 +179,10 @@ namespace DoorToHeaven.Campaign
             else if (report.missionType == MissionType.Defense && rules.Distress != null)
             {
                 ReduceInvasion(state, rules, rules.Distress.InvasionReduction); // étape 49 : un monde allié sauvé
+            }
+            else if (report.missionType == MissionType.BaseDefense && rules.BaseAttack != null)
+            {
+                ReduceInvasion(state, rules, rules.BaseAttack.InvasionReduction); // étape 56 : ses troupes d'assaut sont perdues
             }
             report.invasionReduced = Math.Max(0, before - GetSegments(state, rules));
             report.fleetDelayed = fleetReady && state.invasionCountdown == 0 && !state.campaignWon;

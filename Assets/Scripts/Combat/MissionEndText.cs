@@ -21,13 +21,14 @@ namespace DoorToHeaven.Combat
             switch (reason)
             {
                 case MissionEndReason.SquadLost:
-                    return "Toute l'escouade a été éliminée";
+                    return type == MissionType.BaseDefense ? "Les défenseurs de la base sont tombés" : "Toute l'escouade a été éliminée";
                 case MissionEndReason.Withdrawn:
                     return "L'escouade s'est repliée par la porte";
                 case MissionEndReason.ObjectiveFailed:
                     return type == MissionType.Rescue ? "Le prisonnier n'a pas pu être sauvé"
                         : type == MissionType.Sabotage ? "Le générateur n'a pas été détruit à temps"
                         : type == MissionType.Defense ? "Le générateur du village a été détruit"
+                        : type == MissionType.BaseDefense ? "Le générateur de la base a été détruit"
                         : "L'objectif est perdu";
                 case MissionEndReason.ObjectiveDone:
                     return type == MissionType.Recovery ? "L'artefact a été rapporté par la porte"
@@ -40,6 +41,7 @@ namespace DoorToHeaven.Combat
                         : type == MissionType.Rescue ? "Zone sécurisée : le prisonnier est sauvé"
                         : type == MissionType.Sabotage ? "Zone sécurisée : le générateur est hors service"
                         : type == MissionType.Defense ? "Toutes les vagues ont été repoussées"
+                        : type == MissionType.BaseDefense ? "L'attaque de la base est repoussée"
                         : "Tous les ennemis ont été éliminés";
                 default:
                     return string.Empty;

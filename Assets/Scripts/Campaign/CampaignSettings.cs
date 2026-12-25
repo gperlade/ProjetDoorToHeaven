@@ -165,6 +165,41 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Armure donnée avec chaque volontaire (vide : aucune).")]
         [SerializeField] private Combat.ArmorData supportArmor;
 
+        [Header("Attaque de la base (étape 56) : l'ennemi arrive par notre porte des étoiles")]
+        [Tooltip("La base peut être attaquée.")]
+        [SerializeField] private bool baseAttacks = true;
+        [Tooltip("Crans des préparatifs de l'invasion qui déclenchent chaque attaque : autant d'attaques que de lignes.")]
+        [SerializeField] private int[] baseAttackSegments = { 5, 9 };
+        [Tooltip("La première attaque est annoncée au plus tard ce jour-là, même si l'invasion est retardée (0 : jamais).")]
+        [SerializeField, Min(0)] private int firstBaseAttackDay = 60;
+        [Tooltip("Jours entre l'alerte et l'attaque : entre X et Y, tirés au hasard.")]
+        [SerializeField] private Vector2Int baseAttackDays = new Vector2Int(5, 9);
+        [Tooltip("L'attaque attend qu'il y ait ce nombre de soldats en bonne santé.")]
+        [SerializeField, Range(1, 6)] private int baseAttackMinSoldiers = 3;
+        [Tooltip("Attaque repoussée : confiance gagnée en plus de celle d'une victoire.")]
+        [SerializeField, Min(0)] private int baseDefendedConfidence = 5;
+        [Tooltip("Attaque repoussée : crans retirés à l'invasion.")]
+        [SerializeField, Range(0, 6)] private int baseDefendedInvasionReduction = 1;
+        [Tooltip("Générateur détruit pendant l'attaque : prix de la réparation.")]
+        [SerializeField, Min(0)] private long baseGeneratorRepairCost = 150000;
+        [Tooltip("Générateur détruit pendant l'attaque : confiance perdue.")]
+        [SerializeField, Min(0)] private int baseGeneratorConfidence = 3;
+        [Tooltip("Coché : si la base tombe, la campagne est perdue (comme dans XCOM). Décoché : seulement de la confiance en moins.")]
+        [SerializeField] private bool baseLossEndsCampaign = true;
+        [Tooltip("Confiance perdue si la base tombe et que la campagne continue.")]
+        [SerializeField, Min(0)] private int baseLossConfidence = 15;
+
+        private BaseAttackRules CreateBaseAttackRules()
+        {
+            return !baseAttacks ? null : new BaseAttackRules
+            {
+                Segments = baseAttackSegments, FirstDay = firstBaseAttackDay, MinDays = baseAttackDays.x, MaxDays = baseAttackDays.y,
+                MinSoldiers = baseAttackMinSoldiers, VictoryConfidence = baseDefendedConfidence, InvasionReduction = baseDefendedInvasionReduction,
+                GeneratorRepairCost = baseGeneratorRepairCost, GeneratorConfidence = baseGeneratorConfidence,
+                LossEndsCampaign = baseLossEndsCampaign, LossConfidence = baseLossConfidence
+            };
+        }
+
         private SupportRules CreateSupportRules(int soldiers)
         {
             return supportSoldiers <= 0 || soldiers <= 0 ? null : new SupportRules(soldiers, supportDelayDays, ArmoryCatalog.GetId(supportArmor), RecruitmentRules);
@@ -340,7 +375,7 @@ namespace DoorToHeaven.Campaign
                 DifficultyLevel difficulty = CurrentDifficulty;
                 return storyRules ??= new StoryRules(storyChapters, DifficultyLevel.Scale(invasionDaysPerSegment, difficulty.invasionTimePercent),
                     invasionSegments, invasionCountdownDays, sabotageInvasionReduction, storyEpilogue, CreateDistressRules(),
-                    CreateSupportRules(supportSoldiers + difficulty.supportSoldiers));
+                    CreateSupportRules(supportSoldiers + difficulty.supportSoldiers), CreateBaseAttackRules());
             }
         }
 

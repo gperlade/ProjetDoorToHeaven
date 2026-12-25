@@ -1405,6 +1405,36 @@ Demandé le 2026-12-24 (« à inscrire pour plus tard »). Règles choisies par 
 - **Toutes les vagues battues** avant la fin : la mission est gagnée aussi.
 - **Générateur détruit** : il explose (3 dégâts à 2 cases), les vagues suivantes n'arrivent plus et il ne reste qu'à rentrer par la porte, comme après tout objectif perdu.
 
+### Attaque de la base (étape 56, mise en place le 2026-12-25 ; à valider)
+
+Règles choisies par le développeur pendant sa session autonome, sur le modèle de la défense de la base de XCOM et des « activations non programmées » de Stargate.
+
+**L'alerte, puis l'attaque**
+
+- Quand l'invasion avance (**5 crans**, puis **9 crans**), Montu décide d'attaquer la base elle-même : deux attaques au plus par campagne. La première est annoncée au plus tard le 60e jour, même si l'invasion est bien retardée.
+- Une **alerte** prévient : l'attaque aura lieu **dans les dix prochains jours** (de 5 à 9 jours, la date exacte n'est pas donnée). Le panneau CHANTIERS le rappelle.
+- L'attaque ne commence jamais pendant une mission. Elle attend aussi qu'il y ait au moins **3 soldats en bonne santé**.
+- Le jour venu, la fenêtre **ACTIVATION NON PROGRAMMÉE DE LA PORTE** s'ouvre, puis le choix de l'équipe. Le temps reste arrêté jusqu'au combat, mais les fenêtres de la base (armurerie, personnel…) restent utilisables. Le bouton COMPOSER LA PORTE devient **DÉFENDRE LA BASE**.
+
+**La mission**
+
+- La carte est la base : salle de la porte, salle de contrôle derrière sa vitre, couloirs, salles et générateur. Le plan est toujours le même (parfois en miroir), le mobilier change.
+- L'équipe se bat avec **deux gardes** de la base, commandés par le joueur. Ils ne font pas partie du personnel.
+- Les ennemis passent par **notre porte des étoiles**, en 3 vagues (4 à partir du niveau de menace 6). Les **chevrons s'allument un tour avant** chaque vague.
+- Avant de passer, ils lancent une **grenade incapacitante** : tout défenseur à 5 cases ou moins de la zone d'arrivée perd son tour. Il vaut mieux tenir la salle de contrôle, les côtés et les couloirs.
+- Un ennemi sur deux ne pense qu'au **générateur** (14 PV + le niveau de menace, réparable 3 fois).
+- La mission est gagnée quand toutes les vagues sont battues. Il n'y a pas de repli possible.
+
+| Résultat | Effet |
+|---|---|
+| Attaque repoussée | confiance +5 (en plus d'une victoire), invasion −1 cran, armes et matériaux des ennemis |
+| Attaque repoussée, générateur détruit | en plus : réparation de 150 000 $ et confiance −3 |
+| Tous les défenseurs tombés | **campagne perdue**, comme dans XCOM |
+
+Tout se règle dans `Assets/Data/Campaign/CampaignSettings.asset`, partie « Attaque de la base » (dont une case pour que la perte de la base ne termine pas la campagne).
+
+**Ennemis et murs** : dans toutes les missions, les ennemis qui avancent font maintenant le tour des murs et passent par les portes. Avant, ils pouvaient rester collés derrière une vitre parce qu'ils visaient en ligne droite. Le robot de test n'a pas mesuré de différence de difficulté sur les missions ordinaires.
+
 ### Difficulté selon la campagne (étape 40e, mise en place le 2026-12-24 ; à valider)
 
 Choix du Game Director (2026-12-24) : la difficulté suit la progression de la campagne, et le choix d'ennemis s'élargit au fur et à mesure. Elle n'est pas montrée au joueur. Le détail ci-dessous a été décidé par le développeur, sur le modèle du « force level » de XCOM 2.

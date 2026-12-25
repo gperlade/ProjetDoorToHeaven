@@ -109,7 +109,7 @@ namespace DoorToHeaven.UI
             }
             if (news != null)
             {
-                news.Closed += RefreshBanner;
+                news.Closed += OnNewsClosed;
             }
         }
 
@@ -124,13 +124,23 @@ namespace DoorToHeaven.UI
             }
             if (news != null)
             {
-                news.Closed -= RefreshBanner;
+                news.Closed -= OnNewsClosed;
             }
         }
 
         private void Start()
         {
+            OnNewsClosed(); // partie rechargée pendant une attaque : sans nouvelle à lire, la préparation s'ouvre tout de suite
+        }
+
+        /// <summary>Nouvelles lues : si la base est attaquée (étape 56), le choix des défenseurs s'ouvre.</summary>
+        private void OnNewsClosed()
+        {
             RefreshBanner();
+            if (CampaignBaseAttack.IsUnderAttack(CampaignSession.Current))
+            {
+                gate?.Open(null); // sans effet s'il reste quelque chose à lire
+            }
         }
 
         private void Update()

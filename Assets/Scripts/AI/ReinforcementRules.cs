@@ -34,6 +34,10 @@ namespace DoorToHeaven.AI
             {
                 return DefenseRules.GetWaveCount(level); // étape 49 : tous les ennemis arrivent en vagues
             }
+            if (type == MissionType.BaseDefense)
+            {
+                return BaseDefenseRules.GetWaveCount(level); // étape 56 : ils entrent par notre porte
+            }
             if (type == MissionType.Elimination)
             {
                 return clamped >= HeavyMinLevel ? 1 : 0;

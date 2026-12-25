@@ -133,6 +133,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 53 | Composition de la porte au départ d'une mission ; menu pour construire le jeu en .exe | Fait, à valider |
 | 54 | Sons : armes, impacts, pas, porte, interface, ambiances ; volumes séparés | Fait, à valider |
 | 55 | Sauvegarde en plein combat, sauvegarde automatique à chaque tour, Ironman écrit après chaque action | Fait, à valider |
+| 56 | Attaque de la base : alerte, vagues de Jaffas par notre porte, deux gardes, générateur à protéger, campagne perdue si la base tombe | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -152,7 +153,7 @@ Elles ne seront pas commencées sans validation du Game Director :
 - Menu des options, suite (fait à l'étape 44, volumes séparés à l'étape 54) : changer les touches, qualité graphique.
 - Sons, suite (étape 54) : musique, voix, bruits propres à chaque salle de la base ; niveaux à ajuster à l'écoute.
 - Évacuation en cours de mission (demandé le 2026-12-23) : faite à l'étape 40d (retour par la porte rouverte au DHD) et à l'étape 45 (porter un soldat à terre).
-- Missions de défense (demandé le 2026-12-24) : faites à l'étape 49 (appels à l'aide). Piste : défendre la base elle-même contre une attaque par la porte.
+- Missions de défense (demandé le 2026-12-24) : faites à l'étape 49 (appels à l'aide). Attaque de la base par la porte : faite à l'étape 56.
 - Retirer la mission de test (destination TEST de la porte, carte ForestTest, ajoutée le 2026-12-24) quand les cartes générées seront validées.
 - Bâtiments, suite (pistes de l'étape 40b, faite le 2026-12-24) : décrire les murs et les bâtiments dans le plan texte des cartes (la carte ForestTest n'en a pas) ; fût explosif ; animation propre pour monter à l'échelle ; murs qui s'effacent quand ils cachent un soldat ; textures et modèles plus variés.
 - Météo (demandé le 2026-12-24, à revoir peut-être plus tard) : pluie, neige qui tombe, tempête de sable… visuelle, ou avec des effets sur les règles (vue, précision, déplacement), à décider.
@@ -247,3 +248,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-25 | Composition de la porte, étape 53 : anneau des symboles, sept chevrons, vortex et surface bleue au départ de chaque mission (à passer d'un clic, ou à couper dans les options) ; menu Construire le jeu (.exe), jeu compilé vérifié (menu, base, cinq types de missions) ; 546 tests automatiques et 44 tests en mode Play |
 | 2026-12-25 | Sons, étape 54 : 52 sons libres de droits (CC0) pour les armes, les impacts, les pas, la porte, l'interface et les ambiances ; catalogue modifiable dans Unity, volumes séparés dans les options ; niveaux mesurés, à ajuster à l'écoute ; 558 tests automatiques et 45 tests en mode Play |
 | 2026-12-25 | Sauvegarde en plein combat, étape 55 : manuelle, rapide (F5 / F9), automatique au début de chaque tour, Ironman après chaque action ; dés sauvegardés comme dans XCOM 2 ; correction de la vision d'un soldat à terre ; 560 tests automatiques et 49 tests en mode Play, plus de 450 sauvegardes et rechargements vérifiés par le robot de test |
+| 2026-12-25 | Attaque de la base, étape 56 : alerte quand l'invasion avance, puis Jaffas en 3 ou 4 vagues par notre porte des étoiles, carte de la base, deux gardes, générateur à protéger ; campagne perdue si la base tombe ; les ennemis contournent les murs dans toutes les missions ; 576 tests automatiques et 54 tests en mode Play |

@@ -18,15 +18,17 @@ namespace DoorToHeaven.EditorTools
         private const string MapsDataFolder = "Assets/Data/Maps";
         private const string DesertPath = MapsDataFolder + "/Environment_Desert.asset";
         private const string SnowPath = MapsDataFolder + "/Environment_Snow.asset";
+        private const string BasePath = MapsDataFolder + "/Environment_Base.asset";
         private const string ArtFolder = "Assets/Art/Environments";
         private const string DesertArtFolder = ArtFolder + "/Desert";
         private const string SnowArtFolder = ArtFolder + "/Snow";
+        private const string BaseArtFolder = ArtFolder + "/Base";
         private const string LiquidsArtFolder = ArtFolder + "/Liquids";
         private const string MaterialsFolder = "Assets/Materials/Environments";
         private const string PrefabsFolder = "Assets/Prefabs/Environment";
         private static readonly Color LavaLight = new Color(1f, 0.45f, 0.12f);
 
-        /// <summary>Les trois environnements, forêt d'abord (elle sert aussi à la carte de test), et le modèle du ciel.</summary>
+        /// <summary>Les environnements, forêt d'abord (elle sert aussi à la carte de test), et le modèle du ciel.</summary>
         internal sealed class Result
         {
             public MapEnvironmentData[] Environments;
@@ -42,6 +44,7 @@ namespace DoorToHeaven.EditorTools
             CombatTestSceneBuilder.EnsureFolder(MapsDataFolder);
             CombatTestSceneBuilder.EnsureFolder(DesertArtFolder);
             CombatTestSceneBuilder.EnsureFolder(SnowArtFolder);
+            CombatTestSceneBuilder.EnsureFolder(BaseArtFolder);
             CombatTestSceneBuilder.EnsureFolder(LiquidsArtFolder);
             CombatTestSceneBuilder.EnsureFolder(MaterialsFolder);
             CombatTestSceneBuilder.EnsureFolder(PrefabsFolder);
@@ -59,8 +62,9 @@ namespace DoorToHeaven.EditorTools
 
             MapEnvironmentData desert = GetOrCreateDesert(kit, obstacleLayer, rampMesh, terrainMaterial, lava);
             MapEnvironmentData snow = GetOrCreateSnow(kit, obstacleLayer, rampMesh, terrainMaterial, lava);
+            MapEnvironmentData insideBase = GetOrCreateBase(rampMesh, terrainMaterial);
             AssetDatabase.SaveAssets();
-            return new Result { Environments = new[] { forest, desert, snow }, Sky = sky };
+            return new Result { Environments = new[] { forest, desert, snow, insideBase }, Sky = sky };
         }
 
         // ------------------------------------------------------------------
@@ -207,6 +211,45 @@ namespace DoorToHeaven.EditorTools
 
             AssetDatabase.CreateAsset(environment, SnowPath);
             Debug.Log(LogPrefix + "Environnement créé : " + SnowPath);
+            return environment;
+        }
+
+        // ------------------------------------------------------------------
+        // Intérieur de la base (étape 56)
+        // ------------------------------------------------------------------
+
+        internal static Material GetOrCreateBaseWall() => GetOrCreateLit("M_Base_Wall", new Color(0.52f, 0.55f, 0.57f), 0.2f);
+
+        internal static Material GetOrCreateBaseTrim() => GetOrCreateLit("M_Base_Trim", new Color(0.24f, 0.29f, 0.36f), 0.35f);
+
+        /// <summary>L'intérieur de la base : murs et sols de béton, roche sombre autour. Ni relief, ni arbre, ni eau : le plan vient de BaseMapPlanner.</summary>
+        private static MapEnvironmentData GetOrCreateBase(Mesh rampMesh, Material terrainMaterial)
+        {
+            var environment = AssetDatabase.LoadAssetAtPath<MapEnvironmentData>(BasePath);
+            if (environment != null)
+            {
+                return environment;
+            }
+
+            var rock = new Color(0.12f, 0.12f, 0.13f);
+            TerrainLayer ground = GetOrCreateGroundLayer(BaseArtFolder + "/TL_BaseRock.terrainlayer", BaseArtFolder + "/T_BaseRock.asset", rock);
+            Material cliff = GetOrCreateLit("M_Base_Rock", rock, 0.05f);
+            Material wall = GetOrCreateBaseWall();
+            Material floor = GetOrCreateLit("M_Base_Floor", new Color(0.33f, 0.34f, 0.36f), 0.3f);
+            Material trim = GetOrCreateBaseTrim();
+
+            environment = ScriptableObject.CreateInstance<MapEnvironmentData>();
+            environment.Configure(EnvironmentChoice.Base, "Base", ground, terrainMaterial, cliff, cliff, cliff, rampMesh, null, null);
+            environment.ConfigureGeneration(0f, 0f, 0, 10f, 0f, 0f, 10f, 0f);
+            MapLightingPreset lighting = MapLightingPreset.CreateDefault(EnvironmentChoice.Base, TimeOfDay.Day);
+            environment.ConfigureLighting(lighting, lighting, lighting);
+            environment.ConfigureSites(null, 0f, 0f, 0f, new[]
+            {
+                new StructureKitData.StyleMaterials { style = StructureStyle.Metal, wall = wall, floor = floor, roof = wall, trim = trim }
+            }, null, null);
+
+            AssetDatabase.CreateAsset(environment, BasePath);
+            Debug.Log(LogPrefix + "Environnement créé : " + BasePath);
             return environment;
         }
 

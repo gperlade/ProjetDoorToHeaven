@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
+using DoorToHeaven.Maps;
 using DoorToHeaven.Objectives;
 using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
@@ -288,7 +289,8 @@ namespace DoorToHeaven.Campaign
                 turns = turnManager != null ? turnManager.TurnNumber : 0,
                 destination = CampaignSession.PendingDestination,
                 missionType = mission.Type,
-                endReason = mission.EndReason
+                endReason = mission.EndReason,
+                baseGeneratorLost = mission.Type == MissionType.BaseDefense && mission.IsObjectiveFailed
             };
             report.sentSoldierIds.AddRange(sentIds);
             if (report.victory && mission.IsZoneSecured)

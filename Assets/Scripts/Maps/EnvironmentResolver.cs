@@ -20,6 +20,8 @@ namespace DoorToHeaven.Maps
         public const string Forest = "forest";
         public const string Desert = "desert";
         public const string Snow = "snow";
+        /// <summary>L'intérieur de la base (étape 56) : jamais choisi par une description, seulement par la mission de défense de la base.</summary>
+        public const string Base = "base";
 
         /// <summary>Identifiant de l'environnement (« forest », « desert », « snow »), voir MapEnvironmentData.</summary>
         public string EnvironmentId { get; }

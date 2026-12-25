@@ -41,6 +41,9 @@ namespace DoorToHeaven.UI
         [SerializeField] private GlyphIcon[] glyphIcons = Array.Empty<GlyphIcon>();
         [SerializeField] private Text[] glyphNames = Array.Empty<Text>();
         [SerializeField] private Text messageLabel;
+        [Tooltip("ENVOYER UNE SONDE (étape 51).")]
+        [SerializeField] private Button probeButton;
+        [SerializeField] private Text probeLabel;
 
         private readonly List<GameObject> destinationLines = new List<GameObject>();
         private readonly List<BaseRoomRecord> disabledRooms = new List<BaseRoomRecord>();
@@ -48,6 +51,9 @@ namespace DoorToHeaven.UI
         private readonly List<IGateDestination> available = new List<IGateDestination>();
         private int selectedIndex;
         private int resumeSpeed = -1;
+
+        /// <summary>Une sonde vient de partir : le budget a changé.</summary>
+        public event Action Changed;
 
         public bool IsOpen => panel != null && panel.activeSelf;
 
@@ -76,6 +82,13 @@ namespace DoorToHeaven.UI
             messageLabel = message;
         }
 
+        /// <summary>Bouton ENVOYER UNE SONDE (outils d'éditeur, étape 51).</summary>
+        public void ConfigureProbe(Button button, Text label)
+        {
+            probeButton = button;
+            probeLabel = label;
+        }
+
         private void Awake()
         {
             panel?.SetActive(false);
@@ -87,6 +100,7 @@ namespace DoorToHeaven.UI
             openButton?.onClick.AddListener(OpenFromButton);
             closeButton?.onClick.AddListener(Close);
             confirmButton?.onClick.AddListener(Confirm);
+            probeButton?.onClick.AddListener(SendProbe);
         }
 
         private void OnDisable()
@@ -94,6 +108,7 @@ namespace DoorToHeaven.UI
             openButton?.onClick.RemoveListener(OpenFromButton);
             closeButton?.onClick.RemoveListener(Close);
             confirmButton?.onClick.RemoveListener(Confirm);
+            probeButton?.onClick.RemoveListener(SendProbe);
         }
 
         private void Update()
@@ -161,6 +176,23 @@ namespace DoorToHeaven.UI
             panel?.SetActive(false);
             preparation.Open(destination, resumeSpeed);
             resumeSpeed = -1;
+        }
+
+        /// <summary>ENVOYER UNE SONDE (étape 51) : son rapport s'affiche, et la mission qu'elle a vue est gardée pour l'équipe.</summary>
+        private void SendProbe()
+        {
+            CampaignState state = CampaignSession.Current;
+            IGateDestination destination = GetSelected();
+            if (state == null || destination == null || !IsGateOperational(state))
+            {
+                return;
+            }
+            if (CampaignProbe.TrySend(state, destination, MissionPlanner.CreateCampaignPlan(state, settings, destination), settings.ProbeRules) == ProbeCheck.Ok)
+            {
+                CampaignSession.MarkDirty();
+                Changed?.Invoke();
+            }
+            Refresh();
         }
 
         private void Select(int index)
@@ -233,6 +265,7 @@ namespace DoorToHeaven.UI
                 : chosen == null ? $"<color={ErrorColor}>Aucune destination disponible.</color>"
                 : check != GateAddressCheck.Ok ? $"<color={ErrorColor}>Adresse invalide : {GateGlyphs.FormatCheck(check)}</color>"
                 : $"<color={MutedColor}>L'adresse sera composée automatiquement.</color>";
+            RefreshProbe(state, chosen, gate && check == GateAddressCheck.Ok, ref message);
             if (chosen != null)
             {
                 message = MissionAssignment.FormatBriefing(state, chosen) + "\n\n" + message; // étape 40d : type de mission et environnement
@@ -249,6 +282,28 @@ namespace DoorToHeaven.UI
             if (confirmButton != null)
             {
                 confirmButton.interactable = gate && chosen != null && check == GateAddressCheck.Ok;
+            }
+        }
+
+        /// <summary>Bouton de la sonde, et son rapport à la place de la dernière ligne quand elle est passée.</summary>
+        private void RefreshProbe(CampaignState state, IGateDestination chosen, bool canDial, ref string message)
+        {
+            ProbeRules rules = settings.ProbeRules;
+            ProbeCheck check = CampaignProbe.Check(state, chosen, rules);
+            if (probeButton != null)
+            {
+                probeButton.gameObject.SetActive(chosen != null && check != ProbeCheck.TestMap);
+                probeButton.interactable = canDial && check == ProbeCheck.Ok;
+            }
+            SetText(probeLabel, CampaignProbe.FormatButton(check, rules));
+            string report = chosen != null ? CampaignProbe.FormatReport(state, chosen.Designation, rules) : string.Empty;
+            if (canDial && report.Length > 0)
+            {
+                message = $"<color={HighlightColor}>{report}</color>";
+            }
+            else if (canDial && CampaignProbe.FormatCheck(check).Length > 0)
+            {
+                message = $"<color={MutedColor}>{CampaignProbe.FormatCheck(check)}</color>";
             }
         }
 

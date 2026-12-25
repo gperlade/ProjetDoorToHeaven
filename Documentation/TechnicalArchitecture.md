@@ -887,6 +887,13 @@ Changements :
 - **Correction dans `Maps/MapWorldBuilder`** : les rochers larges, tournés au hasard, débordaient et bloquaient les 4 cases voisines dans les cartes de désert, de canyon, de savane et de volcan (des ennemis s'y trouvaient hors de la grille). `KeepInsideCell` limite maintenant leur largeur et leur rotation.
 - **Tests** : `SupportTests` (EditMode, 5), `DoorPlayModeTests` (mode Play, 2) ; le test du plateau volcanique compare aussi le plan et la grille.
 
+### Étape 51 : sonde avant la mission
+
+- **`Campaign/CampaignProbe`** (logique pure) : prix, refus, durée, rapport. `CampaignState.probe` garde l'adresse et le `MissionPlan` complet que la sonde a vu ; `SquadPreparationHud` le reprend au départ (`TakePlan`), sinon il en crée un avec `MissionPlanner.CreateCampaignPlan`.
+- **Ennemis annoncés** : ils dépendent seulement de la graine et du niveau de menace (`MissionMapRules.CreateSettings`), pas de l'équipe. La base refait donc le même tirage que la scène de mission, sans construire la carte. `CampaignSettings` pointe vers le même fichier `EnemyForces.asset` que la scène CombatTest.
+- **Silhouettes** : `EnemyGhostView` (étape du brouillard de guerre) les place au premier calcul de la vision si `MissionPlan.probed` est vrai. `MapLayout.IsUnderRoof` écarte les ennemis à l'intérieur. `DeploymentHud` agrandit son panneau d'aide.
+- **Tests** : `ProbeTests` (EditMode, 5) et `ProbePlayModeTests` (mode Play, 1 : bouton de la porte, puis comparaison avec les vrais ennemis de la carte).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

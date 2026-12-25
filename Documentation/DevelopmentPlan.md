@@ -128,6 +128,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 48 | Histoire de la campagne : sept chapitres contre le Goa'uld Montu, adresses fixes, jauge d'invasion, journal, victoire et défaite | Fait, à valider |
 | 49 | Missions de défense : appels à l'aide de villages alliés, générateur à protéger contre des vagues d'ennemis jusqu'à ce que le bouclier se lève | Fait, à valider |
 | 50 | Équilibrage mesuré par un robot de test, renfort du commandement, portes ouvertes sans entrer, rochers corrigés | Fait, à valider |
+| 51 | Sonde envoyée par la porte avant une mission : ennemis annoncés, silhouettes de ceux qui sont dehors | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -159,7 +160,7 @@ Elles ne seront pas commencées sans validation du Game Director :
 - Arbres des compétences, suite (étape 37 faite le 2026-12-23) : revoir les noms et les valeurs avec le Game Director après les essais ; icônes des compétences et des bonus en cours sur les personnages ; éventuellement une confirmation avant CHOISIR.
 - Gestion de la base.
 - Base et campagne : détaillées en Phase 8 (demandé le 2026-12-22).
-- Sonde envoyée à travers la porte avant une mission (repérage de la carte, des ennemis ou de l'environnement ; demandé le 2026-12-22).
+- Sonde envoyée à travers la porte avant une mission (demandé le 2026-12-22) : faite à l'étape 51.
 
 
 ## Historique
@@ -236,3 +237,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-25 | Histoire de la campagne, étape 48 : 7 chapitres (5 missions à adresse fixe, 2 recherches), jauge d'invasion et compte à rebours, mission finale contre Montu, journal ; 517 tests automatiques et 34 tests en mode Play |
 | 2026-12-25 | Missions de défense et appels à l'aide, étape 49 : générateur de village à protéger, vagues par les anneaux, réparation, bouclier, conséquences sur la confiance et l'invasion ; 527 tests automatiques et 38 tests en mode Play |
 | 2026-12-25 | Équilibrage, étape 50 : menace plus lente (40 jours et 4 victoires par niveau), renfort de volontaires quand il reste moins de 4 soldats, touche 0 pour ouvrir une porte sans entrer, rochers qui bloquaient les cases voisines corrigés ; 532 tests automatiques et 40 tests en mode Play |
+| 2026-12-25 | Sonde avant la mission, étape 51 : bouton dans la fenêtre de la porte (20 000 $), nombre et types d'ennemis, moment et taille de la carte, silhouettes des ennemis dehors au début de la mission ; 537 tests automatiques et 41 tests en mode Play |

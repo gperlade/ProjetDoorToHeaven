@@ -2136,7 +2136,7 @@ namespace DoorToHeaven.EditorTools
             // Haut, à gauche : liste des personnages (une vignette par soldat, portrait plus tard).
             canvasObject.AddComponent<SquadListHud>().Configure(selection, squadTileTemplate);
             canvasObject.AddComponent<DeploymentHud>().Configure(deployment, turnManager, startMissionButton, endTurnButton.gameObject,
-                actionBar.gameObject, deploymentHelp.gameObject);
+                actionBar.gameObject, deploymentHelp.gameObject, deploymentHint, UnityEngine.Object.FindAnyObjectByType<EnemyGhostView>());
 
             // Haut, à droite : vitesse du jeu (×1, ×2, ×4).
             var gameSpeed = new GameObject("GameSpeed").AddComponent<GameSpeedController>();

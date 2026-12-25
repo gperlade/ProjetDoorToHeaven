@@ -114,7 +114,21 @@ MonoBehaviour:
   invasionSegments: 12
   invasionCountdownDays: 20
   sabotageInvasionReduction: 1
+  distressCalls: 1
+  firstDistressDays: {x: 14, y: 20}
+  distressDays: {x: 25, y: 40}
+  distressAnswerDays: 5
+  distressSavedConfidence: 3
+  distressGift: {x: 8, y: 4}
+  distressInvasionReduction: 1
+  distressLostConfidence: 5
+  distressInvasionAdvance: 1
+  supportSoldiers: 4
+  supportDelayDays: 30
   supportArmor: {fileID: 11400000, guid: ec65aac7f18c6fd4abfe7769be38d11e, type: 2}
+  probeCost: 20000
+  probeValidDays: 2
+  enemyForces: {fileID: 11400000, guid: 8bdec408d1d1dd14b8a2ca4b8de9ad8c, type: 2}
   missionDurationDays: 1
   missionSquadSize: 4
   daysPerThreatLevel: 40

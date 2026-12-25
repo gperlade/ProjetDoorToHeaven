@@ -236,6 +236,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Heures avant que le commandement puisse envoyer d'autres volontaires (étape 50 ; 0 : tout de suite).</summary>
         public int supportDelay;
 
+        /// <summary>Sonde envoyée avant une mission (étape 51 ; vide : aucune).</summary>
+        public ProbeData probe = new ProbeData();
+
         /// <summary>Vrai quand le dernier chapitre est accompli.</summary>
         public bool campaignWon;
 

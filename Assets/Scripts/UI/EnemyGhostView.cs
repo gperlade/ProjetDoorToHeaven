@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Grid;
+using DoorToHeaven.Maps;
 using DoorToHeaven.Units;
 using DoorToHeaven.Vision;
 using UnityEngine;
@@ -10,7 +11,8 @@ namespace DoorToHeaven.UI
     /// <summary>
     /// Silhouettes grises (GameDesign, section « Brouillard de guerre ») : quand un garde déjà vu sort du champ de vision,
     /// une silhouette reste à sa dernière position connue. Elle disparaît quand le garde réapparaît, quand un soldat
-    /// revoit cette case (le garde n'y est plus) ou quand le garde est éliminé. Aucune silhouette au départ de la mission.
+    /// revoit cette case (le garde n'y est plus) ou quand le garde est éliminé. Aucune silhouette au départ de la mission,
+    /// sauf si une sonde est passée avant l'équipe (étape 51) : elle a repéré les ennemis qui étaient dehors.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class EnemyGhostView : MonoBehaviour
@@ -30,6 +32,15 @@ namespace DoorToHeaven.UI
         }
 
         private readonly List<TrackedGuard> guards = new List<TrackedGuard>();
+
+        private MissionMapBuilder map;
+        private bool probeRead;
+
+        /// <summary>Ennemis dehors repérés par la sonde (étape 51), au début de la mission.</summary>
+        public int ScoutedCount { get; private set; }
+
+        /// <summary>La sonde a montré ce nombre d'ennemis (étape 51).</summary>
+        public event System.Action<int> EnemiesScouted;
 
         /// <summary>Nombre de silhouettes affichées (pour les tests et le débogage).</summary>
         public int ActiveGhostCount
@@ -69,6 +80,7 @@ namespace DoorToHeaven.UI
 
         private void Start()
         {
+            map = FindAnyObjectByType<MissionMapBuilder>();
             foreach (UnitVisibility visibility in FindObjectsByType<UnitVisibility>())
             {
                 guards.Add(new TrackedGuard { Visibility = visibility });
@@ -180,6 +192,36 @@ namespace DoorToHeaven.UI
                     guards[i].HasBeenSeen = true;
                 }
             }
+            ShowScoutedEnemies();
+        }
+
+        /// <summary>Une fois, au début : une silhouette pour chaque ennemi vu dehors par la sonde. À l'intérieur d'un bâtiment, elle n'a rien vu.</summary>
+        private void ShowScoutedEnemies()
+        {
+            if (probeRead)
+            {
+                return;
+            }
+            probeRead = true;
+            if (map == null || map.Plan == null || !map.Plan.probed || map.Layout == null || ghostTemplate == null)
+            {
+                return;
+            }
+            for (int i = 0; i < guards.Count; i++)
+            {
+                UnitVisibility visibility = guards[i].Visibility;
+                if (visibility == null || !TargetFinder.IsInPlay(visibility.Unit) || !visibility.Unit.IsPlacedOnGrid
+                    || map.Layout.IsUnderRoof(visibility.Unit.GridPosition.X, visibility.Unit.GridPosition.Z))
+                {
+                    continue;
+                }
+                ScoutedCount++;
+                if (!visibility.IsVisible)
+                {
+                    ShowGhost(guards[i]);
+                }
+            }
+            EnemiesScouted?.Invoke(ScoutedCount);
         }
 
         private void OnGuardEliminated(Unit unit)

@@ -123,6 +123,19 @@ namespace DoorToHeaven.Maps
         /// <summary>Foyer de pierre au centre d'un camp (couverture partielle).</summary>
         public const char FirePitSymbol = 'F';
 
+        /// <summary>Vrai si cette colonne est à l'intérieur d'un bâtiment couvert (caché du ciel).</summary>
+        public bool IsUnderRoof(int x, int z)
+        {
+            foreach (MapStructure structure in Structures)
+            {
+                if (structure.Roof != RoofKind.None && structure.Contains(x, z))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         private MapEdge[,] northEdges;
         private MapEdge[,] eastEdges;
         private bool[,] paths;

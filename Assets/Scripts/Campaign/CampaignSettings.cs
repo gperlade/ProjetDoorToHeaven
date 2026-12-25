@@ -181,6 +181,48 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("Sonde envoyée avant une mission (étape 51)")]
+        [Tooltip("Prix d'une sonde, en dollars.")]
+        [SerializeField, Min(0)] private long probeCost = 20000;
+        [Tooltip("Jours pendant lesquels ses informations restent bonnes.")]
+        [SerializeField, Range(1, 10)] private int probeValidDays = 2;
+        [Tooltip("Groupes d'ennemis possibles : le même fichier que dans la scène de mission (EnemyForces).")]
+        [SerializeField] private Maps.EnemyForceData enemyForces;
+
+        private ProbeRules probeRules;
+
+        /// <summary>Règles de la sonde (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
+        public ProbeRules ProbeRules => probeRules ??= new ProbeRules(probeCost, probeValidDays, enemyForces != null ? enemyForces.CreateTable() : null,
+            GetEnemyName);
+
+        public Maps.EnemyForceData EnemyForces => enemyForces;
+
+        /// <summary>Outils d'éditeur : groupes d'ennemis annoncés par la sonde.</summary>
+        public void SetEnemyForces(Maps.EnemyForceData forces)
+        {
+            enemyForces = forces;
+            probeRules = null;
+        }
+
+        /// <summary>« jaffa » → « Guerrier jaffa », d'après les fiches des groupes d'ennemis. Personnage unique : sa clé (« Montu »).</summary>
+        private string GetEnemyName(string key)
+        {
+            if (enemyForces != null)
+            {
+                foreach (Maps.EnemyForceData.Group group in enemyForces.Groups)
+                {
+                    foreach (Units.EnemyTypeData member in group.members)
+                    {
+                        if (member != null && member.Key == key)
+                        {
+                            return member.DisplayName;
+                        }
+                    }
+                }
+            }
+            return string.IsNullOrEmpty(key) ? string.Empty : char.ToUpperInvariant(key[0]) + key.Substring(1);
+        }
+
         [Header("Missions")]
         [Tooltip("Jours qui passent pendant une mission.")]
         [SerializeField, Min(0)] private int missionDurationDays = 1;
@@ -483,6 +525,7 @@ namespace DoorToHeaven.Campaign
             progressionRules = null;
             technologyRules = null;
             storyRules = null;
+            probeRules = null;
         }
 
         /// <summary>Outils d'éditeur : classes des candidats au recrutement.</summary>

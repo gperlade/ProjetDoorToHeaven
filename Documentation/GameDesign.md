@@ -714,6 +714,18 @@ Au départ : 360 000 $ − 145 000 $ d'entretien − 30 000 $ de solde = **+185 
 - Sans salle de la porte active, PRÉPARER L'ÉQUIPE est grisé et la raison est affichée.
 - Valeurs modifiables : fichiers `Assets/Data/Destinations` (désignation, description, adresse de 6 symboles de 2 à 39, scène de la mission ; vide = celle des réglages) et liste des destinations dans `CampaignSettings.asset`.
 
+### Sonde avant la mission (étape 51, demandé le 2026-12-22, mis en place le 2026-12-25 ; à valider)
+
+Comme dans la série, une sonde peut passer la porte avant l'équipe. Comme la « chambre de l'ombre » de XCOM 2, elle annonce ce qui attend les soldats.
+
+- Bouton **ENVOYER UNE SONDE** dans la fenêtre de la porte : **20 000 $**, tout de suite (le temps reste en pause).
+- **Son rapport** remplace la dernière ligne de la fenêtre : nombre d'ennemis et leurs types (sans compter d'éventuels renforts), moment de la journée, taille de la carte. La préparation de l'équipe rappelle les ennemis, pour choisir l'équipement.
+- **Au début de la mission**, les ennemis qui étaient **dehors** sont marqués par une silhouette grise à l'endroit où la sonde les a vus. Ils ont pu bouger (patrouilles). Ceux qui sont dans un bâtiment ne sont pas montrés. Le panneau DÉPLOIEMENT le rappelle.
+- Les informations sont bonnes **2 jours**. Une seule sonde à la fois : en envoyer une vers une autre adresse fait oublier la précédente.
+- La mission vue par la sonde est gardée : c'est bien celle que l'équipe jouera (même carte, mêmes ennemis).
+- Pas de sonde pour un appel à l'aide (les ennemis ne sont pas encore arrivés) ni pour la mission TEST.
+- Réglages : `CampaignSettings`, rubrique « Sonde ».
+
 ### Découverte des adresses (validé le 2026-12-23)
 
 - Les nouvelles adresses de la porte sont calculées par le **super-ordinateur**, une salle de 1 × 1 qui se construit comme le générateur et les autres salles (bouton CONSTRUIRE), autant de fois qu'on veut. La base de départ en a **un**, à l'étage 2 à côté du générateur. Une ancienne sauvegarde le reçoit une fois, si l'emplacement est libre.

@@ -34,6 +34,9 @@ namespace DoorToHeaven.Campaign
         public SiteKind site = SiteKind.None;
         public string captiveClassId = string.Empty;
 
+        /// <summary>Une sonde est passée avant l'équipe (étape 51) : les ennemis qu'elle a vus dehors sont signalés au début de la mission.</summary>
+        public bool probed;
+
         /// <summary>Faux pour une mission commencée avant l'étape 40 (sauvegarde ancienne) : elle se joue sur la carte de test.</summary>
         public bool IsSet => testMap || seed != 0;
 
@@ -54,6 +57,18 @@ namespace DoorToHeaven.Campaign
         public static MissionPlan CreatePlan(IGateDestination destination, bool testMap, int seed, MissionType type = MissionType.Elimination)
         {
             return CreatePlanFromDescription(destination?.Description, testMap, seed, type);
+        }
+
+        /// <summary>
+        /// Mission complète pour un départ de campagne : nouvelle carte, type annoncé par la porte (étape 40d), ennemis selon l'avancement
+        /// de la campagne (étape 40e), mission de l'histoire (étape 48).
+        /// </summary>
+        public static MissionPlan CreateCampaignPlan(CampaignState state, CampaignSettings settings, IGateDestination destination, Random random = null)
+        {
+            MissionPlan plan = CreatePlan(destination, UsesTestMap(destination), NewSeed(random), MissionAssignment.GetType(state, destination));
+            plan.threatLevel = CampaignThreat.GetLevel(state, settings);
+            CampaignStory.PreparePlan(state, settings != null ? settings.StoryRules : null, destination, plan);
+            return plan;
         }
 
         /// <summary>Mission d'après la seule description de l'adresse (scène lancée hors campagne, tests).</summary>

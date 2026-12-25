@@ -367,6 +367,13 @@ namespace DoorToHeaven.EditorTools
                 EditorUtility.SetDirty(settings);
             }
 
+            // Étape 51 : la sonde annonce les ennemis d'après le même fichier que la scène de mission.
+            if (settings.EnemyForces == null)
+            {
+                settings.SetEnemyForces(EnemyTypesBuilder.EnsureEnemyForces(EnemyTypesBuilder.EnsureEnemyTypes()));
+                EditorUtility.SetDirty(settings);
+            }
+
             // Armes autorisées par classe (validé le 2026-12-22 : catégories proposées).
             SetAllowedCategories(classes, "Class_Soldat", WeaponCategory.AssaultRifle, WeaponCategory.Rifle, WeaponCategory.Sidearm);
             SetAllowedCategories(classes, "Class_Scientifique", WeaponCategory.Rifle, WeaponCategory.Sidearm);
@@ -693,7 +700,7 @@ namespace DoorToHeaven.EditorTools
             WorkshopHud workshop = WorkshopBuilder.BuildWindow(root, uiLayer, font, settings, clock, workshopButton, windowColors);
 
             root.gameObject.AddComponent<BaseScreenView>().Configure(settings, date, budget, baseStats, report, squad, save, launch,
-                clock, construction, personnel, preparation, technology, workshop);
+                clock, construction, personnel, preparation, technology, workshop, gate);
             root.gameObject.AddComponent<BaseFloorHud>().Configure(floors, floorLabel, upButton, downButton);
             RoomDetailsHud roomHud = root.gameObject.AddComponent<RoomDetailsHud>();
             roomHud.Configure(selection, roomPanel.gameObject, roomTitle, roomDetails, settings, construction, demolish, demolishLabel, clock);
@@ -1079,7 +1086,7 @@ namespace DoorToHeaven.EditorTools
             description.lineSpacing = 1.15f;
             CombatTestSceneBuilder.StretchInParent(description.rectTransform, new Vector2(24f, 0f), new Vector2(-24f, -80f));
             Text addressTitle = CombatTestSceneBuilder.CreateUiText("GateAddressTitle", detail, uiLayer, font, 22, FontStyle.Bold, TextAnchor.UpperLeft, "ADRESSE");
-            CombatTestSceneBuilder.StretchInParent(addressTitle.rectTransform, new Vector2(24f, 0f), new Vector2(-24f, -236f));
+            CombatTestSceneBuilder.StretchInParent(addressTitle.rectTransform, new Vector2(24f, 0f), new Vector2(-24f, -186f));
 
             // 7 cases : les 6 symboles de la destination, puis le point d'origine (case dorée).
             const int cellCount = GateGlyphs.AddressLength + 1;
@@ -1092,7 +1099,7 @@ namespace DoorToHeaven.EditorTools
                 bool origin = i == cellCount - 1;
                 float x = 24f + i * (cellWidth + cellSpacing);
                 RectTransform cell = CombatTestSceneBuilder.CreateUiPanel("GlyphCell" + (i + 1), detail, uiLayer, new Vector2(0f, 1f),
-                    new Vector2(x, -276f), new Vector2(cellWidth, cellWidth),
+                    new Vector2(x, -222f), new Vector2(cellWidth, cellWidth),
                     origin ? new Color(0.30f, 0.22f, 0.06f, 0.95f) : new Color(0.08f, 0.10f, 0.13f, 0.95f));
                 var iconObject = new GameObject("GlyphIcon", typeof(RectTransform)) { layer = uiLayer };
                 var iconRect = (RectTransform)iconObject.transform;
@@ -1105,7 +1112,7 @@ namespace DoorToHeaven.EditorTools
 
                 Text glyphName = CombatTestSceneBuilder.CreateUiText("GlyphName" + (i + 1), detail, uiLayer, font, 18, FontStyle.Normal, TextAnchor.UpperCenter, string.Empty);
                 glyphName.horizontalOverflow = HorizontalWrapMode.Wrap;
-                PlaceText(glyphName, new Vector2(0f, 1f), new Vector2(x, -276f - cellWidth - 8f), new Vector2(cellWidth, 60f));
+                PlaceText(glyphName, new Vector2(0f, 1f), new Vector2(x, -222f - cellWidth - 8f), new Vector2(cellWidth, 60f));
                 names[i] = glyphName;
             }
 
@@ -1116,9 +1123,14 @@ namespace DoorToHeaven.EditorTools
             Button confirm = CombatTestSceneBuilder.CreateUiButton("GateConfirmButton", box, uiLayer, font, new Vector2(1f, 0f),
                 new Vector2(-sideMargin, 30f), new Vector2(460f, 84f), MenuButtonColor, "PRÉPARER L'ÉQUIPE", out _, 30);
 
+            // Étape 51 : sonde envoyée avant l'équipe.
+            Button probe = CombatTestSceneBuilder.CreateUiButton("GateProbeButton", box, uiLayer, font, new Vector2(1f, 0f),
+                new Vector2(-sideMargin - 480f, 30f), new Vector2(400f, 84f), SecondaryButtonColor, "ENVOYER UNE SONDE", out Text probeLabel, 26);
+
             window.SetActive(false);
 
             GateScreenHud gate = root.gameObject.AddComponent<GateScreenHud>();
+            gate.ConfigureProbe(probe, probeLabel);
             gate.Configure(settings, clock, openButton, window, close, confirm, preparation);
             gate.ConfigureDetails(destinationsContent, destinationRow, designation, description, icons, names, message);
             return gate;

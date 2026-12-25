@@ -214,11 +214,8 @@ namespace DoorToHeaven.UI
             // Départ : la partie est sauvegardée avec la mission en cours (charger cette sauvegarde relance la mission).
             string designation = destination != null ? destination.Designation : string.Empty;
             string scene = settings.GetMissionScene(destination);
-            // Carte de la mission (étape 40) : une nouvelle graine à chaque départ, ou la carte de test.
-            MissionPlan plan = MissionPlanner.CreatePlan(destination, MissionPlanner.UsesTestMap(destination), MissionPlanner.NewSeed(new System.Random()),
-                MissionAssignment.GetType(state, destination)); // étape 40d : le type annoncé par la fenêtre de la porte
-            plan.threatLevel = CampaignThreat.GetLevel(state, settings); // étape 40e : ennemis selon l'avancement de la campagne
-            CampaignStory.PreparePlan(state, settings.StoryRules, destination, plan); // étape 48 : mission de l'histoire
+            // La mission vue par la sonde (étape 51), ou une nouvelle carte (étape 40).
+            MissionPlan plan = CampaignProbe.TakePlan(state, designation) ?? MissionPlanner.CreateCampaignPlan(state, settings, destination);
             CampaignSession.BeginMission(squad, designation, scene, plan);
             if (!CampaignSession.Checkpoint(SaveTrigger.MissionStart, settings, designation))
             {
@@ -276,7 +273,10 @@ namespace DoorToHeaven.UI
             CampaignArmory.GetSquad(state, squad);
             bool gate = IsGateOperational(state);
             string target = destination != null ? $"Destination : <color={HighlightColor}>{destination.Designation}</color>     " : string.Empty;
-            SetText(infoLabel, $"{target}Budget : {CampaignRules.FormatBudget(state.budget)}     Équipe : {squad.Count} / {state.squadSlots.Count}"
+            ProbeData probe = destination != null ? CampaignProbe.Get(state, destination.Designation) : null;
+            string scouted = probe != null
+                ? $"\n<color={HighlightColor}>Sonde : {CampaignProbe.FormatEnemies(probe, settings.ProbeRules, out _, out _)}</color>" : string.Empty; // étape 51
+            SetText(infoLabel, $"{target}Budget : {CampaignRules.FormatBudget(state.budget)}     Équipe : {squad.Count} / {state.squadSlots.Count}{scouted}"
                 + (armoryActive ? string.Empty : $"\n<color={ErrorColor}>Armurerie absente ou désactivée : équipement et achats impossibles.</color>")
                 + (gate ? string.Empty : $"\n<color={ErrorColor}>Salle de la porte désactivée : départ impossible.</color>"));
             if (launchButton != null)

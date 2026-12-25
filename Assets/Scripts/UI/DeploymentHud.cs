@@ -23,11 +23,19 @@ namespace DoorToHeaven.UI
         [SerializeField] private GameObject actionBar;
         [Tooltip("Panneau d'aide du déploiement.")]
         [SerializeField] private GameObject helpPanel;
+        [Tooltip("Texte de ce panneau : une ligne de plus si une sonde a repéré des ennemis (étape 51).")]
+        [SerializeField] private Text helpLabel;
+        [SerializeField] private EnemyGhostView ghosts;
+
+        /// <summary>Place de la ligne de la sonde, en pixels.</summary>
+        private const float ProbeLineHeight = 56f;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(DeploymentController controller, TurnManager turns, Button start, GameObject endTurn, GameObject actions,
-            GameObject help)
+            GameObject help, Text helpText = null, EnemyGhostView ghostView = null)
         {
+            helpLabel = helpText;
+            ghosts = ghostView;
             deployment = controller;
             turnManager = turns;
             startButton = start;
@@ -46,6 +54,10 @@ namespace DoorToHeaven.UI
             {
                 turnManager = FindAnyObjectByType<TurnManager>();
             }
+            if (ghosts == null)
+            {
+                ghosts = FindAnyObjectByType<EnemyGhostView>();
+            }
             if (turnManager == null)
             {
                 Debug.LogError("[DeploymentHud] Aucun TurnManager trouvé : l'interface du déploiement est désactivée.", this);
@@ -56,6 +68,10 @@ namespace DoorToHeaven.UI
         private void OnEnable()
         {
             turnManager.PhaseChanged += OnPhaseChanged;
+            if (ghosts != null)
+            {
+                ghosts.EnemiesScouted += OnEnemiesScouted;
+            }
             if (startButton != null)
             {
                 startButton.onClick.AddListener(OnStartClicked);
@@ -66,10 +82,28 @@ namespace DoorToHeaven.UI
         private void OnDisable()
         {
             turnManager.PhaseChanged -= OnPhaseChanged;
+            if (ghosts != null)
+            {
+                ghosts.EnemiesScouted -= OnEnemiesScouted;
+            }
             if (startButton != null)
             {
                 startButton.onClick.RemoveListener(OnStartClicked);
             }
+        }
+
+        /// <summary>Étape 51 : le panneau d'aide s'agrandit pour dire ce que la sonde a vu.</summary>
+        private void OnEnemiesScouted(int count)
+        {
+            if (helpLabel == null || helpPanel == null)
+            {
+                return;
+            }
+            helpLabel.text += count > 0
+                ? $"\n<color=#E0B45A>Sonde : {count} ennemi{(count > 1 ? "s" : string.Empty)} dehors (silhouettes grises). Ils ont pu bouger.</color>"
+                : "\n<color=#E0B45A>Sonde : aucun ennemi dehors. Ils sont dans les bâtiments.</color>";
+            var rect = (RectTransform)helpPanel.transform;
+            rect.sizeDelta += new Vector2(0f, ProbeLineHeight);
         }
 
         private void OnPhaseChanged(TurnPhase phase)

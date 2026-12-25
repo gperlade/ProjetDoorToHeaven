@@ -9,7 +9,6 @@ using DoorToHeaven.UI;
 using DoorToHeaven.Units;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -22,8 +21,7 @@ namespace DoorToHeaven.Tests
         public IEnumerator Base_StartsAResearch_FromTheWindow()
         {
             CampaignSession.End();
-            yield return SceneManager.LoadSceneAsync("Base", LoadSceneMode.Single);
-            yield return null;
+            yield return LoadBase();
             CampaignState state = CampaignSession.Current;
             state.facility.rooms.Add(new BaseRoomRecord(RoomType.Generator, 1, 0, 1));
             state.facility.rooms.Add(new BaseRoomRecord(RoomType.Laboratory, 1, 1, 1));

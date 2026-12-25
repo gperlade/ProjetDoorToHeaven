@@ -383,6 +383,7 @@ namespace DoorToHeaven.Maps
                         MapGenerationSettings settings = MissionMapRules.CreateSettings(Environment.CreateGenerationSettings(), Plan.type, seed,
                             Mathf.Max(1, squadSize), Plan.threatLevel, enemyForces != null ? enemyForces.CreateTable() : null);
                         MissionMapRules.ApplyVariant(settings, Plan.terrain, Plan.liquid);
+                        MissionMapRules.ApplyStory(settings, Plan.site, Plan.siteGuards);
                         if (SiteOverrideForTests.HasValue)
                         {
                             settings.Site = SiteOverrideForTests.Value;
@@ -602,7 +603,7 @@ namespace DoorToHeaven.Maps
             {
                 return;
             }
-            SoldierClassData captiveClass = CaptivePlanner.ChooseClass(defaultClasses, Seed);
+            SoldierClassData captiveClass = CaptivePlanner.ChooseClass(defaultClasses, Seed, Plan.captiveClassId);
             CaptiveIdentity identity = CaptivePlanner.CreateIdentity(captiveClass, Seed, CampaignSession.Current);
             GameObject captive = Spawn(soldierPrefab, staging, squadRoot, "Captive", cell.x, cell.y);
             var unit = captive.GetComponent<Unit>();
@@ -661,7 +662,7 @@ namespace DoorToHeaven.Maps
             }
             string letter = char.ToUpperInvariant(start.Letter).ToString();
             GameObject enemy = Spawn(prefab, staging, enemiesRoot, "Enemy_" + letter, start.X, start.Z);
-            enemy.GetComponent<Unit>().Configure(entry.type.DisplayName + " " + letter, enemyColor, gridManager, UnitTeam.Enemy);
+            enemy.GetComponent<Unit>().Configure(entry.type.IsUnique ? entry.type.DisplayName : entry.type.DisplayName + " " + letter, enemyColor, gridManager, UnitTeam.Enemy);
             enemy.GetComponent<UnitEnemyType>().Configure(entry.type);
             GetOrAdd<EnemyGroupMember>(enemy).Configure(group, behavior, new GridPosition(start.X, start.Z));
             return enemy;

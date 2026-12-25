@@ -61,6 +61,7 @@ namespace DoorToHeaven.Campaign
             CampaignArmory.EnsureArmory(state, settings.ArmoryRules);
             CampaignArmory.EnsureSquad(state, settings.MissionSquadSize);
             CampaignDiscovery.EnsureDiscovery(state); // la base de départ a déjà son super-ordinateur
+            CampaignStory.EnsureStory(state, settings.StoryRules); // premier chapitre (étape 48)
             return state;
         }
 
@@ -101,11 +102,12 @@ namespace DoorToHeaven.Campaign
         /// Les recrues en route avancent ; celles qui arrivent sont ajoutées à arrived (peut être null).
         /// Avec les règles de découverte (étape 35), les super-ordinateurs calculent ; les adresses trouvées vont dans discovered.
         /// Avec les règles de recherche (étape 46), le laboratoire et l'entraînement avancent ; ce qui se termine va dans finished.
+        /// Avec les règles de l'histoire (étape 48), les chapitres de recherche se terminent et l'invasion se prépare.
         /// </summary>
         public static void AdvanceHours(CampaignState state, int hours, List<BaseProject> completed, FundingRules funding = null,
             List<SoldierRecord> arrived = null, MedicalRules medical = null, List<SoldierRecord> healed = null,
             DiscoveryRules discovery = null, List<DiscoveredAddress> discovered = null, TechnologyRules technology = null,
-            TechnologyResults finished = null)
+            TechnologyResults finished = null, StoryRules story = null)
         {
             if (state == null || hours <= 0)
             {
@@ -129,6 +131,7 @@ namespace DoorToHeaven.Campaign
             CampaignResearch.Progress(state, hours, technology, finished);
             CampaignWorkshop.Progress(state, hours, technology, finished); // étape 47
             CampaignResearch.RefreshGenerators(state);
+            CampaignStory.Progress(state, hours, story); // étape 48, après la recherche
             CampaignFunding.ProcessMonths(state, funding);
         }
 
@@ -174,7 +177,7 @@ namespace DoorToHeaven.Campaign
         /// </summary>
         public static void ApplyMissionResult(CampaignState state, MissionReport report, int durationDays, FundingRules funding = null,
             MedicalRules medical = null, ProgressionRules progression = null, DiscoveryRules discovery = null, MissionRewardRules rewards = null,
-            TechnologyRules technology = null)
+            TechnologyRules technology = null, StoryRules story = null)
         {
             if (state == null || report == null)
             {
@@ -240,6 +243,7 @@ namespace DoorToHeaven.Campaign
             CampaignFunding.RecordMission(state, report.victory, deaths, funding, withdrawn);
             MissionRewards.Apply(state, report, rewards, discovery);
             MissionAssignment.RecordVisit(state, report.destination);
+            CampaignStory.ApplyMission(state, report, story); // étape 48, avant que le temps passe : la flotte peut être retenue au dernier moment
             report.confidenceAfter = state.confidence;
 
             // Les chantiers (et les soins des blessés restés à la base) continuent pendant la mission ;
@@ -248,7 +252,7 @@ namespace DoorToHeaven.Campaign
             var discovered = new List<DiscoveredAddress>();
             var finished = new TechnologyResults();
             AdvanceHours(state, Math.Max(0, durationDays) * BaseConstruction.HoursPerDay, null, funding, null, medical, null, discovery, discovered,
-                technology, finished);
+                technology, finished, story);
             report.finishedProjects ??= new List<string>();
             foreach (ResearchData project in finished.Researched)
             {

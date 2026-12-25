@@ -125,6 +125,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 45 | Porter un soldat à terre jusqu'à la porte | Fait, à valider |
 | 46 | Recherche et entraînement : laboratoire et centre d'entraînement, naquadah et trinium récupérés en mission, 11 projets, équipes de 5 puis 6 soldats | Fait, à valider |
 | 47 | Atelier : 11 fabrications avec le naquadah, le trinium et les armes récupérées, 7 recherches de plus, accessoires, grenade étourdissante, perturbateur contre les super-soldats | Fait, à valider |
+| 48 | Histoire de la campagne : sept chapitres contre le Goa'uld Montu, adresses fixes, jauge d'invasion, journal, victoire et défaite | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -137,7 +138,7 @@ Questions de game design à trancher au fil des étapes :
 
 Elles ne seront pas commencées sans validation du Game Director :
 
-- Adresses de l'histoire et récompenses (demandé le 2026-12-23) : des adresses fixes nécessaires à l'avancement de l'histoire, et des adresses données en récompense de certaines missions (comme un chemin de quête ; un artefact rapporté donne déjà une adresse au hasard, étape 40d). Les super-ordinateurs (étape 35) trouvent déjà des adresses au hasard. Les transmissions du commandement ne sont pas retenues.
+- Adresses de l'histoire (demandé le 2026-12-23) : faites à l'étape 48. Reste, pour les récompenses : des adresses données en récompense de certaines missions (comme un chemin de quête ; un artefact rapporté donne déjà une adresse au hasard, étape 40d). Les super-ordinateurs (étape 35) trouvent déjà des adresses au hasard. Les transmissions du commandement ne sont pas retenues.
 - Atelier (étape 47 faite le 2026-12-25) : équilibrage des prix et des durées après les essais ; modèles 3D propres pour les nouvelles armes (elles reprennent ceux des armes existantes).
 - Recherche d'adresses et soldats (piste, 2026-12-23) : des Scientifiques affectés aux super-ordinateurs pourraient accélérer le calcul.
 - Animation de composition de la porte (demandé le 2026-12-23) : symboles qui s'allument et chevrons qui se verrouillent, ouverture du vortex, puis éventuellement une petite cinématique.
@@ -230,3 +231,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-24 | Porter un soldat à terre, étape 45 : touche 0 pour le prendre ou le poser, 2 cases de moins par action, pas de tir ; il passe la porte avec son porteur ; 484 tests automatiques et 28 tests en mode Play |
 | 2026-12-25 | Recherche et entraînement, étape 46 : laboratoire, centre d'entraînement, naquadah et trinium, 5 recherches et 6 programmes, équipes de 5 puis 6 soldats ; 497 tests automatiques et 30 tests en mode Play |
 | 2026-12-25 | Atelier, étape 47 : fabrication d'équipement (armes au naquadah, gilet et armure au trinium, grenades, accessoires, perturbateur), 7 recherches de plus, réacteur au naquadah ; 506 tests automatiques et 32 tests en mode Play |
+| 2026-12-25 | Histoire de la campagne, étape 48 : 7 chapitres (5 missions à adresse fixe, 2 recherches), jauge d'invasion et compte à rebours, mission finale contre Montu, journal ; 517 tests automatiques et 34 tests en mode Play |

@@ -84,14 +84,14 @@ namespace DoorToHeaven.UI
 
         private void OnEnable()
         {
-            openButton?.onClick.AddListener(Open);
+            openButton?.onClick.AddListener(OpenFromButton);
             closeButton?.onClick.AddListener(Close);
             confirmButton?.onClick.AddListener(Confirm);
         }
 
         private void OnDisable()
         {
-            openButton?.onClick.RemoveListener(Open);
+            openButton?.onClick.RemoveListener(OpenFromButton);
             closeButton?.onClick.RemoveListener(Close);
             confirmButton?.onClick.RemoveListener(Confirm);
         }
@@ -107,6 +107,12 @@ namespace DoorToHeaven.UI
 
         public void Open()
         {
+            Open(null);
+        }
+
+        /// <summary>Ouvre la fenêtre sur cette destination (vide : la dernière choisie).</summary>
+        public void Open(string designation)
+        {
             CampaignState state = CampaignSession.Current;
             if (state == null || settings == null || panel == null || BaseClock.IsBlocked(state))
             {
@@ -119,10 +125,17 @@ namespace DoorToHeaven.UI
             }
             settings.GetGateDestinations(state, available);
             int count = available.Count;
-            selectedIndex = count > 0 ? Mathf.Clamp(selectedIndex, 0, count - 1) : 0;
+            int wanted = string.IsNullOrEmpty(designation) ? -1
+                : available.FindIndex(destination => destination != null && destination.Designation == designation);
+            selectedIndex = wanted >= 0 ? wanted : count > 0 ? Mathf.Clamp(selectedIndex, 0, count - 1) : 0;
             panel.SetActive(true);
             panel.transform.SetAsLastSibling();
             Refresh();
+        }
+
+        private void OpenFromButton()
+        {
+            Open(null);
         }
 
         /// <summary>Ferme la fenêtre et rend au temps sa vitesse d'avant.</summary>
@@ -180,9 +193,12 @@ namespace DoorToHeaven.UI
                 }
                 int index = i;
                 bool selected = i == selectedIndex;
-                string text = selected
-                    ? $"<color={HighlightColor}><b>{destination.Designation}</b> — choisie</color>"
-                    : $"<b>{destination.Designation}</b>";
+                // Mission de l'histoire (étape 48) : signalée, en tête de liste.
+                string text = selected ? $"<color={HighlightColor}><b>{destination.Designation}</b> — choisie</color>" : $"<b>{destination.Designation}</b>";
+                if (CampaignStory.IsStoryDestination(state, settings.StoryRules, destination.Designation))
+                {
+                    text += $"\n<size=16><color={HighlightColor}>HISTOIRE</color></size>";
+                }
                 UiList.AddRow(destinationLines, destinationTemplate, destinationsContent, text, selected ? null : () => Select(index), null);
             }
 
@@ -216,6 +232,10 @@ namespace DoorToHeaven.UI
             if (chosen != null)
             {
                 message = MissionAssignment.FormatBriefing(state, chosen) + "\n\n" + message; // étape 40d : type de mission et environnement
+                if (CampaignStory.IsStoryDestination(state, settings.StoryRules, chosen.Designation))
+                {
+                    message = $"<color={HighlightColor}><b>MISSION DE L'HISTOIRE</b></color>\n" + message; // étape 48
+                }
             }
             SetText(messageLabel, message);
             if (confirmButton != null)

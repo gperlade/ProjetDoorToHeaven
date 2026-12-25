@@ -8,11 +8,13 @@ using DoorToHeaven.Deployment;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Maps;
 using DoorToHeaven.Objectives;
+using DoorToHeaven.UI;
 using DoorToHeaven.Units;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace DoorToHeaven.Tests
 {
@@ -86,6 +88,24 @@ namespace DoorToHeaven.Tests
             CampaignSession.Begin(state);
             CampaignSession.BeginMission(new[] { 1, 2 }, "G2R-604", MissionScene, MissionPlanner.CreatePlan(null, false, seed, type));
             return state;
+        }
+
+        /// <summary>Charge la base (partie d'essai si aucune n'est en cours) et lit les nouvelles, qui bloquent les autres fenêtres.</summary>
+        protected static IEnumerator LoadBase(bool readNews = true)
+        {
+            yield return SceneManager.LoadSceneAsync("Base", LoadSceneMode.Single);
+            yield return null;
+            while (readNews && CampaignSession.Current.storyNews.Count > 0)
+            {
+                ContinueNews();
+            }
+        }
+
+        /// <summary>CONTINUER de la fenêtre des nouvelles (bilan mensuel, histoire, fin de campagne).</summary>
+        protected static void ContinueNews()
+        {
+            Assert.IsTrue(Object.FindAnyObjectByType<FundingReportHud>().IsOpen);
+            GameObject.Find("FundingReportContinueButton").GetComponent<Button>().onClick.Invoke();
         }
 
         protected IEnumerator StartMission(MissionType type, int seed, int threatLevel = 1)

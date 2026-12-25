@@ -645,7 +645,7 @@ Vision d'ensemble et étapes : DevelopmentPlan.md, Phase 8.
 - **Confiance du gouvernement** (0 à 100 %, 60 % au départ) : financement du mois = financement de base × confiance. Elle monte avec les victoires (+5), baisse avec les défaites (−10) et chaque soldat perdu (−3). Elle change dès la fin de la mission.
 - **Dépenses** du bilan : entretien de chaque salle construite (même désactivée ; une salle en chantier ne coûte rien) et solde de chaque soldat vivant.
 - **Fenêtre « BILAN MENSUEL »** : missions du mois, confiance, financement, entretien détaillé par type de salle, solde des soldats, bilan du mois (vert ou rouge), budget avant → après. Le temps se met en pause et reste arrêté tant qu'elle n'est pas fermée (CONTINUER). Un bilan tombé pendant une mission s'affiche au retour à la base.
-- **Budget négatif** : permis, mais plus rien ne se construit (budget insuffisant). Le budget s'affiche en rouge et le bilan prévient. **Deux bilans négatifs d'affilée** : le gouvernement met fin au programme, la campagne est perdue (fenêtre « CAMPAGNE PERDUE », retour au menu principal ; la sauvegarde perdue rouvre cette fenêtre). Un bilan positif remet le compte à zéro.
+- **Budget négatif** : permis, mais plus rien ne se construit (budget insuffisant). Le budget s'affiche en rouge et le bilan prévient. **Deux bilans négatifs d'affilée** : le gouvernement met fin au programme, la campagne est perdue (depuis l'étape 48, l'invasion peut aussi la faire perdre ; fenêtre « CAMPAGNE PERDUE », retour au menu principal ; la sauvegarde perdue rouvre cette fenêtre). Un bilan positif remet le compte à zéro.
 - Pas de récompense directe de mission pour l'instant : elles viendront avec les missions.
 - Affichage en haut à gauche, sous les lits : « Confiance du gouvernement : 60 % » et « Prochain financement : 1 février 2027 ». La fiche d'une salle indique son entretien mensuel.
 - Valeurs proposées (modifiables : `CampaignSettings.asset` pour le financement, la confiance, la solde et le nombre de bilans négatifs ; fiches `Assets/Data/Rooms` pour l'entretien) :
@@ -1030,6 +1030,46 @@ L'arme étudiée est démontée : elle quitte le stock. La liste du laboratoire 
 - L'armurerie ne montre que ce qui est en vente, en stock ou porté : le reste apparaît quand il a été fabriqué.
 - Valeurs modifiables : une fiche par fabrication dans `Assets/Data/Workshop`, objets dans `Assets/Data/Items`, armures dans `Assets/Data/Armors`, armes dans `Assets/Data/Weapons`.
 
+### Histoire de la campagne (étape 48, mis en place le 2026-12-25 ; à valider)
+
+Décidé par le développeur pendant sa session autonome. Jusqu'ici, la campagne n'avait pas de fin. Comme dans XCOM, elle a maintenant un ennemi, un but et une menace qui monte. Les noms et les textes sont inventés : aucun personnage de la série n'est repris.
+
+**L'adversaire** : **Montu**, un Goa'uld qui se fait passer pour un dieu de la guerre et prépare l'invasion de la Terre.
+
+**Les sept chapitres**
+
+| Chapitre | But | Condition | Effet une fois accompli |
+|---|---|---|---|
+| 1. Le rebelle | Mission de sauvetage sur G6S-204 (camp jaffa) | — | le prisonnier, toujours un Jaffa, rejoint la base |
+| 2. Le métal des dieux | Recherche « Étude du naquadah » | un laboratoire | — |
+| 3. Le dépôt | Mission de sabotage sur G7M-418 | menace 3 au moins | −3 crans d'invasion |
+| 4. Les archives du temple | Mission de récupération sur G2T-957 | menace 4 au moins | −1 cran |
+| 5. Le cristal | Recherche « Cristal de données » (40 000 $, 4 naquadah, 7 j) | — | — |
+| 6. Le chantier naval | Mission de sabotage sur G9V-302, garde renforcée | menace 6 au moins | −4 crans |
+| 7. Le dieu de la guerre | Mission d'élimination sur G8Z-711 : Montu et ses super-soldats | menace 8 | **campagne gagnée** |
+
+- Une mission de l'histoire a une adresse fixe, en tête de la liste de la porte avec la mention **HISTOIRE**. Son type et son lieu ne changent pas. Après un échec, l'adresse reste : la mission se retente. Une fois le chapitre accompli, l'adresse disparaît.
+- « Menace au moins » : si la campagne est encore facile, la mission est jouée au niveau indiqué. Se presser est donc possible, mais risqué.
+- Chaque chapitre s'annonce par une fenêtre à la base. Le temps reste arrêté jusqu'à **CONTINUER**.
+- Le bandeau en haut de la base montre l'objectif du moment et la jauge d'invasion. **JOURNAL** ouvre la liste des chapitres, avec leurs textes et un bouton qui mène à la porte ou au laboratoire.
+
+**L'invasion**
+
+- Jauge de 12 crans, visible dès le départ. Elle gagne 1 cran tous les 8 jours : elle est pleine en trois mois environ si le joueur ne fait rien.
+- Une mission de **sabotage** réussie, même ordinaire, retire 1 cran. Les chapitres 3, 4 et 6 en retirent davantage.
+- Jauge pleine : la flotte part dans **20 jours**. Le bandeau passe au rouge et un message prévient. Retirer un cran, même à ce moment-là, arrête le compte à rebours.
+- Compte à rebours écoulé : la Terre est envahie, la campagne est perdue.
+
+**Fin de la campagne**
+
+- **Gagnée** : Montu vaincu. La fenêtre donne la durée, les missions, les ennemis éliminés, les soldats en vie et les morts au combat, puis retour au menu principal.
+- **Perdue** : invasion, ou deux bilans négatifs d'affilée (voir Budget).
+- La liste des sauvegardes signale les campagnes terminées.
+
+**Montu** : 12 PV, visée 70, bouclier personnel de 12 points, lance d'officier, frappe au contact 4 à 6, onde de choc, +10 en visée aux ennemis proches, insensible au zat. Il laisse 10 naquadah et 5 trinium.
+
+- Valeurs modifiables : une fiche par chapitre dans `Assets/Data/Story` ; rythme de l'invasion dans `CampaignSettings.asset`.
+
 ## Types d'ennemis (étape 38, mis en place le 2026-12-24 ; valeurs à ajuster après les essais)
 
 Le garde devient le **guerrier jaffa** ; cinq autres types d'ennemis s'y ajoutent. En attendant leurs modèles 3D, tous utilisent le modèle humanoïde du garde, avec une teinte et une taille propres à leur type (provisoire).
@@ -1338,7 +1378,7 @@ Choix du Game Director (2026-12-24) : la difficulté suit la progression de la c
 
 ## À définir
 
-- Univers et narration.
+- Univers et narration : première trame en place (étape 48) ; textes, noms et rythme à revoir avec le Game Director.
 - Couvertures avancées, intelligence artificielle, base : étapes ultérieures.
 - Modèles 3D des types d'ennemis (étape suivante, avec le guidage du développeur) ; valeurs des types d'ennemis après les essais de l'étape 38.
 - Arbres des compétences : à revoir avec le Game Director (noms, valeurs, équilibrage) après les essais de l'étape 37 ; icônes des compétences et des bonus.

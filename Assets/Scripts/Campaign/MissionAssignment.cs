@@ -33,7 +33,7 @@ namespace DoorToHeaven.Campaign
                 return MissionType.Elimination; // la carte de test n'a ni porte ni objectif
             }
             int visits = GetVisits(state, destination.Designation);
-            if (visits == 0 && destination is GateDestination fixedDestination)
+            if (destination is GateDestination fixedDestination && (visits == 0 || fixedDestination.IsStoryMission))
             {
                 return fixedDestination.FirstMission;
             }

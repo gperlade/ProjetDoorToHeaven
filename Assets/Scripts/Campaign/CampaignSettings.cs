@@ -123,6 +123,20 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Nombre de Scientifiques comptés au plus.")]
         [SerializeField, Range(0, 20)] private int maxResearchers = 5;
 
+        [Header("Histoire (étape 48)")]
+        [Tooltip("Chapitres de l'histoire, dans l'ordre (Assets/Data/Story). Le dernier gagne la campagne. Liste vide : campagne sans fin.")]
+        [SerializeField] private StoryChapterData[] storyChapters = Array.Empty<StoryChapterData>();
+        [Tooltip("Texte de la fenêtre CAMPAGNE GAGNÉE.")]
+        [SerializeField, TextArea(4, 10)] private string storyEpilogue = string.Empty;
+        [Tooltip("Les préparatifs de l'invasion avancent d'un cran tous les X jours.")]
+        [SerializeField, Min(1)] private int invasionDaysPerSegment = 8;
+        [Tooltip("Nombre de crans avant que la flotte soit prête.")]
+        [SerializeField, Range(4, 20)] private int invasionSegments = 12;
+        [Tooltip("Jours entre « la flotte est prête » et son départ (campagne perdue).")]
+        [SerializeField, Min(1)] private int invasionCountdownDays = 20;
+        [Tooltip("Crans retirés par une mission de sabotage ordinaire réussie.")]
+        [SerializeField, Range(0, 6)] private int sabotageInvasionReduction = 1;
+
         [Header("Missions")]
         [Tooltip("Jours qui passent pendant une mission.")]
         [SerializeField, Min(0)] private int missionDurationDays = 1;
@@ -197,6 +211,23 @@ namespace DoorToHeaven.Campaign
             technologyRules = null;
         }
 
+        private StoryRules storyRules;
+
+        /// <summary>Règles de l'histoire et de l'invasion (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
+        public StoryRules StoryRules => storyRules ??= new StoryRules(storyChapters, invasionDaysPerSegment, invasionSegments, invasionCountdownDays,
+            sabotageInvasionReduction, storyEpilogue);
+
+        public StoryChapterData[] StoryChapters => storyChapters;
+
+        /// <summary>Outils d'éditeur, tests : chapitres et texte de la victoire.</summary>
+        public void SetStory(StoryChapterData[] chapters, string epilogue)
+        {
+            storyChapters = chapters ?? Array.Empty<StoryChapterData>();
+            storyEpilogue = epilogue ?? string.Empty;
+            storyRules = null;
+            discoveryRules = null; // les adresses de l'histoire ne sont jamais tirées au hasard
+        }
+
         private TechnologyRules technologyRules;
 
         public ResearchData[] ResearchProjects => researchProjects;
@@ -221,7 +252,21 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Règles de la découverte des adresses (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
         public DiscoveryRules DiscoveryRules => discoveryRules ??= new DiscoveryRules(hoursPerAddress, FindRoom, discoveryEnvironments,
-            discoveryDetails, destinations);
+            discoveryDetails, GetKnownDestinations());
+
+        /// <summary>Destinations fixes et adresses de l'histoire : une adresse découverte n'en reprend aucune.</summary>
+        private List<IGateDestination> GetKnownDestinations()
+        {
+            var known = new List<IGateDestination>(destinations);
+            foreach (StoryChapterData chapter in storyChapters)
+            {
+                if (chapter != null && chapter.IsMission)
+                {
+                    known.Add(chapter.Destination);
+                }
+            }
+            return known;
+        }
 
         public ProgressionSettings Progression => progression;
 
@@ -289,12 +334,17 @@ namespace DoorToHeaven.Campaign
         public bool ShowTestDestination => showTestDestination && testDestination != null;
 
         /// <summary>
-        /// Destinations proposées par la porte : les destinations fixes, les adresses découvertes, puis la mission de test
-        /// (si elle est proposée).
+        /// Destinations proposées par la porte : la mission de l'histoire (étape 48), les destinations fixes, les adresses découvertes,
+        /// puis la mission de test (si elle est proposée).
         /// </summary>
         public void GetGateDestinations(CampaignState state, System.Collections.Generic.List<IGateDestination> result)
         {
             CampaignDiscovery.GetAvailableDestinations(destinations, state, result);
+            GateDestination story = CampaignStory.GetDestination(state, StoryRules);
+            if (story != null)
+            {
+                result.Insert(0, story);
+            }
             if (ShowTestDestination)
             {
                 result.Add(testDestination);
@@ -377,6 +427,7 @@ namespace DoorToHeaven.Campaign
             discoveryRules = null;
             progressionRules = null;
             technologyRules = null;
+            storyRules = null;
         }
 
         /// <summary>Outils d'éditeur : classes des candidats au recrutement.</summary>

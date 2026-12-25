@@ -47,6 +47,8 @@ namespace DoorToHeaven.Campaign
         public int campaignId;
         public bool ironman;
         public bool campaignLost;
+        /// <summary>Campagne gagnée (étape 48).</summary>
+        public bool campaignWon;
         /// <summary>« Base » ou « En mission : G3X-219 ».</summary>
         public string location = string.Empty;
         /// <summary>Date dans le jeu, déjà mise en forme (« 4 janvier 2027 — 8 h 00 »).</summary>
@@ -102,7 +104,7 @@ namespace DoorToHeaven.Campaign
         /// <summary>Sauvegarde manuelle : pas en Ironman, ni en pleine mission (le combat lui-même n'est pas sauvegardé).</summary>
         public static bool CanSaveManually(CampaignState state)
         {
-            return state != null && !state.ironman && !state.missionInProgress && !state.campaignLost;
+            return state != null && !state.ironman && !state.missionInProgress && !state.IsCampaignOver;
         }
 
         /// <summary>Chargement depuis une partie en cours : pas en Ironman.</summary>
@@ -179,6 +181,10 @@ namespace DoorToHeaven.Campaign
             {
                 text += " · Campagne perdue";
             }
+            if (header.campaignWon)
+            {
+                text += " · Campagne gagnée";
+            }
             text += " · " + header.location + " · " + header.gameDate + " · " + CampaignRules.FormatBudget(header.budget)
                 + " · " + header.soldiers + " soldat" + (header.soldiers > 1 ? "s" : string.Empty);
             return text;
@@ -202,6 +208,7 @@ namespace DoorToHeaven.Campaign
             header.campaignId = state.campaignId;
             header.ironman = state.ironman;
             header.campaignLost = state.campaignLost;
+            header.campaignWon = state.campaignWon;
             header.location = FormatLocation(state);
             header.gameDate = CampaignRules.FormatDate(state.CurrentDate) + " — " + CampaignRules.FormatTime(state.CurrentDate);
             header.budget = state.budget;

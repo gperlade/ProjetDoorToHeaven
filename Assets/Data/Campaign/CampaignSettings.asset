@@ -79,6 +79,7 @@ MonoBehaviour:
   noBedSlowdown: 2
   progression: {fileID: 11400000, guid: 5d9ce5c2fd1f86c4e9c29f4fb4e0a0e8, type: 2}
   researchProjects:
+  - {fileID: 11400000, guid: e31366b0497928d4cb7cc5e273be3e53, type: 2}
   - {fileID: 11400000, guid: 0dc9b28c3dd266b4f9c52a7245918717, type: 2}
   - {fileID: 11400000, guid: a097dab012f051a45b45711719205b19, type: 2}
   - {fileID: 11400000, guid: da076cf0e48cb564e8a678927b4c04b3, type: 2}
@@ -100,6 +101,19 @@ MonoBehaviour:
   researcherClass: {fileID: 11400000, guid: 860ea5c8f6be59a49a6cadc3b585f56d, type: 2}
   researcherBonusPercent: 10
   maxResearchers: 5
+  storyChapters:
+  - {fileID: 11400000, guid: 811d092d98dd11745ace8920c1b97b3d, type: 2}
+  - {fileID: 11400000, guid: 80f8068ff9fb20f43acc15d67439f85f, type: 2}
+  - {fileID: 11400000, guid: 47db7ff8796c92540bab2486e399d178, type: 2}
+  - {fileID: 11400000, guid: 49df22796278366468e2e7d550439f9b, type: 2}
+  - {fileID: 11400000, guid: 4e99492c722e8e542b21cb180a311af9, type: 2}
+  - {fileID: 11400000, guid: b3f4ce8caf5b31743a92a85d40d30a2c, type: 2}
+  - {fileID: 11400000, guid: 4729c4b8cb63bc344850fd33ea07bf0a, type: 2}
+  storyEpilogue: "Montu est mort au milieu de sa forteresse, et ses fid\xE8les ont vu qu'un dieu pouvait saigner. Priv\xE9e de ma\xEEtre, sa flotte s'est dispers\xE9e. Des guerriers jaffas d\xE9posent leurs lances devant notre porte et demandent asile.\n\nLa Terre ne saura jamais ce qui a failli lui arriver. Mais ici, sous la montagne, on sait qui l'a sauv\xE9e."
+  invasionDaysPerSegment: 8
+  invasionSegments: 12
+  invasionCountdownDays: 20
+  sabotageInvasionReduction: 1
   missionDurationDays: 1
   missionSquadSize: 4
   daysPerThreatLevel: 30

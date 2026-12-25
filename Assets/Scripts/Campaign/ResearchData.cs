@@ -77,6 +77,8 @@ namespace DoorToHeaven.Campaign
         [SerializeField, Range(0, 5)] private int requiredRank;
         [Tooltip("Type d'ennemi à avoir éliminé, zone sécurisée, pour l'étudier (vide : aucun).")]
         [SerializeField] private EnemyTypeData requiredEnemy;
+        [Tooltip("Chapitres de l'histoire à accomplir avant que ce projet apparaisse (0 : visible dès le début).")]
+        [SerializeField, Min(0)] private int requiredChapters;
 
         [Header("Effets")]
         [SerializeField] private ResearchEffect[] effects = Array.Empty<ResearchEffect>();
@@ -95,6 +97,7 @@ namespace DoorToHeaven.Campaign
         public WeaponData Sample => sample;
         public int RequiredRank => requiredRank;
         public EnemyTypeData RequiredEnemy => requiredEnemy;
+        public int RequiredChapters => requiredChapters;
         public IReadOnlyList<ResearchData> Prerequisites => prerequisites ?? Array.Empty<ResearchData>();
         public IReadOnlyList<ResearchEffect> Effects => effects ?? Array.Empty<ResearchEffect>();
         public IReadOnlyList<SkillModifier> SquadModifiers => squadModifiers ?? Array.Empty<SkillModifier>();
@@ -124,6 +127,12 @@ namespace DoorToHeaven.Campaign
         public void SetRequiredEnemy(EnemyTypeData enemy)
         {
             requiredEnemy = enemy;
+        }
+
+        /// <summary>Outils d'éditeur et tests : projet caché jusqu'à un chapitre de l'histoire.</summary>
+        public void SetRequiredChapters(int chapters)
+        {
+            requiredChapters = Mathf.Max(0, chapters);
         }
 
         /// <summary>Outils d'éditeur et tests : effets.</summary>

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8060792a0a43d854697fd59189715625, type: 3}
+  m_Name: Chapter_5_Crystal
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.StoryChapterData
+  title: Le cristal
+  briefing: "Le cristal est intact, mais son contenu est prot\xE9g\xE9. Nos arch\xE9ologues reconnaissent la langue ; nos scientifiques, la m\xE9thode de chiffrement. Ensemble, ils pensent pouvoir l'ouvrir.\n\nLe laboratoire attend vos ordres. Chaque jour compte : l\xE0-haut, les chantiers de Montu tournent sans arr\xEAt."
+  goal: "terminer la recherche \xAB Cristal de donn\xE9es \xBB au laboratoire."
+  destination: {fileID: 0}
+  minThreatLevel: 1
+  siteGuards: []
+  site: 0
+  captiveClassId: 
+  research: {fileID: 11400000, guid: e31366b0497928d4cb7cc5e273be3e53, type: 2}
+  invasionReduction: 0

@@ -1,0 +1,117 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using DoorToHeaven.BaseManagement;
+
+namespace DoorToHeaven.Campaign
+{
+    /// <summary>Textes de l'histoire (étape 48), logique pure et testée : nouvelles, but en cours, invasion, fin de campagne.</summary>
+    public static class StoryText
+    {
+        /// <summary>« CHAPITRE 2 — LE MÉTAL DES DIEUX ».</summary>
+        public static string FormatTitle(int index, StoryChapterData chapter)
+        {
+            return chapter == null ? string.Empty : $"CHAPITRE {index + 1} — {chapter.Title.ToUpperInvariant()}";
+        }
+
+        public static string FormatNewsTitle(StoryNews news, StoryRules rules)
+        {
+            return news.type == StoryNewsType.FleetReady ? "LA FLOTTE D'INVASION EST PRÊTE" : FormatTitle(news.chapter, GetChapter(news, rules));
+        }
+
+        public static string FormatNewsBody(StoryNews news, CampaignState state, StoryRules rules)
+        {
+            if (news.type == StoryNewsType.FleetReady)
+            {
+                return "Les vaisseaux de l'ennemi sont terminés. Il ne leur reste qu'à embarquer leurs troupes : ils partiront pour la Terre dans "
+                    + $"<b>{FormatCountdown(state)}</b>.\n\n"
+                    + "Pour les arrêter, faites reculer leurs préparatifs avant cette date : accomplissez l'objectif en cours, "
+                    + "ou réussissez une mission de sabotage.\n\nSi la flotte part, la campagne est perdue.";
+            }
+            StoryChapterData chapter = GetChapter(news, rules);
+            return chapter == null ? string.Empty : $"{chapter.Briefing}\n\n<b>Objectif :</b> {chapter.Goal}";
+        }
+
+        private static StoryChapterData GetChapter(StoryNews news, StoryRules rules)
+        {
+            return rules != null && news.chapter >= 0 && news.chapter < rules.Chapters.Count ? rules.Chapters[news.chapter] : null;
+        }
+
+        /// <summary>But du chapitre en cours : « Objectif : … ».</summary>
+        public static string FormatGoal(CampaignState state, StoryRules rules)
+        {
+            StoryChapterData chapter = CampaignStory.GetCurrent(state, rules);
+            return chapter != null ? "Objectif : " + chapter.Goal : string.Empty;
+        }
+
+        /// <summary>« INVASION DE LA TERRE », ou « LA FLOTTE PART DANS 12 j 4 h ».</summary>
+        public static string FormatInvasionTitle(CampaignState state)
+        {
+            return state != null && state.invasionCountdown > 0 ? $"LA FLOTTE PART DANS {FormatCountdown(state)}" : "PRÉPARATIFS DE L'INVASION";
+        }
+
+        /// <summary>« Préparatifs de l'invasion : 3 / 12 », ou le délai avant le départ.</summary>
+        public static string FormatInvasion(CampaignState state, StoryRules rules)
+        {
+            return state != null && state.invasionCountdown > 0
+                ? $"La flotte part dans {FormatCountdown(state)}"
+                : $"Préparatifs de l'invasion : {CampaignStory.GetSegments(state, rules)} / {rules.SegmentCount}";
+        }
+
+        private static string FormatCountdown(CampaignState state)
+        {
+            return CampaignMedical.FormatDuration(state.invasionCountdown);
+        }
+
+        /// <summary>Lignes du rapport de mission : chapitre accompli, invasion retardée (vide si rien n'a changé).</summary>
+        public static string FormatReport(MissionReport report)
+        {
+            var lines = new List<string>();
+            if (!string.IsNullOrEmpty(report?.storyChapter))
+            {
+                lines.Add($"<b>Mission de l'histoire accomplie : « {report.storyChapter} »</b>");
+            }
+            if (report != null && report.invasionReduced > 0)
+            {
+                lines.Add($"Préparatifs de l'invasion : −{report.invasionReduced}{(report.fleetDelayed ? " — la flotte ne part plus" : string.Empty)}");
+            }
+            return string.Join("\n", lines);
+        }
+
+        /// <summary>Texte de la fenêtre CAMPAGNE GAGNÉE : la fin de l'histoire et le bilan de la campagne.</summary>
+        public static string FormatVictory(CampaignState state, StoryRules rules)
+        {
+            return $"{(rules != null ? rules.Epilogue : string.Empty)}\n\n{FormatStatistics(state)}".TrimStart('\n');
+        }
+
+        /// <summary>Texte de la fenêtre CAMPAGNE PERDUE quand la flotte est partie.</summary>
+        public static string FormatInvasionDefeat(CampaignState state)
+        {
+            return "La flotte est partie. Ses vaisseaux ont franchi l'orbite de la Lune en quelques heures, et la porte des étoiles est "
+                + $"tombée aux mains des Jaffas. Il n'y a plus personne pour répondre aux appels de la base.\n\n{FormatStatistics(state)}";
+        }
+
+        /// <summary>Bilan de la campagne : durée, missions, ennemis éliminés, morts au combat.</summary>
+        public static string FormatStatistics(CampaignState state)
+        {
+            int kills = 0;
+            var fallen = new List<string>();
+            foreach (SoldierRecord soldier in state.soldiers)
+            {
+                kills += Math.Max(0, soldier.kills);
+                if (!soldier.IsAlive)
+                {
+                    fallen.Add(soldier.name);
+                }
+            }
+            var builder = new StringBuilder();
+            builder.Append($"Durée de la campagne : {state.day} jour{(state.day > 1 ? "s" : string.Empty)}");
+            builder.Append($"\nMissions réussies : {state.missionsWon} — échouées : {state.missionsLost}");
+            builder.Append($"\nEnnemis éliminés : {kills}");
+            builder.Append($"\nSoldats en vie : {state.LivingSoldierCount}");
+            builder.Append(fallen.Count == 0 ? "\nAucun mort au combat"
+                : $"\nMorts au combat ({fallen.Count}) : {string.Join(", ", fallen)}");
+            return builder.ToString();
+        }
+    }
+}

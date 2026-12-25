@@ -858,6 +858,18 @@ Changements :
 - **Sauvegardes plus anciennes** : elles se chargent avec une file vide et aucun ennemi noté.
 - **Tests** : `WorkshopTests` (EditMode, 9) et `WorkshopPlayModeTests` (mode Play, 2).
 
+### Étape 48 : histoire de la campagne
+
+- **`Campaign/StoryChapterData`** (ScriptableObject, un fichier par chapitre dans `Assets/Data/Story`) : titre, texte, but, puis soit une destination (mission), soit une recherche. Une mission peut imposer un niveau de menace minimal, un lieu, une garde et la classe du prisonnier. Ajouter un chapitre : créer la fiche et la glisser dans la liste *Story Chapters* de `CampaignSettings`, dans l'ordre voulu.
+- **`Campaign/CampaignStory`** (logique pure) : chapitre en cours, avancement après une mission ou une recherche, jauge d'invasion, compte à rebours, nouvelles à lire (`CampaignState.storyNews`). **`StoryRules`** regroupe les réglages lus dans `CampaignSettings`. **`Campaign/StoryText`** : tous les textes.
+- **Mission de l'histoire** : `CampaignStory.PreparePlan` complète le `MissionPlan` au lancement (lieu, garde, prisonnier, menace minimale), puis `MissionMapBuilder` l'applique par `MissionMapRules.ApplyStory`. Les missions ordinaires passent par le même chemin, sans ces champs.
+- **Fin de campagne** : `CampaignState.IsCampaignOver` (gagnée ou perdue) remplace le seul test de la défaite ; `lossReason` garde la cause. `BaseClock` est bloqué tant qu'une nouvelle n'est pas lue.
+- **Ennemi unique** : `EnemyTypeData.IsUnique` retire la lettre du nom et empêche le tirage au hasard.
+- **Recherche cachée** : `ResearchData.RequiredChapters` ; `TechnologyHud` ne liste pas un projet dont le chapitre n'est pas atteint.
+- **`UI/StoryHud`** : bandeau et journal. Les nouvelles s'affichent dans `FundingReportHud`, l'un après l'autre avec les bilans. **`Editor/StoryBuilder`** crée les fichiers manquants et dessine l'interface.
+- **Sauvegardes plus anciennes** : `EnsureStory` y démarre l'histoire au chapitre 1, jauge à zéro.
+- **Tests** : `StoryTests` (EditMode, 11) et `StoryPlayModeTests` (mode Play, 2 : premier chapitre joué depuis la porte, mission finale avec Montu).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

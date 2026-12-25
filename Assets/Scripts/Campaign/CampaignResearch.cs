@@ -19,7 +19,9 @@ namespace DoorToHeaven.Campaign
         NotEnoughBudget = 8,
         NotEnoughMaterials = 9,
         /// <summary>Un type d'ennemi à étudier n'a pas encore été vaincu (étape 47).</summary>
-        EnemyNotDefeated = 10
+        EnemyNotDefeated = 10,
+        /// <summary>Projet de l'histoire pas encore révélé (étape 48) : il n'est pas affiché.</summary>
+        Hidden = 11
     }
 
     /// <summary>
@@ -206,6 +208,10 @@ namespace DoorToHeaven.Campaign
             if (IsCompleted(state, project))
             {
                 return ResearchCheck.Completed;
+            }
+            if (state.storyChapter < project.RequiredChapters)
+            {
+                return ResearchCheck.Hidden;
             }
             if (GetActive(state, project.Branch, rules) == project)
             {

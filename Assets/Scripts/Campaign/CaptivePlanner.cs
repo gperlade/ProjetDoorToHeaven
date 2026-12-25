@@ -16,9 +16,22 @@ namespace DoorToHeaven.Campaign
         /// <summary>Chance que le prisonnier soit un Jaffa rebelle.</summary>
         public const float JaffaChance = 0.5f;
 
-        /// <summary>Classe du prisonnier parmi celles du jeu (null si la liste est vide).</summary>
-        public static SoldierClassData ChooseClass(IReadOnlyList<SoldierClassData> classes, int seed)
+        /// <summary>
+        /// Classe du prisonnier parmi celles du jeu (null si la liste est vide). wantedClassId : classe imposée par une mission
+        /// de l'histoire (étape 48) ; vide ou inconnue : tirée au hasard.
+        /// </summary>
+        public static SoldierClassData ChooseClass(IReadOnlyList<SoldierClassData> classes, int seed, string wantedClassId = "")
         {
+            if (!string.IsNullOrEmpty(wantedClassId))
+            {
+                foreach (SoldierClassData classData in classes ?? Array.Empty<SoldierClassData>())
+                {
+                    if (classData != null && CampaignSettings.GetClassId(classData) == wantedClassId)
+                    {
+                        return classData;
+                    }
+                }
+            }
             var random = new MapRandom(unchecked(seed * 37 + 11));
             bool wantsJaffa = random.Chance(JaffaChance);
             var options = new List<SoldierClassData>();

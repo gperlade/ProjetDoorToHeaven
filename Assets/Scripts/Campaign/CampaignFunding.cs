@@ -127,7 +127,7 @@ namespace DoorToHeaven.Campaign
         /// </summary>
         public static int ProcessMonths(CampaignState state, FundingRules rules)
         {
-            if (state == null || rules == null || state.campaignLost)
+            if (state == null || rules == null || state.IsCampaignOver)
             {
                 return 0;
             }

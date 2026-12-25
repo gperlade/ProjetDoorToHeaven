@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63f2b199d72fe734b97d7721d4314d03, type: 3}
+  m_Name: Destination_G6S-204
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.GateDestination
+  designation: G6S-204
+  description: "For\xEAt temp\xE9r\xE9e. Un camp jaffa, o\xF9 un prisonnier est interrog\xE9."
+  address: 090000001500000023000000040000001b0000000d000000i
+  sceneName: 
+  testMap: 0
+  firstMission: 2
+  storyMission: 1

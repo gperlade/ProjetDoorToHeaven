@@ -1,0 +1,236 @@
+using System;
+using System.Collections.Generic;
+using DoorToHeaven.BaseManagement;
+using DoorToHeaven.Maps;
+
+namespace DoorToHeaven.Campaign
+{
+    /// <summary>Nouvelle de l'histoire à lire à la base. L'ordre est sauvegardé : ne jamais renuméroter.</summary>
+    public enum StoryNewsType
+    {
+        /// <summary>Un chapitre commence (chapter : son numéro dans la liste).</summary>
+        Chapter = 0,
+        /// <summary>La flotte d'invasion est prête : le compte à rebours commence.</summary>
+        FleetReady = 1
+    }
+
+    /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
+    [Serializable]
+    public sealed class StoryNews
+    {
+        public StoryNewsType type;
+        public int chapter;
+    }
+
+    /// <summary>Pourquoi la campagne est perdue. L'ordre est sauvegardé : ne jamais renuméroter.</summary>
+    public enum CampaignLossReason
+    {
+        /// <summary>Trop de bilans négatifs : le gouvernement arrête le programme.</summary>
+        Funding = 0,
+        /// <summary>La flotte est partie : la Terre est envahie (étape 48).</summary>
+        Invasion = 1
+    }
+
+    /// <summary>Règles de l'histoire (créées par CampaignSettings.StoryRules) : chapitres et préparatifs de l'invasion.</summary>
+    public sealed class StoryRules
+    {
+        public StoryRules(IReadOnlyList<StoryChapterData> chapters, int daysPerSegment, int segmentCount, int countdownDays,
+            int sabotageReduction, string epilogue = "")
+        {
+            var known = new List<StoryChapterData>();
+            foreach (StoryChapterData chapter in chapters ?? Array.Empty<StoryChapterData>())
+            {
+                if (chapter != null && (chapter.IsMission || chapter.Research != null))
+                {
+                    known.Add(chapter);
+                }
+            }
+            Chapters = known;
+            HoursPerSegment = Math.Max(1, daysPerSegment) * BaseConstruction.HoursPerDay;
+            SegmentCount = Math.Max(1, segmentCount);
+            CountdownHours = Math.Max(1, countdownDays) * BaseConstruction.HoursPerDay;
+            SabotageReduction = Math.Max(0, sabotageReduction);
+            Epilogue = epilogue ?? string.Empty;
+        }
+
+        public IReadOnlyList<StoryChapterData> Chapters { get; }
+        /// <summary>Temps pour un cran des préparatifs.</summary>
+        public int HoursPerSegment { get; }
+        /// <summary>Nombre de crans avant que la flotte soit prête.</summary>
+        public int SegmentCount { get; }
+        /// <summary>Délai entre « la flotte est prête » et son départ (campagne perdue).</summary>
+        public int CountdownHours { get; }
+        /// <summary>Crans retirés par une mission de sabotage ordinaire réussie.</summary>
+        public int SabotageReduction { get; }
+        /// <summary>Texte de la victoire.</summary>
+        public string Epilogue { get; }
+    }
+
+    /// <summary>
+    /// Histoire de la campagne (étape 48), logique pure et testable. Comme dans XCOM : une suite d'objectifs mène à la mission finale,
+    /// pendant que l'ennemi avance vers la fin du monde. Les préparatifs de l'invasion montent d'un cran tous les quelques jours ;
+    /// un chapitre accompli ou un sabotage les fait reculer. Quand la jauge est pleine, la flotte part après un dernier délai :
+    /// si rien ne l'a retardée, la campagne est perdue. Le dernier chapitre accompli gagne la campagne.
+    /// </summary>
+    public static class CampaignStory
+    {
+        // ------------------------------------------------------------------
+        // Chapitres
+        // ------------------------------------------------------------------
+
+        /// <summary>Une seule fois par partie (nouvelle partie, ou sauvegarde d'avant l'étape 48) : le premier chapitre commence.</summary>
+        public static void EnsureStory(CampaignState state, StoryRules rules)
+        {
+            if (state == null || rules == null || rules.Chapters.Count == 0)
+            {
+                return;
+            }
+            state.storyNews ??= new List<StoryNews>();
+            if (!state.storyInitialized)
+            {
+                state.storyInitialized = true;
+                state.storyChapter = 0;
+                state.storyNews.Add(new StoryNews { type = StoryNewsType.Chapter, chapter = 0 });
+            }
+            CompleteResearchChapters(state, rules);
+        }
+
+        /// <summary>Chapitre en cours (null : pas d'histoire, ou histoire terminée).</summary>
+        public static StoryChapterData GetCurrent(CampaignState state, StoryRules rules)
+        {
+            return state != null && rules != null && state.storyInitialized && state.storyChapter >= 0 && state.storyChapter < rules.Chapters.Count
+                ? rules.Chapters[state.storyChapter]
+                : null;
+        }
+
+        /// <summary>Destination de la mission de l'histoire en cours (null : le chapitre est une recherche, ou aucun chapitre).</summary>
+        public static GateDestination GetDestination(CampaignState state, StoryRules rules)
+        {
+            StoryChapterData chapter = GetCurrent(state, rules);
+            return chapter != null ? chapter.Destination : null;
+        }
+
+        /// <summary>Vrai si cette adresse est celle de la mission de l'histoire en cours.</summary>
+        public static bool IsStoryDestination(CampaignState state, StoryRules rules, string designation)
+        {
+            GateDestination destination = GetDestination(state, rules);
+            return destination != null && !string.IsNullOrEmpty(designation) && destination.Designation == designation;
+        }
+
+        /// <summary>Complète la mission de l'histoire avant le départ : ennemis au moins aussi forts que prévu, garde du site, site, prisonnier.</summary>
+        public static void PreparePlan(CampaignState state, StoryRules rules, IGateDestination destination, MissionPlan plan)
+        {
+            if (plan == null || destination == null || !IsStoryDestination(state, rules, destination.Designation))
+            {
+                return;
+            }
+            StoryChapterData chapter = GetCurrent(state, rules);
+            plan.threatLevel = Math.Max(plan.threatLevel, chapter.MinThreatLevel);
+            plan.site = chapter.Site;
+            plan.siteGuards = (string[])chapter.SiteGuards.Clone();
+            plan.captiveClassId = chapter.CaptiveClassId;
+        }
+
+        /// <summary>
+        /// Retour de mission : la mission de l'histoire réussie termine son chapitre ; un sabotage ordinaire réussi retarde l'invasion.
+        /// Le bilan garde ce qui a changé, pour le rapport de mission.
+        /// </summary>
+        public static void ApplyMission(CampaignState state, MissionReport report, StoryRules rules)
+        {
+            if (state == null || report == null || rules == null || !report.victory || state.IsCampaignOver)
+            {
+                return;
+            }
+            int before = GetSegments(state, rules);
+            bool fleetReady = state.invasionCountdown > 0;
+            if (IsStoryDestination(state, rules, report.destination))
+            {
+                report.storyChapter = GetCurrent(state, rules).Title;
+                CompleteChapter(state, rules);
+                CompleteResearchChapters(state, rules);
+            }
+            else if (report.missionType == MissionType.Sabotage)
+            {
+                ReduceInvasion(state, rules, rules.SabotageReduction);
+            }
+            report.invasionReduced = Math.Max(0, before - GetSegments(state, rules));
+            report.fleetDelayed = fleetReady && state.invasionCountdown == 0 && !state.campaignWon;
+        }
+
+        private static void CompleteChapter(CampaignState state, StoryRules rules)
+        {
+            ReduceInvasion(state, rules, rules.Chapters[state.storyChapter].InvasionReduction);
+            state.storyChapter++;
+            if (state.storyChapter >= rules.Chapters.Count)
+            {
+                state.campaignWon = true;
+                return;
+            }
+            state.storyNews ??= new List<StoryNews>();
+            state.storyNews.Add(new StoryNews { type = StoryNewsType.Chapter, chapter = state.storyChapter });
+        }
+
+        /// <summary>Termine les chapitres de recherche dont le projet est fini (il a pu l'être avant que le chapitre commence).</summary>
+        private static void CompleteResearchChapters(CampaignState state, StoryRules rules)
+        {
+            while (!state.IsCampaignOver && GetCurrent(state, rules) is StoryChapterData chapter && !chapter.IsMission
+                && CampaignResearch.IsCompleted(state, chapter.Research))
+            {
+                CompleteChapter(state, rules);
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Préparatifs de l'invasion
+        // ------------------------------------------------------------------
+
+        /// <summary>Crans atteints, de 0 à SegmentCount.</summary>
+        public static int GetSegments(CampaignState state, StoryRules rules)
+        {
+            return state == null || rules == null ? 0 : Math.Max(0, Math.Min(rules.SegmentCount, state.invasionPoints / rules.HoursPerSegment));
+        }
+
+        /// <summary>Le temps passe : recherches de l'histoire terminées, préparatifs de l'invasion, départ de la flotte.</summary>
+        public static void Progress(CampaignState state, int hours, StoryRules rules)
+        {
+            if (state == null || rules == null || hours <= 0 || !state.storyInitialized || state.IsCampaignOver)
+            {
+                return;
+            }
+            CompleteResearchChapters(state, rules);
+            if (state.IsCampaignOver)
+            {
+                return;
+            }
+            if (state.invasionCountdown > 0)
+            {
+                state.invasionCountdown = Math.Max(0, state.invasionCountdown - hours);
+                if (state.invasionCountdown == 0)
+                {
+                    state.campaignLost = true;
+                    state.lossReason = CampaignLossReason.Invasion;
+                }
+                return;
+            }
+            int full = rules.HoursPerSegment * rules.SegmentCount;
+            state.invasionPoints = Math.Min(full, state.invasionPoints + hours);
+            if (state.invasionPoints >= full)
+            {
+                state.invasionCountdown = rules.CountdownHours;
+                state.storyNews ??= new List<StoryNews>();
+                state.storyNews.Add(new StoryNews { type = StoryNewsType.FleetReady });
+            }
+        }
+
+        /// <summary>Fait reculer les préparatifs de ce nombre de crans ; une flotte déjà prête ne part plus.</summary>
+        public static void ReduceInvasion(CampaignState state, StoryRules rules, int segments)
+        {
+            if (state == null || rules == null || segments <= 0)
+            {
+                return;
+            }
+            state.invasionPoints = Math.Max(0, state.invasionPoints - segments * rules.HoursPerSegment);
+            state.invasionCountdown = 0;
+        }
+    }
+}

@@ -114,6 +114,18 @@ namespace DoorToHeaven.EditorTools
                 type.ConfigureTraits(true, false, 0, 6, 0, soldierStaff);
                 type.SetMaterials(2, 2);
             });
+            // Étape 48 : l'adversaire de la campagne, dans la mission finale. Il n'est jamais tiré au hasard (absent d'EnemyForces).
+            Add(types, "Montu", "Montu", type =>
+            {
+                type.ConfigureIdentity("montu", "Montu",
+                    "Goa'uld qui se fait passer pour un dieu de la guerre. Son bouclier arrête tirs et grenades, mais pas les coups au contact.",
+                    new Color(0.95f, 0.7f, 0.2f), 1.1f);
+                type.ConfigureStats(12, 70, officerStaff, guardArmor, grenade: false, movement: 7);
+                type.ConfigureMelee("Appareil à main", 4, 6);
+                type.ConfigureTraits(true, true, 10, 6, 12, null);
+                type.SetMaterials(10, 5);
+                type.SetUnique(true);
+            });
             AddSkills(types);
             AssetDatabase.SaveAssets();
             return types;
@@ -136,6 +148,7 @@ namespace DoorToHeaven.EditorTools
             SetSkillsIfNone(types, "officier", mark);
             SetSkillsIfNone(types, "elite", suppression);
             SetSkillsIfNone(types, "goauld", shockwave);
+            SetSkillsIfNone(types, "montu", shockwave);
         }
 
         private static void SetSkillsIfNone(Dictionary<string, EnemyTypeData> types, string key, SkillData skill)

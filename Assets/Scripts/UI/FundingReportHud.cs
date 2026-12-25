@@ -9,8 +9,9 @@ namespace DoorToHeaven.UI
     /// <summary>
     /// Fenêtre du bilan mensuel (validé le 2026-12-22) : financement, entretien, solde, nouveau budget.
     /// Elle s'ouvre quand un bilan tombe (le temps est en pause) ou au retour de mission si un bilan est tombé pendant celle-ci.
-    /// CONTINUER marque le bilan comme lu. Si la campagne est perdue, la fenêtre devient « CAMPAGNE PERDUE »
-    /// et ne propose plus que le retour au menu principal.
+    /// CONTINUER marque le bilan comme lu. Elle montre ensuite, de la même façon, les nouvelles de l'histoire (étape 48).
+    /// Si la campagne est terminée, la fenêtre devient « CAMPAGNE GAGNÉE » ou « CAMPAGNE PERDUE » et ne propose plus que le retour
+    /// au menu principal.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class FundingReportHud : MonoBehaviour
@@ -41,7 +42,12 @@ namespace DoorToHeaven.UI
             continueLabel = continueText;
         }
 
-        /// <summary>Texte de fin de campagne.</summary>
+        /// <summary>Prévient que toutes les nouvelles ont été lues.</summary>
+        public event System.Action Closed;
+
+        public bool IsOpen => panel != null && panel.activeSelf;
+
+        /// <summary>Texte de fin de campagne (budget).</summary>
         public static string FormatCampaignLost(CampaignState state, int negativeReports)
         {
             return $"Le budget est resté négatif à {negativeReports} bilans mensuels d'affilée : le gouvernement met fin au programme.\n\n"
@@ -59,7 +65,7 @@ namespace DoorToHeaven.UI
             continueButton?.onClick.AddListener(OnContinue);
             if (clock != null)
             {
-                clock.FundingReportReady += Show;
+                clock.NewsReady += Show;
             }
             if (missionReport != null)
             {
@@ -72,7 +78,7 @@ namespace DoorToHeaven.UI
             continueButton?.onClick.RemoveListener(OnContinue);
             if (clock != null)
             {
-                clock.FundingReportReady -= Show;
+                clock.NewsReady -= Show;
             }
             if (missionReport != null)
             {
@@ -101,9 +107,19 @@ namespace DoorToHeaven.UI
                 SetTexts(CampaignFunding.FormatReportTitle(report),
                     CampaignFunding.FormatReport(report, GetRoomName, settings.FundingRules.NegativeReportsForDefeat), "CONTINUER");
             }
+            else if (state.storyNews != null && state.storyNews.Count > 0)
+            {
+                StoryNews news = state.storyNews[0];
+                SetTexts(StoryText.FormatNewsTitle(news, settings.StoryRules), StoryText.FormatNewsBody(news, state, settings.StoryRules), "CONTINUER");
+            }
+            else if (state.campaignWon)
+            {
+                SetTexts("CAMPAGNE GAGNÉE", StoryText.FormatVictory(state, settings.StoryRules), "MENU PRINCIPAL");
+            }
             else if (state.campaignLost)
             {
-                SetTexts("CAMPAGNE PERDUE", FormatCampaignLost(state, settings.FundingRules.NegativeReportsForDefeat), "MENU PRINCIPAL");
+                SetTexts("CAMPAGNE PERDUE", state.lossReason == CampaignLossReason.Invasion ? StoryText.FormatInvasionDefeat(state)
+                    : FormatCampaignLost(state, settings.FundingRules.NegativeReportsForDefeat), "MENU PRINCIPAL");
             }
             else
             {
@@ -121,17 +137,29 @@ namespace DoorToHeaven.UI
             {
                 return;
             }
-            if (state.pendingReports != null && state.pendingReports.Count > 0)
+            bool isReport = state.pendingReports != null && state.pendingReports.Count > 0;
+            if (isReport || (state.storyNews != null && state.storyNews.Count > 0))
             {
-                state.pendingReports.RemoveAt(0);
+                if (isReport)
+                {
+                    state.pendingReports.RemoveAt(0);
+                }
+                else
+                {
+                    state.storyNews.RemoveAt(0);
+                }
                 if (!CampaignSession.Checkpoint(SaveTrigger.Change, settings))
                 {
                     Debug.LogWarning(LogPrefix + "La sauvegarde automatique a échoué.", this);
                 }
                 Show();
+                if (!IsOpen)
+                {
+                    Closed?.Invoke();
+                }
                 return;
             }
-            if (state.campaignLost)
+            if (state.IsCampaignOver)
             {
                 CampaignSession.End();
                 SceneManager.LoadScene(settings.MainMenuScene);

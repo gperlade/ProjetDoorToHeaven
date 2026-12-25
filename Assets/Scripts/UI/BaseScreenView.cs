@@ -108,6 +108,7 @@ namespace DoorToHeaven.UI
                 CampaignSession.MarkDirty();
             }
             CampaignResearch.RefreshBonuses(CampaignSession.Current, settings.TechnologyRules); // étape 46
+            CampaignStory.EnsureStory(CampaignSession.Current, settings.StoryRules); // sauvegarde d'avant l'étape 48 : premier chapitre
             CampaignArmory.EnsureSquad(CampaignSession.Current, settings.GetSquadSize(CampaignSession.Current));
         }
 

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8060792a0a43d854697fd59189715625, type: 3}
+  m_Name: Chapter_7_Montu
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.StoryChapterData
+  title: Le dieu de la guerre
+  briefing: "Sa flotte br\xFBle, ses alli\xE9s l'abandonnent. Montu s'est repli\xE9 dans sa forteresse, sur G8Z-711, avec ses derniers fid\xE8les. S'il en sort, il recommencera.\n\nC'est l'occasion d'en finir. Son bouclier personnel arr\xEAte les tirs tant qu'il a de l'\xE9nergie, mais pas une lame ni un coup de crosse. Ses super-soldats ne reculeront pas. Choisissez vos meilleurs soldats, commandant : il n'y aura pas de deuxi\xE8me chance pour la Terre."
+  goal: vaincre Montu et sa garde dans sa forteresse de G8Z-711.
+  destination: {fileID: 11400000, guid: f9207f321a73b3b43a03913dc4c0c1ff, type: 2}
+  minThreatLevel: 8
+  siteGuards:
+  - montu
+  - kull
+  - elite
+  site: 3
+  captiveClassId: 
+  research: {fileID: 0}
+  invasionReduction: 12

@@ -326,7 +326,7 @@ namespace DoorToHeaven.Campaign
             }
 
             if (!CampaignSession.CompleteMission(report, settings.MissionDurationDays, settings.FundingRules, settings.MedicalRules,
-                settings.ProgressionRules, settings.DiscoveryRules, settings.RewardRules, settings.TechnologyRules))
+                settings.ProgressionRules, settings.DiscoveryRules, settings.RewardRules, settings.TechnologyRules, settings.StoryRules))
             {
                 return;
             }

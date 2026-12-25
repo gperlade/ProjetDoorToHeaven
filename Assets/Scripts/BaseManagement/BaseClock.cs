@@ -11,7 +11,7 @@ namespace DoorToHeaven.BaseManagement
     /// et les chantiers avancent. Vitesses : pause, ×1 (1 heure par seconde), ×6, ×24 (1 jour par seconde).
     /// Le temps se met en pause tout seul quand un chantier se termine ou qu'une recrue arrive, pour que le joueur le remarque.
     /// Le 1er de chaque mois, le bilan mensuel est fait (CampaignFunding) : le temps se met en pause et reste arrêté
-    /// tant que le bilan n'a pas été lu, ou si la campagne est perdue.
+    /// tant que le bilan n'a pas été lu, ou si la campagne est terminée. Une nouvelle de l'histoire (étape 48) l'arrête aussi.
     /// Les blessés guérissent avec le temps (étape 33) : un message s'affiche. Les pauses automatiques (guérison, adresse, chantier)
     /// se choisissent dans le menu des options (GameOptions, étape 44).
     /// Au retour de mission, le temps reste arrêté tant que le rapport de mission n'a pas été lu.
@@ -64,14 +64,15 @@ namespace DoorToHeaven.BaseManagement
         /// <summary>Prévient que des recherches ou des programmes d'entraînement viennent de se terminer (valable pendant l'appel).</summary>
         public event Action<TechnologyResults> TechnologyCompleted;
 
-        /// <summary>Prévient qu'un bilan mensuel attend d'être lu (CampaignState.pendingReports).</summary>
-        public event Action FundingReportReady;
+        /// <summary>Prévient que quelque chose attend d'être lu : bilan mensuel, nouvelle de l'histoire ou fin de campagne.</summary>
+        public event Action NewsReady;
 
-        /// <summary>Vrai quand le temps ne peut pas avancer : rapport de mission ou bilan à lire, ou campagne perdue.</summary>
+        /// <summary>Vrai quand le temps ne peut pas avancer : rapport de mission, bilan ou nouvelle à lire, ou campagne terminée.</summary>
         public static bool IsBlocked(CampaignState state)
         {
-            return state != null && (state.campaignLost || state.missionReportPending
-                || (state.pendingReports != null && state.pendingReports.Count > 0));
+            return state != null && (state.IsCampaignOver || state.missionReportPending
+                || (state.pendingReports != null && state.pendingReports.Count > 0)
+                || (state.storyNews != null && state.storyNews.Count > 0));
         }
 
         /// <summary>Prévient que la vitesse a changé.</summary>
@@ -132,11 +133,12 @@ namespace DoorToHeaven.BaseManagement
             MedicalRules medical = settings != null ? settings.MedicalRules : null;
             DiscoveryRules discovery = settings != null ? settings.DiscoveryRules : null;
             TechnologyRules technology = settings != null ? settings.TechnologyRules : null;
+            StoryRules story = settings != null ? settings.StoryRules : null;
             for (int i = 0; i < hours && completedBuffer.Count == 0 && arrivedBuffer.Count == 0 && healedBuffer.Count == 0
                 && discoveredBuffer.Count == 0 && technologyBuffer.IsEmpty && !IsBlocked(state); i++)
             {
                 CampaignRules.AdvanceHours(state, 1, completedBuffer, funding, arrivedBuffer, medical, healedBuffer, discovery, discoveredBuffer,
-                    technology, technologyBuffer);
+                    technology, technologyBuffer, story);
             }
             CampaignSession.MarkDirty(); // le temps a passé
             TimeAdvanced?.Invoke();
@@ -145,7 +147,7 @@ namespace DoorToHeaven.BaseManagement
             {
                 Pause();
                 Save(state.pendingReports != null && state.pendingReports.Count > 0 ? SaveTrigger.MonthlyReport : SaveTrigger.Change);
-                FundingReportReady?.Invoke();
+                NewsReady?.Invoke();
             }
 
             if (healedBuffer.Count > 0)

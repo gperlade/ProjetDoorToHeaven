@@ -98,6 +98,26 @@ namespace DoorToHeaven.Maps
             return weights != null && index < weights.Length ? Math.Max(0, weights[index]) : 0;
         }
 
+        /// <summary>
+        /// Mission de l'histoire (étape 48) : site imposé (None : celui qui a été tiré) et groupe qui garde ce site
+        /// (vide : celui qui a été tiré). Les autres groupes restent tirés au hasard.
+        /// </summary>
+        public static void ApplyStory(MapGenerationSettings settings, SiteKind site, string[] siteGuards)
+        {
+            if (settings == null)
+            {
+                throw new ArgumentNullException(nameof(settings));
+            }
+            if (site != SiteKind.None)
+            {
+                settings.Site = site;
+            }
+            if (siteGuards != null && siteGuards.Length > 0 && settings.EnemyGroups.Count > 0)
+            {
+                settings.EnemyGroups[0] = (string[])siteGuards.Clone();
+            }
+        }
+
         // ------------------------------------------------------------------
         // Étape 40c : particularités tirées de la description de l'adresse
         // ------------------------------------------------------------------

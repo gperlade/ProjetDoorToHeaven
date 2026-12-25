@@ -53,6 +53,10 @@ namespace DoorToHeaven.Campaign
             {
                 lines.Add("Tous les soldats : " + SkillTreeText.FormatSummary(project.SquadModifiers));
             }
+            if (project.RequiredChapters > 0)
+            {
+                lines.Add("Fait avancer l'histoire"); // étape 48
+            }
             string unlocks = FormatUnlocks(project, rules);
             if (unlocks.Length > 0)
             {

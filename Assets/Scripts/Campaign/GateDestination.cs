@@ -25,12 +25,24 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Type de la première mission sur cette planète (étape 40d). Ensuite, le type est tiré après chaque mission.")]
         [SerializeField] private MissionType firstMission = MissionType.Elimination;
 
+        [Tooltip("Mission de l'histoire (étape 48) : le type de mission reste toujours le « First Mission », même après un échec.")]
+        [SerializeField] private bool storyMission;
+
         public string Designation => designation;
         public string Description => description;
         public int[] Address => address;
         public string SceneName => sceneName;
         public bool UsesTestMap => testMap;
         public MissionType FirstMission => firstMission;
+
+        public bool IsStoryMission => storyMission;
+
+        /// <summary>Outils d'éditeur, tests : mission de l'histoire, du type donné.</summary>
+        public void SetStoryMission(MissionType type)
+        {
+            storyMission = true;
+            firstMission = type;
+        }
 
         /// <summary>Outils d'éditeur : type de la première mission.</summary>
         public void SetFirstMission(MissionType type)

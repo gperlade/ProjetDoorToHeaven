@@ -286,6 +286,10 @@ namespace DoorToHeaven.UI
             {
                 details += "\n<color=#FF7F6E>Campagne perdue.</color>";
             }
+            if (header.campaignWon)
+            {
+                details += "\n<color=#7FE08A>Campagne gagnée.</color>";
+            }
             return details;
         }
 

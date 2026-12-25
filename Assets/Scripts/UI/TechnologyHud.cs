@@ -235,6 +235,7 @@ namespace DoorToHeaven.UI
             {
                 case ResearchCheck.InProgress: return 0;
                 case ResearchCheck.Completed: return 3;
+                case ResearchCheck.Hidden: return -1; // projet de l'histoire, révélé plus tard (étape 48)
                 case ResearchCheck.MissingPrerequisite:
                 case ResearchCheck.RankTooLow:
                 case ResearchCheck.EnemyNotDefeated: return 2;

@@ -114,7 +114,7 @@ namespace DoorToHeaven.Campaign
         /// <summary>Nombre de bilans d'affilée terminés avec un budget négatif.</summary>
         public int negativeReports;
 
-        /// <summary>Vrai quand la campagne est perdue (trop de bilans négatifs d'affilée).</summary>
+        /// <summary>Vrai quand la campagne est perdue (trop de bilans négatifs d'affilée, ou Terre envahie : lossReason).</summary>
         public bool campaignLost;
 
         /// <summary>Bilans mensuels pas encore lus par le joueur (un bilan tombé pendant une mission s'affiche au retour).</summary>
@@ -210,6 +210,32 @@ namespace DoorToHeaven.Campaign
         /// <summary>Ennemis éliminés par type, zone sécurisée (étape 47) : certaines recherches demandent d'en avoir vaincu un.</summary>
         public List<DefeatedEnemy> defeatedEnemies = new List<DefeatedEnemy>();
 
+        // --- Histoire (étape 48) ---
+
+        /// <summary>Faux dans les sauvegardes d'avant l'étape 48 : CampaignStory.EnsureStory commence alors l'histoire.</summary>
+        public bool storyInitialized;
+
+        /// <summary>Nombre de chapitres accomplis, donc aussi numéro (à partir de 0) du chapitre en cours.</summary>
+        public int storyChapter;
+
+        /// <summary>Nouvelles de l'histoire pas encore lues : le temps reste arrêté.</summary>
+        public List<StoryNews> storyNews = new List<StoryNews>();
+
+        /// <summary>Préparatifs de l'invasion, en heures (StoryRules.HoursPerSegment heures par cran).</summary>
+        public int invasionPoints;
+
+        /// <summary>Heures avant le départ de la flotte (0 : elle n'est pas prête).</summary>
+        public int invasionCountdown;
+
+        /// <summary>Vrai quand le dernier chapitre est accompli.</summary>
+        public bool campaignWon;
+
+        /// <summary>Pourquoi la campagne est perdue (utilisé seulement si campaignLost est vrai).</summary>
+        public CampaignLossReason lossReason;
+
+        /// <summary>Vrai quand la campagne est terminée, gagnée ou perdue.</summary>
+        public bool IsCampaignOver => campaignLost || campaignWon;
+
         /// <summary>Bonus des projets terminés (recalculés par CampaignResearch.RefreshBonuses).</summary>
         public CampaignBonuses bonuses = new CampaignBonuses();
 
@@ -273,6 +299,11 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Ennemis éliminés par type, si la zone est sécurisée (étape 47).</summary>
         public List<DefeatedEnemy> defeatedEnemies = new List<DefeatedEnemy>();
+
+        /// <summary>Histoire (étape 48) : chapitre accompli par cette mission (vide : aucun), crans retirés à l'invasion, flotte retenue.</summary>
+        public string storyChapter = string.Empty;
+        public int invasionReduced;
+        public bool fleetDelayed;
 
         /// <summary>Recherches et programmes terminés pendant la mission (noms affichés).</summary>
         public List<string> finishedProjects = new List<string>();

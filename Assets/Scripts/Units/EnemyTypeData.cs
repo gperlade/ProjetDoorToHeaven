@@ -21,6 +21,9 @@ namespace DoorToHeaven.Units
         [TextArea(2, 4)]
         [SerializeField] private string description = string.Empty;
 
+        [Tooltip("Personnage unique (Montu, étape 48) : son nom est affiché sans lettre.")]
+        [SerializeField] private bool unique;
+
         [Header("Apparence")]
         [Tooltip("Modèle 3D humanoïde du type (fichier FBX dans Assets/Art/Characters, étape 39). "
             + "Vide : modèle du garde, avec la teinte ci-dessous.")]
@@ -76,6 +79,7 @@ namespace DoorToHeaven.Units
         public const string SuperSoldierKey = "kull";
         public string DisplayName => displayName;
         public string Description => description;
+        public bool IsUnique => unique;
         public Color Tint => tint;
         public float ModelScale => modelScale;
         public GameObject Model => model;
@@ -124,6 +128,12 @@ namespace DoorToHeaven.Units
             description = typeDescription ?? string.Empty;
             tint = modelTint;
             modelScale = Mathf.Clamp(scale, 0.5f, 2f);
+        }
+
+        /// <summary>Personnage unique (outils d'éditeur, tests).</summary>
+        public void SetUnique(bool isUnique)
+        {
+            unique = isUnique;
         }
 
         /// <summary>Modèle 3D du type (outils d'éditeur, tests).</summary>

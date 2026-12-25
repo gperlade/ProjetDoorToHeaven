@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8060792a0a43d854697fd59189715625, type: 3}
+  m_Name: Chapter_3_Depot
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.StoryChapterData
+  title: "Le d\xE9p\xF4t"
+  briefing: "Les d\xE9tecteurs fonctionnent. Une plan\xE8te brille comme un phare : G7M-418. Tout le minerai destin\xE9 \xE0 la flotte de Montu y est raffin\xE9, et un seul g\xE9n\xE9rateur alimente les installations.\n\nFaites-le sauter. L'ennemi perdra des semaines de travail. Attendez-vous \xE0 une vraie garnison : Montu sait ce que vaut ce d\xE9p\xF4t."
+  goal: "d\xE9truire le g\xE9n\xE9rateur du d\xE9p\xF4t sur G7M-418."
+  destination: {fileID: 11400000, guid: 267c85cddc0827e4e979279609cc5f25, type: 2}
+  minThreatLevel: 3
+  siteGuards: []
+  site: 4
+  captiveClassId: 
+  research: {fileID: 0}
+  invasionReduction: 3

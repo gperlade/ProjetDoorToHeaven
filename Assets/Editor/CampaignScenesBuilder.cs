@@ -76,8 +76,10 @@ namespace DoorToHeaven.EditorTools
                 EnsureProgression(settings, classes);
                 ResearchBuilder.EnsureResearch(settings, classes); // étape 46
                 WorkshopBuilder.EnsureWorkshop(settings); // étape 47
+                StoryBuilder.EnsureStory(settings); // étape 48
                 // Calculé avant d'ouvrir une scène : Unity décharge alors les fichiers qui viennent d'être créés, et la liste paraît vide.
                 int squadSlotCount = settings.TechnologyRules.GetMaxSquadSize(settings.MissionSquadSize);
+                int invasionSegments = settings.StoryRules.SegmentCount;
 
                 bool built = false;
                 if (AssetDatabase.LoadAssetAtPath<SceneAsset>(MainMenuScenePath) == null)
@@ -92,7 +94,7 @@ namespace DoorToHeaven.EditorTools
 
                 if (AssetDatabase.LoadAssetAtPath<SceneAsset>(BaseScenePath) == null)
                 {
-                    BuildBase(settings, squadSlotCount);
+                    BuildBase(settings, squadSlotCount, invasionSegments);
                     built = true;
                 }
                 else
@@ -487,7 +489,7 @@ namespace DoorToHeaven.EditorTools
         // Base : vue 3D isométrique (étape 27) et panneaux d'information
         // ------------------------------------------------------------------
 
-        private static void BuildBase(CampaignSettings settings, int squadSlotCount)
+        private static void BuildBase(CampaignSettings settings, int squadSlotCount, int invasionSegments)
         {
             EnsureFolder(BaseScenePath);
             // Copie de SampleScene : lumière et post-traitement déjà réglés.
@@ -544,6 +546,9 @@ namespace DoorToHeaven.EditorTools
             Text squad = CombatTestSceneBuilder.CreateUiText("SquadLabel", root, uiLayer, font, 24, FontStyle.Normal, TextAnchor.UpperCenter, string.Empty);
             squad.horizontalOverflow = HorizontalWrapMode.Wrap; // six noms : sur deux lignes
             PlaceText(squad, new Vector2(0.5f, 1f), new Vector2(0f, -margin - 96f), new Vector2(860f, 64f));
+            // Sous l'équipe : préparatifs de l'invasion et objectif de l'histoire (étape 48).
+            RectTransform storyBanner = CombatTestSceneBuilder.CreateUiPanel("StoryBanner", root, uiLayer, new Vector2(0.5f, 1f),
+                new Vector2(0f, -margin - 160f), new Vector2(790f, 80f), panelColor);
 
             // Haut, à gauche : base, date, budget, énergie et lits.
             RectTransform infoPanel = CombatTestSceneBuilder.CreateUiPanel("InfoPanel", root, uiLayer, new Vector2(0f, 1f),
@@ -678,7 +683,7 @@ namespace DoorToHeaven.EditorTools
             PersonnelHud personnel = BuildPersonnelWindow(root, uiLayer, font, settings, clock, personnelButton);
             // Porte des étoiles (étape 32) : ouverte par COMPOSER LA PORTE ; elle ouvre la préparation de l'équipe (étape 31), qui lance la mission.
             SquadPreparationHud preparation = BuildPreparationWindow(root, uiLayer, font, settings, clock, null, squadSlotCount);
-            BuildGateWindow(root, uiLayer, font, settings, clock, launch, preparation);
+            GateScreenHud gate = BuildGateWindow(root, uiLayer, font, settings, clock, launch, preparation);
             var windowColors = new ProjectWindowBuilder.WindowColors
             {
                 Background = OverlayColor, Primary = MenuButtonColor, Secondary = SecondaryButtonColor, Selected = ActiveSpeedColor
@@ -718,8 +723,10 @@ namespace DoorToHeaven.EditorTools
             Button fundingContinue = CombatTestSceneBuilder.CreateUiButton("FundingReportContinueButton", reportBox, uiLayer, font, new Vector2(0.5f, 0f),
                 new Vector2(0f, 26f), new Vector2(360f, 70f), MenuButtonColor, "CONTINUER", out Text fundingContinueLabel, 26);
             reportWindow.SetActive(false);
-            root.gameObject.AddComponent<FundingReportHud>().Configure(settings, clock, reportWindow, fundingTitle, fundingBody,
-                fundingContinue, fundingContinueLabel, missionReport);
+            FundingReportHud news = root.gameObject.AddComponent<FundingReportHud>();
+            news.Configure(settings, clock, reportWindow, fundingTitle, fundingBody, fundingContinue, fundingContinueLabel, missionReport);
+            StoryBuilder.BuildInterface(root, uiLayer, font, settings, clock, news, gate, technology, storyBanner, invasionSegments, windowColors);
+            reportWindowRect.SetAsLastSibling(); // les nouvelles passent par-dessus le journal
             // La fenêtre de validation doit être dessinée en dernier (par-dessus les autres panneaux).
             confirmRect.SetAsLastSibling();
 

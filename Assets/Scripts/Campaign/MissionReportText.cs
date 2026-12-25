@@ -134,6 +134,11 @@ namespace DoorToHeaven.Campaign
                 builder.Append("• ").Append(FormatSoldier(state, report, id, rules, beds, progression)).Append('\n');
             }
             builder.Append('\n').Append(FormatConfidence(report));
+            string story = StoryText.FormatReport(report); // étape 48
+            if (story.Length > 0)
+            {
+                builder.Append('\n').Append(story);
+            }
             string reward = MissionRewards.Format(report); // étape 40d
             if (reward.Length > 0)
             {

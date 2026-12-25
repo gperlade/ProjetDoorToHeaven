@@ -139,6 +139,16 @@ namespace DoorToHeaven.Campaign
             {
                 return;
             }
+            HashSet<string> taken = CollectNames(state);
+            for (int i = 0; i < rules.CandidateCount; i++)
+            {
+                state.candidates.Add(DrawCandidate(rules, taken, random));
+            }
+        }
+
+        /// <summary>Noms déjà portés : soldats (morts compris) et recrues en route.</summary>
+        private static HashSet<string> CollectNames(CampaignState state)
+        {
             var taken = new HashSet<string>();
             foreach (SoldierRecord soldier in state.soldiers)
             {
@@ -151,19 +161,37 @@ namespace DoorToHeaven.Campaign
                     taken.Add(recruit.name);
                 }
             }
-            for (int i = 0; i < rules.CandidateCount; i++)
+            return taken;
+        }
+
+        /// <summary>Un candidat au hasard, dont le nom est ajouté à taken.</summary>
+        private static RecruitCandidate DrawCandidate(RecruitmentRules rules, HashSet<string> taken, Random random)
+        {
+            string classId = rules.ClassIds[random.Next(rules.ClassIds.Count)];
+            SoldierIdentity identity = SoldierNames.Generate(random, taken, rules.OriginOf(classId));
+            taken.Add(identity.Name);
+            return new RecruitCandidate
             {
-                string classId = rules.ClassIds[random.Next(rules.ClassIds.Count)];
-                SoldierIdentity identity = SoldierNames.Generate(random, taken, rules.OriginOf(classId));
-                taken.Add(identity.Name);
-                state.candidates.Add(new RecruitCandidate
-                {
-                    name = identity.Name,
-                    classId = classId,
-                    nationality = identity.Nationality,
-                    formerGod = identity.FormerGod
-                });
+                name = identity.Name,
+                classId = classId,
+                nationality = identity.Nationality,
+                formerGod = identity.FormerGod
+            };
+        }
+
+        /// <summary>Volontaires envoyés par le commandement (étape 50) : gratuits, avec le délai d'arrivée habituel. Retourne leur nombre.</summary>
+        internal static int SendVolunteers(CampaignState state, int count, RecruitmentRules rules, Random random)
+        {
+            if (state == null || rules == null || rules.ClassIds.Count == 0)
+            {
+                return 0;
             }
+            HashSet<string> taken = CollectNames(state);
+            for (int i = 0; i < count; i++)
+            {
+                AddRecruit(state, DrawCandidate(rules, taken, random), rules.ArrivalHours);
+            }
+            return Math.Max(0, count);
         }
 
         /// <summary>Lits occupés : soldats vivants et recrues en route (leur lit est réservé).</summary>
@@ -204,10 +232,17 @@ namespace DoorToHeaven.Campaign
             RecruitCandidate candidate = state.candidates[index];
             state.candidates.RemoveAt(index);
             state.budget -= rules.Cost;
-            if (rules.ArrivalHours <= 0)
+            AddRecruit(state, candidate, rules.ArrivalHours);
+            return RecruitCheck.Ok;
+        }
+
+        /// <summary>Le candidat part pour la base ; avec un délai nul, il devient soldat tout de suite.</summary>
+        private static void AddRecruit(CampaignState state, RecruitCandidate candidate, int arrivalHours)
+        {
+            if (arrivalHours <= 0)
             {
                 CampaignRules.AddSoldier(state, candidate.name, candidate.classId, candidate.nationality, candidate.formerGod);
-                return RecruitCheck.Ok;
+                return;
             }
             state.incomingRecruits ??= new List<IncomingRecruit>();
             state.incomingRecruits.Add(new IncomingRecruit
@@ -216,10 +251,9 @@ namespace DoorToHeaven.Campaign
                 classId = candidate.classId,
                 nationality = candidate.nationality,
                 formerGod = candidate.formerGod,
-                totalHours = rules.ArrivalHours,
-                hoursRemaining = rules.ArrivalHours
+                totalHours = arrivalHours,
+                hoursRemaining = arrivalHours
             });
-            return RecruitCheck.Ok;
         }
 
         /// <summary>Fait avancer les recrues en route ; celles qui arrivent deviennent des soldats (ajoutés à arrived, peut être null).</summary>

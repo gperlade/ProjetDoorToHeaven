@@ -1,4 +1,5 @@
 using DoorToHeaven.Grid;
+using DoorToHeaven.Units;
 using UnityEngine;
 
 namespace DoorToHeaven.Objectives
@@ -38,6 +39,30 @@ namespace DoorToHeaven.Objectives
             var cornerA = new GridPosition(to.X, from.Z, from.Level);
             var cornerB = new GridPosition(from.X, to.Z, from.Level);
             return (IsOpen(grid, from, cornerA) && IsOpen(grid, cornerA, to)) || (IsOpen(grid, from, cornerB) && IsOpen(grid, cornerB, to));
+        }
+
+        /// <summary>
+        /// Porte fermée sur l'un des 4 côtés de cette case (étape 50). behind : seulement si un personnage de ce camp se tient juste derrière,
+        /// ce qui empêche d'ouvrir la porte en la franchissant.
+        /// </summary>
+        public static bool TryFindClosedDoor(TacticalGrid grid, GridPosition cell, out IGridDoor door, UnitTeam? behind = null)
+        {
+            door = null;
+            if (grid == null || !grid.IsInside(cell))
+            {
+                return false;
+            }
+            for (int i = 0; i < GridPosition.CardinalDirections.Count; i++)
+            {
+                GridPosition other = cell + GridPosition.CardinalDirections[i];
+                if (grid.TryGetClosedDoorBetween(cell, other, out IGridDoor found)
+                    && (behind == null || (grid.TryGetCell(other, out GridCell otherCell) && otherCell.Occupant is Unit unit && unit.Team == behind)))
+                {
+                    door = found;
+                    return true;
+                }
+            }
+            return false;
         }
 
         private static bool IsOpen(TacticalGrid grid, GridPosition from, GridPosition to)

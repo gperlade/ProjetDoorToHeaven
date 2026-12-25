@@ -114,10 +114,11 @@ MonoBehaviour:
   invasionSegments: 12
   invasionCountdownDays: 20
   sabotageInvasionReduction: 1
+  supportArmor: {fileID: 11400000, guid: ec65aac7f18c6fd4abfe7769be38d11e, type: 2}
   missionDurationDays: 1
   missionSquadSize: 4
-  daysPerThreatLevel: 30
-  victoriesPerThreatLevel: 3
+  daysPerThreatLevel: 40
+  victoriesPerThreatLevel: 4
   recoveryReward: 40000
   sabotageReward: 50000
   sabotageConfidence: 3

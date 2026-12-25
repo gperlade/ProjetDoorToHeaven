@@ -880,6 +880,13 @@ Changements :
 - **Essai hors campagne** : scène CombatTest, objet qui porte MissionMapBuilder, champ *Off Campaign Mission* = *Défense*.
 - **Tests** : `DefenseTests` (EditMode, 10) et `DefensePlayModeTests` (mode Play, 4 : vagues et assaut, bouclier, générateur détruit, dernier ennemi battu).
 
+### Étape 50 : équilibrage, renfort du commandement, portes
+
+- **`Campaign/CampaignSupport`** (logique pure) : compte les soldats (vivants et en route) à chaque heure qui passe, et envoie des volontaires s'il en manque. Réglages dans `SupportRules`, créés par `CampaignSettings` et rangés dans `StoryRules.Support`, comme les appels à l'aide. L'annonce est une nouvelle de l'histoire (`StoryNewsType.Support`), donc la même fenêtre. `CampaignRecruitment.SendVolunteers` crée les volontaires comme des recrues ordinaires.
+- **`Objectives/DoorInteraction`** : ouvrir une porte voisine avec la touche 0. Priorité la plus basse des interactions. `InteractionRules.TryFindClosedDoor` cherche la porte. `EnemyTurnController` s'en sert aussi : un ennemi ouvre la porte derrière laquelle se tient un soldat. `EnemyAwareness` regarde qui est vu après chaque interaction.
+- **Correction dans `Maps/MapWorldBuilder`** : les rochers larges, tournés au hasard, débordaient et bloquaient les 4 cases voisines dans les cartes de désert, de canyon, de savane et de volcan (des ennemis s'y trouvaient hors de la grille). `KeepInsideCell` limite maintenant leur largeur et leur rotation.
+- **Tests** : `SupportTests` (EditMode, 5), `DoorPlayModeTests` (mode Play, 2) ; le test du plateau volcanique compare aussi le plan et la grille.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

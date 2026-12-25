@@ -233,6 +233,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Heures avant le prochain appel à l'aide (0 : pas encore tiré).</summary>
         public int distressDelay;
 
+        /// <summary>Heures avant que le commandement puisse envoyer d'autres volontaires (étape 50 ; 0 : tout de suite).</summary>
+        public int supportDelay;
+
         /// <summary>Vrai quand le dernier chapitre est accompli.</summary>
         public bool campaignWon;
 

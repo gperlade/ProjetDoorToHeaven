@@ -4,6 +4,7 @@ using DoorToHeaven.CameraSystem;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
+using DoorToHeaven.Objectives;
 using DoorToHeaven.Units;
 using DoorToHeaven.Vision;
 using UnityEngine;
@@ -295,6 +296,13 @@ namespace DoorToHeaven.AI
             TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
             EnemyTypeData type = UnitEnemyType.GetData(enemy);
             enemy.TryGetComponent(out UnitMovement movement); // sans déplacement, le garde ne fait que tirer
+            if (grid != null && !UnitStun.IsStunned(enemy) && InteractionRules.TryFindClosedDoor(grid, enemy.GridPosition, out IGridDoor door, UnitTeam.Player))
+            {
+                // Étape 50 : un soldat bloque l'autre côté d'une porte fermée ; il l'ouvre sans la franchir, puis joue normalement.
+                Debug.Log(LogPrefix + $"{enemy.DisplayName} ouvre la porte à côté de lui.", enemy);
+                door.Open();
+                yield return null;
+            }
             if (grid != null && IsAssaulting(enemy) && enemy.TryGetComponent(out UnitActionPoints assaultPoints))
             {
                 // Défense (étape 49) : il court vers l'objectif de l'escouade ; s'il ne peut pas l'approcher, il se bat normalement.

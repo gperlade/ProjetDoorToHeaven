@@ -96,11 +96,11 @@ namespace DoorToHeaven.Maps
 
         public static int ClampLevel(int level) => Math.Max(MinLevel, Math.Min(MaxLevel, level));
 
-        /// <summary>Nombre de groupes : 3 au début ; un de plus sur une grande carte dès le niveau 4 ; 4 partout aux niveaux 7 et 8.</summary>
+        /// <summary>Nombre de groupes : 3 au début ; un de plus sur une grande carte dès le niveau 5 ; 4 partout aux niveaux 7 et 8.</summary>
         public static int GetGroupCount(int level, int cells)
         {
             int clamped = ClampLevel(level);
-            return clamped >= 7 || (clamped >= 4 && cells >= LargeMapCells) ? 4 : 3;
+            return clamped >= 7 || (clamped >= 5 && cells >= LargeMapCells) ? 4 : 3;
         }
 
         /// <summary>

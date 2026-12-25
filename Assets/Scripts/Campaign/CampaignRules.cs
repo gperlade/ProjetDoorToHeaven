@@ -133,6 +133,7 @@ namespace DoorToHeaven.Campaign
             CampaignResearch.RefreshGenerators(state);
             CampaignStory.Progress(state, hours, story); // étape 48, après la recherche
             CampaignDistress.Progress(state, hours, story, discovery); // étape 49
+            CampaignSupport.Progress(state, hours, story); // étape 50
             CampaignFunding.ProcessMonths(state, funding);
         }
 

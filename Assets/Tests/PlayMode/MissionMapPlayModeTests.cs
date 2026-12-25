@@ -153,6 +153,10 @@ namespace DoorToHeaven.Tests
                     GridCell cell = grid.GetCell(new GridPosition(x, z));
                     bool lava = layout.GetObject(x, z) == MapLayout.LavaSymbol;
                     Assert.AreEqual(lava, cell.IsLiquid, $"case ({x}, {z}) : lave du plan et lave lue par le scan");
+                    if (layout.GetObject(x, z) == MapLayout.EmptySymbol && !layout.IsGateFootprint(x, z))
+                    {
+                        Assert.IsTrue(cell.IsWalkable, $"case ({x}, {z}) : libre dans le plan, bloquée par un obstacle voisin (piton rocheux)");
+                    }
                     if (lava)
                     {
                         lavaCells++;

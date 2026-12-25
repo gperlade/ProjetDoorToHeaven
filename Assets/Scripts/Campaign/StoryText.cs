@@ -20,6 +20,10 @@ namespace DoorToHeaven.Campaign
             {
                 return CampaignDistress.FormatNewsTitle(news); // étape 49
             }
+            if (news.type == StoryNewsType.Support)
+            {
+                return CampaignSupport.FormatNewsTitle();
+            }
             return news.type == StoryNewsType.FleetReady ? "LA FLOTTE D'INVASION EST PRÊTE" : FormatTitle(news.chapter, GetChapter(news, rules));
         }
 
@@ -33,6 +37,10 @@ namespace DoorToHeaven.Campaign
             if (IsDistress(news))
             {
                 return CampaignDistress.FormatNewsBody(news, state, rules);
+            }
+            if (news.type == StoryNewsType.Support)
+            {
+                return CampaignSupport.FormatNewsBody(news, rules);
             }
             if (news.type == StoryNewsType.FleetReady)
             {

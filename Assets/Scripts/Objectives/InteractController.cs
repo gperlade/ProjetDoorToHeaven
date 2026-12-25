@@ -10,7 +10,8 @@ namespace DoorToHeaven.Objectives
 {
     /// <summary>
     /// Action « Interagir » (étape 40d), placée sur "Squad" : touche 0 (ou bouton). Le soldat sélectionné agit sur ce qui est à côté de
-    /// lui : prendre l'artefact, libérer le prisonnier, poser la charge, composer la porte, passer la porte, porter ou poser un soldat à terre. Coûte 1 point d'action (sauf poser).
+    /// lui : prendre l'artefact, libérer le prisonnier, poser la charge, composer la porte, passer la porte, porter ou poser un soldat à terre,
+    /// ouvrir une porte. Coûte 1 point d'action (sauf poser un blessé et ouvrir une porte).
     /// Les objets de la mission s'inscrivent au lancement (Register) ; ce script ne connaît pas leur détail.
     /// </summary>
     [DisallowMultipleComponent]
@@ -102,6 +103,7 @@ namespace DoorToHeaven.Objectives
         {
             selection = GetComponent<UnitSelectionController>();
             modeState = GetComponent<TacticalModeState>();
+            Register(new DoorInteraction()); // étape 50 : toutes les missions, ce n'est pas un objet de la carte
             if (turnManager == null)
             {
                 turnManager = FindAnyObjectByType<TurnManager>();

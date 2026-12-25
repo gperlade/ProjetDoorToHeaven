@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Grid;
+using DoorToHeaven.Objectives;
 using DoorToHeaven.Units;
 using UnityEngine;
 
@@ -53,6 +54,7 @@ namespace DoorToHeaven.AI
                     ? member.Behavior : EnemyGroupBehavior.Assault;
         }
 
+        private InteractController interactions;
         private readonly List<Unit> enemies = new List<Unit>();
         private readonly List<Unit> soldiers = new List<Unit>();
         private readonly List<UnitMovement> soldierMovements = new List<UnitMovement>();
@@ -463,6 +465,11 @@ namespace DoorToHeaven.AI
             {
                 grenades.Exploded += OnGrenadeExploded;
             }
+            interactions = FindAnyObjectByType<InteractController>();
+            if (interactions != null)
+            {
+                interactions.Interacted += OnSoldierInteracted;
+            }
         }
 
         /// <summary>Range le garde dans son groupe (EnemyGroupMember) ; sans ce composant, il forme un groupe à lui seul.</summary>
@@ -503,6 +510,16 @@ namespace DoorToHeaven.AI
             {
                 grenades.Exploded -= OnGrenadeExploded;
             }
+            if (interactions != null)
+            {
+                interactions.Interacted -= OnSoldierInteracted;
+            }
+        }
+
+        /// <summary>Une porte ouverte sans la franchir (étape 50) peut montrer un soldat à un ennemi, comme un déplacement.</summary>
+        private void OnSoldierInteracted(Unit soldier, string action)
+        {
+            CheckForVisibleSoldiers();
         }
 
         private void OnSoldierMovementFinished(UnitMovement movement)
@@ -540,7 +557,7 @@ namespace DoorToHeaven.AI
             }
         }
 
-        private void AlertGroupOf(Unit enemy, string reason)
+        internal void AlertGroupOf(Unit enemy, string reason)
         {
             if (enemy != null && groupOfEnemy.TryGetValue(enemy, out GroupState group))
             {

@@ -1311,7 +1311,8 @@ Choix du Game Director (2026-12-24) :
 - Le site dépend aussi de la mission : l'artefact est plus souvent dans un temple, le prisonnier dans un camp jaffa, le générateur dans un camp jaffa ou un temple.
 
 **Interagir (touche 0, bouton bleu au-dessus de FIN DE TOUR)**
-- Le bouton n'apparaît que si le soldat sélectionné est à côté de quelque chose (8 cases autour ; pas à travers un mur, une fenêtre ou une porte fermée). Il coûte **1 point d'action**.
+- **Ouvrir une porte** (étape 50) : à côté d'une porte fermée, touche 0 « OUVRIR LA PORTE », sans dépenser de point et sans entrer. On peut ainsi regarder et tirer à l'intérieur, comme dans XCOM, mais les gardes de la pièce peuvent alors voir l'équipe. Un ennemi alerté fait de même quand un soldat est juste derrière une porte. Toute autre action possible passe avant celle-ci.
+- Le bouton n'apparaît que si le soldat sélectionné est à côté de quelque chose (8 cases autour ; pas à travers un mur, une fenêtre ou une porte fermée). Il coûte **1 point d'action**, sauf pour ouvrir une porte.
 - PRENDRE L'ARTEFACT, LIBÉRER LE PRISONNIER, POSER LA CHARGE, COMPOSER LA PORTE (à côté du DHD), PASSER LA PORTE (dans la zone d'arrivée, porte ouverte).
 
 **Repartir par la porte**
@@ -1373,7 +1374,7 @@ Demandé le 2026-12-24 (« à inscrire pour plus tard »). Règles choisies par 
 
 Choix du Game Director (2026-12-24) : la difficulté suit la progression de la campagne, et le choix d'ennemis s'élargit au fur et à mesure. Elle n'est pas montrée au joueur. Le détail ci-dessous a été décidé par le développeur, sur le modèle du « force level » de XCOM 2.
 
-- **Niveau de menace** de 1 à 8. Il monte de 1 tous les 30 jours et de 1 toutes les 3 missions gagnées (les deux progrès s'ajoutent : 15 jours et 2 victoires comptent ensemble pour un niveau). Une défaite ne le change pas. Il est fixé au départ de la mission : « Recommencer la mission » redonne les mêmes ennemis.
+- **Niveau de menace** de 1 à 8. Il monte de 1 tous les 40 jours et de 1 toutes les 4 missions gagnées (les deux progrès s'ajoutent : 10 jours et 3 victoires comptent ensemble pour un niveau). Avant l'étape 50 : 30 jours et 3 missions. Une défaite ne le change pas. Il est fixé au départ de la mission : « Recommencer la mission » redonne les mêmes ennemis.
 - Il décide des groupes d'ennemis possibles et de leur nombre, pas de la carte.
 
 | Niveau | Nouveaux ennemis | Groupes | Ennemis en moyenne |
@@ -1381,8 +1382,8 @@ Choix du Game Director (2026-12-24) : la difficulté suit la progression de la c
 | 1 | guerriers jaffas, gardes au zat, un officier dans le site | 3 | 6 |
 | 2 | Unas | 3 | 6 à 7 |
 | 3 | groupes de 3, paire d'Unas | 3 | 7 |
-| 4 | Goa'uld (dans le site, un seul par mission) | 3, ou 4 sur une grande carte (56 × 56) | 8 à 9 |
-| 5 | **Garde d'élite** | 3 ou 4 | 9 |
+| 4 | Goa'uld (dans le site, un seul par mission) | 3 | 8 |
+| 5 | **Garde d'élite** | 3, ou 4 sur une grande carte (56 × 56) | 9 |
 | 6 | super-soldat seul | 3 ou 4 | 9 |
 | 7 | super-soldat avec une escorte, ou aux côtés d'un Goa'uld | 4 | 10 à 11 |
 | 8 | paire de super-soldats | 4 | 11 (12 au plus) |
@@ -1391,6 +1392,15 @@ Choix du Game Director (2026-12-24) : la difficulté suit la progression de la c
 - **Garde d'élite** (`elite`, 7e type d'ennemi, ajouté à cette étape) : jaffa de la garde personnelle d'un Goa'uld. 8 PV, visée 65, lance d'officier (2 à 3), armure de garde (2), 1 grenade, coup de lance 2 à 4 ; laisse une lance Jaffa. En attendant son modèle : celui du garde, teinté de vert.
 - Réglages : `Assets/Data/Enemies/EnemyForces.asset` (chaque groupe possible, ses niveaux, ses chances) et `CampaignSettings` (jours et victoires par niveau).
 - La carte de test (TEST) garde ses 6 ennemis, un de chaque type d'origine.
+
+### Équilibrage et renfort du commandement (étape 50, mis en place le 2026-12-25 ; à valider)
+
+Un robot de test, gardé hors du projet, a joué des missions et des campagnes entières pour mesurer la difficulté. Il joue prudemment, mais sans compétences et sans repli : un joueur fait mieux que lui.
+
+- **Constat** : les niveaux de menace 1 à 3 étaient bien réglés (environ 9 missions gagnées sur 10), puis le niveau 4 arrivait dès le jour 25 à 30, avec des soldats encore débutants. Le robot perdait alors équipe sur équipe, puis la campagne. Avec les nouvelles valeurs, une campagne d'essai compte 12 victoires et 2 défaites au jour 56, niveau 5 atteint.
+- **Menace plus lente** : 40 jours et 4 victoires par niveau, 4e groupe d'ennemis à partir du niveau 5 (tableau ci-dessus).
+- **Renfort du commandement** : s'il reste moins de 4 soldats en vie (blessés et recrues en route compris), des volontaires gratuits partent pour la base et la ramènent à 4. Ils arrivent dans le délai habituel (3 jours) avec l'arme de leur classe, et un gilet tactique par volontaire est ajouté au stock. Une fenêtre l'annonce. Au plus une fois tous les 30 jours.
+- Réglages : `CampaignSettings`, rubriques « Difficulté » et « Renfort du commandement ».
 
 ## Interface
 

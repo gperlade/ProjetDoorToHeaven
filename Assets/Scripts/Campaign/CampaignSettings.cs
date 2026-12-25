@@ -157,6 +157,19 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Village perdu ou appel sans réponse : crans gagnés par l'invasion.")]
         [SerializeField, Range(0, 6)] private int distressInvasionAdvance = 1;
 
+        [Header("Renfort du commandement (étape 50) : filet de sécurité après une lourde défaite")]
+        [Tooltip("S'il reste moins de soldats en vie (recrues en route comprises), le commandement envoie des volontaires gratuits pour revenir à ce nombre. 0 : jamais.")]
+        [SerializeField, Range(0, 8)] private int supportSoldiers = 4;
+        [Tooltip("Jours avant de pouvoir recevoir un autre renfort.")]
+        [SerializeField, Min(1)] private int supportDelayDays = 30;
+        [Tooltip("Armure donnée avec chaque volontaire (vide : aucune).")]
+        [SerializeField] private Combat.ArmorData supportArmor;
+
+        private SupportRules CreateSupportRules()
+        {
+            return supportSoldiers <= 0 ? null : new SupportRules(supportSoldiers, supportDelayDays, ArmoryCatalog.GetId(supportArmor), RecruitmentRules);
+        }
+
         private DistressRules CreateDistressRules()
         {
             return !distressCalls ? null : new DistressRules
@@ -246,7 +259,7 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Règles de l'histoire et de l'invasion (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
         public StoryRules StoryRules => storyRules ??= new StoryRules(storyChapters, invasionDaysPerSegment, invasionSegments, invasionCountdownDays,
-            sabotageInvasionReduction, storyEpilogue, CreateDistressRules());
+            sabotageInvasionReduction, storyEpilogue, CreateDistressRules(), CreateSupportRules());
 
         public StoryChapterData[] StoryChapters => storyChapters;
 
@@ -426,6 +439,13 @@ namespace DoorToHeaven.Campaign
         {
             armoryCatalog = catalog;
             armoryRules = null;
+        }
+
+        /// <summary>Outils d'éditeur : armure donnée avec chaque volontaire (étape 50).</summary>
+        public void SetSupportArmor(Combat.ArmorData armor)
+        {
+            supportArmor = armor;
+            storyRules = null;
         }
 
         /// <summary>Règles du recrutement (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>

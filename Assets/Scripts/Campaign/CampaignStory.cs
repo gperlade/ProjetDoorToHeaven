@@ -15,7 +15,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Un village allié est attaqué (étape 49 ; detail : son adresse).</summary>
         DistressCall = 2,
         /// <summary>L'appel à l'aide est resté sans réponse (detail : son adresse).</summary>
-        DistressLost = 3
+        DistressLost = 3,
+        /// <summary>Le commandement envoie des volontaires (étape 50 ; chapter : leur nombre).</summary>
+        Support = 4
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -40,9 +42,10 @@ namespace DoorToHeaven.Campaign
     public sealed class StoryRules
     {
         public StoryRules(IReadOnlyList<StoryChapterData> chapters, int daysPerSegment, int segmentCount, int countdownDays,
-            int sabotageReduction, string epilogue = "", DistressRules distress = null)
+            int sabotageReduction, string epilogue = "", DistressRules distress = null, SupportRules support = null)
         {
             Distress = distress;
+            Support = support;
             var known = new List<StoryChapterData>();
             foreach (StoryChapterData chapter in chapters ?? Array.Empty<StoryChapterData>())
             {
@@ -70,6 +73,8 @@ namespace DoorToHeaven.Campaign
         public int SabotageReduction { get; }
         /// <summary>Appels à l'aide des mondes alliés (étape 49 ; null : aucun).</summary>
         public DistressRules Distress { get; }
+        /// <summary>Renfort du commandement quand il ne reste presque plus de soldats (étape 50 ; null : aucun).</summary>
+        public SupportRules Support { get; }
         /// <summary>Texte de la victoire.</summary>
         public string Epilogue { get; }
     }

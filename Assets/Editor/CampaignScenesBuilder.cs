@@ -363,6 +363,7 @@ namespace DoorToHeaven.EditorTools
             if (settings.ArmoryCatalog == null)
             {
                 settings.SetArmoryCatalog(catalog);
+                settings.SetSupportArmor(AssetDatabase.LoadAssetAtPath<ArmorData>("Assets/Data/Armors/Armor_TacticalVest.asset")); // étape 50
                 EditorUtility.SetDirty(settings);
             }
 

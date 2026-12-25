@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Maps;
+using DoorToHeaven.Objectives;
+using DoorToHeaven.Units;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -243,8 +245,15 @@ namespace DoorToHeaven.Tests
 
                 // La porte s'ouvre : plus rien entre les deux cases.
                 Assert.IsTrue(grid.TryGetClosedDoorBetween(new GridPosition(4, 2), new GridPosition(4, 3), out IGridDoor door));
+                // Des deux côtés de la porte, on peut l'ouvrir sans la franchir (étape 50) ; plus loin, non.
+                Assert.IsTrue(InteractionRules.TryFindClosedDoor(grid, new GridPosition(4, 2), out IGridDoor outside));
+                Assert.IsTrue(InteractionRules.TryFindClosedDoor(grid, new GridPosition(4, 3), out IGridDoor inside));
+                Assert.AreSame(outside, inside);
+                Assert.IsFalse(InteractionRules.TryFindClosedDoor(grid, new GridPosition(4, 1), out _));
+                Assert.IsFalse(InteractionRules.TryFindClosedDoor(grid, new GridPosition(4, 2), out _, UnitTeam.Player), "personne derrière");
                 door.Open();
                 Assert.IsTrue(door.IsOpen);
+                Assert.IsFalse(InteractionRules.TryFindClosedDoor(grid, new GridPosition(4, 2), out _));
                 AssertEdge(grid, new GridPosition(4, 3), new GridPosition(4, 2), EdgeKind.None);
                 Assert.IsFalse(grid.TryGetClosedDoorBetween(new GridPosition(4, 2), new GridPosition(4, 3), out _));
             }

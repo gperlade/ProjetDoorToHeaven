@@ -127,6 +127,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 47 | Atelier : 11 fabrications avec le naquadah, le trinium et les armes récupérées, 7 recherches de plus, accessoires, grenade étourdissante, perturbateur contre les super-soldats | Fait, à valider |
 | 48 | Histoire de la campagne : sept chapitres contre le Goa'uld Montu, adresses fixes, jauge d'invasion, journal, victoire et défaite | Fait, à valider |
 | 49 | Missions de défense : appels à l'aide de villages alliés, générateur à protéger contre des vagues d'ennemis jusqu'à ce que le bouclier se lève | Fait, à valider |
+| 50 | Équilibrage mesuré par un robot de test, renfort du commandement, portes ouvertes sans entrer, rochers corrigés | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -234,3 +235,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-25 | Atelier, étape 47 : fabrication d'équipement (armes au naquadah, gilet et armure au trinium, grenades, accessoires, perturbateur), 7 recherches de plus, réacteur au naquadah ; 506 tests automatiques et 32 tests en mode Play |
 | 2026-12-25 | Histoire de la campagne, étape 48 : 7 chapitres (5 missions à adresse fixe, 2 recherches), jauge d'invasion et compte à rebours, mission finale contre Montu, journal ; 517 tests automatiques et 34 tests en mode Play |
 | 2026-12-25 | Missions de défense et appels à l'aide, étape 49 : générateur de village à protéger, vagues par les anneaux, réparation, bouclier, conséquences sur la confiance et l'invasion ; 527 tests automatiques et 38 tests en mode Play |
+| 2026-12-25 | Équilibrage, étape 50 : menace plus lente (40 jours et 4 victoires par niveau), renfort de volontaires quand il reste moins de 4 soldats, touche 0 pour ouvrir une porte sans entrer, rochers qui bloquaient les cases voisines corrigés ; 532 tests automatiques et 40 tests en mode Play |

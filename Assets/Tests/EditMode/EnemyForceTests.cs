@@ -13,11 +13,11 @@ namespace DoorToHeaven.Tests
     public sealed class EnemyForceTests
     {
         [TestCase(0, 0, 1)]
-        [TestCase(29, 0, 1)]
-        [TestCase(30, 0, 2)]
-        [TestCase(0, 3, 2)]
-        [TestCase(10, 2, 2)]  // un tiers + deux tiers
-        [TestCase(90, 6, 6)]
+        [TestCase(39, 0, 1)]
+        [TestCase(40, 0, 2)]
+        [TestCase(0, 4, 2)]
+        [TestCase(10, 3, 2)]  // un quart + trois quarts
+        [TestCase(80, 8, 5)]
         [TestCase(400, 30, 8)]
         [TestCase(-5, -2, 1)]
         public void ThreatLevel_GrowsWithDaysAndVictories(int days, int victories, int expected)
@@ -28,7 +28,7 @@ namespace DoorToHeaven.Tests
         [Test]
         public void ThreatLevel_UsesTheCampaign_AndOldPlansStayAtTheFirstLevel()
         {
-            var state = new CampaignState { day = 60, missionsWon = 3, missionsLost = 9 };
+            var state = new CampaignState { day = 80, missionsWon = 4, missionsLost = 9 };
             Assert.AreEqual(4, CampaignThreat.GetLevel(state, null));
             Assert.AreEqual(1, CampaignThreat.GetLevel(null, null));
             Assert.AreEqual(0, JsonUtility.FromJson<MissionPlan>("{\"seed\":12}").threatLevel);

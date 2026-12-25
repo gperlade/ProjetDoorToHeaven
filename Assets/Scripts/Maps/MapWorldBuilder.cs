@@ -485,6 +485,11 @@ namespace DoorToHeaven.Maps
             return false;
         }
 
+        /// <summary>Largeur permise à un obstacle depuis le centre de sa case : au-delà, la grille le détecterait dans la case voisine.</summary>
+        private const float MaxObstacleHalfWidth = 0.57f;
+        /// <summary>Inclinaison maximale (degrés) d'un obstacle large par rapport à la grille.</summary>
+        private const float MaxWideObstacleTilt = 15f;
+
         /// <summary>Arbres et rochers du plan, au centre de leur case, tournés au hasard (toujours de la même façon pour une graine).</summary>
         public static Transform PlaceObstacles(MapLayout layout, MapEnvironmentData environment, int seed)
         {
@@ -526,9 +531,40 @@ namespace DoorToHeaven.Maps
                     float yaw = random.Next(-maxYaw, maxYaw + 1);
                     GameObject instance = Object.Instantiate(prefab, CellCenter(layout, x, z), Quaternion.Euler(0f, yaw, 0f), parent);
                     instance.name = name;
+                    KeepInsideCell(instance.transform, yaw);
                 }
             }
             return parent;
+        }
+
+        /// <summary>
+        /// Un objet carré et large (piton rocheux) tourné en diagonale déborderait sur les cases voisines, que la grille croirait bloquées :
+        /// il est ramené près du quart de tour le plus proche. Les objets fins (troncs) gardent leur rotation.
+        /// </summary>
+        private static void KeepInsideCell(Transform obstacle, float yaw)
+        {
+            if (GetHalfWidth(obstacle) <= MaxObstacleHalfWidth)
+            {
+                return;
+            }
+            float quarterTurn = Mathf.Round(yaw / 90f) * 90f;
+            obstacle.rotation = Quaternion.Euler(0f, quarterTurn + (yaw - quarterTurn) * MaxWideObstacleTilt / 45f, 0f);
+        }
+
+        /// <summary>Plus grande distance, le long des axes de la grille, entre le centre de l'objet et le bord de ses colliders en boîte.</summary>
+        private static float GetHalfWidth(Transform obstacle)
+        {
+            float halfWidth = 0f;
+            foreach (BoxCollider box in obstacle.GetComponentsInChildren<BoxCollider>())
+            {
+                for (int corner = 0; corner < 4; corner++)
+                {
+                    var side = new Vector3((corner & 1) == 0 ? -0.5f : 0.5f, 0f, (corner & 2) == 0 ? -0.5f : 0.5f);
+                    Vector3 offset = box.transform.TransformPoint(box.center + Vector3.Scale(box.size, side)) - obstacle.position;
+                    halfWidth = Mathf.Max(halfWidth, Mathf.Abs(offset.x), Mathf.Abs(offset.z));
+                }
+            }
+            return halfWidth;
         }
 
         private static GameObject Pick(GameObject[] prefabs, MapRandom random)

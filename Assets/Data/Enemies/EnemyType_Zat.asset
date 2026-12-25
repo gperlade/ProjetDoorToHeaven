@@ -32,3 +32,5 @@ MonoBehaviour:
   auraRadius: 6
   energyShield: 0
   recoveredWeapon: {fileID: 11400000, guid: 85be41be7b3cf3a448d50d5382aca707, type: 2}
+  naquadah: 2
+  trinium: 1

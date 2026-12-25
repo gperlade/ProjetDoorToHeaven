@@ -10,6 +10,7 @@ namespace DoorToHeaven.UI
     /// Une salle désactivée faute d'énergie l'indique en tête de fiche.
     /// Bouton DÉMOLIR avec le remboursement (caché pour les salles uniques : porte, commandement).
     /// Fiche d'un super-ordinateur (étape 35) : prochaine adresse, super-ordinateurs actifs, adresses trouvées (mise à jour avec le temps).
+    /// Laboratoire et centre d'entraînement (étape 46) : projet en cours, et bouton pour ouvrir la fenêtre de recherche.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class RoomDetailsHud : MonoBehaviour
@@ -23,8 +24,34 @@ namespace DoorToHeaven.UI
         [SerializeField] private Button demolishButton;
         [SerializeField] private Text demolishLabel;
         [SerializeField] private BaseClock clock;
+        [Tooltip("Fenêtre de recherche et d'entraînement (étape 46), et bouton qui l'ouvre depuis la fiche.")]
+        [SerializeField] private TechnologyHud technology;
+        [SerializeField] private Button openButton;
 
         private BaseRoomView shown;
+
+        /// <summary>Réglages appliqués par les outils d'éditeur : fenêtre de recherche et d'entraînement.</summary>
+        public void ConfigureTechnology(TechnologyHud technologyHud, Button open)
+        {
+            technology = technologyHud;
+            openButton = open;
+        }
+
+        /// <summary>Onglet de la fenêtre de recherche qui correspond à cette salle.</summary>
+        private static bool TryGetBranch(BaseRoomView room, out ResearchBranch branch)
+        {
+            RoomType type = room != null && room.Data != null ? room.Data.Type : RoomType.Barracks;
+            branch = type == RoomType.TrainingCenter ? ResearchBranch.Training : ResearchBranch.Laboratory;
+            return type == RoomType.TrainingCenter || type == RoomType.Laboratory;
+        }
+
+        private void OnOpenTechnology()
+        {
+            if (technology != null && TryGetBranch(shown, out ResearchBranch branch))
+            {
+                technology.Open(branch);
+            }
+        }
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(BaseRoomSelection roomSelection, GameObject panelRoot, Text title, Text details,
@@ -58,6 +85,11 @@ namespace DoorToHeaven.UI
                 clock.TimeAdvanced += OnTimeAdvanced;
             }
             demolishButton?.onClick.AddListener(OnDemolish);
+            openButton?.onClick.AddListener(OnOpenTechnology);
+            if (technology != null)
+            {
+                technology.Changed += OnTimeAdvanced;
+            }
         }
 
         private void OnDisable()
@@ -71,6 +103,11 @@ namespace DoorToHeaven.UI
                 clock.TimeAdvanced -= OnTimeAdvanced;
             }
             demolishButton?.onClick.RemoveListener(OnDemolish);
+            openButton?.onClick.RemoveListener(OnOpenTechnology);
+            if (technology != null)
+            {
+                technology.Changed -= OnTimeAdvanced;
+            }
         }
 
         private void OnSelectionChanged(BaseRoomView room)
@@ -87,6 +124,7 @@ namespace DoorToHeaven.UI
                 titleLabel.text = room.Data.DisplayName.ToUpperInvariant();
             }
             ShowDetails(room);
+            openButton?.gameObject.SetActive(technology != null && TryGetBranch(room, out _));
 
             CampaignState state = CampaignSession.Current;
             bool canDemolish = construction != null && state != null
@@ -117,13 +155,21 @@ namespace DoorToHeaven.UI
             {
                 details += "\n\n" + CampaignDiscovery.FormatRoomStatus(CampaignSession.Current, settings.DiscoveryRules);
             }
+            if (TryGetBranch(room, out ResearchBranch branch) && settings != null)
+            {
+                ResearchData project = CampaignResearch.GetActive(CampaignSession.Current, branch, settings.TechnologyRules);
+                details += "\n\n" + (project != null
+                    ? $"En cours : {project.DisplayName} — {ResearchText.FormatRemaining(CampaignResearch.GetRemainingHours(CampaignSession.Current, project, settings.TechnologyRules))}"
+                    : "Aucun projet en cours.");
+            }
             detailsLabel.text = details;
         }
 
-        /// <summary>La fiche d'un super-ordinateur suit le temps qui passe (prochaine adresse).</summary>
+        /// <summary>La fiche d'un super-ordinateur, du laboratoire ou du centre d'entraînement suit le temps qui passe.</summary>
         private void OnTimeAdvanced()
         {
-            if (shown != null && panel != null && panel.activeSelf && shown.Data != null && shown.Data.Type == RoomType.Supercomputer)
+            if (shown != null && panel != null && panel.activeSelf && shown.Data != null
+                && (shown.Data.Type == RoomType.Supercomputer || TryGetBranch(shown, out _)))
             {
                 ShowDetails(shown);
             }

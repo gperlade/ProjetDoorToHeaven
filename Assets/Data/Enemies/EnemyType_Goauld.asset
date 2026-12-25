@@ -35,3 +35,5 @@ MonoBehaviour:
   skills:
   - {fileID: 11400000, guid: 587c7225dfe66af43af3c9921f1f0410, type: 2}
   recoveredWeapon: {fileID: 0}
+  naquadah: 4
+  trinium: 2

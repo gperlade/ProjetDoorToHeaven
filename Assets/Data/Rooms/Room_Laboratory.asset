@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e842bfced94900b47871ab6d1c1200aa, type: 3}
+  m_Name: Room_Laboratory
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.BaseManagement.RoomData
+  type: 7
+  displayName: Laboratoire
+  description: "\xC9tudie les mat\xE9riaux et les armes rapport\xE9s des missions. Les Scientifiques disponibles acc\xE9l\xE8rent le travail."
+  capacity: 0
+  capacityLabel: 
+  energy: -3
+  buildCost: 180000
+  buildDays: 6
+  upkeep: 20000
+  floorColor: {r: 0.45, g: 0.55, b: 0.58, a: 1}
+  interiorPrefab: {fileID: 8932590250396216937, guid: babdefc9933f44c4b8ec0c705905018c, type: 3}

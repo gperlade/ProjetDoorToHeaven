@@ -144,6 +144,7 @@ namespace DoorToHeaven.Campaign
             var modifiers = new List<SkillModifier>();
             var nodes = new List<SkillTreeNode>();
             CampaignProgression.CollectModifiers(record, rules, modifiers);
+            CampaignResearch.CollectSquadModifiers(CampaignSession.Current, settings.TechnologyRules, modifiers); // étape 46 : recherche et entraînement
             CampaignProgression.GetAcquiredNodes(record, rules, nodes);
             var names = new List<string>(nodes.Count);
             foreach (SkillTreeNode node in nodes)
@@ -218,9 +219,9 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>
         /// Armes récupérées après une victoire (étape 38) : une par ennemi éliminé dont le type en laisse une
-        /// (EnemyTypeData.RecoveredWeapon : lance jaffa, zat'nik'tel).
+        /// (EnemyTypeData.RecoveredWeapon : lance jaffa, zat'nik'tel), et les matériaux de chaque ennemi (étape 46).
         /// </summary>
-        private static void CollectRecoveredWeapons(MissionReport report)
+        private static void CollectRecoveredItems(MissionReport report)
         {
             foreach (Unit unit in FindObjectsByType<Unit>(FindObjectsInactive.Include))
             {
@@ -229,7 +230,13 @@ namespace DoorToHeaven.Campaign
                     continue;
                 }
                 EnemyTypeData type = UnitEnemyType.GetData(unit);
-                if (type != null && type.RecoveredWeapon != null)
+                if (type == null)
+                {
+                    continue;
+                }
+                report.naquadah += type.Naquadah;
+                report.trinium += type.Trinium;
+                if (type.RecoveredWeapon != null)
                 {
                     report.AddRecovered(ArmoryCatalog.GetId(type.RecoveredWeapon), type.RecoveredWeapon.DisplayName);
                 }
@@ -281,7 +288,7 @@ namespace DoorToHeaven.Campaign
             report.sentSoldierIds.AddRange(sentIds);
             if (report.victory && mission.IsZoneSecured)
             {
-                CollectRecoveredWeapons(report); // rentrés par la porte sous le feu : personne n'a ramassé les armes
+                CollectRecoveredItems(report); // rentrés par la porte sous le feu : personne n'a rien ramassé
             }
             CollectRescuedPrisoner(report);
             Dictionary<Unit, int> kills = CountKills();
@@ -314,7 +321,7 @@ namespace DoorToHeaven.Campaign
             }
 
             if (!CampaignSession.CompleteMission(report, settings.MissionDurationDays, settings.FundingRules, settings.MedicalRules,
-                settings.ProgressionRules, settings.DiscoveryRules, settings.RewardRules))
+                settings.ProgressionRules, settings.DiscoveryRules, settings.RewardRules, settings.TechnologyRules))
             {
                 return;
             }

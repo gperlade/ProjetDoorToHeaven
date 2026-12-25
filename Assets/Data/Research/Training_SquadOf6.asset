@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea7df3f611439894c86b586e3c767aad, type: 3}
+  m_Name: Training_SquadOf6
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.ResearchData
+  branch: 1
+  displayName: "\xC9quipe de 6 soldats"
+  description: "Deux bin\xF4mes d'assaut et un bin\xF4me d'appui : encore une place de plus dans l'\xE9quipe."
+  cost: 125000
+  naquadah: 0
+  trinium: 0
+  days: 6
+  prerequisites:
+  - {fileID: 11400000, guid: 70b35ae84ff65114193bc24329889866, type: 2}
+  sample: {fileID: 0}
+  requiredRank: 3
+  effects:
+  - type: 0
+    value: 1
+  squadModifiers: []

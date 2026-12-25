@@ -38,13 +38,14 @@ namespace DoorToHeaven.BaseManagement
         }
 
         /// <summary>
-        /// Ordre d'arrêt des salles quand l'énergie manque (validé le 2026-12-22) : infirmerie, armurerie, caserne,
-        /// super-ordinateur (étape 35), salle de commandement, et enfin salle de la porte. Le générateur ne s'arrête jamais.
-        /// Un type de salle absent de cette liste (salles à venir) s'arrête avant l'infirmerie.
+        /// Ordre d'arrêt des salles quand l'énergie manque (validé le 2026-12-22) : centre d'entraînement et laboratoire (étape 46),
+        /// infirmerie, armurerie, caserne, super-ordinateur (étape 35), salle de commandement, et enfin salle de la porte.
+        /// Le générateur ne s'arrête jamais. Un type de salle absent de cette liste (salles à venir) s'arrête en premier.
         /// </summary>
         public static readonly RoomType[] ShutdownOrder =
         {
-            RoomType.Infirmary, RoomType.Armory, RoomType.Barracks, RoomType.Supercomputer, RoomType.CommandCenter, RoomType.GateRoom
+            RoomType.TrainingCenter, RoomType.Laboratory, RoomType.Infirmary, RoomType.Armory, RoomType.Barracks, RoomType.Supercomputer,
+            RoomType.CommandCenter, RoomType.GateRoom
         };
 
         /// <summary>
@@ -119,6 +120,21 @@ namespace DoorToHeaven.BaseManagement
                 }
             }
             return false;
+        }
+
+        /// <summary>Nombre de salles de ce type qui fonctionnent.</summary>
+        public static int CountActiveRooms(IReadOnlyList<BaseRoomRecord> rooms, RoomType type, ICollection<BaseRoomRecord> disabled)
+        {
+            int count = 0;
+            if (rooms == null)
+            {
+                return count;
+            }
+            foreach (BaseRoomRecord room in rooms)
+            {
+                count += room != null && room.type == type && (disabled == null || !disabled.Contains(room)) ? 1 : 0;
+            }
+            return count;
         }
 
         /// <summary>Capacité totale des salles d'un type (ex. lits de toutes les casernes).</summary>

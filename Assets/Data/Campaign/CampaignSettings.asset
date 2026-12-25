@@ -42,6 +42,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e693034cb94d8d1488f3216aa0360fa8, type: 2}
   - {fileID: 11400000, guid: dd7a7d4da2eeb684887c37670ff53945, type: 2}
   - {fileID: 11400000, guid: 3d8a4a864edf88841b601df4844acce9, type: 2}
+  - {fileID: 11400000, guid: 8c193cf1a9afaf943a78bc631a1866d1, type: 2}
+  - {fileID: 11400000, guid: ef919ff7541edf74282213fb04030736, type: 2}
   digCost: 50000
   digDays: 2
   corridorCost: 25000
@@ -70,15 +72,33 @@ MonoBehaviour:
   testDestination: {fileID: 11400000, guid: bc4052ee42f73ae47a7a46cf21bf2411, type: 2}
   showTestDestination: 1
   hoursPerAddress: 240
-  pauseOnAddressFound: 1
   discoveryEnvironments: []
   discoveryDetails: []
   hoursPerMissingHealth: 48
   noBedSlowdown: 2
-  pauseOnHealed: 0
   progression: {fileID: 11400000, guid: 5d9ce5c2fd1f86c4e9c29f4fb4e0a0e8, type: 2}
+  researchProjects:
+  - {fileID: 11400000, guid: 0dc9b28c3dd266b4f9c52a7245918717, type: 2}
+  - {fileID: 11400000, guid: a097dab012f051a45b45711719205b19, type: 2}
+  - {fileID: 11400000, guid: da076cf0e48cb564e8a678927b4c04b3, type: 2}
+  - {fileID: 11400000, guid: 034802c7b882ef64e8a2faf020eb94d9, type: 2}
+  - {fileID: 11400000, guid: 314055f56e40c4045bb07b980b2b92d8, type: 2}
+  - {fileID: 11400000, guid: 8926763e2a8230d44abc21c83de6f47c, type: 2}
+  - {fileID: 11400000, guid: e562418d5ea2b0146987ea222727924b, type: 2}
+  - {fileID: 11400000, guid: 70b35ae84ff65114193bc24329889866, type: 2}
+  - {fileID: 11400000, guid: 523364bd7b165554982a6735a1a4522b, type: 2}
+  - {fileID: 11400000, guid: d9ea3ae9535606b4daf3602f76ee831d, type: 2}
+  - {fileID: 11400000, guid: 4a921d9c89bd247438be8b2ecea42eab, type: 2}
+  researcherClass: {fileID: 11400000, guid: 860ea5c8f6be59a49a6cadc3b585f56d, type: 2}
+  researcherBonusPercent: 10
+  maxResearchers: 5
   missionDurationDays: 1
   missionSquadSize: 4
+  daysPerThreatLevel: 30
+  victoriesPerThreatLevel: 3
+  recoveryReward: 40000
+  sabotageReward: 50000
+  sabotageConfidence: 3
   mainMenuScene: MainMenu
   baseScene: Base
   missionScene: CombatTest

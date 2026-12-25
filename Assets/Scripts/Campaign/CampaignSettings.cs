@@ -113,6 +113,16 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Expérience, seuils et noms des grades. Les améliorations et les compétences de chaque grade sont dans la fiche de chaque classe.")]
         [SerializeField] private ProgressionSettings progression;
 
+        [Header("Recherche et entraînement (étape 46)")]
+        [Tooltip("Projets du laboratoire et programmes du centre d'entraînement, dans l'ordre d'affichage (Assets/Data/Research).")]
+        [SerializeField] private ResearchData[] researchProjects = Array.Empty<ResearchData>();
+        [Tooltip("Les soldats disponibles de cette classe accélèrent le laboratoire.")]
+        [SerializeField] private SoldierClassData researcherClass;
+        [Tooltip("Vitesse en plus par Scientifique disponible, en %.")]
+        [SerializeField, Range(0, 50)] private int researcherBonusPercent = 10;
+        [Tooltip("Nombre de Scientifiques comptés au plus.")]
+        [SerializeField, Range(0, 20)] private int maxResearchers = 5;
+
         [Header("Missions")]
         [Tooltip("Jours qui passent pendant une mission.")]
         [SerializeField, Min(0)] private int missionDurationDays = 1;
@@ -174,6 +184,28 @@ namespace DoorToHeaven.Campaign
         private MedicalRules medicalRules;
         private ProgressionRules progressionRules;
         private DiscoveryRules discoveryRules;
+
+        private TechnologyRules technologyRules;
+
+        public ResearchData[] ResearchProjects => researchProjects;
+
+        /// <summary>Règles de la recherche et de l'entraînement (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
+        public TechnologyRules TechnologyRules => technologyRules ??= new TechnologyRules(researchProjects, FindRoom, GetClassId(researcherClass),
+            researcherBonusPercent, maxResearchers, ProgressionRules);
+
+        /// <summary>Outils d'éditeur : projets de recherche et d'entraînement, classe qui aide le laboratoire.</summary>
+        public void SetResearch(ResearchData[] projects, SoldierClassData helperClass)
+        {
+            researchProjects = projects ?? Array.Empty<ResearchData>();
+            researcherClass = helperClass;
+            technologyRules = null;
+        }
+
+        /// <summary>Taille de l'équipe d'une campagne : celle des réglages, plus les programmes d'entraînement terminés (étape 46).</summary>
+        public int GetSquadSize(CampaignState state)
+        {
+            return CampaignResearch.GetSquadSize(state, missionSquadSize);
+        }
 
         /// <summary>Règles de la découverte des adresses (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
         public DiscoveryRules DiscoveryRules => discoveryRules ??= new DiscoveryRules(hoursPerAddress, FindRoom, discoveryEnvironments,
@@ -323,6 +355,7 @@ namespace DoorToHeaven.Campaign
             medicalRules = null;
             discoveryRules = null;
             progressionRules = null;
+            technologyRules = null;
         }
 
         /// <summary>Outils d'éditeur : classes des candidats au recrutement.</summary>

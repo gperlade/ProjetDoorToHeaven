@@ -34,6 +34,7 @@ namespace DoorToHeaven.UI
         [SerializeField] private BaseConstructionController construction;
         [SerializeField] private PersonnelHud personnel;
         [SerializeField] private SquadPreparationHud preparation;
+        [SerializeField] private TechnologyHud technology;
 
         private readonly List<int> nextSquad = new List<int>();
         private readonly List<BaseRoomRecord> disabledRooms = new List<BaseRoomRecord>();
@@ -43,8 +44,9 @@ namespace DoorToHeaven.UI
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(CampaignSettings campaignSettings, Text date, Text budget, Text baseStats, Text report, Text squad, Text save,
             Button launch, BaseClock baseClock, BaseConstructionController constructionController, PersonnelHud personnelHud,
-            SquadPreparationHud preparationHud)
+            SquadPreparationHud preparationHud, TechnologyHud technologyHud = null)
         {
+            technology = technologyHud;
             preparation = preparationHud;
             personnel = personnelHud;
             clock = baseClock;
@@ -103,7 +105,8 @@ namespace DoorToHeaven.UI
             {
                 CampaignSession.MarkDirty();
             }
-            CampaignArmory.EnsureSquad(CampaignSession.Current, settings.MissionSquadSize);
+            CampaignResearch.RefreshBonuses(CampaignSession.Current, settings.TechnologyRules); // étape 46
+            CampaignArmory.EnsureSquad(CampaignSession.Current, settings.GetSquadSize(CampaignSession.Current));
         }
 
         private void OnEnable()
@@ -124,6 +127,10 @@ namespace DoorToHeaven.UI
             {
                 preparation.Changed += Refresh;
             }
+            if (technology != null)
+            {
+                technology.Changed += Refresh;
+            }
         }
 
         private void OnDisable()
@@ -143,6 +150,10 @@ namespace DoorToHeaven.UI
             if (preparation != null)
             {
                 preparation.Changed -= Refresh;
+            }
+            if (technology != null)
+            {
+                technology.Changed -= Refresh;
             }
         }
 
@@ -166,7 +177,7 @@ namespace DoorToHeaven.UI
             CampaignState state = CampaignSession.Current;
             // Recrues arrivées (arme de leur classe), soldats indisponibles retirés de l'équipe.
             CampaignArmory.EnsureArmory(state, settings.ArmoryRules);
-            CampaignArmory.EnsureSquad(state, settings.MissionSquadSize);
+            CampaignArmory.EnsureSquad(state, settings.GetSquadSize(state));
             CampaignArmory.GetSquad(state, nextSquad);
             bool anyAvailable = CampaignArmory.HasAvailableSoldier(state);
 
@@ -185,7 +196,7 @@ namespace DoorToHeaven.UI
             }
             // Candidats renouvelés au changement de mois. Les recrues en route ont déjà leur lit réservé.
             CampaignRecruitment.EnsureCandidates(state, settings.RecruitmentRules);
-            SetText(baseStatsLabel, energy + "\n" + BaseRules.FormatBeds(CampaignRecruitment.GetOccupiedBeds(state), beds) + "\n" + CampaignFunding.FormatFundingLine(state));
+            SetText(baseStatsLabel, energy + "\n" + BaseRules.FormatBeds(CampaignRecruitment.GetOccupiedBeds(state), beds) + " — " + CampaignMaterials.FormatStock(state) + "\n" + CampaignFunding.FormatFundingLine(state));
             SetText(reportLabel, "Dernière mission : " + CampaignRules.FormatMissionReport(state, state.lastMission));
             SetText(squadLabel, !gateOperational ? "Salle de la porte désactivée : énergie insuffisante."
                 : nextSquad.Count == 0 && anyAvailable ? "Équipe vide : composez la porte pour choisir les soldats."

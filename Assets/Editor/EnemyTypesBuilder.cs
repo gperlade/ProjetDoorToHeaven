@@ -51,6 +51,7 @@ namespace DoorToHeaven.EditorTools
                 type.ConfigureStats(5, 55, enemyStaff, lightArmor, grenade: true, movement: 7);
                 type.ConfigureMelee("Coup de lance", 2, 3);
                 type.ConfigureTraits(true, false, 0, 6, 0, soldierStaff);
+                type.SetMaterials(1, 1);
             });
             Add(types, "Officier", "JaffaOfficer", type =>
             {
@@ -60,6 +61,7 @@ namespace DoorToHeaven.EditorTools
                 type.ConfigureStats(7, 60, officerStaff, guardArmor, grenade: true, movement: 7);
                 type.ConfigureMelee("Coup de lance", 2, 4);
                 type.ConfigureTraits(true, false, 10, 6, 0, soldierStaff);
+                type.SetMaterials(2, 1);
             });
             Add(types, "Zat", "ZatGuard", type =>
             {
@@ -69,6 +71,7 @@ namespace DoorToHeaven.EditorTools
                 type.ConfigureStats(4, 50, zat, lightArmor, grenade: false, movement: 7);
                 type.ConfigureMelee(string.Empty, 0, 0);
                 type.ConfigureTraits(true, false, 0, 6, 0, zat);
+                type.SetMaterials(2, 1);
             });
             Add(types, "Unas", "Unas", type =>
             {
@@ -78,6 +81,7 @@ namespace DoorToHeaven.EditorTools
                 type.ConfigureStats(10, 50, null, null, grenade: false, movement: 9);
                 type.ConfigureMelee("Griffes", 3, 4);
                 type.ConfigureTraits(false, false, 0, 6, 0, null);
+                type.SetMaterials(0, 0);
             });
             Add(types, "Goauld", "Goauld", type =>
             {
@@ -87,6 +91,7 @@ namespace DoorToHeaven.EditorTools
                 type.ConfigureStats(6, 65, zat, null, grenade: false, movement: 7);
                 type.ConfigureMelee("Appareil à main", 3, 5);
                 type.ConfigureTraits(true, false, 0, 6, 8, null);
+                type.SetMaterials(4, 2);
             });
             Add(types, "Kull", "SuperSoldier", type =>
             {
@@ -96,6 +101,7 @@ namespace DoorToHeaven.EditorTools
                 type.ConfigureStats(12, 60, wristWeapon, kullArmor, grenade: false, movement: 5);
                 type.ConfigureMelee(string.Empty, 0, 0);
                 type.ConfigureTraits(false, true, 0, 6, 0, null);
+                type.SetMaterials(3, 4);
             });
             // Étape 40e : les gardes personnels des Goa'uld, plus solides et plus précis, à partir du milieu de la campagne.
             Add(types, "Elite", "JaffaElite", type =>
@@ -106,6 +112,7 @@ namespace DoorToHeaven.EditorTools
                 type.ConfigureStats(8, 65, officerStaff, guardArmor, grenade: true, movement: 7);
                 type.ConfigureMelee("Coup de lance", 2, 4);
                 type.ConfigureTraits(true, false, 0, 6, 0, soldierStaff);
+                type.SetMaterials(2, 2);
             });
             AddSkills(types);
             AssetDatabase.SaveAssets();

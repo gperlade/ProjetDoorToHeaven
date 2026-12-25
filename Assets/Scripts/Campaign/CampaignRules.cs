@@ -100,10 +100,12 @@ namespace DoorToHeaven.Campaign
         /// Avec les règles du budget (funding), les bilans des mois écoulés sont faits (CampaignFunding.ProcessMonths).
         /// Les recrues en route avancent ; celles qui arrivent sont ajoutées à arrived (peut être null).
         /// Avec les règles de découverte (étape 35), les super-ordinateurs calculent ; les adresses trouvées vont dans discovered.
+        /// Avec les règles de recherche (étape 46), le laboratoire et l'entraînement avancent ; ce qui se termine va dans finished.
         /// </summary>
         public static void AdvanceHours(CampaignState state, int hours, List<BaseProject> completed, FundingRules funding = null,
             List<SoldierRecord> arrived = null, MedicalRules medical = null, List<SoldierRecord> healed = null,
-            DiscoveryRules discovery = null, List<DiscoveredAddress> discovered = null)
+            DiscoveryRules discovery = null, List<DiscoveredAddress> discovered = null, TechnologyRules technology = null,
+            TechnologyResults finished = null)
         {
             if (state == null || hours <= 0)
             {
@@ -112,13 +114,19 @@ namespace DoorToHeaven.Campaign
             EnsureBaseLayout(state);
             // Les démolitions terminées rapportent leur remboursement.
             state.budget += BaseConstruction.Progress(state.facility, hours, completed);
+            int firstArrival = state.soldiers.Count;
             CampaignRecruitment.Progress(state, hours, arrived);
+            for (int i = firstArrival; i < state.soldiers.Count; i++)
+            {
+                CampaignResearch.TrainRecruit(state, state.soldiers[i], technology?.Progression); // instruction des recrues
+            }
             CampaignMedical.Progress(state, hours, medical, healed);
             int totalHours = state.hour + hours;
             state.day += totalHours / BaseConstruction.HoursPerDay;
             state.hour = totalHours % BaseConstruction.HoursPerDay;
             // Après la date : une adresse trouvée est datée du jour où le calcul se termine.
             CampaignDiscovery.Progress(state, hours, discovery, discovered);
+            CampaignResearch.Progress(state, hours, technology, finished);
             CampaignFunding.ProcessMonths(state, funding);
         }
 
@@ -163,7 +171,8 @@ namespace DoorToHeaven.Campaign
         /// les jours passent, le compteur de victoires ou de défaites avance.
         /// </summary>
         public static void ApplyMissionResult(CampaignState state, MissionReport report, int durationDays, FundingRules funding = null,
-            MedicalRules medical = null, ProgressionRules progression = null, DiscoveryRules discovery = null, MissionRewardRules rewards = null)
+            MedicalRules medical = null, ProgressionRules progression = null, DiscoveryRules discovery = null, MissionRewardRules rewards = null,
+            TechnologyRules technology = null)
         {
             if (state == null || report == null)
             {
@@ -213,6 +222,8 @@ namespace DoorToHeaven.Campaign
                 report.recoveredItems?.Clear(); // défaite : rien n'est rapporté
             }
 
+            CampaignMaterials.Collect(state, report); // étape 46 : naquadah et trinium des ennemis éliminés
+
             report.confidenceBefore = state.confidence;
             // Étape 40d : une escouade rentrée sans l'objectif perd moins de confiance qu'une escouade perdue.
             bool withdrawn = !report.victory && (report.endReason == MissionEndReason.Withdrawn || report.endReason == MissionEndReason.ObjectiveFailed);
@@ -225,7 +236,14 @@ namespace DoorToHeaven.Campaign
             // un bilan mensuel peut tomber pendant ce temps.
             // Les super-ordinateurs calculent aussi : les adresses trouvées sont annoncées dans le rapport de mission.
             var discovered = new List<DiscoveredAddress>();
-            AdvanceHours(state, Math.Max(0, durationDays) * BaseConstruction.HoursPerDay, null, funding, null, medical, null, discovery, discovered);
+            var finished = new TechnologyResults();
+            AdvanceHours(state, Math.Max(0, durationDays) * BaseConstruction.HoursPerDay, null, funding, null, medical, null, discovery, discovered,
+                technology, finished);
+            report.finishedProjects ??= new List<string>();
+            foreach (ResearchData project in finished.Researched)
+            {
+                report.finishedProjects.Add(project.DisplayName);
+            }
             report.discoveredAddresses ??= new List<string>();
             foreach (DiscoveredAddress address in discovered)
             {
@@ -244,8 +262,9 @@ namespace DoorToHeaven.Campaign
                 soldier.kills += Math.Max(0, result.kills);
                 if (soldier.IsAlive)
                 {
-                    CampaignMedical.ApplyWound(soldier, result.missingHealth, medical);
-                    CampaignProgression.AwardMission(soldier, result, report.victory, progression); // étape 34
+                    CampaignMedical.ApplyWound(soldier, result.missingHealth, medical, state.bonuses != null ? state.bonuses.healingSpeed : 0);
+                    CampaignProgression.AwardMission(soldier, result, report.victory, progression,
+                        state.bonuses != null ? state.bonuses.experience : 0); // étape 34
                 }
             }
             if (report.victory)

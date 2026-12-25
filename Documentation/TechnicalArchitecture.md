@@ -833,6 +833,19 @@ Changements :
 - **`UnitDowned`** : `IsBleeding` (le compte tourne, au sol ou porté) est distinct de `CanBeRescued` (au sol seulement).
 - **Tests** : `CarryTests` (EditMode, 3) et `CarryPlayModeTests` (mode Play, 2).
 
+### Étape 46 : recherche, entraînement et matériaux
+
+- **`Campaign/ResearchData`** (ScriptableObject, un fichier par projet dans `Assets/Data/Research`) : branche (laboratoire ou entraînement), prix, durée, conditions et effets. Ajouter un projet : créer un fichier et l'ajouter à la liste *Research Projects* de `CampaignSettings`. Un nouvel effet demande une valeur dans `ResearchEffectType` et sa lecture dans le système concerné.
+- **`Campaign/CampaignResearch`** (logique pure) : conditions (`Check`), lancement et paiement (`TryStart`), avancement heure par heure (`Progress`), temps restant. **`Campaign/CampaignMaterials`** : paiement et récolte. **`Campaign/ResearchText`** : tous les textes.
+- **`Campaign/TechnologyRules`** : ce que les règles ont besoin de savoir (projets, vitesse des Scientifiques), sans dépendre des réglages Unity.
+- **`CampaignBonuses`** (dans `CampaignState`) : effets additionnés des projets terminés. `RefreshBonuses` les recalcule à partir de la liste des projets ; soins, adresses, XP, recrues et taille d'équipe les lisent.
+- **Effets en mission** : `CampaignMissionBridge` ajoute les `SkillModifier` des projets terminés aux soldats, par le même chemin que les passifs des compétences.
+- **Temps** : `CampaignRules.AdvanceHours` fait avancer la recherche avec les chantiers, à la base comme pendant une mission.
+- **`UI/TechnologyHud`** : la fenêtre. **`Editor/ResearchBuilder`** crée les fichiers manquants (sans toucher aux fichiers existants) et dessine la fenêtre.
+- **Emplacements de l'équipe** : la scène Base en contient autant que la plus grande équipe possible (`TechnologyRules.GetMaxSquadSize`) ; `SquadPreparationHud` montre ceux qui sont débloqués et ajuste leur largeur.
+- **Sauvegardes plus anciennes** : elles se chargent avec 0 matériau et aucun projet.
+- **Tests** : `ResearchTests` (EditMode, 13) et `ResearchPlayModeTests` (mode Play, 2).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

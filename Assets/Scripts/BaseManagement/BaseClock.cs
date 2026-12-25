@@ -15,6 +15,7 @@ namespace DoorToHeaven.BaseManagement
     /// Les blessés guérissent avec le temps (étape 33) : un message s'affiche. Les pauses automatiques (guérison, adresse, chantier)
     /// se choisissent dans le menu des options (GameOptions, étape 44).
     /// Au retour de mission, le temps reste arrêté tant que le rapport de mission n'a pas été lu.
+    /// Une recherche ou un programme d'entraînement terminé (étape 46) met aussi le temps en pause, comme un chantier.
     /// Les super-ordinateurs calculent de nouvelles adresses (étape 35) : le temps se met en pause quand une adresse est trouvée
     /// (sauf choix contraire dans les options).
     /// La partie est sauvegardée à chaque chantier terminé, à chaque bilan et quand le jeu est quitté.
@@ -38,6 +39,7 @@ namespace DoorToHeaven.BaseManagement
         private readonly List<SoldierRecord> arrivedBuffer = new List<SoldierRecord>();
         private readonly List<SoldierRecord> healedBuffer = new List<SoldierRecord>();
         private readonly List<DiscoveredAddress> discoveredBuffer = new List<DiscoveredAddress>();
+        private readonly TechnologyResults technologyBuffer = new TechnologyResults();
         private float pendingHours;
 
         /// <summary>Vitesse choisie (index dans HoursPerSecond).</summary>
@@ -58,6 +60,9 @@ namespace DoorToHeaven.BaseManagement
 
         /// <summary>Prévient que des adresses viennent d'être trouvées (la liste n'est valable que pendant l'appel).</summary>
         public event Action<IReadOnlyList<DiscoveredAddress>> AddressesDiscovered;
+
+        /// <summary>Prévient que des recherches ou des programmes d'entraînement viennent de se terminer (valable pendant l'appel).</summary>
+        public event Action<TechnologyResults> TechnologyCompleted;
 
         /// <summary>Prévient qu'un bilan mensuel attend d'être lu (CampaignState.pendingReports).</summary>
         public event Action FundingReportReady;
@@ -122,13 +127,16 @@ namespace DoorToHeaven.BaseManagement
             arrivedBuffer.Clear();
             healedBuffer.Clear();
             discoveredBuffer.Clear();
+            technologyBuffer.Clear();
             FundingRules funding = settings != null ? settings.FundingRules : null;
             MedicalRules medical = settings != null ? settings.MedicalRules : null;
             DiscoveryRules discovery = settings != null ? settings.DiscoveryRules : null;
+            TechnologyRules technology = settings != null ? settings.TechnologyRules : null;
             for (int i = 0; i < hours && completedBuffer.Count == 0 && arrivedBuffer.Count == 0 && healedBuffer.Count == 0
-                && discoveredBuffer.Count == 0 && !IsBlocked(state); i++)
+                && discoveredBuffer.Count == 0 && technologyBuffer.IsEmpty && !IsBlocked(state); i++)
             {
-                CampaignRules.AdvanceHours(state, 1, completedBuffer, funding, arrivedBuffer, medical, healedBuffer, discovery, discoveredBuffer);
+                CampaignRules.AdvanceHours(state, 1, completedBuffer, funding, arrivedBuffer, medical, healedBuffer, discovery, discoveredBuffer,
+                    technology, technologyBuffer);
             }
             CampaignSession.MarkDirty(); // le temps a passé
             TimeAdvanced?.Invoke();
@@ -160,7 +168,7 @@ namespace DoorToHeaven.BaseManagement
                 AddressesDiscovered?.Invoke(discoveredBuffer);
             }
 
-            if (completedBuffer.Count == 0 && arrivedBuffer.Count == 0)
+            if (completedBuffer.Count == 0 && arrivedBuffer.Count == 0 && technologyBuffer.IsEmpty)
             {
                 return;
             }
@@ -176,6 +184,10 @@ namespace DoorToHeaven.BaseManagement
             if (arrivedBuffer.Count > 0)
             {
                 RecruitsArrived?.Invoke(arrivedBuffer);
+            }
+            if (!technologyBuffer.IsEmpty)
+            {
+                TechnologyCompleted?.Invoke(technologyBuffer);
             }
         }
 

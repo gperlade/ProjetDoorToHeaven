@@ -100,16 +100,16 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>
         /// Fin de mission d'un survivant : expérience et grade (le grade ne redescend jamais).
-        /// Le résultat note l'expérience gagnée et le grade avant / après.
+        /// Le résultat note l'expérience gagnée et le grade avant / après. bonusPercent : expérience en plus (entraînement, étape 46).
         /// </summary>
-        public static void AwardMission(SoldierRecord soldier, SoldierMissionResult result, bool victory, ProgressionRules rules)
+        public static void AwardMission(SoldierRecord soldier, SoldierMissionResult result, bool victory, ProgressionRules rules, int bonusPercent = 0)
         {
             if (soldier == null || result == null || rules == null || !soldier.IsAlive)
             {
                 return;
             }
             result.rankBefore = soldier.rank;
-            result.xpGained = GetMissionXp(result.kills, victory, rules);
+            result.xpGained = GetMissionXp(result.kills, victory, rules) * (100 + Math.Max(0, bonusPercent)) / 100;
             soldier.xp += result.xpGained;
             soldier.rank = Math.Max(soldier.rank, GetRankForXp(soldier.xp, rules));
             result.rankAfter = soldier.rank;

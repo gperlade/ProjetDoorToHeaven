@@ -13,7 +13,11 @@ namespace DoorToHeaven.BaseManagement
         GateRoom = 4,
         CommandCenter = 5,
         /// <summary>Super-ordinateur (étape 35) : calcule de nouvelles adresses de la porte.</summary>
-        Supercomputer = 6
+        Supercomputer = 6,
+        /// <summary>Laboratoire (étape 46) : recherches sur les matériaux et les armes ennemis.</summary>
+        Laboratory = 7,
+        /// <summary>Centre d'entraînement (étape 46) : programmes pour toute l'équipe (équipes plus grandes…).</summary>
+        TrainingCenter = 8
     }
 
     /// <summary>

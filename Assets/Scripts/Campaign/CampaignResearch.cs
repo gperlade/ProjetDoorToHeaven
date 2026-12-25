@@ -1,0 +1,360 @@
+using System;
+using System.Collections.Generic;
+using DoorToHeaven.BaseManagement;
+using DoorToHeaven.Skills;
+
+namespace DoorToHeaven.Campaign
+{
+    /// <summary>Peut-on lancer ce projet ?</summary>
+    public enum ResearchCheck
+    {
+        Ok = 0,
+        Unknown = 1,
+        Completed = 2,
+        InProgress = 3,
+        NoRoom = 4,
+        MissingPrerequisite = 5,
+        RankTooLow = 6,
+        MissingSample = 7,
+        NotEnoughBudget = 8,
+        NotEnoughMaterials = 9
+    }
+
+    /// <summary>
+    /// Recherche et entraînement (étape 46), logique pure et testable. Comme dans XCOM : un seul projet à la fois au laboratoire
+    /// (et un seul programme au centre d'entraînement), payé au lancement en dollars et en matériaux récupérés en mission.
+    /// Chaque salle active travaille ; les Scientifiques disponibles de la base accélèrent le laboratoire.
+    /// Changer de projet garde le travail déjà fait, et un projet déjà payé ne se paie pas deux fois.
+    /// </summary>
+    public static class CampaignResearch
+    {
+        /// <summary>Travail d'une salle active en une heure (100 : on peut compter des bonus de quelques %).</summary>
+        public const int PointsPerHour = 100;
+
+        /// <summary>Équipe la plus grande possible (la zone de départ d'une carte a 9 cases).</summary>
+        public const int MaxSquadSize = 9;
+
+        private static readonly List<BaseRoomRecord> SharedDisabledBuffer = new List<BaseRoomRecord>();
+
+        public static RoomType GetRoomType(ResearchBranch branch)
+        {
+            return branch == ResearchBranch.Training ? RoomType.TrainingCenter : RoomType.Laboratory;
+        }
+
+        /// <summary>Travail total demandé par un projet.</summary>
+        public static int GetRequiredPoints(ResearchData project)
+        {
+            return project.Days * BaseConstruction.HoursPerDay * PointsPerHour;
+        }
+
+        // ------------------------------------------------------------------
+        // État
+        // ------------------------------------------------------------------
+
+        public static ResearchProgress FindProgress(CampaignState state, string id)
+        {
+            if (state?.research == null || string.IsNullOrEmpty(id))
+            {
+                return null;
+            }
+            foreach (ResearchProgress progress in state.research)
+            {
+                if (progress != null && progress.id == id)
+                {
+                    return progress;
+                }
+            }
+            return null;
+        }
+
+        public static bool IsCompleted(CampaignState state, ResearchData project)
+        {
+            return project != null && FindProgress(state, project.Id) is ResearchProgress progress && progress.completed;
+        }
+
+        /// <summary>Vrai si le projet a déjà été payé (en cours, ou mis de côté pour un autre).</summary>
+        public static bool IsPaid(CampaignState state, ResearchData project)
+        {
+            return project != null && FindProgress(state, project.Id) != null;
+        }
+
+        /// <summary>Projet en cours dans cette branche (null : aucun).</summary>
+        public static ResearchData GetActive(CampaignState state, ResearchBranch branch, TechnologyRules rules)
+        {
+            if (state == null || rules == null)
+            {
+                return null;
+            }
+            ResearchData project = rules.Find(branch == ResearchBranch.Training ? state.activeTraining : state.activeResearch);
+            return project != null && !IsCompleted(state, project) ? project : null;
+        }
+
+        private static void SetActive(CampaignState state, ResearchBranch branch, string id)
+        {
+            if (branch == ResearchBranch.Training)
+            {
+                state.activeTraining = id;
+            }
+            else
+            {
+                state.activeResearch = id;
+            }
+        }
+
+        /// <summary>Scientifiques disponibles à la base (ni blessés, ni morts), au plus MaxResearchers.</summary>
+        public static int CountResearchers(CampaignState state, TechnologyRules rules)
+        {
+            if (state?.soldiers == null || rules == null || rules.ResearcherClassId.Length == 0)
+            {
+                return 0;
+            }
+            int count = 0;
+            foreach (SoldierRecord soldier in state.soldiers)
+            {
+                if (soldier.IsAvailable && soldier.classId == rules.ResearcherClassId)
+                {
+                    count++;
+                }
+            }
+            return Math.Min(count, rules.MaxResearchers);
+        }
+
+        /// <summary>Salles actives de cette branche (une salle désactivée faute d'énergie ne travaille plus).</summary>
+        public static int CountActiveRooms(CampaignState state, RoomType type, TechnologyRules rules)
+        {
+            if (state?.facility?.rooms == null || rules?.FindRoom == null)
+            {
+                return 0;
+            }
+            BaseRules.GetDisabledRooms(state.facility.rooms, rules.FindRoom, SharedDisabledBuffer);
+            return BaseRules.CountActiveRooms(state.facility.rooms, type, SharedDisabledBuffer);
+        }
+
+        /// <summary>Points de travail par heure (0 : aucune salle active, le projet attend).</summary>
+        public static int GetRate(CampaignState state, ResearchBranch branch, TechnologyRules rules)
+        {
+            int rooms = CountActiveRooms(state, GetRoomType(branch), rules);
+            if (rooms <= 0)
+            {
+                return 0;
+            }
+            int bonus = branch == ResearchBranch.Laboratory ? CountResearchers(state, rules) * rules.ResearcherBonusPercent : 0;
+            return rooms * PointsPerHour * (100 + bonus) / 100;
+        }
+
+        /// <summary>Heures restantes au rythme actuel (−1 : arrêté, aucune salle active).</summary>
+        public static int GetRemainingHours(CampaignState state, ResearchData project, TechnologyRules rules)
+        {
+            int rate = GetRate(state, project.Branch, rules);
+            if (rate <= 0)
+            {
+                return -1;
+            }
+            ResearchProgress progress = FindProgress(state, project.Id);
+            int left = Math.Max(0, GetRequiredPoints(project) - (progress != null ? progress.points : 0));
+            return (left + rate - 1) / rate;
+        }
+
+        // ------------------------------------------------------------------
+        // Lancement
+        // ------------------------------------------------------------------
+
+        /// <summary>Vrai si toutes les recherches demandées sont terminées.</summary>
+        public static bool HasPrerequisites(CampaignState state, ResearchData project)
+        {
+            foreach (ResearchData required in project.Prerequisites)
+            {
+                if (required != null && !IsCompleted(state, required))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>Vrai si un soldat vivant a atteint ce grade.</summary>
+        public static bool HasRank(CampaignState state, int rank)
+        {
+            if (rank <= 0)
+            {
+                return true;
+            }
+            foreach (SoldierRecord soldier in state.soldiers)
+            {
+                if (soldier.IsAlive && soldier.rank >= rank)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public static ResearchCheck Check(CampaignState state, ResearchData project, TechnologyRules rules)
+        {
+            if (state == null || project == null || rules == null || rules.Find(project.Id) == null)
+            {
+                return ResearchCheck.Unknown;
+            }
+            if (IsCompleted(state, project))
+            {
+                return ResearchCheck.Completed;
+            }
+            if (GetActive(state, project.Branch, rules) == project)
+            {
+                return ResearchCheck.InProgress;
+            }
+            if (!HasPrerequisites(state, project))
+            {
+                return ResearchCheck.MissingPrerequisite;
+            }
+            if (CountActiveRooms(state, GetRoomType(project.Branch), rules) <= 0)
+            {
+                return ResearchCheck.NoRoom;
+            }
+            if (IsPaid(state, project))
+            {
+                return ResearchCheck.Ok; // repris là où il en était, sans payer à nouveau
+            }
+            if (!HasRank(state, project.RequiredRank))
+            {
+                return ResearchCheck.RankTooLow;
+            }
+            if (project.Sample != null && CampaignArmory.GetStock(state, ArmoryCatalog.GetId(project.Sample)) <= 0)
+            {
+                return ResearchCheck.MissingSample;
+            }
+            if (state.budget < project.Cost)
+            {
+                return ResearchCheck.NotEnoughBudget;
+            }
+            return CampaignMaterials.CanPay(state, project.Naquadah, project.Trinium) ? ResearchCheck.Ok : ResearchCheck.NotEnoughMaterials;
+        }
+
+        /// <summary>Lance (ou reprend) un projet : prix et matériaux payés la première fois ; le projet en cours est mis de côté.</summary>
+        public static ResearchCheck TryStart(CampaignState state, ResearchData project, TechnologyRules rules)
+        {
+            ResearchCheck check = Check(state, project, rules);
+            if (check != ResearchCheck.Ok)
+            {
+                return check;
+            }
+            if (!IsPaid(state, project))
+            {
+                state.budget -= project.Cost;
+                CampaignMaterials.Pay(state, project.Naquadah, project.Trinium);
+                if (project.Sample != null)
+                {
+                    CampaignArmory.AddStock(state, ArmoryCatalog.GetId(project.Sample), -1); // arme démontée pour l'étude
+                }
+                state.research ??= new List<ResearchProgress>();
+                state.research.Add(new ResearchProgress { id = project.Id });
+            }
+            SetActive(state, project.Branch, project.Id);
+            return ResearchCheck.Ok;
+        }
+
+        // ------------------------------------------------------------------
+        // Avancement
+        // ------------------------------------------------------------------
+
+        /// <summary>Fait avancer le projet en cours de chaque branche ; ceux qui se terminent sont ajoutés à finished (facultatif).</summary>
+        public static void Progress(CampaignState state, int hours, TechnologyRules rules, TechnologyResults finished = null)
+        {
+            if (state == null || rules == null || hours <= 0)
+            {
+                return;
+            }
+            ProgressBranch(state, hours, ResearchBranch.Laboratory, rules, finished);
+            ProgressBranch(state, hours, ResearchBranch.Training, rules, finished);
+        }
+
+        private static void ProgressBranch(CampaignState state, int hours, ResearchBranch branch, TechnologyRules rules, TechnologyResults finished)
+        {
+            ResearchData project = GetActive(state, branch, rules);
+            ResearchProgress progress = project != null ? FindProgress(state, project.Id) : null;
+            if (progress == null)
+            {
+                return;
+            }
+            progress.points += GetRate(state, branch, rules) * hours;
+            if (progress.points < GetRequiredPoints(project))
+            {
+                return;
+            }
+            progress.points = GetRequiredPoints(project);
+            progress.completed = true;
+            progress.completedDay = state.day;
+            SetActive(state, branch, string.Empty);
+            RefreshBonuses(state, rules);
+            finished?.Researched.Add(project);
+        }
+
+        // ------------------------------------------------------------------
+        // Effets
+        // ------------------------------------------------------------------
+
+        /// <summary>Recalcule les bonus de campagne d'après les projets terminés (fin d'un projet, chargement d'une partie).</summary>
+        public static void RefreshBonuses(CampaignState state, TechnologyRules rules)
+        {
+            if (state == null || rules == null)
+            {
+                return;
+            }
+            var bonuses = new CampaignBonuses();
+            foreach (ResearchData project in rules.Projects)
+            {
+                if (!IsCompleted(state, project))
+                {
+                    continue;
+                }
+                foreach (ResearchEffect effect in project.Effects)
+                {
+                    switch (effect.type)
+                    {
+                        case ResearchEffectType.SquadSize: bonuses.squadSize += effect.value; break;
+                        case ResearchEffectType.HealingSpeed: bonuses.healingSpeed += effect.value; break;
+                        case ResearchEffectType.DiscoverySpeed: bonuses.discoverySpeed += effect.value; break;
+                        case ResearchEffectType.Experience: bonuses.experience += effect.value; break;
+                        case ResearchEffectType.RecruitRank: bonuses.recruitRank += effect.value; break;
+                        case ResearchEffectType.RecoveredMaterials: bonuses.recoveredMaterials += effect.value; break;
+                    }
+                }
+            }
+            state.bonuses = bonuses;
+        }
+
+        /// <summary>Taille de l'équipe : celle des réglages, plus les programmes d'entraînement terminés.</summary>
+        public static int GetSquadSize(CampaignState state, int baseSize)
+        {
+            return Math.Clamp(baseSize + (state?.bonuses != null ? state.bonuses.squadSize : 0), 1, MaxSquadSize);
+        }
+
+        /// <summary>Ajoute à result les effets donnés à tous les soldats en mission par les projets terminés.</summary>
+        public static void CollectSquadModifiers(CampaignState state, TechnologyRules rules, List<SkillModifier> result)
+        {
+            if (state == null || rules == null || result == null)
+            {
+                return;
+            }
+            foreach (ResearchData project in rules.Projects)
+            {
+                if (IsCompleted(state, project))
+                {
+                    result.AddRange(project.SquadModifiers);
+                }
+            }
+        }
+
+        /// <summary>Recrue qui arrive : déjà au grade donné par l'instruction des recrues (il reste à choisir ses compétences).</summary>
+        public static void TrainRecruit(CampaignState state, SoldierRecord soldier, ProgressionRules progression)
+        {
+            int rank = state?.bonuses != null ? state.bonuses.recruitRank : 0;
+            if (soldier == null || progression == null || rank <= 0 || progression.Thresholds.Count == 0)
+            {
+                return;
+            }
+            int target = Math.Min(rank, progression.Thresholds.Count);
+            CampaignProgression.GrantExperience(soldier, progression.Thresholds[target - 1] - soldier.xp, progression);
+        }
+    }
+}

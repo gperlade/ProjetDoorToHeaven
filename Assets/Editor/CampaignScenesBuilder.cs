@@ -74,6 +74,9 @@ namespace DoorToHeaven.EditorTools
                 EnsureDestinations(settings);
                 MissionMapAssetsBuilder.EnsureTestDestination(settings); // mission de test provisoire (étape 40)
                 EnsureProgression(settings, classes);
+                ResearchBuilder.EnsureResearch(settings, classes); // étape 46
+                // Calculé avant d'ouvrir une scène : Unity décharge alors les fichiers qui viennent d'être créés, et la liste paraît vide.
+                int squadSlotCount = settings.TechnologyRules.GetMaxSquadSize(settings.MissionSquadSize);
 
                 bool built = false;
                 if (AssetDatabase.LoadAssetAtPath<SceneAsset>(MainMenuScenePath) == null)
@@ -88,7 +91,7 @@ namespace DoorToHeaven.EditorTools
 
                 if (AssetDatabase.LoadAssetAtPath<SceneAsset>(BaseScenePath) == null)
                 {
-                    BuildBase(settings);
+                    BuildBase(settings, squadSlotCount);
                     built = true;
                 }
                 else
@@ -483,7 +486,7 @@ namespace DoorToHeaven.EditorTools
         // Base : vue 3D isométrique (étape 27) et panneaux d'information
         // ------------------------------------------------------------------
 
-        private static void BuildBase(CampaignSettings settings)
+        private static void BuildBase(CampaignSettings settings, int squadSlotCount)
         {
             EnsureFolder(BaseScenePath);
             // Copie de SampleScene : lumière et post-traitement déjà réglés.
@@ -538,7 +541,8 @@ namespace DoorToHeaven.EditorTools
             Button launch = CombatTestSceneBuilder.CreateUiButton("DialGateButton", root, uiLayer, font, new Vector2(0.5f, 1f),
                 new Vector2(0f, -margin), new Vector2(520f, 86f), MenuButtonColor, "COMPOSER LA PORTE", out _, 34);
             Text squad = CombatTestSceneBuilder.CreateUiText("SquadLabel", root, uiLayer, font, 24, FontStyle.Normal, TextAnchor.UpperCenter, string.Empty);
-            PlaceText(squad, new Vector2(0.5f, 1f), new Vector2(0f, -margin - 96f), new Vector2(1000f, 36f));
+            squad.horizontalOverflow = HorizontalWrapMode.Wrap; // six noms : sur deux lignes
+            PlaceText(squad, new Vector2(0.5f, 1f), new Vector2(0f, -margin - 96f), new Vector2(860f, 64f));
 
             // Haut, à gauche : base, date, budget, énergie et lits.
             RectTransform infoPanel = CombatTestSceneBuilder.CreateUiPanel("InfoPanel", root, uiLayer, new Vector2(0f, 1f),
@@ -570,18 +574,21 @@ namespace DoorToHeaven.EditorTools
 
             // Droite : fiche de la salle sélectionnée (cachée sans sélection).
             RectTransform roomPanel = CombatTestSceneBuilder.CreateUiPanel("RoomPanel", root, uiLayer, new Vector2(1f, 1f),
-                new Vector2(-margin, -margin - 166f), new Vector2(430f, 420f), panelColor); // 420 : place pour la fiche du super-ordinateur
+                new Vector2(-margin, -margin - 166f), new Vector2(430f, 500f), panelColor); // 500 : place pour le super-ordinateur et le laboratoire
             Text roomTitle = CombatTestSceneBuilder.CreateUiText("RoomTitle", roomPanel, uiLayer, font, 26, FontStyle.Bold, TextAnchor.UpperLeft, string.Empty);
             CombatTestSceneBuilder.StretchInParent(roomTitle.rectTransform, new Vector2(22f, 0f), new Vector2(-22f, -14f));
             Text roomDetails = CombatTestSceneBuilder.CreateUiText("RoomDetails", roomPanel, uiLayer, font, 21, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
             roomDetails.horizontalOverflow = HorizontalWrapMode.Wrap;
             CombatTestSceneBuilder.StretchInParent(roomDetails.rectTransform, new Vector2(22f, 80f), new Vector2(-22f, -54f));
+            Button openTechnology = CombatTestSceneBuilder.CreateUiButton("RoomTechnologyButton", roomPanel, uiLayer, font, new Vector2(0.5f, 0f),
+                new Vector2(0f, 76f), new Vector2(390f, 54f), MenuButtonColor, "OUVRIR", out _, 22); // laboratoire et entraînement (étape 46)
+            openTechnology.gameObject.SetActive(false);
             Button demolish = CombatTestSceneBuilder.CreateUiButton("DemolishButton", roomPanel, uiLayer, font, new Vector2(0.5f, 0f),
                 new Vector2(0f, 14f), new Vector2(390f, 54f), DemolishButtonColor, "DÉMOLIR", out Text demolishLabel, 22);
 
             // Bas, à droite : rapport de la dernière mission.
             RectTransform reportPanel = CombatTestSceneBuilder.CreateUiPanel("ReportPanel", root, uiLayer, new Vector2(1f, 0f),
-                new Vector2(-margin, margin + 40f), new Vector2(620f, 130f), panelColor);
+                new Vector2(-margin, margin + 90f), new Vector2(620f, 130f), panelColor); // au-dessus du bouton RECHERCHE
             Text reportTitle = CombatTestSceneBuilder.CreateUiText("ReportTitle", reportPanel, uiLayer, font, 22, FontStyle.Bold, TextAnchor.UpperLeft, "RAPPORT");
             CombatTestSceneBuilder.StretchInParent(reportTitle.rectTransform, new Vector2(20f, 0f), new Vector2(-20f, -12f));
             Text report = CombatTestSceneBuilder.CreateUiText("ReportLabel", reportPanel, uiLayer, font, 21, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
@@ -609,7 +616,7 @@ namespace DoorToHeaven.EditorTools
 
             // Gauche, sous le temps : chantiers en cours.
             RectTransform projectsPanel = CombatTestSceneBuilder.CreateUiPanel("ProjectsPanel", root, uiLayer, new Vector2(0f, 1f),
-                new Vector2(margin, -margin - 378f), new Vector2(520f, 300f), panelColor);
+                new Vector2(margin, -margin - 378f), new Vector2(520f, 400f), panelColor); // 400 : recherche et entraînement (étape 46)
             Text projectsTitle = CombatTestSceneBuilder.CreateUiText("ProjectsTitle", projectsPanel, uiLayer, font, 24, FontStyle.Bold, TextAnchor.UpperLeft, "CHANTIERS");
             CombatTestSceneBuilder.StretchInParent(projectsTitle.rectTransform, new Vector2(22f, 0f), new Vector2(-22f, -12f));
             Text projects = CombatTestSceneBuilder.CreateUiText("ProjectsLabel", projectsPanel, uiLayer, font, 20, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
@@ -618,16 +625,18 @@ namespace DoorToHeaven.EditorTools
             Text projectMessage = CombatTestSceneBuilder.CreateUiText("ProjectMessage", projectsPanel, uiLayer, font, 20, FontStyle.Bold, TextAnchor.LowerLeft, string.Empty);
             CombatTestSceneBuilder.StretchInParent(projectMessage.rectTransform, new Vector2(22f, 8f), new Vector2(-22f, 0f));
 
-            // Bas, au milieu : CONSTRUIRE (et la liste des constructions, cachée, au-dessus) et PERSONNEL (étape 30).
+            // Bas, au milieu : CONSTRUIRE (et la liste des constructions, cachée, au-dessus), PERSONNEL (étape 30) et RECHERCHE (étape 46).
             Button build = CombatTestSceneBuilder.CreateUiButton("BuildButton", root, uiLayer, font, new Vector2(0.5f, 0f),
-                new Vector2(-200f, margin), new Vector2(380f, 80f), MenuButtonColor, "CONSTRUIRE", out Text buildLabel, 30);
+                new Vector2(-300f, margin), new Vector2(270f, 80f), MenuButtonColor, "CONSTRUIRE", out Text buildLabel, 28);
             Button personnelButton = CombatTestSceneBuilder.CreateUiButton("PersonnelButton", root, uiLayer, font, new Vector2(0.5f, 0f),
-                new Vector2(200f, margin), new Vector2(380f, 80f), MenuButtonColor, "PERSONNEL", out _, 30);
+                new Vector2(-15f, margin), new Vector2(270f, 80f), MenuButtonColor, "PERSONNEL", out _, 28);
+            Button technologyButton = CombatTestSceneBuilder.CreateUiButton("TechnologyButton", root, uiLayer, font, new Vector2(0.5f, 0f),
+                new Vector2(270f, margin), new Vector2(270f, 80f), MenuButtonColor, "RECHERCHE", out _, 28);
             Text buildHint = CombatTestSceneBuilder.CreateUiText("BuildHint", root, uiLayer, font, 20, FontStyle.Normal, TextAnchor.LowerCenter, string.Empty);
             buildHint.color = CombatTestSceneBuilder.HintTextColor;
             PlaceText(buildHint, new Vector2(0.5f, 0f), new Vector2(0f, margin + 88f), new Vector2(900f, 30f));
             RectTransform buildList = CombatTestSceneBuilder.CreateUiPanel("BuildListPanel", root, uiLayer, new Vector2(0.5f, 0f),
-                new Vector2(-200f, margin + 126f), new Vector2(600f, 360f), OverlayColor);
+                new Vector2(-165f, margin + 126f), new Vector2(600f, 600f), OverlayColor); // 600 : dix lignes au plus
             Text buildListTitle = CombatTestSceneBuilder.CreateUiText("BuildListTitle", buildList, uiLayer, font, 24, FontStyle.Bold, TextAnchor.UpperCenter, "CONSTRUCTIONS");
             CombatTestSceneBuilder.StretchInParent(buildListTitle.rectTransform, Vector2.zero, new Vector2(0f, -12f));
             var entries = new GameObject("Entries", typeof(RectTransform)) { layer = uiLayer };
@@ -664,16 +673,21 @@ namespace DoorToHeaven.EditorTools
             // Fenêtre PERSONNEL (étape 30) : sous le bilan mensuel et la fenêtre de validation, créés après elle.
             PersonnelHud personnel = BuildPersonnelWindow(root, uiLayer, font, settings, clock, personnelButton);
             // Porte des étoiles (étape 32) : ouverte par COMPOSER LA PORTE ; elle ouvre la préparation de l'équipe (étape 31), qui lance la mission.
-            SquadPreparationHud preparation = BuildPreparationWindow(root, uiLayer, font, settings, clock, null);
+            SquadPreparationHud preparation = BuildPreparationWindow(root, uiLayer, font, settings, clock, null, squadSlotCount);
             BuildGateWindow(root, uiLayer, font, settings, clock, launch, preparation);
+            TechnologyHud technology = ResearchBuilder.BuildWindow(root, uiLayer, font, settings, clock, technologyButton, new ResearchBuilder.WindowColors
+            {
+                Background = OverlayColor, Primary = MenuButtonColor, Secondary = SecondaryButtonColor, Selected = ActiveSpeedColor
+            });
 
             root.gameObject.AddComponent<BaseScreenView>().Configure(settings, date, budget, baseStats, report, squad, save, launch,
-                clock, construction, personnel, preparation);
+                clock, construction, personnel, preparation, technology);
             root.gameObject.AddComponent<BaseFloorHud>().Configure(floors, floorLabel, upButton, downButton);
-            root.gameObject.AddComponent<RoomDetailsHud>().Configure(selection, roomPanel.gameObject, roomTitle, roomDetails,
-                settings, construction, demolish, demolishLabel, clock);
+            RoomDetailsHud roomHud = root.gameObject.AddComponent<RoomDetailsHud>();
+            roomHud.Configure(selection, roomPanel.gameObject, roomTitle, roomDetails, settings, construction, demolish, demolishLabel, clock);
+            roomHud.ConfigureTechnology(technology, openTechnology);
             root.gameObject.AddComponent<ClockHud>().Configure(clock, speedButtons, SecondaryButtonColor, ActiveSpeedColor);
-            root.gameObject.AddComponent<ProjectsHud>().Configure(clock, construction, baseView, projects, projectMessage, personnel, settings);
+            root.gameObject.AddComponent<ProjectsHud>().Configure(clock, construction, baseView, projects, projectMessage, personnel, settings, technology);
             root.gameObject.AddComponent<BuildMenuHud>().Configure(settings, construction, build, buildLabel, buildList.gameObject,
                 entriesRect, entryTemplate, buildHint);
             root.gameObject.AddComponent<ConfirmDialogHud>().Configure(construction, confirmPanel, confirmMessage, confirmButton, cancelButton);
@@ -725,7 +739,7 @@ namespace DoorToHeaven.EditorTools
             CombatTestSceneBuilder.StretchInParent(windowRect, Vector2.zero, Vector2.zero);
             window.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.6f);
             RectTransform box = CombatTestSceneBuilder.CreateUiPanel("MissionReportBox", windowRect, uiLayer, new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(1100f, 760f), OverlayColor);
+                Vector2.zero, new Vector2(1360f, 880f), OverlayColor); // place pour 6 soldats et toutes les récompenses
             Text title = CombatTestSceneBuilder.CreateUiText("MissionReportTitle", box, uiLayer, font, 34, FontStyle.Bold, TextAnchor.UpperCenter, "RAPPORT DE MISSION");
             CombatTestSceneBuilder.StretchInParent(title.rectTransform, new Vector2(30f, 0f), new Vector2(-30f, -24f));
             Text body = CombatTestSceneBuilder.CreateUiText("MissionReportBody", box, uiLayer, font, 24, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
@@ -925,7 +939,8 @@ namespace DoorToHeaven.EditorTools
         /// Fenêtre PRÉPARATION DE L'ÉQUIPE (étape 31), cachée au départ : emplacements de l'équipe en haut,
         /// soldats à gauche, équipement du soldat choisi à droite (ou articles de l'armurerie), LANCER LA MISSION en bas.
         /// </summary>
-        private static SquadPreparationHud BuildPreparationWindow(Transform root, int uiLayer, Font font, CampaignSettings settings, BaseClock clock, Button openButton)
+        private static SquadPreparationHud BuildPreparationWindow(Transform root, int uiLayer, Font font, CampaignSettings settings, BaseClock clock, Button openButton,
+            int slotCount)
         {
             var rowColor = new Color(0.15f, 0.16f, 0.19f, 0.95f);
             var buyColor = new Color(0.20f, 0.45f, 0.25f, 0.95f);
@@ -946,8 +961,7 @@ namespace DoorToHeaven.EditorTools
             Button cancel = CombatTestSceneBuilder.CreateUiButton("PreparationCancelButton", box, uiLayer, font, new Vector2(1f, 1f),
                 new Vector2(-24f, -20f), new Vector2(200f, 56f), SecondaryButtonColor, "ANNULER", out _, 22);
 
-            // Emplacements de l'équipe, côte à côte.
-            int slotCount = Mathf.Max(1, settings.MissionSquadSize);
+            // Emplacements de l'équipe, côte à côte : autant que la plus grande équipe possible (étape 46), élargis au lancement s'il y en a moins.
             const float slotSpacing = 16f;
             float slotWidth = (boxWidth - 2f * sideMargin - (slotCount - 1) * slotSpacing) / slotCount;
             var slots = new Button[slotCount];
@@ -1175,7 +1189,7 @@ namespace DoorToHeaven.EditorTools
         }
 
         /// <summary>Modèle de ligne de liste : texte à gauche, un ou deux boutons à droite (secondLabel null : un seul bouton).</summary>
-        private static PersonnelRow CreatePersonnelRow(string name, Transform parent, int uiLayer, Font font, Color color,
+        internal static PersonnelRow CreatePersonnelRow(string name, Transform parent, int uiLayer, Font font, Color color,
             string firstLabel, Color firstColor, string secondLabel, Color secondColor, float height = 52f, int fontSize = 22,
             string thirdLabel = null, Color thirdColor = default, string fourthLabel = null, Color fourthColor = default)
         {

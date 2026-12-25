@@ -113,7 +113,14 @@ namespace DoorToHeaven.EditorTools
                     0, string.Empty, -1, 0, 0, 25000, new Color(0.25f, 0.32f, 0.38f), root => BuildCommandCenter(root, colors)),
                 GetOrCreateRoom(RoomType.Supercomputer, "Super-ordinateur",
                     "Calcule de nouvelles adresses de la porte. Plusieurs super-ordinateurs calculent plus vite.",
-                    0, string.Empty, -2, 160000, 5, 15000, new Color(0.20f, 0.24f, 0.30f), root => BuildSupercomputer(root, colors))
+                    0, string.Empty, -2, 160000, 5, 15000, new Color(0.20f, 0.24f, 0.30f), root => BuildSupercomputer(root, colors)),
+                // Étape 46 (valeurs choisies par le développeur le 2026-12-24).
+                GetOrCreateRoom(RoomType.Laboratory, "Laboratoire",
+                    "Étudie les matériaux et les armes rapportés des missions. Les Scientifiques disponibles accélèrent le travail.",
+                    0, string.Empty, -3, 180000, 6, 20000, new Color(0.45f, 0.55f, 0.58f), root => BuildLaboratory(root, colors)),
+                GetOrCreateRoom(RoomType.TrainingCenter, "Entraînement",
+                    "Programmes pour tous les soldats : équipes plus grandes, tir, endurance.",
+                    0, string.Empty, -1, 125000, 5, 10000, new Color(0.38f, 0.33f, 0.24f), root => BuildTrainingCenter(root, colors))
             };
         }
 
@@ -499,6 +506,45 @@ namespace DoorToHeaven.EditorTools
                 }
                 Box(root, "CableTray", new Vector3(x, FloorTop + 2.1f, 3f), new Vector3(0.5f, 0.12f, 4.4f), colors.Metal);
             }
+        }
+
+        /// <summary>Laboratoire de 6 × 6 m : paillasses le long des murs, échantillon lumineux sous une cloche au centre, écrans.</summary>
+        private static void BuildLaboratory(GameObject root, Palette colors)
+        {
+            foreach ((float x, float inner) in new[] { (0.85f, 1.2f), (5.15f, 4.8f) })
+            {
+                Box(root, "Bench", new Vector3(x, FloorTop + 0.45f, 3f), new Vector3(0.9f, 0.9f, 4.2f), colors.Medical);
+                for (int i = 0; i < 3; i++)
+                {
+                    float z = 1.6f + i * 1.4f;
+                    Box(root, "Screen", new Vector3(x, FloorTop + 1.2f, z), new Vector3(0.08f, 0.5f, 0.8f), colors.Screen);
+                    Cylinder(root, "Flask", new Vector3(inner, FloorTop + 1.02f, z + 0.6f), 0.16f, 0.24f, i == 1 ? colors.Glow : colors.Horizon);
+                }
+            }
+            Cylinder(root, "Pedestal", new Vector3(3f, FloorTop + 0.4f, 3f), 1.1f, 0.8f, colors.DarkMetal);
+            Box(root, "Sample", new Vector3(3f, FloorTop + 1.15f, 3f), new Vector3(0.35f, 0.5f, 0.35f), colors.Glow).transform.localRotation = Quaternion.Euler(20f, 35f, 15f);
+            foreach ((float x, float z) in new[] { (2.55f, 2.55f), (3.45f, 2.55f), (2.55f, 3.45f), (3.45f, 3.45f) })
+            {
+                Box(root, "CasePost", new Vector3(x, FloorTop + 1.3f, z), new Vector3(0.06f, 1f, 0.06f), colors.Metal);
+            }
+            Box(root, "CaseTop", new Vector3(3f, FloorTop + 1.82f, 3f), new Vector3(1f, 0.06f, 1f), colors.Metal);
+        }
+
+        /// <summary>Centre d'entraînement de 6 × 6 m : pas de tir avec cibles au fond, tapis, sac de frappe et haltères.</summary>
+        private static void BuildTrainingCenter(GameObject root, Palette colors)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                float z = 1.4f + i * 1.6f;
+                Box(root, "Lane", new Vector3(1.3f, FloorTop + 0.5f, z + 0.7f), new Vector3(1.4f, 1f, 0.08f), colors.Olive);
+                Box(root, "Target", new Vector3(0.45f, FloorTop + 0.95f, z), new Vector3(0.06f, 1.1f, 0.6f), colors.Mattress);
+                Cylinder(root, "TargetCenter", new Vector3(0.5f, FloorTop + 1.1f, z), 0.24f, 0.05f, colors.Glow).transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            }
+            Box(root, "Mat", new Vector3(4.4f, FloorTop + 0.04f, 3.9f), new Vector3(2.4f, 0.08f, 2.4f), colors.Blanket);
+            Box(root, "BagPost", new Vector3(4.9f, FloorTop + 1.2f, 1.2f), new Vector3(0.1f, 2.4f, 0.1f), colors.DarkMetal);
+            Box(root, "BagArm", new Vector3(4.5f, FloorTop + 2.35f, 1.2f), new Vector3(0.9f, 0.1f, 0.1f), colors.DarkMetal);
+            Cylinder(root, "Bag", new Vector3(4.1f, FloorTop + 1.4f, 1.2f), 0.45f, 1.3f, colors.Wood);
+            Box(root, "WeightRack", new Vector3(5.35f, FloorTop + 0.4f, 2.4f), new Vector3(0.4f, 0.8f, 1.2f), colors.Metal);
         }
 
         private static void BuildCommandCenter(GameObject root, Palette colors)

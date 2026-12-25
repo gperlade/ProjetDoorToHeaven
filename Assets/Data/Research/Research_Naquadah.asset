@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea7df3f611439894c86b586e3c767aad, type: 3}
+  m_Name: Research_Naquadah
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.ResearchData
+  branch: 0
+  displayName: "\xC9tude du naquadah"
+  description: "Ce minerai lourd alimente les armes et les vaisseaux des Goa'uld. Comprendre ses propri\xE9t\xE9s permet de mieux le r\xE9cup\xE9rer sur le terrain."
+  cost: 20000
+  naquadah: 4
+  trinium: 0
+  days: 5
+  prerequisites: []
+  sample: {fileID: 0}
+  requiredRank: 0
+  effects:
+  - type: 5
+    value: 25
+  squadModifiers: []

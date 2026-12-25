@@ -139,6 +139,11 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append('\n').Append(reward);
             }
+            string materials = CampaignMaterials.Format(report.naquadah, report.trinium);
+            if (materials.Length > 0)
+            {
+                builder.Append("\nMatériaux récupérés : ").Append(materials);
+            }
             string recovered = FormatRecovered(report);
             if (recovered.Length > 0)
             {
@@ -149,6 +154,11 @@ namespace DoorToHeaven.Campaign
                 // Étape 35 : adresses trouvées par les super-ordinateurs pendant la mission.
                 builder.Append(report.discoveredAddresses.Count > 1 ? "\nNouvelles adresses : " : "\nNouvelle adresse : ")
                     .Append(string.Join(", ", report.discoveredAddresses)).Append(" (fenêtre de la porte)");
+            }
+            if (report.finishedProjects != null && report.finishedProjects.Count > 0)
+            {
+                // Étape 46 : recherches et programmes terminés pendant la mission.
+                builder.Append("\nTerminé à la base : ").Append(string.Join(", ", report.finishedProjects));
             }
             return builder.ToString();
         }

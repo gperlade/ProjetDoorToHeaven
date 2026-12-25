@@ -37,8 +37,11 @@ namespace DoorToHeaven.Campaign
         /// <summary>Liste réutilisée par GetBeds (appelé toutes les heures de jeu) pour éviter une allocation à chaque fois.</summary>
         private static readonly List<BaseRoomRecord> SharedDisabledBuffer = new List<BaseRoomRecord>();
 
-        /// <summary>Blesse le soldat (sans effet s'il ne manque aucun point de vie).</summary>
-        public static void ApplyWound(SoldierRecord soldier, int missingHealth, MedicalRules rules)
+        /// <summary>
+        /// Blesse le soldat (sans effet s'il ne manque aucun point de vie). speedPercent : soins plus rapides grâce à la recherche
+        /// (étape 46 : 50 donne des soins 1,5 fois plus courts).
+        /// </summary>
+        public static void ApplyWound(SoldierRecord soldier, int missingHealth, MedicalRules rules, int speedPercent = 0)
         {
             if (soldier == null || !soldier.IsAlive || missingHealth <= 0)
             {
@@ -46,7 +49,7 @@ namespace DoorToHeaven.Campaign
             }
             rules ??= MedicalRules.Default;
             soldier.status = SoldierStatus.Wounded;
-            soldier.woundPoints += missingHealth * rules.HoursPerMissingHealth * rules.NoBedSlowdown;
+            soldier.woundPoints += Math.Max(1, missingHealth * rules.HoursPerMissingHealth * rules.NoBedSlowdown * 100 / (100 + Math.Max(0, speedPercent)));
         }
 
         /// <summary>Lits des infirmeries qui fonctionnent (une infirmerie désactivée faute d'énergie ne soigne plus).</summary>

@@ -191,6 +191,22 @@ namespace DoorToHeaven.Campaign
         /// <summary>Missions déjà faites sur chaque planète (étape 40d) : le type de la mission suivante en dépend.</summary>
         public List<AddressVisit> addressVisits = new List<AddressVisit>();
 
+        // --- Matériaux, recherche et entraînement (étape 46) ---
+
+        /// <summary>Matériaux récupérés en mission (CampaignMaterials).</summary>
+        public int naquadah;
+        public int trinium;
+
+        /// <summary>Projets de recherche et programmes d'entraînement payés : en cours, mis de côté ou terminés.</summary>
+        public List<ResearchProgress> research = new List<ResearchProgress>();
+
+        /// <summary>Projet en cours au laboratoire et au centre d'entraînement (nom de fichier ; vide : aucun).</summary>
+        public string activeResearch = string.Empty;
+        public string activeTraining = string.Empty;
+
+        /// <summary>Bonus des projets terminés (recalculés par CampaignResearch.RefreshBonuses).</summary>
+        public CampaignBonuses bonuses = new CampaignBonuses();
+
         /// <summary>Date du jour dans la campagne.</summary>
         public DateTime CurrentDate => new DateTime(startYear, startMonth, startDay).AddDays(day).AddHours(hour);
 
@@ -244,6 +260,13 @@ namespace DoorToHeaven.Campaign
         public List<string> discoveredAddresses = new List<string>();
         /// <summary>Armes récupérées sur les ennemis éliminés, après une victoire (étape 38) : rangées à l'armurerie.</summary>
         public List<RecoveredItem> recoveredItems = new List<RecoveredItem>();
+
+        /// <summary>Matériaux récupérés sur les ennemis éliminés (étape 46 ; après une victoire, bonus de recherche compris).</summary>
+        public int naquadah;
+        public int trinium;
+
+        /// <summary>Recherches et programmes terminés pendant la mission (noms affichés).</summary>
+        public List<string> finishedProjects = new List<string>();
 
         /// <summary>Type de la mission et raison de sa fin (étape 40d ; anciens bilans : élimination, sans raison).</summary>
         public MissionType missionType;

@@ -65,6 +65,10 @@ namespace DoorToHeaven.Units
         [Header("Récompense")]
         [Tooltip("Arme récupérée à l'armurerie après une victoire, pour chaque ennemi de ce type éliminé (vide : rien).")]
         [SerializeField] private WeaponData recoveredWeapon;
+        [Tooltip("Naquadah récupéré sur chaque ennemi de ce type éliminé, zone sécurisée (étape 46).")]
+        [SerializeField, Min(0)] private int naquadah = 1;
+        [Tooltip("Trinium récupéré sur chaque ennemi de ce type éliminé, zone sécurisée (étape 46).")]
+        [SerializeField, Min(0)] private int trinium = 1;
 
         public string Key => key;
         public string DisplayName => displayName;
@@ -90,6 +94,15 @@ namespace DoorToHeaven.Units
         public int AuraRadius => auraRadius;
         public int EnergyShield => energyShield;
         public WeaponData RecoveredWeapon => recoveredWeapon;
+        public int Naquadah => naquadah;
+        public int Trinium => trinium;
+
+        /// <summary>Matériaux récupérés sur chaque ennemi éliminé (outils d'éditeur, tests).</summary>
+        public void SetMaterials(int naquadahAmount, int triniumAmount)
+        {
+            naquadah = Mathf.Max(0, naquadahAmount);
+            trinium = Mathf.Max(0, triniumAmount);
+        }
 
         /// <summary>Compétences du type (jamais null).</summary>
         public IReadOnlyList<SkillData> Skills => skills ?? Array.Empty<SkillData>();

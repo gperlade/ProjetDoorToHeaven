@@ -10,7 +10,8 @@ namespace DoorToHeaven.UI
 {
     /// <summary>
     /// Liste des chantiers en cours (nom, étage, temps restant), mise à jour quand le temps passe,
-    /// recrues en route (étape 30), soins des blessés (étape 33), recherche d'adresse des super-ordinateurs (étape 35),
+    /// recherche et entraînement (étape 46), recrues en route (étape 30), soins des blessés (étape 33),
+    /// recherche d'adresse des super-ordinateurs (étape 35),
     /// et message quand un chantier se termine, qu'une recrue arrive ou qu'une adresse est trouvée (le temps est alors en pause).
     /// </summary>
     [DisallowMultipleComponent]
@@ -25,11 +26,15 @@ namespace DoorToHeaven.UI
         [SerializeField] private Text messageLabel;
         [SerializeField] private PersonnelHud personnel;
         [SerializeField] private CampaignSettings settings;
+        [SerializeField] private TechnologyHud technology;
+
+        private readonly StringBuilder lineBuffer = new StringBuilder();
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(BaseClock baseClock, BaseConstructionController constructionController, BaseView view, Text projects, Text message,
-            PersonnelHud personnelHud, CampaignSettings campaignSettings = null)
+            PersonnelHud personnelHud, CampaignSettings campaignSettings = null, TechnologyHud technologyHud = null)
         {
+            technology = technologyHud;
             settings = campaignSettings;
             personnel = personnelHud;
             clock = baseClock;
@@ -85,6 +90,10 @@ namespace DoorToHeaven.UI
             {
                 personnel.Changed += Refresh;
             }
+            if (technology != null)
+            {
+                technology.Changed += Refresh;
+            }
             if (clock != null)
             {
                 clock.TimeAdvanced += Refresh;
@@ -92,6 +101,7 @@ namespace DoorToHeaven.UI
                 clock.SoldiersHealed += OnSoldiersHealed;
                 clock.AddressesDiscovered += OnAddressesDiscovered;
                 clock.ProjectsCompleted += OnProjectsCompleted;
+                clock.TechnologyCompleted += OnTechnologyCompleted;
                 clock.SpeedChanged += OnSpeedChanged;
             }
             if (construction != null)
@@ -106,6 +116,10 @@ namespace DoorToHeaven.UI
             {
                 personnel.Changed -= Refresh;
             }
+            if (technology != null)
+            {
+                technology.Changed -= Refresh;
+            }
             if (clock != null)
             {
                 clock.TimeAdvanced -= Refresh;
@@ -113,6 +127,7 @@ namespace DoorToHeaven.UI
                 clock.SoldiersHealed -= OnSoldiersHealed;
                 clock.AddressesDiscovered -= OnAddressesDiscovered;
                 clock.ProjectsCompleted -= OnProjectsCompleted;
+                clock.TechnologyCompleted -= OnTechnologyCompleted;
                 clock.SpeedChanged -= OnSpeedChanged;
             }
             if (construction != null)
@@ -133,20 +148,35 @@ namespace DoorToHeaven.UI
             if (projectsLabel != null && state != null && state.facility != null)
             {
                 string projects = FormatProjects(state.facility.projects, baseView != null ? baseView.GetProjectName : null);
-                string others = FormatIncomingRecruits(state.incomingRecruits);
-                string healing = CampaignMedical.FormatHealingLines(state, settings != null ? settings.MedicalRules : null);
-                if (healing.Length > 0)
-                {
-                    others = others.Length == 0 ? healing : others + "\n" + healing;
-                }
-                string discovery = CampaignDiscovery.FormatProgressLine(state, settings != null ? settings.DiscoveryRules : null);
-                if (discovery.Length > 0)
-                {
-                    others = others.Length == 0 ? discovery : others + "\n" + discovery;
-                }
                 bool noProject = state.facility.projects == null || state.facility.projects.Count == 0;
-                projectsLabel.text = others.Length == 0 ? projects : noProject ? others : projects + "\n" + others;
+                lineBuffer.Clear();
+                AddLines(noProject ? string.Empty : projects);
+                AddLines(ResearchText.FormatProgressLines(state, settings != null ? settings.TechnologyRules : null));
+                AddLines(CampaignDiscovery.FormatProgressLine(state, settings != null ? settings.DiscoveryRules : null));
+                AddLines(FormatIncomingRecruits(state.incomingRecruits));
+                AddLines(CampaignMedical.FormatHealingLines(state, settings != null ? settings.MedicalRules : null));
+                projectsLabel.text = lineBuffer.Length == 0 ? projects : lineBuffer.ToString();
             }
+        }
+
+        private void AddLines(string lines)
+        {
+            if (!string.IsNullOrEmpty(lines))
+            {
+                lineBuffer.Append(lineBuffer.Length > 0 ? "\n" : string.Empty).Append(lines);
+            }
+        }
+
+        /// <summary>Recherche ou programme terminé (étape 46).</summary>
+        private void OnTechnologyCompleted(TechnologyResults results)
+        {
+            var builder = new StringBuilder();
+            foreach (ResearchData project in results.Researched)
+            {
+                builder.Append(builder.Length > 0 ? ", " : string.Empty).Append(project.DisplayName);
+            }
+            SetMessage($"<color={DoneColor}>Terminé : {builder}</color>" + (clock != null && clock.IsPaused ? "\nTemps en pause." : string.Empty));
+            Refresh();
         }
 
         private void OnRecruitsArrived(IReadOnlyList<SoldierRecord> arrived)

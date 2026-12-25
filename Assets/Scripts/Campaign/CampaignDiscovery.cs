@@ -168,13 +168,21 @@ namespace DoorToHeaven.Campaign
             }
             state.discoveredAddresses ??= new List<DiscoveredAddress>();
             state.discoveryPoints += computers * hours;
-            while (state.discoveryPoints >= rules.HoursPerAddress)
+            int hoursPerAddress = GetHoursPerAddress(state, rules);
+            while (state.discoveryPoints >= hoursPerAddress)
             {
-                state.discoveryPoints -= rules.HoursPerAddress;
+                state.discoveryPoints -= hoursPerAddress;
                 DiscoveredAddress address = CreateAddress(state, rules, random ?? SharedRandom);
                 state.discoveredAddresses.Add(address);
                 found?.Add(address);
             }
+        }
+
+        /// <summary>Heures de calcul par adresse, réduites par la recherche (étape 46 : +50 % de vitesse, 240 heures deviennent 160).</summary>
+        public static int GetHoursPerAddress(CampaignState state, DiscoveryRules rules)
+        {
+            int speed = 100 + (state?.bonuses != null ? Math.Max(0, state.bonuses.discoverySpeed) : 0);
+            return Math.Max(1, rules.HoursPerAddress * 100 / speed);
         }
 
         /// <summary>Heures avant la prochaine adresse au rythme actuel (−1 : aucun super-ordinateur actif, le calcul est arrêté).</summary>
@@ -185,7 +193,7 @@ namespace DoorToHeaven.Campaign
             {
                 return -1;
             }
-            int left = Math.Max(0, rules.HoursPerAddress - state.discoveryPoints);
+            int left = Math.Max(0, GetHoursPerAddress(state, rules) - state.discoveryPoints);
             return Math.Max(1, (left + computers - 1) / computers);
         }
 

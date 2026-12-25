@@ -634,6 +634,8 @@ Vision d'ensemble et étapes : DevelopmentPlan.md, Phase 8.
 | Infirmerie | 180 000 $ | 6 jours |
 | Générateur | 200 000 $ | 6 jours |
 | Super-ordinateur | 160 000 $ | 5 jours |
+| Laboratoire (étape 46) | 180 000 $ | 6 jours |
+| Centre d'entraînement (étape 46) | 125 000 $ | 5 jours |
 | Démolition | rend 50 % du prix (à la fin) | 6 heures |
 
 ### Budget (validé le 2026-12-22)
@@ -657,6 +659,7 @@ Vision d'ensemble et étapes : DevelopmentPlan.md, Phase 8.
 | Entretien : infirmerie / générateur | 15 000 $ / 20 000 $ par mois |
 | Entretien : salle de la porte / commandement | 50 000 $ / 25 000 $ par mois |
 | Entretien : super-ordinateur (étape 35) | 15 000 $ par mois |
+| Entretien : laboratoire / centre d'entraînement (étape 46) | 20 000 $ / 10 000 $ par mois |
 | Bilans négatifs d'affilée avant la fin | 2 |
 
 Au départ : 360 000 $ − 145 000 $ d'entretien − 30 000 $ de solde = **+185 000 $ par mois** (+200 000 $ avant le super-ordinateur de l'étape 35).
@@ -674,7 +677,7 @@ Au départ : 360 000 $ − 145 000 $ d'entretien − 30 000 $ de solde = **+185 
 ### Préparation de l'équipe et armurerie (validé le 2026-12-22)
 
 - La fenêtre **PRÉPARATION DE L'ÉQUIPE** s'ouvre après le choix de la destination dans la fenêtre de la porte (étape 32) ; le temps est en pause tant qu'elle est ouverte. **LANCER LA MISSION** (dans la fenêtre) part en mission ; **ANNULER** ou Échap referme la fenêtre en gardant les choix.
-- **1 à 4 soldats** partent en mission. En haut, 4 emplacements à la manière de XCOM (nom, classe, équipement) : on clique sur un emplacement, puis on choisit un soldat dans la liste de gauche (**CHOISIR**). Un soldat déjà dans un autre emplacement change de place ; celui qui occupait l'emplacement en sort. **RETIRER DE L'ÉQUIPE** vide l'emplacement. À la première ouverture, l'équipe est formée des 4 premiers soldats disponibles ; ensuite, elle est gardée d'une mission à l'autre (un soldat mort, blessé ou renvoyé libère sa place).
+- **1 à 4 soldats** partent en mission (5 puis 6 avec les programmes du centre d'entraînement, étape 46). En haut, 4 emplacements à la manière de XCOM (nom, classe, équipement) : on clique sur un emplacement, puis on choisit un soldat dans la liste de gauche (**CHOISIR**). Un soldat déjà dans un autre emplacement change de place ; celui qui occupait l'emplacement en sort. **RETIRER DE L'ÉQUIPE** vide l'emplacement. À la première ouverture, l'équipe est formée des 4 premiers soldats disponibles ; ensuite, elle est gardée d'une mission à l'autre (un soldat mort, blessé ou renvoyé libère sa place).
 - Statut **Blessé** : le soldat est grisé et ne peut pas partir. Les blessures (qui les donne, durée, infirmerie) sont décrites dans « Retour de mission, blessures et soldats à terre » (étape 33).
 - **Équipement** de chaque soldat : une **arme**, une **armure** (ou aucune) et un **objet** (pour l'instant la grenade, ou rien). À droite de la fenêtre, **CHANGER** propose les articles de l'armurerie pour cet emplacement, avec leurs caractéristiques et le stock : **ÉQUIPER** (si un exemplaire est en stock) et **ACHETER** (ajoute un exemplaire au stock, payé sur le budget). L'objet retiré retourne en stock. Un soldat garde toujours une arme.
 - **Armes autorisées par classe** (catégories) : Soldat — fusil d'assaut, fusil, arme de poing ; Scientifique — fusil, arme de poing ; Archéologue — arme de poing, fusil ; Jaffa — lance jaffa, fusil d'assaut, fusil. Les armes d'une autre catégorie ne sont pas proposées. Les armures ne dépendent pas de la classe.
@@ -920,6 +923,58 @@ Le Game Director a demandé un système « comme dans les jeux du même type »,
 | **COMMANDES** | Liste des touches (lecture seule), avec les lettres du clavier branché |
 
 - Plus tard : changer les touches, volumes séparés (musique, effets, voix) quand il y aura des sons, qualité graphique.
+
+### Recherche, entraînement et matériaux (étape 46, mis en place le 2026-12-25 ; à valider)
+
+Tout a été décidé par le développeur pendant sa session autonome, sur le modèle de XCOM (laboratoire et école des officiers) et de la série (naquadah, trinium). Les noms et les valeurs sont des propositions.
+
+**Matériaux**
+
+- Deux matériaux : le **naquadah** et le **trinium**. Ils sont récupérés sur les ennemis éliminés, seulement après une **victoire avec la zone sécurisée** (comme les armes). Ils ne s'achètent pas.
+- Le stock s'affiche en haut à gauche de l'écran de la base ; le rapport de mission indique ce qui a été rapporté.
+
+| Ennemi | Naquadah | Trinium |
+|---|---|---|
+| Guerrier jaffa | 1 | 1 |
+| Officier jaffa, garde au zat | 2 | 1 |
+| Garde d'élite | 2 | 2 |
+| Goa'uld | 4 | 2 |
+| Super-soldat | 3 | 4 |
+| Unas | 0 | 0 |
+
+**Règles communes**
+
+- Deux nouvelles salles de 1 × 1 à construire : le **laboratoire** (énergie −3) et le **centre d'entraînement** (énergie −1). Au départ, il reste 1 point d'énergie : le centre tient tout de suite, le laboratoire demande d'abord un second **générateur**.
+- Bouton **RECHERCHE** en bas de l'écran de la base, ou **OUVRIR** dans la fiche de la salle : fenêtre RECHERCHE ET ENTRAÎNEMENT, un onglet par salle, le temps en pause.
+- **Un seul projet à la fois** par salle (un au laboratoire, un au centre). Il est payé au lancement. On peut en changer : le travail déjà fait est gardé et le projet n'est pas payé une seconde fois.
+- Deux salles du même type travaillent deux fois plus vite. Au laboratoire, chaque **Scientifique** en état de partir (pas blessé) ajoute 10 % de vitesse (5 au plus).
+- Une salle désactivée faute d'énergie ne travaille plus ; rien n'est perdu. Ce sont les deux premières désactivées (centre d'entraînement, puis laboratoire).
+- À la fin d'un projet, le temps se met en pause avec un message (réglable avec les pauses des chantiers). Un projet terminé pendant une mission est annoncé dans le rapport.
+
+**Laboratoire**
+
+| Recherche | Prix | Durée | Condition | Effet |
+|---|---|---|---|---|
+| Étude du naquadah | 20 000 $, 4 naquadah | 5 j | — | +25 % de matériaux récupérés |
+| Étude du trinium | 20 000 $, 4 trinium | 5 j | — | ouvre les munitions |
+| Munitions à pointe de trinium | 45 000 $, 10 trinium | 8 j | Étude du trinium | +1 dégât pour toute l'équipe |
+| Dérive stellaire | 30 000 $ | 6 j | — | adresses trouvées 50 % plus vite |
+| Médecine goa'uld | 40 000 $, 6 naquadah | 7 j | Étude du naquadah | soins 50 % plus rapides |
+
+**Centre d'entraînement** (il faut au moins un soldat vivant de la base au grade demandé)
+
+| Programme | Prix | Durée | Condition | Effet |
+|---|---|---|---|---|
+| Stand de tir | 50 000 $ | 5 j | 2e grade | +3 en visée pour toute l'équipe |
+| Retours d'expérience | 40 000 $ | 4 j | 2e grade | +25 % d'XP |
+| **Équipe de 5** | 75 000 $ | 4 j | Caporal (3e grade) | 5 soldats par mission |
+| Parcours du combattant | 80 000 $ | 7 j | Caporal | +1 PV |
+| **Équipe de 6** | 125 000 $ | 6 j | Sergent (4e grade), Équipe de 5 | 6 soldats par mission |
+| Instruction des recrues | 60 000 $ | 5 j | Sergent | les recrues arrivent au 2e grade |
+
+- Le nombre d'ennemis ne dépend pas de la taille de l'équipe : une équipe de 6 est un vrai avantage, qui se paie.
+- Valeurs modifiables : une fiche par projet dans `Assets/Data/Research` ; matériaux dans les fiches des ennemis (`Assets/Data/Enemies`) ; vitesse des Scientifiques dans `CampaignSettings.asset`.
+- Plus tard (proposé) : un **atelier** pour fabriquer de l'équipement avec les matériaux et les armes récupérées.
 
 ## Types d'ennemis (étape 38, mis en place le 2026-12-24 ; valeurs à ajuster après les essais)
 

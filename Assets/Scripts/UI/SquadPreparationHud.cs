@@ -13,7 +13,7 @@ namespace DoorToHeaven.UI
     /// <summary>
     /// Fenêtre PRÉPARATION DE L'ÉQUIPE (étape 31, validé le 2026-12-22), ouverte depuis la fenêtre de la porte (étape 32),
     /// une fois la destination choisie.
-    /// En haut, les emplacements de l'équipe (1 à 4 soldats) : on en choisit un, puis un soldat dans la liste de gauche.
+    /// En haut, les emplacements de l'équipe (4 soldats, 5 puis 6 avec le centre d'entraînement, étape 46) : on en choisit un, puis un soldat dans la liste de gauche.
     /// À droite, l'équipement du soldat choisi : arme (catégorie autorisée par sa classe), armure, objet ; on change un objet
     /// en le prenant dans le stock de l'armurerie, ou on l'achète. « LANCER LA MISSION » part vers la scène de la destination.
     /// Le temps est en pause tant que la fenêtre est ouverte.
@@ -177,7 +177,7 @@ namespace DoorToHeaven.UI
                 clock.Pause();
             }
             CampaignArmory.EnsureArmory(state, settings.ArmoryRules);
-            CampaignArmory.EnsureSquad(state, settings.MissionSquadSize);
+            CampaignArmory.EnsureSquad(state, settings.GetSquadSize(state));
             int freeSlot = state.squadSlots.IndexOf(0);
             selectedSlot = freeSlot >= 0 ? freeSlot : 0; // premier emplacement libre, sinon le premier
             choosing = false;
@@ -284,8 +284,33 @@ namespace DoorToHeaven.UI
             }
         }
 
+        /// <summary>Espace entre deux emplacements de l'équipe, en pixels.</summary>
+        private const float SlotSpacing = 16f;
+
+        /// <summary>Les emplacements se partagent toute la largeur : 4 larges, ou 6 plus étroits.</summary>
+        private void LayoutSlots(int count)
+        {
+            if (slotButtons.Length == 0 || slotButtons[0] == null || count <= 0)
+            {
+                return;
+            }
+            var first = (RectTransform)slotButtons[0].transform;
+            float margin = first.anchoredPosition.x;
+            float width = (((RectTransform)first.parent).rect.width - 2f * margin - (count - 1) * SlotSpacing) / count;
+            for (int i = 0; i < slotButtons.Length && i < count; i++)
+            {
+                if (slotButtons[i] != null)
+                {
+                    var rect = (RectTransform)slotButtons[i].transform;
+                    rect.anchoredPosition = new Vector2(margin + i * (width + SlotSpacing), rect.anchoredPosition.y);
+                    rect.sizeDelta = new Vector2(width, rect.sizeDelta.y);
+                }
+            }
+        }
+
         private void RefreshSlots(CampaignState state, ArmoryRules rules)
         {
+            LayoutSlots(Mathf.Min(slotButtons.Length, state.squadSlots.Count));
             for (int i = 0; i < slotButtons.Length; i++)
             {
                 bool exists = i < state.squadSlots.Count;

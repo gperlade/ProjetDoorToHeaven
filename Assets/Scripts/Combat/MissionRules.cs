@@ -47,6 +47,7 @@ namespace DoorToHeaven.Combat
     /// - Plus aucun soldat debout sur la carte : si personne n'est rentré par la porte, défaite ; sinon victoire
     ///   si l'objectif est atteint, défaite (repli) s'il ne l'est pas.
     /// - Une mission dont l'objectif est perdu continue : il reste à rentrer par la porte.
+    /// - Défense (étape 49) : l'objectif atteint (bouclier levé) termine la mission aussitôt, l'escouade est à l'abri dessous.
     /// </summary>
     public static class MissionRules
     {
@@ -68,6 +69,11 @@ namespace DoorToHeaven.Combat
                 reason = status.ObjectiveFailed ? MissionEndReason.ObjectiveFailed : MissionEndReason.Withdrawn;
                 return MissionOutcome.Defeat;
             }
+            if (IsSafeUnderShield(status))
+            {
+                reason = MissionEndReason.ObjectiveDone;
+                return MissionOutcome.Victory;
+            }
             if (status.EnemiesAlive > 0)
             {
                 return MissionOutcome.InProgress;
@@ -81,6 +87,9 @@ namespace DoorToHeaven.Combat
             return MissionOutcome.Victory;
         }
 
+        /// <summary>Défense réussie : le bouclier du village est levé, les ennemis restent dehors.</summary>
+        private static bool IsSafeUnderShield(MissionStatus status) => status.Type == MissionType.Defense && status.ObjectiveDone;
+
         /// <summary>Mission d'élimination, sans retour par la porte.</summary>
         public static MissionOutcome Evaluate(int playersAlive, int enemiesAlive)
         {
@@ -93,7 +102,7 @@ namespace DoorToHeaven.Combat
         /// </summary>
         public static bool IsDownedSoldierSaved(MissionStatus status, bool inArrivalZone)
         {
-            return status.SoldiersInField > 0 ? status.EnemiesAlive <= 0 : status.Evacuated > 0 && inArrivalZone;
+            return status.SoldiersInField > 0 ? status.EnemiesAlive <= 0 || IsSafeUnderShield(status) : status.Evacuated > 0 && inArrivalZone;
         }
     }
 }

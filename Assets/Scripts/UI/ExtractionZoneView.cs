@@ -61,7 +61,7 @@ namespace DoorToHeaven.UI
             }
             transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             transform.localScale = Vector3.one;
-            meshRenderer.enabled = CellAreaMesh.Build(mesh, extraction.ArrivalZone.Grid, extraction.ArrivalZone.ZoneCells, cellDrawRatio) > 0;
+            meshRenderer.enabled = CellAreaMesh.Build(mesh, extraction.ArrivalZone.Grid, extraction.ArrivalZone.ExitCells, cellDrawRatio) > 0;
         }
     }
 }

@@ -199,6 +199,10 @@ namespace DoorToHeaven.UI
                 {
                     text += $"\n<size=16><color={HighlightColor}>HISTOIRE</color></size>";
                 }
+                else if (CampaignDistress.IsDistress(state, destination.Designation))
+                {
+                    text += $"\n<size=16><color={ErrorColor}>APPEL À L'AIDE</color></size>"; // étape 49
+                }
                 UiList.AddRow(destinationLines, destinationTemplate, destinationsContent, text, selected ? null : () => Select(index), null);
             }
 
@@ -235,6 +239,10 @@ namespace DoorToHeaven.UI
                 if (CampaignStory.IsStoryDestination(state, settings.StoryRules, chosen.Designation))
                 {
                     message = $"<color={HighlightColor}><b>MISSION DE L'HISTOIRE</b></color>\n" + message; // étape 48
+                }
+                else if (CampaignDistress.IsDistress(state, chosen.Designation))
+                {
+                    message = $"<color={ErrorColor}><b>APPEL À L'AIDE</b> — {CampaignDistress.FormatTimeLeft(state)} pour répondre</color>\n" + message;
                 }
             }
             SetText(messageLabel, message);

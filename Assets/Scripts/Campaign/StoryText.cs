@@ -16,11 +16,24 @@ namespace DoorToHeaven.Campaign
 
         public static string FormatNewsTitle(StoryNews news, StoryRules rules)
         {
+            if (IsDistress(news))
+            {
+                return CampaignDistress.FormatNewsTitle(news); // étape 49
+            }
             return news.type == StoryNewsType.FleetReady ? "LA FLOTTE D'INVASION EST PRÊTE" : FormatTitle(news.chapter, GetChapter(news, rules));
+        }
+
+        private static bool IsDistress(StoryNews news)
+        {
+            return news.type == StoryNewsType.DistressCall || news.type == StoryNewsType.DistressLost;
         }
 
         public static string FormatNewsBody(StoryNews news, CampaignState state, StoryRules rules)
         {
+            if (IsDistress(news))
+            {
+                return CampaignDistress.FormatNewsBody(news, state, rules);
+            }
             if (news.type == StoryNewsType.FleetReady)
             {
                 return "Les vaisseaux de l'ennemi sont terminés. Il ne leur reste qu'à embarquer leurs troupes : ils partiront pour la Terre dans "

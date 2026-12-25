@@ -47,6 +47,9 @@ namespace DoorToHeaven.Maps
             (3, -1), (3, 1), (4, -2), (4, 2), (3, -3), (3, 3), (4, 0), (5, -1), (5, 1)
         };
 
+        /// <summary>Défense (étape 49) : rayon de la zone de déploiement autour de l'objectif, en pas.</summary>
+        public const int DefenseRadius = 6;
+
         private static readonly (int dx, int dz)[] Directions = { (0, 1), (1, 0), (0, -1), (-1, 0) };
 
         /// <summary>Génère une carte. Lève une InvalidOperationException si le plan obtenu n'est pas valide (ne devrait pas arriver).</summary>
@@ -71,6 +74,7 @@ namespace DoorToHeaven.Maps
             generation.PlaceArrival();
             generation.PlaceEnemies();
             generation.PlaceObjective();
+            generation.PlaceDefenders();
 
             List<string> errors = generation.Layout.Validate();
             if (errors.Count > 0)
@@ -1481,6 +1485,66 @@ namespace DoorToHeaven.Maps
                 throw new InvalidOperationException($"Aucune case possible pour l'objectif de la mission (graine {seed}).");
             }
 
+            /// <summary>
+            /// Défense (étape 49) : l'escouade commence autour de l'objectif. Zone : les cases à DefenseRadius pas au plus ; départs :
+            /// les plus proches de l'objectif, jamais collés les uns aux autres si la place le permet.
+            /// </summary>
+            public void PlaceDefenders()
+            {
+                if (settings.Mission != MissionType.Defense || !Layout.HasObjective)
+                {
+                    return;
+                }
+                Vector2Int center = Layout.ObjectiveCell;
+                var steps = new Dictionary<Vector2Int, int> { [center] = 0 };
+                var cells = new List<Vector2Int>();
+                frontier.Clear();
+                frontier.Enqueue(center);
+                while (frontier.Count > 0)
+                {
+                    Vector2Int current = frontier.Dequeue();
+                    if (steps[current] >= DefenseRadius)
+                    {
+                        continue;
+                    }
+                    foreach ((int dx, int dz) in Directions)
+                    {
+                        var next = new Vector2Int(current.x + dx, current.y + dz);
+                        if (steps.ContainsKey(next) || !CanStep(current.x, current.y, next.x, next.y))
+                        {
+                            continue;
+                        }
+                        steps[next] = steps[current] + 1;
+                        frontier.Enqueue(next);
+                        if (Layout.GetRamp(next.x, next.y) == RampDirection.None)
+                        {
+                            cells.Add(next); // dans l'ordre de la distance à l'objectif
+                        }
+                    }
+                }
+
+                var starts = new List<Vector2Int>();
+                foreach (Vector2Int cell in cells)
+                {
+                    if (steps[cell] >= 2 && !IsTouching(starts, cell))
+                    {
+                        starts.Add(cell);
+                    }
+                }
+                foreach (Vector2Int cell in cells)
+                {
+                    if (!starts.Contains(cell))
+                    {
+                        starts.Add(cell);
+                    }
+                }
+                if (starts.Count < Layout.SoldierStarts.Count)
+                {
+                    throw new InvalidOperationException($"Pas assez de place autour de l'objectif défendu (graine {seed}).");
+                }
+                Layout.SetDefense(cells, starts);
+            }
+
             /// <summary>Cases possibles pour l'objectif, la meilleure d'abord : dans le site, sinon loin de la zone d'arrivée.</summary>
             private List<Vector2Int> FindObjectiveCells(int[,] reach)
             {
@@ -1490,6 +1554,9 @@ namespace DoorToHeaven.Maps
                     farthest = Math.Max(farthest, distance);
                 }
                 bool hasSite = Layout.Site != SiteKind.None;
+                // Défense (étape 49) : le générateur est dehors, sur une place ouverte de tous les côtés ; ailleurs, plutôt à l'intérieur.
+                bool isDefense = settings.Mission == MissionType.Defense;
+                float indoors = isDefense ? -10f : 6f;
                 var options = new List<(Vector2Int cell, float score)>();
                 for (int z = 1; z < depth - 1; z++)
                 {
@@ -1509,9 +1576,13 @@ namespace DoorToHeaven.Maps
                         }
                         // Dans le site d'abord, et surtout dans un bâtiment ; en dernier recours, n'importe où au loin.
                         float score = 4f * reach[x, z] / Math.Max(1, farthest) + random.NextFloat() * 2f;
+                        if (isDefense)
+                        {
+                            score += 2f * sides;
+                        }
                         if (isInSite)
                         {
-                            score += 20f + (Layout.GetStructureAt(x, z) >= 0 ? 6f : 0f) - (Layout.IsPath(x, z) ? 2f : 0f);
+                            score += 20f + (Layout.GetStructureAt(x, z) >= 0 ? indoors : 0f) - (Layout.IsPath(x, z) ? 2f : 0f);
                         }
                         options.Add((new Vector2Int(x, z), score));
                     }

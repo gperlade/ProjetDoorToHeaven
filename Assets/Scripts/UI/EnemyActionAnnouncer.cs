@@ -77,6 +77,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.MeleeAnnounced += OnMeleeAnnounced;
                 enemyTurn.RadioAlertAnnounced += OnRadioAlertAnnounced;
                 enemyTurn.StanceAnnounced += OnStanceAnnounced;
+                enemyTurn.ObjectiveStrikeAnnounced += OnObjectiveStrikeAnnounced;
             }
             if (enemySkills != null)
             {
@@ -112,6 +113,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.MeleeAnnounced -= OnMeleeAnnounced;
                 enemyTurn.RadioAlertAnnounced -= OnRadioAlertAnnounced;
                 enemyTurn.StanceAnnounced -= OnStanceAnnounced;
+                enemyTurn.ObjectiveStrikeAnnounced -= OnObjectiveStrikeAnnounced;
             }
             if (enemySkills != null)
             {
@@ -164,6 +166,20 @@ namespace DoorToHeaven.UI
             if (attacker != null && target != null)
             {
                 Show(FormatMelee(attacker.DisplayName, target.DisplayName, attackName));
+            }
+        }
+
+        /// <summary>Texte d'un coup sur l'objectif défendu (étape 49) : « Guerrier jaffa A frappe le générateur (−3) ».</summary>
+        public static string FormatObjectiveStrike(string attackerName, int damage)
+        {
+            return $"{attackerName} frappe le générateur (−{damage})";
+        }
+
+        private void OnObjectiveStrikeAnnounced(Unit attacker, int damage)
+        {
+            if (attacker != null)
+            {
+                Show(FormatObjectiveStrike(attacker.DisplayName, damage));
             }
         }
 

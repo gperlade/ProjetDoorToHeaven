@@ -227,6 +227,12 @@ namespace DoorToHeaven.Campaign
         /// <summary>Heures avant le départ de la flotte (0 : elle n'est pas prête).</summary>
         public int invasionCountdown;
 
+        /// <summary>Appel à l'aide d'un monde allié en cours (étape 49 ; vide : aucun).</summary>
+        public DistressCall distress = new DistressCall();
+
+        /// <summary>Heures avant le prochain appel à l'aide (0 : pas encore tiré).</summary>
+        public int distressDelay;
+
         /// <summary>Vrai quand le dernier chapitre est accompli.</summary>
         public bool campaignWon;
 
@@ -304,6 +310,11 @@ namespace DoorToHeaven.Campaign
         public string storyChapter = string.Empty;
         public int invasionReduced;
         public bool fleetDelayed;
+
+        /// <summary>Appel à l'aide (étape 49) : monde perdu, ou matériaux offerts par ses habitants.</summary>
+        public bool distressLost;
+        public int giftNaquadah;
+        public int giftTrinium;
 
         /// <summary>Recherches et programmes terminés pendant la mission (noms affichés).</summary>
         public List<string> finishedProjects = new List<string>();

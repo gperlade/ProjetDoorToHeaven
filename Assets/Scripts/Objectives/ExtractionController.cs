@@ -65,7 +65,7 @@ namespace DoorToHeaven.Objectives
         /// <summary>Vrai si le personnage est dans la zone d'arrivée, devant la porte.</summary>
         public bool IsInArrivalZone(Unit unit)
         {
-            return unit != null && arrivalZone != null && unit.IsPlacedOnGrid && arrivalZone.IsZoneCell(unit.GridPosition);
+            return unit != null && arrivalZone != null && unit.IsPlacedOnGrid && arrivalZone.IsExitCell(unit.GridPosition);
         }
 
         /// <summary>Compose l'adresse de la base : la porte s'ouvre jusqu'à la fin de la mission.</summary>

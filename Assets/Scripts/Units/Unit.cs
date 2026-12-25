@@ -172,10 +172,14 @@ namespace DoorToHeaven.Units
             IsIncoming = IsInReserve;
         }
 
+        /// <summary>Vrai si l'arrivée est annulée : le personnage restera en réserve jusqu'à la fin de la mission.</summary>
+        public bool IsArrivalCancelled { get; private set; }
+
         /// <summary>L'arrivée est annulée : le personnage ne viendra pas.</summary>
         public void StayInReserve()
         {
             IsIncoming = false;
+            IsArrivalCancelled = true;
         }
 
         /// <summary>Le personnage en réserve arrive sur une case libre. Retourne false, sans rien changer, si elle ne l'est pas.</summary>

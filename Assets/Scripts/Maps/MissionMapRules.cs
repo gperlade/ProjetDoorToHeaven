@@ -53,6 +53,12 @@ namespace DoorToHeaven.Maps
             settings.Mission = type;
             settings.Site = ChooseSite(random, MissionTypeRules.ApplySiteFactors(type, settings.SiteWeights));
             settings.IsolatedStructureCount = random.Next(3, 7);
+            if (type == MissionType.Defense)
+            {
+                // Étape 49 : personne sur la carte au départ, tous les ennemis arrivent par les anneaux (MissionMapBuilder).
+                settings.EnemyGroups.Clear();
+                settings.GroupBehaviors.Clear();
+            }
             return settings;
         }
 

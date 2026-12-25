@@ -139,6 +139,11 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append('\n').Append(story);
             }
+            string distress = CampaignDistress.FormatReport(report); // étape 49
+            if (distress.Length > 0)
+            {
+                builder.Append('\n').Append(distress);
+            }
             string reward = MissionRewards.Format(report); // étape 40d
             if (reward.Length > 0)
             {

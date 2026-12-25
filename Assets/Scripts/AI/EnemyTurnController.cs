@@ -24,7 +24,7 @@ namespace DoorToHeaven.AI
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(EnemyAwareness))]
-    public sealed class EnemyTurnController : MonoBehaviour, IEnemyPhaseRunner
+    public sealed partial class EnemyTurnController : MonoBehaviour, IEnemyPhaseRunner
     {
         private const string LogPrefix = "[EnemyTurnController] ";
 
@@ -295,6 +295,15 @@ namespace DoorToHeaven.AI
             TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
             EnemyTypeData type = UnitEnemyType.GetData(enemy);
             enemy.TryGetComponent(out UnitMovement movement); // sans déplacement, le garde ne fait que tirer
+            if (grid != null && IsAssaulting(enemy) && enemy.TryGetComponent(out UnitActionPoints assaultPoints))
+            {
+                // Défense (étape 49) : il court vers l'objectif de l'escouade ; s'il ne peut pas l'approcher, il se bat normalement.
+                yield return PlayAssault(grid, enemy, assaultPoints, movement);
+                if (!IsEnemyPhase || !TargetFinder.IsInPlay(enemy) || assaultPoints.Current <= 0)
+                {
+                    yield break;
+                }
+            }
             if (grid != null && type != null && type.IsMeleeOnly && type.HasMelee && enemy.TryGetComponent(out UnitActionPoints meleePoints))
             {
                 // Sans arme à distance (Unas, étape 38) : il fonce au contact et frappe.

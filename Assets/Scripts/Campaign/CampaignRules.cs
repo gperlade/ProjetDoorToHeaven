@@ -132,6 +132,7 @@ namespace DoorToHeaven.Campaign
             CampaignWorkshop.Progress(state, hours, technology, finished); // étape 47
             CampaignResearch.RefreshGenerators(state);
             CampaignStory.Progress(state, hours, story); // étape 48, après la recherche
+            CampaignDistress.Progress(state, hours, story, discovery); // étape 49
             CampaignFunding.ProcessMonths(state, funding);
         }
 
@@ -243,6 +244,7 @@ namespace DoorToHeaven.Campaign
             CampaignFunding.RecordMission(state, report.victory, deaths, funding, withdrawn);
             MissionRewards.Apply(state, report, rewards, discovery);
             MissionAssignment.RecordVisit(state, report.destination);
+            CampaignDistress.ApplyMission(state, report, story); // étape 49 : le monde allié est sauvé ou perdu
             CampaignStory.ApplyMission(state, report, story); // étape 48, avant que le temps passe : la flotte peut être retenue au dernier moment
             report.confidenceAfter = state.confidence;
 

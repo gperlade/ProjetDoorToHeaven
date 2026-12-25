@@ -124,7 +124,8 @@ namespace DoorToHeaven.Maps
             [InspectorName("Élimination")] Elimination = 1,
             [InspectorName("Récupération")] Recovery = 2,
             [InspectorName("Sauvetage")] Rescue = 3,
-            [InspectorName("Sabotage")] Sabotage = 4
+            [InspectorName("Sabotage")] Sabotage = 4,
+            [InspectorName("Défense")] Defense = 5
         }
 
         /// <summary>Moment de la journée hors campagne (réglage de l'Inspector).</summary>
@@ -477,24 +478,25 @@ namespace DoorToHeaven.Maps
             }
             if (deployment != null)
             {
-                deployment.SetZone(Layout.DeploymentCells);
+                // Défense (étape 49) : l'escouade est déjà autour de l'objectif ; elle rentre toujours par la zone devant la porte.
+                deployment.SetZone(Layout.StartCells, Layout.DeploymentCells);
             }
             if (turnManager != null)
             {
-                turnManager.SetStartsWithDeployment(Layout.DeploymentCells.Count > 0);
+                turnManager.SetStartsWithDeployment(Layout.StartCells.Count > 0);
             }
             if (cameraRig == null)
             {
                 return;
             }
-            if (Layout.HasGate && Layout.DeploymentCells.Count > 0)
+            if (Layout.HasGate && Layout.StartCells.Count > 0)
             {
                 Vector3 center = Vector3.zero;
-                foreach (Vector2Int cell in Layout.DeploymentCells)
+                foreach (Vector2Int cell in Layout.StartCells)
                 {
                     center += new Vector3(cell.x + 0.5f, 0f, cell.y + 0.5f);
                 }
-                cameraRig.SetPositionAndRotation(center / Layout.DeploymentCells.Count,
+                cameraRig.SetPositionAndRotation(center / Layout.StartCells.Count,
                     Quaternion.Euler(0f, MapWorldBuilder.FacingYaw(Layout.GateFacing), 0f));
             }
             else
@@ -563,7 +565,8 @@ namespace DoorToHeaven.Maps
 
             Vector2Int cell = Layout.ObjectiveCell;
             Vector3 position = MapWorldBuilder.CellCenter(Layout, cell.x, cell.y);
-            GameObject prefab = Plan.type == MissionType.Recovery ? artifactPrefab : Plan.type == MissionType.Sabotage ? devicePrefab : cagePrefab;
+            GameObject prefab = Plan.type == MissionType.Recovery ? artifactPrefab
+                : Plan.type == MissionType.Sabotage || Plan.type == MissionType.Defense ? devicePrefab : cagePrefab;
             GameObject instance = prefab != null ? Instantiate(prefab, position, Quaternion.identity) : new GameObject();
             instance.name = "Objective_" + Plan.type;
             instance.transform.position = position;
@@ -576,6 +579,15 @@ namespace DoorToHeaven.Maps
                     var sabotage = GetOrAdd<SabotageObjective>(instance);
                     sabotage.SetExplosives(explosives);
                     Objective = sabotage;
+                    break;
+                case MissionType.Defense:
+                    if (instance.TryGetComponent(out SabotageObjective enemyDevice))
+                    {
+                        Destroy(enemyDevice); // le même générateur, mais à nous cette fois
+                    }
+                    var defense = GetOrAdd<DefenseObjective>(instance);
+                    defense.Setup(DefenseRules.GetDeviceHealth(Plan.threatLevel), DefenseRules.GetShieldTurn(Plan.threatLevel), explosives);
+                    Objective = defense;
                     break;
                 default:
                     var rescue = GetOrAdd<CaptiveObjective>(instance);
@@ -688,6 +700,7 @@ namespace DoorToHeaven.Maps
             var random = new MapRandom(unchecked(Seed * 29 + 17));
             EnemyForceTable table = enemyForces != null ? enemyForces.CreateTable() : null;
             var waves = new List<List<Unit>>();
+            var assaulters = new List<Unit>();
             for (int wave = 0; wave < waveCount; wave++)
             {
                 var units = new List<Unit>();
@@ -702,11 +715,33 @@ namespace DoorToHeaven.Maps
                     var unit = enemy.GetComponent<Unit>();
                     unit.SetInReserve();
                     enemy.SetActive(true);
+                    if (DefenseRules.IsAttacker(units.Count))
+                    {
+                        assaulters.Add(unit); // utile seulement pour une défense
+                    }
                     units.Add(unit);
                 }
                 waves.Add(units);
             }
             MissionObjective objective = Objective;
+            if (objective is DefenseObjective defended)
+            {
+                // Étape 49 : les vagues se suivent dès le premier tour, autour du générateur ; plus aucune une fois qu'il est détruit.
+                reinforcements.SetWaves(waves, null, unchecked(Seed * 31 + 7), () => !defended.IsOver, DefenseRules.GetRestTurns(Plan.threatLevel),
+                    defended.Cell);
+                defended.Changed += () =>
+                {
+                    if (defended.IsDestroyed)
+                    {
+                        reinforcements.StopWaves();
+                    }
+                };
+                if (awareness.TryGetComponent(out EnemyTurnController enemyTurn))
+                {
+                    enemyTurn.SetAssault(defended, assaulters);
+                }
+                return;
+            }
             reinforcements.SetWaves(waves, Layout.DeploymentCells, unchecked(Seed * 31 + 7), () => objective != null
                 ? objective.ShouldLeave && (mission == null || !mission.IsObjectiveFailed) // l'escouade tient son objectif : il faut rentrer
                 : awareness.IsAlerted);                                                     // élimination : l'alerte est donnée

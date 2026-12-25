@@ -126,6 +126,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 46 | Recherche et entraînement : laboratoire et centre d'entraînement, naquadah et trinium récupérés en mission, 11 projets, équipes de 5 puis 6 soldats | Fait, à valider |
 | 47 | Atelier : 11 fabrications avec le naquadah, le trinium et les armes récupérées, 7 recherches de plus, accessoires, grenade étourdissante, perturbateur contre les super-soldats | Fait, à valider |
 | 48 | Histoire de la campagne : sept chapitres contre le Goa'uld Montu, adresses fixes, jauge d'invasion, journal, victoire et défaite | Fait, à valider |
+| 49 | Missions de défense : appels à l'aide de villages alliés, générateur à protéger contre des vagues d'ennemis jusqu'à ce que le bouclier se lève | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -144,7 +145,7 @@ Elles ne seront pas commencées sans validation du Game Director :
 - Animation de composition de la porte (demandé le 2026-12-23) : symboles qui s'allument et chevrons qui se verrouillent, ouverture du vortex, puis éventuellement une petite cinématique.
 - Menu des options, suite (fait à l'étape 44) : changer les touches, volumes séparés, qualité graphique.
 - Évacuation en cours de mission (demandé le 2026-12-23) : faite à l'étape 40d (retour par la porte rouverte au DHD) et à l'étape 45 (porter un soldat à terre).
-- Missions de défense (demandé le 2026-12-24, à inscrire pour plus tard) : un type de mission à part, après ceux de l'étape 40.
+- Missions de défense (demandé le 2026-12-24) : faites à l'étape 49 (appels à l'aide). Piste : défendre la base elle-même contre une attaque par la porte.
 - Retirer la mission de test (destination TEST de la porte, carte ForestTest, ajoutée le 2026-12-24) quand les cartes générées seront validées.
 - Bâtiments, suite (pistes de l'étape 40b, faite le 2026-12-24) : décrire les murs et les bâtiments dans le plan texte des cartes (la carte ForestTest n'en a pas) ; fût explosif ; animation propre pour monter à l'échelle ; murs qui s'effacent quand ils cachent un soldat ; textures et modèles plus variés.
 - Météo (demandé le 2026-12-24, à revoir peut-être plus tard) : pluie, neige qui tombe, tempête de sable… visuelle, ou avec des effets sur les règles (vue, précision, déplacement), à décider.
@@ -232,3 +233,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-25 | Recherche et entraînement, étape 46 : laboratoire, centre d'entraînement, naquadah et trinium, 5 recherches et 6 programmes, équipes de 5 puis 6 soldats ; 497 tests automatiques et 30 tests en mode Play |
 | 2026-12-25 | Atelier, étape 47 : fabrication d'équipement (armes au naquadah, gilet et armure au trinium, grenades, accessoires, perturbateur), 7 recherches de plus, réacteur au naquadah ; 506 tests automatiques et 32 tests en mode Play |
 | 2026-12-25 | Histoire de la campagne, étape 48 : 7 chapitres (5 missions à adresse fixe, 2 recherches), jauge d'invasion et compte à rebours, mission finale contre Montu, journal ; 517 tests automatiques et 34 tests en mode Play |
+| 2026-12-25 | Missions de défense et appels à l'aide, étape 49 : générateur de village à protéger, vagues par les anneaux, réparation, bouclier, conséquences sur la confiance et l'invasion ; 527 tests automatiques et 38 tests en mode Play |

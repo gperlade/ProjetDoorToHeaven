@@ -27,16 +27,19 @@ namespace DoorToHeaven.Combat
                 case MissionEndReason.ObjectiveFailed:
                     return type == MissionType.Rescue ? "Le prisonnier n'a pas pu être sauvé"
                         : type == MissionType.Sabotage ? "Le générateur n'a pas été détruit à temps"
+                        : type == MissionType.Defense ? "Le générateur du village a été détruit"
                         : "L'objectif est perdu";
                 case MissionEndReason.ObjectiveDone:
                     return type == MissionType.Recovery ? "L'artefact a été rapporté par la porte"
                         : type == MissionType.Rescue ? "Le prisonnier est rentré par la porte"
                         : type == MissionType.Sabotage ? "Le générateur est détruit et l'escouade est rentrée"
+                        : type == MissionType.Defense ? "Le bouclier du village est levé"
                         : "L'objectif est atteint";
                 case MissionEndReason.ZoneSecured:
                     return type == MissionType.Recovery ? "Zone sécurisée : l'artefact est à nous"
                         : type == MissionType.Rescue ? "Zone sécurisée : le prisonnier est sauvé"
                         : type == MissionType.Sabotage ? "Zone sécurisée : le générateur est hors service"
+                        : type == MissionType.Defense ? "Toutes les vagues ont été repoussées"
                         : "Tous les ennemis ont été éliminés";
                 default:
                     return string.Empty;

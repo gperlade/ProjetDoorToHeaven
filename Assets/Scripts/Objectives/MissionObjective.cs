@@ -92,6 +92,24 @@ namespace DoorToHeaven.Objectives
             return grid != null && unit != null && unit.IsPlacedOnGrid && InteractionRules.CanReach(grid, unit.GridPosition, Cell);
         }
 
+        /// <summary>L'objet disparaît ; sa case redevient libre (couvertures et passages relus).</summary>
+        protected void RemoveFromMap()
+        {
+            foreach (Renderer part in GetComponentsInChildren<Renderer>())
+            {
+                part.enabled = false;
+            }
+            foreach (Collider part in GetComponentsInChildren<Collider>())
+            {
+                part.enabled = false;
+            }
+            if (GridManager != null)
+            {
+                Physics.SyncTransforms();
+                GridManager.RescanCell(Cell);
+            }
+        }
+
         protected void NotifyChanged()
         {
             Changed?.Invoke();

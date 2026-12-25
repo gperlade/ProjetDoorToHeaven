@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Maps;
+using DoorToHeaven.Objectives;
 using UnityEngine;
 
 namespace DoorToHeaven.AI
@@ -25,10 +26,14 @@ namespace DoorToHeaven.AI
 
         private static readonly int[] offsets = { 0, -1, 1 };
 
-        /// <summary>Nombre de vagues de la mission (0 à 2).</summary>
+        /// <summary>Nombre de vagues de la mission (0 à 2 ; 2 à 4 pour une défense).</summary>
         public static int GetWaveCount(MissionType type, int level)
         {
             int clamped = EnemyForceRules.ClampLevel(level);
+            if (type == MissionType.Defense)
+            {
+                return DefenseRules.GetWaveCount(level); // étape 49 : tous les ennemis arrivent en vagues
+            }
             if (type == MissionType.Elimination)
             {
                 return clamped >= HeavyMinLevel ? 1 : 0;
@@ -73,9 +78,10 @@ namespace DoorToHeaven.AI
         /// <summary>
         /// Case centrale des anneaux : un carré libre de 3 × 3 cases, plat, à ciel ouvert, à environ IdealDistance du soldat le plus
         /// proche, plutôt du côté de la zone d'arrivée (les renforts coupent la retraite). Retourne false s'il n'y en a aucun.
+        /// target (étape 49) : objectif attaqué ; les anneaux se posent alors à DefenseRules.RingDistance de lui, n'importe de quel côté.
         /// </summary>
         public static bool TryChooseSite(TacticalGrid grid, IReadOnlyList<GridPosition> soldiers, IReadOnlyList<Vector2Int> arrivalZone,
-            MapRandom random, out GridPosition site)
+            MapRandom random, out GridPosition site, GridPosition? target = null)
         {
             site = default;
             float bestScore = float.MaxValue;
@@ -109,7 +115,9 @@ namespace DoorToHeaven.AI
                     {
                         continue;
                     }
-                    float score = Mathf.Abs(toSoldier - IdealDistance) + 0.2f * toArrival + 2f * random.NextFloat();
+                    float score = target.HasValue
+                        ? Mathf.Abs(Distance(x, z, target.Value.X, target.Value.Z) - DefenseRules.RingDistance) + 3f * random.NextFloat()
+                        : Mathf.Abs(toSoldier - IdealDistance) + 0.2f * toArrival + 2f * random.NextFloat();
                     if (score < bestScore)
                     {
                         bestScore = score;
@@ -185,16 +193,28 @@ namespace DoorToHeaven.AI
 
     /// <summary>
     /// Calendrier des vagues (logique pure) : la première est annoncée à la fin du tour où elle est déclenchée et arrive au tour ennemi
-    /// suivant. Une vague suivante laisse un tour de répit après l'arrivée de la précédente, puis est annoncée de la même façon.
+    /// suivant. Une vague suivante laisse un répit (un tour en général) après l'arrivée de la précédente, puis est annoncée de même.
     /// </summary>
     public sealed class ReinforcementSchedule
     {
-        private readonly int waveCount;
-        private bool restTurn;
+        private readonly int restTurns;
+        private int waveCount;
+        private int restLeft;
 
-        public ReinforcementSchedule(int waves)
+        /// <summary>restTurnsBetweenWaves : phases ennemies sans rien entre l'arrivée d'une vague et l'annonce de la suivante.</summary>
+        public ReinforcementSchedule(int waves, int restTurnsBetweenWaves = 1)
         {
             waveCount = Math.Max(0, waves);
+            restTurns = Math.Max(0, restTurnsBetweenWaves);
+        }
+
+        /// <summary>Vagues pas encore arrivées, celle qui est annoncée comprise.</summary>
+        public int WavesLeft => Math.Max(0, waveCount - NextWave);
+
+        /// <summary>Plus aucune vague après celle qui est déjà annoncée.</summary>
+        public void Stop()
+        {
+            waveCount = Math.Min(waveCount, NextWave + (IsIncoming ? 1 : 0));
         }
 
         /// <summary>Numéro de la prochaine vague (0 pour la première), annoncée ou non.</summary>
@@ -210,16 +230,16 @@ namespace DoorToHeaven.AI
             {
                 IsIncoming = false;
                 NextWave++;
-                restTurn = true;
+                restLeft = restTurns;
                 return ReinforcementStep.Arrive;
             }
             if (!isTriggered || NextWave >= waveCount)
             {
                 return ReinforcementStep.None;
             }
-            if (restTurn)
+            if (restLeft > 0)
             {
-                restTurn = false;
+                restLeft--;
                 return ReinforcementStep.None;
             }
             IsIncoming = true;

@@ -11,7 +11,11 @@ namespace DoorToHeaven.Campaign
         /// <summary>Un chapitre commence (chapter : son numéro dans la liste).</summary>
         Chapter = 0,
         /// <summary>La flotte d'invasion est prête : le compte à rebours commence.</summary>
-        FleetReady = 1
+        FleetReady = 1,
+        /// <summary>Un village allié est attaqué (étape 49 ; detail : son adresse).</summary>
+        DistressCall = 2,
+        /// <summary>L'appel à l'aide est resté sans réponse (detail : son adresse).</summary>
+        DistressLost = 3
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -20,6 +24,7 @@ namespace DoorToHeaven.Campaign
     {
         public StoryNewsType type;
         public int chapter;
+        public string detail = string.Empty;
     }
 
     /// <summary>Pourquoi la campagne est perdue. L'ordre est sauvegardé : ne jamais renuméroter.</summary>
@@ -35,8 +40,9 @@ namespace DoorToHeaven.Campaign
     public sealed class StoryRules
     {
         public StoryRules(IReadOnlyList<StoryChapterData> chapters, int daysPerSegment, int segmentCount, int countdownDays,
-            int sabotageReduction, string epilogue = "")
+            int sabotageReduction, string epilogue = "", DistressRules distress = null)
         {
+            Distress = distress;
             var known = new List<StoryChapterData>();
             foreach (StoryChapterData chapter in chapters ?? Array.Empty<StoryChapterData>())
             {
@@ -62,6 +68,8 @@ namespace DoorToHeaven.Campaign
         public int CountdownHours { get; }
         /// <summary>Crans retirés par une mission de sabotage ordinaire réussie.</summary>
         public int SabotageReduction { get; }
+        /// <summary>Appels à l'aide des mondes alliés (étape 49 ; null : aucun).</summary>
+        public DistressRules Distress { get; }
         /// <summary>Texte de la victoire.</summary>
         public string Epilogue { get; }
     }
@@ -153,6 +161,10 @@ namespace DoorToHeaven.Campaign
             {
                 ReduceInvasion(state, rules, rules.SabotageReduction);
             }
+            else if (report.missionType == MissionType.Defense && rules.Distress != null)
+            {
+                ReduceInvasion(state, rules, rules.Distress.InvasionReduction); // étape 49 : un monde allié sauvé
+            }
             report.invasionReduced = Math.Max(0, before - GetSegments(state, rules));
             report.fleetDelayed = fleetReady && state.invasionCountdown == 0 && !state.campaignWon;
         }
@@ -219,6 +231,17 @@ namespace DoorToHeaven.Campaign
                 state.invasionCountdown = rules.CountdownHours;
                 state.storyNews ??= new List<StoryNews>();
                 state.storyNews.Add(new StoryNews { type = StoryNewsType.FleetReady });
+            }
+        }
+
+        /// <summary>Fait avancer les préparatifs de ce nombre de crans (étape 49) ; sans effet sur une flotte déjà prête.</summary>
+        public static void AdvanceInvasion(CampaignState state, StoryRules rules, int segments)
+        {
+            if (state != null && rules != null && segments > 0 && state.storyInitialized)
+            {
+                // Une heure avant le dernier cran au plus : c'est Progress qui annonce la flotte.
+                int most = rules.HoursPerSegment * rules.SegmentCount - 1;
+                state.invasionPoints = Math.Max(state.invasionPoints, Math.Min(most, state.invasionPoints + segments * rules.HoursPerSegment));
             }
         }
 

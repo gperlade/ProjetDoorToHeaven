@@ -34,6 +34,7 @@ namespace DoorToHeaven.AI
         private ReinforcementSchedule schedule = new ReinforcementSchedule(0);
         private readonly HashSet<Unit> justArrived = new HashSet<Unit>();
         private IReadOnlyList<Vector2Int> arrivalZone;
+        private GridPosition? attackedCell;
         private Func<bool> triggerCondition;
         private bool isTriggered;
         private MapRandom random = new MapRandom(1);
@@ -55,6 +56,9 @@ namespace DoorToHeaven.AI
         /// <summary>Vagues prévues dans cette mission.</summary>
         public int WaveCount => waves.Count;
 
+        /// <summary>Vagues pas encore arrivées.</summary>
+        public int WavesLeft => schedule.WavesLeft;
+
         /// <summary>Vrai si cet ennemi est arrivé pendant cette phase ennemie : il ne joue qu'à partir de la suivante.</summary>
         public bool HasJustArrived(Unit enemy) => justArrived.Contains(enemy);
 
@@ -67,13 +71,16 @@ namespace DoorToHeaven.AI
         /// <summary>
         /// Vagues de la mission, données au lancement par MissionMapBuilder (personnages en réserve).
         /// triggered : vrai dès que l'escouade a déclenché les renforts.
+        /// restTurns et target (étape 49) : répit entre deux vagues, et case de l'objectif attaqué près duquel les anneaux se posent.
         /// </summary>
-        public void SetWaves(List<List<Unit>> reserveWaves, IReadOnlyList<Vector2Int> arrivalCells, int seed, Func<bool> triggered)
+        public void SetWaves(List<List<Unit>> reserveWaves, IReadOnlyList<Vector2Int> arrivalCells, int seed, Func<bool> triggered,
+            int restTurns = 1, GridPosition? target = null)
         {
             waves.Clear();
             waves.AddRange(reserveWaves);
-            schedule = new ReinforcementSchedule(waves.Count);
+            schedule = new ReinforcementSchedule(waves.Count, restTurns);
             arrivalZone = arrivalCells;
+            attackedCell = target;
             random = new MapRandom(seed);
             triggerCondition = triggered;
             isTriggered = false;
@@ -87,6 +94,24 @@ namespace DoorToHeaven.AI
                         visibility.SetVisible(false);
                     }
                 }
+            }
+        }
+
+        /// <summary>L'ennemi n'envoie plus personne : seule une vague déjà annoncée arrive encore (étape 49, générateur détruit).</summary>
+        public void StopWaves()
+        {
+            for (int i = schedule.NextWave + (schedule.IsIncoming ? 1 : 0); i < waves.Count; i++)
+            {
+                CancelWave(waves[i]);
+            }
+            schedule.Stop();
+        }
+
+        private static void CancelWave(List<Unit> units)
+        {
+            foreach (Unit unit in units)
+            {
+                unit.StayInReserve();
             }
         }
 
@@ -135,10 +160,11 @@ namespace DoorToHeaven.AI
                     soldiers.Add(soldier.GridPosition);
                 }
             }
-            if (!ReinforcementRules.TryChooseSite(grid, soldiers, arrivalZone, random, out GridPosition site))
+            if (!ReinforcementRules.TryChooseSite(grid, soldiers, arrivalZone, random, out GridPosition site, attackedCell))
             {
                 Debug.LogWarning(LogPrefix + "Aucune place libre pour les anneaux : la vague est annulée.", this);
                 schedule.Cancel();
+                CancelWave(units);
                 yield break;
             }
 

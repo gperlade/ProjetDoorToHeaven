@@ -49,6 +49,14 @@ namespace DoorToHeaven.Deployment
 
         public IReadOnlyList<Vector2Int> ZoneCells => zoneCells;
 
+        /// <summary>
+        /// Zone devant la porte, par où l'escouade rentre : la zone de déploiement, sauf dans une défense (étape 49), où l'escouade se
+        /// déploie autour de l'objectif.
+        /// </summary>
+        public IReadOnlyList<Vector2Int> ExitCells => exitCells ?? zoneCells;
+
+        private List<Vector2Int> exitCells;
+
         public TacticalGrid Grid => gridManager != null ? gridManager.Grid : null;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
@@ -65,17 +73,23 @@ namespace DoorToHeaven.Deployment
         }
 
         /// <summary>Zone de la carte construite au lancement de la mission (étape 40).</summary>
-        public void SetZone(IReadOnlyList<Vector2Int> zone)
+        public void SetZone(IReadOnlyList<Vector2Int> zone, IReadOnlyList<Vector2Int> exit = null)
         {
             zoneCells = zone != null ? new List<Vector2Int>(zone) : new List<Vector2Int>();
+            exitCells = exit != null ? new List<Vector2Int>(exit) : null;
         }
 
         /// <summary>Vrai si la case fait partie de la zone de déploiement.</summary>
-        public bool IsZoneCell(GridPosition cell)
+        public bool IsZoneCell(GridPosition cell) => Contains(zoneCells, cell);
+
+        /// <summary>Vrai si la case est devant la porte, dans la zone de retour.</summary>
+        public bool IsExitCell(GridPosition cell) => Contains(ExitCells, cell);
+
+        private static bool Contains(IReadOnlyList<Vector2Int> cells, GridPosition cell)
         {
-            for (int i = 0; i < zoneCells.Count; i++)
+            for (int i = 0; i < cells.Count; i++)
             {
-                if (zoneCells[i].x == cell.X && zoneCells[i].y == cell.Z)
+                if (cells[i].x == cell.X && cells[i].y == cell.Z)
                 {
                     return true;
                 }

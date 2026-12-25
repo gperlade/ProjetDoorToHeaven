@@ -92,23 +92,5 @@ namespace DoorToHeaven.Objectives
             Debug.Log(LogPrefix + "Le générateur est évacué par les anneaux : objectif perdu.", this);
             Mission.MarkObjectiveFailed();
         }
-
-        /// <summary>Le générateur disparaît ; sa case redevient libre (couvertures et passages relus).</summary>
-        private void RemoveFromMap()
-        {
-            foreach (Renderer part in GetComponentsInChildren<Renderer>())
-            {
-                part.enabled = false;
-            }
-            foreach (Collider part in GetComponentsInChildren<Collider>())
-            {
-                part.enabled = false;
-            }
-            if (GridManager != null)
-            {
-                Physics.SyncTransforms();
-                GridManager.RescanCell(Cell);
-            }
-        }
     }
 }

@@ -104,7 +104,9 @@ namespace DoorToHeaven.Combat
             foreach (Unit unit in enemies)
             {
                 // Étape 43 : un ennemi en réserve ne compte que si son arrivée est annoncée.
-                if (unit != null && IsStanding(unit) && (!unit.IsInReserve || unit.IsIncoming))
+                // Étape 49 : dans une défense, toutes les vagues comptent tant que l'objectif tient.
+                bool isExpected = Type == MissionType.Defense && !IsObjectiveFailed && unit != null && !unit.IsArrivalCancelled;
+                if (unit != null && IsStanding(unit) && (!unit.IsInReserve || unit.IsIncoming || isExpected))
                 {
                     status.EnemiesAlive++;
                 }

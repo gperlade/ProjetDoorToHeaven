@@ -137,6 +137,37 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Crans retirés par une mission de sabotage ordinaire réussie.")]
         [SerializeField, Range(0, 6)] private int sabotageInvasionReduction = 1;
 
+        [Header("Appels à l'aide (étape 49) : missions de défense d'un village allié")]
+        [Tooltip("Proposer des missions de défense.")]
+        [SerializeField] private bool distressCalls = true;
+        [Tooltip("Premier appel : entre X et Y jours après le début de la campagne.")]
+        [SerializeField] private Vector2Int firstDistressDays = new Vector2Int(14, 20);
+        [Tooltip("Appels suivants : entre X et Y jours après la fin du précédent.")]
+        [SerializeField] private Vector2Int distressDays = new Vector2Int(25, 40);
+        [Tooltip("Jours pour répondre.")]
+        [SerializeField, Range(1, 15)] private int distressAnswerDays = 5;
+        [Tooltip("Village sauvé : confiance gagnée en plus de celle d'une victoire.")]
+        [SerializeField, Min(0)] private int distressSavedConfidence = 3;
+        [Tooltip("Village sauvé : naquadah (x) et trinium (y) offerts.")]
+        [SerializeField] private Vector2Int distressGift = new Vector2Int(8, 4);
+        [Tooltip("Village sauvé : crans retirés à l'invasion.")]
+        [SerializeField, Range(0, 6)] private int distressInvasionReduction = 1;
+        [Tooltip("Village perdu ou appel sans réponse : confiance perdue.")]
+        [SerializeField, Min(0)] private int distressLostConfidence = 5;
+        [Tooltip("Village perdu ou appel sans réponse : crans gagnés par l'invasion.")]
+        [SerializeField, Range(0, 6)] private int distressInvasionAdvance = 1;
+
+        private DistressRules CreateDistressRules()
+        {
+            return !distressCalls ? null : new DistressRules
+            {
+                FirstMinDays = firstDistressDays.x, FirstMaxDays = firstDistressDays.y, MinDays = distressDays.x, MaxDays = distressDays.y,
+                AnswerDays = distressAnswerDays, SavedConfidence = distressSavedConfidence, GiftNaquadah = distressGift.x,
+                GiftTrinium = distressGift.y, InvasionReduction = distressInvasionReduction, LostConfidence = distressLostConfidence,
+                InvasionAdvance = distressInvasionAdvance
+            };
+        }
+
         [Header("Missions")]
         [Tooltip("Jours qui passent pendant une mission.")]
         [SerializeField, Min(0)] private int missionDurationDays = 1;
@@ -215,7 +246,7 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Règles de l'histoire et de l'invasion (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
         public StoryRules StoryRules => storyRules ??= new StoryRules(storyChapters, invasionDaysPerSegment, invasionSegments, invasionCountdownDays,
-            sabotageInvasionReduction, storyEpilogue);
+            sabotageInvasionReduction, storyEpilogue, CreateDistressRules());
 
         public StoryChapterData[] StoryChapters => storyChapters;
 
@@ -344,6 +375,10 @@ namespace DoorToHeaven.Campaign
             if (story != null)
             {
                 result.Insert(0, story);
+            }
+            if (CampaignDistress.GetDestination(state) is IGateDestination distress)
+            {
+                result.Insert(0, distress); // étape 49 : l'urgence d'abord
             }
             if (ShowTestDestination)
             {

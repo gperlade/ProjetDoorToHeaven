@@ -1302,6 +1302,7 @@ Choix du Game Director (2026-12-24) :
 | **Récupération** | prendre l'artefact et le rapporter par la porte | non | une nouvelle adresse et 40 000 $ |
 | **Sauvetage** | libérer le prisonnier et le ramener par la porte | oui, jusqu'à sa libération | le prisonnier rejoint la base |
 | **Sabotage** | poser une charge sur le générateur ennemi | oui, jusqu'à la pose | 50 000 $ et +3 de confiance |
+| **Défense** (étape 49) | protéger le générateur d'un village allié | non : le bouclier se lève au bout de 8 ou 11 tours | voir « Missions de défense et appels à l'aide » |
 
 **Quelle mission à quelle adresse**
 - Chaque adresse propose un type de mission, toujours le même tant qu'elle n'a pas été visitée. Après chaque mission, un autre tirage est fait. Chances : élimination 4 sur 10, les trois autres 2 sur 10 chacune.
@@ -1336,6 +1337,37 @@ Choix du Game Director (2026-12-24) :
 **Affichage** : un panneau en haut à droite rappelle la mission, l'objectif et les tours restants (« DERNIER TOUR » en rouge). Un repère à l'écran indique l'objectif et, quand elle sert, la porte ; il reste au bord de l'écran quand sa cible est hors de vue.
 
 - Limites : l'artefact, le générateur et la cage sont des formes simples ; on ne peut pas porter un soldat à terre ; la composition au DHD n'est pas animée.
+
+### Missions de défense et appels à l'aide (étape 49, mis en place le 2026-12-25 ; à valider)
+
+Demandé le 2026-12-24 (« à inscrire pour plus tard »). Règles choisies par le développeur pendant sa session autonome, sur le modèle des missions d'urgence de XCOM.
+
+**L'appel à l'aide**
+
+- De temps en temps, un village allié attaqué par Montu appelle la base : premier appel après 14 à 20 jours, puis tous les 25 à 40 jours. Une fenêtre l'annonce et arrête le temps.
+- L'adresse apparaît en tête de la liste de la porte avec la mention **APPEL À L'AIDE**. Le temps restant s'affiche aussi dans le panneau CHANTIERS. Il y a **5 jours** pour répondre.
+
+| Résultat | Effet |
+|---|---|
+| Village sauvé | confiance +3 (en plus d'une victoire), 8 naquadah, 4 trinium, invasion −1 cran |
+| Mission perdue ou appel sans réponse | confiance −5, invasion +1 cran |
+
+**La mission**
+
+- L'escouade se déploie autour du **générateur de bouclier** du village, à 6 cases au plus. Aucun ennemi n'est présent au départ : on a un tour pour prendre position.
+- Les ennemis arrivent par **vagues**, par des anneaux de transport posés à une douzaine de cases du générateur. Les anneaux sont visibles un tour avant.
+
+| Niveau de menace | Vagues | Bouclier prêt à la fin du tour |
+|---|---|---|
+| 1 et 2 | 2 | 8 |
+| 3 à 5 | 3 | 11 |
+| 6 à 8 | 4 | 11 |
+
+- Dans chaque vague, **un ennemi sur deux** ne s'occupe que du générateur : il court vers lui et le frappe. Les autres se battent contre l'escouade.
+- Le générateur a 12 PV + le niveau de menace. Un soldat à côté de lui peut le **réparer** (touche 0, 1 point, +4 PV), 3 fois dans la mission.
+- **Bouclier levé** : la mission est gagnée tout de suite, même s'il reste des ennemis. Les soldats à terre sont sauvés. Les armes des ennemis ne sont récupérées que si toutes les vagues ont été battues.
+- **Toutes les vagues battues** avant la fin : la mission est gagnée aussi.
+- **Générateur détruit** : il explose (3 dégâts à 2 cases), les vagues suivantes n'arrivent plus et il ne reste qu'à rentrer par la porte, comme après tout objectif perdu.
 
 ### Difficulté selon la campagne (étape 40e, mise en place le 2026-12-24 ; à valider)
 

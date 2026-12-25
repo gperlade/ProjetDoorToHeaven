@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Vector2Int = UnityEngine.Vector2Int;
 
 namespace DoorToHeaven.Maps
@@ -19,6 +20,28 @@ namespace DoorToHeaven.Maps
         public char ObjectiveSymbol { get; private set; } = EmptySymbol;
         /// <summary>Distance de marche (en cases) entre la zone d'arrivée et l'objectif ; 0 pour une carte lue dans un fichier.</summary>
         public int ObjectiveDistance { get; private set; }
+
+        /// <summary>
+        /// Défense (étape 49) : cases autour de l'objectif où l'escouade se place avant l'attaque. Vide pour les autres missions,
+        /// qui commencent dans la zone d'arrivée.
+        /// </summary>
+        public IReadOnlyList<Vector2Int> DefenseCells => defenseCells;
+
+        /// <summary>Zone de déploiement : autour de l'objectif défendu, sinon la zone d'arrivée.</summary>
+        public IReadOnlyList<Vector2Int> StartCells => defenseCells.Count > 0 ? (IReadOnlyList<Vector2Int>)defenseCells : deploymentCells;
+
+        private readonly List<Vector2Int> defenseCells = new List<Vector2Int>();
+
+        /// <summary>L'escouade est déjà sur place : zone autour de l'objectif, et soldats sur les premières cases de starts.</summary>
+        public void SetDefense(IReadOnlyList<Vector2Int> cells, IReadOnlyList<Vector2Int> starts)
+        {
+            defenseCells.Clear();
+            defenseCells.AddRange(cells);
+            for (int i = 0; i < soldierStarts.Count && i < starts.Count; i++)
+            {
+                soldierStarts[i] = new SoldierStart(soldierStarts[i].Number, starts[i].x, starts[i].y);
+            }
+        }
 
         public static bool IsObjectiveSymbol(char symbol)
         {

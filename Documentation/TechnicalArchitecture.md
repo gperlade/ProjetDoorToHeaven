@@ -866,9 +866,19 @@ Changements :
 - **Fin de campagne** : `CampaignState.IsCampaignOver` (gagnée ou perdue) remplace le seul test de la défaite ; `lossReason` garde la cause. `BaseClock` est bloqué tant qu'une nouvelle n'est pas lue.
 - **Ennemi unique** : `EnemyTypeData.IsUnique` retire la lettre du nom et empêche le tirage au hasard.
 - **Recherche cachée** : `ResearchData.RequiredChapters` ; `TechnologyHud` ne liste pas un projet dont le chapitre n'est pas atteint.
-- **`UI/StoryHud`** : bandeau et journal. Les nouvelles s'affichent dans `FundingReportHud`, l'un après l'autre avec les bilans. **`Editor/StoryBuilder`** crée les fichiers manquants et dessine l'interface.
+- **`UI/StoryHud`** : bandeau et journal. Les nouvelles s'affichent dans `FundingReportHud`, à la suite des bilans. **`Editor/StoryBuilder`** crée les fichiers manquants et dessine l'interface.
 - **Sauvegardes plus anciennes** : `EnsureStory` y démarre l'histoire au chapitre 1, jauge à zéro.
 - **Tests** : `StoryTests` (EditMode, 11) et `StoryPlayModeTests` (mode Play, 2 : premier chapitre joué depuis la porte, mission finale avec Montu).
+
+### Étape 49 : missions de défense et appels à l'aide
+
+- **`Campaign/CampaignDistress`** (logique pure) : délai entre les appels, adresse, temps pour répondre, conséquences. L'appel en cours est gardé dans `CampaignState.distress`. `DistressRules` regroupe les réglages, lus dans `CampaignSettings` (rubrique « Appels à l'aide »). `MissionAssignment` donne le type `MissionType.Defense` à cette adresse ; ce type n'est jamais tiré au hasard ailleurs.
+- **`Objectives/DefenseObjective`** (hérite de `MissionObjective`) : points du générateur, réparation, bouclier levé à la fin du tour prévu, explosion. **`Objectives/DefenseRules`** : toutes les valeurs (vagues, tours, points de vie, réparation), testables sans scène.
+- **Vagues** : `ReinforcementController` (étape 43) sait maintenant enchaîner plusieurs vagues autour d'une cible (`SetWaves`). Les ennemis à venir sont créés au lancement, en réserve ; `Unit.IsArrivalCancelled` les écarte si le générateur est détruit.
+- **Assaut du générateur** : `AI/EnemyTurnController.Assault.cs`, une partie de la classe `EnemyTurnController` (mot-clé `partial` : une même classe écrite dans deux fichiers). Un ennemi sur deux reçoit la cible, s'en approche et la frappe.
+- **Déploiement** : `DeploymentController` distingue la zone de départ (autour du générateur) et les cases de sortie (`ExitCells`, devant la porte).
+- **Essai hors campagne** : scène CombatTest, objet qui porte MissionMapBuilder, champ *Off Campaign Mission* = *Défense*.
+- **Tests** : `DefenseTests` (EditMode, 10) et `DefensePlayModeTests` (mode Play, 4 : vagues et assaut, bouclier, générateur détruit, dernier ennemi battu).
 
 ### Assemblies et tests automatiques
 

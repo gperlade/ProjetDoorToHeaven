@@ -137,6 +137,10 @@ namespace DoorToHeaven.UI
             string turns = objective != null ? FormatTurnsLeft(objective.TurnsLeft) : string.Empty;
             string gate = extraction != null ? FormatGate(extraction.HasGate, extraction.IsGateOpen) : string.Empty;
             string warning = reinforcements != null && reinforcements.IsIncoming ? "\n" + ReinforcementsText : string.Empty;
+            if (objective is DefenseObjective defense && !defense.IsOver && reinforcements != null)
+            {
+                warning = "\n" + DefenseRules.FormatWaves(reinforcements.WavesLeft) + warning; // étape 49
+            }
             bodyLabel.text = text + warning + (turns.Length > 0 ? "\n" + turns : string.Empty) + (gate.Length > 0 ? "\n" + gate : string.Empty);
         }
 

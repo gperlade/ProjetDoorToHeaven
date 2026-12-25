@@ -161,6 +161,10 @@ namespace DoorToHeaven.UI
                 string projects = FormatProjects(state.facility.projects, baseView != null ? baseView.GetProjectName : null);
                 bool noProject = state.facility.projects == null || state.facility.projects.Count == 0;
                 lineBuffer.Clear();
+                if (CampaignDistress.IsActive(state))
+                {
+                    AddLines($"<color=#FF8A70><b>{CampaignDistress.FormatProgressLine(state)}</b></color>"); // étape 49
+                }
                 AddLines(noProject ? string.Empty : projects);
                 AddLines(ResearchText.FormatProgressLines(state, settings != null ? settings.TechnologyRules : null));
                 AddLines(WorkshopText.FormatProgressLine(state, settings != null ? settings.TechnologyRules : null));

@@ -338,6 +338,56 @@ namespace DoorToHeaven.Units
             }
         }
 
+        // ------------------------------------------------------------------
+        // Reprise d'une mission sauvegardée (étape 55, MissionRecorder)
+        // ------------------------------------------------------------------
+
+        /// <summary>Libère la case de départ avant de remettre tout le monde à sa place.</summary>
+        internal void LeaveStartingCell()
+        {
+            LeaveGrid();
+        }
+
+        /// <summary>
+        /// Remet le personnage à sa place sauvegardée : sur la grille, ou nulle part (mort, porté, rentré, en réserve).
+        /// Retourne false si la case ne peut pas le recevoir.
+        /// </summary>
+        internal bool RestorePlacement(bool placed, GridPosition cell, bool inReserve, bool incoming, bool arrivalCancelled)
+        {
+            IsInReserve = inReserve;
+            IsIncoming = incoming;
+            IsArrivalCancelled = arrivalCancelled;
+            GridPosition = cell;
+            if (!placed)
+            {
+                return true;
+            }
+            TacticalGrid grid = CarryGrid;
+            if (grid == null || !grid.SetOccupant(cell, this))
+            {
+                return false;
+            }
+            IsPlacedOnGrid = true;
+            transform.position = grid.GridToWorld(cell);
+            return true;
+        }
+
+        /// <summary>Remet un soldat à terre sur les épaules de celui-ci.</summary>
+        internal void RestoreCarry(Unit downed)
+        {
+            Carried = downed;
+            downed.Carrier = this;
+            NotifyCarryChanged(downed);
+        }
+
+        /// <summary>Déjà rentré par la porte au moment de la sauvegarde.</summary>
+        internal void RestoreEvacuated()
+        {
+            IsEvacuated = true;
+            gameObject.SetActive(false);
+            Evacuated?.Invoke(this);
+        }
+
         /// <summary>Change le nom affiché (campagne : le soldat de la base envoyé à cette position de départ).</summary>
         public void SetDisplayName(string unitName)
         {

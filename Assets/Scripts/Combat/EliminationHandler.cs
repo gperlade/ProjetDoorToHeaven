@@ -68,6 +68,25 @@ namespace DoorToHeaven.Combat
             }
         }
 
+        /// <summary>Déjà à terre quand la mission a été sauvegardée (étape 55) : couché, sans animation de chute.</summary>
+        internal void LieDownAtOnce()
+        {
+            if (lying)
+            {
+                return;
+            }
+            lying = true;
+            standingRotation = transform.rotation;
+            if (TryGetComponent(out UnitAnimator animated) && animated.HasAnimatedModel)
+            {
+                animated.LieDownAtOnce();
+            }
+            else
+            {
+                transform.rotation = standingRotation * Quaternion.Euler(0f, 0f, 90f);
+            }
+        }
+
         /// <summary>Soldat secouru : il se relève (la capsule reprend sa position ; le modèle animé est remis debout par UnitAnimator).</summary>
         public void GetUp()
         {

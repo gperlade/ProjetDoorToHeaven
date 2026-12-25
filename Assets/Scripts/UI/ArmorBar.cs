@@ -193,6 +193,7 @@ namespace DoorToHeaven.UI
                 return;
             }
 
+            barRoot.gameObject.SetActive(health == null || !health.IsDead);
             float left = -width / 2f;
             for (int i = 0; i < fills.Length; i++)
             {

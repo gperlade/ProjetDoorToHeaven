@@ -1,6 +1,7 @@
 using System;
-using DoorToHeaven.Combat;
+using DoorToHeaven.Campaign;
 using DoorToHeaven.Units;
+using DoorToHeaven.Combat;
 using UnityEngine;
 
 namespace DoorToHeaven.Objectives
@@ -97,6 +98,28 @@ namespace DoorToHeaven.Objectives
                 }
             }
             NotifyChanged();
+        }
+
+        internal override void Capture(ObjectiveSnapshot saved)
+        {
+            base.Capture(saved);
+            saved.health = Health;
+            saved.repairsLeft = RepairsLeft;
+            saved.destroyed = IsDestroyed;
+            saved.shieldUp = IsShieldUp;
+        }
+
+        internal override void RestoreState(ObjectiveSnapshot saved, Func<string, Unit> findUnit)
+        {
+            Health = Mathf.Clamp(saved.health, 0, MaxHealth);
+            RepairsLeft = saved.repairsLeft;
+            IsDestroyed = saved.destroyed;
+            IsShieldUp = saved.shieldUp;
+            if (IsDestroyed)
+            {
+                RemoveFromMap();
+            }
+            base.RestoreState(saved, findUnit);
         }
 
         protected override void OnPlayerTurnEnded(int turnNumber)

@@ -65,6 +65,15 @@ namespace DoorToHeaven.Combat
             Changed?.Invoke(this);
         }
 
+        /// <summary>Grenades lancées, enregistrées avec la mission (étape 55) ; -1 : aucune.</summary>
+        internal int SavedThrown => thrown;
+
+        internal void RestoreState(int thrownGrenades)
+        {
+            thrown = thrownGrenades;
+            Changed?.Invoke(this);
+        }
+
         /// <summary>Retire une grenade. Retourne false, sans rien changer, s'il n'en reste plus.</summary>
         public bool TrySpend()
         {

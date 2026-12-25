@@ -921,6 +921,18 @@ Changements :
 - **Ajouter un son** : un nom dans `SoundId`, une ligne dans `SoundAssetsBuilder` (ou directement dans le catalogue), un appel à `SoundPlayer`.
 - **Tests** : `SoundTests` (EditMode, 12, dont un qui vérifie que chaque son du jeu a un fichier) et `SoundPlayModeTests` (PlayMode, 1).
 
+### Étape 55 : sauvegarde en plein combat
+
+Principe : la carte et les personnages sont reconstruits à l'identique par le numéro de la mission (`missionPlan`) ; la sauvegarde garde seulement ce qui a changé depuis, dans `CampaignState.missionSnapshot`.
+
+- **`Campaign/MissionSnapshot.cs`** : les données écrites (tour, personnages, groupes, patrouilles, objectif, renforts, portes ouvertes, décors détruits, état des dés) et les dimensions de la carte pour vérifier que c'est bien la même.
+- **`Campaign/MissionRecorder.cs`** (objet `Campaign` de la scène de mission) : `Record()` lit l'état du combat, `CanRecord` dit si c'est le bon moment, et la reprise se fait à la première image, après tous les `Start` : `TurnManager.BeginRestore`, remise en place, puis `EndRestore`. Il écrit aussi la sauvegarde « Tour » et, en Ironman, la partie après chaque action.
+- **`Campaign/UnitSnapshots.cs`** : fait le tour des composants d'un personnage. Chaque composant garde la responsabilité de son état (`RestoreState`, `Capture`).
+- **`CombatRandomSource`** (dans `Combat/RandomSource.cs`) remplace le hasard de .NET : son état tient dans un nombre, donc il se sauvegarde.
+- **Règle pour la suite** : tout nouvel état de combat (compteur, bonus, objectif…) doit être ajouté à `MissionSnapshot`, sinon il sera perdu au chargement. Augmenter `MissionSnapshot.CurrentVersion` si le sens d'un champ change.
+- **Défaut corrigé au passage** : ce que voyait un soldat restait affiché après sa chute ; `SquadVision` se recalcule maintenant quand un soldat tombe ou se relève.
+- **Tests** : `SaveTests` (EditMode) et `CombatSavePlayModeTests` (PlayMode, 4). Un robot de test, hors du projet, a aussi sauvegardé et rechargé le combat à chaque tour de plusieurs dizaines de missions.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

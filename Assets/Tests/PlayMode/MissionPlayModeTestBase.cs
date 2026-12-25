@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using DoorToHeaven.AI;
 using DoorToHeaven.Campaign;
 using DoorToHeaven.Combat;
@@ -39,6 +40,9 @@ namespace DoorToHeaven.Tests
         public void SetUpOptions()
         {
             GameOptionsStore.UseForTests(new GameOptions());
+            // Un dossier de sauvegarde à part : un test ne touche jamais aux parties du joueur.
+            CampaignSaveSystem.DefaultFolderForTests = Path.Combine(Application.temporaryCachePath, 
+                "PlayModeTestSaves_" + System.Diagnostics.Process.GetCurrentProcess().Id);
         }
 
         [TearDown]
@@ -47,6 +51,12 @@ namespace DoorToHeaven.Tests
             Time.timeScale = 1f;
             MissionMapBuilder.PlanOverrideForTests = null;
             CampaignSession.End();
+            MissionRecorder.SnapshotOverrideForTests = null;
+            if (Directory.Exists(CampaignSaveSystem.DefaultFolderForTests))
+            {
+                Directory.Delete(CampaignSaveSystem.DefaultFolderForTests, true);
+            }
+            CampaignSaveSystem.DefaultFolderForTests = null;
         }
 
         protected static Dictionary<int, List<Unit>> GetGroups()

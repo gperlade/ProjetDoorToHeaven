@@ -81,6 +81,18 @@ namespace DoorToHeaven.Objectives
             GateOpened?.Invoke();
         }
 
+        /// <summary>Porte déjà ouverte quand la mission a été sauvegardée (étape 55).</summary>
+        internal void RestoreOpenGate()
+        {
+            if (gate == null || IsGateOpen)
+            {
+                return;
+            }
+            IsGateOpen = true;
+            gate.SetOpen(true);
+            GateOpened?.Invoke();
+        }
+
         /// <summary>Le personnage passe la porte : il rentre à la base. Retourne false si c'est impossible.</summary>
         public bool Leave(Unit unit)
         {

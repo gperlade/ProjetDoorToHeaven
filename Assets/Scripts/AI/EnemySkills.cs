@@ -1,6 +1,7 @@
 using System.Collections.Generic;
-using DoorToHeaven.Skills;
+using DoorToHeaven.Campaign;
 using DoorToHeaven.Units;
+using DoorToHeaven.Skills;
 using UnityEngine;
 
 namespace DoorToHeaven.AI
@@ -56,6 +57,43 @@ namespace DoorToHeaven.AI
             state.lastUsedTurns[skill] = currentTurn;
             state.usesSpent.TryGetValue(skill, out int spent);
             state.usesSpent[skill] = spent + 1;
+        }
+
+        /// <summary>Compétences déjà utilisées, pour la sauvegarde en mission (étape 55).</summary>
+        internal static void Capture(Unit enemy, List<EnemySkillSnapshot> results)
+        {
+            EnemyTypeData type = UnitEnemyType.GetData(enemy);
+            if (type == null || !enemy.TryGetComponent(out EnemySkills state))
+            {
+                return;
+            }
+            foreach (SkillData skill in type.Skills) // dans l'ordre de la fiche
+            {
+                if (skill != null && state.lastUsedTurns.TryGetValue(skill, out int turn))
+                {
+                    state.usesSpent.TryGetValue(skill, out int spent);
+                    results.Add(new EnemySkillSnapshot { skill = skill.name, lastTurn = turn, uses = spent });
+                }
+            }
+        }
+
+        internal static void Restore(Unit enemy, List<EnemySkillSnapshot> saved)
+        {
+            EnemyTypeData type = UnitEnemyType.GetData(enemy);
+            if (type == null || saved.Count == 0)
+            {
+                return;
+            }
+            EnemySkills state = enemy.TryGetComponent(out EnemySkills existing) ? existing : enemy.gameObject.AddComponent<EnemySkills>();
+            foreach (SkillData skill in type.Skills)
+            {
+                EnemySkillSnapshot entry = skill != null ? saved.Find(used => used.skill == skill.name) : null;
+                if (entry != null)
+                {
+                    state.lastUsedTurns[skill] = entry.lastTurn;
+                    state.usesSpent[skill] = entry.uses;
+                }
+            }
         }
 
         private bool IsReady(SkillData skill, int currentTurn)

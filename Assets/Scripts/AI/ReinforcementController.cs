@@ -1,14 +1,15 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using DoorToHeaven.CameraSystem;
+using System.Collections.Generic;
 using DoorToHeaven.Combat;
-using DoorToHeaven.Core;
-using DoorToHeaven.Grid;
-using DoorToHeaven.Maps;
-using DoorToHeaven.Units;
-using DoorToHeaven.Vision;
+using DoorToHeaven.Campaign;
 using UnityEngine;
+using DoorToHeaven.Vision;
+using DoorToHeaven.Units;
+using DoorToHeaven.Maps;
+using DoorToHeaven.Grid;
+using DoorToHeaven.Core;
 
 namespace DoorToHeaven.AI
 {
@@ -105,6 +106,35 @@ namespace DoorToHeaven.AI
                 CancelWave(waves[i]);
             }
             schedule.Stop();
+        }
+
+        /// <summary>Calendrier des vagues, pour la sauvegarde en mission (étape 55). Les ennemis en réserve s'enregistrent eux-mêmes.</summary>
+        internal ReinforcementSnapshot Capture()
+        {
+            return new ReinforcementSnapshot
+            {
+                triggered = isTriggered,
+                waveCount = schedule.WaveCount,
+                nextWave = schedule.NextWave,
+                incoming = schedule.IsIncoming,
+                restLeft = schedule.RestLeft,
+                site = new SavedCell(Site),
+                random = random.State
+            };
+        }
+
+        /// <summary>Remet le calendrier ; les anneaux déjà annoncés se rallument au sol.</summary>
+        internal void RestoreState(ReinforcementSnapshot saved)
+        {
+            isTriggered = saved.triggered;
+            schedule.Restore(saved.waveCount, saved.nextWave, saved.incoming, saved.restLeft);
+            Site = saved.site.ToPosition();
+            random.State = saved.random;
+            TacticalGrid grid = awareness != null ? awareness.Grid : null;
+            if (saved.incoming && rings != null && grid != null)
+            {
+                rings.ShowMarker(grid.GridToWorld(Site));
+            }
         }
 
         private static void CancelWave(List<Unit> units)

@@ -46,6 +46,19 @@ namespace DoorToHeaven.Combat
             }
         }
 
+        /// <summary>Points enregistrés avec la mission (étape 55) ; -1 : bouclier intact.</summary>
+        internal int SavedPoints => current;
+
+        internal void RestoreState(int points)
+        {
+            bool wasActive = IsActive;
+            current = points;
+            if (wasActive != IsActive)
+            {
+                StatusChanged?.Invoke(this);
+            }
+        }
+
         /// <summary>Encaisse des dégâts. Retourne les dégâts arrêtés (le reste passe à l'armure puis aux points de vie).</summary>
         public int Absorb(int damage)
         {

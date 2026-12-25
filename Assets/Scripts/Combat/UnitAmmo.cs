@@ -68,6 +68,15 @@ namespace DoorToHeaven.Combat
             return unit != null && (!unit.TryGetComponent(out UnitAmmo ammo) || !ammo.IsEmpty);
         }
 
+        /// <summary>Munitions enregistrées avec la mission (étape 55) ; -1 : chargeur encore plein.</summary>
+        internal int SavedRounds => current;
+
+        internal void RestoreState(int rounds)
+        {
+            current = rounds;
+            Changed?.Invoke(this);
+        }
+
         /// <summary>Dépense 1 munition. Retourne false, sans rien changer, si le chargeur est vide.</summary>
         public bool TrySpend()
         {

@@ -191,6 +191,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Carte de la mission en cours (étape 40) : graine de la carte générée, type, environnement, ou carte de test.</summary>
         public MissionPlan missionPlan = new MissionPlan();
 
+        /// <summary>Combat en cours au moment de la sauvegarde (étape 55) ; vide : la mission reprend à son départ.</summary>
+        public MissionSnapshot missionSnapshot = new MissionSnapshot();
+
         /// <summary>Missions déjà faites sur chaque planète (étape 40d) : le type de la mission suivante en dépend.</summary>
         public List<AddressVisit> addressVisits = new List<AddressVisit>();
 

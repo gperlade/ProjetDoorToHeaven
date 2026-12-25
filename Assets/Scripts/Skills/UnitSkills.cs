@@ -151,6 +151,22 @@ namespace DoorToHeaven.Skills
             return GetSkill(slot) != null ? SkillRules.GetRestTurnsLeft(lastUsedTurns[slot], GetCooldown(slot), currentTurn) : 0;
         }
 
+        /// <summary>Dernier tour d'utilisation et nombre d'utilisations de chaque compétence, pour la sauvegarde en mission (étape 55).</summary>
+        internal void Capture(out int[] turns, out int[] uses)
+        {
+            turns = (int[])lastUsedTurns.Clone();
+            uses = (int[])usesSpent.Clone();
+        }
+
+        internal void RestoreState(int[] turns, int[] uses)
+        {
+            for (int slot = 0; slot < SlotCount; slot++)
+            {
+                lastUsedTurns[slot] = turns != null && slot < turns.Length ? turns[slot] : SkillRules.NeverUsed;
+                usesSpent[slot] = uses != null && slot < uses.Length ? uses[slot] : 0;
+            }
+        }
+
         /// <summary>Note l'utilisation de la compétence de la classe.</summary>
         public void MarkUsed(int currentTurn)
         {

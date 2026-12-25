@@ -18,6 +18,13 @@ namespace DoorToHeaven.Maps
             }
         }
 
+        /// <summary>Position dans la suite de tirages, enregistrée avec une mission (étape 55). 0 est interdit : la suite resterait à 0.</summary>
+        public uint State
+        {
+            get => state;
+            set => state = value != 0u ? value : 0x6D2B79F5u;
+        }
+
         /// <summary>Nombre entier au hasard (32 bits).</summary>
         public uint NextUInt()
         {

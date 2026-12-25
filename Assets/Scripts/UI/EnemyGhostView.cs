@@ -1,10 +1,11 @@
 using System.Collections.Generic;
-using DoorToHeaven.Combat;
+using DoorToHeaven.Campaign;
 using DoorToHeaven.Grid;
-using DoorToHeaven.Maps;
-using DoorToHeaven.Units;
-using DoorToHeaven.Vision;
+using DoorToHeaven.Combat;
 using UnityEngine;
+using DoorToHeaven.Vision;
+using DoorToHeaven.Units;
+using DoorToHeaven.Maps;
 
 namespace DoorToHeaven.UI
 {
@@ -150,14 +151,20 @@ namespace DoorToHeaven.UI
         private void ShowGhost(TrackedGuard guard)
         {
             Transform unitTransform = guard.Visibility.transform;
+            TacticalGrid grid = vision != null ? vision.Grid : null;
+            PlaceGhost(guard, grid != null ? grid.WorldToGrid(unitTransform.position) : guard.Visibility.Unit.GridPosition,
+                unitTransform.position, unitTransform.rotation);
+        }
+
+        private void PlaceGhost(TrackedGuard guard, GridPosition cell, Vector3 position, Quaternion rotation)
+        {
             if (guard.Ghost == null)
             {
                 guard.Ghost = Instantiate(ghostTemplate, transform);
                 guard.Ghost.name = "Ghost_" + guard.Visibility.Unit.DisplayName;
             }
-            guard.Ghost.transform.SetPositionAndRotation(unitTransform.position, unitTransform.rotation);
-            TacticalGrid grid = vision != null ? vision.Grid : null;
-            guard.GhostCell = grid != null ? grid.WorldToGrid(unitTransform.position) : guard.Visibility.Unit.GridPosition;
+            guard.Ghost.transform.SetPositionAndRotation(position, rotation);
+            guard.GhostCell = cell;
             guard.Ghost.SetActive(true);
         }
 
@@ -193,6 +200,41 @@ namespace DoorToHeaven.UI
                 }
             }
             ShowScoutedEnemies();
+        }
+
+        /// <summary>Ce que le joueur a déjà vu de cet ennemi, pour la sauvegarde en mission (étape 55).</summary>
+        internal void Capture(Unit enemy, UnitSnapshot saved)
+        {
+            TrackedGuard guard = enemy.TryGetComponent(out UnitVisibility visibility) ? Find(visibility) : null;
+            if (guard == null)
+            {
+                return;
+            }
+            saved.seenBefore = guard.HasBeenSeen;
+            saved.ghost = guard.Ghost != null && guard.Ghost.activeSelf;
+            if (saved.ghost)
+            {
+                saved.ghostCell = new SavedCell(guard.GhostCell);
+                saved.ghostYaw = guard.Ghost.transform.eulerAngles.y;
+            }
+        }
+
+        /// <summary>Remet la silhouette là où l'ennemi avait été vu (et non là où il est). Le rapport de la sonde n'est plus annoncé.</summary>
+        internal void RestoreState(Unit enemy, UnitSnapshot saved)
+        {
+            probeRead = true;
+            TrackedGuard guard = enemy.TryGetComponent(out UnitVisibility visibility) ? Find(visibility) : null;
+            if (guard == null)
+            {
+                return;
+            }
+            guard.HasBeenSeen = saved.seenBefore;
+            TacticalGrid grid = vision != null ? vision.Grid : null;
+            if (saved.ghost && ghostTemplate != null && grid != null)
+            {
+                GridPosition cell = saved.ghostCell.ToPosition();
+                PlaceGhost(guard, cell, grid.GridToWorld(cell), Quaternion.Euler(0f, saved.ghostYaw, 0f));
+            }
         }
 
         /// <summary>Une fois, au début : une silhouette pour chaque ennemi vu dehors par la sonde. À l'intérieur d'un bâtiment, elle n'a rien vu.</summary>

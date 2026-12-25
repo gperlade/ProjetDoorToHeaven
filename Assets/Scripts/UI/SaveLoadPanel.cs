@@ -147,7 +147,7 @@ namespace DoorToHeaven.UI
         /// <summary>Ouvre la sauvegarde manuelle (impossible en Ironman, en mission ou sans partie).</summary>
         public bool OpenSave()
         {
-            if (!SavePolicy.CanSaveManually(CampaignSession.Current))
+            if (!CampaignSession.CanSaveNow)
             {
                 return false;
             }

@@ -76,6 +76,13 @@ namespace DoorToHeaven.Combat
             }
         }
 
+        /// <summary>Objectif déjà atteint ou perdu quand la mission a été sauvegardée (étape 55).</summary>
+        internal void RestoreObjective(bool done, bool failed)
+        {
+            IsObjectiveDone = done;
+            IsObjectiveFailed = failed;
+        }
+
         /// <summary>Soldat à terre à la fin de la mission : ramené à la base, ou perdu (MissionRules.IsDownedSoldierSaved).</summary>
         public bool IsDownedSoldierSaved(Unit unit)
         {
@@ -180,9 +187,9 @@ namespace DoorToHeaven.Combat
 
         private void Evaluate()
         {
-            if (Outcome != MissionOutcome.InProgress)
+            if (Outcome != MissionOutcome.InProgress || (turnManager != null && turnManager.IsRestoring))
             {
-                return;
+                return; // étape 55 : pendant une reprise, la moitié des personnages n'est pas encore en place
             }
 
             MissionStatus status = GetStatus();

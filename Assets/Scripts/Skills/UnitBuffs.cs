@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
 using DoorToHeaven.Core;
-using DoorToHeaven.Units;
+using DoorToHeaven.Campaign;
 using UnityEngine;
+using DoorToHeaven.Units;
 
 namespace DoorToHeaven.Skills
 {
@@ -86,6 +87,31 @@ namespace DoorToHeaven.Skills
                 }
             }
             buffs.Add(new ActiveBuff(type, value, secondary, expiresAt, label));
+            Changed?.Invoke(this);
+        }
+
+        /// <summary>Ajoute à results les effets encore actifs, pour la sauvegarde en mission (étape 55).</summary>
+        internal void Capture(List<BuffSnapshot> results)
+        {
+            foreach (ActiveBuff buff in buffs)
+            {
+                if (buff.IsActiveAt(CurrentTurn))
+                {
+                    results.Add(new BuffSnapshot
+                    {
+                        type = (int)buff.Type, value = buff.Value, secondary = buff.Secondary, expiresAtTurn = buff.ExpiresAtTurn, label = buff.Label
+                    });
+                }
+            }
+        }
+
+        internal void RestoreState(List<BuffSnapshot> saved)
+        {
+            buffs.Clear();
+            foreach (BuffSnapshot buff in saved)
+            {
+                buffs.Add(new ActiveBuff((BuffType)buff.type, buff.value, buff.secondary, buff.expiresAtTurn, buff.label));
+            }
             Changed?.Invoke(this);
         }
 

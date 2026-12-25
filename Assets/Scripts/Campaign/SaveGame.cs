@@ -13,7 +13,10 @@ namespace DoorToHeaven.Campaign
         /// <summary>Sauvegarde rapide (F5) : une par campagne, remplacée à chaque fois, rechargée par F9.</summary>
         Quick = 2,
         /// <summary>Partie Ironman : un seul fichier, réécrit après chaque action.</summary>
-        Ironman = 3
+        Ironman = 3,
+
+        /// <summary>Début du tour en cours d'une mission (étape 55) : une par campagne, remplacée à chaque tour.</summary>
+        Turn = 4
     }
 
     /// <summary>Moment où le jeu propose une sauvegarde automatique (CampaignSession.Checkpoint).</summary>
@@ -30,7 +33,10 @@ namespace DoorToHeaven.Campaign
         /// <summary>Bilan mensuel arrivé.</summary>
         MonthlyReport = 4,
         /// <summary>Le joueur quitte la partie (menu principal ou fermeture du jeu).</summary>
-        Exit = 5
+        Exit = 5,
+
+        /// <summary>Début d'un tour du joueur, en mission (étape 55).</summary>
+        TurnStart = 6
     }
 
     /// <summary>
@@ -83,7 +89,7 @@ namespace DoorToHeaven.Campaign
     /// <summary>
     /// Règles de sauvegarde, inspirées de XCOM 2 (fonctions pures, testées) :
     /// - partie normale : sauvegardes manuelles libres, sauvegarde rapide F5 / F9, et sauvegardes automatiques
-    ///   au départ en mission, au retour de mission et au bilan mensuel ;
+    ///   au départ en mission, au début de chaque tour de combat, au retour de mission et au bilan mensuel ;
     /// - Ironman : une seule sauvegarde, réécrite à chaque action ; pas de chargement en cours de partie.
     /// </summary>
     public static class SavePolicy
@@ -99,13 +105,16 @@ namespace DoorToHeaven.Campaign
                 return true;
             }
             return trigger == SaveTrigger.CampaignStart || trigger == SaveTrigger.MissionStart
-                || trigger == SaveTrigger.MissionEnd || trigger == SaveTrigger.MonthlyReport;
+                || trigger == SaveTrigger.TurnStart || trigger == SaveTrigger.MissionEnd || trigger == SaveTrigger.MonthlyReport;
         }
 
-        /// <summary>Sauvegarde manuelle : pas en Ironman, ni en pleine mission (le combat lui-même n'est pas sauvegardé).</summary>
-        public static bool CanSaveManually(CampaignState state)
+        /// <summary>
+        /// Sauvegarde manuelle : pas en Ironman. En mission, seulement si le combat peut être enregistré maintenant (canRecordCombat :
+        /// tour du joueur, aucune action en cours).
+        /// </summary>
+        public static bool CanSaveManually(CampaignState state, bool canRecordCombat = false)
         {
-            return state != null && !state.ironman && !state.missionInProgress && !state.IsCampaignOver;
+            return state != null && !state.ironman && (!state.missionInProgress || canRecordCombat) && !state.IsCampaignOver;
         }
 
         /// <summary>Chargement depuis une partie en cours : pas en Ironman.</summary>
@@ -121,6 +130,7 @@ namespace DoorToHeaven.Campaign
             {
                 SaveTrigger.CampaignStart => "Début de campagne",
                 SaveTrigger.MissionStart => "Départ en mission",
+                SaveTrigger.TurnStart => "Combat",
                 SaveTrigger.MissionEnd => "Retour de mission",
                 SaveTrigger.MonthlyReport => "Bilan mensuel",
                 _ => "Sauvegarde automatique"
@@ -128,19 +138,24 @@ namespace DoorToHeaven.Campaign
             return string.IsNullOrWhiteSpace(detail) ? name : name + " — " + detail.Trim();
         }
 
-        /// <summary>« Base » ou « En mission : G3X-219 ».</summary>
+        /// <summary>« Base », « En mission : G3X-219 » ou « En mission : G3X-219 (tour 5) ».</summary>
         public static string FormatLocation(CampaignState state)
         {
             if (state == null || !state.missionInProgress)
             {
                 return "Base";
             }
-            return string.IsNullOrEmpty(state.missionDestination) ? "En mission" : "En mission : " + state.missionDestination;
+            string location = string.IsNullOrEmpty(state.missionDestination) ? "En mission" : "En mission : " + state.missionDestination;
+            return MissionSnapshot.HasCombat(state.missionSnapshot) ? location + $" (tour {state.missionSnapshot.turn})" : location;
         }
 
-        /// <summary>Nom proposé pour une sauvegarde manuelle : « Sauvegarde du 4 janvier 2027 ».</summary>
+        /// <summary>Nom proposé pour une sauvegarde manuelle : « Sauvegarde du 4 janvier 2027 », ou « Combat — G3X-219 » en mission.</summary>
         public static string DefaultManualName(CampaignState state)
         {
+            if (state != null && state.missionInProgress)
+            {
+                return string.IsNullOrEmpty(state.missionDestination) ? "Combat" : "Combat — " + state.missionDestination;
+            }
             return state == null ? "Sauvegarde" : "Sauvegarde du " + CampaignRules.FormatDate(state.CurrentDate);
         }
 
@@ -162,6 +177,7 @@ namespace DoorToHeaven.Campaign
                 SaveKind.Auto => "Automatique",
                 SaveKind.Quick => "Rapide",
                 SaveKind.Ironman => "Ironman",
+                SaveKind.Turn => "Tour",
                 _ => "Manuelle"
             };
         }

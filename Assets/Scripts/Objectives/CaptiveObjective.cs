@@ -1,4 +1,6 @@
 using DoorToHeaven.Units;
+using DoorToHeaven.Campaign;
+using System;
 using UnityEngine;
 
 namespace DoorToHeaven.Objectives
@@ -113,6 +115,34 @@ namespace DoorToHeaven.Objectives
                 Mission.MarkObjectiveFailed();
                 NotifyChanged();
             }
+        }
+
+        internal override void Capture(ObjectiveSnapshot saved)
+        {
+            base.Capture(saved);
+            saved.freed = freed;
+            saved.safe = safe;
+            saved.transferred = transferred;
+        }
+
+        internal override void RestoreState(ObjectiveSnapshot saved, Func<string, Unit> findUnit)
+        {
+            freed = saved.freed;
+            safe = saved.safe;
+            transferred = saved.transferred;
+            if (freed || transferred)
+            {
+                HideCage();
+            }
+            if (captive != null && freed)
+            {
+                captive.SetCaptive(false);
+            }
+            else if (captive != null && transferred)
+            {
+                captive.RemoveCaptive();
+            }
+            base.RestoreState(saved, findUnit);
         }
 
         private void HideCage()

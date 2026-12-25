@@ -87,6 +87,28 @@ namespace DoorToHeaven.Core
             startWithDeployment = value;
         }
 
+        /// <summary>
+        /// Vrai pendant la remise en place d'une mission sauvegardée (étape 55), avant la première image : les personnages reprennent
+        /// leur état un par un, donc rien ne se joue encore (ni fin de mission, ni repérage, ni sons).
+        /// </summary>
+        public bool IsRestoring { get; private set; }
+
+        /// <summary>La mission reprend à ce tour du joueur, sans déploiement. À appeler avant le démarrage des autres systèmes.</summary>
+        internal void BeginRestore(int turnNumber)
+        {
+            startWithDeployment = false;
+            Phase = TurnPhase.Player;
+            TurnNumber = Mathf.Max(1, turnNumber);
+            IsRestoring = true;
+        }
+
+        /// <summary>Tout est en place : le joueur a la main.</summary>
+        internal void EndRestore()
+        {
+            IsRestoring = false;
+            Debug.Log(LogPrefix + "Mission reprise au tour " + TurnNumber + ".", this);
+        }
+
         /// <summary>Termine le déploiement et commence le tour 1. Retourne false hors de la phase de déploiement.</summary>
         public bool StartMission()
         {
@@ -107,7 +129,7 @@ namespace DoorToHeaven.Core
         {
             get
             {
-                if (!IsPlayerTurn)
+                if (!IsPlayerTurn || IsRestoring)
                 {
                     return false;
                 }

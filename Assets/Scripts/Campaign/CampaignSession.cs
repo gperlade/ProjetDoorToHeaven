@@ -39,6 +39,14 @@ namespace DoorToHeaven.Campaign
         /// <summary>Désignation de la destination de la mission en cours (vide si inconnue).</summary>
         public static string PendingDestination => Current != null && Current.missionDestination != null ? Current.missionDestination : string.Empty;
 
+        /// <summary>Scène de mission ouverte, qui sait lire l'état du combat (étape 55). Null hors mission.</summary>
+        public static IMissionRecorder MissionRecorder { get; set; }
+
+        /// <summary>
+        /// Vrai si le joueur peut sauvegarder maintenant : pas en Ironman, et, en mission, à son tour quand aucune action n'est en cours.
+        /// </summary>
+        public static bool CanSaveNow => SavePolicy.CanSaveManually(Current, MissionRecorder != null && MissionRecorder.CanRecord);
+
         /// <summary>Vrai si la partie a changé depuis la dernière sauvegarde (partie normale : quitter fait perdre ces changements).</summary>
         public static bool HasUnsavedChanges { get; private set; }
 
@@ -51,7 +59,7 @@ namespace DoorToHeaven.Campaign
             CampaignRules.EnsureBaseLayout(state);
             Current = state;
             HasUnsavedChanges = false;
-            missionStartSnapshot = state != null && state.missionInProgress ? JsonUtility.ToJson(state) : null;
+            missionStartSnapshot = state != null && state.missionInProgress ? CreateMissionStart(state) : null;
         }
 
         /// <summary>Quitte la campagne (retour au menu principal).</summary>
@@ -87,6 +95,7 @@ namespace DoorToHeaven.Campaign
             Current.missionDestination = destination ?? string.Empty;
             Current.missionScene = scene ?? string.Empty;
             Current.missionPlan = plan != null ? plan.Clone() : new MissionPlan();
+            Current.missionSnapshot = new MissionSnapshot();
             Current.missionInProgress = Current.missionSquad.Count > 0;
             missionStartSnapshot = Current.missionInProgress ? JsonUtility.ToJson(Current) : null;
             HasUnsavedChanges = true;
@@ -167,7 +176,8 @@ namespace DoorToHeaven.Campaign
                 return true;
             }
 
-            SaveKind kind = Current.ironman ? SaveKind.Ironman : SaveKind.Auto;
+            RecordMission();
+            SaveKind kind = Current.ironman ? SaveKind.Ironman : trigger == SaveTrigger.TurnStart ? SaveKind.Turn : SaveKind.Auto;
             string name = Current.ironman ? "Partie en cours" : SavePolicy.FormatAutosaveName(trigger, detail);
             SaveHeader header = saves.Save(Current, kind, name);
             if (header == null)
@@ -198,10 +208,11 @@ namespace DoorToHeaven.Campaign
         /// </summary>
         public static SaveHeader SaveManual(CampaignSaveSystem saves, string name, string overwriteId = null)
         {
-            if (saves == null || !SavePolicy.CanSaveManually(Current))
+            if (saves == null || !CanSaveNow)
             {
                 return null;
             }
+            RecordMission();
             EnsureCampaignId(saves);
             SaveHeader header = saves.Save(Current, SaveKind.Manual, SavePolicy.CleanName(name, Current), overwriteId);
             if (header != null)
@@ -214,10 +225,11 @@ namespace DoorToHeaven.Campaign
         /// <summary>Sauvegarde rapide (F5) : remplace la sauvegarde rapide de la campagne. Mêmes limites que la sauvegarde manuelle.</summary>
         public static SaveHeader QuickSave(CampaignSaveSystem saves)
         {
-            if (saves == null || !SavePolicy.CanSaveManually(Current))
+            if (saves == null || !CanSaveNow)
             {
                 return null;
             }
+            RecordMission();
             EnsureCampaignId(saves);
             SaveHeader header = saves.Save(Current, SaveKind.Quick, "Sauvegarde rapide");
             if (header != null)
@@ -255,6 +267,37 @@ namespace DoorToHeaven.Campaign
             return Checkpoint(SaveTrigger.CampaignStart, saves, maxAutosaves);
         }
 
+        /// <summary>
+        /// En mission, range dans la partie l'état du combat, s'il peut être lu maintenant. Sinon (tour ennemi, action en cours) l'état
+        /// précédent est gardé : la mission reprendra un peu plus tôt.
+        /// </summary>
+        private static void RecordMission()
+        {
+            if (IsMissionInProgress && MissionRecorder != null && MissionRecorder.CanRecord)
+            {
+                Current.missionSnapshot = MissionRecorder.Record();
+            }
+        }
+
+        /// <summary>Le combat enregistré est inutilisable (carte différente) : la mission reprendra depuis son départ.</summary>
+        public static void DiscardMissionSnapshot()
+        {
+            if (Current != null)
+            {
+                Current.missionSnapshot = new MissionSnapshot();
+            }
+        }
+
+        /// <summary>La partie telle qu'elle était au départ de la mission : rien n'y change pendant le combat, sauf le combat lui-même.</summary>
+        private static string CreateMissionStart(CampaignState state)
+        {
+            MissionSnapshot combat = state.missionSnapshot;
+            state.missionSnapshot = new MissionSnapshot();
+            string json = JsonUtility.ToJson(state);
+            state.missionSnapshot = combat;
+            return json;
+        }
+
         private static void EnsureCampaignId(CampaignSaveSystem saves)
         {
             if (Current.campaignId <= 0)
@@ -270,6 +313,7 @@ namespace DoorToHeaven.Campaign
             Current.missionDestination = string.Empty;
             Current.missionScene = string.Empty;
             Current.missionPlan = new MissionPlan();
+            Current.missionSnapshot = new MissionSnapshot();
             missionStartSnapshot = null;
         }
     }

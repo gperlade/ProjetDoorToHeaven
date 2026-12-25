@@ -233,18 +233,18 @@ namespace DoorToHeaven.UI
             SetActive(saveButton, !ironman);
             SetActive(loadButton, !ironman);
             SetActive(restartButton, missionContext);
-            SetInteractable(saveButton, !missionContext && SavePolicy.CanSaveManually(state));
+            SetInteractable(saveButton, CampaignSession.CanSaveNow);
             SetInteractable(loadButton, saveLoad != null && SavePolicy.CanLoadInGame(state));
             SetInteractable(restartButton, CampaignSession.CanRestartMission || (state == null && missionContext));
             SetInteractable(optionsButton, options != null);
             SetInteractable(mainMenuButton, settings != null);
             SetText(mainMenuLabel, ironman ? "SAUVEGARDER ET QUITTER" : "MENU PRINCIPAL");
             SetText(quitLabel, ironman ? "SAUVEGARDER ET QUITTER LE JEU" : "QUITTER LE JEU");
-            SetText(infoLabel, FormatInfo(state, missionContext, CampaignSession.HasUnsavedChanges));
+            SetText(infoLabel, FormatInfo(state, missionContext, CampaignSession.HasUnsavedChanges, CampaignSession.CanSaveNow));
         }
 
         /// <summary>Texte d'information sous le titre du menu pause.</summary>
-        public static string FormatInfo(CampaignState state, bool inMission, bool unsavedChanges)
+        public static string FormatInfo(CampaignState state, bool inMission, bool unsavedChanges, bool canSaveCombat = false)
         {
             if (state == null)
             {
@@ -254,11 +254,13 @@ namespace DoorToHeaven.UI
             if (state.ironman)
             {
                 return campaign + " — Ironman\nLa partie est sauvegardée automatiquement après chaque action."
-                    + (inMission ? "\nEn quittant pendant une mission, elle reprendra depuis son départ." : string.Empty);
+                    + (inMission ? "\nEn quittant pendant une mission, le combat reprendra où il en est." : string.Empty);
             }
             if (inMission)
             {
-                return campaign + " — en mission\nLe combat n'est pas sauvegardé : RECOMMENCER LA MISSION repart du départ.";
+                return campaign + (canSaveCombat
+                    ? " — en mission\nLe combat peut être sauvegardé ; il l'est aussi au début de chaque tour."
+                    : " — en mission\nPour sauvegarder, attendre son tour et la fin de l'action en cours.");
             }
             if (state.campaignId <= 0)
             {
@@ -352,7 +354,9 @@ namespace DoorToHeaven.UI
             }
             if (state != null && (CampaignSession.HasUnsavedChanges || state.missionInProgress))
             {
-                Ask(question + "\nLes progrès non sauvegardés seront perdus.", leave);
+                Ask(question + (state.missionInProgress
+                    ? "\nLe combat reprendra au début de ce tour : les actions jouées depuis seront perdues."
+                    : "\nLes progrès non sauvegardés seront perdus."), leave);
                 return;
             }
             leave();
@@ -369,9 +373,10 @@ namespace DoorToHeaven.UI
             {
                 return;
             }
-            if (!SavePolicy.CanSaveManually(state))
+            if (!CampaignSession.CanSaveNow)
             {
-                ShowToast(state.ironman ? "Ironman : la partie se sauvegarde toute seule." : "Sauvegarde rapide impossible maintenant.");
+                ShowToast(state.ironman ? "Ironman : la partie se sauvegarde toute seule."
+                    : state.missionInProgress ? "Sauvegarde rapide : attendre son tour et la fin de l'action en cours." : "Sauvegarde rapide impossible maintenant.");
                 return;
             }
             SaveHeader header = CampaignSession.QuickSave(saveSystem);

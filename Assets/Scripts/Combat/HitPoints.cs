@@ -57,6 +57,12 @@ namespace DoorToHeaven.Combat
             return Current;
         }
 
+        /// <summary>Remet le nombre de points sauvegardé (étape 55).</summary>
+        internal void Set(int amount)
+        {
+            Current = Math.Max(0, Math.Min(amount, Max));
+        }
+
         /// <summary>
         /// Retire des points de vie. Retourne les dégâts réellement subis
         /// (jamais plus que les points restants ; 0 si le personnage est déjà éliminé).

@@ -9,7 +9,7 @@ namespace DoorToHeaven.Campaign
     /// Fichiers de sauvegarde (étape 36, sur le modèle de XCOM 2) : autant de sauvegardes que voulu, chacune dans son fichier JSON,
     /// dans le dossier de données du joueur (Windows : %USERPROFILE%\AppData\LocalLow\&lt;société&gt;\&lt;jeu&gt;\Saves).
     /// Le dossier peut être changé (tests).
-    /// Noms des fichiers : save_c2_&lt;heure&gt; (manuelle), auto_c2_&lt;heure&gt; (automatique), quick_c2 (rapide), ironman_c2 (Ironman),
+    /// Noms des fichiers : save_c2_&lt;heure&gt; (manuelle), auto_c2_&lt;heure&gt; (automatique), quick_c2 (rapide), ironman_c2 (Ironman), turn_c2 (tour de combat),
     /// où 2 est le numéro de la campagne. Les anciens emplacements (campaign_slot1.json…) sont convertis une fois,
     /// puis renommés en .bak (jamais effacés).
     /// </summary>
@@ -27,10 +27,13 @@ namespace DoorToHeaven.Campaign
             Folder = folder;
         }
 
+        /// <summary>Tests automatiques : dossier utilisé à la place de celui du joueur, pour ne jamais toucher à ses parties.</summary>
+        internal static string DefaultFolderForTests;
+
         /// <summary>Sauvegardes dans le dossier habituel du joueur.</summary>
         public static CampaignSaveSystem CreateDefault()
         {
-            return new CampaignSaveSystem(Path.Combine(Application.persistentDataPath, "Saves"));
+            return new CampaignSaveSystem(DefaultFolderForTests ?? Path.Combine(Application.persistentDataPath, "Saves"));
         }
 
         public string Folder { get; }
@@ -283,6 +286,8 @@ namespace DoorToHeaven.Campaign
                     return $"quick_c{campaignId}";
                 case SaveKind.Ironman:
                     return $"ironman_c{campaignId}";
+                case SaveKind.Turn:
+                    return $"turn_c{campaignId}";
                 case SaveKind.Manual when !string.IsNullOrEmpty(overwriteId):
                     return Exists(overwriteId) ? overwriteId : null;
             }

@@ -353,6 +353,42 @@ namespace DoorToHeaven.Units
             ApplyMoveState();
         }
 
+        /// <summary>Direction du modèle (degrés), enregistrée avec la mission (étape 55).</summary>
+        internal float FacingYaw => model != null ? targetRotation.eulerAngles.y : transform.eulerAngles.y;
+
+        /// <summary>
+        /// Reprise d'une mission sauvegardée : le personnage vient d'être posé sur sa case. Couverture relue, modèle tourné comme avant.
+        /// </summary>
+        internal void RestoreFacing(float yaw)
+        {
+            lastPosition = transform.position;
+            RefreshCover(false);
+            targetRotation = Quaternion.Euler(0f, yaw, 0f);
+            if (model != null)
+            {
+                model.rotation = targetRotation;
+            }
+            ApplyMoveState();
+        }
+
+        /// <summary>Déjà à terre à la reprise de la mission : la pose couchée directement, sans l'animation de chute.</summary>
+        internal void LieDownAtOnce()
+        {
+            isDead = true;
+            if (!HasAnimatedModel)
+            {
+                return;
+            }
+            animator.Play(DeathClipName, 0, 1f);
+            animator.Update(0f);
+            if (headBone != null && leftFootBone != null && rightFootBone != null)
+            {
+                bodyStartYaw = model.eulerAngles.y;
+                bodyPlacement = LyingPlacement.Choose(unit.CarryGrid, transform.position, bodyStartYaw, lyingPoints);
+                placingBody = true; // LateUpdate place le corps au centre de la case
+            }
+        }
+
         /// <summary>Recalcule la couverture de la case : posture accroupie et orientation vers l'abri.</summary>
         private void RefreshCover(bool faceCover)
         {

@@ -37,6 +37,17 @@ namespace DoorToHeaven.Grid
 
         public void Open()
         {
+            Open(true);
+        }
+
+        /// <summary>Déjà ouverte quand la mission a été sauvegardée (étape 55) : le battant ne tourne pas à l'écran.</summary>
+        internal void OpenAtOnce()
+        {
+            Open(false);
+        }
+
+        private void Open(bool animated)
+        {
             if (IsOpen)
             {
                 return;
@@ -59,7 +70,7 @@ namespace DoorToHeaven.Grid
                 gridManager.RescanEdgesAround(transform.position, transform.forward);
             }
 
-            if (leaf != null && isActiveAndEnabled && Application.isPlaying)
+            if (leaf != null && animated && isActiveAndEnabled && Application.isPlaying)
             {
                 StartCoroutine(Swing());
             }

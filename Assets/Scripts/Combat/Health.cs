@@ -83,6 +83,16 @@ namespace DoorToHeaven.Combat
             return revived;
         }
 
+        /// <summary>
+        /// Reprise d'une mission sauvegardée (étape 55) : points de vie et auteur du dernier coup, sans blessure ni mort jouées.
+        /// </summary>
+        internal void RestoreState(int current, Unit lastAttacker)
+        {
+            Points.Set(current);
+            LastAttacker = lastAttacker;
+            Healed?.Invoke(this, 0); // 0 : rien n'est soigné, la barre de vie est seulement redessinée
+        }
+
         /// <summary>Inflige des dégâts. Sans effet sur un personnage déjà éliminé.</summary>
         public void TakeDamage(int amount)
         {

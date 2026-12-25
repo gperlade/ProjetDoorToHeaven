@@ -1,13 +1,14 @@
 using System.Collections;
 using System.Collections.Generic;
+using DoorToHeaven.Campaign;
 using DoorToHeaven.CameraSystem;
-using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
-using DoorToHeaven.Grid;
-using DoorToHeaven.Maps;
-using DoorToHeaven.Units;
-using DoorToHeaven.Vision;
+using DoorToHeaven.Combat;
 using UnityEngine;
+using DoorToHeaven.Vision;
+using DoorToHeaven.Units;
+using DoorToHeaven.Maps;
+using DoorToHeaven.Grid;
 
 namespace DoorToHeaven.AI
 {
@@ -52,6 +53,35 @@ namespace DoorToHeaven.AI
         {
             seed = mapSeed;
             arrival = arrivalCell;
+        }
+
+        /// <summary>Boucles déjà tracées et prochain point de chaque patrouille, pour la sauvegarde en mission (étape 55).</summary>
+        internal void Capture(List<PatrolSnapshot> results)
+        {
+            foreach (KeyValuePair<int, Patrol> pair in patrols)
+            {
+                var saved = new PatrolSnapshot { group = pair.Key, next = pair.Value.Next };
+                foreach (GridPosition cell in pair.Value.Route)
+                {
+                    saved.route.Add(new SavedCell(cell));
+                }
+                results.Add(saved);
+            }
+            results.Sort((a, b) => a.group.CompareTo(b.group));
+        }
+
+        internal void RestoreState(List<PatrolSnapshot> saved)
+        {
+            patrols.Clear();
+            foreach (PatrolSnapshot entry in saved)
+            {
+                var patrol = new Patrol { Next = entry.next };
+                foreach (SavedCell cell in entry.route)
+                {
+                    patrol.Route.Add(cell.ToPosition());
+                }
+                patrols[entry.group] = patrol;
+            }
         }
 
         private void Awake()

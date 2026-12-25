@@ -58,7 +58,7 @@ namespace DoorToHeaven.Tests
         [Test]
         public void Damage_IsDrawnBetweenMinAndMaxIncluded()
         {
-            var random = new SystemRandomSource(12345);
+            var random = new CombatRandomSource(12345);
             bool sawMin = false;
             bool sawMax = false;
 

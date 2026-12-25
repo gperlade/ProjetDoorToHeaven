@@ -31,7 +31,7 @@ namespace DoorToHeaven.Combat
         private UnitSelectionController selection;
         private TacticalModeState modeState;
         private InputAction meleeAction;
-        private IRandomSource random = new SystemRandomSource();
+        private IRandomSource random = new CombatRandomSource();
         private readonly List<Unit> enemies = new List<Unit>();
         private readonly List<Unit> scratchTargets = new List<Unit>();
         private readonly List<int> scratchScores = new List<int>();
@@ -46,10 +46,17 @@ namespace DoorToHeaven.Combat
             gridManager = grid;
         }
 
+        /// <summary>État des dés, enregistré avec la mission (étape 55).</summary>
+        internal uint RandomState
+        {
+            get => CombatRandomSource.GetState(random);
+            set => CombatRandomSource.SetState(random, value);
+        }
+
         /// <summary>Remplace la source de hasard (tests).</summary>
         public void SetRandomSource(IRandomSource source)
         {
-            random = source ?? new SystemRandomSource();
+            random = source ?? new CombatRandomSource();
         }
 
         private TacticalGrid Grid => gridManager != null ? gridManager.Grid : null;

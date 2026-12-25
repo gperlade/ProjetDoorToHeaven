@@ -68,6 +68,12 @@ namespace DoorToHeaven.Units
             return restored;
         }
 
+        /// <summary>Remet le nombre de points sauvegardé (étape 55).</summary>
+        internal void Set(int amount)
+        {
+            Current = Math.Max(0, Math.Min(amount, Max));
+        }
+
         /// <summary>Remet les points au maximum. Retourne true si la valeur a changé.</summary>
         public bool Refill()
         {

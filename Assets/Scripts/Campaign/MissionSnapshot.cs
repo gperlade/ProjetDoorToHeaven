@@ -1,0 +1,223 @@
+using System;
+using System.Collections.Generic;
+using DoorToHeaven.Grid;
+using UnityEngine;
+
+namespace DoorToHeaven.Campaign
+{
+    /// <summary>
+    /// État d'une mission en plein combat (étape 55), rangé dans la sauvegarde avec la partie.
+    /// La carte et les personnages ne sont pas enregistrés : ils sont recréés à l'identique d'après la graine de la mission
+    /// (MissionPlan). Seul ce qui a changé depuis le départ est noté ici : positions, points de vie, munitions, alertes, portes
+    /// ouvertes, décor détruit, objectif, renforts, et l'état des dés (recharger ne change pas les tirages, comme dans XCOM 2).
+    /// MissionRecorder l'écrit et le relit. Champs publics pour JsonUtility.
+    /// </summary>
+    [Serializable]
+    public sealed class MissionSnapshot
+    {
+        /// <summary>À augmenter si le contenu change de sens : une ancienne photo fait alors reprendre la mission depuis son départ.</summary>
+        public const int CurrentVersion = 1;
+
+        public int version;
+
+        /// <summary>Tour du joueur en cours (0 : pas de combat enregistré, la mission reprend au déploiement).</summary>
+        public int turn;
+
+        /// <summary>Graine et taille de la carte : une carte différente (jeu modifié depuis) ne peut pas recevoir cet état.</summary>
+        public int mapSeed;
+        public int mapWidth;
+        public int mapDepth;
+
+        /// <summary>Nom de l'objet du soldat sélectionné.</summary>
+        public string selected = string.Empty;
+
+        public bool objectiveDone;
+        public bool objectiveFailed;
+        public bool gateOpen;
+
+        /// <summary>Dés des tirs, du corps à corps et des décisions ennemies (0 : non enregistré).</summary>
+        public uint shotRandom;
+        public uint meleeRandom;
+        public uint enemyRandom;
+
+        public List<UnitSnapshot> units = new List<UnitSnapshot>();
+        public List<GroupSnapshot> groups = new List<GroupSnapshot>();
+        public List<PatrolSnapshot> patrols = new List<PatrolSnapshot>();
+        public ObjectiveSnapshot objective = new ObjectiveSnapshot();
+        public ReinforcementSnapshot reinforcements = new ReinforcementSnapshot();
+
+        /// <summary>Décor détruit et portes ouvertes, repérés par leur position (en centimètres).</summary>
+        public List<Vector3Int> destroyedCovers = new List<Vector3Int>();
+        public List<Vector3Int> openDoors = new List<Vector3Int>();
+
+        /// <summary>Vrai si un combat est enregistré et lisible par cette version du jeu.</summary>
+        public bool IsSet => turn > 0 && version == CurrentVersion;
+
+        /// <summary>Vrai si une sauvegarde contient un état (null ou vide : non).</summary>
+        public static bool HasCombat(MissionSnapshot snapshot) => snapshot != null && snapshot.IsSet;
+
+        /// <summary>Position d'un élément du décor, en centimètres : la même à chaque construction de la carte.</summary>
+        public static Vector3Int GetKey(Vector3 position) => Vector3Int.RoundToInt(position * 100f);
+    }
+
+    /// <summary>Case de la grille, sous une forme que JsonUtility sait écrire.</summary>
+    [Serializable]
+    public struct SavedCell
+    {
+        public int x;
+        public int z;
+        public int level;
+
+        public SavedCell(GridPosition position)
+        {
+            x = position.X;
+            z = position.Z;
+            level = position.Level;
+        }
+
+        public GridPosition ToPosition() => new GridPosition(x, z, level);
+    }
+
+    /// <summary>Un personnage de la mission, soldat ou ennemi. Les autres personnages sont désignés par le nom de leur objet.</summary>
+    [Serializable]
+    public sealed class UnitSnapshot
+    {
+        public string name = string.Empty;
+
+        // Place sur la carte
+        public SavedCell cell;
+        public bool placed;
+        public bool eliminated;
+        public bool downed;
+        public bool captive;
+        public bool evacuated;
+        public bool inReserve;
+        public bool incoming;
+        public bool arrivalCancelled;
+        public string carried = string.Empty;
+        public float yaw;
+
+        // Santé. Les valeurs à -1 veulent dire « encore au maximum », comme dans les composants.
+        public int health;
+        public string lastAttacker = string.Empty;
+        public bool wasDowned;
+        public int bleedOutTurns;
+        public int armor = -1;
+        public int armorWear;
+        public int shield = -1;
+
+        // Équipement et points d'action
+        public int actionPoints;
+        public int ammo = -1;
+        public int grenadesThrown = -1;
+
+        // États
+        public bool hunkered;
+        public bool overwatch;
+        public Vector3 overwatchDirection;
+        public bool stunPending;
+        public bool stunSkipping;
+        public int suppression;
+        public string suppressedBy = string.Empty;
+        public List<BuffSnapshot> buffs = new List<BuffSnapshot>();
+
+        // Compétences
+        public int[] skillTurns = new int[0];
+        public int[] skillUses = new int[0];
+        public List<EnemySkillSnapshot> enemySkills = new List<EnemySkillSnapshot>();
+
+        // Ce que le joueur sait de cet ennemi (brouillard de guerre)
+        public bool visible;
+        public bool seenBefore;
+        public bool ghost;
+        public SavedCell ghostCell;
+        public float ghostYaw;
+    }
+
+    /// <summary>Bonus ou malus temporaire (UnitBuffs).</summary>
+    [Serializable]
+    public sealed class BuffSnapshot
+    {
+        public int type;
+        public int value;
+        public int secondary;
+        public int expiresAtTurn;
+        public string label = string.Empty;
+    }
+
+    /// <summary>Compétence d'ennemi déjà utilisée (EnemySkills).</summary>
+    [Serializable]
+    public sealed class EnemySkillSnapshot
+    {
+        public string skill = string.Empty;
+        public int lastTurn;
+        public int uses;
+    }
+
+    /// <summary>Alerte d'un groupe d'ennemis et dernières positions connues des soldats (EnemyAwareness).</summary>
+    [Serializable]
+    public sealed class GroupSnapshot
+    {
+        public int id;
+        public bool alerted;
+        public bool called;
+        public List<KnownSoldierSnapshot> known = new List<KnownSoldierSnapshot>();
+    }
+
+    [Serializable]
+    public sealed class KnownSoldierSnapshot
+    {
+        public string soldier = string.Empty;
+        public SavedCell cell;
+    }
+
+    /// <summary>Boucle d'une patrouille et prochain point (EnemyPatrolController).</summary>
+    [Serializable]
+    public sealed class PatrolSnapshot
+    {
+        public int group;
+        public int next;
+        public List<SavedCell> route = new List<SavedCell>();
+    }
+
+    /// <summary>État de l'objectif : chaque type de mission n'utilise que ses champs.</summary>
+    [Serializable]
+    public sealed class ObjectiveSnapshot
+    {
+        /// <summary>Case de l'objectif (un artefact lâché change de case).</summary>
+        public SavedCell cell;
+
+        /// <summary>Porteur de l'artefact, ou soldat qui a posé la charge.</summary>
+        public string holder = string.Empty;
+
+        /// <summary>Artefact ou prisonnier rentré par la porte.</summary>
+        public bool safe;
+
+        /// <summary>Prisonnier libéré, prisonnier transféré.</summary>
+        public bool freed;
+        public bool transferred;
+
+        /// <summary>Tour de la pose de la charge (0 : pas posée), générateur détruit, générateur évacué.</summary>
+        public int chargeTurn;
+        public bool destroyed;
+        public bool removed;
+
+        /// <summary>Générateur à défendre.</summary>
+        public int health;
+        public int repairsLeft;
+        public bool shieldUp;
+    }
+
+    /// <summary>Renforts par les anneaux (ReinforcementController).</summary>
+    [Serializable]
+    public sealed class ReinforcementSnapshot
+    {
+        public bool triggered;
+        public int waveCount;
+        public int nextWave;
+        public bool incoming;
+        public int restLeft;
+        public SavedCell site;
+        public uint random;
+    }
+}

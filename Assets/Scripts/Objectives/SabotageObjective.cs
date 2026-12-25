@@ -1,4 +1,6 @@
 using DoorToHeaven.Combat;
+using System;
+using DoorToHeaven.Campaign;
 using DoorToHeaven.Units;
 using UnityEngine;
 
@@ -67,6 +69,28 @@ namespace DoorToHeaven.Objectives
             chargeTurn = Turns != null ? Turns.TurnNumber : 1;
             Debug.Log(LogPrefix + $"{unit.DisplayName} pose la charge sur le générateur.", this);
             NotifyChanged();
+        }
+
+        internal override void Capture(ObjectiveSnapshot saved)
+        {
+            base.Capture(saved);
+            saved.holder = saboteur != null ? saboteur.name : string.Empty;
+            saved.chargeTurn = chargeTurn;
+            saved.destroyed = destroyed;
+            saved.removed = removed;
+        }
+
+        internal override void RestoreState(ObjectiveSnapshot saved, Func<string, Unit> findUnit)
+        {
+            saboteur = findUnit(saved.holder);
+            chargeTurn = saved.chargeTurn;
+            destroyed = saved.destroyed;
+            removed = saved.removed;
+            if (destroyed || removed)
+            {
+                RemoveFromMap();
+            }
+            base.RestoreState(saved, findUnit);
         }
 
         protected override void OnPlayerTurnEnded(int turnNumber)

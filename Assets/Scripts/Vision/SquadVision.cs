@@ -130,9 +130,9 @@ namespace DoorToHeaven.Vision
         private void Refresh(bool recomputeCells)
         {
             TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
-            if (grid == null)
+            if (grid == null || (turnManager != null && turnManager.IsRestoring))
             {
-                return;
+                return; // étape 55 : pendant une reprise, la vue est calculée une seule fois, quand tout est en place
             }
 
             soldierCells.Clear();
@@ -218,6 +218,7 @@ namespace DoorToHeaven.Vision
                 unit.Eliminated += OnUnitEliminated;
                 unit.Evacuated += OnUnitEliminated;
                 unit.CaptivityChanged += OnUnitEliminated; // prisonnier libéré : il voit, lui aussi
+                unit.DownedChanged += OnUnitEliminated;    // soldat à terre : il ne voit plus rien ; relevé, il voit à nouveau
                 if (unit.TryGetComponent(out UnitMovement movement))
                 {
                     movements.Add(movement);
@@ -261,6 +262,7 @@ namespace DoorToHeaven.Vision
                     allUnits[i].Eliminated -= OnUnitEliminated;
                     allUnits[i].Evacuated -= OnUnitEliminated;
                     allUnits[i].CaptivityChanged -= OnUnitEliminated;
+                    allUnits[i].DownedChanged -= OnUnitEliminated;
                 }
             }
             for (int i = 0; i < movements.Count; i++)

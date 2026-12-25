@@ -85,6 +85,25 @@ namespace DoorToHeaven.Combat
         }
 
         /// <summary>
+        /// Reprise d'une mission sauvegardée (étape 55), sans chute ni message. turnsLeft : tours restants s'il est à terre et saigne.
+        /// </summary>
+        internal void RestoreState(bool wasDowned, bool isDowned, int turnsLeft)
+        {
+            WasDowned = wasDowned;
+            if (!isDowned)
+            {
+                return;
+            }
+            if (turnsLeft > 0)
+            {
+                timer.Start(turnsLeft);
+            }
+            unit.SetDowned(true);
+            elimination?.LieDownAtOnce();
+            Changed?.Invoke(this);
+        }
+
+        /// <summary>
         /// Secourt le soldat à terre : il se relève avec ce nombre de points de vie (STABILISER : 1 ; Soins : les points de la compétence)
         /// et n'agit qu'au tour suivant. Retourne false s'il ne peut pas être secouru.
         /// </summary>

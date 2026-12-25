@@ -58,6 +58,17 @@ namespace DoorToHeaven.Combat
             Changed?.Invoke(this);
         }
 
+        /// <summary>Points enregistrés avec la mission (étape 55) ; -1 : armure intacte.</summary>
+        internal int SavedPoints => current;
+        internal int SavedWear => wear;
+
+        internal void RestoreState(int points, int savedWear)
+        {
+            current = points;
+            wear = savedWear;
+            Changed?.Invoke(this);
+        }
+
         /// <summary>Encaisse des dégâts et retourne le détail (dégâts restants pour les points de vie, dégâts absorbés).</summary>
         public ArmorHit Absorb(int damage, bool destroysArmor, bool ignoresArmor)
         {

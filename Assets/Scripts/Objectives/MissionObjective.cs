@@ -1,9 +1,10 @@
 using System;
-using DoorToHeaven.Combat;
+using DoorToHeaven.Campaign;
 using DoorToHeaven.Core;
-using DoorToHeaven.Grid;
-using DoorToHeaven.Units;
+using DoorToHeaven.Combat;
 using UnityEngine;
+using DoorToHeaven.Units;
+using DoorToHeaven.Grid;
 
 namespace DoorToHeaven.Objectives
 {
@@ -84,6 +85,18 @@ namespace DoorToHeaven.Objectives
         /// <summary>Ce personnage est sur le point de passer la porte des étoiles.</summary>
         protected virtual void OnUnitLeaving(Unit unit)
         {
+        }
+
+        /// <summary>État de l'objectif, pour la sauvegarde en mission (étape 55). Chaque objectif complète ses propres champs.</summary>
+        internal virtual void Capture(ObjectiveSnapshot saved)
+        {
+            saved.cell = new SavedCell(Cell);
+        }
+
+        /// <summary>Remet l'état enregistré, sans terminer ni faire échouer la mission. findUnit : personnage d'après le nom de son objet.</summary>
+        internal virtual void RestoreState(ObjectiveSnapshot saved, Func<string, Unit> findUnit)
+        {
+            NotifyChanged();
         }
 
         protected bool IsInReach(Unit unit)

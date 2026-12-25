@@ -80,7 +80,15 @@ namespace DoorToHeaven.AI
         private Coroutine phaseRoutine;
         private readonly GridPathfinder pathfinder = new GridPathfinder();
         private readonly ReachableArea reachableArea = new ReachableArea();
-        private readonly IRandomSource random = new SystemRandomSource();
+        private readonly IRandomSource random = new CombatRandomSource();
+
+        /// <summary>État des dés, enregistré avec la mission (étape 55).</summary>
+        internal uint RandomState
+        {
+            get => CombatRandomSource.GetState(random);
+            set => CombatRandomSource.SetState(random, value);
+        }
+
         private readonly System.Diagnostics.Stopwatch searchTimer = new System.Diagnostics.Stopwatch();
 
         // Listes réutilisées d'une action à l'autre (pas d'allocation pendant le tour).

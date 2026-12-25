@@ -132,6 +132,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 52 | Choix de la difficulté au début d'une campagne : Recrue, Vétéran, Commandant, Légende | Fait, à valider |
 | 53 | Composition de la porte au départ d'une mission ; menu pour construire le jeu en .exe | Fait, à valider |
 | 54 | Sons : armes, impacts, pas, porte, interface, ambiances ; volumes séparés | Fait, à valider |
+| 55 | Sauvegarde en plein combat, sauvegarde automatique à chaque tour, Ironman écrit après chaque action | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -245,3 +246,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-25 | Choix de la difficulté, étape 52 : quatre niveaux comme dans XCOM 2 (budget, financement, vitesse de la menace et de l'invasion, visée et points de vie des ennemis, renfort) ; 543 tests automatiques et 42 tests en mode Play |
 | 2026-12-25 | Composition de la porte, étape 53 : anneau des symboles, sept chevrons, vortex et surface bleue au départ de chaque mission (à passer d'un clic, ou à couper dans les options) ; menu Construire le jeu (.exe), jeu compilé vérifié (menu, base, cinq types de missions) ; 546 tests automatiques et 44 tests en mode Play |
 | 2026-12-25 | Sons, étape 54 : 52 sons libres de droits (CC0) pour les armes, les impacts, les pas, la porte, l'interface et les ambiances ; catalogue modifiable dans Unity, volumes séparés dans les options ; niveaux mesurés, à ajuster à l'écoute ; 558 tests automatiques et 45 tests en mode Play |
+| 2026-12-25 | Sauvegarde en plein combat, étape 55 : manuelle, rapide (F5 / F9), automatique au début de chaque tour, Ironman après chaque action ; dés sauvegardés comme dans XCOM 2 ; correction de la vision d'un soldat à terre ; 560 tests automatiques et 49 tests en mode Play, plus de 450 sauvegardes et rechargements vérifiés par le robot de test |

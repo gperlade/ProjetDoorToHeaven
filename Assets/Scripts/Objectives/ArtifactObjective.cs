@@ -1,3 +1,6 @@
+using DoorToHeaven.Campaign;
+using System;
+using DoorToHeaven.Grid;
 using DoorToHeaven.Units;
 using UnityEngine;
 
@@ -51,13 +54,7 @@ namespace DoorToHeaven.Objectives
 
         public override void Interact(Unit unit)
         {
-            carrier = unit;
-            unit.DownedChanged += OnCarrierLost;
-            unit.Eliminated += OnCarrierLost;
-            if (artifact != null)
-            {
-                artifact.gameObject.SetActive(false);
-            }
+            TakeBy(unit);
             Debug.Log(LogPrefix + $"{unit.DisplayName} prend l'artefact.", this);
             NotifyChanged();
         }
@@ -91,15 +88,64 @@ namespace DoorToHeaven.Objectives
             {
                 return;
             }
-            Cell = unit.GridPosition;
             ReleaseCarrier();
+            DropAt(unit.GridPosition);
+            Debug.Log(LogPrefix + $"L'artefact est tombé en {Cell}.", this);
+            NotifyChanged();
+        }
+
+        private void TakeBy(Unit unit)
+        {
+            carrier = unit;
+            unit.DownedChanged += OnCarrierLost;
+            unit.Eliminated += OnCarrierLost;
+            ShowModel(false);
+        }
+
+        /// <summary>L'artefact est au sol, sur cette case.</summary>
+        private void DropAt(GridPosition cell)
+        {
+            Cell = cell;
             if (artifact != null)
             {
                 artifact.position = GridManager.Grid.GridToWorld(Cell) + new Vector3(0.25f, 0.2f, 0.25f);
-                artifact.gameObject.SetActive(true);
             }
-            Debug.Log(LogPrefix + $"L'artefact est tombé en {Cell}.", this);
-            NotifyChanged();
+            ShowModel(true);
+        }
+
+        private void ShowModel(bool visible)
+        {
+            if (artifact != null)
+            {
+                artifact.gameObject.SetActive(visible);
+            }
+        }
+
+        internal override void Capture(ObjectiveSnapshot saved)
+        {
+            base.Capture(saved);
+            saved.holder = carrier != null ? carrier.name : string.Empty;
+            saved.safe = safe;
+        }
+
+        internal override void RestoreState(ObjectiveSnapshot saved, Func<string, Unit> findUnit)
+        {
+            safe = saved.safe;
+            Unit holder = findUnit(saved.holder);
+            if (safe)
+            {
+                ShowModel(false);
+            }
+            else if (holder != null)
+            {
+                Cell = saved.cell.ToPosition();
+                TakeBy(holder);
+            }
+            else if (saved.cell.ToPosition() != Cell)
+            {
+                DropAt(saved.cell.ToPosition());
+            }
+            base.RestoreState(saved, findUnit);
         }
 
         private void ReleaseCarrier()

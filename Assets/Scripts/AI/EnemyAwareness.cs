@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
 using DoorToHeaven.Combat;
-using DoorToHeaven.Grid;
-using DoorToHeaven.Objectives;
-using DoorToHeaven.Units;
+using DoorToHeaven.Campaign;
 using UnityEngine;
+using DoorToHeaven.Units;
+using DoorToHeaven.Objectives;
+using DoorToHeaven.Grid;
 
 namespace DoorToHeaven.AI
 {
@@ -226,6 +227,44 @@ namespace DoorToHeaven.AI
                 if (!groups[g].IsAlerted && groups[g].Behavior == behavior)
                 {
                     results.Add(groups[g].Id);
+                }
+            }
+        }
+
+        /// <summary>Alerte et connaissances de chaque groupe, pour la sauvegarde en mission (étape 55).</summary>
+        internal void Capture(List<GroupSnapshot> results)
+        {
+            foreach (GroupState group in groups)
+            {
+                var saved = new GroupSnapshot { id = group.Id, alerted = group.IsAlerted, called = group.HasCalled };
+                foreach (Unit soldier in soldiers)
+                {
+                    if (group.Memory.TryGetLastKnownCell(soldier, out GridPosition cell))
+                    {
+                        saved.known.Add(new KnownSoldierSnapshot { soldier = soldier.name, cell = new SavedCell(cell) });
+                    }
+                }
+                saved.known.Sort((a, b) => string.CompareOrdinal(a.soldier, b.soldier));
+                results.Add(saved);
+            }
+        }
+
+        /// <summary>Remet l'alerte des groupes, sans prévenir personne : rien ne vient de se passer.</summary>
+        internal void RestoreState(List<GroupSnapshot> saved, Func<string, Unit> findUnit)
+        {
+            foreach (GroupSnapshot entry in saved)
+            {
+                GroupState group = groups.Find(existing => existing.Id == entry.id);
+                if (group == null)
+                {
+                    continue;
+                }
+                group.IsAlerted = entry.alerted;
+                group.HasCalled = entry.called;
+                IsAlerted |= entry.alerted;
+                foreach (KnownSoldierSnapshot known in entry.known)
+                {
+                    group.Memory.Remember(findUnit(known.soldier), known.cell.ToPosition());
                 }
             }
         }

@@ -59,6 +59,7 @@ namespace DoorToHeaven.Tests
         {
             Assert.IsTrue(SavePolicy.ShouldAutosave(SaveTrigger.CampaignStart, false));
             Assert.IsTrue(SavePolicy.ShouldAutosave(SaveTrigger.MissionStart, false));
+            Assert.IsTrue(SavePolicy.ShouldAutosave(SaveTrigger.TurnStart, false));
             Assert.IsTrue(SavePolicy.ShouldAutosave(SaveTrigger.MissionEnd, false));
             Assert.IsTrue(SavePolicy.ShouldAutosave(SaveTrigger.MonthlyReport, false));
             Assert.IsFalse(SavePolicy.ShouldAutosave(SaveTrigger.Change, false), "Partie normale : pas d'écriture à chaque action.");
@@ -78,7 +79,8 @@ namespace DoorToHeaven.Tests
             Assert.IsFalse(SavePolicy.CanSaveManually(null));
 
             state.missionInProgress = true;
-            Assert.IsFalse(SavePolicy.CanSaveManually(state), "Le combat n'est pas sauvegardé.");
+            Assert.IsFalse(SavePolicy.CanSaveManually(state), "En mission, il faut que le combat puisse être enregistré.");
+            Assert.IsTrue(SavePolicy.CanSaveManually(state, true), "Tour du joueur, aucune action en cours.");
             state.missionInProgress = false;
             state.campaignLost = true;
             Assert.IsFalse(SavePolicy.CanSaveManually(state), "Campagne perdue.");
@@ -105,6 +107,72 @@ namespace DoorToHeaven.Tests
             state.missionInProgress = true;
             state.missionDestination = "P3X-774";
             Assert.AreEqual("En mission : P3X-774", SavePolicy.FormatLocation(state));
+            Assert.AreEqual("Combat — P3X-774", SavePolicy.DefaultManualName(state));
+            state.missionSnapshot = new MissionSnapshot { version = MissionSnapshot.CurrentVersion, turn = 5 };
+            Assert.AreEqual("En mission : P3X-774 (tour 5)", SavePolicy.FormatLocation(state));
+            state.missionSnapshot.version = MissionSnapshot.CurrentVersion + 1;
+            Assert.AreEqual("En mission : P3X-774", SavePolicy.FormatLocation(state), "Combat écrit par une autre version du jeu : ignoré.");
+            Assert.AreEqual("Combat — Tour 5", SavePolicy.FormatAutosaveName(SaveTrigger.TurnStart, "Tour 5"));
+        }
+
+        /// <summary>Scène de mission simulée : un combat au tour voulu.</summary>
+        private sealed class FakeRecorder : IMissionRecorder
+        {
+            public bool CanRecord { get; set; } = true;
+            public int Turn = 1;
+
+            public MissionSnapshot Record() => new MissionSnapshot { version = MissionSnapshot.CurrentVersion, turn = Turn };
+        }
+
+        /// <summary>Étape 55 : le combat est rangé dans la sauvegarde ; une seule sauvegarde de tour par campagne.</summary>
+        [Test]
+        public void Combat_IsWrittenWithTheCampaign()
+        {
+            var recorder = new FakeRecorder { Turn = 4 };
+            CampaignSession.Begin(NewCampaign(3));
+            CampaignSession.BeginMission(new[] { 1 }, "P3X-774");
+            Assert.IsFalse(CampaignSession.CanSaveNow, "Scène de mission pas encore ouverte.");
+            CampaignSession.MissionRecorder = recorder;
+            try
+            {
+                Assert.IsTrue(CampaignSession.CanSaveNow);
+                Assert.IsTrue(CampaignSession.Checkpoint(SaveTrigger.TurnStart, saves, 3, "Tour 4"));
+                recorder.Turn = 5;
+                Assert.IsTrue(CampaignSession.Checkpoint(SaveTrigger.TurnStart, saves, 3, "Tour 5"));
+                Assert.AreEqual(1, saves.ListSaves().Count, "La sauvegarde de tour est remplacée.");
+
+                recorder.CanRecord = false;
+                recorder.Turn = 9;
+                Assert.IsFalse(CampaignSession.CanSaveNow, "Action en cours.");
+                Assert.IsNull(CampaignSession.SaveManual(saves, "Trop tôt"));
+
+                SaveHeader header = saves.GetMostRecent(3, SaveKind.Turn);
+                Assert.AreEqual("En mission : P3X-774 (tour 5)", header.location);
+                Assert.IsTrue(CampaignSession.Load(saves, header.id));
+                Assert.AreEqual(5, CampaignSession.Current.missionSnapshot.turn);
+                Assert.IsTrue(CampaignSession.TryRestartMission(out _));
+                Assert.IsFalse(MissionSnapshot.HasCombat(CampaignSession.Current.missionSnapshot), "Recommencer : sans le combat.");
+            }
+            finally
+            {
+                CampaignSession.MissionRecorder = null;
+                CampaignSession.End();
+            }
+        }
+
+        /// <summary>Recharger ne change pas les dés : la même suite de tirages reprend.</summary>
+        [Test]
+        public void Combat_RandomResumesTheSameSequence()
+        {
+            var random = new Combat.CombatRandomSource(77);
+            random.Range(0, 100);
+            uint state = Combat.CombatRandomSource.GetState(random);
+            var expected = new[] { random.Range(0, 100), random.Range(1, 7), random.Range(0, 100) };
+            var reloaded = new Combat.CombatRandomSource(1);
+            Combat.CombatRandomSource.SetState(reloaded, state);
+            CollectionAssert.AreEqual(expected, new[] { reloaded.Range(0, 100), reloaded.Range(1, 7), reloaded.Range(0, 100) });
+            Combat.CombatRandomSource.SetState(reloaded, 0u); // non enregistré : rien ne change
+            Assert.AreNotEqual(0u, reloaded.State);
         }
 
         // ------------------------------------------------------------------
@@ -334,7 +402,8 @@ namespace DoorToHeaven.Tests
             StringAssert.Contains("Ironman", BaseScreenView.FormatSaveStatus(state, true));
             StringAssert.Contains("après chaque action", PauseMenuHud.FormatInfo(state, false, false));
             state.ironman = false;
-            StringAssert.Contains("RECOMMENCER LA MISSION", PauseMenuHud.FormatInfo(state, true, false));
+            StringAssert.Contains("attendre son tour", PauseMenuHud.FormatInfo(state, true, false));
+            StringAssert.Contains("Le combat peut être sauvegardé", PauseMenuHud.FormatInfo(state, true, false, true));
             StringAssert.Contains("Des progrès ne sont pas sauvegardés", PauseMenuHud.FormatInfo(state, false, true));
         }
 

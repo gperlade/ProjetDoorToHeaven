@@ -1,0 +1,230 @@
+using System.Collections;
+using System.Collections.Generic;
+using DoorToHeaven.AI;
+using DoorToHeaven.Campaign;
+using DoorToHeaven.Combat;
+using DoorToHeaven.Core;
+using DoorToHeaven.Deployment;
+using DoorToHeaven.Grid;
+using DoorToHeaven.Maps;
+using DoorToHeaven.Objectives;
+using DoorToHeaven.Units;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace DoorToHeaven.Tests
+{
+    /// <summary>Sauvegarde en plein combat (étape 55) : sauvegarder, recharger, et retrouver la même mission au même tour.</summary>
+    public sealed class CombatSavePlayModeTests : MissionPlayModeTestBase
+    {
+        private const int Seed = 4242;
+
+        /// <summary>Lance la scène de mission de la campagne en cours ; deploy : termine le déploiement.</summary>
+        private IEnumerator OpenCampaignMission(bool deploy)
+        {
+            yield return SceneManager.LoadSceneAsync(MissionScene, LoadSceneMode.Single);
+            yield return null;
+            yield return null;
+            builder = Object.FindAnyObjectByType<MissionMapBuilder>();
+            mission = Object.FindAnyObjectByType<MissionController>();
+            extraction = Object.FindAnyObjectByType<ExtractionController>();
+            interact = Object.FindAnyObjectByType<InteractController>();
+            selection = Object.FindAnyObjectByType<UnitSelectionController>();
+            turns = Object.FindAnyObjectByType<TurnManager>();
+            grid = Object.FindAnyObjectByType<GridManager>().Grid;
+            if (deploy)
+            {
+                Assert.IsTrue(Object.FindAnyObjectByType<DeploymentController>().StartMission());
+                yield return null;
+            }
+        }
+
+        private static MissionRecorder Recorder => Object.FindAnyObjectByType<MissionRecorder>();
+
+        private static Unit Find(string unitName)
+        {
+            foreach (Unit unit in Object.FindObjectsByType<Unit>(FindObjectsInactive.Include))
+            {
+                if (unit.name == unitName)
+                {
+                    return unit;
+                }
+            }
+            Assert.Fail("personnage introuvable : " + unitName);
+            return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Combat_SavedAndReloaded_ResumesTheSameTurn()
+        {
+            CampaignState state = BeginCampaign(MissionType.Recovery, Seed);
+            state.soldiers.Add(new SoldierRecord { id = 3, name = "Essai Trois", classId = "Class_Jaffa" });
+            state.missionSquad.Add(3);
+            yield return OpenCampaignMission(true);
+            CampaignSaveSystem saves = CampaignSaveSystem.CreateDefault();
+
+            // Un combat entamé : tour 2, un groupe alerté, un ennemi blessé et un autre éliminé, un soldat à terre porté par un autre.
+            yield return EndTurn();
+            List<Unit> squad = SquadUnits();
+            List<Unit> enemies = Enemies();
+            Unit leader = squad[0], carrier = squad[1], wounded = squad[2];
+            Unit hurt = enemies[0], dead = enemies[1];
+            var awareness = Object.FindAnyObjectByType<EnemyAwareness>();
+            awareness.AlertForTests(awareness.GetGroupId(hurt), true);
+            yield return WaitUntil(() => turns.CanEndTurn, "réaction à l'alerte sans fin");
+
+            hurt.GetComponent<Health>().TakeDamage(1, leader);
+            dead.GetComponent<Health>().TakeDamage(50, leader);
+            PlaceNextTo(wounded, carrier.GridPosition);
+            wounded.GetComponent<Health>().TakeDamage(50, hurt);
+            Assert.IsTrue(wounded.IsDowned);
+            Assert.IsTrue(carrier.PickUp(wounded));
+            carrier.GetComponent<UnitActionPoints>().TrySpend(1);
+            leader.GetComponent<UnitAmmo>().TrySpend();
+            GridPosition leaderCell = leader.GridPosition, carrierCell = carrier.GridPosition, hurtCell = hurt.GridPosition;
+            leader.GetComponent<UnitOverwatch>().Activate(Vector3.right);
+            int hurtHealth = hurt.GetComponent<Health>().Current, leaderAmmo = leader.GetComponent<UnitAmmo>().Current;
+            int bleeding = wounded.GetComponent<UnitDowned>().TurnsLeft;
+
+            // Le décor : une porte ouverte (s'il y en a une) et un élément destructible en moins.
+            GridDoor[] doors = Object.FindObjectsByType<GridDoor>();
+            if (doors.Length > 0)
+            {
+                doors[0].Open();
+            }
+            Vector3Int openDoor = doors.Length > 0 ? MissionSnapshot.GetKey(doors[0].transform.position) : default;
+            DestructibleCover[] covers = Object.FindObjectsByType<DestructibleCover>();
+            Assert.IsNotEmpty(covers);
+            Vector3 destroyed = covers[0].transform.position;
+            GridPosition destroyedCell = grid.WorldToGrid(destroyed);
+            covers[0].DestroyCover();
+            Object.FindAnyObjectByType<GridManager>().RescanCell(destroyedCell);
+            bool walkable = grid.GetCell(destroyedCell).IsWalkable;
+            selection.Select(carrier);
+            yield return null;
+
+            Assert.IsTrue(CampaignSession.CanSaveNow);
+            SaveHeader header = CampaignSession.QuickSave(saves);
+            Assert.IsNotNull(header);
+            Assert.AreEqual("En mission : G2R-604 (tour 2)", header.location);
+            string written = JsonUtility.ToJson(state.missionSnapshot);
+
+            // La suite est perdue : une action de plus, puis le chargement.
+            hurt.GetComponent<Health>().TakeDamage(50, leader);
+            Assert.IsTrue(CampaignSession.Load(saves, header.id));
+            Assert.IsTrue(CampaignSession.CanRestartMission);
+            yield return OpenCampaignMission(false);
+
+            Assert.IsTrue(Recorder.HasResumed);
+            Assert.AreEqual(2, turns.TurnNumber);
+            Assert.IsTrue(turns.IsPlayerTurn, "Pas de déploiement : le combat reprend à ce tour.");
+            Assert.AreEqual(MissionOutcome.InProgress, mission.Outcome);
+            leader = Find(leader != null ? leader.name : "Soldier_1");
+            Assert.AreEqual(leaderCell, leader.GridPosition);
+            Assert.AreEqual(leaderAmmo, leader.GetComponent<UnitAmmo>().Current);
+            Assert.IsTrue(leader.GetComponent<UnitOverwatch>().IsActive);
+            Assert.AreEqual("Soldier_2", selection.SelectedUnit.name);
+            carrier = Find("Soldier_2");
+            wounded = Find("Soldier_3");
+            Assert.AreEqual(carrierCell, carrier.GridPosition);
+            Assert.AreEqual(1, carrier.GetComponent<UnitActionPoints>().Current);
+            Assert.AreSame(wounded, carrier.Carried);
+            Assert.IsTrue(wounded.IsDowned);
+            Assert.AreEqual(bleeding, wounded.GetComponent<UnitDowned>().TurnsLeft);
+            Assert.IsTrue(wounded.GetComponent<UnitDowned>().WasDowned);
+
+            awareness = Object.FindAnyObjectByType<EnemyAwareness>();
+            hurt = null;
+            foreach (Unit enemy in awareness.Enemies)
+            {
+                if (enemy.IsPlacedOnGrid && enemy.GridPosition == hurtCell)
+                {
+                    hurt = enemy;
+                }
+            }
+            Assert.IsNotNull(hurt, "L'ennemi blessé a gardé sa case.");
+            Assert.AreEqual(hurtHealth, hurt.GetComponent<Health>().Current);
+            Assert.IsTrue(awareness.IsEnemyAlerted(hurt));
+            Assert.AreEqual(enemies.Count - 1, Enemies().Count, "L'ennemi éliminé l'est toujours.");
+            if (doors.Length > 0)
+            {
+                Assert.IsTrue(System.Array.Exists(Object.FindObjectsByType<GridDoor>(),
+                    door => door.IsOpen && MissionSnapshot.GetKey(door.transform.position) == openDoor));
+            }
+            Assert.IsFalse(System.Array.Exists(Object.FindObjectsByType<DestructibleCover>(),
+                cover => MissionSnapshot.GetKey(cover.transform.position) == MissionSnapshot.GetKey(destroyed)));
+            Assert.AreEqual(walkable, grid.GetCell(destroyedCell).IsWalkable);
+
+            // Relu dans la scène, l'état est le même au caractère près (la direction de vigilance est arrondie au passage).
+            Assert.IsTrue(CampaignSession.CanSaveNow);
+            Assert.AreEqual(written, JsonUtility.ToJson(Recorder.Record()));
+
+            // Le combat continue, et le début du tour suivant est sauvegardé tout seul.
+            leader.GetComponent<UnitOverwatch>().End();
+            yield return EndTurn();
+            yield return null;
+            yield return null;
+            SaveHeader turnSave = saves.GetMostRecent(CampaignSession.Current.campaignId, SaveKind.Turn);
+            Assert.IsNotNull(turnSave);
+            StringAssert.Contains("(tour 3)", turnSave.location);
+            Assert.IsTrue(CampaignSession.TryRestartMission(out _));
+            Assert.IsFalse(MissionSnapshot.HasCombat(CampaignSession.Current.missionSnapshot), "RECOMMENCER LA MISSION repart du départ.");
+        }
+
+        [UnityTest]
+        public IEnumerator Combat_CannotBeSavedDuringAnAction()
+        {
+            BeginCampaign(MissionType.Elimination, Seed);
+            yield return OpenCampaignMission(false);
+            Assert.IsTrue(CampaignSession.CanSaveNow, "Déploiement : la mission reprendra à son départ.");
+            Assert.IsFalse(MissionSnapshot.HasCombat(Recorder.Record()));
+            Assert.IsTrue(Object.FindAnyObjectByType<DeploymentController>().StartMission());
+            yield return null;
+            yield return WaitUntil(() => turns.CanEndTurn, "le tour 1 ne commence pas");
+            Assert.IsTrue(CampaignSession.CanSaveNow);
+            Assert.IsTrue(turns.EndTurn());
+            Assert.IsFalse(CampaignSession.CanSaveNow, "Tour ennemi.");
+            Assert.IsNull(CampaignSession.QuickSave(CampaignSaveSystem.CreateDefault()));
+        }
+
+        /// <summary>Ironman : la partie est écrite après chaque action, et la mission reprend là où elle a été quittée.</summary>
+        [UnityTest]
+        public IEnumerator Ironman_IsWrittenAfterEachAction()
+        {
+            CampaignState state = BeginCampaign(MissionType.Elimination, Seed);
+            state.campaignId = 6;
+            state.ironman = true;
+            yield return OpenCampaignMission(true);
+            CampaignSaveSystem saves = CampaignSaveSystem.CreateDefault();
+            yield return WaitUntil(() => saves.GetMostRecent(6, SaveKind.Ironman) != null, "début du tour 1 pas sauvegardé");
+            Assert.IsFalse(CampaignSession.CanSaveNow, "Ironman : pas de sauvegarde manuelle.");
+
+            Unit soldier = SquadUnits()[0];
+            Assert.IsTrue(soldier.GetComponent<UnitActionPoints>().TrySpend(1));
+            yield return null;
+            yield return null;
+            yield return null;
+            Assert.IsTrue(saves.TryLoad("ironman_c6", out CampaignState written, out _));
+            Assert.AreEqual(1, written.missionSnapshot.turn);
+            Assert.AreEqual(1, written.missionSnapshot.units.Find(unit => unit.name == soldier.name).actionPoints);
+        }
+
+        [UnityTest]
+        public IEnumerator Combat_FromAnotherMap_RestartsTheMission()
+        {
+            CampaignState state = BeginCampaign(MissionType.Elimination, Seed);
+            yield return OpenCampaignMission(true);
+            yield return WaitUntil(() => CampaignSession.CanSaveNow, "le tour 1 ne commence pas");
+            state.missionSnapshot = Recorder.Record();
+            state.missionSnapshot.mapWidth++; // carte différente : comme si le jeu avait changé depuis la sauvegarde
+            yield return OpenCampaignMission(false);
+            yield return WaitUntil(() => Recorder != null && Recorder.CanRecord, "la mission ne redémarre pas");
+            turns = Object.FindAnyObjectByType<TurnManager>();
+            Assert.IsTrue(turns.IsDeployment);
+            Assert.IsFalse(Recorder.HasResumed);
+            Assert.IsFalse(MissionSnapshot.HasCombat(CampaignSession.Current.missionSnapshot));
+        }
+    }
+}

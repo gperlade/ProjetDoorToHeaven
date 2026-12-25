@@ -66,6 +66,13 @@ namespace DoorToHeaven.Units
             return restored;
         }
 
+        /// <summary>Remet le nombre de points sauvegardé (étape 55).</summary>
+        internal void RestoreState(int current)
+        {
+            Points.Set(current);
+            Changed?.Invoke(this);
+        }
+
         /// <summary>Remet les points au maximum.</summary>
         public void Refill()
         {

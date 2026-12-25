@@ -412,6 +412,7 @@ namespace DoorToHeaven.EditorTools
             MissionMapAssetsBuilder.EnsureTestDestination(campaignSettings);
             var campaignBridge = new GameObject("Campaign").AddComponent<CampaignMissionBridge>();
             campaignBridge.Configure(campaignSettings, selection.transform, mission, turnManager);
+            campaignBridge.gameObject.AddComponent<MissionRecorder>().Configure(campaignSettings); // étape 55 : sauvegarde en plein combat
 
             // Intelligence artificielle des gardes : alerte collective et déroulé du tour ennemi.
             LayerMask sightBlockers = (1 << groundLayer) | (1 << obstacleLayer);
@@ -2168,7 +2169,7 @@ namespace DoorToHeaven.EditorTools
                 new Vector2(240f, 48f), SpeedButtonColor, "MENU (Échap)", out _, 22);
             SaveLoadPanel saveLoad = SaveMenusBuilder.BuildSaveLoadPanel(root, uiLayer, font, campaignSettings);
             OptionsPanel options = OptionsMenuBuilder.Build(root, uiLayer, font);
-            SaveMenusBuilder.BuildPauseMenu(root, uiLayer, font, campaignSettings, saveLoad, options, menuButton, null, true, false);
+            SaveMenusBuilder.BuildPauseMenu(root, uiLayer, font, campaignSettings, saveLoad, options, menuButton, null, true, true);
         }
 
         /// <summary>Bouton : panneau coloré cliquable avec un texte centré (texte enrichi accepté, ex. &lt;size=20&gt;).</summary>

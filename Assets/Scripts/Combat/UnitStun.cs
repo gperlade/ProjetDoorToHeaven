@@ -66,6 +66,16 @@ namespace DoorToHeaven.Combat
             return true;
         }
 
+        /// <summary>État enregistré avec la mission (étape 55) : tour à perdre, tour en cours de perte.</summary>
+        internal bool SavedPending => state.IsPending;
+        internal bool SavedSkipping => state.IsSkippingPhase;
+
+        internal void RestoreState(bool pending, bool skipping)
+        {
+            state.Restore(pending, skipping);
+            StatusChanged?.Invoke(this);
+        }
+
         /// <summary>Réveil immédiat (tests, soldat relevé).</summary>
         public void Clear()
         {

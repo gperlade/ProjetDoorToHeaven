@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using DoorToHeaven.AI;
 using DoorToHeaven.Campaign;
@@ -39,7 +40,7 @@ namespace DoorToHeaven.Audio
         private GridManager gridManager;
         private SoundId footstep = SoundId.FootstepEarth;
 
-        private void Start()
+        private IEnumerator Start()
         {
             map = FindAnyObjectByType<MissionMapBuilder>();
             MissionPlan plan = map != null ? map.Plan : null;
@@ -59,6 +60,10 @@ namespace DoorToHeaven.Audio
             mission = FindAnyObjectByType<MissionController>();
             gridManager = FindAnyObjectByType<GridManager>();
             units.AddRange(FindObjectsByType<Unit>());
+            while (turns != null && turns.IsRestoring)
+            {
+                yield return null; // mission reprise (étape 55) : la remise en place des personnages ne fait pas de bruit
+            }
             Subscribe(true);
         }
 

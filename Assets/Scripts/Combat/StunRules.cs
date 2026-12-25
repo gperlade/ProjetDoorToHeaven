@@ -54,6 +54,16 @@ namespace DoorToHeaven.Combat
             }
         }
 
+        /// <summary>Vrai tant que le tour à perdre n'a pas commencé.</summary>
+        public bool IsPending => pending;
+
+        /// <summary>Remet l'état enregistré avec la mission (étape 55).</summary>
+        public void Restore(bool isPending, bool isSkipping)
+        {
+            pending = isPending;
+            skipping = isSkipping;
+        }
+
         /// <summary>Réveil immédiat. Retourne vrai s'il était assommé.</summary>
         public bool Clear()
         {

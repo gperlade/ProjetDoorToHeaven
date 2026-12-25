@@ -223,6 +223,19 @@ namespace DoorToHeaven.AI
         /// <summary>Vrai entre l'annonce et l'arrivée.</summary>
         public bool IsIncoming { get; private set; }
 
+        /// <summary>Vagues prévues et phases de répit restantes, enregistrées avec la mission (étape 55).</summary>
+        public int WaveCount => waveCount;
+        public int RestLeft => restLeft;
+
+        /// <summary>Remet le calendrier enregistré avec la mission.</summary>
+        public void Restore(int waves, int nextWave, bool isIncoming, int rest)
+        {
+            waveCount = Math.Max(0, waves);
+            NextWave = Math.Max(0, nextWave);
+            IsIncoming = isIncoming;
+            restLeft = Math.Max(0, rest);
+        }
+
         /// <summary>À appeler une fois au début de chaque phase ennemie. isTriggered : l'escouade a déclenché les renforts.</summary>
         public ReinforcementStep Advance(bool isTriggered)
         {

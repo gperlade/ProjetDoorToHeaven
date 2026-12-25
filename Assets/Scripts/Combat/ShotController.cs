@@ -26,10 +26,17 @@ namespace DoorToHeaven.Combat
         /// <summary>Prévient qu'un tir vient d'être résolu (tireur, cible, résultat).</summary>
         public event Action<Unit, Unit, ShotResult> ShotResolved;
 
+        /// <summary>État des dés, enregistré avec la mission (étape 55).</summary>
+        internal uint RandomState
+        {
+            get => CombatRandomSource.GetState(random ??= new CombatRandomSource());
+            set => CombatRandomSource.SetState(random ??= new CombatRandomSource(), value);
+        }
+
         /// <summary>Remplace la source de hasard (utile pour des tests). Par défaut : vrai hasard.</summary>
         public void SetRandomSource(IRandomSource source)
         {
-            random = source ?? new SystemRandomSource();
+            random = source ?? new CombatRandomSource();
         }
 
         /// <summary>
@@ -68,7 +75,7 @@ namespace DoorToHeaven.Combat
                 ammo.TrySpend();
             }
 
-            random ??= new SystemRandomSource();
+            random ??= new CombatRandomSource();
             ShotResult result = ShotResolver.Resolve(prediction.HitChance, prediction.MinDamage, prediction.MaxDamage,
                 prediction.CriticalChance, prediction.CriticalBonusDamage, random);
             Debug.Log(LogPrefix + $"{shooter.DisplayName} tire sur {target.DisplayName} : tirage {result.Roll} pour {prediction.HitChance} % → "
@@ -116,7 +123,7 @@ namespace DoorToHeaven.Combat
         private void Awake()
         {
             targeting = GetComponent<TargetingController>();
-            random ??= new SystemRandomSource();
+            random ??= new CombatRandomSource();
         }
 
         private void OnEnable()

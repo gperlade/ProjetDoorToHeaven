@@ -567,11 +567,7 @@ namespace DoorToHeaven.UI
             return BaseRules.HasActiveRoom(state.facility.rooms, RoomType.GateRoom, disabledRooms);
         }
 
-        private string GetClassName(string classId)
-        {
-            SoldierClassData classData = settings.FindClass(classId);
-            return classData != null ? classData.DisplayName : classId;
-        }
+        private string GetClassName(string classId) => settings.GetClassName(classId);
 
         private static void SetInteractable(Button button, bool interactable)
         {

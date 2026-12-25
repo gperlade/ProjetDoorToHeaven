@@ -683,11 +683,7 @@ namespace DoorToHeaven.UI
             Refresh();
         }
 
-        private string GetClassName(string classId)
-        {
-            SoldierClassData classData = settings.FindClass(classId);
-            return classData != null ? classData.DisplayName : classId;
-        }
+        private string GetClassName(string classId) => settings.GetClassName(classId);
 
         private static void SetText(Text label, string value)
         {

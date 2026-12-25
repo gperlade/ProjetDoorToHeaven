@@ -219,6 +219,92 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("Comptoir d'échange (étape 58) : vendre les surplus, acheter ce que la Terre ne vend pas")]
+        [Tooltip("Le comptoir existe.")]
+        [SerializeField] private bool tradePost = true;
+        [Tooltip("Jour de campagne où la base apprend son existence.")]
+        [SerializeField, Min(0)] private int tradeOpeningDay = 20;
+        [Tooltip("Prix payé à la base pour un naquadah, en dollars.")]
+        [SerializeField, Min(0)] private long naquadahSellPrice = 4000;
+        [Tooltip("Prix payé à la base pour un trinium, en dollars.")]
+        [SerializeField, Min(0)] private long triniumSellPrice = 2500;
+        [Tooltip("Part de la valeur d'un équipement payée à la base, en pourcentage.")]
+        [SerializeField, Range(0, 100)] private int resalePercent = 25;
+        [Tooltip("Prix en plus pour la marchandise demandée ce mois-ci, en pourcentage.")]
+        [SerializeField, Range(0, 200)] private int tradeDemandBonus = 50;
+        [Tooltip("Nombre d'offres à acheter chaque mois.")]
+        [SerializeField, Range(0, 6)] private int tradeOffers = 4;
+        [Tooltip("Valeur d'une arme récupérée que l'atelier ne sait pas fabriquer (lance jaffa), en dollars.")]
+        [SerializeField, Min(0)] private long capturedWeaponValue = 16000;
+
+        private TradeRules CreateTradeRules()
+        {
+            if (!tradePost)
+            {
+                return null;
+            }
+            var equipment = new List<string>();
+            foreach (ArmoryOffer offer in ArmoryRules.Offers)
+            {
+                if (!offer.ForSale)
+                {
+                    equipment.Add(offer.Id);
+                }
+            }
+            return new TradeRules
+            {
+                OpeningDay = tradeOpeningDay, NaquadahPrice = naquadahSellPrice, TriniumPrice = triniumSellPrice, ResalePercent = resalePercent,
+                DemandBonusPercent = tradeDemandBonus, OfferCount = tradeOffers, Equipment = equipment, RecoveredWeapons = GetRecoveredWeapons(),
+                EquipmentValue = GetEquipmentValue, Armory = ArmoryRules, Recruitment = RecruitmentRules, Discovery = DiscoveryRules,
+                VolunteerRank = state => CampaignSupport.GetVolunteerRank(CampaignThreat.GetLevel(state, this))
+            };
+        }
+
+        /// <summary>Valeur d'un équipement : son prix d'achat, sinon le prix de sa fabrication (matériaux compris), sinon celle d'une arme prise à l'ennemi.</summary>
+        private long GetEquipmentValue(string id)
+        {
+            ArmoryOffer offer = ArmoryRules.Find(id);
+            if (offer == null)
+            {
+                return 0;
+            }
+            if (offer.ForSale)
+            {
+                return offer.Price;
+            }
+            foreach (WorkshopRecipe recipe in workshopRecipes)
+            {
+                if (recipe != null && recipe.ProductId == id)
+                {
+                    long used = recipe.UsedWeapon != null ? capturedWeaponValue : 0;
+                    return (recipe.Cost + recipe.Naquadah * naquadahSellPrice + recipe.Trinium * triniumSellPrice + used) / recipe.Quantity;
+                }
+            }
+            return capturedWeaponValue;
+        }
+
+        /// <summary>Armes laissées par les ennemis des groupes connus, chacune une fois.</summary>
+        private List<string> GetRecoveredWeapons()
+        {
+            var weapons = new List<string>();
+            if (enemyForces == null)
+            {
+                return weapons;
+            }
+            foreach (Maps.EnemyForceData.Group group in enemyForces.Groups)
+            {
+                foreach (Units.EnemyTypeData member in group.members)
+                {
+                    string id = member != null ? ArmoryCatalog.GetId(member.RecoveredWeapon) : string.Empty;
+                    if (id.Length > 0 && !weapons.Contains(id))
+                    {
+                        weapons.Add(id);
+                    }
+                }
+            }
+            return weapons;
+        }
+
         [Header("Sonde envoyée avant une mission (étape 51)")]
         [Tooltip("Prix d'une sonde, en dollars.")]
         [SerializeField, Min(0)] private long probeCost = 20000;
@@ -239,6 +325,7 @@ namespace DoorToHeaven.Campaign
         public void SetEnemyForces(Maps.EnemyForceData forces)
         {
             enemyForces = forces;
+            storyRules = null; // armes demandées par le comptoir (étape 58)
             probeRules = null;
         }
 
@@ -365,6 +452,7 @@ namespace DoorToHeaven.Campaign
         public void SetWorkshopRecipes(WorkshopRecipe[] recipes)
         {
             workshopRecipes = recipes ?? Array.Empty<WorkshopRecipe>();
+            storyRules = null; // valeur des équipements au comptoir (étape 58)
             technologyRules = null;
         }
 
@@ -378,7 +466,7 @@ namespace DoorToHeaven.Campaign
                 DifficultyLevel difficulty = CurrentDifficulty;
                 return storyRules ??= new StoryRules(storyChapters, DifficultyLevel.Scale(invasionDaysPerSegment, difficulty.invasionTimePercent),
                     invasionSegments, invasionCountdownDays, sabotageInvasionReduction, storyEpilogue, CreateDistressRules(),
-                    CreateSupportRules(supportSoldiers + difficulty.supportSoldiers), CreateBaseAttackRules());
+                    CreateSupportRules(supportSoldiers + difficulty.supportSoldiers), CreateBaseAttackRules(), CreateTradeRules());
             }
         }
 
@@ -464,6 +552,13 @@ namespace DoorToHeaven.Campaign
         public MedicalRules MedicalRules => medicalRules ??= new MedicalRules(hoursPerMissingHealth, noBedSlowdown, FindRoom);
 
         private ArmoryRules armoryRules;
+
+        /// <summary>Nom d'une classe (son identifiant si elle est inconnue).</summary>
+        public string GetClassName(string classId)
+        {
+            SoldierClassData classData = FindClass(classId);
+            return classData != null ? classData.DisplayName : classId;
+        }
 
         /// <summary>Classes de soldats connues.</summary>
         public SoldierClassData[] Classes => classes;

@@ -135,6 +135,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 55 | Sauvegarde en plein combat, sauvegarde automatique à chaque tour, Ironman écrit après chaque action | Fait, à valider |
 | 56 | Attaque de la base : alerte, vagues de Jaffas par notre porte, deux gardes, générateur à protéger, campagne perdue si la base tombe | Fait, à valider |
 | 57 | Deuxième équilibrage de la campagne : financement minimum, volontaires expérimentés, renforts plus petits, menace plus lente, atelier moins cher | Fait, à valider |
+| 58 | Comptoir d'échange : vendre les surplus et les armes récupérées, demande et offres qui changent chaque mois | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -251,3 +252,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-25 | Sauvegarde en plein combat, étape 55 : manuelle, rapide (F5 / F9), automatique au début de chaque tour, Ironman après chaque action ; dés sauvegardés comme dans XCOM 2 ; correction de la vision d'un soldat à terre ; 560 tests automatiques et 49 tests en mode Play, plus de 450 sauvegardes et rechargements vérifiés par le robot de test |
 | 2026-12-25 | Attaque de la base, étape 56 : alerte quand l'invasion avance, puis Jaffas en 3 ou 4 vagues par notre porte des étoiles, carte de la base, deux gardes, générateur à protéger ; campagne perdue si la base tombe ; les ennemis contournent les murs dans toutes les missions ; 576 tests automatiques et 54 tests en mode Play |
 | 2026-12-25 | Deuxième équilibrage de la campagne, étape 57 : financement minimum garanti de 40 %, volontaires expérimentés quand la menace monte, vagues de renforts de 2 ennemis jusqu'au niveau 5, menace à 45 jours et 5 victoires par niveau, prix de l'atelier divisés par deux ; réglé avec des campagnes entières jouées par le robot de test ; 579 tests automatiques et 54 tests en mode Play |
+| 2026-12-25 | Comptoir d'échange, étape 58 : un monde neutre achète le naquadah, le trinium et les armes prises à l'ennemi, avec une demande du mois mieux payée ; quatre offres par mois (matériaux, équipement, combattant expérimenté, adresse) ; 586 tests automatiques et 55 tests en mode Play |

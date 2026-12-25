@@ -130,7 +130,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>« 3–5 dégâts, portée 20 » (avec « munitions infinies » ou « destructrice d'armure » si besoin).</summary>
         public static string FormatWeaponStats(WeaponData weapon)
         {
-            string stats = $"{weapon.MinDamage}–{weapon.MaxDamage} dégâts, portée {weapon.Range:0}";
+            string damage = weapon.MinDamage != weapon.MaxDamage ? $"{weapon.MinDamage}–{weapon.MaxDamage} dégâts"
+                : $"{weapon.MaxDamage} dégât{(weapon.MaxDamage > 1 ? "s" : string.Empty)}"; // zat : « 1 dégât »
+            string stats = $"{damage}, portée {weapon.Range:0}";
             if (weapon.InfiniteAmmo)
             {
                 stats += ", munitions infinies";

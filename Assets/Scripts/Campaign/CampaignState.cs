@@ -245,6 +245,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Heures avant que le commandement puisse envoyer d'autres volontaires (étape 50 ; 0 : tout de suite).</summary>
         public int supportDelay;
 
+        /// <summary>Comptoir d'échange : offres et demande du mois (étape 58).</summary>
+        public TradeState trade = new TradeState();
+
         /// <summary>Sonde envoyée avant une mission (étape 51 ; vide : aucune).</summary>
         public ProbeData probe = new ProbeData();
 

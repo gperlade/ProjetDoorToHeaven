@@ -37,6 +37,7 @@ namespace DoorToHeaven.UI
         [SerializeField] private TechnologyHud technology;
         [SerializeField] private WorkshopHud workshop;
         [SerializeField] private GateScreenHud gate;
+        [SerializeField] private TradeHud trade;
 
         private readonly List<int> nextSquad = new List<int>();
         private readonly List<BaseRoomRecord> disabledRooms = new List<BaseRoomRecord>();
@@ -48,8 +49,10 @@ namespace DoorToHeaven.UI
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(CampaignSettings campaignSettings, Text date, Text budget, Text baseStats, Text report, Text squad, Text save,
             Button launch, BaseClock baseClock, BaseConstructionController constructionController, PersonnelHud personnelHud,
-            SquadPreparationHud preparationHud, TechnologyHud technologyHud = null, WorkshopHud workshopHud = null, GateScreenHud gateHud = null)
+            SquadPreparationHud preparationHud, TechnologyHud technologyHud = null, WorkshopHud workshopHud = null, GateScreenHud gateHud = null,
+            TradeHud tradeHud = null)
         {
+            trade = tradeHud;
             gate = gateHud;
             technology = technologyHud;
             workshop = workshopHud;
@@ -146,6 +149,10 @@ namespace DoorToHeaven.UI
             {
                 gate.Changed += Refresh; // sonde payée (étape 51)
             }
+            if (trade != null)
+            {
+                trade.Changed += Refresh; // étape 58
+            }
         }
 
         private void OnDisable()
@@ -177,6 +184,10 @@ namespace DoorToHeaven.UI
             if (gate != null)
             {
                 gate.Changed -= Refresh;
+            }
+            if (trade != null)
+            {
+                trade.Changed -= Refresh;
             }
         }
 
@@ -236,7 +247,7 @@ namespace DoorToHeaven.UI
             SetText(launchLabel, underAttack ? "DÉFENDRE LA BASE" : launchText);
         }
 
-        /// <summary>Ligne d'état de la sauvegarde, en bas à droite (étape 36).</summary>
+        /// <summary>Ligne d'état de la sauvegarde, en bas à gauche (étape 36).</summary>
         public static string FormatSaveStatus(CampaignState state, bool unsavedChanges)
         {
             if (state == null || state.campaignId <= 0)

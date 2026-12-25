@@ -1068,6 +1068,33 @@ Prix en dollars divisés environ par deux à l'étape 57 ; matériaux et durées
 - L'armurerie ne montre que ce qui est en vente, en stock ou porté : le reste apparaît quand il a été fabriqué.
 - Valeurs modifiables : une fiche par fabrication dans `Assets/Data/Workshop`, objets dans `Assets/Data/Items`, armures dans `Assets/Data/Armors`, armes dans `Assets/Data/Weapons`.
 
+### Comptoir d'échange (étape 58, mis en place le 2026-12-25 ; à valider)
+
+Sur le modèle du marché noir de XCOM 2, adapté à l'univers : un monde neutre où tous les voyageurs de la porte font du commerce, sauf ceux qui servent un Goa'uld. Il donne une utilité aux surplus (naquadah, trinium, armes prises à l'ennemi).
+
+- **Ouverture** : au jour 20, une fenêtre l'annonce et le bouton **COMPTOIR** s'allume en bas de l'écran de la base. Le temps est en pause tant que la fenêtre est ouverte.
+- **Vendre** : les boutons − , + et TOUT composent un panier ; le bouton VENDRE affiche la somme et valide. Seul ce qui est rangé à l'armurerie peut être vendu, jamais l'équipement que porte un soldat.
+- **Demande du mois** : une marchandise (naquadah, trinium ou une arme prise à l'ennemi) est payée 50 % plus cher. Elle change le 1er de chaque mois et n'est jamais la même deux mois de suite.
+- **Offres du mois** : 4 offres au hasard, chacune s'achète une fois.
+
+| Vente | Prix payé à la base |
+|---|---|
+| 1 naquadah | 4 000 $ |
+| 1 trinium | 2 500 $ |
+| Lance jaffa | 4 000 $ |
+| Zat'nik'tel | 9 600 $ |
+| Tout autre équipement | un quart de sa valeur (son prix d'achat, ou celui de sa fabrication, matériaux compris) |
+
+| Offre possible | Prix |
+|---|---|
+| 8 naquadah / 12 trinium | 64 000 $ / 60 000 $ |
+| Un équipement que la Terre ne vend pas (sauf les meilleurs : perturbateur, armure renforcée, lance améliorée) | une fois et demie sa valeur |
+| Un combattant expérimenté (1 à 3 promotions, selon la menace) : il lui faut un lit libre et 3 jours de voyage | 40 000 $ + 20 000 $ par promotion |
+| L'adresse d'un nouveau monde, ajoutée tout de suite | 40 000 $ |
+
+- Acheter ou fabriquer pour revendre ne rapporte jamais rien (vérifié par un test).
+- Réglages : `CampaignSettings`, rubrique « Comptoir d'échange ».
+
 ### Histoire de la campagne (étape 48, mis en place le 2026-12-25 ; à valider)
 
 Décidé par le développeur pendant sa session autonome. Jusqu'ici, la campagne n'avait pas de fin. Comme dans XCOM, elle a maintenant un ennemi, un but et une menace qui monte. Les noms et les textes sont inventés : aucun personnage de la série n'est repris.

@@ -21,7 +21,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>L'ennemi prépare une attaque de la base (étape 56).</summary>
         BaseWarning = 5,
         /// <summary>La base est attaquée par la porte (étape 56) : le temps est arrêté jusqu'au combat.</summary>
-        BaseAttack = 6
+        BaseAttack = 6,
+        /// <summary>La base apprend l'existence du comptoir d'échange (étape 58).</summary>
+        Trade = 7
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -49,8 +51,9 @@ namespace DoorToHeaven.Campaign
     {
         public StoryRules(IReadOnlyList<StoryChapterData> chapters, int daysPerSegment, int segmentCount, int countdownDays,
             int sabotageReduction, string epilogue = "", DistressRules distress = null, SupportRules support = null,
-            BaseAttackRules baseAttack = null)
+            BaseAttackRules baseAttack = null, TradeRules trade = null)
         {
+            Trade = trade;
             Distress = distress;
             Support = support;
             BaseAttack = baseAttack;
@@ -85,6 +88,8 @@ namespace DoorToHeaven.Campaign
         public SupportRules Support { get; }
         /// <summary>Attaques de la base (étape 56 ; null : aucune).</summary>
         public BaseAttackRules BaseAttack { get; }
+        /// <summary>Comptoir d'échange (étape 58 ; null : aucun).</summary>
+        public TradeRules Trade { get; }
         /// <summary>Texte de la victoire.</summary>
         public string Epilogue { get; }
     }

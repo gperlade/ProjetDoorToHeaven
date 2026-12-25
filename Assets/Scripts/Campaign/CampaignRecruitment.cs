@@ -196,6 +196,18 @@ namespace DoorToHeaven.Campaign
             return Math.Max(0, count);
         }
 
+        /// <summary>Candidat au hasard dont le nom n'est pas déjà pris (combattant du comptoir, étape 58).</summary>
+        internal static RecruitCandidate DrawCandidate(CampaignState state, RecruitmentRules rules, Random random)
+        {
+            return DrawCandidate(rules, CollectNames(state), random);
+        }
+
+        /// <summary>Ce candidat, déjà payé, part pour la base avec son grade (étape 58).</summary>
+        internal static void Hire(CampaignState state, RecruitCandidate candidate, RecruitmentRules rules, int rank)
+        {
+            AddRecruit(state, candidate, rules.ArrivalHours, rank);
+        }
+
         /// <summary>Lits occupés : soldats vivants et recrues en route (leur lit est réservé).</summary>
         public static int GetOccupiedBeds(CampaignState state)
         {

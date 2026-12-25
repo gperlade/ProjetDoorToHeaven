@@ -953,6 +953,14 @@ Principe : la carte et les personnages sont reconstruits à l'identique par le n
 - **`ReinforcementRules.GetMaxWaveSize`** : taille maximale d'une vague selon le type et le niveau ; `HeavyMinLevel` passe à 6.
 - **Tests** : nouveaux cas dans `FundingTests`, `SupportTests` et `ReinforcementTests` ; valeurs de menace mises à jour dans `EnemyForceTests`.
 
+### Étape 58 : comptoir d'échange
+
+- **`Campaign/CampaignTrade.cs`** (logique pure) : `TradeState` est sauvegardé dans la partie (ouvert, mois des offres, demande, offres). `Progress`, appelé par `CampaignRules.AdvanceHours`, ouvre le comptoir puis renouvelle les offres quand le mois change. `Sell` vend un panier (identifiant → quantité), `TryBuy` livre une offre.
+- **`TradeRules`** : créées par `CampaignSettings.CreateTradeRules`, transmises par `StoryRules.Trade` comme les autres événements de campagne. La valeur d'un équipement est calculée depuis le catalogue ou sa fabrication : ajouter une arme au jeu suffit pour qu'elle ait un prix.
+- **`UI/TradeHud.cs`** et **`Editor/TradeBuilder.cs`** : la fenêtre et sa construction dans la scène Base. Les boutons du bas de l'écran sont placés par `CampaignScenesBuilder.CreateScreenButton`.
+- **Numéros à ne jamais changer** (sauvegardés) : `StoryNewsType.Trade` = 7, `TradeOfferType`.
+- **Tests** : `TradeTests` (EditMode, 7), `TradePlayModeTests` (PlayMode, 1).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

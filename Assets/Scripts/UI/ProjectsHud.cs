@@ -28,14 +28,16 @@ namespace DoorToHeaven.UI
         [SerializeField] private CampaignSettings settings;
         [SerializeField] private TechnologyHud technology;
         [SerializeField] private WorkshopHud workshop;
+        [SerializeField] private TradeHud trade;
 
         private readonly StringBuilder lineBuffer = new StringBuilder();
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(BaseClock baseClock, BaseConstructionController constructionController, BaseView view, Text projects, Text message,
             PersonnelHud personnelHud, CampaignSettings campaignSettings = null, TechnologyHud technologyHud = null,
-            WorkshopHud workshopHud = null)
+            WorkshopHud workshopHud = null, TradeHud tradeHud = null)
         {
+            trade = tradeHud;
             workshop = workshopHud;
             technology = technologyHud;
             settings = campaignSettings;
@@ -101,6 +103,10 @@ namespace DoorToHeaven.UI
             {
                 workshop.Changed += Refresh;
             }
+            if (trade != null)
+            {
+                trade.Changed += Refresh; // combattant en route (étape 58)
+            }
             if (clock != null)
             {
                 clock.TimeAdvanced += Refresh;
@@ -130,6 +136,10 @@ namespace DoorToHeaven.UI
             if (workshop != null)
             {
                 workshop.Changed -= Refresh;
+            }
+            if (trade != null)
+            {
+                trade.Changed -= Refresh;
             }
             if (clock != null)
             {

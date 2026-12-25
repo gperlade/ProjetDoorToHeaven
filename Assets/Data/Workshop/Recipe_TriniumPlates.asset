@@ -17,7 +17,7 @@ MonoBehaviour:
   item: {fileID: 11400000, guid: a6e93b08c1f3edb40afd3d0caa11f0ef, type: 2}
   quantity: 1
   description: Des plaques cousues dans l'uniforme. Elles prennent la place de la grenade.
-  cost: 25000
+  cost: 12000
   naquadah: 0
   trinium: 5
   usedWeapon: {fileID: 0}

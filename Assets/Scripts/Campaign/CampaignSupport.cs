@@ -7,12 +7,13 @@ namespace DoorToHeaven.Campaign
     /// <summary>Réglages du renfort du commandement (étape 50), créés par CampaignSettings.StoryRules.</summary>
     public sealed class SupportRules
     {
-        public SupportRules(int soldiers, int delayDays, string armorId, RecruitmentRules recruitment)
+        public SupportRules(int soldiers, int delayDays, string armorId, RecruitmentRules recruitment, Func<CampaignState, int> volunteerRank = null)
         {
             Soldiers = Math.Max(1, soldiers);
             DelayHours = Math.Max(1, delayDays) * BaseConstruction.HoursPerDay;
             ArmorId = armorId ?? string.Empty;
             Recruitment = recruitment;
+            VolunteerRank = volunteerRank;
         }
 
         /// <summary>Le renfort arrive quand il reste moins de soldats que ce nombre, et ramène la base à ce nombre.</summary>
@@ -22,6 +23,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Armure ajoutée au stock pour chaque volontaire (vide : aucune).</summary>
         public string ArmorId { get; }
         public RecruitmentRules Recruitment { get; }
+        /// <summary>Grade des volontaires dans cette partie (étape 57 ; null : débutants).</summary>
+        public Func<CampaignState, int> VolunteerRank { get; }
     }
 
     /// <summary>
@@ -31,6 +34,12 @@ namespace DoorToHeaven.Campaign
     public static class CampaignSupport
     {
         private static readonly Random SharedRandom = new Random();
+
+        /// <summary>
+        /// Grade des volontaires selon le niveau de menace (étape 57) : débutants aux niveaux 1 et 2, puis une promotion de plus tous les
+        /// deux niveaux. Des débutants envoyés contre des gardes d'élite ne feraient que mourir à leur tour.
+        /// </summary>
+        public static int GetVolunteerRank(int threatLevel) => Math.Max(0, (threatLevel - 1) / 2);
 
         /// <summary>Le temps passe : le délai diminue, et des volontaires partent s'il manque des soldats. Retourne leur nombre.</summary>
         public static int Progress(CampaignState state, int hours, StoryRules story, Random random = null)
@@ -46,7 +55,8 @@ namespace DoorToHeaven.Campaign
             {
                 return 0;
             }
-            int sent = CampaignRecruitment.SendVolunteers(state, missing, rules.Recruitment, random ?? SharedRandom);
+            int rank = rules.VolunteerRank != null ? Math.Max(0, rules.VolunteerRank(state)) : 0;
+            int sent = CampaignRecruitment.SendVolunteers(state, missing, rules.Recruitment, random ?? SharedRandom, rank);
             if (sent == 0)
             {
                 return 0;
@@ -54,7 +64,7 @@ namespace DoorToHeaven.Campaign
             CampaignArmory.AddStock(state, rules.ArmorId, sent);
             state.supportDelay = rules.DelayHours;
             state.storyNews ??= new List<StoryNews>();
-            state.storyNews.Add(new StoryNews { type = StoryNewsType.Support, chapter = sent });
+            state.storyNews.Add(new StoryNews { type = StoryNewsType.Support, chapter = sent, detail = rank > 0 ? rank.ToString() : string.Empty });
             return sent;
         }
 
@@ -70,8 +80,12 @@ namespace DoorToHeaven.Campaign
             string armor = !string.IsNullOrEmpty(rules?.ArmorId)
                 ? several ? " Une armure pour chacun est déjà à l'armurerie." : " Une armure est déjà à l'armurerie."
                 : string.Empty;
+            string experience = int.TryParse(news.detail, out int rank) && rank > 0
+                ? (several ? " Ce sont des soldats expérimentés : ils arrivent avec " : " C'est un soldat expérimenté : il arrive avec ")
+                    + (rank > 1 ? $"{rank} promotions déjà gagnées" : "une promotion déjà gagnée") + (several ? " chacun." : ".")
+                : string.Empty;
             return "Il ne reste presque plus de soldats à la base. Le commandement ne laissera pas la porte des étoiles sans défense.\n\n"
-                + $"<b>{news.chapter} volontaire{(several ? "s" : string.Empty)}</b> {(several ? "arriveront" : "arrivera")} {arrival}, sans frais.{armor}\n\n"
+                + $"<b>{news.chapter} volontaire{(several ? "s" : string.Empty)}</b> {(several ? "arriveront" : "arrivera")} {arrival}, sans frais.{experience}{armor}\n\n"
                 + "Ce soutien reste exceptionnel : pas plus d'une fois par mois. Pensez à recruter et à replier l'équipe quand un combat tourne mal.";
         }
     }

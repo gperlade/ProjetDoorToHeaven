@@ -9,8 +9,8 @@ namespace DoorToHeaven.Campaign
     /// </summary>
     public static class CampaignThreat
     {
-        public const int DefaultDaysPerLevel = 40;
-        public const int DefaultVictoriesPerLevel = 4;
+        public const int DefaultDaysPerLevel = 45;
+        public const int DefaultVictoriesPerLevel = 5;
 
         /// <summary>Niveau après ce nombre de jours et de victoires : +1 tous les daysPerLevel jours, +1 toutes les victoriesPerLevel victoires.</summary>
         public static int GetLevel(int days, int victories, int daysPerLevel = DefaultDaysPerLevel, int victoriesPerLevel = DefaultVictoriesPerLevel)

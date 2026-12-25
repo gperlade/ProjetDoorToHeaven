@@ -17,7 +17,7 @@ MonoBehaviour:
   item: {fileID: 0}
   quantity: 1
   description: La meilleure protection que la base sache fabriquer.
-  cost: 90000
+  cost: 45000
   naquadah: 4
   trinium: 14
   usedWeapon: {fileID: 0}

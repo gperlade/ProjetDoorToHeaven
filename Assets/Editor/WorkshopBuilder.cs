@@ -45,9 +45,9 @@ namespace DoorToHeaven.EditorTools
             GearData plates = GetOrCreate<GearData>(ItemsFolder, "Gear_TriniumPlates", asset =>
                 asset.Configure("Plaques de trinium", new SkillModifier(PerkType.Health, 2)));
             recipes.Add(Recipe("Recipe_TriniumVest", vest, 1, "Plus solide que le gilet tactique, sans être plus lourd.",
-                45000, 0, 8, null, 4, "Research_TriniumAlloys"));
+                20000, 0, 8, null, 4, "Research_TriniumAlloys"));
             recipes.Add(Recipe("Recipe_TriniumPlates", plates, 1, "Des plaques cousues dans l'uniforme. Elles prennent la place de la grenade.",
-                25000, 0, 5, null, 3, "Research_TriniumAlloys"));
+                12000, 0, 5, null, 3, "Research_TriniumAlloys"));
 
             // --- Grenades ---
             GrenadeData naquadahGrenade = GetOrCreate<GrenadeData>(ItemsFolder, "Grenade_Naquadah", asset =>
@@ -55,9 +55,9 @@ namespace DoorToHeaven.EditorTools
             GrenadeData stunGrenade = GetOrCreate<GrenadeData>(ItemsFolder, "Grenade_Stun", asset =>
                 asset.Configure("Grenade étourdissante", 0, 1, 10f, true, false));
             recipes.Add(Recipe("Recipe_NaquadahGrenade", naquadahGrenade, 2, "Une pincée de naquadah raffiné suffit à presque doubler la puissance de l'explosion.",
-                15000, 3, 0, null, 2, "Research_NaquadahExplosives"));
+                8000, 3, 0, null, 2, "Research_NaquadahExplosives"));
             recipes.Add(Recipe("Recipe_StunGrenade", stunGrenade, 2, "Copie des grenades des Goa'uld : tout le monde perd connaissance dans la zone, y compris vos soldats. Le bouclier personnel et les super-soldats y résistent.",
-                10000, 1, 1, null, 2, "Research_Zat"));
+                5000, 1, 1, null, 2, "Research_Zat"));
 
             // --- Armes ---
             WeaponData zat = Load<WeaponData>(WeaponsFolder, "Weapon_Zat");
@@ -96,19 +96,19 @@ namespace DoorToHeaven.EditorTools
                 asset.SetSuperSoldierBonus(5);
             });
             recipes.Add(Recipe("Recipe_Zat", zat, 1, "Une copie de l'arme de poing goa'uld : le premier tir assomme, le second neutralise.",
-                40000, 4, 1, null, 3, "Research_Zat"));
+                20000, 4, 1, null, 3, "Research_Zat"));
             recipes.Add(Recipe("Recipe_NaquadahAssaultRifle", assault, 1, "Les balles sont accélérées par une micro-charge de naquadah.",
-                70000, 5, 3, null, 5, "Research_NaquadahWeapons"));
+                35000, 5, 3, null, 5, "Research_NaquadahWeapons"));
             recipes.Add(Recipe("Recipe_NaquadahRifle", rifle, 1, "Plus simple que le fusil d'assaut, avec la même technologie.",
-                50000, 4, 2, null, 4, "Research_NaquadahWeapons"));
+                25000, 4, 2, null, 4, "Research_NaquadahWeapons"));
             recipes.Add(Recipe("Recipe_NaquadahSidearm", sidearm, 1, "Une arme de poing qui frappe enfin aussi fort qu'un fusil.",
-                30000, 3, 1, null, 3, "Research_NaquadahWeapons"));
+                15000, 3, 1, null, 3, "Research_NaquadahWeapons"));
             recipes.Add(Recipe("Recipe_EliteStaff", eliteStaff, 1, "Une lance jaffa démontée, rééquilibrée et chargée en naquadah raffiné.",
-                50000, 6, 3, staff, 5, "Research_NaquadahWeapons"));
+                25000, 6, 3, staff, 5, "Research_NaquadahWeapons"));
             recipes.Add(Recipe("Recipe_KullDisruptor", disruptor, 1, "Son onde coupe l'énergie qui anime les super-soldats. Contre les autres ennemis, un fusil ordinaire vaut mieux.",
-                80000, 8, 4, null, 6, "Research_SuperSoldier"));
+                40000, 8, 4, null, 6, "Research_SuperSoldier"));
             recipes.Add(Recipe("Recipe_ReinforcedArmor", reinforced, 1, "La meilleure protection que la base sache fabriquer.",
-                90000, 4, 14, null, 6, "Research_SuperSoldier"));
+                45000, 4, 14, null, 6, "Research_SuperSoldier"));
 
             // --- Accessoires vendus sur Terre ---
             GearData sight = GetOrCreate<GearData>(ItemsFolder, "Gear_LaserSight", asset =>

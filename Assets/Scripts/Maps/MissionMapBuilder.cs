@@ -767,7 +767,8 @@ namespace DoorToHeaven.Maps
             for (int wave = 0; wave < waveCount; wave++)
             {
                 var units = new List<Unit>();
-                var keys = new List<string>(ReinforcementRules.DrawWave(table, Plan.threatLevel, squadSize, random));
+                var keys = new List<string>(ReinforcementRules.DrawWave(table, Plan.threatLevel, squadSize, random,
+                    ReinforcementRules.GetMaxWaveSize(Plan.type, Plan.threatLevel)));
                 for (int extra = Plan.type == MissionType.BaseDefense ? BaseDefenseRules.GetExtraEnemies(Plan.threatLevel, wave, squadSize) : 0; extra > 0; extra--)
                 {
                     keys.Add(MapLayout.DefaultEnemyType); // étape 56 : l'attaque de la base est plus massive

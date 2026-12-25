@@ -79,7 +79,7 @@ namespace DoorToHeaven.Tests
         [UnityTest]
         public IEnumerator Elimination_IsNotWon_WhileAnAnnouncedWaveIsComing()
         {
-            yield return StartMission(MissionType.Elimination, 4243, 5);
+            yield return StartMission(MissionType.Elimination, 4243, 6);
             var reinforcements = Object.FindAnyObjectByType<ReinforcementController>();
             Assert.AreEqual(1, reinforcements.WaveCount);
             var awareness = Object.FindAnyObjectByType<EnemyAwareness>();

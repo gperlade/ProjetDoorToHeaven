@@ -17,7 +17,7 @@ MonoBehaviour:
   item: {fileID: 0}
   quantity: 1
   description: "Une lance jaffa d\xE9mont\xE9e, r\xE9\xE9quilibr\xE9e et charg\xE9e en naquadah raffin\xE9."
-  cost: 50000
+  cost: 25000
   naquadah: 6
   trinium: 3
   usedWeapon: {fileID: 11400000, guid: a8a34a45ab535d244b4b941982350d9b, type: 2}

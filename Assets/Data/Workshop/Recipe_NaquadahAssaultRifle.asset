@@ -17,7 +17,7 @@ MonoBehaviour:
   item: {fileID: 0}
   quantity: 1
   description: "Les balles sont acc\xE9l\xE9r\xE9es par une micro-charge de naquadah."
-  cost: 70000
+  cost: 35000
   naquadah: 5
   trinium: 3
   usedWeapon: {fileID: 0}

@@ -67,6 +67,30 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual(2, state.storyNews.Count);
         }
 
+        /// <summary>Étape 57 : plus la menace est haute, plus les volontaires ont d'expérience.</summary>
+        [Test]
+        public void Volunteers_AreMoreExperienced_WhenTheThreatRises()
+        {
+            Assert.AreEqual(0, CampaignSupport.GetVolunteerRank(1));
+            Assert.AreEqual(0, CampaignSupport.GetVolunteerRank(2));
+            Assert.AreEqual(1, CampaignSupport.GetVolunteerRank(3));
+            Assert.AreEqual(3, CampaignSupport.GetVolunteerRank(8));
+
+            var rules = new StoryRules(null, 8, 12, 20, 1, string.Empty, null, new SupportRules(4, 30, Armor, Recruitment, _ => 2));
+            CampaignState state = NewState(3);
+            Assert.AreEqual(1, CampaignSupport.Progress(state, 1, rules, new Random(1)));
+            StringAssert.Contains("C'est un soldat expérimenté : il arrive avec 2 promotions déjà gagnées.", StoryText.FormatNewsBody(state.storyNews.Single(), null, rules));
+
+            var arrived = new List<SoldierRecord>();
+            CampaignRecruitment.Progress(state, 3 * Day, arrived);
+            SoldierRecord volunteer = arrived.Single();
+            Assert.AreEqual(2, volunteer.rank);
+            var progression = AssetDatabase.LoadAssetAtPath<CampaignSettings>("Assets/Data/Campaign/CampaignSettings.asset").ProgressionRules;
+            CampaignResearch.TrainRecruit(state, volunteer, progression);
+            Assert.AreEqual(2, volunteer.rank);
+            Assert.AreEqual(progression.Thresholds[1], volunteer.xp, "l'expérience correspond au grade");
+        }
+
         [Test]
         public void Support_ComesWithTheRestOfTheTime_ButNotAfterTheEnd()
         {

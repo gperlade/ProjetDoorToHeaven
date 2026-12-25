@@ -60,6 +60,8 @@ namespace DoorToHeaven.Campaign
         [Header("Budget (bilan le 1er de chaque mois)")]
         [Tooltip("Financement mensuel à 100 % de confiance, en dollars.")]
         [SerializeField, Min(0)] private long baseFunding = 600000;
+        [Tooltip("Part du financement versée même si la confiance est plus basse, en pourcentage (étape 57). 0 : pas de minimum.")]
+        [SerializeField, Range(0, 100)] private int minFundingPercent = 40;
         [Tooltip("Confiance du gouvernement au début de la campagne, en pourcentage.")]
         [SerializeField, Range(0, 100)] private int startingConfidence = 60;
         [Tooltip("Confiance gagnée pour une mission réussie.")]
@@ -202,7 +204,8 @@ namespace DoorToHeaven.Campaign
 
         private SupportRules CreateSupportRules(int soldiers)
         {
-            return supportSoldiers <= 0 || soldiers <= 0 ? null : new SupportRules(soldiers, supportDelayDays, ArmoryCatalog.GetId(supportArmor), RecruitmentRules);
+            return supportSoldiers <= 0 || soldiers <= 0 ? null : new SupportRules(soldiers, supportDelayDays, ArmoryCatalog.GetId(supportArmor), RecruitmentRules,
+                state => CampaignSupport.GetVolunteerRank(CampaignThreat.GetLevel(state, this)));
         }
 
         private DistressRules CreateDistressRules()
@@ -344,7 +347,7 @@ namespace DoorToHeaven.Campaign
             {
                 DifficultyLevel difficulty = CurrentDifficulty;
                 return fundingRules ??= new FundingRules(DifficultyLevel.Scale(baseFunding, difficulty.fundingPercent), startingConfidence,
-                    victoryConfidence, defeatConfidence, deathConfidence, soldierPay, negativeReportsForDefeat, FindRoom);
+                    victoryConfidence, defeatConfidence, deathConfidence, soldierPay, negativeReportsForDefeat, FindRoom, minFundingPercent);
             }
         }
 

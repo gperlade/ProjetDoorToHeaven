@@ -17,7 +17,7 @@ MonoBehaviour:
   item: {fileID: 0}
   quantity: 1
   description: Une arme de poing qui frappe enfin aussi fort qu'un fusil.
-  cost: 30000
+  cost: 15000
   naquadah: 3
   trinium: 1
   usedWeapon: {fileID: 0}

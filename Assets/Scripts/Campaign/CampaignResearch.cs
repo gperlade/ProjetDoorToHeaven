@@ -382,10 +382,13 @@ namespace DoorToHeaven.Campaign
             }
         }
 
-        /// <summary>Recrue qui arrive : déjà au grade donné par l'instruction des recrues (il reste à choisir ses compétences).</summary>
+        /// <summary>
+        /// Recrue qui arrive : déjà au grade donné par l'instruction des recrues, ou au sien s'il est plus haut (volontaires expérimentés,
+        /// étape 57). Elle reçoit l'expérience de ce grade ; il reste à choisir ses compétences.
+        /// </summary>
         public static void TrainRecruit(CampaignState state, SoldierRecord soldier, ProgressionRules progression)
         {
-            int rank = state?.bonuses != null ? state.bonuses.recruitRank : 0;
+            int rank = Math.Max(state?.bonuses != null ? state.bonuses.recruitRank : 0, soldier != null ? soldier.rank : 0);
             if (soldier == null || progression == null || rank <= 0 || progression.Thresholds.Count == 0)
             {
                 return;

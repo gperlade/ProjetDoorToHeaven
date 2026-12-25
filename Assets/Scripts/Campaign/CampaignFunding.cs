@@ -9,7 +9,7 @@ namespace DoorToHeaven.Campaign
     public sealed class FundingRules
     {
         public FundingRules(long baseFunding, int startingConfidence, int victoryConfidence, int defeatConfidence, int deathConfidence,
-            long soldierPay, int negativeReportsForDefeat, Func<RoomType, RoomData> roomData)
+            long soldierPay, int negativeReportsForDefeat, Func<RoomType, RoomData> roomData, int minFundingPercent = 0)
         {
             BaseFunding = baseFunding;
             StartingConfidence = startingConfidence;
@@ -19,6 +19,7 @@ namespace DoorToHeaven.Campaign
             SoldierPay = soldierPay;
             NegativeReportsForDefeat = negativeReportsForDefeat;
             RoomData = roomData;
+            MinFundingPercent = Math.Clamp(minFundingPercent, 0, 100);
         }
 
         /// <summary>Financement mensuel à 100 % de confiance.</summary>
@@ -28,6 +29,11 @@ namespace DoorToHeaven.Campaign
         public int VictoryConfidence { get; }
         public int DefeatConfidence { get; }
         public int DeathConfidence { get; }
+        /// <summary>
+        /// Part du financement de base versée même si la confiance est plus basse (étape 57) : elle couvre à peu près l'entretien de la
+        /// base, pour qu'un mois de défaites ne condamne pas la partie.
+        /// </summary>
+        public int MinFundingPercent { get; }
         /// <summary>Solde mensuel d'un soldat vivant.</summary>
         public long SoldierPay { get; }
         /// <summary>Nombre de bilans négatifs d'affilée qui mettent fin à la campagne.</summary>
@@ -56,6 +62,8 @@ namespace DoorToHeaven.Campaign
         public int deaths;
         public int confidence;
         public long funding;
+        /// <summary>Part du financement de base versée, si le minimum garanti a joué (étape 57 ; 0 : c'est la confiance).</summary>
+        public int guaranteedPercent;
         public List<UpkeepLine> upkeep = new List<UpkeepLine>();
         public int soldiers;
         public long pay;
@@ -84,7 +92,8 @@ namespace DoorToHeaven.Campaign
     /// <summary>
     /// Budget de la campagne (validé le 2026-12-22), sans Unity (testé automatiquement) :
     /// - le 1er de chaque mois, bilan : financement = financement de base × confiance du gouvernement,
-    ///   moins l'entretien des salles construites et la solde des soldats vivants ;
+    ///   moins l'entretien des salles construites et la solde des soldats vivants
+    ///   (la part versée ne descend jamais sous un minimum garanti, étape 57) ;
     /// - la confiance (0 à 100 %) monte avec les victoires, baisse avec les défaites et les soldats perdus ;
     /// - le budget peut devenir négatif (les constructions sont alors bloquées) ; plusieurs bilans négatifs
     ///   d'affilée (2 par défaut) mettent fin à la campagne.
@@ -155,7 +164,8 @@ namespace DoorToHeaven.Campaign
                 defeats = state.periodDefeats,
                 deaths = state.periodDeaths,
                 confidence = state.confidence,
-                funding = rules.BaseFunding * Math.Clamp(state.confidence, 0, 100) / 100,
+                funding = rules.BaseFunding * Math.Max(rules.MinFundingPercent, Math.Clamp(state.confidence, 0, 100)) / 100,
+                guaranteedPercent = state.confidence < rules.MinFundingPercent ? rules.MinFundingPercent : 0,
                 soldiers = state.LivingSoldierCount,
                 budgetBefore = state.budget
             };
@@ -252,7 +262,8 @@ namespace DoorToHeaven.Campaign
                 .Append(Plural(report.defeats, "défaite", "défaites")).Append(", ")
                 .Append(Plural(report.deaths, "soldat perdu", "soldats perdus")).Append('\n');
             builder.Append($"Confiance du gouvernement : {report.confidence} %\n\n");
-            builder.Append($"Financement ({report.confidence} % du financement de base) : +{CampaignRules.FormatBudget(report.funding)}\n");
+            string share = report.guaranteedPercent > 0 ? $"minimum garanti : {report.guaranteedPercent} %" : $"{report.confidence} %";
+            builder.Append($"Financement ({share} du financement de base) : +{CampaignRules.FormatBudget(report.funding)}\n");
             builder.Append($"Entretien des salles : −{CampaignRules.FormatBudget(report.UpkeepTotal)}\n");
             foreach (UpkeepLine line in report.upkeep)
             {

@@ -17,7 +17,7 @@ MonoBehaviour:
   item: {fileID: 0}
   quantity: 1
   description: "Plus solide que le gilet tactique, sans \xEAtre plus lourd."
-  cost: 45000
+  cost: 20000
   naquadah: 0
   trinium: 8
   usedWeapon: {fileID: 0}

@@ -17,7 +17,7 @@ MonoBehaviour:
   item: {fileID: 11400000, guid: 70af39004ef272143923b20591862d79, type: 2}
   quantity: 2
   description: "Une pinc\xE9e de naquadah raffin\xE9 suffit \xE0 presque doubler la puissance de l'explosion."
-  cost: 15000
+  cost: 8000
   naquadah: 3
   trinium: 0
   usedWeapon: {fileID: 0}

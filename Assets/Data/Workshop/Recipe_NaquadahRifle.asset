@@ -17,7 +17,7 @@ MonoBehaviour:
   item: {fileID: 0}
   quantity: 1
   description: "Plus simple que le fusil d'assaut, avec la m\xEAme technologie."
-  cost: 50000
+  cost: 25000
   naquadah: 4
   trinium: 2
   usedWeapon: {fileID: 0}

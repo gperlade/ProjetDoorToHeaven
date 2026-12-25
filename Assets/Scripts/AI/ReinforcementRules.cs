@@ -16,7 +16,7 @@ namespace DoorToHeaven.AI
         /// <summary>Niveau de menace à partir duquel une mission à objectif a des renforts.</summary>
         public const int ObjectiveMinLevel = 2;
         /// <summary>Niveau de menace à partir duquel une élimination a des renforts, et une mission à objectif une seconde vague.</summary>
-        public const int HeavyMinLevel = 5;
+        public const int HeavyMinLevel = 6;
         /// <summary>Distance recherchée entre les anneaux et le soldat le plus proche, en cases.</summary>
         public const float IdealDistance = 10f;
         /// <summary>Distance minimale entre les anneaux et le soldat le plus proche, en cases.</summary>
@@ -45,11 +45,23 @@ namespace DoorToHeaven.AI
             return clamped >= HeavyMinLevel ? 2 : clamped >= ObjectiveMinLevel ? 1 : 0;
         }
 
+        /// <summary>Jusqu'à ce niveau, une vague de renforts n'a pas plus de 2 ennemis (étape 57 : le niveau 3 était un mur).</summary>
+        public const int SmallWaveMaxLevel = 5;
+
+        /// <summary>
+        /// Ennemis d'une vague au plus. Les défenses gardent leurs vagues entières : tous leurs ennemis arrivent ainsi.
+        /// </summary>
+        public static int GetMaxWaveSize(MissionType type, int level)
+        {
+            bool isDefense = type == MissionType.Defense || type == MissionType.BaseDefense;
+            return !isDefense && EnemyForceRules.ClampLevel(level) <= SmallWaveMaxLevel ? 2 : int.MaxValue;
+        }
+
         /// <summary>
         /// Ennemis d'une vague : un groupe dispersé possible à ce niveau, sans les groupes uniques.
-        /// Une petite escouade (2 soldats ou moins) n'affronte que 2 ennemis par vague.
+        /// Une petite escouade (2 soldats ou moins) n'affronte que 2 ennemis par vague. maxSize : voir GetMaxWaveSize.
         /// </summary>
-        public static string[] DrawWave(EnemyForceTable table, int level, int squadSize, MapRandom random)
+        public static string[] DrawWave(EnemyForceTable table, int level, int squadSize, MapRandom random, int maxSize = int.MaxValue)
         {
             var possible = new List<EnemyForceGroup>();
             int total = 0;
@@ -72,9 +84,10 @@ namespace DoorToHeaven.AI
                     break;
                 }
             }
-            if (squadSize <= 2 && members.Length > 2)
+            int most = squadSize <= 2 ? Math.Min(2, maxSize) : maxSize;
+            if (members.Length > most)
             {
-                Array.Resize(ref members, 2);
+                Array.Resize(ref members, most);
             }
             return members;
         }

@@ -25,6 +25,8 @@ namespace DoorToHeaven.Campaign
         public string formerGod;
         public int totalHours;
         public int hoursRemaining;
+        /// <summary>Grade déjà gagné à l'arrivée (volontaires expérimentés du commandement, étape 57).</summary>
+        public int rank;
     }
 
     /// <summary>Résultat de la vérification d'un recrutement : OK, ou la raison du refus.</summary>
@@ -180,7 +182,7 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>Volontaires envoyés par le commandement (étape 50) : gratuits, avec le délai d'arrivée habituel. Retourne leur nombre.</summary>
-        internal static int SendVolunteers(CampaignState state, int count, RecruitmentRules rules, Random random)
+        internal static int SendVolunteers(CampaignState state, int count, RecruitmentRules rules, Random random, int rank = 0)
         {
             if (state == null || rules == null || rules.ClassIds.Count == 0)
             {
@@ -189,7 +191,7 @@ namespace DoorToHeaven.Campaign
             HashSet<string> taken = CollectNames(state);
             for (int i = 0; i < count; i++)
             {
-                AddRecruit(state, DrawCandidate(rules, taken, random), rules.ArrivalHours);
+                AddRecruit(state, DrawCandidate(rules, taken, random), rules.ArrivalHours, rank);
             }
             return Math.Max(0, count);
         }
@@ -237,11 +239,11 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>Le candidat part pour la base ; avec un délai nul, il devient soldat tout de suite.</summary>
-        private static void AddRecruit(CampaignState state, RecruitCandidate candidate, int arrivalHours)
+        private static void AddRecruit(CampaignState state, RecruitCandidate candidate, int arrivalHours, int rank = 0)
         {
             if (arrivalHours <= 0)
             {
-                CampaignRules.AddSoldier(state, candidate.name, candidate.classId, candidate.nationality, candidate.formerGod);
+                CampaignRules.AddSoldier(state, candidate.name, candidate.classId, candidate.nationality, candidate.formerGod).rank = rank;
                 return;
             }
             state.incomingRecruits ??= new List<IncomingRecruit>();
@@ -252,7 +254,8 @@ namespace DoorToHeaven.Campaign
                 nationality = candidate.nationality,
                 formerGod = candidate.formerGod,
                 totalHours = arrivalHours,
-                hoursRemaining = arrivalHours
+                hoursRemaining = arrivalHours,
+                rank = rank
             });
         }
 
@@ -272,6 +275,7 @@ namespace DoorToHeaven.Campaign
                     continue;
                 }
                 SoldierRecord soldier = CampaignRules.AddSoldier(state, recruit.name, recruit.classId, recruit.nationality, recruit.formerGod);
+                soldier.rank = recruit.rank; // son expérience suit dans CampaignResearch.TrainRecruit
                 arrived?.Add(soldier);
                 state.incomingRecruits.RemoveAt(i);
                 i--;

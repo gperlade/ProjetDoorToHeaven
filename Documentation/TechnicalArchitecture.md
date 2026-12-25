@@ -945,6 +945,14 @@ Principe : la carte et les personnages sont reconstruits à l'identique par le n
 - **Numéros à ne jamais changer** (sauvegardés) : `MissionType.BaseDefense` = 5, `StoryNewsType.BaseWarning` = 5 et `BaseAttack` = 6, `CampaignLossReason.BaseLost` = 2.
 - **Tests** : `BaseDefenseTests` et `BaseAttackTests` (EditMode, 8 et 8), `BaseDefensePlayModeTests` et `BaseAttackPlayModeTests` (PlayMode, 3 et 2).
 
+### Étape 57 : deuxième équilibrage de la campagne
+
+- **`CampaignFunding`** : `FundingRules.MinFundingPercent` (réglage `minFundingPercent` de `CampaignSettings`). Le bilan garde `guaranteedPercent`, pour afficher « minimum garanti » seulement quand il a joué.
+- **`CampaignSupport.GetVolunteerRank`** : grade des volontaires selon le niveau de menace. `SupportRules.VolunteerRank` est une fonction donnée par `CampaignSettings` : les règles du renfort ne connaissent pas le calcul de la menace.
+- **`IncomingRecruit.rank`** : sauvegardé avec la recrue en route. À l'arrivée, `CampaignResearch.TrainRecruit` prend le plus haut des deux grades (volontaire ou instruction des recrues) et donne l'expérience correspondante.
+- **`ReinforcementRules.GetMaxWaveSize`** : taille maximale d'une vague selon le type et le niveau ; `HeavyMinLevel` passe à 6.
+- **Tests** : nouveaux cas dans `FundingTests`, `SupportTests` et `ReinforcementTests` ; valeurs de menace mises à jour dans `EnemyForceTests`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

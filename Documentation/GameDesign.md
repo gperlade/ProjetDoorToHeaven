@@ -244,7 +244,7 @@ Une posture dépense tous les points restants et dure jusqu'au début du tour en
 
 Décidé par le développeur, sur le modèle des renforts de XCOM 2 (signalés un tour à l'avance) et des anneaux de la série. Le but : garder de la tension sur le chemin du retour.
 
-| Type de mission | Déclenchement | Niveau 1 | Niveaux 2 à 4 | Niveaux 5 à 8 |
+| Type de mission | Déclenchement | Niveau 1 | Niveaux 2 à 5 | Niveaux 6 à 8 |
 |---|---|---|---|---|
 | Récupération, sauvetage, sabotage | l'objectif est atteint (artefact pris, prisonnier libéré, charge posée) | aucune vague | 1 vague | 2 vagues |
 | Élimination | un premier groupe passe en alerte | aucune | aucune | 1 vague |
@@ -252,7 +252,7 @@ Décidé par le développeur, sur le modèle des renforts de XCOM 2 (signalés u
 - **Avertissement** : au tour ennemi qui suit le déclenchement, des cercles dorés s'allument au sol et la caméra les montre : « ANNEAUX DE TRANSPORT : renforts ennemis au prochain tour ». Le panneau OBJECTIF le rappelle en rouge. Le joueur a un tour complet pour partir ou se placer en vigilance.
 - **Arrivée** : au tour ennemi d'après, les anneaux montent, un éclair, et les ennemis apparaissent. Ils courent se mettre à couvert (déplacement gratuit de 4 cases ; les soldats en vigilance peuvent tirer) mais n'attaquent qu'à partir du tour suivant. Ils connaissent la position de l'escouade.
 - **Seconde vague** : un tour de répit après l'arrivée de la première, puis un nouvel avertissement.
-- **Composition** : un groupe dispersé possible à ce niveau de menace (voir « Difficulté selon la campagne »), sans les groupes uniques. 2 ennemis au plus contre une escouade de 1 ou 2 soldats.
+- **Composition** : un groupe dispersé possible à ce niveau de menace (voir « Difficulté selon la campagne »), sans les groupes uniques. 2 ennemis au plus jusqu'au niveau 5 (étape 57), et toujours contre une escouade de 1 ou 2 soldats.
 - **Place des anneaux** : un carré libre de 3 × 3 cases, plat et à ciel ouvert, à 6 cases au moins des soldats (10 si possible) et à 5 cases au moins de la zone d'arrivée, plutôt du côté de la porte. S'il n'y en a aucun, la vague est annulée.
 - **Fin de mission** : une vague annoncée compte parmi les ennemis à vaincre. Une vague pas encore annoncée ne compte pas : tout éliminer avant l'avertissement termine la mission comme d'habitude.
 - Le niveau de menace n'est toujours pas montré au joueur. Carte de test : pas de renforts.
@@ -642,7 +642,7 @@ Vision d'ensemble et étapes : DevelopmentPlan.md, Phase 8.
 ### Budget (validé le 2026-12-22)
 
 - Bilan le **1er de chaque mois** (comme XCOM), pour le mois écoulé. Premier bilan le 1er février 2027.
-- **Confiance du gouvernement** (0 à 100 %, 60 % au départ) : financement du mois = financement de base × confiance. Elle monte avec les victoires (+5), baisse avec les défaites (−10) et chaque soldat perdu (−3). Elle change dès la fin de la mission.
+- **Confiance du gouvernement** (0 à 100 %, 60 % au départ) : financement du mois = financement de base × confiance, avec un **minimum garanti de 40 %** (étape 57). Elle monte avec les victoires (+5), baisse avec les défaites (−10) et chaque soldat perdu (−3). Elle change dès la fin de la mission.
 - **Dépenses** du bilan : entretien de chaque salle construite (même désactivée ; une salle en chantier ne coûte rien) et solde de chaque soldat vivant.
 - **Fenêtre « BILAN MENSUEL »** : missions du mois, confiance, financement, entretien détaillé par type de salle, solde des soldats, bilan du mois (vert ou rouge), budget avant → après. Le temps se met en pause et reste arrêté tant qu'elle n'est pas fermée (CONTINUER). Un bilan tombé pendant une mission s'affiche au retour à la base.
 - **Budget négatif** : permis, mais plus rien ne se construit (budget insuffisant). Le budget s'affiche en rouge et le bilan prévient. **Deux bilans négatifs d'affilée** : le gouvernement met fin au programme, la campagne est perdue (depuis l'étape 48, l'invasion peut aussi la faire perdre ; fenêtre « CAMPAGNE PERDUE », retour au menu principal ; la sauvegarde perdue rouvre cette fenêtre). Un bilan positif remet le compte à zéro.
@@ -654,6 +654,7 @@ Vision d'ensemble et étapes : DevelopmentPlan.md, Phase 8.
 |---|---|
 | Financement de base (à 100 % de confiance) | 600 000 $ par mois |
 | Confiance de départ | 60 % (soit 360 000 $) |
+| Minimum garanti (étape 57) | 40 % du financement de base (soit 240 000 $) |
 | Victoire / défaite / soldat perdu | +5 / −10 / −3 points de confiance |
 | Solde d'un soldat | 5 000 $ par mois |
 | Entretien : caserne, armurerie | 10 000 $ par mois chacune |
@@ -1046,17 +1047,19 @@ L'arme étudiée est démontée : elle quitte le stock. La liste du laboratoire 
 
 | Objet | Effet | Prix | Durée |
 |---|---|---|---|
-| Gilet au trinium | 2 points d'armure | 45 000 $, 8 trinium | 4 j |
-| Plaques de trinium (accessoire) | +2 PV | 25 000 $, 5 trinium | 3 j |
-| 2 × Grenade au naquadah | 5 dégâts, zone 3 × 3 | 15 000 $, 3 naquadah | 2 j |
-| 2 × Grenade étourdissante | assomme, zone 3 × 3 | 10 000 $, 1 naquadah, 1 trinium | 2 j |
-| Zat'nik'tel | comme ceux des gardes | 40 000 $, 4 naquadah, 1 trinium | 3 j |
-| Fusil d'assaut au naquadah | 4–6 dégâts | 70 000 $, 5 naquadah, 3 trinium | 5 j |
-| Fusil au naquadah | 3–5 dégâts | 50 000 $, 4 naquadah, 2 trinium | 4 j |
-| Pistolet au naquadah | 3–4 dégâts | 30 000 $, 3 naquadah, 1 trinium | 3 j |
-| Lance améliorée | 5–7 dégâts, visée −5 | 50 000 $, 6 naquadah, 3 trinium, 1 lance du stock | 5 j |
-| Perturbateur | 2–4 dégâts, **+5 contre un super-soldat**, destructeur d'armure | 80 000 $, 8 naquadah, 4 trinium | 6 j |
-| Armure renforcée | 3 points d'armure | 90 000 $, 4 naquadah, 14 trinium | 6 j |
+| Gilet au trinium | 2 points d'armure | 20 000 $, 8 trinium | 4 j |
+| Plaques de trinium (accessoire) | +2 PV | 12 000 $, 5 trinium | 3 j |
+| 2 × Grenade au naquadah | 5 dégâts, zone 3 × 3 | 8 000 $, 3 naquadah | 2 j |
+| 2 × Grenade étourdissante | assomme, zone 3 × 3 | 5 000 $, 1 naquadah, 1 trinium | 2 j |
+| Zat'nik'tel | comme ceux des gardes | 20 000 $, 4 naquadah, 1 trinium | 3 j |
+| Fusil d'assaut au naquadah | 4–6 dégâts | 35 000 $, 5 naquadah, 3 trinium | 5 j |
+| Fusil au naquadah | 3–5 dégâts | 25 000 $, 4 naquadah, 2 trinium | 4 j |
+| Pistolet au naquadah | 3–4 dégâts | 15 000 $, 3 naquadah, 1 trinium | 3 j |
+| Lance améliorée | 5–7 dégâts, visée −5 | 25 000 $, 6 naquadah, 3 trinium, 1 lance du stock | 5 j |
+| Perturbateur | 2–4 dégâts, **+5 contre un super-soldat**, destructeur d'armure | 40 000 $, 8 naquadah, 4 trinium | 6 j |
+| Armure renforcée | 3 points d'armure | 45 000 $, 4 naquadah, 14 trinium | 6 j |
+
+Prix en dollars divisés environ par deux à l'étape 57 ; matériaux et durées inchangés.
 
 **Règles en mission**
 
@@ -1439,7 +1442,7 @@ Tout se règle dans `Assets/Data/Campaign/CampaignSettings.asset`, partie « Att
 
 Choix du Game Director (2026-12-24) : la difficulté suit la progression de la campagne, et le choix d'ennemis s'élargit au fur et à mesure. Elle n'est pas montrée au joueur. Le détail ci-dessous a été décidé par le développeur, sur le modèle du « force level » de XCOM 2.
 
-- **Niveau de menace** de 1 à 8. Il monte de 1 tous les 40 jours et de 1 toutes les 4 missions gagnées (les deux progrès s'ajoutent : 10 jours et 3 victoires comptent ensemble pour un niveau). Avant l'étape 50 : 30 jours et 3 missions. Une défaite ne le change pas. Il est fixé au départ de la mission : « Recommencer la mission » redonne les mêmes ennemis.
+- **Niveau de menace** de 1 à 8. Il monte de 1 tous les 45 jours et de 1 toutes les 5 missions gagnées (les deux progrès s'ajoutent : 18 jours et 3 victoires comptent ensemble pour un niveau). Avant l'étape 50 : 30 jours et 3 missions ; avant l'étape 57 : 40 jours et 4 missions. Une défaite ne le change pas. Il est fixé au départ de la mission : « Recommencer la mission » redonne les mêmes ennemis.
 - Il décide des groupes d'ennemis possibles et de leur nombre, pas de la carte.
 
 | Niveau | Nouveaux ennemis | Groupes | Ennemis en moyenne |
@@ -1463,7 +1466,7 @@ Choix du Game Director (2026-12-24) : la difficulté suit la progression de la c
 Un robot de test, gardé hors du projet, a joué des missions et des campagnes entières pour mesurer la difficulté. Il joue prudemment, mais sans compétences et sans repli : un joueur fait mieux que lui.
 
 - **Constat** : les niveaux de menace 1 à 3 étaient bien réglés (environ 9 missions gagnées sur 10), puis le niveau 4 arrivait dès le jour 25 à 30, avec des soldats encore débutants. Le robot perdait alors équipe sur équipe, puis la campagne. Avec les nouvelles valeurs, une campagne d'essai compte 12 victoires et 2 défaites au jour 56, niveau 5 atteint.
-- **Menace plus lente** : 40 jours et 4 victoires par niveau, 4e groupe d'ennemis à partir du niveau 5 (tableau ci-dessus).
+- **Menace plus lente** : 40 jours et 4 victoires par niveau (45 et 5 depuis l'étape 57), 4e groupe d'ennemis à partir du niveau 5 (tableau ci-dessus).
 - **Renfort du commandement** : s'il reste moins de 4 soldats en vie (blessés et recrues en route compris), des volontaires gratuits partent pour la base et la ramènent à 4. Ils arrivent dans le délai habituel (3 jours) avec l'arme de leur classe, et un gilet tactique par volontaire est ajouté au stock. Une fenêtre l'annonce. Au plus une fois tous les 30 jours.
 - Réglages : `CampaignSettings`, rubriques « Difficulté » et « Renfort du commandement ».
 
@@ -1475,7 +1478,7 @@ Comme dans XCOM 2, quatre difficultés au choix dans la fenêtre NOUVELLE CAMPAG
 |---|---|---|---|---|
 | Budget de départ | 1 200 000 $ | 1 000 000 $ | 900 000 $ | 800 000 $ |
 | Financement mensuel | +15 % | normal | −10 % | −15 % |
-| Un niveau de menace tous les | 52 jours, 5 victoires | 40 jours, 4 victoires | 32 jours, 3 victoires | 26 jours, 3 victoires |
+| Un niveau de menace tous les | 59 jours, 7 victoires | 45 jours, 5 victoires | 36 jours, 4 victoires | 29 jours, 3 victoires |
 | Un cran d'invasion tous les | 10 jours | 8 jours | 7 jours | 6 jours |
 | Visée des ennemis | −10 | normale | +5 | +10 |
 | Points de vie des ennemis | −1 | normaux | normaux | +1 |
@@ -1483,6 +1486,19 @@ Comme dans XCOM 2, quatre difficultés au choix dans la fenêtre NOUVELLE CAMPAG
 
 - Essai avec le robot de test : en Recrue, 12 missions gagnées sur 12 et 3 morts en 47 jours ; en Légende, campagne perdue au jour 86 (3 victoires, 3 défaites, 14 morts).
 - Réglages : `CampaignSettings`, rubrique « Difficultés proposées ».
+
+### Deuxième équilibrage de la campagne (étape 57, mis en place le 2026-12-25 ; à valider)
+
+Le robot de test a joué des campagnes entières, jusqu'à la fin. Il joue moins bien qu'un joueur : il reste souvent à découvert et ne contourne pas les couvertures. Ses chiffres servent à comparer un réglage à un autre, pas à prédire vos résultats.
+
+- **Constat** : toutes ses campagnes se terminaient faute d'argent, entre les jours 59 et 151. Une ou deux équipes perdues faisaient chuter la confiance, le financement ne couvrait plus l'entretien de la base, et la partie était condamnée longtemps avant de se terminer.
+- **Minimum garanti** : le gouvernement verse toujours au moins 40 % du financement de base. Le bilan mensuel l'indique : « minimum garanti : 40 % du financement de base ». La confiance, elle, ne remonte pas toute seule.
+- **Volontaires expérimentés** : le renfort du commandement suit la menace. Débutants aux niveaux 1 et 2, une promotion aux niveaux 3 et 4, deux aux niveaux 5 et 6, trois ensuite. Leurs compétences restent à choisir.
+- **Renforts ennemis plus petits** : 2 ennemis par vague jusqu'au niveau 5, et la seconde vague à partir du niveau 6. Les missions de défense ne changent pas.
+- **Menace un peu plus lente** : 45 jours et 5 victoires par niveau.
+- **Atelier moins cher** : prix en dollars divisés environ par deux. Le robot finissait avec beaucoup de naquadah et pas assez d'argent pour s'en servir.
+- **Résultat** : dans les dernières campagnes d'essai, plus aucune défaite faute d'argent. Le robot perd maintenant par l'invasion, autour du jour 150, ou parce que la base tombe.
+- Réglages : `CampaignSettings` (« Min Funding Percent », jours et victoires par niveau), fiches `Assets/Data/Workshop`.
 
 ## Interface
 

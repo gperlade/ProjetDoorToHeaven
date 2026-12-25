@@ -51,8 +51,8 @@ namespace DoorToHeaven.Tests
             return data;
         }
 
-        private FundingRules Rules(long baseFunding = 600000) =>
-            new FundingRules(baseFunding, 60, 5, -10, -3, 5000, 2, type => catalog[type]);
+        private FundingRules Rules(long baseFunding = 600000, int minFunding = 0) =>
+            new FundingRules(baseFunding, 60, 5, -10, -3, 5000, 2, type => catalog[type], minFunding);
 
         private static CampaignState NewState(long budget, FundingRules rules)
         {
@@ -130,6 +130,30 @@ namespace DoorToHeaven.Tests
                 CampaignFunding.RecordMission(state, true, 0, rules);
             }
             Assert.AreEqual(100, state.confidence, "La confiance ne dépasse pas 100 %.");
+        }
+
+        /// <summary>Étape 57 : après un mois de défaites, le gouvernement verse quand même un minimum.</summary>
+        [Test]
+        public void LowConfidence_StillGivesTheGuaranteedFunding()
+        {
+            FundingRules rules = Rules(minFunding: 40);
+            CampaignState state = NewState(1000000, rules);
+            state.confidence = 12;
+            AdvanceDays(state, 31, rules);
+
+            FundingReport report = state.pendingReports[0];
+            Assert.AreEqual(240000, report.funding, "40 % de 600 000 $.");
+            Assert.AreEqual(12, state.confidence, "Le minimum ne remonte pas la confiance.");
+            StringAssert.Contains("Confiance du gouvernement : 12 %", CampaignFunding.FormatReport(report, null, 2));
+            StringAssert.Contains("Financement (minimum garanti : 40 % du financement de base)", CampaignFunding.FormatReport(report, null, 2));
+
+            state.confidence = 40;
+            AdvanceDays(state, 28, rules);
+            Assert.AreEqual(240000, state.pendingReports[1].funding);
+            StringAssert.Contains("Financement (40 % du financement de base)", CampaignFunding.FormatReport(state.pendingReports[1], null, 2));
+
+            var settings = UnityEditor.AssetDatabase.LoadAssetAtPath<CampaignSettings>("Assets/Data/Campaign/CampaignSettings.asset");
+            Assert.AreEqual(40, settings.FundingRules.MinFundingPercent);
         }
 
         [Test]

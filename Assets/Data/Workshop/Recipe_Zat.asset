@@ -17,7 +17,7 @@ MonoBehaviour:
   item: {fileID: 0}
   quantity: 1
   description: 'Une copie de l''arme de poing goa''uld : le premier tir assomme, le second neutralise.'
-  cost: 40000
+  cost: 20000
   naquadah: 4
   trinium: 1
   usedWeapon: {fileID: 0}

@@ -17,7 +17,7 @@ MonoBehaviour:
   item: {fileID: 0}
   quantity: 1
   description: "Son onde coupe l'\xE9nergie qui anime les super-soldats. Contre les autres ennemis, un fusil ordinaire vaut mieux."
-  cost: 80000
+  cost: 40000
   naquadah: 8
   trinium: 4
   usedWeapon: {fileID: 0}

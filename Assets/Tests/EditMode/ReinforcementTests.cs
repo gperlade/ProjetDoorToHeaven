@@ -16,10 +16,11 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual(0, ReinforcementRules.GetWaveCount(MissionType.Recovery, 1));
             Assert.AreEqual(1, ReinforcementRules.GetWaveCount(MissionType.Recovery, 2));
             Assert.AreEqual(1, ReinforcementRules.GetWaveCount(MissionType.Sabotage, 4));
-            Assert.AreEqual(2, ReinforcementRules.GetWaveCount(MissionType.Rescue, 5));
+            Assert.AreEqual(1, ReinforcementRules.GetWaveCount(MissionType.Rescue, 5));
+            Assert.AreEqual(2, ReinforcementRules.GetWaveCount(MissionType.Rescue, 6));
             Assert.AreEqual(2, ReinforcementRules.GetWaveCount(MissionType.Rescue, 99));
-            Assert.AreEqual(0, ReinforcementRules.GetWaveCount(MissionType.Elimination, 4));
-            Assert.AreEqual(1, ReinforcementRules.GetWaveCount(MissionType.Elimination, 5));
+            Assert.AreEqual(0, ReinforcementRules.GetWaveCount(MissionType.Elimination, 5));
+            Assert.AreEqual(1, ReinforcementRules.GetWaveCount(MissionType.Elimination, 6));
         }
 
         [Test]
@@ -42,6 +43,26 @@ namespace DoorToHeaven.Tests
                     Assert.LessOrEqual(ReinforcementRules.DrawWave(table, level, 2, new MapRandom(seed)).Length, 2);
                 }
             }
+        }
+
+        /// <summary>Étape 57 : jusqu'au niveau 5, une vague de renforts n'a pas plus de deux ennemis, sauf dans les défenses.</summary>
+        [Test]
+        public void Wave_IsSmallUntilLevel5_ExceptInDefenses()
+        {
+            Assert.AreEqual(2, ReinforcementRules.GetMaxWaveSize(MissionType.Recovery, 5));
+            Assert.AreEqual(int.MaxValue, ReinforcementRules.GetMaxWaveSize(MissionType.Recovery, 6));
+            Assert.AreEqual(int.MaxValue, ReinforcementRules.GetMaxWaveSize(MissionType.Defense, 2));
+            Assert.AreEqual(int.MaxValue, ReinforcementRules.GetMaxWaveSize(MissionType.BaseDefense, 2));
+
+            EnemyForceTable table = EnemyForceTable.CreateDefault();
+            int largest = 0;
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                int max = ReinforcementRules.GetMaxWaveSize(MissionType.Sabotage, 5);
+                Assert.LessOrEqual(ReinforcementRules.DrawWave(table, 5, 4, new MapRandom(seed), max).Length, 2);
+                largest = Mathf.Max(largest, ReinforcementRules.DrawWave(table, 5, 4, new MapRandom(seed)).Length);
+            }
+            Assert.Greater(largest, 2, "sans la limite, des vagues plus grosses existent à ce niveau");
         }
 
         [Test]

@@ -103,8 +103,14 @@ namespace DoorToHeaven.UI
                     options => options.frameLimit > 0 ? options.frameLimit.ToString() : "Aucune",
                     (options, direction) => options.frameLimit = StepInList(GameOptions.FrameLimits, options.frameLimit, direction)),
 
-                Percent(OptionTab.Sound, "Volume général", "Le jeu n'a pas encore de sons : ce réglage servira dès qu'il y en aura.", 0, 100,
-                    options => options.masterVolume, (options, value) => options.masterVolume = value)
+                Percent(OptionTab.Sound, "Volume général", "Tous les sons du jeu.", 0, 100,
+                    options => options.masterVolume, (options, value) => options.masterVolume = value),
+                Percent(OptionTab.Sound, "Effets", "Tirs, explosions, pas, porte des étoiles.", 0, 100,
+                    options => options.effectsVolume, (options, value) => options.effectsVolume = value),
+                Percent(OptionTab.Sound, "Interface", "Boutons et annonces.", 0, 100,
+                    options => options.interfaceVolume, (options, value) => options.interfaceVolume = value),
+                Percent(OptionTab.Sound, "Ambiance", "Vent, forêt, bruit de fond de la base.", 0, 100,
+                    options => options.ambienceVolume, (options, value) => options.ambienceVolume = value)
             };
         }
 

@@ -1,0 +1,614 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a310db7c4e1e9d4fb40df06c5aa6465, type: 3}
+  m_Name: SoundCatalog
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Audio.SoundCatalog
+  entries:
+  - id: 1
+    channel: 1
+    clips:
+    - {fileID: 8300000, guid: 4105cf4045f16934c8c559d546fc10a6, type: 3}
+    volume: 0.35
+    pitch: 1
+    pitchVariation: 0.03
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 2
+    channel: 1
+    clips:
+    - {fileID: 8300000, guid: 8dcdb50f9ca936b40be24d79cae5b9c2, type: 3}
+    volume: 0.3
+    pitch: 1
+    pitchVariation: 0
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 3
+    channel: 1
+    clips:
+    - {fileID: 8300000, guid: ff86a7f66a9dfa74c928db8ac31fd266, type: 3}
+    volume: 0.14
+    pitch: 1
+    pitchVariation: 0
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 4
+    channel: 1
+    clips:
+    - {fileID: 8300000, guid: 6ef31cb0e2f97874aaff6ff1b22c8d24, type: 3}
+    volume: 0.16
+    pitch: 1
+    pitchVariation: 0
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.4
+  - id: 10
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: 5c79578bd2a1bf249b319b5ddc583f3a, type: 3}
+    volume: 0.25
+    pitch: 0.8
+    pitchVariation: 0.04
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 11
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: cf5a25acc93a6bd40adbe65610323641, type: 3}
+    - {fileID: 8300000, guid: 35da40b8d325bed45be4662e6c0cc7a9, type: 3}
+    volume: 0.55
+    pitch: 0.85
+    pitchVariation: 0
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 1
+    minimumInterval: 0.05
+  - id: 12
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: ceef0aa2b375dcf49b9a043bb1e296fe, type: 3}
+    - {fileID: 8300000, guid: a7bcb6408203e96428e057ddc03e2da6, type: 3}
+    - {fileID: 8300000, guid: 1bd5deae702e9704a810969d2db19498, type: 3}
+    volume: 0.6
+    pitch: 0.9
+    pitchVariation: 0
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 1
+    minimumInterval: 0.05
+  - id: 13
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: ceef0aa2b375dcf49b9a043bb1e296fe, type: 3}
+    - {fileID: 8300000, guid: a7bcb6408203e96428e057ddc03e2da6, type: 3}
+    - {fileID: 8300000, guid: 1bd5deae702e9704a810969d2db19498, type: 3}
+    volume: 0.45
+    pitch: 0.9
+    pitchVariation: 0
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 1
+    minimumInterval: 0.05
+  - id: 20
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: 71c6d1b9384c1e1409538e79a8c38998, type: 3}
+    - {fileID: 8300000, guid: 85083c26fed93f14c8097d839290d037, type: 3}
+    volume: 0.85
+    pitch: 1
+    pitchVariation: 0.05
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 21
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: 3c064eddec63b5c4dbc988037b1e0bc4, type: 3}
+    - {fileID: 8300000, guid: 3d9a6d6f2cea9244ca2aff104fbb66d2, type: 3}
+    volume: 0.75
+    pitch: 1
+    pitchVariation: 0.05
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 22
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: 85f9b779efc8043488896503749e2485, type: 3}
+    - {fileID: 8300000, guid: c0aa16e31879be04bafd4ad1c2a6a1a5, type: 3}
+    volume: 0.75
+    pitch: 1
+    pitchVariation: 0.05
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 23
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: a9c142323761f0a418793ccac8fe3598, type: 3}
+    - {fileID: 8300000, guid: 5a2681930b6498d4cb5e5c0aa0df9446, type: 3}
+    volume: 0.38
+    pitch: 0.75
+    pitchVariation: 0.05
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 24
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: 06b6e8969b8ef534f8f8ae02377cc752, type: 3}
+    volume: 0.35
+    pitch: 0.8
+    pitchVariation: 0.03
+    repeat: 2
+    repeatDelay: 0.12
+    layered: 0
+    minimumInterval: 0.05
+  - id: 25
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: e33e5f06d9a779f4997960477f7c824c, type: 3}
+    volume: 0.32
+    pitch: 1.1
+    pitchVariation: 0.04
+    repeat: 3
+    repeatDelay: 0.11
+    layered: 0
+    minimumInterval: 0.05
+  - id: 30
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: 4b1da06d23cbde6439cc2d175d85eb35, type: 3}
+    - {fileID: 8300000, guid: 39147cfef9436bd43928cee097041e71, type: 3}
+    volume: 0.45
+    pitch: 0.9
+    pitchVariation: 0.1
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 31
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: 75a04e79425f2cb47b1c856adab338c1, type: 3}
+    - {fileID: 8300000, guid: ba22a8decd2342b4dbe047ea5ec9fab2, type: 3}
+    volume: 0.4
+    pitch: 1.2
+    pitchVariation: 0.15
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 32
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: 41526c97946f90e4fb8920917fbc898d, type: 3}
+    volume: 0.25
+    pitch: 1.1
+    pitchVariation: 0.1
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 33
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: caca092114ff4ad40ac6ed2f30760129, type: 3}
+    - {fileID: 8300000, guid: 44f766d8f7d1d6142a77e5d8e9ecc75f, type: 3}
+    volume: 0.17
+    pitch: 1.2
+    pitchVariation: 0.05
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 34
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: 925c88d65ca1e4143aa38da6972771e5, type: 3}
+    - {fileID: 8300000, guid: a24efd7fcf172bd4a9d79dbaeaaa9814, type: 3}
+    volume: 0.55
+    pitch: 0.9
+    pitchVariation: 0.1
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 40
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: 4de7aeabc4a2dbb4fa9bc3368fdc8f69, type: 3}
+    volume: 0.4
+    pitch: 1.2
+    pitchVariation: 0.05
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 41
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: f4455fc9499181e4fa542753d91531b4, type: 3}
+    - {fileID: 8300000, guid: 65f6e2abc1c7e0f47b8fe447edec3de9, type: 3}
+    volume: 0.65
+    pitch: 0.9
+    pitchVariation: 0.08
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 1
+    minimumInterval: 0.05
+  - id: 42
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: 0a95a5cb9ca4533449158e6154e4ffa3, type: 3}
+    - {fileID: 8300000, guid: 0f940ce37c9fe9445945000a45d43f8a, type: 3}
+    volume: 0.25
+    pitch: 1.3
+    pitchVariation: 0.04
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 1
+    minimumInterval: 0.05
+  - id: 43
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: f86d49cea8746154f82a49cca5876fb1, type: 3}
+    - {fileID: 8300000, guid: 53ac56517df0e904c8677106db10dcbf, type: 3}
+    volume: 0.55
+    pitch: 0.8
+    pitchVariation: 0.1
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 44
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: c09bd98c33dc88547a82a4fa25010b9c, type: 3}
+    - {fileID: 8300000, guid: 705ad94db537f344aa53150cddcfef96, type: 3}
+    volume: 0.35
+    pitch: 1
+    pitchVariation: 0.05
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 45
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: 572caa6e647caff468dd7d17dd151e12, type: 3}
+    - {fileID: 8300000, guid: 1bbec64c35a3558488ae4bc3fa7abe02, type: 3}
+    volume: 0.3
+    pitch: 0.8
+    pitchVariation: 0
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 1
+    minimumInterval: 0.05
+  - id: 50
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: 9630147d44676d34b871df2ca9c1554e, type: 3}
+    - {fileID: 8300000, guid: c8ff463d23923c1478da7c8d9f241106, type: 3}
+    volume: 0.5
+    pitch: 0.9
+    pitchVariation: 0.1
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 51
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: 37a33735dee2b294ba2e42d1be9d00b6, type: 3}
+    - {fileID: 8300000, guid: 4ad873cbdae94f6448c10f228269cc6d, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchVariation: 0.05
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 52
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: 9c3bb18aa46cfbd4281b3ee3b4f171c0, type: 3}
+    volume: 0.7
+    pitch: 0.9
+    pitchVariation: 0.05
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 53
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: 8faafd301d2e084428cf2454dfe6e0c4, type: 3}
+    volume: 0.6
+    pitch: 0.9
+    pitchVariation: 0.05
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 54
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: 0ac5d0388fd0c364f892f6b6b03d9f1e, type: 3}
+    volume: 0.16
+    pitch: 1
+    pitchVariation: 0.05
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 55
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: 3c770219fcfc85c42b086065425fc9cb, type: 3}
+    volume: 0.16
+    pitch: 1
+    pitchVariation: 0.05
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 56
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: f09d3d71a55ee6142af83ad11ccfbc7a, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchVariation: 0.05
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 57
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: f44e704e4e768f243bf6cd27be9f8f54, type: 3}
+    - {fileID: 8300000, guid: 1779ccbe95dc31a4eb4e309de9490b4d, type: 3}
+    volume: 0.35
+    pitch: 0.8
+    pitchVariation: 0.1
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 60
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: d1f8a651f8c1fe74eb47daad3907d016, type: 3}
+    - {fileID: 8300000, guid: aeaba8d19e7f16443a9f492cd9c0dc7b, type: 3}
+    - {fileID: 8300000, guid: 05f249a2a26ca2748a059661718423e9, type: 3}
+    - {fileID: 8300000, guid: 2c0e201402f88934482479d6afb3e576, type: 3}
+    volume: 0.25
+    pitch: 0.9
+    pitchVariation: 0.1
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 61
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: 87acc4c2b94c4f84487c74077afb13f2, type: 3}
+    - {fileID: 8300000, guid: f0f5989b76513b0488b8f29879cc54ea, type: 3}
+    volume: 0.22
+    pitch: 0.8
+    pitchVariation: 0.1
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 62
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: f5bcc4bee6e29c54181c62accb035115, type: 3}
+    - {fileID: 8300000, guid: 26c1aadc964ba7d4587501ab6a101e68, type: 3}
+    volume: 0.3
+    pitch: 0.8
+    pitchVariation: 0.1
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 63
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: 11c3a8539265c3345995de8c41c8363f, type: 3}
+    - {fileID: 8300000, guid: 0d223501c9c67e04993d6205233edb07, type: 3}
+    volume: 0.22
+    pitch: 1
+    pitchVariation: 0.1
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 64
+    channel: 0
+    clips:
+    - {fileID: 8300000, guid: 30e0bcb0698d97b4189f4ff61c0e9918, type: 3}
+    volume: 0.3
+    pitch: 0.9
+    pitchVariation: 0.15
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 70
+    channel: 1
+    clips:
+    - {fileID: 8300000, guid: 09df1af8739f8ec4ab5d4d2926010b07, type: 3}
+    volume: 0.16
+    pitch: 1
+    pitchVariation: 0
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 71
+    channel: 1
+    clips:
+    - {fileID: 8300000, guid: 258b4cb98fe13bf40be190f4bad43560, type: 3}
+    volume: 0.25
+    pitch: 0.6
+    pitchVariation: 0
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 72
+    channel: 1
+    clips:
+    - {fileID: 8300000, guid: ac319307596f1ae458cbb88c16628a0d, type: 3}
+    volume: 0.4
+    pitch: 0.8
+    pitchVariation: 0
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.5
+  - id: 73
+    channel: 1
+    clips:
+    - {fileID: 8300000, guid: 50987a091e8bfe846a3f3052e7479cbe, type: 3}
+    volume: 0.25
+    pitch: 0.7
+    pitchVariation: 0
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 74
+    channel: 1
+    clips:
+    - {fileID: 8300000, guid: 0a026394bca41a942a420672d7c71310, type: 3}
+    volume: 0.22
+    pitch: 0.8
+    pitchVariation: 0
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 75
+    channel: 1
+    clips:
+    - {fileID: 8300000, guid: 512e3917fb79f7642b3c0a4527738f41, type: 3}
+    volume: 0.4
+    pitch: 0.7
+    pitchVariation: 0
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 90
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: c675cba9fac061841af36c1458babf79, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchVariation: 0
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 91
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 19f67c483e3e60b45b4425177df60985, type: 3}
+    volume: 0.06
+    pitch: 0.7
+    pitchVariation: 0
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 92
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: efd13c47c54187d47a9537c46cdc95ed, type: 3}
+    volume: 0.35
+    pitch: 1
+    pitchVariation: 0
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 93
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 4d8da3ec886a420429684cc71708fec7, type: 3}
+    volume: 0.18
+    pitch: 0.9
+    pitchVariation: 0
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 94
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 493014a4add989a4a8cbf4d269346959, type: 3}
+    volume: 0.18
+    pitch: 1.1
+    pitchVariation: 0
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 95
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: a228829887996f34cb4e539198d786d1, type: 3}
+    volume: 0.2
+    pitch: 1
+    pitchVariation: 0
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 96
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 1cacf5a232994024891c5e48c8877b70, type: 3}
+    volume: 0.4
+    pitch: 1
+    pitchVariation: 0
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05
+  - id: 97
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 8bb01da27dea0ff4b8d7a69322d2df0b, type: 3}
+    volume: 0.1
+    pitch: 0.6
+    pitchVariation: 0
+    repeat: 1
+    repeatDelay: 0.1
+    layered: 0
+    minimumInterval: 0.05

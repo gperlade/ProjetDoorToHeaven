@@ -910,6 +910,17 @@ Changements :
 - **`Editor/GameBuildMenu.cs`** : menu **Door to Heaven > Construire le jeu (.exe)**. Le jeu est créé dans `Builds/DoorToHeaven` (ignoré par Git). La première construction prend plusieurs minutes (préparation des shaders), les suivantes sont plus rapides. Le jeu compilé et l'éditeur partagent les mêmes sauvegardes et les mêmes préférences.
 - **Tests** : `GateDialingTests` (EditMode, 3) et `GateDialingPlayModeTests` (PlayMode, 2 : départ avec et sans animation).
 
+### Étape 54 : sons
+
+- **`Audio/SoundId.cs`** : la liste des sons (leurs numéros sont enregistrés : ne pas les changer) et des trois familles (effets, interface, ambiance).
+- **`Audio/SoundCatalog.cs`** : le catalogue (`Assets/Audio/Resources/SoundCatalog.asset`), une ligne par son : fichiers, volume, hauteur, rafale, fichiers superposés. `Editor/SoundAssetsBuilder.cs` y ajoute les sons manquants, sans toucher aux lignes existantes.
+- **`Audio/SoundPlayer.cs`** : le lecteur, un objet `GameAudio` créé tout seul au lancement et gardé d'une scène à l'autre (24 voix, 2 sources d'ambiance en fondu, le seul micro du jeu). `SoundPlayer.Play(id)` et `SoundPlayer.PlayAt(id, position)`. Les sources sont en 2D : `SoundRules.GetMix` calcule le volume et la position gauche-droite d'après la place du son sur l'écran.
+- **`Audio/MissionSounds.cs`** et **`Audio/BaseSounds.cs`** : écoutent les événements du jeu et demandent les sons. Les systèmes de jeu ne connaissent pas les sons ; deux événements ont été ajoutés pour eux : `UnitAmmo.Reloaded` et `GridDoor.Opened`.
+- **`Audio/UiSoundListener.cs`** : bruit de tous les boutons, sans rien brancher sur chacun. **`Audio/SceneAmbience.cs`** : ambiance du menu et de la base.
+- **`Audio/SoundRules.cs`** : son du tir selon l'arme, de l'impact, des pas et de l'ambiance selon la carte.
+- **Ajouter un son** : un nom dans `SoundId`, une ligne dans `SoundAssetsBuilder` (ou directement dans le catalogue), un appel à `SoundPlayer`.
+- **Tests** : `SoundTests` (EditMode, 12, dont un qui vérifie que chaque son du jeu a un fichier) et `SoundPlayModeTests` (PlayMode, 1).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

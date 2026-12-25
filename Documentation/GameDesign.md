@@ -709,7 +709,7 @@ Au départ : 360 000 $ − 145 000 $ d'entretien − 30 000 $ de solde = **+185 
 - Chaque destination a une **désignation** au format de la série, avec un **G** à la place du P (« G3X-219 »), une description et une **adresse** : 6 symboles, puis le **point d'origine de la Terre** en 7e position (case dorée).
 - Les **39 symboles** sont ceux de la porte de la Voie lactée dans la série, dans le même ordre : 1 Terre (point d'origine), 2 Coupe, 3 Vierge, 4 Bouvier, 5 Centaure, 6 Balance, 7 Tête du Serpent, 8 Règle, 9 Scorpion, 10 Couronne australe, 11 Écu de Sobieski, 12 Sagittaire, 13 Aigle, 14 Microscope, 15 Capricorne, 16 Poisson austral, 17 Petit Cheval, 18 Verseau, 19 Pégase, 20 Sculpteur, 21 Poissons, 22 Andromède, 23 Triangle, 24 Bélier, 25 Persée, 26 Baleine, 27 Taureau, 28 Cocher, 29 Éridan, 30 Orion, 31 Petit Chien, 32 Licorne, 33 Gémeaux, 34 Hydre, 35 Lynx, 36 Cancer, 37 Sextant, 38 Petit Lion, 39 Lion. Leurs icônes sont dessinées par le jeu : les étoiles de chaque constellation reliées par des traits, et une pyramide surmontée d'un soleil pour la Terre.
 - Les 3 destinations de départ montrent les trois environnements : **G3X-219** (forêt tempérée, ancien poste avancé), **G5C-118** (désert de sable, relevés d'énergie anormaux), **G2R-604** (toundra enneigée et brumeuse, ruines). Depuis l'étape 40, chaque départ crée une nouvelle carte (voir « Cartes de mission générées ») : une adresse reste disponible après la mission et sa carte change à chaque visite. Depuis l'étape 40c, la description choisit l'environnement de la carte (voir « Environnements et conditions »). Une 4e destination provisoire, **TEST**, mène toujours à la carte faite à la main ForestTest ; elle sera retirée plus tard.
-- **Composition de la porte** (étape 53, mis en place le 2026-12-25 ; à valider) : après **LANCER LA MISSION**, la porte apparaît en plein écran. L'anneau des 39 symboles tourne, dans un sens puis dans l'autre ; à chaque symbole, un **chevron** s'allume (« Chevron 3 enclenché ») et le symbole s'ajoute à l'adresse, en bas. Le 7e est le point d'origine (« Chevron 7 verrouillé ! »), puis le vortex jaillit et la surface bleue se forme. L'animation dure environ 9 secondes, pendant lesquelles la mission se charge. **Clic, Espace, Entrée ou Échap : passer**. L'option **Composition de la porte** (onglet JEU) la retire tout à fait. Pas de sons ni de petite cinématique pour l'instant.
+- **Composition de la porte** (étape 53, mis en place le 2026-12-25 ; à valider) : après **LANCER LA MISSION**, la porte apparaît en plein écran. L'anneau des 39 symboles tourne, dans un sens puis dans l'autre ; à chaque symbole, un **chevron** s'allume (« Chevron 3 enclenché ») et le symbole s'ajoute à l'adresse, en bas. Le 7e est le point d'origine (« Chevron 7 verrouillé ! »), puis le vortex jaillit et la surface bleue se forme. L'animation dure environ 9 secondes, pendant lesquelles la mission se charge. **Clic, Espace, Entrée ou Échap : passer**. L'option **Composition de la porte** (onglet JEU) la retire tout à fait. Pas de petite cinématique pour l'instant.
 - Le bilan de la dernière mission indique la planète visitée (« G3X-219 : VICTOIRE en 6 tours. Aucune perte. »).
 - Sans salle de la porte active, PRÉPARER L'ÉQUIPE est grisé et la raison est affichée.
 - Valeurs modifiables : fichiers `Assets/Data/Destinations` (désignation, description, adresse de 6 symboles de 2 à 39, scène de la mission ; vide = celle des réglages) et liste des destinations dans `CampaignSettings.asset`.
@@ -936,10 +936,25 @@ Le Game Director a demandé un système « comme dans les jeux du même type »,
 | **JEU** | Vitesse au début des missions (×1) ; pauses automatiques du temps de la base : chantier terminé ou recrue arrivée (oui), soldat guéri (non), adresse trouvée (oui) ; composition de la porte au départ des missions (oui) |
 | **CAMÉRA** | Vitesse de déplacement, sensibilité du clic molette, vitesse du zoom (100 %, de 50 à 200 %) ; inverser la rotation (non) ; défilement au bord de l'écran (non) |
 | **AFFICHAGE** | Plein écran ou fenêtre, résolution (celle de l'écran), synchronisation verticale (oui), limite d'images par seconde (aucune). Sans effet dans l'éditeur Unity : ces réglages servent dans le jeu compilé |
-| **SON** | Volume général (100 %). Le jeu n'a pas encore de sons |
+| **SON** | Volume général, effets, interface, ambiance (100 % chacun, étape 54) |
 | **COMMANDES** | Liste des touches (lecture seule), avec les lettres du clavier branché |
 
-- Plus tard : changer les touches, volumes séparés (musique, effets, voix) quand il y aura des sons, qualité graphique.
+- Plus tard : changer les touches, volume de la musique quand il y en aura, qualité graphique.
+
+### Sons (étape 54, mis en place le 2026-12-25 ; à valider)
+
+Tous les sons sont libres de droits (**CC0**) : liste, auteurs et usages dans `Assets/Audio/SOURCES.md`. Pas de musique ni de voix pour l'instant.
+
+- **Armes** : vrais enregistrements pour les armes terrestres (fusil, rafale du fusil d'assaut, pistolet) ; sons d'énergie pour la lance jaffa, le zat et les armes des super-soldats. L'**impact** s'entend juste après : chair, armure, bouclier, ou balle perdue.
+- **Combat** : grenade lancée, explosion, grenade étourdissante, décor détruit, corps à corps, rechargement, vigilance, abri, compétence, soins, chute d'un corps, porte ouverte, anneaux de transport, action sur un objectif.
+- **Pas** selon le sol : terre, sable, neige, roche, boue du marais.
+- **Déroulement** : début du tour du joueur, début du tour ennemi, alerte, renforts, victoire, défaite.
+- **Porte des étoiles** : anneau qui tourne, chevron, vortex, réouverture au DHD.
+- **Interface** : clic sur un bouton (son différent s'il est grisé), nouvelle reçue, chantier ou recherche terminés.
+- **Ambiances** en boucle : menu, base, forêt, nuit, vent du désert et du littoral, vent froid, marais, volcan. Elles changent en fondu.
+- Un son est plus faible quand il vient de loin ou hors de l'écran, et part à gauche ou à droite selon sa place.
+- Les **pas et les gestes d'un ennemi caché** dans le brouillard de guerre ne font aucun bruit : ils trahiraient sa position. Ses tirs et ses explosions s'entendent.
+- **Changer un son** : ouvrir `Assets/Audio/Resources/SoundCatalog.asset`, trouver sa ligne et y glisser un autre fichier audio ; le volume et la hauteur se règlent au même endroit.
 
 ### Recherche, entraînement et matériaux (étape 46, mis en place le 2026-12-25 ; à valider)
 

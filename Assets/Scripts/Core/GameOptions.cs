@@ -45,6 +45,9 @@ namespace DoorToHeaven.Core
 
         // Son
         public int masterVolume = 100;
+        public int effectsVolume = 100;
+        public int interfaceVolume = 100;
+        public int ambienceVolume = 100;
 
         public GameOptions Clone() => (GameOptions)MemberwiseClone();
 
@@ -56,6 +59,9 @@ namespace DoorToHeaven.Core
             cameraDragPercent = SanitizePercent(cameraDragPercent, MinCameraPercent, MaxCameraPercent);
             cameraZoomPercent = SanitizePercent(cameraZoomPercent, MinCameraPercent, MaxCameraPercent);
             masterVolume = SanitizePercent(masterVolume, 0, 100);
+            effectsVolume = SanitizePercent(effectsVolume, 0, 100);
+            interfaceVolume = SanitizePercent(interfaceVolume, 0, 100);
+            ambienceVolume = SanitizePercent(ambienceVolume, 0, 100);
             frameLimit = Array.IndexOf(FrameLimits, frameLimit) >= 0 ? frameLimit : 0;
             if (resolutionWidth < 640 || resolutionHeight < 480)
             {

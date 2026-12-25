@@ -25,6 +25,9 @@ namespace DoorToHeaven.Grid
 
         public bool IsOpen { get; private set; }
 
+        /// <summary>Prévient qu'une porte de la carte vient de s'ouvrir (son, étape 54).</summary>
+        public static event System.Action<GridDoor> Opened;
+
         /// <summary>Réglage appliqué par le constructeur de cartes.</summary>
         public void Configure(Transform doorLeaf, float angle)
         {
@@ -39,6 +42,7 @@ namespace DoorToHeaven.Grid
                 return;
             }
             IsOpen = true;
+            Opened?.Invoke(this);
 
             // Plus rien n'arrête la vue ni ne protège : les colliders sont coupés tout de suite.
             foreach (Collider doorCollider in GetComponentsInChildren<Collider>())

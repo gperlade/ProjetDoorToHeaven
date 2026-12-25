@@ -21,6 +21,9 @@ namespace DoorToHeaven.Combat
         /// <summary>Prévient que le nombre de munitions a changé (tir ou rechargement).</summary>
         public event Action<UnitAmmo> Changed;
 
+        /// <summary>Prévient que l'arme vient d'être rechargée (son, étape 54).</summary>
+        public event Action<UnitAmmo> Reloaded;
+
         /// <summary>Taille du chargeur de l'arme (1 au minimum).</summary>
         public int Max
         {
@@ -87,6 +90,7 @@ namespace DoorToHeaven.Combat
         {
             current = Max;
             Changed?.Invoke(this);
+            Reloaded?.Invoke(this);
         }
     }
 }

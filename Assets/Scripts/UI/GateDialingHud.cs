@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DoorToHeaven.Audio;
 using DoorToHeaven.Campaign;
 using DoorToHeaven.Core;
 using UnityEngine;
@@ -42,6 +43,7 @@ namespace DoorToHeaven.UI
         private GateDialingTimeline timeline;
         private AsyncOperation loading;
         private string destinationName;
+        private GateDialingFrame shown;
         private float elapsed;
         private bool leaving;
 
@@ -104,7 +106,9 @@ namespace DoorToHeaven.UI
             }
             panel.SetActive(true);
             panel.transform.SetAsLastSibling();
-            Show(timeline.Evaluate(0f));
+            shown = timeline.Evaluate(0f);
+            Show(shown);
+            SoundPlayer.Play(SoundId.GateTurn);
             return true;
         }
 
@@ -121,10 +125,32 @@ namespace DoorToHeaven.UI
                 Skip();
             }
             GateDialingFrame frame = timeline.Evaluate(elapsed);
+            if (!leaving)
+            {
+                PlaySounds(shown, frame);
+            }
+            shown = frame;
             Show(frame);
             if (frame.Finished && loading.progress >= LoadedProgress)
             {
                 loading.allowSceneActivation = true;
+            }
+        }
+
+        /// <summary>L'anneau qui repart, le chevron qui se verrouille, puis le vortex (étape 54).</summary>
+        private static void PlaySounds(GateDialingFrame before, GateDialingFrame now)
+        {
+            if (now.Locking > 0f && before.Locking <= 0f)
+            {
+                SoundPlayer.Play(SoundId.ChevronLock);
+            }
+            if (now.CurrentIndex > before.CurrentIndex)
+            {
+                SoundPlayer.Play(SoundId.GateTurn);
+            }
+            if (now.Burst > 0f && before.Burst <= 0f)
+            {
+                SoundPlayer.Play(SoundId.Vortex);
             }
         }
 

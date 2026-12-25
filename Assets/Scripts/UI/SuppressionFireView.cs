@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DoorToHeaven.Audio;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
@@ -102,6 +103,7 @@ namespace DoorToHeaven.UI
             }
 
             Vector3 start = shooter.transform.position + Vector3.up * muzzleHeight;
+            SoundPlayer.PlayAt(SoundRules.GetShotSound(shooter.TryGetComponent(out Combatant combatant) ? combatant.Weapon : null), start);
             Vector3 end = target.transform.position + Vector3.up * targetHeight;
             Vector3 direction = (end - start).normalized;
             Vector3 side = Vector3.Cross(Vector3.up, direction).normalized;

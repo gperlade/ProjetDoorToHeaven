@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using DoorToHeaven.AI;
+using DoorToHeaven.Audio;
 using DoorToHeaven.Campaign;
 using DoorToHeaven.CameraSystem;
 using DoorToHeaven.Combat;
@@ -376,6 +377,8 @@ namespace DoorToHeaven.EditorTools
             CreateSkillTargetMarkers(skills);
             CreateSuppressionMarkers();
             CreateSuppressionFireView();
+            SoundAssetsBuilder.EnsureSounds(); // étape 54
+            new GameObject("MissionSounds").AddComponent<MissionSounds>();
 
             // Passifs qui agissent d'eux-mêmes (Symbiote du Jaffa : +1 point de vie au début de chaque tour).
             var passiveEffects = selection.gameObject.AddComponent<PassiveEffectsController>();

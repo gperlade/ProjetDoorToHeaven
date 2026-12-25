@@ -5,7 +5,7 @@ using UnityEngine;
 namespace DoorToHeaven.UI
 {
     /// <summary>
-    /// Effet visuel de la grenade (provisoire, sans son) : une petite sphère suit une trajectoire en arc
+    /// Effet visuel de la grenade (provisoire ; son : MissionSounds) : une petite sphère suit une trajectoire en arc
     /// jusqu'au point d'impact, puis une boule lumineuse grossit et s'efface à l'explosion.
     /// Les deux objets sont des enfants désactivés de cet objet, réutilisés à chaque lancer.
     /// </summary>

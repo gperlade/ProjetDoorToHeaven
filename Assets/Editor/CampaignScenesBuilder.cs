@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using DoorToHeaven.Audio;
 using DoorToHeaven.BaseManagement;
 using DoorToHeaven.CameraSystem;
 using DoorToHeaven.Campaign;
@@ -76,6 +77,7 @@ namespace DoorToHeaven.EditorTools
                 EnsureProgression(settings, classes);
                 ResearchBuilder.EnsureResearch(settings, classes); // étape 46
                 WorkshopBuilder.EnsureWorkshop(settings); // étape 47
+                SoundAssetsBuilder.EnsureSounds(); // étape 54
                 StoryBuilder.EnsureStory(settings); // étape 48
                 // Calculé avant d'ouvrir une scène : Unity décharge alors les fichiers qui viennent d'être créés, et la liste paraît vide.
                 int squadSlotCount = settings.TechnologyRules.GetMaxSquadSize(settings.MissionSquadSize);
@@ -498,6 +500,7 @@ namespace DoorToHeaven.EditorTools
             SaveLoadPanel saveLoad = SaveMenusBuilder.BuildSaveLoadPanel(root, uiLayer, font, settings);
 
             OptionsPanel options = OptionsMenuBuilder.Build(root, uiLayer, font);
+            root.gameObject.AddComponent<SceneAmbience>().Configure(SoundId.AmbienceMenu); // étape 54
             MainMenuView menu = root.gameObject.AddComponent<MainMenuView>();
             menu.ConfigureDifficulty(difficultyButtons, difficultyHelp);
             menu.Configure(settings, continueButton, continueDetails, newGameButton, loadButton,
@@ -706,6 +709,8 @@ namespace DoorToHeaven.EditorTools
             SquadPreparationHud preparation = BuildPreparationWindow(root, uiLayer, font, settings, clock, null, squadSlotCount);
             GateScreenHud gate = BuildGateWindow(root, uiLayer, font, settings, clock, launch, preparation);
             preparation.ConfigureDialing(GateDialingBuilder.BuildWindow(root, uiLayer, font)); // étape 53
+            root.gameObject.AddComponent<SceneAmbience>().Configure(SoundId.AmbienceBase); // étape 54
+            root.gameObject.AddComponent<BaseSounds>();
             var windowColors = new ProjectWindowBuilder.WindowColors
             {
                 Background = OverlayColor, Primary = MenuButtonColor, Secondary = SecondaryButtonColor, Selected = ActiveSpeedColor

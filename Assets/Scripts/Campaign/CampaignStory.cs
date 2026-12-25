@@ -23,7 +23,11 @@ namespace DoorToHeaven.Campaign
         /// <summary>La base est attaquée par la porte (étape 56) : le temps est arrêté jusqu'au combat.</summary>
         BaseAttack = 6,
         /// <summary>La base apprend l'existence du comptoir d'échange (étape 58).</summary>
-        Trade = 7
+        Trade = 7,
+        /// <summary>Les expéditions deviennent possibles (étape 59).</summary>
+        Expeditions = 8,
+        /// <summary>Une expédition est rentrée (étape 59 ; detail : le compte rendu).</summary>
+        ExpeditionBack = 9
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -51,8 +55,9 @@ namespace DoorToHeaven.Campaign
     {
         public StoryRules(IReadOnlyList<StoryChapterData> chapters, int daysPerSegment, int segmentCount, int countdownDays,
             int sabotageReduction, string epilogue = "", DistressRules distress = null, SupportRules support = null,
-            BaseAttackRules baseAttack = null, TradeRules trade = null)
+            BaseAttackRules baseAttack = null, TradeRules trade = null, ExpeditionRules expedition = null)
         {
+            Expedition = expedition;
             Trade = trade;
             Distress = distress;
             Support = support;
@@ -90,6 +95,8 @@ namespace DoorToHeaven.Campaign
         public BaseAttackRules BaseAttack { get; }
         /// <summary>Comptoir d'échange (étape 58 ; null : aucun).</summary>
         public TradeRules Trade { get; }
+        /// <summary>Expéditions (étape 59 ; null : aucune).</summary>
+        public ExpeditionRules Expedition { get; }
         /// <summary>Texte de la victoire.</summary>
         public string Epilogue { get; }
     }

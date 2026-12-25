@@ -657,12 +657,13 @@ namespace DoorToHeaven.EditorTools
             CombatTestSceneBuilder.StretchInParent(projectMessage.rectTransform, new Vector2(22f, 8f), new Vector2(-22f, 0f));
 
             // Bas, au milieu : CONSTRUIRE (et la liste des constructions, cachée, au-dessus), PERSONNEL (étape 30),
-            // RECHERCHE (étape 46), ATELIER (étape 47) et COMPTOIR (étape 58).
+            // RECHERCHE (étape 46), ATELIER (étape 47), COMPTOIR (étape 58) et EXPÉDITIONS (étape 59).
             Button build = CreateScreenButton("BuildButton", root, uiLayer, font, 0, "CONSTRUIRE", out Text buildLabel);
             Button personnelButton = CreateScreenButton("PersonnelButton", root, uiLayer, font, 1, "PERSONNEL", out _);
             Button technologyButton = CreateScreenButton("TechnologyButton", root, uiLayer, font, 2, "RECHERCHE", out _);
             Button workshopButton = CreateScreenButton("WorkshopButton", root, uiLayer, font, 3, "ATELIER", out _);
             Button tradeButton = CreateScreenButton("TradeButton", root, uiLayer, font, 4, "COMPTOIR", out _);
+            Button expeditionButton = CreateScreenButton("ExpeditionButton", root, uiLayer, font, 5, "EXPÉDITIONS", out _);
             Text buildHint = CombatTestSceneBuilder.CreateUiText("BuildHint", root, uiLayer, font, 20, FontStyle.Normal, TextAnchor.LowerCenter, string.Empty);
             buildHint.color = CombatTestSceneBuilder.HintTextColor;
             PlaceText(buildHint, new Vector2(0.5f, 0f), new Vector2(0f, margin + 88f), new Vector2(900f, 30f));
@@ -717,15 +718,16 @@ namespace DoorToHeaven.EditorTools
             WorkshopHud workshop = WorkshopBuilder.BuildWindow(root, uiLayer, font, settings, clock, workshopButton, windowColors);
 
             TradeHud trade = TradeBuilder.BuildWindow(root, uiLayer, font, settings, clock, tradeButton, windowColors); // étape 58
+            ExpeditionHud expedition = ExpeditionBuilder.BuildWindow(root, uiLayer, font, settings, clock, expeditionButton, windowColors); // étape 59
 
             root.gameObject.AddComponent<BaseScreenView>().Configure(settings, date, budget, baseStats, report, squad, save, launch,
-                clock, construction, personnel, preparation, technology, workshop, gate, trade);
+                clock, construction, personnel, preparation, technology, workshop, gate, trade, expedition);
             root.gameObject.AddComponent<BaseFloorHud>().Configure(floors, floorLabel, upButton, downButton);
             RoomDetailsHud roomHud = root.gameObject.AddComponent<RoomDetailsHud>();
             roomHud.Configure(selection, roomPanel.gameObject, roomTitle, roomDetails, settings, construction, demolish, demolishLabel, clock);
             roomHud.ConfigureTechnology(technology, workshop, openTechnology);
             root.gameObject.AddComponent<ClockHud>().Configure(clock, speedButtons, SecondaryButtonColor, ActiveSpeedColor);
-            root.gameObject.AddComponent<ProjectsHud>().Configure(clock, construction, baseView, projects, projectMessage, personnel, settings, technology, workshop, trade);
+            root.gameObject.AddComponent<ProjectsHud>().Configure(clock, construction, baseView, projects, projectMessage, personnel, settings, technology, workshop, trade, expedition);
             root.gameObject.AddComponent<BuildMenuHud>().Configure(settings, construction, build, buildLabel, buildList.gameObject,
                 entriesRect, entryTemplate, buildHint);
             root.gameObject.AddComponent<ConfirmDialogHud>().Configure(construction, confirmPanel, confirmMessage, confirmButton, cancelButton);
@@ -1273,16 +1275,16 @@ namespace DoorToHeaven.EditorTools
         }
 
         /// <summary>Boutons des écrans de la base, en bas : largeur, espace et nombre de places.</summary>
-        private const float ScreenButtonWidth = 230f;
-        private const float ScreenButtonGap = 10f;
-        private const int ScreenButtonCount = 5;
+        private const float ScreenButtonWidth = 208f;
+        private const float ScreenButtonGap = 8f;
+        private const int ScreenButtonCount = 6;
 
         /// <summary>Bouton d'un écran de la base (index : sa place, de gauche à droite) ; la rangée est centrée en bas.</summary>
         private static Button CreateScreenButton(string name, Transform root, int uiLayer, Font font, int index, string text, out Text label)
         {
             float x = (index - (ScreenButtonCount - 1) * 0.5f) * (ScreenButtonWidth + ScreenButtonGap);
             return CombatTestSceneBuilder.CreateUiButton(name, root, uiLayer, font, new Vector2(0.5f, 0f), new Vector2(x, 30f),
-                new Vector2(ScreenButtonWidth, 80f), MenuButtonColor, text, out label, 26);
+                new Vector2(ScreenButtonWidth, 80f), MenuButtonColor, text, out label, 24);
         }
 
         /// <summary>Modèle de ligne de texte (titre de section, recrue en route, mémorial).</summary>

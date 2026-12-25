@@ -260,6 +260,28 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("Expéditions (étape 59) : une petite équipe part quelques jours, sans combat à jouer")]
+        [Tooltip("Les expéditions sont possibles.")]
+        [SerializeField] private bool expeditions = true;
+        [Tooltip("Jour de campagne où elles deviennent possibles.")]
+        [SerializeField, Min(0)] private int expeditionOpeningDay = 6;
+        [Tooltip("Nombre de soldats envoyés.")]
+        [SerializeField, Range(1, 4)] private int expeditionTeamSize = 2;
+        [Tooltip("Nombre de propositions.")]
+        [SerializeField, Range(1, 8)] private int expeditionOffers = 3;
+        [Tooltip("Les sortes d'expéditions, avec leur durée, leur récompense et leur risque.")]
+        [SerializeField] private ExpeditionTemplate[] expeditionTemplates = CampaignExpedition.CreateDefaultTemplates();
+
+        private ExpeditionRules CreateExpeditionRules()
+        {
+            return !expeditions ? null : new ExpeditionRules
+            {
+                OpeningDay = expeditionOpeningDay, TeamSize = expeditionTeamSize, OfferCount = expeditionOffers, Templates = expeditionTemplates,
+                Progression = ProgressionRules, Medical = MedicalRules, Discovery = DiscoveryRules, Recruitment = RecruitmentRules,
+                VolunteerRank = state => CampaignSupport.GetVolunteerRank(CampaignThreat.GetLevel(state, this))
+            };
+        }
+
         /// <summary>Valeur d'un équipement : son prix d'achat, sinon le prix de sa fabrication (matériaux compris), sinon celle d'une arme prise à l'ennemi.</summary>
         private long GetEquipmentValue(string id)
         {
@@ -466,7 +488,8 @@ namespace DoorToHeaven.Campaign
                 DifficultyLevel difficulty = CurrentDifficulty;
                 return storyRules ??= new StoryRules(storyChapters, DifficultyLevel.Scale(invasionDaysPerSegment, difficulty.invasionTimePercent),
                     invasionSegments, invasionCountdownDays, sabotageInvasionReduction, storyEpilogue, CreateDistressRules(),
-                    CreateSupportRules(supportSoldiers + difficulty.supportSoldiers), CreateBaseAttackRules(), CreateTradeRules());
+                    CreateSupportRules(supportSoldiers + difficulty.supportSoldiers), CreateBaseAttackRules(), CreateTradeRules(),
+                    CreateExpeditionRules());
             }
         }
 

@@ -961,6 +961,16 @@ Principe : la carte et les personnages sont reconstruits à l'identique par le n
 - **Numéros à ne jamais changer** (sauvegardés) : `StoryNewsType.Trade` = 7, `TradeOfferType`.
 - **Tests** : `TradeTests` (EditMode, 7), `TradePlayModeTests` (PlayMode, 1).
 
+### Étape 59 : expéditions
+
+- **`Campaign/CampaignExpedition.cs`** (logique pure) : `ExpeditionState` est sauvegardé dans la partie (propositions, équipe partie, risque, heures restantes). `Progress`, appelé par `CampaignRules.AdvanceHours`, ouvre les expéditions, renouvelle les propositions et fait rentrer l'équipe. Une équipe déjà partie rentre même si les expéditions sont désactivées dans les réglages.
+- **`ExpeditionTemplate`** : une sorte d'expédition, réglable dans `CampaignSettings`. En ajouter une nouvelle avec un but existant ne demande pas de code ; un nouveau but demande une ligne dans `ExpeditionType`, `ApplyReward` et `FormatReward`.
+- **`SoldierStatus.Away`** = 3 : vivant mais indisponible. `SoldierRecord.IsAvailable` suffit donc à l'exclure des missions et de la défense de la base.
+- **Compte rendu** : le texte est écrit au retour et gardé dans `StoryNews.detail`, car l'état de la partie a changé quand le joueur le lit.
+- **`UI/ExpeditionHud.cs`** et **`Editor/ExpeditionBuilder.cs`** : la fenêtre, construite avec `ProjectWindowBuilder` comme la recherche et l'atelier.
+- **Numéros à ne jamais changer** (sauvegardés) : `StoryNewsType.Expeditions` = 8 et `ExpeditionBack` = 9, `ExpeditionType`, `SoldierStatus`.
+- **Tests** : `ExpeditionTests` (EditMode, 8), `ExpeditionPlayModeTests` (PlayMode, 1).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

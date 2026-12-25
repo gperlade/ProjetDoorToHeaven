@@ -139,6 +139,7 @@ namespace DoorToHeaven.Campaign
             CampaignBaseAttack.Progress(state, hours, story); // étape 56
             CampaignProbe.Progress(state, hours); // étape 51
             CampaignTrade.Progress(state, story); // étape 58
+            CampaignExpedition.Progress(state, hours, story); // étape 59
             CampaignFunding.ProcessMonths(state, funding);
         }
 

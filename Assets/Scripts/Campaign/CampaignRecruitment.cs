@@ -321,12 +321,12 @@ namespace DoorToHeaven.Campaign
         /// <summary>
         /// Renvoie un soldat vivant : il quitte la base définitivement (retiré de la liste : son lit est libéré,
         /// sa solde n'est plus payée, son équipement retourne à l'armurerie). Les morts restent au mémorial.
-        /// Personne ne peut partir pendant une attaque de la base (étape 56).
+        /// Personne ne peut partir pendant une attaque de la base (étape 56), ni pendant une expédition (étape 59).
         /// </summary>
         public static bool Dismiss(CampaignState state, int soldierId)
         {
             SoldierRecord soldier = state?.FindSoldier(soldierId);
-            if (soldier == null || !soldier.IsAlive || CampaignBaseAttack.IsUnderAttack(state))
+            if (soldier == null || !soldier.IsAlive || soldier.status == SoldierStatus.Away || CampaignBaseAttack.IsUnderAttack(state))
             {
                 return false;
             }
@@ -378,6 +378,10 @@ namespace DoorToHeaven.Campaign
             string rankAbbreviation = null)
         {
             string line = $"{CampaignProgression.WithRank(rankAbbreviation, FormatName(soldier.name, soldier.nationality, soldier.formerGod))} — {GetClassName(soldier.classId, className)} — {FormatMissions(soldier.missions)}";
+            if (soldier.status == SoldierStatus.Away)
+            {
+                return line + " — en expédition"; // étape 59
+            }
             if (soldier.status != SoldierStatus.Wounded)
             {
                 return line;

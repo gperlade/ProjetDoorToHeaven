@@ -73,8 +73,8 @@ namespace DoorToHeaven.Campaign
         public static bool IsExpected(CampaignState state) => state?.baseAttack != null && state.baseAttack.hoursLeft > 0 && !state.IsCampaignOver;
 
         /// <summary>
-        /// Le temps passe : une attaque est annoncée quand l'invasion est assez avancée, puis elle a lieu. Elle attend la fin d'une mission
-        /// en cours, et elle est repoussée d'un jour tant qu'il n'y a pas assez de soldats disponibles.
+        /// Le temps passe : une attaque est annoncée quand l'invasion est assez avancée, puis elle a lieu. Elle attend le retour d'une
+        /// équipe en mission ou en expédition, et elle est repoussée d'un jour tant qu'il n'y a pas assez de soldats disponibles.
         /// </summary>
         public static void Progress(CampaignState state, int hours, StoryRules story, Random random = null)
         {
@@ -103,9 +103,9 @@ namespace DoorToHeaven.Campaign
                 {
                     continue;
                 }
-                if (state.missionInProgress)
+                if (state.missionInProgress || CampaignExpedition.IsActive(state))
                 {
-                    attack.hoursLeft = 1; // l'équipe est encore dehors : l'attaque commence après son retour
+                    attack.hoursLeft = 1; // une équipe est encore dehors (mission ou expédition) : l'attaque commence après son retour
                 }
                 else if (CountAvailable(state) < rules.MinSoldiers)
                 {
@@ -205,7 +205,8 @@ namespace DoorToHeaven.Campaign
             }
             return "Nos alliés ont intercepté un ordre de Montu. Ses troupes se rassemblent devant une porte des étoiles, avec un émetteur volé "
                 + "capable d'ouvrir notre iris. Cette fois, c'est la base qu'elles visent.\n\n"
-                + "L'attaque est attendue <b>dans les dix prochains jours</b>, sans date précise. Elle ne commencera pas pendant qu'une équipe est en mission.\n\n"
+                + "L'attaque est attendue <b>dans les dix prochains jours</b>, sans date précise. Elle ne commencera pas pendant qu'une équipe est dehors, "
+                + "mais aucune expédition ne partira avant la fin de l'alerte.\n\n"
                 + $"Gardez au moins {rules.MinSoldiers} soldats en bonne santé et équipés : les blessés ne pourront pas défendre la base.";
         }
 

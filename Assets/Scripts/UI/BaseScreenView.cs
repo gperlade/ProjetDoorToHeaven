@@ -38,6 +38,7 @@ namespace DoorToHeaven.UI
         [SerializeField] private WorkshopHud workshop;
         [SerializeField] private GateScreenHud gate;
         [SerializeField] private TradeHud trade;
+        [SerializeField] private ExpeditionHud expedition;
 
         private readonly List<int> nextSquad = new List<int>();
         private readonly List<BaseRoomRecord> disabledRooms = new List<BaseRoomRecord>();
@@ -50,8 +51,9 @@ namespace DoorToHeaven.UI
         public void Configure(CampaignSettings campaignSettings, Text date, Text budget, Text baseStats, Text report, Text squad, Text save,
             Button launch, BaseClock baseClock, BaseConstructionController constructionController, PersonnelHud personnelHud,
             SquadPreparationHud preparationHud, TechnologyHud technologyHud = null, WorkshopHud workshopHud = null, GateScreenHud gateHud = null,
-            TradeHud tradeHud = null)
+            TradeHud tradeHud = null, ExpeditionHud expeditionHud = null)
         {
+            expedition = expeditionHud;
             trade = tradeHud;
             gate = gateHud;
             technology = technologyHud;
@@ -153,6 +155,10 @@ namespace DoorToHeaven.UI
             {
                 trade.Changed += Refresh; // étape 58
             }
+            if (expedition != null)
+            {
+                expedition.Changed += Refresh; // soldats partis (étape 59)
+            }
         }
 
         private void OnDisable()
@@ -188,6 +194,10 @@ namespace DoorToHeaven.UI
             if (trade != null)
             {
                 trade.Changed -= Refresh;
+            }
+            if (expedition != null)
+            {
+                expedition.Changed -= Refresh;
             }
         }
 

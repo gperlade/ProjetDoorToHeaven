@@ -557,6 +557,7 @@ namespace DoorToHeaven.UI
             }
             OpenDialog(DialogMode.Dismiss, soldierId, CampaignBaseAttack.IsUnderAttack(CampaignSession.Current)
                 ? "La base est attaquée : personne ne peut la quitter maintenant."
+                : soldier.status == SoldierStatus.Away ? $"{soldier.name} est en expédition : attendez son retour."
                 : $"Renvoyer {soldier.name} ?\nCe soldat quitte définitivement la base : son lit est libéré et sa solde n'est plus payée.", false);
         }
 

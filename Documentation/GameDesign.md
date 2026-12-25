@@ -1095,6 +1095,32 @@ Sur le modèle du marché noir de XCOM 2, adapté à l'univers : un monde neutre
 - Acheter ou fabriquer pour revendre ne rapporte jamais rien (vérifié par un test).
 - Réglages : `CampaignSettings`, rubrique « Comptoir d'échange ».
 
+### Expéditions (étape 59, mise en place le 2026-12-26 ; à valider)
+
+Sur le modèle des opérations secrètes de XCOM 2 et des petites équipes d'exploration de la série : toutes les portes ne mènent pas à un combat. Elles donnent du travail aux soldats qui ne sont pas dans l'équipe de mission.
+
+- **Ouverture** : au jour 6, une fenêtre l'annonce et le bouton **EXPÉDITIONS** s'allume en bas de l'écran de la base.
+- **Départ** : 3 propositions, une seule équipe de **2 soldats** à la fois. Ils sont absents pendant l'expédition : pas de mission, pas de changement d'équipement, pas de renvoi. Un soldat pris dans l'équipe de mission la quitte.
+- **Retour** : la récompense est toujours obtenue. Une fenêtre raconte l'expédition ; chaque soldat gagne l'expérience d'une mission réussie (15 XP).
+- **Embuscade** : le risque est affiché avant le départ. S'il se réalise, un des deux soldats rentre blessé (2 à 4 points de vie à soigner). Personne ne meurt en expédition.
+- **Alerte à la base** : l'attaque de la base (étape 56) attend le retour de l'équipe, et aucune expédition ne part tant que l'alerte dure.
+- **Choisir son équipe** : un soldat de la classe adaptée divise le risque par deux, et chaque promotion des deux soldats retire 2 points de risque.
+- Les propositions changent le 1er de chaque mois, et la liste se complète après chaque retour. Jamais deux fois le même but en même temps.
+
+| Expédition | Durée | Rapporte | Risque | Classe adaptée |
+|---|---|---|---|---|
+| Filon de naquadah | 5 j | 8 naquadah | 15 % | Scientifique |
+| Mine de trinium | 5 j | 12 trinium | 15 % | Scientifique |
+| Ruines anciennes | 4 j | l'adresse d'un nouveau monde | 10 % | Archéologue |
+| Rencontre avec un peuple | 6 j | confiance +4 | 10 % | Archéologue |
+| Infiltration d'un chantier naval | 8 j | invasion −1 cran | 35 % | Jaffa |
+| Camp des rebelles jaffas | 6 j | 40 XP de plus pour chacun | 5 % | Jaffa |
+| Escorte d'un convoi | 5 j | 50 000 $ | 20 % | Soldat |
+| Camp de réfugiés | 6 j | un combattant rejoint la base (grade selon la menace) | 10 % | Soldat |
+
+- L'infiltration n'est proposée que si les préparatifs de l'invasion ont commencé.
+- Réglages : `CampaignSettings`, rubrique « Expéditions » (chaque sorte a sa durée, sa récompense, son risque et sa classe).
+
 ### Histoire de la campagne (étape 48, mis en place le 2026-12-25 ; à valider)
 
 Décidé par le développeur pendant sa session autonome. Jusqu'ici, la campagne n'avait pas de fin. Comme dans XCOM, elle a maintenant un ennemi, un but et une menace qui monte. Les noms et les textes sont inventés : aucun personnage de la série n'est repris.

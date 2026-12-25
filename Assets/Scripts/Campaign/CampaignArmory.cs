@@ -257,7 +257,7 @@ namespace DoorToHeaven.Campaign
         public static EquipCheck CheckEquip(CampaignState state, int soldierId, EquipmentSlot slot, string itemId, ArmoryRules rules, bool armoryActive)
         {
             SoldierRecord soldier = state?.FindSoldier(soldierId);
-            if (soldier == null || !soldier.IsAlive || rules == null)
+            if (soldier == null || !soldier.IsAlive || soldier.status == SoldierStatus.Away || rules == null)
             {
                 return EquipCheck.SoldierUnavailable;
             }

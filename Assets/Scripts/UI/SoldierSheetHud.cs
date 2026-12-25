@@ -237,6 +237,8 @@ namespace DoorToHeaven.UI
                     return CampaignMedical.FormatWound(soldier, CampaignMedical.HasBed(state, soldier, beds), medical);
                 case SoldierStatus.Dead:
                     return "mort";
+                case SoldierStatus.Away:
+                    return "en expédition";
                 default:
                     return "disponible";
             }

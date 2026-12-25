@@ -14,7 +14,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Mort au combat : la mort est définitive (GameDesign, « Base et campagne »).</summary>
         Dead = 1,
         /// <summary>Blessé : vivant, mais indisponible pour les missions (étape 31 ; les blessures viendront à l'étape 33).</summary>
-        Wounded = 2
+        Wounded = 2,
+        /// <summary>Parti en expédition (étape 59) : vivant, de retour dans quelques jours.</summary>
+        Away = 3
     }
 
     /// <summary>
@@ -52,7 +54,7 @@ namespace DoorToHeaven.Campaign
 
         public bool IsAlive => status != SoldierStatus.Dead;
 
-        /// <summary>Peut partir en mission (ni mort, ni blessé).</summary>
+        /// <summary>Peut partir en mission (ni mort, ni blessé, ni en expédition).</summary>
         public bool IsAvailable => status == SoldierStatus.Active;
     }
 
@@ -247,6 +249,9 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Comptoir d'échange : offres et demande du mois (étape 58).</summary>
         public TradeState trade = new TradeState();
+
+        /// <summary>Expéditions sans combat : propositions et équipe partie (étape 59).</summary>
+        public ExpeditionState expedition = new ExpeditionState();
 
         /// <summary>Sonde envoyée avant une mission (étape 51 ; vide : aucune).</summary>
         public ProbeData probe = new ProbeData();

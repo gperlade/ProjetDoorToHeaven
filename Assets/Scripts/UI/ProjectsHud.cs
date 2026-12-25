@@ -29,14 +29,16 @@ namespace DoorToHeaven.UI
         [SerializeField] private TechnologyHud technology;
         [SerializeField] private WorkshopHud workshop;
         [SerializeField] private TradeHud trade;
+        [SerializeField] private ExpeditionHud expedition;
 
         private readonly StringBuilder lineBuffer = new StringBuilder();
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(BaseClock baseClock, BaseConstructionController constructionController, BaseView view, Text projects, Text message,
             PersonnelHud personnelHud, CampaignSettings campaignSettings = null, TechnologyHud technologyHud = null,
-            WorkshopHud workshopHud = null, TradeHud tradeHud = null)
+            WorkshopHud workshopHud = null, TradeHud tradeHud = null, ExpeditionHud expeditionHud = null)
         {
+            expedition = expeditionHud;
             trade = tradeHud;
             workshop = workshopHud;
             technology = technologyHud;
@@ -107,6 +109,10 @@ namespace DoorToHeaven.UI
             {
                 trade.Changed += Refresh; // combattant en route (étape 58)
             }
+            if (expedition != null)
+            {
+                expedition.Changed += Refresh; // étape 59
+            }
             if (clock != null)
             {
                 clock.TimeAdvanced += Refresh;
@@ -140,6 +146,10 @@ namespace DoorToHeaven.UI
             if (trade != null)
             {
                 trade.Changed -= Refresh;
+            }
+            if (expedition != null)
+            {
+                expedition.Changed -= Refresh;
             }
             if (clock != null)
             {
@@ -177,6 +187,7 @@ namespace DoorToHeaven.UI
                 }
                 string attack = CampaignBaseAttack.FormatProgressLine(state); // étape 56
                 AddLines(attack.Length > 0 ? $"<color=#FF8A70><b>{attack}</b></color>" : string.Empty);
+                AddLines(CampaignExpedition.FormatProgressLine(state)); // étape 59
                 AddLines(noProject ? string.Empty : projects);
                 AddLines(ResearchText.FormatProgressLines(state, settings != null ? settings.TechnologyRules : null));
                 AddLines(WorkshopText.FormatProgressLine(state, settings != null ? settings.TechnologyRules : null));

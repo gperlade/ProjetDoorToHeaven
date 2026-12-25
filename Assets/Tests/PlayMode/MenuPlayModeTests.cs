@@ -62,7 +62,7 @@ namespace DoorToHeaven.Tests
             {
                 visible += row.gameObject.activeSelf ? 1 : 0;
             }
-            Assert.AreEqual(4, visible);
+            Assert.AreEqual(5, visible);
             options.Rows[0].transform.Find("NextButton").GetComponent<Button>().onClick.Invoke();
             Assert.AreEqual(2, GameOptionsStore.Current.combatStartSpeed);
             Assert.AreEqual("×2", options.Rows[0].transform.Find("Value").GetComponent<Text>().text);

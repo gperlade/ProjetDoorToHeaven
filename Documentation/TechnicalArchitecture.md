@@ -901,6 +901,15 @@ Changements :
 - **Ennemis** : `MissionPlan` garde les bonus de visée et de points de vie au départ de la mission ; `MissionMapBuilder` les passe à `UnitEnemyType`.
 - **Tests** : `DifficultyTests` (EditMode, 6), et le menu dans `MenuPlayModeTests`.
 
+### Étape 53 : composition de la porte et jeu compilé
+
+- **`UI/GateDialingTimeline.cs`** : le déroulé, sans affichage. `Evaluate(temps)` donne l'état de la porte (chevrons verrouillés, angle de l'anneau, vortex, surface bleue). Les durées sont les constantes du début du fichier.
+- **`UI/GateDialingHud.cs`** : l'écran. `TryPlay` commence à charger la scène de la mission en arrière-plan (`LoadSceneAsync` avec `allowSceneActivation` à faux), joue l'animation, puis autorise l'ouverture. Le menu pause est coupé pendant ce temps : un chargement rapide (F9) resterait bloqué derrière la scène en attente.
+- **`UI/RingGraphic.cs`** et **`UI/ChevronGraphic.cs`** : anneaux, disques et chevrons dessinés par le code, sans image. `Editor/GateDialingBuilder.cs` les assemble dans la scène Base.
+- **`SquadPreparationHud.Launch`** : la sauvegarde du départ est faite avant l'animation. Sans animation (option coupée), la scène est chargée directement, comme avant.
+- **`Editor/GameBuildMenu.cs`** : menu **Door to Heaven > Construire le jeu (.exe)**. Le jeu est créé dans `Builds/DoorToHeaven` (ignoré par Git). La première construction prend plusieurs minutes (préparation des shaders), les suivantes sont plus rapides. Le jeu compilé et l'éditeur partagent les mêmes sauvegardes et les mêmes préférences.
+- **Tests** : `GateDialingTests` (EditMode, 3) et `GateDialingPlayModeTests` (PlayMode, 2 : départ avec et sans animation).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

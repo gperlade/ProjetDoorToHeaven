@@ -705,6 +705,7 @@ namespace DoorToHeaven.EditorTools
             // Porte des étoiles (étape 32) : ouverte par COMPOSER LA PORTE ; elle ouvre la préparation de l'équipe (étape 31), qui lance la mission.
             SquadPreparationHud preparation = BuildPreparationWindow(root, uiLayer, font, settings, clock, null, squadSlotCount);
             GateScreenHud gate = BuildGateWindow(root, uiLayer, font, settings, clock, launch, preparation);
+            preparation.ConfigureDialing(GateDialingBuilder.BuildWindow(root, uiLayer, font)); // étape 53
             var windowColors = new ProjectWindowBuilder.WindowColors
             {
                 Background = OverlayColor, Primary = MenuButtonColor, Secondary = SecondaryButtonColor, Selected = ActiveSpeedColor
@@ -1114,13 +1115,8 @@ namespace DoorToHeaven.EditorTools
                 RectTransform cell = CombatTestSceneBuilder.CreateUiPanel("GlyphCell" + (i + 1), detail, uiLayer, new Vector2(0f, 1f),
                     new Vector2(x, -222f), new Vector2(cellWidth, cellWidth),
                     origin ? new Color(0.30f, 0.22f, 0.06f, 0.95f) : new Color(0.08f, 0.10f, 0.13f, 0.95f));
-                var iconObject = new GameObject("GlyphIcon", typeof(RectTransform)) { layer = uiLayer };
-                var iconRect = (RectTransform)iconObject.transform;
-                iconRect.SetParent(cell, false);
-                CombatTestSceneBuilder.StretchInParent(iconRect, Vector2.zero, Vector2.zero);
-                GlyphIcon icon = iconObject.AddComponent<GlyphIcon>();
-                icon.color = glyphColor;
-                icon.raycastTarget = false;
+                GlyphIcon icon = GateDialingBuilder.CreateGlyphIcon("GlyphIcon", cell, uiLayer, glyphColor);
+                CombatTestSceneBuilder.StretchInParent(icon.rectTransform, Vector2.zero, Vector2.zero);
                 icons[i] = icon;
 
                 Text glyphName = CombatTestSceneBuilder.CreateUiText("GlyphName" + (i + 1), detail, uiLayer, font, 18, FontStyle.Normal, TextAnchor.UpperCenter, string.Empty);

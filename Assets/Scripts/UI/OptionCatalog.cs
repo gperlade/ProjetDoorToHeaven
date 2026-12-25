@@ -76,6 +76,8 @@ namespace DoorToHeaven.UI
                     options => options.pauseOnHealed, (options, value) => options.pauseOnHealed = value),
                 Toggle(OptionTab.Game, "Pause : adresse trouvée", "Quand les super-ordinateurs trouvent une nouvelle destination.",
                     options => options.pauseOnAddressFound, (options, value) => options.pauseOnAddressFound = value),
+                Toggle(OptionTab.Game, "Composition de la porte", "Montre la porte qui s'ouvre au départ de chaque mission (un clic la passe).",
+                    options => options.gateAnimation, (options, value) => options.gateAnimation = value),
 
                 Percent(OptionTab.Camera, "Vitesse de déplacement", "Déplacement de la caméra au clavier et au bord de l'écran.",
                     GameOptions.MinCameraPercent, GameOptions.MaxCameraPercent,

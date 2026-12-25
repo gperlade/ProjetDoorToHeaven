@@ -25,6 +25,8 @@ namespace DoorToHeaven.Core
         public bool pauseOnHealed;
         /// <summary>Base : pause quand une adresse est trouvée.</summary>
         public bool pauseOnAddressFound = true;
+        /// <summary>Composition de la porte au départ de chaque mission (étape 53).</summary>
+        public bool gateAnimation = true;
 
         // Caméra
         public int cameraMovePercent = 100;

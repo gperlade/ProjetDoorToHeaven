@@ -130,6 +130,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 50 | Équilibrage mesuré par un robot de test, renfort du commandement, portes ouvertes sans entrer, rochers corrigés | Fait, à valider |
 | 51 | Sonde envoyée par la porte avant une mission : ennemis annoncés, silhouettes de ceux qui sont dehors | Fait, à valider |
 | 52 | Choix de la difficulté au début d'une campagne : Recrue, Vétéran, Commandant, Légende | Fait, à valider |
+| 53 | Composition de la porte au départ d'une mission ; menu pour construire le jeu en .exe | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -145,7 +146,7 @@ Elles ne seront pas commencées sans validation du Game Director :
 - Adresses de l'histoire (demandé le 2026-12-23) : faites à l'étape 48. Reste, pour les récompenses : des adresses données en récompense de certaines missions (comme un chemin de quête ; un artefact rapporté donne déjà une adresse au hasard, étape 40d). Les super-ordinateurs (étape 35) trouvent déjà des adresses au hasard. Les transmissions du commandement ne sont pas retenues.
 - Atelier (étape 47 faite le 2026-12-25) : équilibrage des prix et des durées après les essais ; modèles 3D propres pour les nouvelles armes (elles reprennent ceux des armes existantes).
 - Recherche d'adresses et soldats (piste, 2026-12-23) : des Scientifiques affectés aux super-ordinateurs pourraient accélérer le calcul.
-- Animation de composition de la porte (demandé le 2026-12-23) : symboles qui s'allument et chevrons qui se verrouillent, ouverture du vortex, puis éventuellement une petite cinématique.
+- Animation de composition de la porte (demandé le 2026-12-23) : faite à l'étape 53 (symboles, chevrons, vortex). Reste : les sons et, éventuellement, une petite cinématique.
 - Menu des options, suite (fait à l'étape 44) : changer les touches, volumes séparés, qualité graphique.
 - Évacuation en cours de mission (demandé le 2026-12-23) : faite à l'étape 40d (retour par la porte rouverte au DHD) et à l'étape 45 (porter un soldat à terre).
 - Missions de défense (demandé le 2026-12-24) : faites à l'étape 49 (appels à l'aide). Piste : défendre la base elle-même contre une attaque par la porte.
@@ -240,3 +241,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-25 | Équilibrage, étape 50 : menace plus lente (40 jours et 4 victoires par niveau), renfort de volontaires quand il reste moins de 4 soldats, touche 0 pour ouvrir une porte sans entrer, rochers qui bloquaient les cases voisines corrigés ; 532 tests automatiques et 40 tests en mode Play |
 | 2026-12-25 | Sonde avant la mission, étape 51 : bouton dans la fenêtre de la porte (20 000 $), nombre et types d'ennemis, moment et taille de la carte, silhouettes des ennemis dehors au début de la mission ; 537 tests automatiques et 41 tests en mode Play |
 | 2026-12-25 | Choix de la difficulté, étape 52 : quatre niveaux comme dans XCOM 2 (budget, financement, vitesse de la menace et de l'invasion, visée et points de vie des ennemis, renfort) ; 543 tests automatiques et 42 tests en mode Play |
+| 2026-12-25 | Composition de la porte, étape 53 : anneau des symboles, sept chevrons, vortex et surface bleue au départ de chaque mission (à passer d'un clic, ou à couper dans les options) ; menu Construire le jeu (.exe), jeu compilé vérifié (menu, base, cinq types de missions) ; 546 tests automatiques et 44 tests en mode Play |

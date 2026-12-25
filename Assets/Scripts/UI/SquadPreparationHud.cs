@@ -34,6 +34,8 @@ namespace DoorToHeaven.UI
         [SerializeField] private Button cancelButton;
         [SerializeField] private Button launchButton;
         [SerializeField] private Text infoLabel;
+        [Tooltip("Composition de la porte au départ (étape 53). Si vide, la mission s'ouvre directement.")]
+        [SerializeField] private GateDialingHud dialing;
 
         [Header("Emplacements de l'équipe")]
         [SerializeField] private Button[] slotButtons = Array.Empty<Button>();
@@ -102,6 +104,12 @@ namespace DoorToHeaven.UI
             messageLabel = message;
             backButton = back;
             backLabel = backText;
+        }
+
+        /// <summary>Animation de la porte au départ (étape 53).</summary>
+        public void ConfigureDialing(GateDialingHud gateDialing)
+        {
+            dialing = gateDialing;
         }
 
         private void Awake()
@@ -220,6 +228,12 @@ namespace DoorToHeaven.UI
             if (!CampaignSession.Checkpoint(SaveTrigger.MissionStart, settings, designation))
             {
                 Debug.LogWarning(LogPrefix + "La sauvegarde du départ en mission a échoué.", this);
+            }
+            // Étape 53 : la porte est composée à l'écran pendant que la mission se charge.
+            if (dialing != null && dialing.TryPlay(designation, destination?.Address, scene))
+            {
+                panel?.SetActive(false); // le temps de la base reste en pause
+                return;
             }
             SceneManager.LoadScene(scene);
         }

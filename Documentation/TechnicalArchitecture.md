@@ -971,6 +971,19 @@ Principe : la carte et les personnages sont reconstruits à l'identique par le n
 - **Numéros à ne jamais changer** (sauvegardés) : `StoryNewsType.Expeditions` = 8 et `ExpeditionBack` = 9, `ExpeditionType`, `SoldierStatus`.
 - **Tests** : `ExpeditionTests` (EditMode, 8), `ExpeditionPlayModeTests` (PlayMode, 1).
 
+### Étape 60 : conseils en jeu
+
+| Fichier | Rôle |
+|---|---|
+| `UI/TipCatalog.cs` | Textes des conseils (`TipData` : identifiant, lieu, titre, texte). Les touches s'écrivent `{Tactical/Reload}` et sont remplacées par les vraies (`ControlsCatalog.GetKeys`) |
+| `UI/TipHud.cs` | La fenêtre : affiche un conseil, le note comme lu à la fermeture ; à la base, arrête le temps |
+| `UI/TipWatcher.cs` | Base commune : vérifie les conditions quatre fois par seconde, seulement pour les conseils pas encore lus |
+| `UI/MissionTips.cs`, `UI/BaseTips.cs` | Une ligne par situation : `Watch("mission.reload", () => …)` |
+| `UI/HelpPage.cs` | Onglet AIDE des options |
+| `Editor/TipsBuilder.cs` | Dessine les deux fenêtres et l'onglet |
+
+Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les sauvegardes. Les systèmes du jeu ne connaissent pas les conseils : ce sont les conseils qui observent le jeu. Ajouter un conseil : une ligne dans `TipCatalog` et une ligne `Watch` ; un test vérifie que chaque texte a sa situation. Les tests en mode Play coupent les conseils (`showTips = false`), sauf `TipsPlayModeTests`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

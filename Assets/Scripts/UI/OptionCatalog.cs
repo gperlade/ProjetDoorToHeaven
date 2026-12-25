@@ -12,7 +12,8 @@ namespace DoorToHeaven.UI
         Camera,
         Display,
         Sound,
-        Controls
+        Controls,
+        Help
     }
 
     /// <summary>Un réglage du menu : son texte, sa valeur affichée et ce que font les flèches ◄ et ►.</summary>
@@ -58,7 +59,8 @@ namespace DoorToHeaven.UI
                 case OptionTab.Camera: return "CAMÉRA";
                 case OptionTab.Display: return "AFFICHAGE";
                 case OptionTab.Sound: return "SON";
-                default: return "COMMANDES";
+                case OptionTab.Controls: return "COMMANDES";
+                default: return "AIDE";
             }
         }
 
@@ -78,6 +80,8 @@ namespace DoorToHeaven.UI
                     options => options.pauseOnAddressFound, (options, value) => options.pauseOnAddressFound = value),
                 Toggle(OptionTab.Game, "Composition de la porte", "Montre la porte qui s'ouvre au départ de chaque mission (un clic la passe).",
                     options => options.gateAnimation, (options, value) => options.gateAnimation = value),
+                Toggle(OptionTab.Game, "Conseils", "Explique chaque situation la première fois. À relire dans l'onglet AIDE.",
+                    options => options.showTips, (options, value) => options.showTips = value),
 
                 Percent(OptionTab.Camera, "Vitesse de déplacement", "Déplacement de la caméra au clavier et au bord de l'écran.",
                     GameOptions.MinCameraPercent, GameOptions.MaxCameraPercent,

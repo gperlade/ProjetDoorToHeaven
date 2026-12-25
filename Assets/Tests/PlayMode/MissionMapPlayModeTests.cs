@@ -29,7 +29,7 @@ namespace DoorToHeaven.Tests
         [SetUp]
         public void SetUpOptions()
         {
-            GameOptionsStore.UseForTests(new GameOptions()); // pas les préférences du joueur
+            GameOptionsStore.UseForTests(new GameOptions { showTips = false }); // pas les préférences du joueur
         }
 
         [TearDown]

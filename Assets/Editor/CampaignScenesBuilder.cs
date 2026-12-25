@@ -756,6 +756,10 @@ namespace DoorToHeaven.EditorTools
             news.Configure(settings, clock, reportWindow, fundingTitle, fundingBody, fundingContinue, fundingContinueLabel, missionReport);
             StoryBuilder.BuildInterface(root, uiLayer, font, settings, clock, news, gate, technology, storyBanner, invasionSegments, windowColors);
             reportWindowRect.SetAsLastSibling(); // les nouvelles passent par-dessus le journal
+            // Conseils (étape 60).
+            BaseTips baseTips = root.gameObject.AddComponent<BaseTips>();
+            baseTips.Configure(TipsBuilder.BuildBaseCard(root, uiLayer, font, clock));
+            baseTips.ConfigureBase(settings, construction, buildList.gameObject);
             // La fenêtre de validation doit être dessinée en dernier (par-dessus les autres panneaux).
             confirmRect.SetAsLastSibling();
 

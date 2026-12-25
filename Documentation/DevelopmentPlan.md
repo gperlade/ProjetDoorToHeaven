@@ -137,6 +137,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 57 | Deuxième équilibrage de la campagne : financement minimum, volontaires expérimentés, renforts plus petits, menace plus lente, atelier moins cher | Fait, à valider |
 | 58 | Comptoir d'échange : vendre les surplus et les armes récupérées, demande et offres qui changent chaque mois | Fait, à valider |
 | 59 | Expéditions : deux soldats partent quelques jours sans combat à jouer (matériaux, adresse, confiance, invasion, argent, recrue) | Fait, à valider |
+| 60 | Conseils en jeu : chaque situation expliquée la première fois, en mission et à la base ; onglet AIDE dans les options | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -255,3 +256,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-25 | Deuxième équilibrage de la campagne, étape 57 : financement minimum garanti de 40 %, volontaires expérimentés quand la menace monte, vagues de renforts de 2 ennemis jusqu'au niveau 5, menace à 45 jours et 5 victoires par niveau, prix de l'atelier divisés par deux ; réglé avec des campagnes entières jouées par le robot de test ; 579 tests automatiques et 54 tests en mode Play |
 | 2026-12-25 | Comptoir d'échange, étape 58 : un monde neutre achète le naquadah, le trinium et les armes prises à l'ennemi, avec une demande du mois mieux payée ; quatre offres par mois (matériaux, équipement, combattant expérimenté, adresse) ; 586 tests automatiques et 55 tests en mode Play |
 | 2026-12-26 | Expéditions, étape 59 : huit buts possibles, trois propositions, une équipe de deux soldats absente quelques jours, risque d'embuscade réduit par la classe adaptée et les grades, compte rendu au retour ; le robot de test utilise le comptoir et les expéditions, et gagne une campagne entière sur quatre (jour 127) ; 595 tests automatiques et 56 tests en mode Play |
+| 2026-12-26 | Conseils en jeu, étape 60 : 29 conseils montrés une seule fois, au bon moment, en mission (carte à droite, sans bloquer) et à la base (fenêtre, temps arrêté) ; onglet AIDE pour tout relire ; option pour les couper ; 598 tests automatiques et 59 tests en mode Play |

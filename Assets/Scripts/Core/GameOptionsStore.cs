@@ -37,10 +37,10 @@ namespace DoorToHeaven.Core
             Apply(Current);
         }
 
-        /// <summary>Remet les valeurs de départ (sans écrire le fichier : Save le fera).</summary>
+        /// <summary>Remet les valeurs de départ, sauf les conseils déjà lus (sans écrire le fichier : Save le fera).</summary>
         public static void ResetToDefaults()
         {
-            current = new GameOptions();
+            current = new GameOptions { seenTips = Current.seenTips };
         }
 
         /// <summary>Écrit les préférences. Retourne false en cas d'échec (message dans la Console) : le jeu continue.</summary>

@@ -1,0 +1,171 @@
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using DoorToHeaven.Core;
+using UnityEngine.InputSystem;
+
+namespace DoorToHeaven.UI
+{
+    /// <summary>Endroit où un conseil s'affiche.</summary>
+    public enum TipPlace
+    {
+        Mission,
+        Base
+    }
+
+    /// <summary>Un conseil : son identifiant (gardé dans les préférences une fois lu), son titre et son texte.</summary>
+    public sealed class TipData
+    {
+        public TipData(string id, TipPlace place, string title, string body)
+        {
+            Id = id;
+            Place = place;
+            Title = title;
+            Body = body;
+        }
+
+        /// <summary>Ne jamais le changer : il est écrit dans le fichier des préférences du joueur.</summary>
+        public string Id { get; }
+        public TipPlace Place { get; }
+        public string Title { get; }
+        /// <summary>Texte avec les touches entre accolades (« {Tactical/Reload} ») : voir TipCatalog.FormatBody.</summary>
+        public string Body { get; }
+    }
+
+    /// <summary>
+    /// Textes des conseils (étape 60), montrés la première fois que la situation se présente et relus dans l'onglet AIDE des options.
+    /// Ajouter un conseil : une ligne ici, et sa condition dans MissionTips ou BaseTips.
+    /// </summary>
+    public static class TipCatalog
+    {
+        private static readonly Regex KeyPattern = new Regex(@"\{([A-Za-z]+/[A-Za-z0-9]+)\}", RegexOptions.Compiled);
+
+        public static readonly IReadOnlyList<TipData> All = new[]
+        {
+            // En mission, dans l'ordre où on les rencontre.
+            Mission("mission.deploy", "DÉPLOIEMENT",
+                "Placez vos soldats sur les cases vertes, si possible à côté d'un obstacle.\n"
+                + "Caméra : {Camera/Move} pour avancer, {Camera/RotateLeft} et {Camera/RotateRight} pour tourner, molette pour zoomer."),
+            Mission("mission.move", "DÉPLACEMENTS",
+                "Chaque soldat a 2 points d'action par tour. {Tactical/MoveOrder} sur une case bleue : 1 point. Sur une case jaune : 2 points. "
+                + "Un tir coûte 1 point : on peut avancer puis tirer, ou tirer deux fois."),
+            Mission("mission.cover", "COUVERTURES",
+                "Les boucliers montrent les côtés protégés. Demi-bouclier : l'ennemi a 20 % de chances en moins de toucher. Bouclier plein : 40 %. "
+                + "Finissez toujours un déplacement derrière une couverture."),
+            Mission("mission.unaware", "EFFET DE SURPRISE",
+                "Ces ennemis ne vous ont pas vus. Placez d'abord toute l'équipe à couvert : un tir, ou un soldat aperçu, "
+                + "alerte tout leur groupe."),
+            Mission("mission.shoot", "TIRER",
+                "Le pourcentage affiché est la vraie chance de toucher. Contournez l'ennemi : sa couverture ne protège que du côté où elle se trouve.\n"
+                + "{Tactical/NextTarget} : cible suivante. Échap : annuler."),
+            Mission("mission.grenade", "GRENADES",
+                "Une grenade ({Tactical/Grenade}) touche toujours, ignore les couvertures et détruit les rochers, dans un carré de 3 cases sur 3. "
+                + "Attention : elle blesse aussi vos soldats."),
+            Mission("mission.overwatch", "VIGILANCE",
+                "Personne en vue ? En vigilance ({Tactical/Overwatch}), un soldat tire sur un ennemi qui bouge dans la zone qu'il surveille. "
+                + "Cela dépense tous ses points d'action restants."),
+            Mission("mission.skill", "COMPÉTENCES",
+                "Chaque classe a sa compétence ({Tactical/Skill}), utilisable de nouveau après quelques tours. Les promotions en ajoutent d'autres.\n"
+                + "{Tactical/UnitDetails} : fiche complète du soldat, ou de l'ennemi sous la souris."),
+            Mission("mission.reload", "CHARGEUR VIDE",
+                "Ce soldat n'a plus de munitions. Recharger ({Tactical/Reload}) coûte 1 point d'action : "
+                + "faites-le à couvert, avant d'être face à l'ennemi."),
+            Mission("mission.objective", "L'OBJECTIF",
+                "Le repère doré montre l'objectif, même hors de l'écran. Un soldat placé à côté peut interagir ({Tactical/Interact}). "
+                + "Les tours restants sont affichés en haut à droite."),
+            Mission("mission.defense", "TENIR LA POSITION",
+                "Les ennemis visent le générateur (repère doré). Un soldat placé à côté peut le réparer ({Tactical/Interact}), trois fois au plus."),
+            Mission("mission.rings", "RENFORTS",
+                "Les anneaux s'allument : des ennemis arriveront là à la fin de ce tour. Écartez-vous, et gardez des soldats en vigilance "
+                + "({Tactical/Overwatch}) de ce côté."),
+            Mission("mission.downed", "SOLDAT À TERRE",
+                "Il mourra dans quelques tours si personne ne l'aide. Un soldat placé à côté peut le stabiliser ({Tactical/Stabilize}), "
+                + "ou le porter jusqu'à la porte ({Tactical/Interact})."),
+            Mission("mission.leave", "RENTRER PAR LA PORTE",
+                "Un soldat placé à côté du DHD rouvre la porte ({Tactical/Interact}). Chacun la passe ensuite depuis la zone bleue. "
+                + "Éliminer d'abord tous les ennemis permet de récupérer leurs armes."),
+            Mission("mission.retreat", "SE REPLIER",
+                "La mission tourne mal ? On peut repartir par la porte à tout moment. Un repli coûte deux fois moins de confiance qu'une défaite, "
+                + "et les soldats qui rentrent sont sauvés."),
+
+            // À la base.
+            Base("base.welcome", "BIENVENUE À LA BASE",
+                "PAUSE, ×1, ×6 et ×24 font passer le temps : les chantiers, les soins et les recherches avancent.\n\n"
+                + "Le bandeau du haut montre l'objectif de l'histoire et les préparatifs de l'invasion. S'il se remplit, la Terre est attaquée.\n\n"
+                + "Quand l'équipe est prête, COMPOSER LA PORTE lance une mission."),
+            Base("base.build", "CONSTRUIRE",
+                "Une salle demande une place déjà creusée, reliée à un couloir. Survolez la roche pour creuser.\n\n"
+                + "Elle coûte de l'argent, du temps et de l'énergie, puis un entretien chaque mois. Sans énergie, des salles s'éteignent : "
+                + "construisez un générateur."),
+            Base("base.personnel", "LE PERSONNEL",
+                "Recrutez en avance : un blessé manque plusieurs jours, et un mort ne revient pas. Les lits de la caserne limitent le nombre de soldats.\n\n"
+                + "Le bouton FICHE montre les caractéristiques et les compétences de chacun."),
+            Base("base.gate", "LA PORTE DES ÉTOILES",
+                "Chaque adresse propose une mission. La menace augmente avec le temps et avec vos victoires.\n\n"
+                + "Une sonde montre le nombre et le type des ennemis avant de partir. Les missions de l'histoire font avancer la campagne ; "
+                + "les sabotages ralentissent l'invasion."),
+            Base("base.squad", "PRÉPARER L'ÉQUIPE",
+                "Équipez chaque soldat avant le départ : arme, gilet et objet. Mélangez les classes : elles se complètent.\n\n"
+                + "Un soldat qui ne part pas peut se reposer, ou partir en expédition."),
+            Base("base.technology", "RECHERCHE ET ENTRAÎNEMENT",
+                "Le laboratoire étudie les technologies récupérées en mission et ouvre de meilleures armes. Le centre d'entraînement améliore toute l'équipe.\n\n"
+                + "Chaque salle mène un seul projet à la fois. On peut en changer : le travail déjà fait est gardé."),
+            Base("base.workshop", "L'ATELIER",
+                "L'atelier fabrique ce que la recherche a découvert, avec le naquadah et le trinium rapportés de mission.\n\n"
+                + "Les commandes se paient d'avance et se font l'une après l'autre."),
+            Base("base.trade", "LE COMPTOIR",
+                "Vendez ici les matériaux et les armes dont vous n'avez pas besoin. L'objet demandé ce mois-ci est payé plus cher.\n\n"
+                + "Les offres changent le premier jour de chaque mois."),
+            Base("base.expedition", "LES EXPÉDITIONS",
+                "Deux soldats partent quelques jours, sans combat, et rapportent toujours quelque chose.\n\n"
+                + "Un soldat de la classe adaptée divise le risque d'embuscade par deux."),
+            Base("base.wounded", "SOLDAT BLESSÉ",
+                "Un blessé ne peut pas partir en mission. Il guérit deux fois plus vite dans un lit de l'infirmerie, et chaque infirmerie n'a que quelques lits.\n\n"
+                + "Le temps doit passer pour qu'il se remette."),
+            Base("base.promotion", "PROMOTION",
+                "Un soldat a gagné un grade et peut apprendre une compétence.\n\n"
+                + "Ouvrez PERSONNEL, puis PROMOTION sur sa ligne. Le choix est définitif."),
+            Base("base.debt", "BUDGET NÉGATIF",
+                "Si le budget est encore négatif à plusieurs bilans mensuels d'affilée, le gouvernement arrête le programme.\n\n"
+                + "Vendez au comptoir, réduisez l'entretien, ou réussissez des missions : la confiance du gouvernement augmente le financement."),
+            Base("base.invasion", "L'INVASION APPROCHE",
+                "Les préparatifs de l'ennemi sont à moitié terminés.\n\n"
+                + "Les missions de sabotage, les appels à l'aide des alliés et l'espionnage les font reculer. L'histoire donne le moyen de les arrêter pour de bon."),
+            Base("base.save", "SAUVEGARDER",
+                "Une sauvegarde est faite au départ et au retour de chaque mission, mais pas après vos choix à la base.\n\n"
+                + "F5 sauvegarde tout de suite, F9 recharge cette sauvegarde.")
+        };
+
+        private static TipData Mission(string id, string title, string body) => new TipData(id, TipPlace.Mission, title, body);
+        private static TipData Base(string id, string title, string body) => new TipData(id, TipPlace.Base, title, body);
+
+        public static TipData Find(string id)
+        {
+            foreach (TipData tip in All)
+            {
+                if (tip.Id == id)
+                {
+                    return tip;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Texte affiché : les touches sont lues dans les actions du projet, elles suivent donc toujours les vraies commandes.</summary>
+        public static string FormatBody(TipData tip, InputActionAsset actions)
+        {
+            return tip == null ? string.Empty
+                : KeyPattern.Replace(tip.Body, match => "<b>" + ControlsCatalog.GetKeys(match.Groups[1].Value, actions) + "</b>");
+        }
+
+        /// <summary>Nombre de conseils déjà lus (un conseil retiré du jeu depuis n'est pas compté).</summary>
+        public static int CountSeen(GameOptions options)
+        {
+            int count = 0;
+            foreach (TipData tip in All)
+            {
+                count += options.IsTipSeen(tip.Id) ? 1 : 0;
+            }
+            return count;
+        }
+    }
+}

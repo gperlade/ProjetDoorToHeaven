@@ -1,0 +1,130 @@
+using DoorToHeaven.AI;
+using DoorToHeaven.Combat;
+using DoorToHeaven.Core;
+using DoorToHeaven.Maps;
+using DoorToHeaven.Objectives;
+using DoorToHeaven.Units;
+using DoorToHeaven.Vision;
+using UnityEngine;
+
+namespace DoorToHeaven.UI
+{
+    /// <summary>Situations de mission qui déclenchent un conseil (étape 60). Textes : TipCatalog.</summary>
+    [DisallowMultipleComponent]
+    public sealed class MissionTips : TipWatcher
+    {
+        private TurnManager turns;
+        private UnitSelectionController selection;
+        private TargetingController targeting;
+        private MissionController mission;
+        private MissionMapBuilder map;
+        private EnemyAwareness awareness;
+        private EnemyAlertReaction reaction;
+        private ReinforcementController reinforcements;
+        private ExtractionController extraction;
+
+        private int visibleEnemies;
+        private bool visibleEnemyAlerted;
+        private int mostSoldiers;
+
+        private bool IsPlaying => turns.IsPlayerTurn;
+
+        private void Start()
+        {
+            turns = FindAnyObjectByType<TurnManager>();
+            selection = FindAnyObjectByType<UnitSelectionController>();
+            targeting = FindAnyObjectByType<TargetingController>();
+            mission = FindAnyObjectByType<MissionController>();
+            map = FindAnyObjectByType<MissionMapBuilder>();
+            awareness = FindAnyObjectByType<EnemyAwareness>();
+            reaction = FindAnyObjectByType<EnemyAlertReaction>();
+            reinforcements = FindAnyObjectByType<ReinforcementController>();
+            extraction = FindAnyObjectByType<ExtractionController>();
+            if (turns == null || selection == null || mission == null || awareness == null)
+            {
+                Debug.LogWarning("[MissionTips] Scène incomplète : pas de conseils pendant cette mission.", this);
+                enabled = false;
+                return;
+            }
+
+            // Les plus urgents d'abord : une seule fenêtre à la fois.
+            Watch("mission.deploy", () => turns.IsDeployment);
+            Watch("mission.downed", () => IsPlaying && HasDownedSoldier());
+            Watch("mission.retreat", () => IsPlaying && IsLosing());
+            Watch("mission.move", () => IsPlaying && selection.SelectedUnit != null);
+            Watch("mission.unaware", () => IsPlaying && visibleEnemies > 0 && !visibleEnemyAlerted);
+            Watch("mission.shoot", () => targeting != null && targeting.IsAiming && targeting.Purpose == AimPurpose.Shot);
+            Watch("mission.reload", () => IsPlaying && IsSelectedUnitEmpty());
+            Watch("mission.rings", () => IsPlaying && reinforcements != null && reinforcements.IsIncoming && !reinforcements.UsesGate);
+            Watch("mission.leave", () => IsPlaying && Objective != null && Objective.ShouldLeave && HasGate);
+            Watch("mission.cover", () => IsPlaying && (turns.TurnNumber > 1 || HasSpentPoints()));
+            Watch("mission.defense", () => IsPlaying && Objective is DefenseObjective defense && !defense.IsBase);
+            Watch("mission.objective", () => IsPlaying && turns.TurnNumber > 1 && Objective != null && !(Objective is DefenseObjective));
+            Watch("mission.grenade", () => IsPlaying && visibleEnemies > 1 && turns.TurnNumber > 1);
+            Watch("mission.overwatch", () => IsPlaying && visibleEnemies == 0 && turns.TurnNumber > 1);
+            Watch("mission.skill", () => IsPlaying && turns.TurnNumber > 2);
+        }
+
+        private MissionObjective Objective => map != null ? map.Objective : null;
+        private bool HasGate => extraction != null && extraction.HasGate;
+
+        protected override bool IsReady()
+        {
+            if (Time.timeScale <= 0f || mission.Outcome != MissionOutcome.InProgress || (reaction != null && reaction.IsReacting)
+                || !(turns.IsPlayerTurn || turns.IsDeployment))
+            {
+                return false;
+            }
+            visibleEnemies = 0;
+            visibleEnemyAlerted = false;
+            foreach (Unit enemy in awareness.Enemies)
+            {
+                if (TargetFinder.IsInPlay(enemy) && UnitVisibility.IsVisibleToPlayer(enemy))
+                {
+                    visibleEnemies++;
+                    visibleEnemyAlerted |= awareness.IsEnemyAlerted(enemy);
+                }
+            }
+            return true;
+        }
+
+        private bool HasDownedSoldier()
+        {
+            foreach (Unit soldier in awareness.Soldiers)
+            {
+                if (soldier != null && soldier.TryGetComponent(out UnitDowned downed) && downed.IsBleeding)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Au moins la moitié de l'équipe est à terre ou morte, et un repli par la porte est possible.</summary>
+        private bool IsLosing()
+        {
+            MissionStatus status = mission.GetStatus();
+            int soldiers = status.SoldiersInField + status.Evacuated;
+            mostSoldiers = Mathf.Max(mostSoldiers, soldiers);
+            return HasGate && mission.Type != MissionType.BaseDefense && soldiers < mostSoldiers && soldiers * 2 <= mostSoldiers;
+        }
+
+        private bool IsSelectedUnitEmpty()
+        {
+            Unit unit = selection.SelectedUnit;
+            return unit != null && unit.TryGetComponent(out UnitAmmo ammo) && ammo.IsEmpty;
+        }
+
+        private bool HasSpentPoints()
+        {
+            foreach (Unit unit in selection.Units)
+            {
+                if (unit != null && unit.TryGetComponent(out UnitActionPoints points) && points.Current < points.Max)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+}

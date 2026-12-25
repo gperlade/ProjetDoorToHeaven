@@ -43,7 +43,7 @@ namespace DoorToHeaven.UI
             ("Corps à corps", "Tactical", "Melee"),
             ("Interagir", "Tactical", "Interact"),
             ("Confirmer, fin de tour", "Tactical", "EndTurn"),
-            ("Sauvegarde, chargement rapides", null, "F5, F9 (base)")
+            ("Sauvegarde, chargement rapides", null, "F5, F9")
         };
 
         /// <summary>Nombre de commandes affichées.</summary>
@@ -70,6 +70,13 @@ namespace DoorToHeaven.UI
                 text.Append(found != null ? Describe(found) : "?");
             }
             return text.ToString();
+        }
+
+        /// <summary>Touches d'une action donnée par « Carte/Action » (ex. « Tactical/Reload ») ; « ? » si elle n'existe pas.</summary>
+        public static string GetKeys(string mapAndAction, InputActionAsset actions)
+        {
+            InputAction found = actions != null ? actions.FindAction(mapAndAction) : null;
+            return found != null ? Describe(found) : "?";
         }
 
         private static string Describe(InputAction action)

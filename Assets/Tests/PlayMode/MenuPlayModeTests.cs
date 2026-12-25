@@ -20,7 +20,7 @@ namespace DoorToHeaven.Tests
         public void SetUp()
         {
             CampaignSession.End();
-            GameOptionsStore.UseForTests(new GameOptions());
+            GameOptionsStore.UseForTests(new GameOptions { showTips = false });
         }
 
         [TearDown]
@@ -62,7 +62,7 @@ namespace DoorToHeaven.Tests
             {
                 visible += row.gameObject.activeSelf ? 1 : 0;
             }
-            Assert.AreEqual(5, visible);
+            Assert.AreEqual(6, visible);
             options.Rows[0].transform.Find("NextButton").GetComponent<Button>().onClick.Invoke();
             Assert.AreEqual(2, GameOptionsStore.Current.combatStartSpeed);
             Assert.AreEqual("×2", options.Rows[0].transform.Find("Value").GetComponent<Text>().text);
@@ -94,7 +94,7 @@ namespace DoorToHeaven.Tests
         [UnityTest]
         public IEnumerator Mission_StartsAtTheChosenSpeed_AndThePauseMenuGivesItBack()
         {
-            GameOptionsStore.UseForTests(new GameOptions { combatStartSpeed = 2 });
+            GameOptionsStore.UseForTests(new GameOptions { combatStartSpeed = 2, showTips = false });
             yield return Load("CombatTest");
             Assert.AreEqual(2f, Object.FindAnyObjectByType<GameSpeedController>().CurrentSpeed);
             Assert.AreEqual(2f, Time.timeScale);

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace DoorToHeaven.Core
@@ -27,6 +28,10 @@ namespace DoorToHeaven.Core
         public bool pauseOnAddressFound = true;
         /// <summary>Composition de la porte au départ de chaque mission (étape 53).</summary>
         public bool gateAnimation = true;
+        /// <summary>Conseils montrés la première fois qu'une situation se présente (étape 60).</summary>
+        public bool showTips = true;
+        /// <summary>Identifiants des conseils déjà lus (TipCatalog).</summary>
+        public List<string> seenTips = new List<string>();
 
         // Caméra
         public int cameraMovePercent = 100;
@@ -49,7 +54,22 @@ namespace DoorToHeaven.Core
         public int interfaceVolume = 100;
         public int ambienceVolume = 100;
 
-        public GameOptions Clone() => (GameOptions)MemberwiseClone();
+        public GameOptions Clone()
+        {
+            var copy = (GameOptions)MemberwiseClone();
+            copy.seenTips = new List<string>(seenTips);
+            return copy;
+        }
+
+        public bool IsTipSeen(string id) => seenTips.Contains(id);
+
+        public void MarkTipSeen(string id)
+        {
+            if (!string.IsNullOrEmpty(id) && !seenTips.Contains(id))
+            {
+                seenTips.Add(id);
+            }
+        }
 
         /// <summary>Ramène chaque valeur dans ses limites (fichier modifié à la main ou venant d'une autre version).</summary>
         public void Sanitize()
@@ -62,6 +82,7 @@ namespace DoorToHeaven.Core
             effectsVolume = SanitizePercent(effectsVolume, 0, 100);
             interfaceVolume = SanitizePercent(interfaceVolume, 0, 100);
             ambienceVolume = SanitizePercent(ambienceVolume, 0, 100);
+            seenTips ??= new List<string>();
             frameLimit = Array.IndexOf(FrameLimits, frameLimit) >= 0 ? frameLimit : 0;
             if (resolutionWidth < 640 || resolutionHeight < 480)
             {

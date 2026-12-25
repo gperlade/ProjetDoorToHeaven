@@ -1,0 +1,96 @@
+using DoorToHeaven.BaseManagement;
+using DoorToHeaven.Campaign;
+using UnityEngine;
+
+namespace DoorToHeaven.UI
+{
+    /// <summary>Situations de la base qui déclenchent un conseil (étape 60). Textes : TipCatalog.</summary>
+    [DisallowMultipleComponent]
+    public sealed class BaseTips : TipWatcher
+    {
+        [SerializeField] private CampaignSettings settings;
+        [SerializeField] private BaseConstructionController construction;
+        [Tooltip("Liste des constructions, ouverte par le bouton CONSTRUIRE.")]
+        [SerializeField] private GameObject buildList;
+
+        private FundingReportHud news;
+        private MissionReportHud missionReport;
+        private GateScreenHud gate;
+        private SquadPreparationHud squad;
+        private PersonnelHud personnel;
+        private SoldierSheetHud sheet;
+        private TechnologyHud technology;
+        private WorkshopHud workshop;
+        private TradeHud trade;
+        private ExpeditionHud expedition;
+        private StoryHud story;
+
+        /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
+        public void ConfigureBase(CampaignSettings campaignSettings, BaseConstructionController constructionController, GameObject buildListPanel)
+        {
+            settings = campaignSettings;
+            construction = constructionController;
+            buildList = buildListPanel;
+        }
+
+        private static CampaignState State => CampaignSession.Current;
+
+        /// <summary>Vrai si aucune fenêtre n'est ouverte : les conseils généraux attendent ce moment.</summary>
+        private bool IsAtRest => !gate.IsOpen && !squad.IsOpen && !personnel.IsOpen && !sheet.IsOpen && !technology.IsOpen && !workshop.IsOpen
+            && !trade.IsOpen && !expedition.IsOpen && !story.IsOpen && !IsBuilding;
+
+        private bool IsBuilding => (buildList != null && buildList.activeSelf)
+            || (construction != null && construction.Mode != BaseConstructionController.PlacementMode.None);
+
+        private void Start()
+        {
+            news = GetComponent<FundingReportHud>();
+            missionReport = GetComponent<MissionReportHud>();
+            gate = GetComponent<GateScreenHud>();
+            squad = GetComponent<SquadPreparationHud>();
+            personnel = GetComponent<PersonnelHud>();
+            sheet = GetComponent<SoldierSheetHud>();
+            technology = GetComponent<TechnologyHud>();
+            workshop = GetComponent<WorkshopHud>();
+            trade = GetComponent<TradeHud>();
+            expedition = GetComponent<ExpeditionHud>();
+            story = GetComponent<StoryHud>();
+            if (settings == null || news == null || gate == null || squad == null || personnel == null || sheet == null || technology == null
+                || workshop == null || trade == null || expedition == null || story == null)
+            {
+                Debug.LogWarning("[BaseTips] Scène incomplète : pas de conseils à la base.", this);
+                enabled = false;
+                return;
+            }
+
+            // Une fenêtre ouverte par le joueur : le conseil qui parle d'elle.
+            Watch("base.squad", () => squad.IsOpen);
+            Watch("base.gate", () => gate.IsOpen && !squad.IsOpen);
+            Watch("base.personnel", () => personnel.IsOpen);
+            Watch("base.technology", () => technology.IsOpen);
+            Watch("base.workshop", () => workshop.IsOpen);
+            Watch("base.trade", () => trade.IsOpen);
+            Watch("base.expedition", () => expedition.IsOpen);
+            Watch("base.build", () => IsBuilding);
+            // Sinon, l'état de la campagne.
+            Watch("base.welcome", () => IsAtRest);
+            Watch("base.debt", () => IsAtRest && State.budget < 0);
+            Watch("base.wounded", () => IsAtRest && HasSoldier(soldier => soldier.status == SoldierStatus.Wounded));
+            Watch("base.promotion", () => IsAtRest && HasSoldier(soldier => soldier.IsAlive && CampaignProgression.GetPendingChoices(soldier) > 0));
+            Watch("base.invasion", () => IsAtRest && settings.StoryRules != null
+                && CampaignStory.GetSegments(State, settings.StoryRules) * 2 >= settings.StoryRules.SegmentCount);
+            Watch("base.save", () => IsAtRest && !State.ironman && State.missionsWon + State.missionsLost > 0);
+        }
+
+        protected override bool IsReady()
+        {
+            // Une nouvelle, un rapport ou une attaque de la base passent avant.
+            return State != null && Time.timeScale > 0f && !BaseClock.IsBlocked(State) && !news.IsOpen && !CampaignBaseAttack.IsUnderAttack(State);
+        }
+
+        private static bool HasSoldier(System.Predicate<SoldierRecord> match)
+        {
+            return State.soldiers != null && State.soldiers.Exists(match);
+        }
+    }
+}

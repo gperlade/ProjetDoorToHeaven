@@ -1575,3 +1575,13 @@ Le robot de test a joué des campagnes entières, jusqu'à la fin. Il joue moins
 - Couvertures avancées, intelligence artificielle, base : étapes ultérieures.
 - Modèles 3D des types d'ennemis (étape suivante, avec le guidage du développeur) ; valeurs des types d'ennemis après les essais de l'étape 38.
 - Arbres des compétences : à revoir avec le Game Director (noms, valeurs, équilibrage) après les essais de l'étape 37 ; icônes des compétences et des bonus.
+
+## Conseils en jeu et aide (étape 60, mis en place le 2026-12-26 ; à valider)
+
+Le jeu a maintenant beaucoup de règles. Comme dans XCOM, il explique chaque situation **la première fois qu'elle se présente**, puis n'en parle plus.
+
+- **En mission** : une petite carte à droite, sous l'objectif. Elle ne bloque pas le combat. 15 conseils : déploiement, déplacements, couvertures, effet de surprise, tir, grenades, vigilance, compétences, chargeur vide, objectif, défense, renforts, soldat à terre, retour par la porte, repli.
+- **À la base** : une fenêtre au centre, qui arrête le temps pendant la lecture. 14 conseils : accueil, chaque fenêtre à sa première ouverture (construire, personnel, porte, équipe, recherche, atelier, comptoir, expéditions), puis premier blessé, première promotion, budget négatif, invasion à moitié prête, sauvegarde.
+- **COMPRIS** ferme le conseil, qui ne revient plus, même dans une autre campagne. **NE PLUS EN MONTRER** les coupe tous. Au moins 3 secondes séparent deux conseils ; les plus urgents passent d'abord.
+- **OPTIONS, onglet JEU** : « Conseils » Oui / Non. **Onglet AIDE** : tous les conseils à relire à tout moment, depuis le menu principal ou le menu pause ; **LES REVOIR EN JEU** les fait réapparaître.
+- Les touches citées sont lues dans les vraies commandes du jeu.

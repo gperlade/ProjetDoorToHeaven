@@ -2081,6 +2081,9 @@ namespace DoorToHeaven.EditorTools
             Text objectiveBody = CreateUiText("BodyLabel", objectivePanel, uiLayer, font, 21, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
             objectiveBody.horizontalOverflow = HorizontalWrapMode.Wrap;
             StretchInParent(objectiveBody.rectTransform, new Vector2(18f, 8f), new Vector2(-18f, -48f));
+            // Conseils (étape 60) : sous le panneau OBJECTIF.
+            TipHud tips = TipsBuilder.BuildMissionCard(root, uiLayer, font, new Vector2(-HudMargin, -HudMargin - 52f - 10f - 48f - 12f - 206f - 12f));
+            canvasObject.AddComponent<MissionTips>().Configure(tips);
             Material downedRingMaterial = GetOrCreateMaterial("M_HealthBar", FindShaderOrThrow("Universal Render Pipeline/Unlit"), Color.white);
 
             // Haut, à gauche : colonne de la liste des personnages (avant l'écran de fin, qui doit rester par-dessus).

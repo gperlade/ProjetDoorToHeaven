@@ -37,7 +37,7 @@ namespace DoorToHeaven.Tests
         {
             CampaignSession.End();
             yield return LoadBase();
-            GameOptionsStore.UseForTests(new GameOptions { gateAnimation = false });
+            GameOptionsStore.UseForTests(new GameOptions { gateAnimation = false, showTips = false });
             GateDialingHud dialing = OpenPreparationAndLaunch();
             Assert.IsFalse(dialing.IsPlaying);
             yield return WaitForMission();

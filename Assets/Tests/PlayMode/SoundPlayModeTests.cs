@@ -53,7 +53,8 @@ namespace DoorToHeaven.Tests
             prediction.Compute(grid, shooter, shooter.GetComponent<Combatant>(), target);
             Assert.IsTrue(Object.FindAnyObjectByType<ShotController>().Fire(prediction));
             CollectionAssert.Contains(played, SoundRules.GetShotSound(shooter.GetComponent<Combatant>().Weapon));
-            Assert.AreEqual(2, played.Count(id => id != SoundId.Alert));
+            // Un seul impact, quel que soit le tirage (touché, raté, armure…) ; s'il élimine l'ennemi, on entend aussi sa chute.
+            Assert.AreEqual(1, played.Count(id => id >= SoundId.BulletHit && id <= SoundId.ArmorHit), string.Join(", ", played));
 
             shooter.GetComponent<UnitAmmo>().Reload();
             CollectionAssert.Contains(played, SoundId.Reload);

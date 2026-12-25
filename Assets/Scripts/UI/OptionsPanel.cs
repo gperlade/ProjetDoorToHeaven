@@ -10,9 +10,9 @@ using UnityEngine.UI;
 namespace DoorToHeaven.UI
 {
     /// <summary>
-    /// Menu des options (étape 44), ouvert depuis le menu principal et le menu pause : onglets JEU, CAMÉRA, AFFICHAGE, SON et COMMANDES.
+    /// Menu des options (étape 44), ouvert depuis le menu principal et le menu pause : onglets JEU, CAMÉRA, AFFICHAGE, SON, COMMANDES et AIDE.
     /// Chaque changement s'applique tout de suite ; le fichier des préférences est écrit à la fermeture (RETOUR ou Échap).
-    /// Les réglages viennent d'OptionCatalog, la liste des touches de ControlsCatalog.
+    /// Les réglages viennent d'OptionCatalog, la liste des touches de ControlsCatalog, l'aide de TipCatalog.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class OptionsPanel : MonoBehaviour
@@ -27,6 +27,8 @@ namespace DoorToHeaven.UI
         [SerializeField] private GameObject controlsRoot;
         [SerializeField] private Text[] controlLabels = new Text[0];
         [SerializeField] private Text[] controlKeys = new Text[0];
+        [Tooltip("Onglet AIDE (étape 60).")]
+        [SerializeField] private HelpPage helpPage;
         [SerializeField] private Button resetButton;
         [SerializeField] private Button backButton;
         [SerializeField] private Color tabColor = new Color(0.22f, 0.24f, 0.27f, 0.95f);
@@ -48,8 +50,9 @@ namespace DoorToHeaven.UI
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(GameObject root, Button[] tabs, RectTransform list, OptionRow template, GameObject controls, Text[] labels,
-            Text[] keys, Button reset, Button back)
+            Text[] keys, HelpPage help, Button reset, Button back)
         {
+            helpPage = help;
             panel = root;
             tabButtons = tabs;
             rowList = list;
@@ -126,6 +129,7 @@ namespace DoorToHeaven.UI
             {
                 controlsRoot.SetActive(tab == OptionTab.Controls);
             }
+            helpPage?.gameObject.SetActive(tab == OptionTab.Help);
             if (tab == OptionTab.Controls)
             {
                 RefreshControls();

@@ -39,7 +39,7 @@ namespace DoorToHeaven.Tests
         [SetUp]
         public void SetUpOptions()
         {
-            GameOptionsStore.UseForTests(new GameOptions());
+            GameOptionsStore.UseForTests(new GameOptions { showTips = false });
             // Un dossier de sauvegarde à part : un test ne touche jamais aux parties du joueur.
             CampaignSaveSystem.DefaultFolderForTests = Path.Combine(Application.temporaryCachePath, 
                 "PlayModeTestSaves_" + System.Diagnostics.Process.GetCurrentProcess().Id);

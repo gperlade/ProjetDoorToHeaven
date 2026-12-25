@@ -53,6 +53,8 @@ namespace DoorToHeaven.EditorTools
             }
             controls.gameObject.SetActive(false);
 
+            HelpPage help = TipsBuilder.BuildHelpPage(panel, uiLayer, font); // étape 60
+
             // Bas : valeurs de départ et retour.
             Button back = CombatTestSceneBuilder.CreateUiButton("BackButton", panel, uiLayer, font, new Vector2(0f, 0f),
                 new Vector2(100f, 40f), new Vector2(320f, 76f), SaveMenusBuilder.SecondaryButtonColor, "RETOUR", out _, 26);
@@ -61,7 +63,7 @@ namespace DoorToHeaven.EditorTools
             panel.gameObject.SetActive(false);
 
             OptionsPanel component = root.gameObject.AddComponent<OptionsPanel>();
-            component.Configure(panel.gameObject, tabs, list, row, controls.gameObject, labels, keys, reset, back);
+            component.Configure(panel.gameObject, tabs, list, row, controls.gameObject, labels, keys, help, reset, back);
             return component;
         }
 

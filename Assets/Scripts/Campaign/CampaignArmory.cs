@@ -308,6 +308,15 @@ namespace DoorToHeaven.Campaign
             return EquipCheck.Ok;
         }
 
+        /// <summary>
+        /// Vrai si un article a sa place dans la liste de choix : en vente, en stock ou déjà porté (étape 47 : ce que l'atelier
+        /// ne sait pas encore fabriquer n'est pas montré).
+        /// </summary>
+        public static bool IsListed(CampaignState state, ArmoryOffer offer, string equippedId)
+        {
+            return offer != null && (offer.ForSale || offer.Id == equippedId || GetStock(state, offer.Id) > 0);
+        }
+
         /// <summary>Soldat renvoyé : son équipement retourne à l'armurerie.</summary>
         public static void ReturnEquipment(CampaignState state, SoldierRecord soldier)
         {

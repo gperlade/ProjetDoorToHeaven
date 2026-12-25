@@ -118,6 +118,13 @@ namespace DoorToHeaven.Units
             return target != null && target.TryGetComponent(out UnitEnemyType type) ? type.data : null;
         }
 
+        /// <summary>Vrai pour un super-soldat (étape 47 : le perturbateur lui fait plus de dégâts).</summary>
+        public static bool IsSuperSoldier(Component target)
+        {
+            EnemyTypeData type = GetData(target);
+            return type != null && type.Key == EnemyTypeData.SuperSoldierKey;
+        }
+
         /// <summary>
         /// Aura de l'officier : le meilleur bonus de précision donné au tireur par un autre ennemi en jeu à
         /// AuraRadius cases ou moins (diagonales comprises). Les bonus de plusieurs officiers ne s'additionnent pas.

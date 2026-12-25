@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea7df3f611439894c86b586e3c767aad, type: 3}
+  m_Name: Research_NaquadahWeapons
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.ResearchData
+  branch: 0
+  displayName: Armes au naquadah
+  description: "R\xE9unir la technologie terrienne et celle des lances jaffa dans une nouvelle g\xE9n\xE9ration d'armes."
+  cost: 60000
+  naquadah: 12
+  trinium: 4
+  days: 10
+  prerequisites:
+  - {fileID: 11400000, guid: 0dc9b28c3dd266b4f9c52a7245918717, type: 2}
+  - {fileID: 11400000, guid: 5b3bce77fef703149862514aef086c7d, type: 2}
+  sample: {fileID: 0}
+  requiredRank: 0
+  requiredEnemy: {fileID: 0}
+  effects: []
+  squadModifiers: []

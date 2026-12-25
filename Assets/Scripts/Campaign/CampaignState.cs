@@ -204,6 +204,12 @@ namespace DoorToHeaven.Campaign
         public string activeResearch = string.Empty;
         public string activeTraining = string.Empty;
 
+        /// <summary>Fabrications commandées à l'atelier (étape 47), dans l'ordre : la première avance.</summary>
+        public List<ProductionOrder> production = new List<ProductionOrder>();
+
+        /// <summary>Ennemis éliminés par type, zone sécurisée (étape 47) : certaines recherches demandent d'en avoir vaincu un.</summary>
+        public List<DefeatedEnemy> defeatedEnemies = new List<DefeatedEnemy>();
+
         /// <summary>Bonus des projets terminés (recalculés par CampaignResearch.RefreshBonuses).</summary>
         public CampaignBonuses bonuses = new CampaignBonuses();
 
@@ -265,6 +271,9 @@ namespace DoorToHeaven.Campaign
         public int naquadah;
         public int trinium;
 
+        /// <summary>Ennemis éliminés par type, si la zone est sécurisée (étape 47).</summary>
+        public List<DefeatedEnemy> defeatedEnemies = new List<DefeatedEnemy>();
+
         /// <summary>Recherches et programmes terminés pendant la mission (noms affichés).</summary>
         public List<string> finishedProjects = new List<string>();
 
@@ -315,6 +324,36 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Vrai si ce bilan décrit une vraie mission (JsonUtility recrée un objet vide sinon).</summary>
         public bool IsValid => sentSoldierIds != null && sentSoldierIds.Count > 0;
+    }
+
+    /// <summary>Nombre d'ennemis d'un type éliminés (étape 47) : clé du type (« kull ») et nombre.</summary>
+    [Serializable]
+    public sealed class DefeatedEnemy
+    {
+        public string typeKey = string.Empty;
+        public int count;
+
+        /// <summary>Ajoute count ennemis d'un type dans une liste (regroupés par type).</summary>
+        public static void Add(List<DefeatedEnemy> list, string key, int count)
+        {
+            if (list == null || string.IsNullOrEmpty(key) || count <= 0)
+            {
+                return;
+            }
+            DefeatedEnemy entry = list.Find(candidate => candidate != null && candidate.typeKey == key);
+            if (entry == null)
+            {
+                entry = new DefeatedEnemy { typeKey = key };
+                list.Add(entry);
+            }
+            entry.count += count;
+        }
+
+        public static int Count(List<DefeatedEnemy> list, string key)
+        {
+            DefeatedEnemy entry = list?.Find(candidate => candidate != null && candidate.typeKey == key);
+            return entry != null ? entry.count : 0;
+        }
     }
 
     /// <summary>Objet récupéré pendant une mission (étape 38) : identifiant du catalogue, nom affiché, nombre.</summary>

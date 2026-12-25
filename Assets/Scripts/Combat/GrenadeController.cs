@@ -298,7 +298,11 @@ namespace DoorToHeaven.Combat
             {
                 thrower.CollectVictims(TargetCell, data.BlastRadius, previewUnits);
                 previewUnits.RemoveAll(IsHiddenFromPlayer); // brouillard de guerre : les gardes cachés ne sont pas annoncés
-                thrower.CollectDestructibleCovers(TargetCell, data.BlastRadius, previewCovers);
+                previewCovers.Clear();
+                if (data.DestroysCovers)
+                {
+                    thrower.CollectDestructibleCovers(TargetCell, data.BlastRadius, previewCovers);
+                }
             }
             else
             {

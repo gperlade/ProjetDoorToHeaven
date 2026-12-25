@@ -35,6 +35,7 @@ namespace DoorToHeaven.UI
         [SerializeField] private PersonnelHud personnel;
         [SerializeField] private SquadPreparationHud preparation;
         [SerializeField] private TechnologyHud technology;
+        [SerializeField] private WorkshopHud workshop;
 
         private readonly List<int> nextSquad = new List<int>();
         private readonly List<BaseRoomRecord> disabledRooms = new List<BaseRoomRecord>();
@@ -44,9 +45,10 @@ namespace DoorToHeaven.UI
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(CampaignSettings campaignSettings, Text date, Text budget, Text baseStats, Text report, Text squad, Text save,
             Button launch, BaseClock baseClock, BaseConstructionController constructionController, PersonnelHud personnelHud,
-            SquadPreparationHud preparationHud, TechnologyHud technologyHud = null)
+            SquadPreparationHud preparationHud, TechnologyHud technologyHud = null, WorkshopHud workshopHud = null)
         {
             technology = technologyHud;
+            workshop = workshopHud;
             preparation = preparationHud;
             personnel = personnelHud;
             clock = baseClock;
@@ -131,6 +133,10 @@ namespace DoorToHeaven.UI
             {
                 technology.Changed += Refresh;
             }
+            if (workshop != null)
+            {
+                workshop.Changed += Refresh;
+            }
         }
 
         private void OnDisable()
@@ -154,6 +160,10 @@ namespace DoorToHeaven.UI
             if (technology != null)
             {
                 technology.Changed -= Refresh;
+            }
+            if (workshop != null)
+            {
+                workshop.Changed -= Refresh;
             }
         }
 

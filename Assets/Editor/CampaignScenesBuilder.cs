@@ -75,6 +75,7 @@ namespace DoorToHeaven.EditorTools
                 MissionMapAssetsBuilder.EnsureTestDestination(settings); // mission de test provisoire (étape 40)
                 EnsureProgression(settings, classes);
                 ResearchBuilder.EnsureResearch(settings, classes); // étape 46
+                WorkshopBuilder.EnsureWorkshop(settings); // étape 47
                 // Calculé avant d'ouvrir une scène : Unity décharge alors les fichiers qui viennent d'être créés, et la liste paraît vide.
                 int squadSlotCount = settings.TechnologyRules.GetMaxSquadSize(settings.MissionSquadSize);
 
@@ -346,7 +347,7 @@ namespace DoorToHeaven.EditorTools
                         new ArmoryCatalog.ArmorEntry { armor = vest, price = 30000, startingStock = 1 },
                         new ArmoryCatalog.ArmorEntry { armor = jaffaArmor, price = 0, startingStock = 0 }
                     },
-                    new[] { new ArmoryCatalog.ItemEntry { grenade = grenade, price = 5000, startingStock = 4 } },
+                    new[] { new ArmoryCatalog.ItemEntry { item = grenade, price = 5000, startingStock = 4 } },
                     grenade);
                 AssetDatabase.CreateAsset(catalog, ArmoryCatalogPath);
                 Debug.Log(LogPrefix + "Catalogue de l'armurerie créé : " + ArmoryCatalogPath);
@@ -625,18 +626,21 @@ namespace DoorToHeaven.EditorTools
             Text projectMessage = CombatTestSceneBuilder.CreateUiText("ProjectMessage", projectsPanel, uiLayer, font, 20, FontStyle.Bold, TextAnchor.LowerLeft, string.Empty);
             CombatTestSceneBuilder.StretchInParent(projectMessage.rectTransform, new Vector2(22f, 8f), new Vector2(-22f, 0f));
 
-            // Bas, au milieu : CONSTRUIRE (et la liste des constructions, cachée, au-dessus), PERSONNEL (étape 30) et RECHERCHE (étape 46).
+            // Bas, au milieu : CONSTRUIRE (et la liste des constructions, cachée, au-dessus), PERSONNEL (étape 30),
+            // RECHERCHE (étape 46) et ATELIER (étape 47).
             Button build = CombatTestSceneBuilder.CreateUiButton("BuildButton", root, uiLayer, font, new Vector2(0.5f, 0f),
-                new Vector2(-300f, margin), new Vector2(270f, 80f), MenuButtonColor, "CONSTRUIRE", out Text buildLabel, 28);
+                new Vector2(-417f, margin), new Vector2(250f, 80f), MenuButtonColor, "CONSTRUIRE", out Text buildLabel, 28);
             Button personnelButton = CombatTestSceneBuilder.CreateUiButton("PersonnelButton", root, uiLayer, font, new Vector2(0.5f, 0f),
-                new Vector2(-15f, margin), new Vector2(270f, 80f), MenuButtonColor, "PERSONNEL", out _, 28);
+                new Vector2(-157f, margin), new Vector2(250f, 80f), MenuButtonColor, "PERSONNEL", out _, 28);
             Button technologyButton = CombatTestSceneBuilder.CreateUiButton("TechnologyButton", root, uiLayer, font, new Vector2(0.5f, 0f),
-                new Vector2(270f, margin), new Vector2(270f, 80f), MenuButtonColor, "RECHERCHE", out _, 28);
+                new Vector2(103f, margin), new Vector2(250f, 80f), MenuButtonColor, "RECHERCHE", out _, 28);
+            Button workshopButton = CombatTestSceneBuilder.CreateUiButton("WorkshopButton", root, uiLayer, font, new Vector2(0.5f, 0f),
+                new Vector2(363f, margin), new Vector2(250f, 80f), MenuButtonColor, "ATELIER", out _, 28);
             Text buildHint = CombatTestSceneBuilder.CreateUiText("BuildHint", root, uiLayer, font, 20, FontStyle.Normal, TextAnchor.LowerCenter, string.Empty);
             buildHint.color = CombatTestSceneBuilder.HintTextColor;
             PlaceText(buildHint, new Vector2(0.5f, 0f), new Vector2(0f, margin + 88f), new Vector2(900f, 30f));
             RectTransform buildList = CombatTestSceneBuilder.CreateUiPanel("BuildListPanel", root, uiLayer, new Vector2(0.5f, 0f),
-                new Vector2(-165f, margin + 126f), new Vector2(600f, 600f), OverlayColor); // 600 : dix lignes au plus
+                new Vector2(-242f, margin + 126f), new Vector2(600f, 600f), OverlayColor); // 600 : dix lignes au plus
             Text buildListTitle = CombatTestSceneBuilder.CreateUiText("BuildListTitle", buildList, uiLayer, font, 24, FontStyle.Bold, TextAnchor.UpperCenter, "CONSTRUCTIONS");
             CombatTestSceneBuilder.StretchInParent(buildListTitle.rectTransform, Vector2.zero, new Vector2(0f, -12f));
             var entries = new GameObject("Entries", typeof(RectTransform)) { layer = uiLayer };
@@ -675,19 +679,21 @@ namespace DoorToHeaven.EditorTools
             // Porte des étoiles (étape 32) : ouverte par COMPOSER LA PORTE ; elle ouvre la préparation de l'équipe (étape 31), qui lance la mission.
             SquadPreparationHud preparation = BuildPreparationWindow(root, uiLayer, font, settings, clock, null, squadSlotCount);
             BuildGateWindow(root, uiLayer, font, settings, clock, launch, preparation);
-            TechnologyHud technology = ResearchBuilder.BuildWindow(root, uiLayer, font, settings, clock, technologyButton, new ResearchBuilder.WindowColors
+            var windowColors = new ProjectWindowBuilder.WindowColors
             {
                 Background = OverlayColor, Primary = MenuButtonColor, Secondary = SecondaryButtonColor, Selected = ActiveSpeedColor
-            });
+            };
+            TechnologyHud technology = ResearchBuilder.BuildWindow(root, uiLayer, font, settings, clock, technologyButton, windowColors);
+            WorkshopHud workshop = WorkshopBuilder.BuildWindow(root, uiLayer, font, settings, clock, workshopButton, windowColors);
 
             root.gameObject.AddComponent<BaseScreenView>().Configure(settings, date, budget, baseStats, report, squad, save, launch,
-                clock, construction, personnel, preparation, technology);
+                clock, construction, personnel, preparation, technology, workshop);
             root.gameObject.AddComponent<BaseFloorHud>().Configure(floors, floorLabel, upButton, downButton);
             RoomDetailsHud roomHud = root.gameObject.AddComponent<RoomDetailsHud>();
             roomHud.Configure(selection, roomPanel.gameObject, roomTitle, roomDetails, settings, construction, demolish, demolishLabel, clock);
-            roomHud.ConfigureTechnology(technology, openTechnology);
+            roomHud.ConfigureTechnology(technology, workshop, openTechnology);
             root.gameObject.AddComponent<ClockHud>().Configure(clock, speedButtons, SecondaryButtonColor, ActiveSpeedColor);
-            root.gameObject.AddComponent<ProjectsHud>().Configure(clock, construction, baseView, projects, projectMessage, personnel, settings, technology);
+            root.gameObject.AddComponent<ProjectsHud>().Configure(clock, construction, baseView, projects, projectMessage, personnel, settings, technology, workshop);
             root.gameObject.AddComponent<BuildMenuHud>().Configure(settings, construction, build, buildLabel, buildList.gameObject,
                 entriesRect, entryTemplate, buildHint);
             root.gameObject.AddComponent<ConfirmDialogHud>().Configure(construction, confirmPanel, confirmMessage, confirmButton, cancelButton);

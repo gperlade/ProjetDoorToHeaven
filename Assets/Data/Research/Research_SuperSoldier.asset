@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea7df3f611439894c86b586e3c767aad, type: 3}
+  m_Name: Research_SuperSoldier
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.ResearchData
+  branch: 0
+  displayName: "\xC9tude du super-soldat"
+  description: "Le corps et l'armure d'un super-soldat, rapport\xE9s \xE0 la base. Ils ont forc\xE9ment un point faible."
+  cost: 75000
+  naquadah: 8
+  trinium: 8
+  days: 10
+  prerequisites: []
+  sample: {fileID: 0}
+  requiredRank: 0
+  requiredEnemy: {fileID: 11400000, guid: c191c07f4d7d3b74d8ec776068500f8c, type: 2}
+  effects: []
+  squadModifiers: []

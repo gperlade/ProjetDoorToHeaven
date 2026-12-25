@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea7df3f611439894c86b586e3c767aad, type: 3}
+  m_Name: Research_TriniumAlloys
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.ResearchData
+  branch: 0
+  displayName: Alliages de trinium
+  description: "M\xE9lang\xE9 \xE0 d'autres m\xE9taux, le trinium se plie et se coud : il peut enfin prot\xE9ger un soldat."
+  cost: 35000
+  naquadah: 0
+  trinium: 8
+  days: 6
+  prerequisites:
+  - {fileID: 11400000, guid: a097dab012f051a45b45711719205b19, type: 2}
+  sample: {fileID: 0}
+  requiredRank: 0
+  requiredEnemy: {fileID: 0}
+  effects: []
+  squadModifiers: []

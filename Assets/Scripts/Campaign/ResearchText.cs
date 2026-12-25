@@ -33,6 +33,7 @@ namespace DoorToHeaven.Campaign
                 case ResearchEffectType.Experience: return $"+{effect.value} % d'expérience en mission";
                 case ResearchEffectType.RecruitRank: return "les nouvelles recrues arrivent déjà promues";
                 case ResearchEffectType.RecoveredMaterials: return $"+{effect.value} % de matériaux récupérés en mission";
+                case ResearchEffectType.GeneratorEnergy: return $"+{effect.value} d'énergie par générateur";
                 default: return effect.type.ToString();
             }
         }
@@ -57,7 +58,32 @@ namespace DoorToHeaven.Campaign
             {
                 lines.Add("Ouvre : " + unlocks);
             }
+            string products = FormatProducts(project, rules);
+            if (products.Length > 0)
+            {
+                lines.Add("Atelier : " + products);
+            }
             return string.Join("\n", lines);
+        }
+
+        /// <summary>Fabrications de l'atelier qui demandent ce projet (étape 47).</summary>
+        private static string FormatProducts(ResearchData project, TechnologyRules rules)
+        {
+            var names = new List<string>();
+            if (rules != null)
+            {
+                foreach (WorkshopRecipe recipe in rules.Recipes)
+                {
+                    foreach (ResearchData required in recipe.RequiredResearch)
+                    {
+                        if (required == project)
+                        {
+                            names.Add(recipe.ProductName);
+                        }
+                    }
+                }
+            }
+            return string.Join(", ", names);
         }
 
         /// <summary>Projets qui demandent celui-ci.</summary>
@@ -92,6 +118,8 @@ namespace DoorToHeaven.Campaign
                     return "en cours — " + FormatRemaining(CampaignResearch.GetRemainingHours(state, project, rules));
                 case ResearchCheck.MissingPrerequisite:
                     return "recherche précédente à terminer";
+                case ResearchCheck.EnemyNotDefeated:
+                    return $"ennemi à vaincre : {project.RequiredEnemy.DisplayName}";
                 default:
                     return CampaignResearch.IsPaid(state, project)
                         ? "commencé, en attente"
@@ -170,6 +198,10 @@ namespace DoorToHeaven.Campaign
             {
                 lines.Add(Colored($"Un soldat au grade de {GetRankName(project.RequiredRank, rules)}", CampaignResearch.HasRank(state, project.RequiredRank)));
             }
+            if (project.RequiredEnemy != null)
+            {
+                lines.Add(Colored($"Avoir vaincu un ennemi « {project.RequiredEnemy.DisplayName} », zone sécurisée", CampaignResearch.HasDefeated(state, project.RequiredEnemy)));
+            }
             if (project.Sample != null)
             {
                 bool inStock = CampaignArmory.GetStock(state, ArmoryCatalog.GetId(project.Sample)) > 0;
@@ -187,7 +219,8 @@ namespace DoorToHeaven.Campaign
             return rank < jaffa.Count ? $"{earthName} ({jaffa[rank].name} chez les Jaffa)" : earthName;
         }
 
-        private static string Colored(string text, bool ok)
+        /// <summary>Texte normal, ou en rouge si la condition n'est pas remplie.</summary>
+        internal static string Colored(string text, bool ok)
         {
             return ok ? text : $"<color={MissingColor}>{text}</color>";
         }
@@ -221,6 +254,7 @@ namespace DoorToHeaven.Campaign
                 case ResearchCheck.NoRoom: return $"Aucun {GetRoomName(branch)} en service : construisez-en un, ou rétablissez l'énergie.";
                 case ResearchCheck.MissingPrerequisite: return "Une autre recherche doit être terminée avant.";
                 case ResearchCheck.RankTooLow: return "Aucun soldat n'a encore le grade demandé.";
+                case ResearchCheck.EnemyNotDefeated: return "Cet ennemi n'a pas encore été vaincu.";
                 case ResearchCheck.MissingSample: return "Il faut une arme ennemie en stock à l'armurerie.";
                 case ResearchCheck.NotEnoughBudget: return "Budget insuffisant.";
                 case ResearchCheck.NotEnoughMaterials: return "Matériaux insuffisants : ils se récupèrent sur les ennemis éliminés, zone sécurisée.";

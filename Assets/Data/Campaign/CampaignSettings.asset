@@ -44,6 +44,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3d8a4a864edf88841b601df4844acce9, type: 2}
   - {fileID: 11400000, guid: 8c193cf1a9afaf943a78bc631a1866d1, type: 2}
   - {fileID: 11400000, guid: ef919ff7541edf74282213fb04030736, type: 2}
+  - {fileID: 11400000, guid: c3169960b62fc204585204c44f586d8c, type: 2}
   digCost: 50000
   digDays: 2
   corridorCost: 25000
@@ -89,6 +90,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 523364bd7b165554982a6735a1a4522b, type: 2}
   - {fileID: 11400000, guid: d9ea3ae9535606b4daf3602f76ee831d, type: 2}
   - {fileID: 11400000, guid: 4a921d9c89bd247438be8b2ecea42eab, type: 2}
+  - {fileID: 11400000, guid: 5b3bce77fef703149862514aef086c7d, type: 2}
+  - {fileID: 11400000, guid: bcb200bb101c37a4db3ead0de3a05ec8, type: 2}
+  - {fileID: 11400000, guid: 41c139ec797055842b0d6aa2dbc423cc, type: 2}
+  - {fileID: 11400000, guid: 568a8da78bb7f234c87e01d8b502e457, type: 2}
+  - {fileID: 11400000, guid: e10e07ecf39108148a2375ce8c43f9c3, type: 2}
+  - {fileID: 11400000, guid: 5bd394a9497533a4fb6ad5155526a9e3, type: 2}
+  - {fileID: 11400000, guid: 94907b0910b706a47a7cf862142499eb, type: 2}
   researcherClass: {fileID: 11400000, guid: 860ea5c8f6be59a49a6cadc3b585f56d, type: 2}
   researcherBonusPercent: 10
   maxResearchers: 5
@@ -103,3 +111,15 @@ MonoBehaviour:
   baseScene: Base
   missionScene: CombatTest
   maxAutosaves: 3
+  workshopRecipes:
+  - {fileID: 11400000, guid: 212e4e90eb1fcf44b93d1b1cab593235, type: 2}
+  - {fileID: 11400000, guid: 71598ea5092ab0645b397bc8d92be895, type: 2}
+  - {fileID: 11400000, guid: 098f63a03fc699c4880b0d75989b3f68, type: 2}
+  - {fileID: 11400000, guid: 73645407f9af92844933ff031db64d07, type: 2}
+  - {fileID: 11400000, guid: 22183aeafed983149b039dab192f34ea, type: 2}
+  - {fileID: 11400000, guid: 6360bdaf67a01ff40ae6500bedadfe95, type: 2}
+  - {fileID: 11400000, guid: 29cb2c7ec83c44f4a82ce8007ea0c753, type: 2}
+  - {fileID: 11400000, guid: 335029df648064f46a6045abd13c4fc8, type: 2}
+  - {fileID: 11400000, guid: 96678b595c9175445b42f961f2f66f92, type: 2}
+  - {fileID: 11400000, guid: 975017bfa1f42574096f24c0caf0fbbf, type: 2}
+  - {fileID: 11400000, guid: 8559c4c484f90204b98b9f2977c4f9e0, type: 2}

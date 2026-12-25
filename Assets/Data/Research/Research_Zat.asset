@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea7df3f611439894c86b586e3c767aad, type: 3}
+  m_Name: Research_Zat
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.ResearchData
+  branch: 0
+  displayName: "\xC9tude du zat'nik'tel"
+  description: "Cette arme assomme sans tuer. Son principe peut servir \xE0 autre chose qu'\xE0 un pistolet."
+  cost: 25000
+  naquadah: 0
+  trinium: 0
+  days: 5
+  prerequisites: []
+  sample: {fileID: 11400000, guid: 85be41be7b3cf3a448d50d5382aca707, type: 2}
+  requiredRank: 0
+  requiredEnemy: {fileID: 0}
+  effects: []
+  squadModifiers: []

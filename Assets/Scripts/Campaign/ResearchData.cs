@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Skills;
+using DoorToHeaven.Units;
 using UnityEngine;
 
 namespace DoorToHeaven.Campaign
@@ -27,7 +28,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Grade des recrues à leur arrivée (1 = 2e grade).</summary>
         RecruitRank = 4,
         /// <summary>Matériaux récupérés en mission en plus, en %.</summary>
-        RecoveredMaterials = 5
+        RecoveredMaterials = 5,
+        /// <summary>Énergie en plus produite par chaque générateur (étape 47).</summary>
+        GeneratorEnergy = 6
     }
 
     [Serializable]
@@ -72,6 +75,8 @@ namespace DoorToHeaven.Campaign
         [SerializeField] private WeaponData sample;
         [Tooltip("Un soldat vivant doit avoir atteint ce grade (0 : aucun, 1 : 2e grade…).")]
         [SerializeField, Range(0, 5)] private int requiredRank;
+        [Tooltip("Type d'ennemi à avoir éliminé, zone sécurisée, pour l'étudier (vide : aucun).")]
+        [SerializeField] private EnemyTypeData requiredEnemy;
 
         [Header("Effets")]
         [SerializeField] private ResearchEffect[] effects = Array.Empty<ResearchEffect>();
@@ -89,6 +94,7 @@ namespace DoorToHeaven.Campaign
         public int Days => days;
         public WeaponData Sample => sample;
         public int RequiredRank => requiredRank;
+        public EnemyTypeData RequiredEnemy => requiredEnemy;
         public IReadOnlyList<ResearchData> Prerequisites => prerequisites ?? Array.Empty<ResearchData>();
         public IReadOnlyList<ResearchEffect> Effects => effects ?? Array.Empty<ResearchEffect>();
         public IReadOnlyList<SkillModifier> SquadModifiers => squadModifiers ?? Array.Empty<SkillModifier>();
@@ -112,6 +118,12 @@ namespace DoorToHeaven.Campaign
             requiredRank = Mathf.Clamp(rank, 0, 5);
             sample = studiedWeapon;
             prerequisites = required ?? Array.Empty<ResearchData>();
+        }
+
+        /// <summary>Outils d'éditeur et tests : ennemi à étudier.</summary>
+        public void SetRequiredEnemy(EnemyTypeData enemy)
+        {
+            requiredEnemy = enemy;
         }
 
         /// <summary>Outils d'éditeur et tests : effets.</summary>

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08d0c2e2616f00e44aa664a00ca94bc2, type: 3}
+  m_Name: Recipe_Zat
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.WorkshopRecipe
+  weapon: {fileID: 11400000, guid: 85be41be7b3cf3a448d50d5382aca707, type: 2}
+  armor: {fileID: 0}
+  item: {fileID: 0}
+  quantity: 1
+  description: 'Une copie de l''arme de poing goa''uld : le premier tir assomme, le second neutralise.'
+  cost: 40000
+  naquadah: 4
+  trinium: 1
+  usedWeapon: {fileID: 0}
+  days: 3
+  requiredResearch:
+  - {fileID: 11400000, guid: bcb200bb101c37a4db3ead0de3a05ec8, type: 2}

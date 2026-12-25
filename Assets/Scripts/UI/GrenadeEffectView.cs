@@ -25,6 +25,11 @@ namespace DoorToHeaven.UI
         [Tooltip("Durée de l'explosion, en secondes.")]
         [SerializeField, Min(0.05f)] private float blastDuration = 0.45f;
 
+        [Tooltip("Couleur de l'éclair d'une grenade étourdissante (étape 47).")]
+        [SerializeField] private Color stunColor = new Color(0.35f, 0.9f, 2.4f, 0.6f);
+
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private MaterialPropertyBlock stunProperties;
         private Vector3 flightStart;
         private Vector3 flightEnd;
         private float flightDuration;
@@ -83,6 +88,13 @@ namespace DoorToHeaven.UI
             SetActive(projectile, false);
             if (blast != null)
             {
+                if (blast.TryGetComponent(out Renderer blastRenderer))
+                {
+                    // Bleu pour une grenade étourdissante, couleur du matériau sinon.
+                    stunProperties ??= new MaterialPropertyBlock();
+                    stunProperties.SetColor(BaseColorId, stunColor);
+                    blastRenderer.SetPropertyBlock(explosion.IsStun ? stunProperties : null);
+                }
                 blast.position = explosion.WorldCenter + Vector3.up * 0.5f;
                 blastTime = 0f;
                 SetActive(blast, true);

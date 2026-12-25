@@ -64,6 +64,8 @@ namespace DoorToHeaven.Combat
         [SerializeField] private bool destroysArmor;
         [Tooltip("Zat'nik'tel (étape 38) : un premier tir réussi assomme la cible, un second la neutralise (à terre pour un soldat, éliminé pour un ennemi).")]
         [SerializeField] private bool stunsTarget;
+        [Tooltip("Perturbateur (étape 47) : dégâts en plus contre les super-soldats (0 : arme ordinaire).")]
+        [SerializeField, Min(0)] private int superSoldierBonus;
 
         [Header("Corps à corps (étape 38)")]
         [Tooltip("Nom de l'attaque au corps à corps avec cette arme (vide : « Coup de crosse »).")]
@@ -92,6 +94,8 @@ namespace DoorToHeaven.Combat
         public float CloseRangeCells => closeRangeCells;
         public bool DestroysArmor => destroysArmor;
         public bool StunsTarget => stunsTarget;
+        /// <summary>Dégâts en plus contre un super-soldat (perturbateur, étape 47).</summary>
+        public int SuperSoldierBonus => superSoldierBonus;
         public string MeleeName => meleeName;
         public int MeleeMinDamage => meleeMinDamage;
         public int MeleeMaxDamage => meleeMaxDamage;
@@ -135,6 +139,12 @@ namespace DoorToHeaven.Combat
         public void SetStunsTarget(bool stuns)
         {
             stunsTarget = stuns;
+        }
+
+        /// <summary>Perturbateur : dégâts en plus contre les super-soldats (outils d'éditeur, tests).</summary>
+        public void SetSuperSoldierBonus(int bonus)
+        {
+            superSoldierBonus = Mathf.Max(0, bonus);
         }
 
         /// <summary>Attaque au corps à corps de l'arme (outils d'éditeur, tests).</summary>

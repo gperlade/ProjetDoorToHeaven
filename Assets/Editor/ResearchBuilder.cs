@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DoorToHeaven.BaseManagement;
 using DoorToHeaven.Campaign;
+using DoorToHeaven.Combat;
 using DoorToHeaven.Skills;
 using DoorToHeaven.UI;
 using DoorToHeaven.Units;
@@ -94,6 +95,59 @@ namespace DoorToHeaven.EditorTools
                 project.ConfigureEffects(new[] { new ResearchEffect(ResearchEffectType.HealingSpeed, 50) });
             });
             projects.AddRange(new[] { naquadah, trinium, ammunition, drift, medicine });
+
+            // Étape 47 : ce qui ouvre les fabrications de l'atelier, et le générateur amélioré.
+            ResearchData staff = GetOrCreate("Research_JaffaStaff", project =>
+            {
+                project.Configure(ResearchBranch.Laboratory, "Étude de la lance jaffa",
+                    "Démonter une lance pour comprendre comment le naquadah liquide y devient une décharge d'énergie.",
+                    20000, 0, 0, 5);
+                project.ConfigureConditions(0, LoadWeapon("Weapon_JaffaStaff"));
+            });
+            ResearchData zat = GetOrCreate("Research_Zat", project =>
+            {
+                project.Configure(ResearchBranch.Laboratory, "Étude du zat'nik'tel",
+                    "Cette arme assomme sans tuer. Son principe peut servir à autre chose qu'à un pistolet.",
+                    25000, 0, 0, 5);
+                project.ConfigureConditions(0, LoadWeapon("Weapon_Zat"));
+            });
+            ResearchData alloys = GetOrCreate("Research_TriniumAlloys", project =>
+            {
+                project.Configure(ResearchBranch.Laboratory, "Alliages de trinium",
+                    "Mélangé à d'autres métaux, le trinium se plie et se coud : il peut enfin protéger un soldat.",
+                    35000, 0, 8, 6);
+                project.ConfigureConditions(0, null, trinium);
+            });
+            ResearchData explosives = GetOrCreate("Research_NaquadahExplosives", project =>
+            {
+                project.Configure(ResearchBranch.Laboratory, "Explosifs au naquadah",
+                    "Le naquadah multiplie la puissance d'une explosion. Il faut apprendre à le doser.",
+                    35000, 8, 0, 6);
+                project.ConfigureConditions(0, null, naquadah);
+            });
+            ResearchData weapons = GetOrCreate("Research_NaquadahWeapons", project =>
+            {
+                project.Configure(ResearchBranch.Laboratory, "Armes au naquadah",
+                    "Réunir la technologie terrienne et celle des lances jaffa dans une nouvelle génération d'armes.",
+                    60000, 12, 4, 10);
+                project.ConfigureConditions(0, null, naquadah, staff);
+            });
+            ResearchData generator = GetOrCreate("Research_NaquadahGenerator", project =>
+            {
+                project.Configure(ResearchBranch.Laboratory, "Réacteur au naquadah",
+                    "Un cœur au naquadah dans chaque générateur de la base : beaucoup plus d'énergie, sans rien reconstruire.",
+                    60000, 12, 0, 8);
+                project.ConfigureConditions(0, null, naquadah);
+                project.ConfigureEffects(new[] { new ResearchEffect(ResearchEffectType.GeneratorEnergy, 7) });
+            });
+            ResearchData superSoldier = GetOrCreate("Research_SuperSoldier", project =>
+            {
+                project.Configure(ResearchBranch.Laboratory, "Étude du super-soldat",
+                    "Le corps et l'armure d'un super-soldat, rapportés à la base. Ils ont forcément un point faible.",
+                    75000, 8, 8, 10);
+                project.SetRequiredEnemy(AssetDatabase.LoadAssetAtPath<EnemyTypeData>("Assets/Data/Enemies/EnemyType_Kull.asset"));
+            });
+            projects.AddRange(new[] { staff, zat, alloys, explosives, weapons, generator, superSoldier });
         }
 
         private static void CreateTrainingPrograms(List<ResearchData> projects)
@@ -149,6 +203,11 @@ namespace DoorToHeaven.EditorTools
             projects.AddRange(new[] { range, debriefing, five, endurance, six, recruits });
         }
 
+        private static WeaponData LoadWeapon(string fileName)
+        {
+            return AssetDatabase.LoadAssetAtPath<WeaponData>("Assets/Data/Weapons/" + fileName + ".asset");
+        }
+
         private static ResearchData GetOrCreate(string fileName, Action<ResearchData> configure)
         {
             string path = Folder + "/" + fileName + ".asset";
@@ -170,74 +229,15 @@ namespace DoorToHeaven.EditorTools
 
         /// <summary>Fenêtre RECHERCHE ET ENTRAÎNEMENT, cachée au départ : onglets, liste des projets à gauche, projet choisi à droite.</summary>
         internal static TechnologyHud BuildWindow(Transform root, int uiLayer, Font font, CampaignSettings settings, BaseClock clock,
-            Button openButton, WindowColors colors)
+            Button openButton, ProjectWindowBuilder.WindowColors colors)
         {
-            const float boxWidth = 1600f;
-            const float boxHeight = 900f;
-            const float sideMargin = 30f;
-            const float listWidth = 700f;
-            const float contentTop = 176f;
-            const float contentHeight = 610f;
-
-            var window = new GameObject("TechnologyPanel", typeof(RectTransform)) { layer = uiLayer };
-            var windowRect = (RectTransform)window.transform;
-            windowRect.SetParent(root, false);
-            CombatTestSceneBuilder.StretchInParent(windowRect, Vector2.zero, Vector2.zero);
-            window.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.6f);
-            RectTransform box = CombatTestSceneBuilder.CreateUiPanel("TechnologyBox", windowRect, uiLayer, new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(boxWidth, boxHeight), colors.Background);
-
-            Text title = CombatTestSceneBuilder.CreateUiText("TechnologyTitle", box, uiLayer, font, 36, FontStyle.Bold, TextAnchor.UpperLeft, "RECHERCHE ET ENTRAÎNEMENT");
-            CombatTestSceneBuilder.StretchInParent(title.rectTransform, new Vector2(sideMargin, 0f), new Vector2(-sideMargin, -24f));
-            Button close = CombatTestSceneBuilder.CreateUiButton("TechnologyCloseButton", box, uiLayer, font, new Vector2(1f, 1f),
-                new Vector2(-24f, -20f), new Vector2(200f, 56f), colors.Secondary, "FERMER", out _, 22);
-
-            // Onglets : même ordre que ResearchBranch.
-            string[] tabNames = { "LABORATOIRE", "ENTRAÎNEMENT" };
-            var tabs = new Button[tabNames.Length];
-            for (int i = 0; i < tabs.Length; i++)
-            {
-                tabs[i] = CombatTestSceneBuilder.CreateUiButton("TechnologyTab" + i, box, uiLayer, font, new Vector2(0f, 1f),
-                    new Vector2(sideMargin + i * 290f, -96f), new Vector2(280f, 60f), colors.Secondary, tabNames[i], out _, 24);
-            }
-
-            // Gauche : projets.
-            RectTransform listPanel = CombatTestSceneBuilder.CreateUiPanel("TechnologyListPanel", box, uiLayer, new Vector2(0f, 1f),
-                new Vector2(sideMargin, -contentTop), new Vector2(listWidth, contentHeight), new Color(1f, 1f, 1f, 0.03f));
-            RectTransform content = CampaignScenesBuilder.CreateScrollList("TechnologyScroll", listPanel, uiLayer, new Vector2(8f, 8f), new Vector2(-8f, -8f));
-            PersonnelRow row = CampaignScenesBuilder.CreatePersonnelRow("TechnologyRowTemplate", content, uiLayer, font, new Color(0.15f, 0.16f, 0.19f, 0.95f),
-                "VOIR", colors.Primary, null, Color.clear, 72f, 21);
-
-            // Droite : projet choisi.
-            RectTransform detail = CombatTestSceneBuilder.CreateUiPanel("TechnologyDetailPanel", box, uiLayer, new Vector2(1f, 1f),
-                new Vector2(-sideMargin, -contentTop), new Vector2(boxWidth - 2f * sideMargin - listWidth - 20f, contentHeight), new Color(1f, 1f, 1f, 0.03f));
-            Text name = CombatTestSceneBuilder.CreateUiText("TechnologyName", detail, uiLayer, font, 32, FontStyle.Bold, TextAnchor.UpperLeft, string.Empty);
-            CombatTestSceneBuilder.StretchInParent(name.rectTransform, new Vector2(24f, 0f), new Vector2(-24f, -18f));
-            Text details = CombatTestSceneBuilder.CreateUiText("TechnologyDetails", detail, uiLayer, font, 22, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
-            details.horizontalOverflow = HorizontalWrapMode.Wrap;
-            details.lineSpacing = 1.1f;
-            CombatTestSceneBuilder.StretchInParent(details.rectTransform, new Vector2(24f, 80f), new Vector2(-24f, -72f));
-            Text message = CombatTestSceneBuilder.CreateUiText("TechnologyMessage", detail, uiLayer, font, 21, FontStyle.Bold, TextAnchor.LowerLeft, string.Empty);
-            message.horizontalOverflow = HorizontalWrapMode.Wrap;
-            CombatTestSceneBuilder.StretchInParent(message.rectTransform, new Vector2(24f, 16f), new Vector2(-24f, 0f));
-
-            // Bas : budget et matériaux, bouton de lancement.
-            Text info = CombatTestSceneBuilder.CreateUiText("TechnologyInfo", box, uiLayer, font, 24, FontStyle.Normal, TextAnchor.LowerLeft, string.Empty);
-            CombatTestSceneBuilder.StretchInParent(info.rectTransform, new Vector2(sideMargin, 46f), new Vector2(-560f, 0f));
-            Button start = CombatTestSceneBuilder.CreateUiButton("TechnologyStartButton", box, uiLayer, font, new Vector2(1f, 0f),
-                new Vector2(-sideMargin, 20f), new Vector2(500f, 76f), colors.Primary, "LANCER LA RECHERCHE", out Text startLabel, 28);
-
-            window.SetActive(false);
+            string[] tabNames = { "LABORATOIRE", "ENTRAÎNEMENT" }; // même ordre que ResearchBranch
+            ProjectWindowBuilder.Parts parts = ProjectWindowBuilder.Build(root, uiLayer, font, "Technology", "RECHERCHE ET ENTRAÎNEMENT", "LANCER LA RECHERCHE",
+                tabNames, ProjectWindowBuilder.ContentTop, ProjectWindowBuilder.ContentHeight, colors);
             TechnologyHud hud = root.gameObject.AddComponent<TechnologyHud>();
-            hud.Configure(settings, clock, openButton, window, close, info, tabs, colors.Secondary, colors.Selected);
-            hud.ConfigureDetails(content, row, name, details, message, start, startLabel);
+            hud.Configure(settings, clock, openButton, parts.Window, parts.Close, parts.Info, parts.Tabs, colors.Secondary, colors.Selected);
+            hud.ConfigureDetails(parts.Content, parts.Row, parts.Name, parts.Details, parts.Message, parts.Start, parts.StartLabel);
             return hud;
-        }
-
-        /// <summary>Couleurs communes des fenêtres de la base.</summary>
-        internal struct WindowColors
-        {
-            public Color Background, Primary, Secondary, Selected;
         }
     }
 }

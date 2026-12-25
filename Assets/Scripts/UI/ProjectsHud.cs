@@ -10,7 +10,7 @@ namespace DoorToHeaven.UI
 {
     /// <summary>
     /// Liste des chantiers en cours (nom, étage, temps restant), mise à jour quand le temps passe,
-    /// recherche et entraînement (étape 46), recrues en route (étape 30), soins des blessés (étape 33),
+    /// recherche et entraînement (étape 46), atelier (étape 47), recrues en route (étape 30), soins des blessés (étape 33),
     /// recherche d'adresse des super-ordinateurs (étape 35),
     /// et message quand un chantier se termine, qu'une recrue arrive ou qu'une adresse est trouvée (le temps est alors en pause).
     /// </summary>
@@ -27,13 +27,16 @@ namespace DoorToHeaven.UI
         [SerializeField] private PersonnelHud personnel;
         [SerializeField] private CampaignSettings settings;
         [SerializeField] private TechnologyHud technology;
+        [SerializeField] private WorkshopHud workshop;
 
         private readonly StringBuilder lineBuffer = new StringBuilder();
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(BaseClock baseClock, BaseConstructionController constructionController, BaseView view, Text projects, Text message,
-            PersonnelHud personnelHud, CampaignSettings campaignSettings = null, TechnologyHud technologyHud = null)
+            PersonnelHud personnelHud, CampaignSettings campaignSettings = null, TechnologyHud technologyHud = null,
+            WorkshopHud workshopHud = null)
         {
+            workshop = workshopHud;
             technology = technologyHud;
             settings = campaignSettings;
             personnel = personnelHud;
@@ -94,6 +97,10 @@ namespace DoorToHeaven.UI
             {
                 technology.Changed += Refresh;
             }
+            if (workshop != null)
+            {
+                workshop.Changed += Refresh;
+            }
             if (clock != null)
             {
                 clock.TimeAdvanced += Refresh;
@@ -119,6 +126,10 @@ namespace DoorToHeaven.UI
             if (technology != null)
             {
                 technology.Changed -= Refresh;
+            }
+            if (workshop != null)
+            {
+                workshop.Changed -= Refresh;
             }
             if (clock != null)
             {
@@ -152,6 +163,7 @@ namespace DoorToHeaven.UI
                 lineBuffer.Clear();
                 AddLines(noProject ? string.Empty : projects);
                 AddLines(ResearchText.FormatProgressLines(state, settings != null ? settings.TechnologyRules : null));
+                AddLines(WorkshopText.FormatProgressLine(state, settings != null ? settings.TechnologyRules : null));
                 AddLines(CampaignDiscovery.FormatProgressLine(state, settings != null ? settings.DiscoveryRules : null));
                 AddLines(FormatIncomingRecruits(state.incomingRecruits));
                 AddLines(CampaignMedical.FormatHealingLines(state, settings != null ? settings.MedicalRules : null));
@@ -167,13 +179,17 @@ namespace DoorToHeaven.UI
             }
         }
 
-        /// <summary>Recherche ou programme terminé (étape 46).</summary>
+        /// <summary>Recherche, programme (étape 46) ou fabrication (étape 47) terminés.</summary>
         private void OnTechnologyCompleted(TechnologyResults results)
         {
             var builder = new StringBuilder();
             foreach (ResearchData project in results.Researched)
             {
                 builder.Append(builder.Length > 0 ? ", " : string.Empty).Append(project.DisplayName);
+            }
+            foreach (WorkshopRecipe recipe in results.Produced)
+            {
+                builder.Append(builder.Length > 0 ? ", " : string.Empty).Append(recipe.DisplayName).Append(" (armurerie)");
             }
             SetMessage($"<color={DoneColor}>Terminé : {builder}</color>" + (clock != null && clock.IsPaused ? "\nTemps en pause." : string.Empty));
             Refresh();

@@ -147,6 +147,27 @@ namespace DoorToHeaven.Tests
             }
         }
 
+        /// <summary>Ennemis encore en jeu.</summary>
+        protected static List<Unit> Enemies()
+        {
+            var enemies = new List<Unit>();
+            foreach (Unit enemy in Object.FindAnyObjectByType<EnemyAwareness>().Enemies)
+            {
+                if (TargetFinder.IsInPlay(enemy))
+                {
+                    enemies.Add(enemy);
+                }
+            }
+            return enemies;
+        }
+
+        protected static Unit LastEnemy()
+        {
+            List<Unit> enemies = Enemies();
+            Assert.IsNotEmpty(enemies);
+            return enemies[0];
+        }
+
         protected void PlaceNextTo(Unit unit, GridPosition target)
         {
             for (int dz = -1; dz <= 1; dz++)
@@ -163,6 +184,20 @@ namespace DoorToHeaven.Tests
                 }
             }
             Assert.Fail($"aucune case libre à côté de {target}");
+        }
+
+        /// <summary>Change le type d'un ennemi (« jaffa », « kull »…), comme au lancement d'une mission.</summary>
+        protected static void SetType(Unit enemy, string key)
+        {
+            foreach (EnemyTypeData type in Resources.FindObjectsOfTypeAll<EnemyTypeData>())
+            {
+                if (type.Key == key)
+                {
+                    enemy.GetComponent<UnitEnemyType>().Configure(type);
+                    return;
+                }
+            }
+            Assert.Fail("type d'ennemi non chargé : " + key);
         }
 
         protected GridPosition FreeArrivalCell()

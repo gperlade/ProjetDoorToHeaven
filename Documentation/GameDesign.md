@@ -636,6 +636,7 @@ Vision d'ensemble et étapes : DevelopmentPlan.md, Phase 8.
 | Super-ordinateur | 160 000 $ | 5 jours |
 | Laboratoire (étape 46) | 180 000 $ | 6 jours |
 | Centre d'entraînement (étape 46) | 125 000 $ | 5 jours |
+| Atelier (étape 47) | 150 000 $ | 5 jours |
 | Démolition | rend 50 % du prix (à la fin) | 6 heures |
 
 ### Budget (validé le 2026-12-22)
@@ -660,6 +661,7 @@ Vision d'ensemble et étapes : DevelopmentPlan.md, Phase 8.
 | Entretien : salle de la porte / commandement | 50 000 $ / 25 000 $ par mois |
 | Entretien : super-ordinateur (étape 35) | 15 000 $ par mois |
 | Entretien : laboratoire / centre d'entraînement (étape 46) | 20 000 $ / 10 000 $ par mois |
+| Entretien : atelier (étape 47) | 15 000 $ par mois |
 | Bilans négatifs d'affilée avant la fin | 2 |
 
 Au départ : 360 000 $ − 145 000 $ d'entretien − 30 000 $ de solde = **+185 000 $ par mois** (+200 000 $ avant le super-ordinateur de l'étape 35).
@@ -679,7 +681,7 @@ Au départ : 360 000 $ − 145 000 $ d'entretien − 30 000 $ de solde = **+185 
 - La fenêtre **PRÉPARATION DE L'ÉQUIPE** s'ouvre après le choix de la destination dans la fenêtre de la porte (étape 32) ; le temps est en pause tant qu'elle est ouverte. **LANCER LA MISSION** (dans la fenêtre) part en mission ; **ANNULER** ou Échap referme la fenêtre en gardant les choix.
 - **1 à 4 soldats** partent en mission (5 puis 6 avec les programmes du centre d'entraînement, étape 46). En haut, 4 emplacements à la manière de XCOM (nom, classe, équipement) : on clique sur un emplacement, puis on choisit un soldat dans la liste de gauche (**CHOISIR**). Un soldat déjà dans un autre emplacement change de place ; celui qui occupait l'emplacement en sort. **RETIRER DE L'ÉQUIPE** vide l'emplacement. À la première ouverture, l'équipe est formée des 4 premiers soldats disponibles ; ensuite, elle est gardée d'une mission à l'autre (un soldat mort, blessé ou renvoyé libère sa place).
 - Statut **Blessé** : le soldat est grisé et ne peut pas partir. Les blessures (qui les donne, durée, infirmerie) sont décrites dans « Retour de mission, blessures et soldats à terre » (étape 33).
-- **Équipement** de chaque soldat : une **arme**, une **armure** (ou aucune) et un **objet** (pour l'instant la grenade, ou rien). À droite de la fenêtre, **CHANGER** propose les articles de l'armurerie pour cet emplacement, avec leurs caractéristiques et le stock : **ÉQUIPER** (si un exemplaire est en stock) et **ACHETER** (ajoute un exemplaire au stock, payé sur le budget). L'objet retiré retourne en stock. Un soldat garde toujours une arme.
+- **Équipement** de chaque soldat : une **arme**, une **armure** (ou aucune) et un **objet** (une grenade, un accessoire permanent depuis l'étape 47, ou rien). À droite de la fenêtre, **CHANGER** propose les articles de l'armurerie pour cet emplacement, avec leurs caractéristiques et le stock : **ÉQUIPER** (si un exemplaire est en stock) et **ACHETER** (ajoute un exemplaire au stock, payé sur le budget). L'objet retiré retourne en stock. Un soldat garde toujours une arme.
 - **Armes autorisées par classe** (catégories) : Soldat — fusil d'assaut, fusil, arme de poing ; Scientifique — fusil, arme de poing ; Archéologue — arme de poing, fusil ; Jaffa — lance jaffa, fusil d'assaut, fusil. Les armes d'une autre catégorie ne sont pas proposées. Les armures ne dépendent pas de la classe.
 - **Armurerie** : stock limité, achats avec le budget. Changer d'équipement ou acheter demande une **armurerie active** (construite et alimentée en énergie) ; sans elle, l'équipe peut quand même partir avec l'équipement actuel.
 
@@ -692,6 +694,9 @@ Au départ : 360 000 $ − 145 000 $ d'entretien − 30 000 $ de solde = **+185 
 | Gilet tactique | 30 000 $ | 1 |
 | Armure jaffa | pas en vente | 0 |
 | Grenade | 5 000 $ | 4 |
+| Viseur laser (accessoire, étape 47) | 35 000 $ | 0 |
+| Grand chargeur (accessoire, étape 47) | 20 000 $ | 0 |
+| Équipement fabriqué à l'atelier (étape 47) | pas en vente | 0 |
 
 - L'équipement **reste sur le soldat** entre les missions. Une **grenade lancée** en mission est consommée : l'emplacement d'objet est vide au retour. Un soldat **mort** perd son équipement ; un soldat **renvoyé** rend le sien à l'armurerie.
 - Les soldats de départ (et ceux des sauvegardes plus anciennes) reçoivent gratuitement l'arme et l'armure de leur classe et une grenade. Une recrue arrive avec l'arme de sa classe, sans armure ni objet.
@@ -974,7 +979,56 @@ Tout a été décidé par le développeur pendant sa session autonome, sur le mo
 
 - Le nombre d'ennemis ne dépend pas de la taille de l'équipe : une équipe de 6 est un vrai avantage, qui se paie.
 - Valeurs modifiables : une fiche par projet dans `Assets/Data/Research` ; matériaux dans les fiches des ennemis (`Assets/Data/Enemies`) ; vitesse des Scientifiques dans `CampaignSettings.asset`.
-- Plus tard (proposé) : un **atelier** pour fabriquer de l'équipement avec les matériaux et les armes récupérées.
+- Suite : l'atelier (étape 47, ci-dessous) fabrique de l'équipement avec les matériaux et ajoute 7 recherches au laboratoire.
+
+### Atelier : fabrication d'équipement (étape 47, mis en place le 2026-12-25 ; à valider)
+
+Décidé par le développeur pendant sa session autonome, sur le modèle de XCOM (étudier l'arme de l'ennemi, puis en fabriquer une meilleure) et de la série (lances jaffas, zat'nik'tel, réacteur au naquadah, arme capable d'arrêter un super-soldat). Les noms, les prix et les durées sont des propositions.
+
+**La salle**
+
+- **Atelier** : salle de 1 × 1, 150 000 $, 5 jours, énergie −2, entretien 15 000 $ par mois. Bouton **ATELIER** en bas de l'écran de la base, ou **OUVRIR** dans la fiche de la salle.
+- La fenêtre montre à gauche ce qui peut être fabriqué (puis, en gris, ce qui reste à rechercher), à droite la fiche de l'objet et la **file de fabrication**.
+- **FABRIQUER** paie tout de suite le budget, les matériaux et, pour la lance améliorée, une lance jaffa du stock. La file contient 6 commandes au plus, faites l'une après l'autre. **ANNULER** rend tout.
+- Deux ateliers travaillent deux fois plus vite. Un atelier sans énergie s'arrête, rien n'est perdu (il est désactivé juste après le centre d'entraînement).
+- L'objet terminé rejoint le stock de l'armurerie ; le temps se met en pause avec un message, ou l'objet est annoncé dans le rapport de mission.
+
+**Recherches ajoutées au laboratoire**
+
+| Recherche | Prix | Durée | Condition | Effet |
+|---|---|---|---|---|
+| Étude de la lance jaffa | 20 000 $, 1 lance du stock | 5 j | — | ouvre les armes au naquadah et la lance améliorée |
+| Étude du zat'nik'tel | 25 000 $, 1 zat du stock | 5 j | — | ouvre le zat et la grenade étourdissante |
+| Alliages de trinium | 35 000 $, 8 trinium | 6 j | Étude du trinium | ouvre le gilet et les plaques |
+| Explosifs au naquadah | 35 000 $, 8 naquadah | 6 j | Étude du naquadah | ouvre la grenade au naquadah |
+| Armes au naquadah | 60 000 $, 12 naquadah, 4 trinium | 10 j | Études du naquadah et de la lance | ouvre 3 armes à feu |
+| Réacteur au naquadah | 60 000 $, 12 naquadah | 8 j | Étude du naquadah | chaque générateur produit 7 points d'énergie de plus |
+| Étude du super-soldat | 75 000 $, 8 naquadah, 8 trinium | 10 j | un super-soldat vaincu, zone sécurisée | ouvre le perturbateur et l'armure renforcée |
+
+L'arme étudiée est démontée : elle quitte le stock. La liste du laboratoire montre d'abord le projet en cours, puis ce qui est possible, ce qui est bloqué et enfin ce qui est terminé.
+
+**Fabrications**
+
+| Objet | Effet | Prix | Durée |
+|---|---|---|---|
+| Gilet au trinium | 2 points d'armure | 45 000 $, 8 trinium | 4 j |
+| Plaques de trinium (accessoire) | +2 PV | 25 000 $, 5 trinium | 3 j |
+| 2 × Grenade au naquadah | 5 dégâts, zone 3 × 3 | 15 000 $, 3 naquadah | 2 j |
+| 2 × Grenade étourdissante | assomme, zone 3 × 3 | 10 000 $, 1 naquadah, 1 trinium | 2 j |
+| Zat'nik'tel | comme ceux des gardes | 40 000 $, 4 naquadah, 1 trinium | 3 j |
+| Fusil d'assaut au naquadah | 4–6 dégâts | 70 000 $, 5 naquadah, 3 trinium | 5 j |
+| Fusil au naquadah | 3–5 dégâts | 50 000 $, 4 naquadah, 2 trinium | 4 j |
+| Pistolet au naquadah | 3–4 dégâts | 30 000 $, 3 naquadah, 1 trinium | 3 j |
+| Lance améliorée | 5–7 dégâts, visée −5 | 50 000 $, 6 naquadah, 3 trinium, 1 lance du stock | 5 j |
+| Perturbateur | 2–4 dégâts, **+5 contre un super-soldat**, destructeur d'armure | 80 000 $, 8 naquadah, 4 trinium | 6 j |
+| Armure renforcée | 3 points d'armure | 90 000 $, 4 naquadah, 14 trinium | 6 j |
+
+**Règles en mission**
+
+- **Accessoire** (plaques, viseur laser +8 en visée, grand chargeur +2 munitions) : il occupe l'emplacement d'objet à la place d'une grenade. Il n'est pas consommé ; il est perdu seulement si le soldat meurt.
+- **Grenade étourdissante** : chaque personnage de la zone perd son prochain tour, **soldats compris**. Elle ne met jamais hors de combat et ne détruit pas les couvertures. Un bouclier personnel levé et les super-soldats y résistent.
+- L'armurerie ne montre que ce qui est en vente, en stock ou porté : le reste apparaît quand il a été fabriqué.
+- Valeurs modifiables : une fiche par fabrication dans `Assets/Data/Workshop`, objets dans `Assets/Data/Items`, armures dans `Assets/Data/Armors`, armes dans `Assets/Data/Weapons`.
 
 ## Types d'ennemis (étape 38, mis en place le 2026-12-24 ; valeurs à ajuster après les essais)
 

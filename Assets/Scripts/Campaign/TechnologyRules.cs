@@ -11,9 +11,12 @@ namespace DoorToHeaven.Campaign
     public sealed class TechnologyRules
     {
         private readonly Dictionary<string, ResearchData> projectsById = new Dictionary<string, ResearchData>();
+        private readonly Dictionary<string, WorkshopRecipe> recipesById = new Dictionary<string, WorkshopRecipe>();
 
         /// <summary>Projets dans l'ordre d'affichage.</summary>
         public IReadOnlyList<ResearchData> Projects { get; }
+        /// <summary>Fabrications de l'atelier (étape 47), dans l'ordre d'affichage.</summary>
+        public IReadOnlyList<WorkshopRecipe> Recipes { get; }
         /// <summary>Fiche d'une salle (énergie : une salle désactivée ne travaille plus).</summary>
         public Func<RoomType, RoomData> FindRoom { get; }
         /// <summary>Classe dont les soldats disponibles aident le laboratoire (vide : aucune).</summary>
@@ -25,7 +28,8 @@ namespace DoorToHeaven.Campaign
         public ProgressionRules Progression { get; }
 
         public TechnologyRules(IReadOnlyList<ResearchData> projects, Func<RoomType, RoomData> findRoom, string researcherClassId = "",
-            int researcherBonusPercent = 10, int maxResearchers = 5, ProgressionRules progression = null)
+            int researcherBonusPercent = 10, int maxResearchers = 5, ProgressionRules progression = null,
+            IReadOnlyList<WorkshopRecipe> recipes = null)
         {
             var known = new List<ResearchData>();
             if (projects != null)
@@ -40,6 +44,19 @@ namespace DoorToHeaven.Campaign
                 }
             }
             Projects = known;
+            var knownRecipes = new List<WorkshopRecipe>();
+            if (recipes != null)
+            {
+                foreach (WorkshopRecipe recipe in recipes)
+                {
+                    if (recipe != null && !recipesById.ContainsKey(recipe.Id))
+                    {
+                        recipesById.Add(recipe.Id, recipe);
+                        knownRecipes.Add(recipe);
+                    }
+                }
+            }
+            Recipes = knownRecipes;
             FindRoom = findRoom;
             ResearcherClassId = researcherClassId ?? string.Empty;
             ResearcherBonusPercent = Math.Max(0, researcherBonusPercent);
@@ -50,6 +67,11 @@ namespace DoorToHeaven.Campaign
         public ResearchData Find(string id)
         {
             return !string.IsNullOrEmpty(id) && projectsById.TryGetValue(id, out ResearchData project) ? project : null;
+        }
+
+        public WorkshopRecipe FindRecipe(string id)
+        {
+            return !string.IsNullOrEmpty(id) && recipesById.TryGetValue(id, out WorkshopRecipe recipe) ? recipe : null;
         }
 
         /// <summary>Plus grande équipe possible une fois tous les projets terminés (nombre d'emplacements à dessiner).</summary>
@@ -67,16 +89,20 @@ namespace DoorToHeaven.Campaign
         }
     }
 
-    /// <summary>Ce qui s'est terminé pendant que le temps passait (recherches, programmes), pour les messages.</summary>
+    /// <summary>Ce qui s'est terminé pendant que le temps passait (recherches, programmes, fabrications), pour les messages.</summary>
     public sealed class TechnologyResults
     {
         public List<ResearchData> Researched { get; } = new List<ResearchData>();
 
-        public bool IsEmpty => Researched.Count == 0;
+        /// <summary>Fabrications terminées (étape 47), déjà rangées à l'armurerie.</summary>
+        public List<WorkshopRecipe> Produced { get; } = new List<WorkshopRecipe>();
+
+        public bool IsEmpty => Researched.Count == 0 && Produced.Count == 0;
 
         public void Clear()
         {
             Researched.Clear();
+            Produced.Clear();
         }
     }
 
@@ -105,5 +131,6 @@ namespace DoorToHeaven.Campaign
         public int experience;
         public int recruitRank;
         public int recoveredMaterials;
+        public int generatorEnergy;
     }
 }

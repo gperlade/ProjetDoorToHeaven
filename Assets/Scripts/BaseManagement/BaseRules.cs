@@ -28,7 +28,7 @@ namespace DoorToHeaven.BaseManagement
                 }
                 if (data.Energy >= 0)
                 {
-                    produced += data.Energy;
+                    produced += data.Energy + (room.type == RoomType.Generator ? room.extraEnergy : 0);
                 }
                 else
                 {
@@ -38,13 +38,13 @@ namespace DoorToHeaven.BaseManagement
         }
 
         /// <summary>
-        /// Ordre d'arrêt des salles quand l'énergie manque (validé le 2026-12-22) : centre d'entraînement et laboratoire (étape 46),
+        /// Ordre d'arrêt des salles quand l'énergie manque (validé le 2026-12-22) : centre d'entraînement, atelier et laboratoire (étapes 46 et 47),
         /// infirmerie, armurerie, caserne, super-ordinateur (étape 35), salle de commandement, et enfin salle de la porte.
         /// Le générateur ne s'arrête jamais. Un type de salle absent de cette liste (salles à venir) s'arrête en premier.
         /// </summary>
         public static readonly RoomType[] ShutdownOrder =
         {
-            RoomType.TrainingCenter, RoomType.Laboratory, RoomType.Infirmary, RoomType.Armory, RoomType.Barracks, RoomType.Supercomputer,
+            RoomType.TrainingCenter, RoomType.Workshop, RoomType.Laboratory, RoomType.Infirmary, RoomType.Armory, RoomType.Barracks, RoomType.Supercomputer,
             RoomType.CommandCenter, RoomType.GateRoom
         };
 
@@ -211,7 +211,7 @@ namespace DoorToHeaven.BaseManagement
             }
             if (data.Energy > 0)
             {
-                builder.Append($"\nÉnergie produite : {data.Energy}");
+                builder.Append($"\nÉnergie produite : {data.Energy + room.extraEnergy}");
             }
             else if (data.Energy < 0)
             {

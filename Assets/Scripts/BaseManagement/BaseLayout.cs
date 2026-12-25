@@ -26,6 +26,9 @@ namespace DoorToHeaven.BaseManagement
         public int x;
         public int z;
 
+        /// <summary>Énergie en plus d'un générateur amélioré (étape 47, tenue à jour par CampaignResearch.RefreshGenerators).</summary>
+        public int extraEnergy;
+
         public BaseRoomRecord() { }
 
         public BaseRoomRecord(RoomType roomType, int roomFloor, int column, int row)

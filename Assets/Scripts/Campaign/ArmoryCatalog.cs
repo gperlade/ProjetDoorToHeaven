@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DoorToHeaven.Combat;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace DoorToHeaven.Campaign
 {
@@ -35,8 +36,9 @@ namespace DoorToHeaven.Campaign
         [Serializable]
         public struct ItemEntry
         {
-            [Tooltip("Objet de l'emplacement « Objet » : pour l'instant, une grenade.")]
-            public GrenadeData grenade;
+            [Tooltip("Objet de l'emplacement « Objet » : une grenade, ou un accessoire porté toute la mission (étape 47).")]
+            [FormerlySerializedAs("grenade")]
+            public ItemData item;
             [Min(0)] public long price;
             [Min(0)] public int startingStock;
         }
@@ -82,13 +84,13 @@ namespace DoorToHeaven.Campaign
             return null;
         }
 
-        public GrenadeData FindItem(string id)
+        public ItemData FindItem(string id)
         {
             foreach (ItemEntry entry in items)
             {
-                if (entry.grenade != null && entry.grenade.name == id)
+                if (entry.item != null && entry.item.name == id)
                 {
-                    return entry.grenade;
+                    return entry.item;
                 }
             }
             return null;
@@ -116,10 +118,10 @@ namespace DoorToHeaven.Campaign
             }
             foreach (ItemEntry entry in items)
             {
-                if (entry.grenade != null)
+                if (entry.item != null)
                 {
-                    offers.Add(new ArmoryOffer(GetId(entry.grenade), EquipmentSlot.Item, entry.grenade.DisplayName, entry.price, entry.startingStock,
-                        WeaponCategory.Rifle, $"{entry.grenade.Damage} dégâts, zone {entry.grenade.BlastRadius * 2 + 1} × {entry.grenade.BlastRadius * 2 + 1}"));
+                    offers.Add(new ArmoryOffer(GetId(entry.item), EquipmentSlot.Item, entry.item.DisplayName, entry.price, entry.startingStock,
+                        WeaponCategory.Rifle, entry.item.FormatStats()));
                 }
             }
             return offers;
@@ -136,6 +138,14 @@ namespace DoorToHeaven.Campaign
             if (weapon.DestroysArmor)
             {
                 stats += ", destructrice d'armure";
+            }
+            if (weapon.StunsTarget)
+            {
+                stats += ", assomme puis neutralise";
+            }
+            if (weapon.SuperSoldierBonus > 0)
+            {
+                stats += $", +{weapon.SuperSoldierBonus} contre les super-soldats";
             }
             return stats;
         }
@@ -161,6 +171,30 @@ namespace DoorToHeaven.Campaign
             }
             var list = new List<WeaponEntry>(weapons) { new WeaponEntry { weapon = weapon, price = Math.Max(0, price), startingStock = Math.Max(0, startingStock) } };
             weapons = list.ToArray();
+            return true;
+        }
+
+        /// <summary>Ajoute une armure si elle n'y est pas encore (étape 47 : armures fabriquées à l'atelier).</summary>
+        public bool AddArmorIfMissing(ArmorData armor, long price, int startingStock)
+        {
+            if (armor == null || FindArmor(GetId(armor)) != null)
+            {
+                return false;
+            }
+            var list = new List<ArmorEntry>(armors) { new ArmorEntry { armor = armor, price = Math.Max(0, price), startingStock = Math.Max(0, startingStock) } };
+            armors = list.ToArray();
+            return true;
+        }
+
+        /// <summary>Ajoute un objet (grenade ou accessoire) s'il n'y est pas encore (étape 47).</summary>
+        public bool AddItemIfMissing(ItemData item, long price, int startingStock)
+        {
+            if (item == null || FindItem(GetId(item)) != null)
+            {
+                return false;
+            }
+            var list = new List<ItemEntry>(items) { new ItemEntry { item = item, price = Math.Max(0, price), startingStock = Math.Max(0, startingStock) } };
+            items = list.ToArray();
             return true;
         }
     }

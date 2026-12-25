@@ -185,13 +185,25 @@ namespace DoorToHeaven.Campaign
         private ProgressionRules progressionRules;
         private DiscoveryRules discoveryRules;
 
+        [Tooltip("Fabrications de l'atelier (étape 47), dans l'ordre d'affichage (Assets/Data/Workshop).")]
+        [SerializeField] private WorkshopRecipe[] workshopRecipes = Array.Empty<WorkshopRecipe>();
+
+        public WorkshopRecipe[] WorkshopRecipes => workshopRecipes;
+
+        /// <summary>Fabrications (outils d'éditeur, tests).</summary>
+        public void SetWorkshopRecipes(WorkshopRecipe[] recipes)
+        {
+            workshopRecipes = recipes ?? Array.Empty<WorkshopRecipe>();
+            technologyRules = null;
+        }
+
         private TechnologyRules technologyRules;
 
         public ResearchData[] ResearchProjects => researchProjects;
 
         /// <summary>Règles de la recherche et de l'entraînement (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
         public TechnologyRules TechnologyRules => technologyRules ??= new TechnologyRules(researchProjects, FindRoom, GetClassId(researcherClass),
-            researcherBonusPercent, maxResearchers, ProgressionRules);
+            researcherBonusPercent, maxResearchers, ProgressionRules, workshopRecipes);
 
         /// <summary>Outils d'éditeur : projets de recherche et d'entraînement, classe qui aide le laboratoire.</summary>
         public void SetResearch(ResearchData[] projects, SoldierClassData helperClass)
@@ -242,6 +254,15 @@ namespace DoorToHeaven.Campaign
         public MedicalRules MedicalRules => medicalRules ??= new MedicalRules(hoursPerMissingHealth, noBedSlowdown, FindRoom);
 
         private ArmoryRules armoryRules;
+
+        /// <summary>Classes de soldats connues.</summary>
+        public SoldierClassData[] Classes => classes;
+
+        /// <summary>Relit le catalogue de l'armurerie (après un changement par les outils d'éditeur).</summary>
+        public void ResetArmoryRules()
+        {
+            armoryRules = null;
+        }
 
         public ArmoryCatalog ArmoryCatalog => armoryCatalog;
 

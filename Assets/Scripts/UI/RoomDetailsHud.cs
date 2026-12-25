@@ -10,7 +10,7 @@ namespace DoorToHeaven.UI
     /// Une salle désactivée faute d'énergie l'indique en tête de fiche.
     /// Bouton DÉMOLIR avec le remboursement (caché pour les salles uniques : porte, commandement).
     /// Fiche d'un super-ordinateur (étape 35) : prochaine adresse, super-ordinateurs actifs, adresses trouvées (mise à jour avec le temps).
-    /// Laboratoire et centre d'entraînement (étape 46) : projet en cours, et bouton pour ouvrir la fenêtre de recherche.
+    /// Laboratoire, centre d'entraînement (étape 46) et atelier (étape 47) : projet en cours, et bouton pour ouvrir leur fenêtre.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class RoomDetailsHud : MonoBehaviour
@@ -26,13 +26,15 @@ namespace DoorToHeaven.UI
         [SerializeField] private BaseClock clock;
         [Tooltip("Fenêtre de recherche et d'entraînement (étape 46), et bouton qui l'ouvre depuis la fiche.")]
         [SerializeField] private TechnologyHud technology;
+        [SerializeField] private WorkshopHud workshop;
         [SerializeField] private Button openButton;
 
         private BaseRoomView shown;
 
         /// <summary>Réglages appliqués par les outils d'éditeur : fenêtre de recherche et d'entraînement.</summary>
-        public void ConfigureTechnology(TechnologyHud technologyHud, Button open)
+        public void ConfigureTechnology(TechnologyHud technologyHud, WorkshopHud workshopHud, Button open)
         {
+            workshop = workshopHud;
             technology = technologyHud;
             openButton = open;
         }
@@ -45,8 +47,18 @@ namespace DoorToHeaven.UI
             return type == RoomType.TrainingCenter || type == RoomType.Laboratory;
         }
 
+        private static bool IsWorkshop(BaseRoomView room)
+        {
+            return room != null && room.Data != null && room.Data.Type == RoomType.Workshop;
+        }
+
         private void OnOpenTechnology()
         {
+            if (workshop != null && IsWorkshop(shown))
+            {
+                workshop.Open();
+                return;
+            }
             if (technology != null && TryGetBranch(shown, out ResearchBranch branch))
             {
                 technology.Open(branch);
@@ -90,6 +102,10 @@ namespace DoorToHeaven.UI
             {
                 technology.Changed += OnTimeAdvanced;
             }
+            if (workshop != null)
+            {
+                workshop.Changed += OnTimeAdvanced;
+            }
         }
 
         private void OnDisable()
@@ -108,6 +124,10 @@ namespace DoorToHeaven.UI
             {
                 technology.Changed -= OnTimeAdvanced;
             }
+            if (workshop != null)
+            {
+                workshop.Changed -= OnTimeAdvanced;
+            }
         }
 
         private void OnSelectionChanged(BaseRoomView room)
@@ -124,7 +144,7 @@ namespace DoorToHeaven.UI
                 titleLabel.text = room.Data.DisplayName.ToUpperInvariant();
             }
             ShowDetails(room);
-            openButton?.gameObject.SetActive(technology != null && TryGetBranch(room, out _));
+            openButton?.gameObject.SetActive((technology != null && TryGetBranch(room, out _)) || (workshop != null && IsWorkshop(room)));
 
             CampaignState state = CampaignSession.Current;
             bool canDemolish = construction != null && state != null
@@ -162,6 +182,11 @@ namespace DoorToHeaven.UI
                     ? $"En cours : {project.DisplayName} — {ResearchText.FormatRemaining(CampaignResearch.GetRemainingHours(CampaignSession.Current, project, settings.TechnologyRules))}"
                     : "Aucun projet en cours.");
             }
+            if (IsWorkshop(room) && settings != null)
+            {
+                string production = WorkshopText.FormatProgressLine(CampaignSession.Current, settings.TechnologyRules);
+                details += "\n\n" + (production.Length > 0 ? production : "Rien en fabrication.");
+            }
             detailsLabel.text = details;
         }
 
@@ -169,7 +194,7 @@ namespace DoorToHeaven.UI
         private void OnTimeAdvanced()
         {
             if (shown != null && panel != null && panel.activeSelf && shown.Data != null
-                && (shown.Data.Type == RoomType.Supercomputer || TryGetBranch(shown, out _)))
+                && (shown.Data.Type == RoomType.Supercomputer || TryGetBranch(shown, out _) || IsWorkshop(shown)))
             {
                 ShowDetails(shown);
             }

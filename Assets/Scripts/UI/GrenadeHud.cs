@@ -142,12 +142,13 @@ namespace DoorToHeaven.UI
                 return;
             }
 
-            SetText(titleLabel, "GRENADE");
-            SetText(detailsLabel, BuildDetails());
+            GrenadeData data = grenade.Thrower != null && grenade.Thrower.TryGetComponent(out UnitGrenades grenades) ? grenades.Data : GrenadeData.Default;
+            SetText(titleLabel, data.DisplayName.ToUpperInvariant());
+            SetText(detailsLabel, BuildDetails(data));
             SetText(hintLabel, "Clic gauche : lancer   ·   Échap ou clic droit : annuler");
         }
 
-        private string BuildDetails()
+        private string BuildDetails(GrenadeData data)
         {
             builder.Clear();
             if (!grenade.HasTarget)
@@ -194,8 +195,14 @@ namespace DoorToHeaven.UI
                 }
             }
 
-            int damage = grenade.Thrower != null && grenade.Thrower.TryGetComponent(out UnitGrenades grenades) ? grenades.Data.Damage : 0;
-            builder.Append("\nDégâts : ").Append(damage).Append("   ·   Coût : 1 point d'action.");
+            if (data.StunsVictims)
+            {
+                builder.Append("\nAssomme : prochain tour perdu   ·   Coût : 1 point d'action.");
+            }
+            else
+            {
+                builder.Append("\nDégâts : ").Append(data.Damage).Append("   ·   Coût : 1 point d'action.");
+            }
             return builder.ToString();
         }
 

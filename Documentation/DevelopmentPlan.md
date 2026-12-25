@@ -124,6 +124,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 44 | Menu des options (demandé le 2026-12-23) : jeu, caméra, affichage, son, liste des commandes | Fait, à valider |
 | 45 | Porter un soldat à terre jusqu'à la porte | Fait, à valider |
 | 46 | Recherche et entraînement : laboratoire et centre d'entraînement, naquadah et trinium récupérés en mission, 11 projets, équipes de 5 puis 6 soldats | Fait, à valider |
+| 47 | Atelier : 11 fabrications avec le naquadah, le trinium et les armes récupérées, 7 recherches de plus, accessoires, grenade étourdissante, perturbateur contre les super-soldats | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -137,7 +138,7 @@ Questions de game design à trancher au fil des étapes :
 Elles ne seront pas commencées sans validation du Game Director :
 
 - Adresses de l'histoire et récompenses (demandé le 2026-12-23) : des adresses fixes nécessaires à l'avancement de l'histoire, et des adresses données en récompense de certaines missions (comme un chemin de quête ; un artefact rapporté donne déjà une adresse au hasard, étape 40d). Les super-ordinateurs (étape 35) trouvent déjà des adresses au hasard. Les transmissions du commandement ne sont pas retenues.
-- Atelier (proposé le 2026-12-25, suite de l'étape 46) : fabriquer de l'équipement avec le naquadah, le trinium et les armes récupérées (gilet au trinium, armes et grenades nouvelles, générateur au naquadah).
+- Atelier (étape 47 faite le 2026-12-25) : équilibrage des prix et des durées après les essais ; modèles 3D propres pour les nouvelles armes (elles reprennent ceux des armes existantes).
 - Recherche d'adresses et soldats (piste, 2026-12-23) : des Scientifiques affectés aux super-ordinateurs pourraient accélérer le calcul.
 - Animation de composition de la porte (demandé le 2026-12-23) : symboles qui s'allument et chevrons qui se verrouillent, ouverture du vortex, puis éventuellement une petite cinématique.
 - Menu des options, suite (fait à l'étape 44) : changer les touches, volumes séparés, qualité graphique.
@@ -228,3 +229,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-24 | Menu des options, étape 44 : vitesse de départ des missions, pauses automatiques de la base, caméra, affichage, volume, liste des touches ; 481 tests automatiques et 26 tests en mode Play |
 | 2026-12-24 | Porter un soldat à terre, étape 45 : touche 0 pour le prendre ou le poser, 2 cases de moins par action, pas de tir ; il passe la porte avec son porteur ; 484 tests automatiques et 28 tests en mode Play |
 | 2026-12-25 | Recherche et entraînement, étape 46 : laboratoire, centre d'entraînement, naquadah et trinium, 5 recherches et 6 programmes, équipes de 5 puis 6 soldats ; 497 tests automatiques et 30 tests en mode Play |
+| 2026-12-25 | Atelier, étape 47 : fabrication d'équipement (armes au naquadah, gilet et armure au trinium, grenades, accessoires, perturbateur), 7 recherches de plus, réacteur au naquadah ; 506 tests automatiques et 32 tests en mode Play |

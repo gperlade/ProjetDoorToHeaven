@@ -71,6 +71,9 @@ namespace DoorToHeaven.Units
         [SerializeField, Min(0)] private int trinium = 1;
 
         public string Key => key;
+
+        /// <summary>Clé du super-soldat (cible du perturbateur, étape 47).</summary>
+        public const string SuperSoldierKey = "kull";
         public string DisplayName => displayName;
         public string Description => description;
         public Color Tint => tint;

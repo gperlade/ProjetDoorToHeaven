@@ -130,7 +130,7 @@ namespace DoorToHeaven.Campaign
             }
             if (unit.TryGetComponent(out UnitGrenades grenades))
             {
-                grenades.SetLoadout(catalog.FindItem(record.itemId));
+                grenades.SetLoadout(catalog.FindItem(record.itemId) as GrenadeData); // un accessoire n'est pas une grenade (étape 47)
             }
         }
 
@@ -145,6 +145,10 @@ namespace DoorToHeaven.Campaign
             var nodes = new List<SkillTreeNode>();
             CampaignProgression.CollectModifiers(record, rules, modifiers);
             CampaignResearch.CollectSquadModifiers(CampaignSession.Current, settings.TechnologyRules, modifiers); // étape 46 : recherche et entraînement
+            if (settings.ArmoryCatalog != null && settings.ArmoryCatalog.FindItem(record.itemId) is GearData gear)
+            {
+                modifiers.AddRange(gear.Modifiers); // accessoire porté (étape 47)
+            }
             CampaignProgression.GetAcquiredNodes(record, rules, nodes);
             var names = new List<string>(nodes.Count);
             foreach (SkillTreeNode node in nodes)
@@ -236,6 +240,7 @@ namespace DoorToHeaven.Campaign
                 }
                 report.naquadah += type.Naquadah;
                 report.trinium += type.Trinium;
+                DefeatedEnemy.Add(report.defeatedEnemies, type.Key, 1);
                 if (type.RecoveredWeapon != null)
                 {
                     report.AddRecovered(ArmoryCatalog.GetId(type.RecoveredWeapon), type.RecoveredWeapon.DisplayName);

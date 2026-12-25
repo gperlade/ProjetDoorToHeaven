@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e842bfced94900b47871ab6d1c1200aa, type: 3}
+  m_Name: Room_Workshop
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.BaseManagement.RoomData
+  type: 9
+  displayName: Atelier
+  description: Fabrique des armes, des protections et des grenades avec le naquadah et le trinium. Le laboratoire en trouve les plans.
+  capacity: 0
+  capacityLabel: 
+  energy: -2
+  buildCost: 150000
+  buildDays: 5
+  upkeep: 15000
+  floorColor: {r: 0.36, g: 0.34, b: 0.32, a: 1}
+  interiorPrefab: {fileID: 8671095892508085899, guid: 218120b66eeff41439fb590d0c5132a8, type: 3}

@@ -17,7 +17,9 @@ namespace DoorToHeaven.BaseManagement
         /// <summary>Laboratoire (étape 46) : recherches sur les matériaux et les armes ennemis.</summary>
         Laboratory = 7,
         /// <summary>Centre d'entraînement (étape 46) : programmes pour toute l'équipe (équipes plus grandes…).</summary>
-        TrainingCenter = 8
+        TrainingCenter = 8,
+        /// <summary>Atelier (étape 47) : fabrication d'équipement avec les matériaux récupérés.</summary>
+        Workshop = 9
     }
 
     /// <summary>

@@ -127,6 +127,8 @@ namespace DoorToHeaven.Campaign
             // Après la date : une adresse trouvée est datée du jour où le calcul se termine.
             CampaignDiscovery.Progress(state, hours, discovery, discovered);
             CampaignResearch.Progress(state, hours, technology, finished);
+            CampaignWorkshop.Progress(state, hours, technology, finished); // étape 47
+            CampaignResearch.RefreshGenerators(state);
             CampaignFunding.ProcessMonths(state, funding);
         }
 
@@ -223,6 +225,14 @@ namespace DoorToHeaven.Campaign
             }
 
             CampaignMaterials.Collect(state, report); // étape 46 : naquadah et trinium des ennemis éliminés
+            if (report.defeatedEnemies != null)
+            {
+                state.defeatedEnemies ??= new List<DefeatedEnemy>();
+                foreach (DefeatedEnemy defeated in report.defeatedEnemies)
+                {
+                    DefeatedEnemy.Add(state.defeatedEnemies, defeated.typeKey, defeated.count);
+                }
+            }
 
             report.confidenceBefore = state.confidence;
             // Étape 40d : une escouade rentrée sans l'objectif perd moins de confiance qu'une escouade perdue.
@@ -243,6 +253,10 @@ namespace DoorToHeaven.Campaign
             foreach (ResearchData project in finished.Researched)
             {
                 report.finishedProjects.Add(project.DisplayName);
+            }
+            foreach (WorkshopRecipe recipe in finished.Produced)
+            {
+                report.finishedProjects.Add(recipe.DisplayName + " (armurerie)");
             }
             report.discoveredAddresses ??= new List<string>();
             foreach (DiscoveredAddress address in discovered)

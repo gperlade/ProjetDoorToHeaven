@@ -846,6 +846,18 @@ Changements :
 - **Sauvegardes plus anciennes** : elles se chargent avec 0 matériau et aucun projet.
 - **Tests** : `ResearchTests` (EditMode, 13) et `ResearchPlayModeTests` (mode Play, 2).
 
+### Étape 47 : atelier et équipement fabriqué
+
+- **`Campaign/WorkshopRecipe`** (ScriptableObject, un fichier par fabrication dans `Assets/Data/Workshop`) : produit (arme, armure ou objet), quantité, prix, matériaux, arme démontée, durée, recherches nécessaires. Ajouter une fabrication : créer le produit, l'ajouter au catalogue de l'armurerie, créer la fiche et l'ajouter à la liste *Workshop Recipes* de `CampaignSettings`.
+- **`Campaign/CampaignWorkshop`** (logique pure) : conditions (`Check`), commande et paiement (`TryOrder`), annulation avec remboursement (`Cancel`), avancement heure par heure (`Progress`). La file est la liste `production` de la sauvegarde. **`Campaign/WorkshopText`** : tous les textes.
+- **`Combat/ItemData`** : classe commune des objets portés, avec deux sortes : **`GrenadeData`** (lancée, consommée) et **`GearData`** (accessoire, une liste de `SkillModifier` comme les compétences passives). `CampaignMissionBridge` donne la grenade à `UnitGrenades` et ajoute les effets de l'accessoire au soldat. Un nouvel accessoire ne demande donc aucun code.
+- **Grenade étourdissante** : `GrenadeData.StunsVictims` et `DestroysCovers` ; `GrenadeThrower` applique `StunRules` (les règles du zat) à chaque personnage de la zone, et `GrenadeExplosion.Stuns` donne le détail aux affichages.
+- **Perturbateur** : `WeaponData.SuperSoldierBonus`, ajouté par `ShotPrediction` quand la cible est un super-soldat.
+- **Super-soldat à vaincre** : le bilan de mission note les types d'ennemis éliminés (`MissionReport.defeatedEnemies`), gardés dans la sauvegarde (`CampaignState.defeatedEnemies`) quand la zone est sécurisée. `ResearchData.requiredEnemy` s'en sert ; la même liste pourra servir à l'histoire.
+- **`UI/WorkshopHud`** : la fenêtre. **`Editor/WorkshopBuilder`** crée les fichiers manquants et la dessine ; **`Editor/ProjectWindowBuilder`** contient ce qu'elle partage avec la fenêtre de recherche.
+- **Sauvegardes plus anciennes** : elles se chargent avec une file vide et aucun ennemi noté.
+- **Tests** : `WorkshopTests` (EditMode, 9) et `WorkshopPlayModeTests` (mode Play, 2).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

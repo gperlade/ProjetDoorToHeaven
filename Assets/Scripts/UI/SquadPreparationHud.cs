@@ -424,7 +424,8 @@ namespace DoorToHeaven.UI
             int shown = 0;
             foreach (ArmoryOffer offer in rules.Offers)
             {
-                if (offer.Slot != choosingSlot || (offer.Slot == EquipmentSlot.Weapon && !rules.IsWeaponAllowed(soldier.classId, offer)))
+                if (offer.Slot != choosingSlot || (offer.Slot == EquipmentSlot.Weapon && !rules.IsWeaponAllowed(soldier.classId, offer))
+                    || !CampaignArmory.IsListed(state, offer, current))
                 {
                     continue;
                 }

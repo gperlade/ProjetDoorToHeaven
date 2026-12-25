@@ -202,10 +202,10 @@ namespace DoorToHeaven.UI
             {
                 WeaponData weapon = catalog.FindWeapon(soldier.weaponId);
                 ArmorData armor = catalog.FindArmor(soldier.armorId);
-                GrenadeData item = catalog.FindItem(soldier.itemId);
+                ItemData item = catalog.FindItem(soldier.itemId);
                 text.Append("Arme : ").Append(weapon != null ? weapon.DisplayName : classData?.Weapon != null ? classData.Weapon.DisplayName : "—").Append('\n');
                 text.Append("Armure : ").Append(armor != null ? armor.DisplayName : "aucune").Append('\n');
-                text.Append("Objet : ").Append(item != null ? item.DisplayName : "aucun").Append('\n');
+                text.Append("Objet : ").Append(item != null ? $"{item.DisplayName} ({item.FormatStats()})" : "aucun").Append('\n');
             }
 
             AppendSection(text, "COMPÉTENCES");

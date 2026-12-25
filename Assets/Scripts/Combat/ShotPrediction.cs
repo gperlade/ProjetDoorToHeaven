@@ -101,6 +101,10 @@ namespace DoorToHeaven.Combat
 
             // Compétences de l'arbre du tireur (étape 37) : dégâts et critique en plus.
             int bonusDamage = UnitPerks.Get(shooter, PerkType.Damage);
+            if (weapon != null && weapon.SuperSoldierBonus > 0 && UnitEnemyType.IsSuperSoldier(target))
+            {
+                bonusDamage += weapon.SuperSoldierBonus; // perturbateur (étape 47)
+            }
             MinDamage = weapon != null ? weapon.MinDamage + bonusDamage : 0;
             MaxDamage = weapon != null ? weapon.MaxDamage + bonusDamage : 0;
             CriticalChance = weapon != null ? Mathf.Clamp(weapon.CriticalChance + bonusCritical, 0, 100) : 0;

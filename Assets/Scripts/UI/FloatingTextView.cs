@@ -195,6 +195,15 @@ namespace DoorToHeaven.UI
                 Unit victim = explosion.Victims[i];
                 if (victim != null && UnitVisibility.IsVisibleToPlayer(victim)) // brouillard de guerre : rien au-dessus d'un garde caché
                 {
+                    if (explosion.IsStun)
+                    {
+                        string stunText = StunRules.FormatOutcome(explosion.Stuns[i]);
+                        Show(stunText.Length > 0 ? stunText : "Bouclier", victim.transform.position, skillColor);
+                        if (explosion.Damage <= 0)
+                        {
+                            continue;
+                        }
+                    }
                     int healthDamage = explosion.GetHealthDamage(i);
                     Show(FormatDamageText(healthDamage, explosion.Damage), victim.transform.position, healthDamage > 0 ? damageColor : absorbedColor);
                 }

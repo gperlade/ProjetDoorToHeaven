@@ -17,7 +17,9 @@ namespace DoorToHeaven.Campaign
         RankTooLow = 6,
         MissingSample = 7,
         NotEnoughBudget = 8,
-        NotEnoughMaterials = 9
+        NotEnoughMaterials = 9,
+        /// <summary>Un type d'ennemi à étudier n'a pas encore été vaincu (étape 47).</summary>
+        EnemyNotDefeated = 10
     }
 
     /// <summary>
@@ -189,6 +191,12 @@ namespace DoorToHeaven.Campaign
             return false;
         }
 
+        /// <summary>Vrai si un ennemi de ce type a déjà été vaincu, zone sécurisée (vrai aussi si aucun type n'est demandé).</summary>
+        public static bool HasDefeated(CampaignState state, DoorToHeaven.Units.EnemyTypeData enemy)
+        {
+            return enemy == null || DefeatedEnemy.Count(state.defeatedEnemies, enemy.Key) > 0;
+        }
+
         public static ResearchCheck Check(CampaignState state, ResearchData project, TechnologyRules rules)
         {
             if (state == null || project == null || rules == null || rules.Find(project.Id) == null)
@@ -218,6 +226,10 @@ namespace DoorToHeaven.Campaign
             if (!HasRank(state, project.RequiredRank))
             {
                 return ResearchCheck.RankTooLow;
+            }
+            if (!HasDefeated(state, project.RequiredEnemy))
+            {
+                return ResearchCheck.EnemyNotDefeated;
             }
             if (project.Sample != null && CampaignArmory.GetStock(state, ArmoryCatalog.GetId(project.Sample)) <= 0)
             {
@@ -317,10 +329,29 @@ namespace DoorToHeaven.Campaign
                         case ResearchEffectType.Experience: bonuses.experience += effect.value; break;
                         case ResearchEffectType.RecruitRank: bonuses.recruitRank += effect.value; break;
                         case ResearchEffectType.RecoveredMaterials: bonuses.recoveredMaterials += effect.value; break;
+                        case ResearchEffectType.GeneratorEnergy: bonuses.generatorEnergy += effect.value; break;
                     }
                 }
             }
             state.bonuses = bonuses;
+            RefreshGenerators(state);
+        }
+
+        /// <summary>Donne à chaque générateur l'énergie en plus de la recherche (aussi à ceux qui viennent d'être construits).</summary>
+        public static void RefreshGenerators(CampaignState state)
+        {
+            if (state?.facility?.rooms == null)
+            {
+                return;
+            }
+            int extra = state.bonuses != null ? state.bonuses.generatorEnergy : 0;
+            foreach (BaseRoomRecord room in state.facility.rooms)
+            {
+                if (room != null && room.type == RoomType.Generator)
+                {
+                    room.extraEnergy = extra;
+                }
+            }
         }
 
         /// <summary>Taille de l'équipe : celle des réglages, plus les programmes d'entraînement terminés.</summary>

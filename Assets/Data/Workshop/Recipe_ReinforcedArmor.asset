@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08d0c2e2616f00e44aa664a00ca94bc2, type: 3}
+  m_Name: Recipe_ReinforcedArmor
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.WorkshopRecipe
+  weapon: {fileID: 0}
+  armor: {fileID: 11400000, guid: 09283501359e053458cdebc8ce201840, type: 2}
+  item: {fileID: 0}
+  quantity: 1
+  description: La meilleure protection que la base sache fabriquer.
+  cost: 90000
+  naquadah: 4
+  trinium: 14
+  usedWeapon: {fileID: 0}
+  days: 6
+  requiredResearch:
+  - {fileID: 11400000, guid: 94907b0910b706a47a7cf862142499eb, type: 2}

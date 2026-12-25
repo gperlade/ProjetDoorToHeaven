@@ -120,7 +120,11 @@ namespace DoorToHeaven.EditorTools
                     0, string.Empty, -3, 180000, 6, 20000, new Color(0.45f, 0.55f, 0.58f), root => BuildLaboratory(root, colors)),
                 GetOrCreateRoom(RoomType.TrainingCenter, "Entraînement",
                     "Programmes pour tous les soldats : équipes plus grandes, tir, endurance.",
-                    0, string.Empty, -1, 125000, 5, 10000, new Color(0.38f, 0.33f, 0.24f), root => BuildTrainingCenter(root, colors))
+                    0, string.Empty, -1, 125000, 5, 10000, new Color(0.38f, 0.33f, 0.24f), root => BuildTrainingCenter(root, colors)),
+                // Étape 47.
+                GetOrCreateRoom(RoomType.Workshop, "Atelier",
+                    "Fabrique des armes, des protections et des grenades avec le naquadah et le trinium. Le laboratoire en trouve les plans.",
+                    0, string.Empty, -2, 150000, 5, 15000, new Color(0.36f, 0.34f, 0.32f), root => BuildWorkshop(root, colors))
             };
         }
 
@@ -545,6 +549,25 @@ namespace DoorToHeaven.EditorTools
             Box(root, "BagArm", new Vector3(4.5f, FloorTop + 2.35f, 1.2f), new Vector3(0.9f, 0.1f, 0.1f), colors.DarkMetal);
             Cylinder(root, "Bag", new Vector3(4.1f, FloorTop + 1.4f, 1.2f), 0.45f, 1.3f, colors.Wood);
             Box(root, "WeightRack", new Vector3(5.35f, FloorTop + 0.4f, 2.4f), new Vector3(0.4f, 0.8f, 1.2f), colors.Metal);
+        }
+
+        /// <summary>Atelier de 6 × 6 m : établis, machine-outil, presse et étagère de pièces.</summary>
+        private static void BuildWorkshop(GameObject root, Palette colors)
+        {
+            Box(root, "Bench", new Vector3(0.9f, FloorTop + 0.45f, 3f), new Vector3(1f, 0.9f, 4.2f), colors.Wood);
+            for (int i = 0; i < 3; i++)
+            {
+                Box(root, "Part", new Vector3(0.9f, FloorTop + 1f, 1.5f + i * 1.4f), new Vector3(0.5f, 0.2f, 0.7f), i == 1 ? colors.Glow : colors.Metal);
+            }
+            Box(root, "MachineBase", new Vector3(3.2f, FloorTop + 0.5f, 4.4f), new Vector3(1.6f, 1f, 1.1f), colors.DarkMetal);
+            Box(root, "MachineHead", new Vector3(3.2f, FloorTop + 1.7f, 4.7f), new Vector3(0.9f, 1.2f, 0.5f), colors.Metal);
+            Cylinder(root, "Drill", new Vector3(3.2f, FloorTop + 1.2f, 4.3f), 0.16f, 0.5f, colors.Glow);
+            Box(root, "Press", new Vector3(3.1f, FloorTop + 0.7f, 1.4f), new Vector3(1.2f, 1.4f, 0.9f), colors.Olive);
+            for (int i = 0; i < 3; i++)
+            {
+                Box(root, "Shelf", new Vector3(5.4f, FloorTop + 0.4f + i * 0.6f, 3f), new Vector3(0.6f, 0.08f, 3.8f), colors.Metal);
+                Box(root, "Crate", new Vector3(5.4f, FloorTop + 0.62f + i * 0.6f, 1.9f + i * 0.9f), new Vector3(0.5f, 0.35f, 0.8f), colors.Olive);
+            }
         }
 
         private static void BuildCommandCenter(GameObject root, Palette colors)

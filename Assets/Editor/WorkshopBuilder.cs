@@ -1,0 +1,234 @@
+using System;
+using System.Collections.Generic;
+using DoorToHeaven.BaseManagement;
+using DoorToHeaven.Campaign;
+using DoorToHeaven.Combat;
+using DoorToHeaven.Skills;
+using DoorToHeaven.UI;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace DoorToHeaven.EditorTools
+{
+    /// <summary>
+    /// Outil d'éditeur de l'atelier (étape 47) : crée les nouvelles armes, armures, grenades et accessoires, leurs fabrications
+    /// (Assets/Data/Workshop), les ajoute au catalogue de l'armurerie et aux réglages (un fichier existant est gardé),
+    /// et construit la fenêtre ATELIER de la scène Base.
+    /// </summary>
+    internal static class WorkshopBuilder
+    {
+        private const string LogPrefix = "[WorkshopBuilder] ";
+        private const string RecipesFolder = "Assets/Data/Workshop";
+        private const string WeaponsFolder = "Assets/Data/Weapons";
+        private const string ArmorsFolder = "Assets/Data/Armors";
+        private const string ItemsFolder = "Assets/Data/Items";
+        private const string ResearchFolder = "Assets/Data/Research";
+
+        // ------------------------------------------------------------------
+        // Données
+        // ------------------------------------------------------------------
+
+        internal static void EnsureWorkshop(CampaignSettings settings)
+        {
+            EnsureFolder("Assets/Data", "Workshop");
+            EnsureFolder("Assets/Data", "Items");
+            ArmoryCatalog catalog = settings.ArmoryCatalog;
+            var recipes = new List<WorkshopRecipe>();
+            WeaponData staff = Load<WeaponData>(WeaponsFolder, "Weapon_JaffaStaff");
+
+            // --- Protections (alliages de trinium, puis étude du super-soldat) ---
+            ArmorData vest = GetOrCreate<ArmorData>(ArmorsFolder, "Armor_TriniumVest", asset =>
+                asset.Configure("Gilet au trinium", 2, "Plaques de trinium dans un gilet léger."));
+            ArmorData reinforced = GetOrCreate<ArmorData>(ArmorsFolder, "Armor_Reinforced", asset =>
+                asset.Configure("Armure renforcée", 3, "Trinium et fibres copiées sur l'armure des super-soldats."));
+            GearData plates = GetOrCreate<GearData>(ItemsFolder, "Gear_TriniumPlates", asset =>
+                asset.Configure("Plaques de trinium", new SkillModifier(PerkType.Health, 2)));
+            recipes.Add(Recipe("Recipe_TriniumVest", vest, 1, "Plus solide que le gilet tactique, sans être plus lourd.",
+                45000, 0, 8, null, 4, "Research_TriniumAlloys"));
+            recipes.Add(Recipe("Recipe_TriniumPlates", plates, 1, "Des plaques cousues dans l'uniforme. Elles prennent la place de la grenade.",
+                25000, 0, 5, null, 3, "Research_TriniumAlloys"));
+
+            // --- Grenades ---
+            GrenadeData naquadahGrenade = GetOrCreate<GrenadeData>(ItemsFolder, "Grenade_Naquadah", asset =>
+                asset.Configure("Grenade au naquadah", 5, 1, 10f, false, true));
+            GrenadeData stunGrenade = GetOrCreate<GrenadeData>(ItemsFolder, "Grenade_Stun", asset =>
+                asset.Configure("Grenade étourdissante", 0, 1, 10f, true, false));
+            recipes.Add(Recipe("Recipe_NaquadahGrenade", naquadahGrenade, 2, "Une pincée de naquadah raffiné suffit à presque doubler la puissance de l'explosion.",
+                15000, 3, 0, null, 2, "Research_NaquadahExplosives"));
+            recipes.Add(Recipe("Recipe_StunGrenade", stunGrenade, 2, "Copie des grenades des Goa'uld : tout le monde perd connaissance dans la zone, y compris vos soldats. Le bouclier personnel et les super-soldats y résistent.",
+                10000, 1, 1, null, 2, "Research_Zat"));
+
+            // --- Armes ---
+            WeaponData zat = Load<WeaponData>(WeaponsFolder, "Weapon_Zat");
+            WeaponData assault = GetOrCreate<WeaponData>(WeaponsFolder, "Weapon_NaquadahAssaultRifle", asset =>
+            {
+                asset.Configure("Fusil d'assaut au naquadah", 4, 6, 20f);
+                asset.ConfigureTraits(4, 20, false, 0, 0, 6f);
+                asset.SetCategory(WeaponCategory.AssaultRifle);
+            });
+            WeaponData rifle = GetOrCreate<WeaponData>(WeaponsFolder, "Weapon_NaquadahRifle", asset =>
+            {
+                asset.Configure("Fusil au naquadah", 3, 5, 20f);
+                asset.ConfigureTraits(4, 15, false, 0, 0, 6f);
+                asset.SetCategory(WeaponCategory.Rifle);
+            });
+            WeaponData sidearm = GetOrCreate<WeaponData>(WeaponsFolder, "Weapon_NaquadahSidearm", asset =>
+            {
+                asset.Configure("Pistolet au naquadah", 3, 4, 12f);
+                asset.ConfigureTraits(6, 15, false, 0, 10, 6f);
+                asset.SetCategory(WeaponCategory.Sidearm);
+            });
+            WeaponData eliteStaff = GetOrCreate<WeaponData>(WeaponsFolder, "Weapon_EliteStaff", asset =>
+            {
+                asset.Configure("Lance améliorée", 5, 7, 15f);
+                asset.ConfigureTraits(1, 10, true, -5, 0, 6f);
+                asset.SetCategory(WeaponCategory.StaffWeapon);
+                asset.SetDestroysArmor(true);
+                asset.ConfigureMelee("Coup de lance", 3, 5);
+            });
+            WeaponData disruptor = GetOrCreate<WeaponData>(WeaponsFolder, "Weapon_KullDisruptor", asset =>
+            {
+                asset.Configure("Perturbateur", 2, 4, 14f);
+                asset.ConfigureTraits(3, 10, false, 5, 0, 6f);
+                asset.SetCategory(WeaponCategory.Rifle);
+                asset.SetDestroysArmor(true);
+                asset.SetSuperSoldierBonus(5);
+            });
+            recipes.Add(Recipe("Recipe_Zat", zat, 1, "Une copie de l'arme de poing goa'uld : le premier tir assomme, le second neutralise.",
+                40000, 4, 1, null, 3, "Research_Zat"));
+            recipes.Add(Recipe("Recipe_NaquadahAssaultRifle", assault, 1, "Les balles sont accélérées par une micro-charge de naquadah.",
+                70000, 5, 3, null, 5, "Research_NaquadahWeapons"));
+            recipes.Add(Recipe("Recipe_NaquadahRifle", rifle, 1, "Plus simple que le fusil d'assaut, avec la même technologie.",
+                50000, 4, 2, null, 4, "Research_NaquadahWeapons"));
+            recipes.Add(Recipe("Recipe_NaquadahSidearm", sidearm, 1, "Une arme de poing qui frappe enfin aussi fort qu'un fusil.",
+                30000, 3, 1, null, 3, "Research_NaquadahWeapons"));
+            recipes.Add(Recipe("Recipe_EliteStaff", eliteStaff, 1, "Une lance jaffa démontée, rééquilibrée et chargée en naquadah raffiné.",
+                50000, 6, 3, staff, 5, "Research_NaquadahWeapons"));
+            recipes.Add(Recipe("Recipe_KullDisruptor", disruptor, 1, "Son onde coupe l'énergie qui anime les super-soldats. Contre les autres ennemis, un fusil ordinaire vaut mieux.",
+                80000, 8, 4, null, 6, "Research_SuperSoldier"));
+            recipes.Add(Recipe("Recipe_ReinforcedArmor", reinforced, 1, "La meilleure protection que la base sache fabriquer.",
+                90000, 4, 14, null, 6, "Research_SuperSoldier"));
+
+            // --- Accessoires vendus sur Terre ---
+            GearData sight = GetOrCreate<GearData>(ItemsFolder, "Gear_LaserSight", asset =>
+                asset.Configure("Viseur laser", new SkillModifier(PerkType.Aim, 8)));
+            GearData magazine = GetOrCreate<GearData>(ItemsFolder, "Gear_ExtraMagazine", asset =>
+                asset.Configure("Grand chargeur", new SkillModifier(PerkType.Ammo, 2)));
+
+            bool catalogChanged = catalog.AddArmorIfMissing(vest, 0, 0);
+            catalogChanged |= catalog.AddArmorIfMissing(reinforced, 0, 0);
+            foreach (WeaponData weapon in new[] { assault, rifle, sidearm, eliteStaff, disruptor })
+            {
+                catalogChanged |= catalog.AddWeaponIfMissing(weapon, 0, 0);
+            }
+            catalogChanged |= catalog.AddItemIfMissing(sight, 35000, 0);
+            catalogChanged |= catalog.AddItemIfMissing(magazine, 20000, 0);
+            foreach (ItemData item in new ItemData[] { plates, naquadahGrenade, stunGrenade })
+            {
+                catalogChanged |= catalog.AddItemIfMissing(item, 0, 0);
+            }
+            if (catalogChanged)
+            {
+                EditorUtility.SetDirty(catalog);
+                settings.ResetArmoryRules();
+                Debug.Log(LogPrefix + "Nouveaux articles ajoutés au catalogue de l'armurerie.");
+            }
+
+            var known = new List<WorkshopRecipe>(settings.WorkshopRecipes);
+            known.RemoveAll(recipe => recipe == null);
+            int before = known.Count;
+            foreach (WorkshopRecipe recipe in recipes)
+            {
+                if (!known.Contains(recipe))
+                {
+                    known.Add(recipe);
+                }
+            }
+            if (known.Count != before || settings.WorkshopRecipes.Length != known.Count)
+            {
+                settings.SetWorkshopRecipes(known.ToArray());
+                EditorUtility.SetDirty(settings);
+                Debug.Log(LogPrefix + $"{known.Count - before} fabrication(s) ajoutée(s) aux réglages de campagne.");
+            }
+            AssetDatabase.SaveAssets();
+        }
+
+        private static WorkshopRecipe Recipe(string fileName, ScriptableObject product, int quantity, string description, long cost, int naquadah, int trinium,
+            WeaponData usedWeapon, int days, string research)
+        {
+            ResearchData required = Load<ResearchData>(ResearchFolder, research);
+            return GetOrCreate<WorkshopRecipe>(RecipesFolder, fileName, recipe =>
+            {
+                recipe.ConfigureProduct(product, quantity, description);
+                recipe.ConfigureCost(cost, naquadah, trinium, usedWeapon, days, required);
+            });
+        }
+
+        private static T Load<T>(string folder, string fileName) where T : ScriptableObject
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(folder + "/" + fileName + ".asset");
+            if (asset == null)
+            {
+                throw new InvalidOperationException("Fichier introuvable : " + folder + "/" + fileName + ".asset");
+            }
+            return asset;
+        }
+
+        private static T GetOrCreate<T>(string folder, string fileName, Action<T> configure) where T : ScriptableObject
+        {
+            string path = folder + "/" + fileName + ".asset";
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset != null)
+            {
+                return asset;
+            }
+            asset = ScriptableObject.CreateInstance<T>();
+            configure(asset);
+            AssetDatabase.CreateAsset(asset, path);
+            Debug.Log(LogPrefix + "Fichier créé : " + path);
+            return asset;
+        }
+
+        private static void EnsureFolder(string parent, string name)
+        {
+            if (!AssetDatabase.IsValidFolder(parent + "/" + name))
+            {
+                AssetDatabase.CreateFolder(parent, name);
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Fenêtre
+        // ------------------------------------------------------------------
+
+        /// <summary>Fenêtre ATELIER, cachée au départ : fabrications à gauche, produit choisi à droite, file des commandes dessous.</summary>
+        internal static WorkshopHud BuildWindow(Transform root, int uiLayer, Font font, CampaignSettings settings, BaseClock clock, Button openButton,
+            ProjectWindowBuilder.WindowColors colors)
+        {
+            const float contentTop = 100f;
+            const float detailHeight = 440f;
+            const float gap = 16f;
+            ProjectWindowBuilder.Parts parts = ProjectWindowBuilder.Build(root, uiLayer, font, "Workshop", "ATELIER", "FABRIQUER", Array.Empty<string>(),
+                contentTop, detailHeight, colors);
+
+            float queueTop = contentTop + detailHeight + gap;
+            float queueHeight = ProjectWindowBuilder.ContentTop + ProjectWindowBuilder.ContentHeight - queueTop;
+            RectTransform queue = CombatTestSceneBuilder.CreateUiPanel("WorkshopQueuePanel", parts.Box, uiLayer, new Vector2(1f, 1f),
+                new Vector2(-ProjectWindowBuilder.SideMargin, -queueTop),
+                new Vector2(ProjectWindowBuilder.BoxWidth - 2f * ProjectWindowBuilder.SideMargin - ProjectWindowBuilder.ListWidth - 20f, queueHeight),
+                ProjectWindowBuilder.InsetColor);
+            Text queueTitle = CombatTestSceneBuilder.CreateUiText("WorkshopQueueTitle", queue, uiLayer, font, 22, FontStyle.Bold, TextAnchor.UpperLeft, string.Empty);
+            CombatTestSceneBuilder.StretchInParent(queueTitle.rectTransform, new Vector2(24f, 0f), new Vector2(-24f, -12f));
+            RectTransform content = CampaignScenesBuilder.CreateScrollList("WorkshopQueueScroll", queue, uiLayer, new Vector2(8f, 8f), new Vector2(-8f, -46f));
+            PersonnelRow row = CampaignScenesBuilder.CreatePersonnelRow("WorkshopQueueRow", content, uiLayer, font, ProjectWindowBuilder.RowColor,
+                "ANNULER", colors.Secondary, null, Color.clear, 50f, 21);
+
+            WorkshopHud hud = root.gameObject.AddComponent<WorkshopHud>();
+            hud.Configure(settings, clock, openButton, parts.Window, parts.Close, parts.Info);
+            hud.ConfigureDetails(parts.Content, parts.Row, parts.Name, parts.Details, parts.Message, parts.Start);
+            hud.ConfigureQueue(queueTitle, content, row);
+            return hud;
+        }
+    }
+}

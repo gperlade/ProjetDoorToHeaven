@@ -28,6 +28,21 @@ MonoBehaviour:
   - weapon: {fileID: 11400000, guid: 85be41be7b3cf3a448d50d5382aca707, type: 2}
     price: 0
     startingStock: 0
+  - weapon: {fileID: 11400000, guid: ef082707f98f6eb4381497eb9c434826, type: 2}
+    price: 0
+    startingStock: 0
+  - weapon: {fileID: 11400000, guid: 8851f675b085cea4c835e55529e01835, type: 2}
+    price: 0
+    startingStock: 0
+  - weapon: {fileID: 11400000, guid: 7b133fecd2121934a8deaa46da9b7b4b, type: 2}
+    price: 0
+    startingStock: 0
+  - weapon: {fileID: 11400000, guid: 2abb3ac462d6b0e4dbae9d9ef7908b62, type: 2}
+    price: 0
+    startingStock: 0
+  - weapon: {fileID: 11400000, guid: 2e0f1a49f6e22704da38f27df5528f98, type: 2}
+    price: 0
+    startingStock: 0
   armors:
   - armor: {fileID: 11400000, guid: ec65aac7f18c6fd4abfe7769be38d11e, type: 2}
     price: 30000
@@ -35,8 +50,29 @@ MonoBehaviour:
   - armor: {fileID: 11400000, guid: c1a8957485573a649b4831a8ccce07c4, type: 2}
     price: 0
     startingStock: 0
+  - armor: {fileID: 11400000, guid: 072c96aadd0e7834fb9abdd0f2ee765f, type: 2}
+    price: 0
+    startingStock: 0
+  - armor: {fileID: 11400000, guid: 09283501359e053458cdebc8ce201840, type: 2}
+    price: 0
+    startingStock: 0
   items:
-  - grenade: {fileID: 11400000, guid: 8dbd918cb8af7ad4fbee142fc4f44093, type: 2}
+  - item: {fileID: 11400000, guid: 8dbd918cb8af7ad4fbee142fc4f44093, type: 2}
     price: 5000
     startingStock: 4
+  - item: {fileID: 11400000, guid: 3b95d9173daaeda4dbe4c0ebebfb4acb, type: 2}
+    price: 35000
+    startingStock: 0
+  - item: {fileID: 11400000, guid: 83edc1ea62f7d31479490972dc1e38e9, type: 2}
+    price: 20000
+    startingStock: 0
+  - item: {fileID: 11400000, guid: a6e93b08c1f3edb40afd3d0caa11f0ef, type: 2}
+    price: 0
+    startingStock: 0
+  - item: {fileID: 11400000, guid: 70af39004ef272143923b20591862d79, type: 2}
+    price: 0
+    startingStock: 0
+  - item: {fileID: 11400000, guid: 2e442b9c40ac69e449c5ff3d78f8a4b0, type: 2}
+    price: 0
+    startingStock: 0
   startingItem: {fileID: 11400000, guid: 8dbd918cb8af7ad4fbee142fc4f44093, type: 2}

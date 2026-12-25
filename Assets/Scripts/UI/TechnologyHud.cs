@@ -211,15 +211,34 @@ namespace DoorToHeaven.UI
         // Affichage
         // ------------------------------------------------------------------
 
+        /// <summary>Projets de l'onglet : en cours, possibles, à débloquer, puis terminés (dans l'ordre des réglages à chaque fois).</summary>
         private void CollectShown()
         {
             shown.Clear();
-            foreach (ResearchData project in settings.TechnologyRules.Projects)
+            CampaignState state = CampaignSession.Current;
+            TechnologyRules rules = settings.TechnologyRules;
+            for (int group = 0; group < 4; group++)
             {
-                if (project.Branch == tab)
+                foreach (ResearchData project in rules.Projects)
                 {
-                    shown.Add(project);
+                    if (project.Branch == tab && GetGroup(CampaignResearch.Check(state, project, rules)) == group)
+                    {
+                        shown.Add(project);
+                    }
                 }
+            }
+        }
+
+        private static int GetGroup(ResearchCheck check)
+        {
+            switch (check)
+            {
+                case ResearchCheck.InProgress: return 0;
+                case ResearchCheck.Completed: return 3;
+                case ResearchCheck.MissingPrerequisite:
+                case ResearchCheck.RankTooLow:
+                case ResearchCheck.EnemyNotDefeated: return 2;
+                default: return 1;
             }
         }
 

@@ -12,8 +12,9 @@ namespace DoorToHeaven.Combat
     public sealed class GrenadeExplosion
     {
         public GrenadeExplosion(Unit thrower, GridPosition center, Vector3 worldCenter, int damage, List<Unit> victims, int destroyedCovers,
-            List<int> healthDamages = null)
+            List<int> healthDamages = null, List<StunOutcome> stuns = null)
         {
+            Stuns = stuns;
             HealthDamages = healthDamages;
             Thrower = thrower;
             Center = center;
@@ -38,6 +39,12 @@ namespace DoorToHeaven.Combat
 
         /// <summary>Dégâts reçus par les points de vie de chaque victime (même ordre que Victims), après l'armure.</summary>
         public IReadOnlyList<int> HealthDamages { get; }
+
+        /// <summary>Grenade étourdissante (étape 47) : effet sur chaque victime (même ordre que Victims ; None : arrêté par un bouclier). Null sinon.</summary>
+        public IReadOnlyList<StunOutcome> Stuns { get; }
+
+        /// <summary>Vrai pour une grenade étourdissante.</summary>
+        public bool IsStun => Stuns != null;
 
         /// <summary>Dégâts reçus par les points de vie de la victime n° index (Damage si le détail manque).</summary>
         public int GetHealthDamage(int index)
@@ -201,7 +208,7 @@ namespace DoorToHeaven.Combat
                 yield return new WaitForSeconds(flightDuration);
             }
 
-            Explode(thrower, target, impact, data.Damage, data.BlastRadius);
+            Explode(thrower, target, impact, data.Damage, data.BlastRadius, data.StunsVictims, data.DestroysCovers);
 
             if (delayAfterExplosion > 0f)
             {
@@ -221,11 +228,14 @@ namespace DoorToHeaven.Combat
             }
         }
 
-        private void Explode(Unit thrower, GridPosition target, Vector3 impact, int damage, int radius)
+        private void Explode(Unit thrower, GridPosition target, Vector3 impact, int damage, int radius, bool stuns = false, bool destroysCovers = true)
         {
             // 1. Rochers, caisses et murets : retirés de la scène, puis leurs cases relues (couvertures et passages à jour).
             var covers = new List<DestructibleCover>();
-            CollectDestructibleCovers(target, radius, covers);
+            if (destroysCovers)
+            {
+                CollectDestructibleCovers(target, radius, covers);
+            }
             for (int i = 0; i < covers.Count; i++)
             {
                 covers[i].DestroyCover();
@@ -244,14 +254,30 @@ namespace DoorToHeaven.Combat
             CollectVictims(target, radius, victims);
             // L'armure encaisse d'abord ; une grenade est destructrice d'armure (1 dégât absorbé = 1 point détruit).
             var healthDamages = new List<int>(victims.Count);
+            List<StunOutcome> outcomes = stuns ? new List<StunOutcome>(victims.Count) : null;
             for (int i = 0; i < victims.Count; i++)
             {
+                outcomes?.Add(Stun(victims[i])); // avant les dégâts : le bouclier encore levé arrête l'effet
                 healthDamages.Add(DamageRules.ApplyDamage(victims[i], damage, true, false, thrower).HealthDamage);
             }
 
             Debug.Log(LogPrefix + $"Explosion en {target} : {victims.Count} personnage(s) touché(s) ({damage} dégâts), "
                 + $"{covers.Count} rocher(s) détruit(s).", this);
-            Exploded?.Invoke(new GrenadeExplosion(thrower, target, impact, damage, victims, covers.Count, healthDamages));
+            Exploded?.Invoke(new GrenadeExplosion(thrower, target, impact, damage, victims, covers.Count, healthDamages, outcomes));
+        }
+
+        /// <summary>
+        /// Grenade étourdissante : le personnage perd son prochain tour, comme touché par un zat (étape 38), mais n'est jamais
+        /// neutralisé. Le bouclier personnel et les super-soldats y résistent.
+        /// </summary>
+        private static StunOutcome Stun(Unit victim)
+        {
+            StunOutcome outcome = StunRules.Resolve(true, true, UnitEnergyShield.IsUp(victim), false, UnitStun.IsImmune(victim));
+            if (outcome == StunOutcome.Stunned && (!victim.TryGetComponent(out UnitStun stun) || !stun.TryStun()))
+            {
+                return StunOutcome.None;
+            }
+            return outcome;
         }
 
         private void Awake()

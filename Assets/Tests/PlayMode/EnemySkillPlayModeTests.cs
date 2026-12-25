@@ -206,26 +206,6 @@ namespace DoorToHeaven.Tests
 
         // ------------------------------------------------------------------
 
-        private static List<Unit> Enemies()
-        {
-            var enemies = new List<Unit>();
-            foreach (Unit enemy in Object.FindAnyObjectByType<EnemyAwareness>().Enemies)
-            {
-                if (TargetFinder.IsInPlay(enemy))
-                {
-                    enemies.Add(enemy);
-                }
-            }
-            return enemies;
-        }
-
-        private static Unit LastEnemy()
-        {
-            List<Unit> enemies = Enemies();
-            Assert.IsNotEmpty(enemies);
-            return enemies[0];
-        }
-
         /// <summary>Les ennemis restent sur leur case (posture d'essai) et connaissent l'escouade.</summary>
         private static void HoldPosition(params Unit[] enemies)
         {
@@ -235,19 +215,6 @@ namespace DoorToHeaven.Tests
                 enemy.GetComponent<UnitSuppression>().Apply(1);
                 awareness.AlertForTests(awareness.GetGroupId(enemy), true);
             }
-        }
-
-        private static void SetType(Unit enemy, string key)
-        {
-            foreach (EnemyTypeData type in Resources.FindObjectsOfTypeAll<EnemyTypeData>())
-            {
-                if (type.Key == key)
-                {
-                    enemy.GetComponent<UnitEnemyType>().Configure(type);
-                    return;
-                }
-            }
-            Assert.Fail("type d'ennemi non chargé : " + key);
         }
     }
 }

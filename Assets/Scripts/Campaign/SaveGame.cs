@@ -46,6 +46,7 @@ namespace DoorToHeaven.Campaign
         public SaveKind kind;
         public int campaignId;
         public bool ironman;
+        public CampaignDifficulty difficulty;
         public bool campaignLost;
         /// <summary>Campagne gagnée (étape 48).</summary>
         public bool campaignWon;
@@ -165,14 +166,14 @@ namespace DoorToHeaven.Campaign
             };
         }
 
-        /// <summary>« Campagne 2 · Ironman · Base · 4 janvier 2027 — 8 h 00 · 1 000 000 $ · 6 soldats ».</summary>
+        /// <summary>« Campagne 2 · Vétéran · Ironman · Base · 4 janvier 2027 — 8 h 00 · 1 000 000 $ · 6 soldats ».</summary>
         public static string FormatSummary(SaveHeader header)
         {
             if (header == null)
             {
                 return string.Empty;
             }
-            string text = "Campagne " + header.campaignId;
+            string text = "Campagne " + header.campaignId + " · " + DifficultyRules.GetName(header.difficulty);
             if (header.ironman)
             {
                 text += " · Ironman";
@@ -207,6 +208,7 @@ namespace DoorToHeaven.Campaign
         {
             header.campaignId = state.campaignId;
             header.ironman = state.ironman;
+            header.difficulty = state.difficulty;
             header.campaignLost = state.campaignLost;
             header.campaignWon = state.campaignWon;
             header.location = FormatLocation(state);

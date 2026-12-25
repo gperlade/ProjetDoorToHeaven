@@ -1414,6 +1414,23 @@ Un robot de test, gardé hors du projet, a joué des missions et des campagnes e
 - **Renfort du commandement** : s'il reste moins de 4 soldats en vie (blessés et recrues en route compris), des volontaires gratuits partent pour la base et la ramènent à 4. Ils arrivent dans le délai habituel (3 jours) avec l'arme de leur classe, et un gilet tactique par volontaire est ajouté au stock. Une fenêtre l'annonce. Au plus une fois tous les 30 jours.
 - Réglages : `CampaignSettings`, rubriques « Difficulté » et « Renfort du commandement ».
 
+### Choix de la difficulté (étape 52, mis en place le 2026-12-25 ; à valider)
+
+Comme dans XCOM 2, quatre difficultés au choix dans la fenêtre NOUVELLE CAMPAGNE, au-dessus du mode Ironman. Le choix est définitif pour la campagne et s'affiche dans la liste des sauvegardes. Une sauvegarde plus ancienne est en Vétéran.
+
+| | Recrue | Vétéran | Commandant | Légende |
+|---|---|---|---|---|
+| Budget de départ | 1 200 000 $ | 1 000 000 $ | 900 000 $ | 800 000 $ |
+| Financement mensuel | +15 % | normal | −10 % | −15 % |
+| Un niveau de menace tous les | 52 jours, 5 victoires | 40 jours, 4 victoires | 32 jours, 3 victoires | 26 jours, 3 victoires |
+| Un cran d'invasion tous les | 10 jours | 8 jours | 7 jours | 6 jours |
+| Visée des ennemis | −10 | normale | +5 | +10 |
+| Points de vie des ennemis | −1 | normaux | normaux | +1 |
+| Renfort du commandement | jusqu'à 5 soldats | 4 | 3 | aucun |
+
+- Essai avec le robot de test : en Recrue, 12 missions gagnées sur 12 et 3 morts en 47 jours ; en Légende, campagne perdue au jour 86 (3 victoires, 3 défaites, 14 morts).
+- Réglages : `CampaignSettings`, rubrique « Difficultés proposées ».
+
 ## Interface
 
 - Informations affichées : nom du soldat sélectionné, ses points d'action restants, numéro du tour, bouton « Fin de tour ».

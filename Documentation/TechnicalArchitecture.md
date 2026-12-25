@@ -894,6 +894,13 @@ Changements :
 - **Silhouettes** : `EnemyGhostView` (étape du brouillard de guerre) les place au premier calcul de la vision si `MissionPlan.probed` est vrai. `MapLayout.IsUnderRoof` écarte les ennemis à l'intérieur. `DeploymentHud` agrandit son panneau d'aide.
 - **Tests** : `ProbeTests` (EditMode, 5) et `ProbePlayModeTests` (mode Play, 1 : bouton de la porte, puis comparaison avec les vrais ennemis de la carte).
 
+### Étape 52 : choix de la difficulté
+
+- **`Campaign/CampaignDifficulty.cs`** : `CampaignDifficulty` (la valeur sauvegardée ; 0 = Vétéran, pour que les anciennes sauvegardes ne changent pas), `DifficultyLevel` (les effets d'une difficulté, en pourcentages et en bonus) et `DifficultyRules` (valeurs de départ, textes). La liste est modifiable dans `CampaignSettings`.
+- **Budget et invasion** : `CampaignSettings.FundingRules` et `StoryRules` tiennent compte de la campagne en cours (`CampaignSession.Current`) et sont recréées si la difficulté change. `CampaignThreat.GetLevel` lit la difficulté de la partie qu'on lui donne.
+- **Ennemis** : `MissionPlan` garde les bonus de visée et de points de vie au départ de la mission ; `MissionMapBuilder` les passe à `UnitEnemyType`.
+- **Tests** : `DifficultyTests` (EditMode, 6), et le menu dans `MenuPlayModeTests`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

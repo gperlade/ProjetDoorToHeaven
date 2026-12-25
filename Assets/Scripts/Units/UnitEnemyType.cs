@@ -22,16 +22,20 @@ namespace DoorToHeaven.Units
         [Tooltip("Type de l'ennemi (fichier de données dans Assets/Data/Enemies/).")]
         [SerializeField] private EnemyTypeData data;
 
+        private int aimBonus;
+        private int healthBonus;
         private Unit unit;
         private MaterialPropertyBlock propertyBlock;
 
         public EnemyTypeData Data => data;
         public Unit Unit => unit != null ? unit : unit = GetComponent<Unit>();
 
-        /// <summary>Change le type et l'applique tout de suite (outils d'éditeur, tests).</summary>
-        public void Configure(EnemyTypeData typeData)
+        /// <summary>Change le type et l'applique tout de suite. Les bonus viennent de la difficulté de la campagne (étape 52).</summary>
+        public void Configure(EnemyTypeData typeData, int aim = 0, int health = 0)
         {
             data = typeData;
+            aimBonus = aim;
+            healthBonus = health;
             Apply();
         }
 
@@ -44,11 +48,11 @@ namespace DoorToHeaven.Units
             }
             if (TryGetComponent(out Health health))
             {
-                health.SetMaxHealth(data.MaxHealth);
+                health.SetMaxHealth(Mathf.Max(1, data.MaxHealth + healthBonus));
             }
             if (TryGetComponent(out Combatant combatant))
             {
-                combatant.Configure(data.Weapon, data.Aim);
+                combatant.Configure(data.Weapon, Mathf.Clamp(data.Aim + aimBonus, 0, 100));
             }
             if (TryGetComponent(out UnitArmor armor))
             {

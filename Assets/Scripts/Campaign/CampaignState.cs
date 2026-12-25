@@ -170,6 +170,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Numéro de la campagne (1, 2, 3…) : regroupe ses sauvegardes. 0 : partie d'essai jamais sauvegardée.</summary>
         public int campaignId;
 
+        /// <summary>Difficulté choisie au début (étape 52) ; Vétéran pour une sauvegarde plus ancienne.</summary>
+        public CampaignDifficulty difficulty;
+
         /// <summary>Mode Ironman : une seule sauvegarde, écrite automatiquement à chaque action ; pas de chargement en cours de partie.</summary>
         public bool ironman;
 

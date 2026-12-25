@@ -26,9 +26,13 @@ namespace DoorToHeaven.Campaign
             {
                 return EnemyForceRules.MinLevel;
             }
-            return settings != null
-                ? GetLevel(state.day, state.missionsWon, settings.DaysPerThreatLevel, settings.VictoriesPerThreatLevel)
-                : GetLevel(state.day, state.missionsWon);
+            if (settings == null)
+            {
+                return GetLevel(state.day, state.missionsWon);
+            }
+            int time = settings.GetDifficulty(state.difficulty).threatTimePercent; // étape 52
+            return GetLevel(state.day, state.missionsWon, DifficultyLevel.Scale(settings.DaysPerThreatLevel, time),
+                DifficultyLevel.Scale(settings.VictoriesPerThreatLevel, time));
         }
     }
 }

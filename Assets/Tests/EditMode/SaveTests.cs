@@ -323,7 +323,7 @@ namespace DoorToHeaven.Tests
             string row = SaveLoadPanel.FormatRow(header);
             StringAssert.Contains("Sauvegarde rapide", row);
             StringAssert.Contains("[Rapide]", row);
-            StringAssert.Contains("Campagne 2 · Base · 4 janvier 2027 — 0 h 00 · 1 000 000 $ · 3 soldats", row);
+            StringAssert.Contains("Campagne 2 · Vétéran · Base · 4 janvier 2027 — 0 h 00 · 1 000 000 $ · 3 soldats", row);
             StringAssert.StartsWith("Enregistrée le ", SavePolicy.FormatSavedAt(header.savedAtUtcTicks));
             StringAssert.Contains("Soldats en vie : 3", SaveLoadPanel.FormatDetails(header));
 

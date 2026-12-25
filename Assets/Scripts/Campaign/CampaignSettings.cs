@@ -165,9 +165,9 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Armure donnée avec chaque volontaire (vide : aucune).")]
         [SerializeField] private Combat.ArmorData supportArmor;
 
-        private SupportRules CreateSupportRules()
+        private SupportRules CreateSupportRules(int soldiers)
         {
-            return supportSoldiers <= 0 ? null : new SupportRules(supportSoldiers, supportDelayDays, ArmoryCatalog.GetId(supportArmor), RecruitmentRules);
+            return supportSoldiers <= 0 || soldiers <= 0 ? null : new SupportRules(soldiers, supportDelayDays, ArmoryCatalog.GetId(supportArmor), RecruitmentRules);
         }
 
         private DistressRules CreateDistressRules()
@@ -235,6 +235,32 @@ namespace DoorToHeaven.Campaign
         [Tooltip("La menace monte aussi d'un niveau toutes les X missions gagnées.")]
         [SerializeField, Min(1)] private int victoriesPerThreatLevel = CampaignThreat.DefaultVictoriesPerLevel;
 
+        [Header("Difficultés proposées au début d'une campagne (étape 52), de la plus facile à la plus dure")]
+        [SerializeField] private DifficultyLevel[] difficultyLevels = DifficultyRules.CreateDefaults();
+
+        /// <summary>Difficulté des règles gardées en mémoire (FundingRules, StoryRules) : elles sont recréées si la campagne en cours en a une autre.</summary>
+        private CampaignDifficulty rulesDifficulty;
+
+        public DifficultyLevel[] DifficultyLevels => difficultyLevels;
+
+        public DifficultyLevel GetDifficulty(CampaignDifficulty id) => DifficultyRules.Find(difficultyLevels, id);
+
+        /// <summary>Difficulté de la campagne en cours (Vétéran hors campagne).</summary>
+        private DifficultyLevel CurrentDifficulty
+        {
+            get
+            {
+                CampaignDifficulty current = CampaignSession.Current != null ? CampaignSession.Current.difficulty : CampaignDifficulty.Veteran;
+                if (current != rulesDifficulty)
+                {
+                    rulesDifficulty = current;
+                    fundingRules = null;
+                    storyRules = null;
+                }
+                return GetDifficulty(current);
+            }
+        }
+
         [Header("Récompenses d'objectif (étape 40d)")]
         [Tooltip("Prime pour un artefact rapporté (en plus d'une nouvelle adresse), en dollars.")]
         [SerializeField, Min(0)] private long recoveryReward = 40000;
@@ -277,8 +303,15 @@ namespace DoorToHeaven.Campaign
         /// <summary>Récompenses d'objectif (étape 40d).</summary>
         public MissionRewardRules RewardRules => new MissionRewardRules(recoveryReward, sabotageReward, sabotageConfidence);
 
-        public FundingRules FundingRules => fundingRules ??= new FundingRules(baseFunding, startingConfidence, victoryConfidence,
-            defeatConfidence, deathConfidence, soldierPay, negativeReportsForDefeat, FindRoom);
+        public FundingRules FundingRules
+        {
+            get
+            {
+                DifficultyLevel difficulty = CurrentDifficulty;
+                return fundingRules ??= new FundingRules(DifficultyLevel.Scale(baseFunding, difficulty.fundingPercent), startingConfidence,
+                    victoryConfidence, defeatConfidence, deathConfidence, soldierPay, negativeReportsForDefeat, FindRoom);
+            }
+        }
 
         private RecruitmentRules recruitmentRules;
         private MedicalRules medicalRules;
@@ -300,8 +333,16 @@ namespace DoorToHeaven.Campaign
         private StoryRules storyRules;
 
         /// <summary>Règles de l'histoire et de l'invasion (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
-        public StoryRules StoryRules => storyRules ??= new StoryRules(storyChapters, invasionDaysPerSegment, invasionSegments, invasionCountdownDays,
-            sabotageInvasionReduction, storyEpilogue, CreateDistressRules(), CreateSupportRules());
+        public StoryRules StoryRules
+        {
+            get
+            {
+                DifficultyLevel difficulty = CurrentDifficulty;
+                return storyRules ??= new StoryRules(storyChapters, DifficultyLevel.Scale(invasionDaysPerSegment, difficulty.invasionTimePercent),
+                    invasionSegments, invasionCountdownDays, sabotageInvasionReduction, storyEpilogue, CreateDistressRules(),
+                    CreateSupportRules(supportSoldiers + difficulty.supportSoldiers));
+            }
+        }
 
         public StoryChapterData[] StoryChapters => storyChapters;
 

@@ -120,7 +120,7 @@ namespace DoorToHeaven.Tests
                 Assert.AreEqual("Seconde", header.name);
                 Assert.IsFalse(saves.TryLoad("inexistante", out _, out _));
                 Assert.AreEqual(written.id, saves.GetMostRecent().id, "La dernière écrite.");
-                Assert.AreEqual("Campagne 2 · Base · 1 janvier 2027 — 0 h 00 · 1 200 000 $ · 5 soldats", SavePolicy.FormatSummary(saves.GetMostRecent()));
+                Assert.AreEqual("Campagne 2 · Vétéran · Base · 1 janvier 2027 — 0 h 00 · 1 200 000 $ · 5 soldats", SavePolicy.FormatSummary(saves.GetMostRecent()));
             }
             finally
             {

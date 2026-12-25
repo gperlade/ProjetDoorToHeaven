@@ -29,6 +29,10 @@ namespace DoorToHeaven.UI
         [SerializeField] private OptionsPanel options;
         [Header("Nouvelle campagne")]
         [SerializeField] private GameObject newCampaignPanel;
+        [Tooltip("Un bouton par difficulté, dans l'ordre de CampaignSettings (étape 52).")]
+        [SerializeField] private Button[] difficultyButtons = System.Array.Empty<Button>();
+        [SerializeField] private Text difficultyDescription;
+        [SerializeField] private Color difficultyOnColor = new Color(0.62f, 0.44f, 0.10f, 0.95f);
         [SerializeField] private Button ironmanButton;
         [SerializeField] private Text ironmanLabel;
         [SerializeField] private Text ironmanDescription;
@@ -41,6 +45,7 @@ namespace DoorToHeaven.UI
         private CampaignSaveSystem saves;
         private SaveHeader mostRecent;
         private bool ironman;
+        private CampaignDifficulty difficulty;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(CampaignSettings campaignSettings, Button continueGame, Text continueText, Button newGame, Button load,
@@ -63,6 +68,13 @@ namespace DoorToHeaven.UI
             startButton = start;
             newCampaignBackButton = newCampaignBack;
             messageLabel = message;
+        }
+
+        /// <summary>Choix de la difficulté (outils d'éditeur, étape 52).</summary>
+        public void ConfigureDifficulty(Button[] buttons, Text description)
+        {
+            difficultyButtons = buttons ?? System.Array.Empty<Button>();
+            difficultyDescription = description;
         }
 
         private void Awake()
@@ -118,6 +130,11 @@ namespace DoorToHeaven.UI
                 optionsButton.interactable = options != null;
             }
             newCampaignPanel?.SetActive(false);
+            for (int i = 0; i < difficultyButtons.Length && i < settings.DifficultyLevels.Length; i++)
+            {
+                CampaignDifficulty choice = settings.DifficultyLevels[i].id;
+                difficultyButtons[i]?.onClick.AddListener(() => ChooseDifficulty(choice)); // le bouton disparaît avec la scène
+            }
             SetText(messageLabel, string.Empty);
             RefreshContinue();
         }
@@ -178,6 +195,7 @@ namespace DoorToHeaven.UI
         {
             ironman = false;
             RefreshIronman();
+            ChooseDifficulty(CampaignDifficulty.Veteran);
             SetText(messageLabel, string.Empty);
             newCampaignPanel?.SetActive(true);
             newCampaignPanel?.transform.SetAsLastSibling();
@@ -186,6 +204,20 @@ namespace DoorToHeaven.UI
         private void CloseNewCampaign()
         {
             newCampaignPanel?.SetActive(false);
+        }
+
+        private void ChooseDifficulty(CampaignDifficulty choice)
+        {
+            difficulty = choice;
+            for (int i = 0; i < difficultyButtons.Length && i < settings.DifficultyLevels.Length; i++)
+            {
+                if (difficultyButtons[i] != null && difficultyButtons[i].targetGraphic != null)
+                {
+                    difficultyButtons[i].targetGraphic.color = settings.DifficultyLevels[i].id == choice ? difficultyOnColor : ironmanOffColor;
+                }
+            }
+            DifficultyLevel level = settings.GetDifficulty(choice);
+            SetText(difficultyDescription, level.description + "\n<color=#8A8A8A>" + DifficultyRules.FormatEffects(level, settings.StartingBudget) + "</color>");
         }
 
         private void ToggleIronman()
@@ -208,14 +240,14 @@ namespace DoorToHeaven.UI
 
         private void StartCampaign()
         {
-            CampaignState state = CampaignRules.CreateNew(settings);
+            CampaignState state = CampaignRules.CreateNew(settings, null, difficulty);
             if (!CampaignSession.StartNewCampaign(state, ironman, saves, settings.MaxAutosaves))
             {
                 CampaignSession.End();
                 SetText(messageLabel, "Impossible de créer la sauvegarde (voir la console).");
                 return;
             }
-            Debug.Log(LogPrefix + $"Nouvelle campagne {state.campaignId}{(ironman ? " (Ironman)" : string.Empty)}.", this);
+            Debug.Log(LogPrefix + $"Nouvelle campagne {state.campaignId}{(ironman ? " (Ironman)" : string.Empty)}, difficulté {DifficultyRules.GetName(difficulty)}.", this);
             SceneManager.LoadScene(settings.BaseScene);
         }
 

@@ -464,22 +464,33 @@ namespace DoorToHeaven.EditorTools
             message.color = SaveMenusBuilder.MessageColor;
             PlaceText(message, center, new Vector2(0f, -350f), new Vector2(1200f, 40f));
 
-            // Nouvelle campagne : choix du mode Ironman, puis COMMENCER. Fenêtre par-dessus le menu, cachée au départ.
+            // Nouvelle campagne : difficulté (étape 52), mode Ironman, puis COMMENCER. Fenêtre par-dessus le menu, cachée au départ.
             var newPanel = new GameObject("NewCampaignPanel", typeof(RectTransform)) { layer = uiLayer };
             var newRect = (RectTransform)newPanel.transform;
             newRect.SetParent(root, false);
             CombatTestSceneBuilder.StretchInParent(newRect, Vector2.zero, Vector2.zero);
-            newPanel.AddComponent<Image>().color = OverlayColor;
+            newPanel.AddComponent<Image>().color = new Color(OverlayColor.r, OverlayColor.g, OverlayColor.b, 0.99f); // le menu ne doit pas se lire derrière
             Text newTitle = CombatTestSceneBuilder.CreateUiText("NewCampaignTitle", newRect, uiLayer, font, 52, FontStyle.Bold, TextAnchor.MiddleCenter, "NOUVELLE CAMPAGNE");
-            newTitle.rectTransform.anchoredPosition = new Vector2(0f, 260f);
-            Button ironman = CombatTestSceneBuilder.CreateUiButton("IronmanButton", newRect, uiLayer, font, center, new Vector2(0f, 120f),
+            newTitle.rectTransform.anchoredPosition = new Vector2(0f, 400f);
+            var difficultyButtons = new Button[settings.DifficultyLevels.Length];
+            const float difficultyWidth = 300f;
+            for (int i = 0; i < difficultyButtons.Length; i++)
+            {
+                float x = (i - (difficultyButtons.Length - 1) / 2f) * (difficultyWidth + 20f);
+                difficultyButtons[i] = CombatTestSceneBuilder.CreateUiButton("DifficultyButton_" + settings.DifficultyLevels[i].id, newRect, uiLayer, font, center,
+                    new Vector2(x, 270f), new Vector2(difficultyWidth, 84f), SecondaryButtonColor, settings.DifficultyLevels[i].name.ToUpperInvariant(), out _, 28);
+            }
+            Text difficultyHelp = CombatTestSceneBuilder.CreateUiText("DifficultyDescription", newRect, uiLayer, font, 24, FontStyle.Normal, TextAnchor.MiddleCenter, string.Empty);
+            difficultyHelp.horizontalOverflow = HorizontalWrapMode.Wrap;
+            PlaceText(difficultyHelp, center, new Vector2(0f, 165f), new Vector2(1300f, 90f));
+            Button ironman = CombatTestSceneBuilder.CreateUiButton("IronmanButton", newRect, uiLayer, font, center, new Vector2(0f, 40f),
                 new Vector2(640f, 84f), SecondaryButtonColor, "MODE IRONMAN : NON", out Text ironmanLabel);
             Text ironmanHelp = CombatTestSceneBuilder.CreateUiText("IronmanDescription", newRect, uiLayer, font, 24, FontStyle.Normal, TextAnchor.MiddleCenter, string.Empty);
             ironmanHelp.horizontalOverflow = HorizontalWrapMode.Wrap;
-            PlaceText(ironmanHelp, center, new Vector2(0f, 0f), new Vector2(1100f, 110f));
-            Button start = CombatTestSceneBuilder.CreateUiButton("StartCampaignButton", newRect, uiLayer, font, center, new Vector2(0f, -140f),
+            PlaceText(ironmanHelp, center, new Vector2(0f, -75f), new Vector2(1100f, 110f));
+            Button start = CombatTestSceneBuilder.CreateUiButton("StartCampaignButton", newRect, uiLayer, font, center, new Vector2(0f, -210f),
                 new Vector2(460f, 84f), MenuButtonColor, "COMMENCER", out _);
-            Button newBack = CombatTestSceneBuilder.CreateUiButton("NewCampaignBackButton", newRect, uiLayer, font, center, new Vector2(0f, -240f),
+            Button newBack = CombatTestSceneBuilder.CreateUiButton("NewCampaignBackButton", newRect, uiLayer, font, center, new Vector2(0f, -310f),
                 new Vector2(360f, 76f), SecondaryButtonColor, "RETOUR", out _, 26);
             newPanel.SetActive(false);
 
@@ -487,7 +498,9 @@ namespace DoorToHeaven.EditorTools
             SaveLoadPanel saveLoad = SaveMenusBuilder.BuildSaveLoadPanel(root, uiLayer, font, settings);
 
             OptionsPanel options = OptionsMenuBuilder.Build(root, uiLayer, font);
-            root.gameObject.AddComponent<MainMenuView>().Configure(settings, continueButton, continueDetails, newGameButton, loadButton,
+            MainMenuView menu = root.gameObject.AddComponent<MainMenuView>();
+            menu.ConfigureDifficulty(difficultyButtons, difficultyHelp);
+            menu.Configure(settings, continueButton, continueDetails, newGameButton, loadButton,
                 optionsButton, quitButton, saveLoad, options, newPanel, ironman, ironmanLabel, ironmanHelp, start, newBack, message);
 
             SaveScene(scene, MainMenuScenePath);

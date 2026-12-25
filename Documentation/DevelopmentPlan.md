@@ -129,6 +129,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 49 | Missions de défense : appels à l'aide de villages alliés, générateur à protéger contre des vagues d'ennemis jusqu'à ce que le bouclier se lève | Fait, à valider |
 | 50 | Équilibrage mesuré par un robot de test, renfort du commandement, portes ouvertes sans entrer, rochers corrigés | Fait, à valider |
 | 51 | Sonde envoyée par la porte avant une mission : ennemis annoncés, silhouettes de ceux qui sont dehors | Fait, à valider |
+| 52 | Choix de la difficulté au début d'une campagne : Recrue, Vétéran, Commandant, Légende | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -238,3 +239,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-25 | Missions de défense et appels à l'aide, étape 49 : générateur de village à protéger, vagues par les anneaux, réparation, bouclier, conséquences sur la confiance et l'invasion ; 527 tests automatiques et 38 tests en mode Play |
 | 2026-12-25 | Équilibrage, étape 50 : menace plus lente (40 jours et 4 victoires par niveau), renfort de volontaires quand il reste moins de 4 soldats, touche 0 pour ouvrir une porte sans entrer, rochers qui bloquaient les cases voisines corrigés ; 532 tests automatiques et 40 tests en mode Play |
 | 2026-12-25 | Sonde avant la mission, étape 51 : bouton dans la fenêtre de la porte (20 000 $), nombre et types d'ennemis, moment et taille de la carte, silhouettes des ennemis dehors au début de la mission ; 537 tests automatiques et 41 tests en mode Play |
+| 2026-12-25 | Choix de la difficulté, étape 52 : quatre niveaux comme dans XCOM 2 (budget, financement, vitesse de la menace et de l'invasion, visée et points de vie des ennemis, renfort) ; 543 tests automatiques et 42 tests en mode Play |

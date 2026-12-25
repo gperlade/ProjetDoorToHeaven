@@ -31,6 +31,22 @@ namespace DoorToHeaven.Tests
         }
 
         [UnityTest]
+        public IEnumerator MainMenu_NewCampaign_ChoosesTheDifficulty()
+        {
+            yield return Load("MainMenu");
+            Click("NewGameButton");
+            Text help = GameObject.Find("DifficultyDescription").GetComponent<Text>();
+            StringAssert.StartsWith("La difficulté normale.", help.text);
+            Click("DifficultyButton_Legend");
+            StringAssert.Contains("PV des ennemis +1", help.text);
+            Click("DifficultyButton_Rookie");
+            StringAssert.Contains("visée des ennemis −10", help.text);
+            Color chosen = GameObject.Find("DifficultyButton_Rookie").GetComponent<Image>().color;
+            Assert.AreNotEqual(chosen, GameObject.Find("DifficultyButton_Legend").GetComponent<Image>().color);
+            // COMMENCER n'est pas essayé ici : il écrirait une vraie sauvegarde.
+        }
+
+        [UnityTest]
         public IEnumerator MainMenu_OpensTheOptions()
         {
             yield return Load("MainMenu");

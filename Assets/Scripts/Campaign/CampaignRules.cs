@@ -44,9 +44,10 @@ namespace DoorToHeaven.Campaign
         /// Nouvelle campagne à partir du fichier de réglages. Les soldats de départ ont la classe des réglages,
         /// mais un nom et une nationalité tirés au hasard, comme des recrues (validé le 2026-12-22).
         /// </summary>
-        public static CampaignState CreateNew(CampaignSettings settings, Random random = null)
+        public static CampaignState CreateNew(CampaignSettings settings, Random random = null, CampaignDifficulty difficulty = CampaignDifficulty.Veteran)
         {
-            CampaignState state = CreateNew(settings.StartingBudget, settings.StartYear, settings.StartMonth, settings.StartDay, null);
+            CampaignState state = CreateNew(DifficultyLevel.Scale(settings.StartingBudget, settings.GetDifficulty(difficulty).startingBudgetPercent), settings.StartYear, settings.StartMonth, settings.StartDay, null);
+            state.difficulty = difficulty;
             random ??= new Random();
             var taken = new HashSet<string>();
             foreach (CampaignSettings.StartingSoldier soldier in settings.StartingSoldiers)

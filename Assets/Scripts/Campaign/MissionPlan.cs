@@ -37,6 +37,10 @@ namespace DoorToHeaven.Campaign
         /// <summary>Une sonde est passée avant l'équipe (étape 51) : les ennemis qu'elle a vus dehors sont signalés au début de la mission.</summary>
         public bool probed;
 
+        // Étape 52 : effets de la difficulté de la campagne sur les ennemis (0 : aucun).
+        public int enemyAimBonus;
+        public int enemyHealthBonus;
+
         /// <summary>Faux pour une mission commencée avant l'étape 40 (sauvegarde ancienne) : elle se joue sur la carte de test.</summary>
         public bool IsSet => testMap || seed != 0;
 
@@ -67,6 +71,12 @@ namespace DoorToHeaven.Campaign
         {
             MissionPlan plan = CreatePlan(destination, UsesTestMap(destination), NewSeed(random), MissionAssignment.GetType(state, destination));
             plan.threatLevel = CampaignThreat.GetLevel(state, settings);
+            if (settings != null && state != null)
+            {
+                DifficultyLevel difficulty = settings.GetDifficulty(state.difficulty);
+                plan.enemyAimBonus = difficulty.enemyAim;
+                plan.enemyHealthBonus = difficulty.enemyHealth;
+            }
             CampaignStory.PreparePlan(state, settings != null ? settings.StoryRules : null, destination, plan);
             return plan;
         }

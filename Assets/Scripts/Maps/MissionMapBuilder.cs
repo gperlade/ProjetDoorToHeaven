@@ -675,7 +675,7 @@ namespace DoorToHeaven.Maps
             string letter = char.ToUpperInvariant(start.Letter).ToString();
             GameObject enemy = Spawn(prefab, staging, enemiesRoot, "Enemy_" + letter, start.X, start.Z);
             enemy.GetComponent<Unit>().Configure(entry.type.IsUnique ? entry.type.DisplayName : entry.type.DisplayName + " " + letter, enemyColor, gridManager, UnitTeam.Enemy);
-            enemy.GetComponent<UnitEnemyType>().Configure(entry.type);
+            enemy.GetComponent<UnitEnemyType>().Configure(entry.type, Plan.enemyAimBonus, Plan.enemyHealthBonus);
             GetOrAdd<EnemyGroupMember>(enemy).Configure(group, behavior, new GridPosition(start.X, start.Z));
             return enemy;
         }

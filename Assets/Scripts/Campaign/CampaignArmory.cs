@@ -28,10 +28,16 @@ namespace DoorToHeaven.Campaign
         public WeaponCategory Category { get; }
         /// <summary>Caractéristiques en une ligne (« 3–5 dégâts, portée 20 »).</summary>
         public string Stats { get; }
+        /// <summary>
+        /// Valeur pour comparer deux armes de la même catégorie, ou deux armures (étape 92) : la plus grande est la meilleure.
+        /// 0 : ne se compare pas (objets, armes particulières comme le zat).
+        /// </summary>
+        public int Power { get; }
 
         public bool ForSale => Price > 0;
 
-        public ArmoryOffer(string id, EquipmentSlot slot, string displayName, long price, int startingStock, WeaponCategory category, string stats)
+        public ArmoryOffer(string id, EquipmentSlot slot, string displayName, long price, int startingStock, WeaponCategory category, string stats,
+            int power = 0)
         {
             Id = id;
             Slot = slot;
@@ -40,6 +46,7 @@ namespace DoorToHeaven.Campaign
             StartingStock = Math.Max(0, startingStock);
             Category = category;
             Stats = stats ?? string.Empty;
+            Power = Math.Max(0, power);
         }
     }
 
@@ -333,6 +340,14 @@ namespace DoorToHeaven.Campaign
             }
             SetEquipped(soldier, slot, itemId ?? string.Empty);
             return EquipCheck.Ok;
+        }
+
+        /// <summary>Deux soldats échangent ce qu'ils portent dans un emplacement (étape 92), sans passer par le stock.</summary>
+        internal static void Exchange(SoldierRecord first, SoldierRecord second, EquipmentSlot slot)
+        {
+            string item = GetEquipped(first, slot);
+            SetEquipped(first, slot, GetEquipped(second, slot));
+            SetEquipped(second, slot, item);
         }
 
         /// <summary>

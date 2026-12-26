@@ -69,6 +69,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **88** Répit | Respite Loss Percent | 25 | une défaite avec un seul soldat perdu sur trois ou quatre suffit : le rapport annonce en bleu le répit, et la mission suivante a une menace plus basse (console Unity : « menace … ») |
 | **89** Ashrak | First Ashrak Days et Ashrak Chance | 1 et 1, puis 100 | une nouvelle annonce l'Ashrak, une ligne rouge reste dans le suivi des projets, et il vient à la mission suivante |
 | **91** Gène des Anciens | Dans `Assets/Data/Research/Research_AncientGene` : Days, Cost et Naquadah ; dans CampaignSettings : Awakening Days | 1, 0 et 0 ; 1 | une nouvelle donne les porteurs ; dans PERSONNEL, la fiche d'un porteur a le bouton GÈNE DES ANCIENS. La Médecine goa'uld doit être terminée |
+| **92** Préparation rapide | Rien à régler : ouvrir la porte, choisir une destination, PRÉPARER L'ÉQUIPE, retirer un ou deux soldats | — | COMPLÉTER L'ÉQUIPE remplit les places ; MEILLEUR ÉQUIPEMENT sort du stock les meilleures armes et armures ; le message du bas dit ce qui a changé. Après deux missions de suite, le premier bouton devient RELEVER LES FATIGUÉS |
 | **74** Pistes | Trail Chance / Trail Days | 100 / 0 et 0 | gagner sur G3X-219 (ni l'histoire, ni TEST) donne un indice |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.

@@ -1332,6 +1332,13 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **Essai hors campagne** : case « Off Campaign Ancients » de `MissionMapBuilder`.
 - **Tests** : `AncientTests` (EditMode), `AncientPlayModeTests` (mode Play).
 
+### Étape 92 : préparation rapide de l'équipe
+
+- **`Campaign/CampaignSquadSetup`** (logique pure) : `GetHelp` et `Apply` (compléter ou relever), `HasBetterGear` et `EquipBest` (équipement), textes.
+- **`ArmoryOffer.Power`** : valeur qui classe deux armes de la même catégorie ou deux armures, calculée par `ArmoryCatalog` ; 0 pour ce qui ne se compare pas. `CampaignArmory.Exchange` : deux soldats échangent un objet.
+- **`UI/SquadPreparationHud.Quick`** : partie de la fenêtre qui crée les deux boutons au lancement (copies d'ANNULER). Aucune scène à reconstruire.
+- **Tests** : `SquadSetupTests` (EditMode), `SquadSetupPlayModeTests` (mode Play).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

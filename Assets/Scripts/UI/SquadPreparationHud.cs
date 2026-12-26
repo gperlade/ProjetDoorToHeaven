@@ -19,7 +19,7 @@ namespace DoorToHeaven.UI
     /// Le temps est en pause tant que la fenêtre est ouverte.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class SquadPreparationHud : MonoBehaviour
+    public sealed partial class SquadPreparationHud : MonoBehaviour
     {
         private const string LogPrefix = "[SquadPreparationHud] ";
         private const string MutedColor = "#8A8A8A";
@@ -287,6 +287,7 @@ namespace DoorToHeaven.UI
             RefreshSlots(state, rules);
             RefreshSoldiers(state);
             RefreshEquipment(state, rules, armoryActive);
+            RefreshQuickButtons(state, rules, armoryActive); // étape 92
 
             CampaignArmory.GetSquad(state, squad);
             bool gate = CanLeave(state);

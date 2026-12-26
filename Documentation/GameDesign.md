@@ -2188,3 +2188,12 @@ Fiche du soldat, bouton **GÈNE DES ANCIENS** : les trois pouvoirs prennent la p
 - La barre d'actions rétrécit quand un soldat a huit boutons, pour ne plus passer sous le bouton FIN DE TOUR.
 
 **Réglages** : `CampaignSettings`, partie « Gène des Anciens (étape 91) » ; chaque pouvoir est un fichier `Assets/Data/Skills/Skill_Ancient…`.
+
+## Préparer l'équipe en deux clics (étape 92, mis en place le 2026-12-26 ; à valider)
+
+Avec la fatigue, l'équipe change à chaque mission. Deux boutons, en haut de la fenêtre PRÉPARATION DE L'ÉQUIPE, évitent les manipulations répétées.
+
+- **COMPLÉTER L'ÉQUIPE** remplit les emplacements libres : les soldats reposés d'abord, puis le grade, une classe qui manque à l'équipe, un binôme déjà choisi. Un soldat épuisé n'est jamais pris, sauf pour défendre la base.
+- Quand l'équipe est pleine et que certains sont fatigués, le même bouton devient **RELEVER LES FATIGUÉS** : des soldats reposés prennent leur place.
+- **MEILLEUR ÉQUIPEMENT** donne à chaque membre de l'équipe une meilleure arme de la même catégorie, une meilleure armure, et une grenade à celui qui n'a aucun objet. Les objets viennent du stock, puis des soldats qui restent à la base : ils reçoivent l'ancien en échange. **Rien n'est acheté**, et une arme particulière (zat, perturbateur) n'est jamais remplacée.
+- Un message dit ce qui a changé ; un bouton gris n'a rien à améliorer. Tout reste modifiable à la main.

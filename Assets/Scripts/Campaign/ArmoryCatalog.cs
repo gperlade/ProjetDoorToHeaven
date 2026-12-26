@@ -105,7 +105,7 @@ namespace DoorToHeaven.Campaign
                 if (entry.weapon != null)
                 {
                     offers.Add(new ArmoryOffer(GetId(entry.weapon), EquipmentSlot.Weapon, entry.weapon.DisplayName, entry.price, entry.startingStock,
-                        entry.weapon.Category, FormatWeaponStats(entry.weapon)));
+                        entry.weapon.Category, FormatWeaponStats(entry.weapon), GetPower(entry.weapon)));
                 }
             }
             foreach (ArmorEntry entry in armors)
@@ -113,7 +113,7 @@ namespace DoorToHeaven.Campaign
                 if (entry.armor != null)
                 {
                     offers.Add(new ArmoryOffer(GetId(entry.armor), EquipmentSlot.Armor, entry.armor.DisplayName, entry.price, entry.startingStock,
-                        WeaponCategory.Rifle, $"{entry.armor.ArmorPoints} point{(entry.armor.ArmorPoints > 1 ? "s" : string.Empty)} d'armure"));
+                        WeaponCategory.Rifle, $"{entry.armor.ArmorPoints} point{(entry.armor.ArmorPoints > 1 ? "s" : string.Empty)} d'armure", entry.armor.ArmorPoints));
                 }
             }
             foreach (ItemEntry entry in items)
@@ -125,6 +125,12 @@ namespace DoorToHeaven.Campaign
                 }
             }
             return offers;
+        }
+
+        /// <summary>Valeur d'une arme face à une autre de sa catégorie (étape 92) : ses dégâts, puis ses coups critiques. 0 pour une arme particulière.</summary>
+        private static int GetPower(WeaponData weapon)
+        {
+            return weapon.StunsTarget || weapon.SuperSoldierBonus > 0 ? 0 : (weapon.MinDamage + weapon.MaxDamage) * 10 + weapon.CriticalChance + weapon.AimModifier;
         }
 
         /// <summary>« 3–5 dégâts, portée 20 » (avec « munitions infinies » ou « destructrice d'armure » si besoin).</summary>

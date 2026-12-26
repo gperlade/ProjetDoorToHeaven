@@ -169,6 +169,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 89 | L'Ashrak : assassin invisible qui suit l'équipe de mission en mission, jusqu'à sa mort ou sa capture | Fait, à valider |
 | 90 | Fumigène, leurre holographique et balise de détection : trois objets à lancer, sans bruit | Fait, à valider |
 | 91 | Le gène des Anciens : soldats porteurs, éveil, Onde de force, Bouclier et Guérison des Anciens | Fait, à valider |
+| 92 | Préparer l'équipe en deux clics : compléter ou relever l'équipe, meilleur équipement déjà possédé | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -321,3 +322,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Étape 89 : l'Ashrak, assassin invisible unique (UnitCloak, EnemyTurnController.Hunter, CampaignAshrak). 753 tests EditMode et 105 tests en mode Play réussis |
 | 2026-12-26 | Étape 90 : fumigène, leurre holographique et balise de détection (FieldDevice, FieldDevices, EnemyTurnController.Decoy). 761 tests EditMode et 108 tests en mode Play réussis |
 | 2026-12-26 | Étape 91 : le gène des Anciens (CampaignAncients, UnitSkills.AncientSlot, UnitEnergyShield.Charge). 769 tests EditMode et 111 tests en mode Play réussis |
+| 2026-12-26 | Étape 92 : préparation rapide de l'équipe (CampaignSquadSetup, ArmoryOffer.Power). 776 tests EditMode et 112 tests en mode Play réussis |

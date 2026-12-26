@@ -120,6 +120,12 @@ namespace DoorToHeaven.UI
                 caches.Changed += Refresh;
                 CreateCacheMarkers();
             }
+            // Étape 77 : toit ou intérieur du bâtiment survolé.
+            RoofVisibilityController roofs = FindAnyObjectByType<RoofVisibilityController>();
+            if (roofs != null && objectiveMarker != null)
+            {
+                FloorHintHud.Create(objectiveMarker, roofs);
+            }
             if (objective != null)
             {
                 objective.Changed += Refresh;

@@ -1157,6 +1157,13 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `GrenadeHud.AppendGenerator` ajoute la ligne du générateur dans l'aperçu de la grenade.
 - Limite de tours : constantes de `MissionTypeRules`.
 
+### Étape 77 : monter sur les toits
+
+- `FloorViewRules.ShowsRoof` (sans scène) : toit ou intérieur, d'après la distance de chaque étage dans la zone accessible (`UnitMoveController.CurrentArea`).
+- `RoofVisibilityController` applique ce choix au bâtiment survolé et expose `Hovered` et `HasFloorChoice` ; `FloorHintHud`, créé par `ObjectiveHud`, affiche le texte sous la souris.
+- `GridLadder.TryPick` trouve l'échelle sous la souris par calcul (distance entre le rayon et l'échelle) : lui donner un collider gênerait le scan de la grille et les lignes de vue. `UnitMoveController` vise alors l'autre bout de l'échelle.
+- `FloorPlayModeTests` pilote une vraie souris simulée (Input System) : survol, clic droit, Alt gauche.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

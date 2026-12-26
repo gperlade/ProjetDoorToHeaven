@@ -33,6 +33,9 @@ namespace DoorToHeaven.Units
         // sur le flanc d'une falaise, on désigne ainsi le bloc touché et non la case voisine.
         private const float SurfacePushDistance = 0.01f;
 
+        // Comme le scan de la grille : un peu au-dessus du sol, pour trouver le bon étage.
+        private const float LadderProbeHeight = 0.1f;
+
         [Tooltip("Grille de la scène. Si vide, elle est recherchée.")]
         [SerializeField] private GridManager gridManager;
         [Tooltip("Gestionnaire des tours. Si vide, il est recherché.")]
@@ -449,13 +452,33 @@ namespace DoorToHeaven.Units
             }
 
             Ray ray = pointerCamera.ScreenPointToRay(pointerPositionAction.ReadValue<Vector2>());
-            if (!PointerRaycast.Raycast(ray, out RaycastHit hit, maxPointerDistance, groundLayers))
+            bool hasGround = PointerRaycast.Raycast(ray, out RaycastHit hit, maxPointerDistance, groundLayers);
+            if (GridLadder.TryPick(ray, hasGround ? hit.distance : maxPointerDistance, out GridLadder ladder)
+                && TryGetLadderEnd(grid, ladder, out cell))
+            {
+                return true;
+            }
+            if (!hasGround)
             {
                 return false;
             }
 
             cell = grid.WorldToGrid(hit.point - hit.normal * SurfacePushDistance);
             return grid.IsInside(cell);
+        }
+
+        /// <summary>
+        /// Clic sur une échelle (étape 77) : le soldat va à l'autre bout. En haut s'il est au sol, en bas s'il est sur ce toit.
+        /// Retourne false si cette case est hors d'atteinte ce tour : on vise alors le sol, comme sans échelle.
+        /// </summary>
+        private bool TryGetLadderEnd(TacticalGrid grid, GridLadder ladder, out GridPosition cell)
+        {
+            GridPosition top = grid.WorldToGrid(ladder.TopPoint + Vector3.up * LadderProbeHeight);
+            GridPosition bottom = grid.WorldToGrid(ladder.BottomPoint + Vector3.up * LadderProbeHeight);
+            // Vu du toit, le haut de l'échelle est plus près que son pied ; vu du sol, c'est l'inverse.
+            int toTop = area.GetDistance(top), toBottom = area.GetDistance(bottom);
+            cell = toTop < 0 || (toBottom >= 0 && toTop < toBottom) ? bottom : top;
+            return grid.IsInside(cell) && area.IsReachable(cell);
         }
 
         private bool ResolveInputActions()

@@ -1889,3 +1889,16 @@ En campagne entière (quatre campagnes avant, quatre après, donc des chiffres �
 
 - Réglages : `MissionTypeRules` (tours) et `SabotageObjective` (solidité), dans le code.
 - Essai rapide : scène `CombatTest`, objet qui porte `MissionMapBuilder`, « Off Campaign Mission » sur **Sabotage** ou **Sauvetage**.
+
+## Monter sur les toits (étape 77, mis en place le 2026-12-26 ; à valider)
+
+**Bug signalé par le Game Director** : impossible de monter sur un bâtiment. Le toit s'effaçait dès que la souris passait dessus, et le clic partait vers l'intérieur. Il fallait maintenir Alt gauche, ce que rien n'indiquait.
+
+- **Le jeu montre l'étage le plus proche du soldat sélectionné** quand la souris est sur un bâtiment :
+  - soldat près de l'échelle : le toit reste affiché et on peut cliquer dessus ;
+  - soldat près de la porte, ou toit hors d'atteinte : l'intérieur s'ouvre, comme avant ;
+  - soldat déjà sur le toit : le toit reste affiché.
+- **L'échelle se clique** : clic droit dessus et le soldat monte ; depuis le toit, il redescend. En passant par l'échelle, le toit reste affiché tant que la souris ne quitte pas le bâtiment.
+- **Alt gauche** montre toujours l'autre étage. Un petit texte sous la souris le rappelle quand le soldat peut aller aux deux.
+- Un conseil « MONTER SUR UN TOIT » apparaît la première fois qu'une échelle est à portée.
+- Rappels : tirer d'en haut donne +10 de visée. Seuls les toits plats avec une échelle se montent (pas les tentes). Un bâtiment n'a qu'un rez-de-chaussée et un toit.

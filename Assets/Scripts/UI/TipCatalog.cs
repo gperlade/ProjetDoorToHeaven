@@ -49,6 +49,9 @@ namespace DoorToHeaven.UI
             Mission("mission.cover", "COUVERTURES",
                 "Les boucliers montrent les côtés protégés. Demi-bouclier : l'ennemi a 20 % de chances en moins de toucher. Bouclier plein : 40 %. "
                 + "Finissez toujours un déplacement derrière une couverture."),
+            Mission("mission.roof", "MONTER SUR UN TOIT",
+                "Cette échelle mène au toit. {Tactical/MoveOrder} sur l'échelle, ou sur une case du toit : le soldat grimpe.\n"
+                + "Quand la souris est sur le bâtiment, Alt gauche passe du toit à l'intérieur."),
             Mission("mission.unaware", "EFFET DE SURPRISE",
                 "Ces ennemis ne vous ont pas vus. Placez d'abord toute l'équipe à couvert : un tir, ou un soldat aperçu, "
                 + "alerte tout leur groupe."),

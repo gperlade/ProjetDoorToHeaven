@@ -9,9 +9,11 @@ using UnityEngine.InputSystem;
 namespace DoorToHeaven.Maps
 {
     /// <summary>
-    /// Décide quels toits s'effacent (étape 40b) : ceux des bâtiments où se tient un soldat de l'escouade,
-    /// et celui du bâtiment survolé par la souris (on voit alors l'intérieur et on peut y viser une case).
-    /// Alt gauche maintenu : tous les toits restent affichés, pour viser une case sur un toit.
+    /// Décide quels toits s'effacent (étape 40b) : ceux des bâtiments où se tient un soldat de l'escouade, et celui du
+    /// bâtiment survolé par la souris (on voit alors l'intérieur et on peut y viser une case).
+    /// Étape 77 : un toit survolé reste affiché quand c'est l'étage le plus proche du soldat sélectionné (FloorViewRules),
+    /// ou quand la souris passe par l'échelle : on peut alors cliquer dessus pour y monter.
+    /// Alt gauche maintenu : l'autre étage du bâtiment survolé, et tous les autres toits affichés.
     /// Ajouté par MissionMapBuilder quand la carte a des bâtiments ; RoofSection applique.
     /// </summary>
     [DisallowMultipleComponent]
@@ -29,6 +31,17 @@ namespace DoorToHeaven.Maps
         [SerializeField, Min(1f)] private float maxPointerDistance = 200f;
 
         private readonly RaycastHit[] hits = new RaycastHit[16];
+        private UnitMoveController moves;
+        private RoofSection viaLadder; // toit rejoint par l'échelle : il reste affiché tant que la souris ne quitte pas le bâtiment
+
+        /// <summary>Bâtiment sous la souris (null s'il n'y en a pas).</summary>
+        public RoofSection Hovered { get; private set; }
+
+        /// <summary>Vrai si le soldat sélectionné peut choisir entre les deux étages du bâtiment survolé : Alt gauche passe de l'un à l'autre.</summary>
+        public bool HasFloorChoice { get; private set; }
+
+        /// <summary>Alt gauche est enfoncé : c'est l'autre étage qui est affiché.</summary>
+        public bool ShowsOtherFloor { get; private set; }
 
         /// <summary>Réglage appliqué par MissionMapBuilder.</summary>
         public void Configure(Camera cameraForPointer, LayerMask layers, UnitSelectionController squadSelection)
@@ -36,6 +49,7 @@ namespace DoorToHeaven.Maps
             pointerCamera = cameraForPointer;
             pointerLayers = layers;
             squad = squadSelection;
+            moves = squad != null ? squad.GetComponent<UnitMoveController>() : null;
         }
 
         private void LateUpdate()
@@ -46,13 +60,16 @@ namespace DoorToHeaven.Maps
                 return;
             }
 
-            bool showAll = Keyboard.current != null && Keyboard.current.leftAltKey.isPressed && !UiPointerGuard.IsTyping();
-            RoofSection hovered = showAll ? null : FindHoveredRoof(roofs);
+            ShowsOtherFloor = Keyboard.current != null && Keyboard.current.leftAltKey.isPressed && !UiPointerGuard.IsTyping();
+            Hovered = FindHoveredRoof(roofs, out bool pointsAtRoof);
+            bool showsRoof = Hovered != null && ShowsHoveredRoof(pointsAtRoof);
             bool changed = false;
             for (int i = 0; i < roofs.Count; i++)
             {
                 RoofSection roof = roofs[i];
-                bool hidden = !showAll && (roof == hovered || HasSoldierInside(roof));
+                bool hidden = roof == Hovered
+                    ? showsRoof == ShowsOtherFloor
+                    : !ShowsOtherFloor && GetSelectedPlace(roof) != FloorPlace.OnRoof && HasSoldierInside(roof);
                 changed |= roof.SetHidden(hidden);
             }
             if (changed)
@@ -61,18 +78,55 @@ namespace DoorToHeaven.Maps
             }
         }
 
+        /// <summary>Étage montré pour le bâtiment survolé, sans Alt gauche.</summary>
+        private bool ShowsHoveredRoof(bool pointsAtRoof)
+        {
+            FloorPlace selected = GetSelectedPlace(Hovered);
+            int roofDistance = GetDistance(Hovered, 1);
+            int interiorDistance = GetDistance(Hovered, 0);
+            HasFloorChoice = (roofDistance >= 0 || selected == FloorPlace.OnRoof) && (interiorDistance >= 0 || selected == FloorPlace.Inside);
+            return FloorViewRules.ShowsRoof(viaLadder == Hovered, pointsAtRoof, selected, roofDistance, interiorDistance);
+        }
+
+        /// <summary>Cases à parcourir par le soldat sélectionné jusqu'à cet étage du bâtiment (négatif : hors d'atteinte ce tour).</summary>
+        private int GetDistance(RoofSection roof, int level)
+        {
+            ReachableArea area = moves != null ? moves.CurrentArea : null;
+            int nearest = ReachableArea.Unreachable;
+            if (area == null)
+            {
+                return nearest;
+            }
+            RectInt cells = roof.Footprint;
+            for (int z = cells.yMin; z < cells.yMax; z++)
+            {
+                for (int x = cells.xMin; x < cells.xMax; x++)
+                {
+                    int distance = area.GetDistance(new GridPosition(x, z, level));
+                    if (distance >= 0 && (nearest < 0 || distance < nearest))
+                    {
+                        nearest = distance;
+                    }
+                }
+            }
+            return nearest;
+        }
+
         /// <summary>
-        /// Toit du bâtiment sous la souris : le toit lui-même (même effacé, il garde ses colliders),
+        /// Toit du bâtiment sous la souris : l'échelle, le toit lui-même (même effacé, il garde ses colliders),
         /// ou le bâtiment dont on touche un mur, une porte ou le sol intérieur.
         /// </summary>
-        private RoofSection FindHoveredRoof(IReadOnlyList<RoofSection> roofs)
+        private RoofSection FindHoveredRoof(IReadOnlyList<RoofSection> roofs, out bool pointsAtRoof)
         {
+            pointsAtRoof = false;
+            HasFloorChoice = false;
             if (pointerCamera == null)
             {
                 pointerCamera = Camera.main;
             }
             if (pointerCamera == null || Mouse.current == null || UiPointerGuard.IsPointerOverUi())
             {
+                viaLadder = null;
                 return null;
             }
 
@@ -86,20 +140,34 @@ namespace DoorToHeaven.Maps
                     nearest = i;
                 }
             }
-            if (nearest < 0)
-            {
-                return null;
-            }
 
-            RaycastHit hit = hits[nearest];
-            RoofSection touched = hit.collider.GetComponentInParent<RoofSection>();
-            if (touched != null)
+            if (GridLadder.TryPick(ray, nearest >= 0 ? hits[nearest].distance : maxPointerDistance, out GridLadder ladder))
             {
-                return touched;
+                viaLadder = FindRoofAbove(roofs, ladder.TopPoint);
+                return viaLadder;
             }
-            Vector3 probe = hit.point - hit.normal * ProbeDepth;
-            int x = Mathf.FloorToInt(probe.x);
-            int z = Mathf.FloorToInt(probe.z);
+            RoofSection touched = null;
+            if (nearest >= 0)
+            {
+                RaycastHit hit = hits[nearest];
+                touched = hit.collider.GetComponentInParent<RoofSection>();
+                pointsAtRoof = touched != null;
+                if (touched == null)
+                {
+                    touched = FindRoofAbove(roofs, hit.point - hit.normal * ProbeDepth);
+                }
+            }
+            if (touched != viaLadder)
+            {
+                viaLadder = null;
+            }
+            return touched;
+        }
+
+        private static RoofSection FindRoofAbove(IReadOnlyList<RoofSection> roofs, Vector3 point)
+        {
+            int x = Mathf.FloorToInt(point.x);
+            int z = Mathf.FloorToInt(point.z);
             for (int i = 0; i < roofs.Count; i++)
             {
                 if (roofs[i].Covers(x, z))
@@ -108,6 +176,16 @@ namespace DoorToHeaven.Maps
                 }
             }
             return null;
+        }
+
+        private FloorPlace GetSelectedPlace(RoofSection roof)
+        {
+            Unit unit = squad != null ? squad.SelectedUnit : null;
+            if (unit == null || !TargetFinder.IsInPlay(unit) || !roof.Covers(unit.GridPosition.X, unit.GridPosition.Z))
+            {
+                return FloorPlace.Outside;
+            }
+            return unit.GridPosition.Level > 0 ? FloorPlace.OnRoof : FloorPlace.Inside;
         }
 
         /// <summary>Vrai si un soldat encore en jeu est au rez-de-chaussée sous ce toit.</summary>

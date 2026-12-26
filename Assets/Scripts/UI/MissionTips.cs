@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using DoorToHeaven.AI;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
+using DoorToHeaven.Grid;
 using DoorToHeaven.Maps;
 using DoorToHeaven.Objectives;
 using DoorToHeaven.Units;
@@ -17,6 +18,7 @@ namespace DoorToHeaven.UI
         private TurnManager turns;
         private UnitSelectionController selection;
         private TargetingController targeting;
+        private UnitMoveController moves;
         private MissionController mission;
         private MissionMapBuilder map;
         private EnemyAwareness awareness;
@@ -36,6 +38,7 @@ namespace DoorToHeaven.UI
             turns = FindAnyObjectByType<TurnManager>();
             selection = FindAnyObjectByType<UnitSelectionController>();
             targeting = FindAnyObjectByType<TargetingController>();
+            moves = FindAnyObjectByType<UnitMoveController>();
             mission = FindAnyObjectByType<MissionController>();
             map = FindAnyObjectByType<MissionMapBuilder>();
             awareness = FindAnyObjectByType<EnemyAwareness>();
@@ -64,6 +67,7 @@ namespace DoorToHeaven.UI
             Watch("mission.rings", () => IsPlaying && reinforcements != null && reinforcements.IsIncoming && !reinforcements.UsesGate);
             Watch("mission.leave", () => IsPlaying && Objective != null && Objective.ShouldLeave && HasGate);
             Watch("mission.cover", () => IsPlaying && (turns.TurnNumber > 1 || HasSpentPoints()));
+            Watch("mission.roof", () => IsPlaying && turns.TurnNumber > 1 && CanClimb());
             Watch("mission.iris", () => IsPlaying && map != null && map.Iris != null && map.Iris.IsUsable);
             Watch("mission.cache", () => IsPlaying && turns.TurnNumber > 1 && map != null && map.Caches != null && map.Caches.Remaining > 0);
             Watch("mission.defense", () => IsPlaying && Objective is DefenseObjective defense && !defense.IsBase);
@@ -151,6 +155,25 @@ namespace DoorToHeaven.UI
         {
             Unit unit = selection.SelectedUnit;
             return unit != null && unit.TryGetComponent(out UnitAmmo ammo) && ammo.IsEmpty;
+        }
+
+        /// <summary>Le soldat sélectionné peut monter à une échelle ce tour-ci (étape 77).</summary>
+        private bool CanClimb()
+        {
+            ReachableArea area = moves != null ? moves.CurrentArea : null;
+            if (area == null)
+            {
+                return false;
+            }
+            foreach (GridLadder ladder in GridLadder.ActiveLadders)
+            {
+                GridPosition top = area.Grid.WorldToGrid(ladder.TopPoint + Vector3.up * 0.1f);
+                if (area.Origin.Level == 0 && area.IsReachable(top))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private bool HasSpentPoints()

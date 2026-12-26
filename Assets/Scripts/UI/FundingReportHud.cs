@@ -42,6 +42,20 @@ namespace DoorToHeaven.UI
             continueLabel = continueText;
         }
 
+        [Tooltip("Boutons des choix d'une décision (étape 65), cachés pour les autres nouvelles.")]
+        [SerializeField] private Button[] optionButtons = System.Array.Empty<Button>();
+
+        private UnityEngine.Events.UnityAction[] optionActions = System.Array.Empty<UnityEngine.Events.UnityAction>();
+
+        /// <summary>Étape 65 : boutons des choix d'une décision.</summary>
+        public void ConfigureOptions(params Button[] buttons)
+        {
+            optionButtons = buttons;
+        }
+
+        /// <summary>Prévient qu'une décision a changé la partie (budget, soldats…).</summary>
+        public event System.Action Changed;
+
         /// <summary>Prévient que toutes les nouvelles ont été lues.</summary>
         public event System.Action Closed;
 
@@ -63,6 +77,13 @@ namespace DoorToHeaven.UI
         private void OnEnable()
         {
             continueButton?.onClick.AddListener(OnContinue);
+            optionActions = new UnityEngine.Events.UnityAction[optionButtons.Length];
+            for (int i = 0; i < optionButtons.Length; i++)
+            {
+                int index = i;
+                optionActions[i] = () => OnOption(index);
+                optionButtons[i].onClick.AddListener(optionActions[i]);
+            }
             if (clock != null)
             {
                 clock.NewsReady += Show;
@@ -76,6 +97,10 @@ namespace DoorToHeaven.UI
         private void OnDisable()
         {
             continueButton?.onClick.RemoveListener(OnContinue);
+            for (int i = 0; i < optionActions.Length; i++)
+            {
+                optionButtons[i].onClick.RemoveListener(optionActions[i]);
+            }
             if (clock != null)
             {
                 clock.NewsReady -= Show;
@@ -127,8 +152,42 @@ namespace DoorToHeaven.UI
                 panel?.SetActive(false);
                 return;
             }
+            RefreshOptions(state);
             panel?.SetActive(true);
             panel?.transform.SetAsLastSibling(); // par-dessus les autres panneaux
+        }
+
+        /// <summary>Décision à prendre (étape 65) : un bouton par choix à la place de CONTINUER ; un choix trop cher est grisé.</summary>
+        private void RefreshOptions(CampaignState state)
+        {
+            bool isReport = state.pendingReports != null && state.pendingReports.Count > 0;
+            CampaignDecisionData decision = isReport || optionButtons.Length == 0 ? null : CampaignDecisions.GetPending(state, settings.StoryRules);
+            continueButton?.gameObject.SetActive(decision == null);
+            for (int i = 0; i < optionButtons.Length; i++)
+            {
+                bool used = decision != null && i < decision.Options.Length;
+                optionButtons[i].gameObject.SetActive(used);
+                if (used)
+                {
+                    optionButtons[i].interactable = CampaignDecisions.CanAfford(state, decision.Options[i]);
+                    optionButtons[i].GetComponentInChildren<Text>(true).text = decision.Options[i].label;
+                }
+            }
+        }
+
+        private void OnOption(int index)
+        {
+            CampaignState state = CampaignSession.Current;
+            if (state == null || !CampaignDecisions.Choose(state, index, settings.StoryRules))
+            {
+                return;
+            }
+            if (!CampaignSession.Checkpoint(SaveTrigger.Change, settings))
+            {
+                Debug.LogWarning(LogPrefix + "La sauvegarde automatique a échoué.", this);
+            }
+            Show();
+            Changed?.Invoke();
         }
 
         private void OnContinue()
@@ -137,6 +196,11 @@ namespace DoorToHeaven.UI
             if (state == null)
             {
                 return;
+            }
+            if (optionButtons.Length > 0 && (state.pendingReports == null || state.pendingReports.Count == 0)
+                && CampaignDecisions.GetPending(state, settings.StoryRules) != null)
+            {
+                return; // il faut choisir
             }
             bool isReport = state.pendingReports != null && state.pendingReports.Count > 0;
             if (isReport || (state.storyNews != null && state.storyNews.Count > 0))

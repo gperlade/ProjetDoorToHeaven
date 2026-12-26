@@ -31,7 +31,10 @@ namespace DoorToHeaven.Campaign
         /// <summary>Soldat capturé (étape 63 ; chapter : le soldat, detail : l'adresse) : retrouvé, emmené ailleurs, ou perdu.</summary>
         CaptiveFound = 10,
         CaptiveMoved = 11,
-        CaptiveLost = 12
+        CaptiveLost = 12,
+        /// <summary>Décision à prendre (étape 65 ; detail : son fichier), puis ce qui est arrivé (detail : titre, puis texte).</summary>
+        Decision = 13,
+        DecisionResult = 14
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -60,8 +63,10 @@ namespace DoorToHeaven.Campaign
         public StoryRules(IReadOnlyList<StoryChapterData> chapters, int daysPerSegment, int segmentCount, int countdownDays,
             int sabotageReduction, string epilogue = "", DistressRules distress = null, SupportRules support = null,
             BaseAttackRules baseAttack = null, TradeRules trade = null, ExpeditionRules expedition = null,
-            CaptivityRules captivity = null, BondRules bonds = null)
+            CaptivityRules captivity = null, BondRules bonds = null,
+            DecisionRules decisions = null)
         {
+            Decisions = decisions;
             Bonds = bonds;
             Captivity = captivity;
             Expedition = expedition;
@@ -100,6 +105,8 @@ namespace DoorToHeaven.Campaign
         public SupportRules Support { get; }
         /// <summary>Soldats capturés (étape 63 ; null : un soldat laissé derrière est mort).</summary>
         public CaptivityRules Captivity { get; }
+        /// <summary>Décisions du commandant (étape 65 ; null : aucune).</summary>
+        public DecisionRules Decisions { get; }
         /// <summary>Binômes (étape 64 ; null : aucun).</summary>
         public BondRules Bonds { get; }
         /// <summary>Attaques de la base (étape 56 ; null : aucune).</summary>

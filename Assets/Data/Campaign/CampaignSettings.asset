@@ -52,6 +52,7 @@ MonoBehaviour:
   demolishRefundPercent: 50
   demolishHours: 6
   baseFunding: 600000
+  minFundingPercent: 40
   startingConfidence: 60
   victoryConfidence: 5
   defeatConfidence: -10
@@ -126,6 +127,128 @@ MonoBehaviour:
   supportSoldiers: 4
   supportDelayDays: 30
   supportArmor: {fileID: 11400000, guid: ec65aac7f18c6fd4abfe7769be38d11e, type: 2}
+  captivity: 1
+  captivesPerMission: 2
+  captiveTraceDays: {x: 5, y: 10}
+  captiveAnswerDays: 8
+  captiveTransfers: 1
+  captiveLostConfidence: 3
+  captiveMissingHealth: 3
+  bonds: 1
+  bondRadius: 6
+  bondPoints: {x: 1, y: 1, z: 2}
+  bondFallen: {x: 10, y: 2}
+  bondLevels:
+  - name: "Co\xE9quipiers"
+    points: 4
+    aim: 5
+    defense: 0
+  - name: Compagnons d'armes
+    points: 12
+    aim: 5
+    defense: 5
+  - name: "Ins\xE9parables"
+    points: 24
+    aim: 10
+    defense: 10
+  decisions:
+  - {fileID: 11400000, guid: 136a91920c0b41f4d91a3941db264009, type: 2}
+  - {fileID: 11400000, guid: cac0e9213c8dfb444b1ab2aae3cd4216, type: 2}
+  - {fileID: 11400000, guid: 6c399e9564460554ebf2e6f5855f7214, type: 2}
+  - {fileID: 11400000, guid: 751f6fa618196ae4e8372a9785d5e922, type: 2}
+  - {fileID: 11400000, guid: c02ec0a265199394abd4ab10a4f1a1d1, type: 2}
+  - {fileID: 11400000, guid: 812b7912ba616874fb6f6fd618eac289, type: 2}
+  - {fileID: 11400000, guid: 0e2a9915b1bae6c49ba610fc00c09cdb, type: 2}
+  - {fileID: 11400000, guid: 247f282b447bb464392a696b54909f14, type: 2}
+  - {fileID: 11400000, guid: bff113f69986c7e49828bba7a42f6043, type: 2}
+  - {fileID: 11400000, guid: f9913bbc168dd5f4683174e8918d4dea, type: 2}
+  - {fileID: 11400000, guid: b062f3173811366418376ea08367dac4, type: 2}
+  - {fileID: 11400000, guid: 9a95b21b0761e6147b6898d3ea325f7a, type: 2}
+  - {fileID: 11400000, guid: 8d230b02f9b5b7141b1d2e0a1d9cbd4f, type: 2}
+  - {fileID: 11400000, guid: 72b31c20ab137f44caa6b23f24214b6e, type: 2}
+  decisionFirstDay: {x: 8, y: 12}
+  decisionDelayDays: {x: 12, y: 20}
+  decisionWound: 3
+  baseAttacks: 1
+  baseAttackSegments: 0500000009000000i
+  firstBaseAttackDay: 60
+  baseAttackDays: {x: 5, y: 9}
+  baseAttackMinSoldiers: 3
+  baseDefendedConfidence: 5
+  baseDefendedInvasionReduction: 1
+  baseGeneratorRepairCost: 150000
+  baseGeneratorConfidence: 3
+  baseLossEndsCampaign: 1
+  baseLossConfidence: 15
+  tradePost: 1
+  tradeOpeningDay: 20
+  naquadahSellPrice: 4000
+  triniumSellPrice: 2500
+  resalePercent: 25
+  tradeDemandBonus: 50
+  tradeOffers: 4
+  capturedWeaponValue: 16000
+  expeditions: 1
+  expeditionOpeningDay: 6
+  expeditionTeamSize: 2
+  expeditionOffers: 3
+  expeditionTemplates:
+  - type: 0
+    title: Filon de naquadah
+    description: "Un filon affleure pr\xE8s de la porte. Deux soldats peuvent remplir une caisse entre deux patrouilles."
+    days: 5
+    amount: 8
+    risk: 15
+    classId: Class_Scientifique
+  - type: 1
+    title: Mine de trinium
+    description: "Les Jaffas ont abandonn\xE9 cette mine. Il reste du minerai dans les wagonnets."
+    days: 5
+    amount: 12
+    risk: 15
+    classId: Class_Scientifique
+  - type: 2
+    title: Ruines anciennes
+    description: "Un temple vide, couvert d'inscriptions. Certaines ressemblent \xE0 des adresses de porte."
+    days: 4
+    amount: 0
+    risk: 10
+    classId: Class_Archeologue
+  - type: 3
+    title: Rencontre avec un peuple
+    description: "Un peuple pacifique veut savoir qui nous sommes avant de parler d'alliance. Le gouvernement suit l'affaire de pr\xE8s."
+    days: 6
+    amount: 4
+    risk: 10
+    classId: Class_Archeologue
+  - type: 4
+    title: Infiltration d'un chantier naval
+    description: "On y assemble les vaisseaux de l'invasion. Sous une armure jaffa, une petite \xE9quipe peut d\xE9truire des pi\xE8ces sans donner l'alerte."
+    days: 8
+    amount: 1
+    risk: 35
+    classId: Class_Jaffa
+  - type: 5
+    title: Camp des rebelles jaffas
+    description: "Les rebelles acceptent d'entra\xEEner deux des n\xF4tres, \xE0 la dure."
+    days: 6
+    amount: 40
+    risk: 5
+    classId: Class_Jaffa
+  - type: 6
+    title: Escorte d'un convoi
+    description: "Des marchands paient bien ceux qui prot\xE8gent leurs chariots jusqu'\xE0 la porte."
+    days: 5
+    amount: 50000
+    risk: 20
+    classId: Class_Soldat
+  - type: 7
+    title: "Camp de r\xE9fugi\xE9s"
+    description: "Dans ce camp, des combattants qui ont tout perdu cherchent une cause \xE0 d\xE9fendre."
+    days: 6
+    amount: 0
+    risk: 10
+    classId: Class_Soldat
   probeCost: 20000
   probeValidDays: 2
   enemyForces: {fileID: 11400000, guid: 8bdec408d1d1dd14b8a2ca4b8de9ad8c, type: 2}
@@ -133,6 +256,47 @@ MonoBehaviour:
   missionSquadSize: 4
   daysPerThreatLevel: 45
   victoriesPerThreatLevel: 5
+  difficultyLevels:
+  - id: 1
+    name: Recrue
+    description: "Pour d\xE9couvrir le jeu : ennemis moins pr\xE9cis et moins r\xE9sistants, plus d'argent, invasion plus lente."
+    startingBudgetPercent: 120
+    fundingPercent: 115
+    threatTimePercent: 130
+    invasionTimePercent: 125
+    enemyAim: -10
+    enemyHealth: -1
+    supportSoldiers: 1
+  - id: 0
+    name: "V\xE9t\xE9ran"
+    description: "La difficult\xE9 normale."
+    startingBudgetPercent: 100
+    fundingPercent: 100
+    threatTimePercent: 100
+    invasionTimePercent: 100
+    enemyAim: 0
+    enemyHealth: 0
+    supportSoldiers: 0
+  - id: 2
+    name: Commandant
+    description: "Ennemis plus pr\xE9cis, qui se renforcent plus vite. Moins d'argent, et l'invasion presse."
+    startingBudgetPercent: 90
+    fundingPercent: 90
+    threatTimePercent: 80
+    invasionTimePercent: 90
+    enemyAim: 5
+    enemyHealth: 0
+    supportSoldiers: -1
+  - id: 3
+    name: "L\xE9gende"
+    description: "Ennemis pr\xE9cis et r\xE9sistants, budget serr\xE9, aucun renfort du commandement. Chaque erreur se paie."
+    startingBudgetPercent: 80
+    fundingPercent: 85
+    threatTimePercent: 65
+    invasionTimePercent: 80
+    enemyAim: 10
+    enemyHealth: 1
+    supportSoldiers: -10
   recoveryReward: 40000
   sabotageReward: 50000
   sabotageConfidence: 3

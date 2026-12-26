@@ -213,6 +213,35 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("Décisions (étape 65) : des situations où le commandant doit choisir")]
+        [Tooltip("Fichiers de Assets/Data/Decisions. Liste vide : aucune décision.")]
+        [SerializeField] private CampaignDecisionData[] decisions = Array.Empty<CampaignDecisionData>();
+        [Tooltip("La première arrive entre ces deux jours de campagne.")]
+        [SerializeField] private Vector2Int decisionFirstDay = new Vector2Int(8, 12);
+        [Tooltip("Jours entre deux décisions (minimum, maximum).")]
+        [SerializeField] private Vector2Int decisionDelayDays = new Vector2Int(12, 20);
+        [Tooltip("Points de vie perdus par un soldat blessé dans une décision.")]
+        [SerializeField, Range(1, 8)] private int decisionWound = 3;
+
+        public CampaignDecisionData[] Decisions => decisions;
+
+        /// <summary>Outils d'éditeur, tests.</summary>
+        public void SetDecisions(CampaignDecisionData[] list)
+        {
+            decisions = list ?? Array.Empty<CampaignDecisionData>();
+            storyRules = null;
+        }
+
+        private DecisionRules CreateDecisionRules()
+        {
+            return decisions == null || decisions.Length == 0 ? null : new DecisionRules
+            {
+                Decisions = decisions, FirstDayMin = decisionFirstDay.x, FirstDayMax = decisionFirstDay.y,
+                DelayMin = decisionDelayDays.x, DelayMax = decisionDelayDays.y, WoundHealth = decisionWound,
+                Medical = MedicalRules, Progression = ProgressionRules, Discovery = DiscoveryRules, Recruitment = RecruitmentRules
+            };
+        }
+
         [Header("Attaque de la base (étape 56) : l'ennemi arrive par notre porte des étoiles")]
         [Tooltip("La base peut être attaquée.")]
         [SerializeField] private bool baseAttacks = true;
@@ -535,7 +564,7 @@ namespace DoorToHeaven.Campaign
                 return storyRules ??= new StoryRules(storyChapters, DifficultyLevel.Scale(invasionDaysPerSegment, difficulty.invasionTimePercent),
                     invasionSegments, invasionCountdownDays, sabotageInvasionReduction, storyEpilogue, CreateDistressRules(),
                     CreateSupportRules(supportSoldiers + difficulty.supportSoldiers), CreateBaseAttackRules(), CreateTradeRules(),
-                    CreateExpeditionRules(), CreateCaptivityRules(), CreateBondRules());
+                    CreateExpeditionRules(), CreateCaptivityRules(), CreateBondRules(), CreateDecisionRules());
             }
         }
 

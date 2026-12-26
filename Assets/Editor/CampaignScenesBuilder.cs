@@ -79,6 +79,7 @@ namespace DoorToHeaven.EditorTools
                 WorkshopBuilder.EnsureWorkshop(settings); // étape 47
                 SoundAssetsBuilder.EnsureSounds(); // étape 54
                 StoryBuilder.EnsureStory(settings); // étape 48
+                DecisionsBuilder.EnsureDecisions(settings); // étape 65
                 // Calculé avant d'ouvrir une scène : Unity décharge alors les fichiers qui viennent d'être créés, et la liste paraît vide.
                 int squadSlotCount = settings.TechnologyRules.GetMaxSquadSize(settings.MissionSquadSize);
                 int invasionSegments = settings.StoryRules.SegmentCount;
@@ -755,6 +756,15 @@ namespace DoorToHeaven.EditorTools
             reportWindow.SetActive(false);
             FundingReportHud news = root.gameObject.AddComponent<FundingReportHud>();
             news.Configure(settings, clock, reportWindow, fundingTitle, fundingBody, fundingContinue, fundingContinueLabel, missionReport);
+            // Décisions (étape 65) : deux choix côte à côte, à la place de CONTINUER.
+            var optionButtons = new Button[2];
+            for (int i = 0; i < optionButtons.Length; i++)
+            {
+                optionButtons[i] = CombatTestSceneBuilder.CreateUiButton("DecisionButton_" + (i + 1), reportBox, uiLayer, font, new Vector2(0.5f, 0f),
+                    new Vector2(i == 0 ? -210f : 210f, 26f), new Vector2(390f, 70f), MenuButtonColor, string.Empty, out _, 24);
+                optionButtons[i].gameObject.SetActive(false);
+            }
+            news.ConfigureOptions(optionButtons);
             StoryBuilder.BuildInterface(root, uiLayer, font, settings, clock, news, gate, technology, storyBanner, invasionSegments, windowColors);
             reportWindowRect.SetAsLastSibling(); // les nouvelles passent par-dessus le journal
             // Conseils (étape 60).

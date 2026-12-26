@@ -167,9 +167,9 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>Un candidat au hasard, dont le nom est ajouté à taken.</summary>
-        private static RecruitCandidate DrawCandidate(RecruitmentRules rules, HashSet<string> taken, Random random)
+        private static RecruitCandidate DrawCandidate(RecruitmentRules rules, HashSet<string> taken, Random random, string wantedClassId = null)
         {
-            string classId = rules.ClassIds[random.Next(rules.ClassIds.Count)];
+            string classId = string.IsNullOrEmpty(wantedClassId) ? rules.ClassIds[random.Next(rules.ClassIds.Count)] : wantedClassId;
             SoldierIdentity identity = SoldierNames.Generate(random, taken, rules.OriginOf(classId));
             taken.Add(identity.Name);
             return new RecruitCandidate
@@ -197,9 +197,10 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>Candidat au hasard dont le nom n'est pas déjà pris (combattant du comptoir, étape 58).</summary>
-        internal static RecruitCandidate DrawCandidate(CampaignState state, RecruitmentRules rules, Random random)
+        /// <param name="classId">Classe imposée ; vide : au hasard (étape 65).</param>
+        internal static RecruitCandidate DrawCandidate(CampaignState state, RecruitmentRules rules, Random random, string classId = null)
         {
-            return DrawCandidate(rules, CollectNames(state), random);
+            return DrawCandidate(rules, CollectNames(state), random, classId);
         }
 
         /// <summary>Ce candidat, déjà payé, part pour la base avec son grade (étape 58).</summary>

@@ -1639,3 +1639,32 @@ Les équipes SG sont soudées, et XCOM 2 a ses liens entre soldats. Ici, deux so
 - **Fin du lien** : à la mort ou au renvoi de l'un des deux ; l'autre peut alors former un nouveau binôme. Un prisonnier garde le sien : son binôme peut venir le chercher, et le lien agit dès sa libération.
 - **Où le voir** : FICHE du soldat (partenaire, points, effet), liste de la PRÉPARATION DE L'ÉQUIPE, mention **BINÔME** à côté du nom en combat quand le lien agit, détail du tir et fenêtre F1.
 - Réglages : `CampaignSettings`, rubrique « Binômes ». Essai rapide : premier niveau à 1 point.
+
+## Décisions du commandant (étape 65, mis en place le 2026-12-26 ; à valider)
+
+Le commandant d'une base de la porte ne fait pas que tirer : il décide. De temps en temps, une situation se présente, le temps s'arrête, et le joueur choisit entre **deux réponses**.
+
+- **Rythme** : la première entre les jours 8 et 12, puis une tous les 12 à 20 jours. Aucune pendant une alerte à la base. Chaque situation n'arrive qu'une fois, tant qu'il en reste d'autres.
+- **Conséquences affichées avant le choix** : prix, effets, et chances quand le résultat n'est pas sûr (« 60 % : … ; 40 % : … »). Un choix trop cher est grisé ; l'autre est toujours gratuit.
+- **Effets possibles** : argent, confiance, naquadah, trinium, préparatifs de l'invasion, volontaires, adresse, blessés, expérience, armes.
+- **Les 14 situations** :
+
+| Situation | Premier choix | Second choix |
+|---|---|---|
+| Des réfugiés à la porte | accueillir (cher, confiance, un volontaire) | renvoyer (confiance −4) |
+| Un déserteur jaffa | faire confiance (un Jaffa, ou un espion) | refuser |
+| Un Goa'uld dans une cage | interroger (invasion retardée, ou un blessé) | livrer aux Tok'ra (naquadah) |
+| Le contrebandier | acheter deux zat (ou se faire voler) | raccompagner |
+| Une visite officielle | ouvrir la base (confiance +8 ou −6) | reporter (−2) |
+| Une journaliste trop curieuse | acheter son silence | laisser publier (une chance sur deux) |
+| La fièvre | envoyer des médecins (confiance, naquadah) | fermer la porte (−3) |
+| Un signal ancien | explorer (adresse et trinium, ou un blessé) | laisser dormir |
+| Le trésor du sanctuaire | prendre le naquadah (confiance −5) | respecter le lieu (+3) |
+| L'expérience | autoriser (140 000 $, ou une explosion) | trop dangereux |
+| Une trêve secrète | accepter (invasion −2, confiance −8) | refuser (+3) |
+| Le budget noir | accepter (150 000 $, confiance −6) | faire sortir (+2) |
+| Un entraînement commun | relever le défi (+10 XP pour tous) | décliner |
+| Une équipe ne répond plus | partir les chercher (une lance, ou deux blessés) | attendre (−4) |
+
+- Textes et chiffres modifiables sans programmer : un fichier par situation dans `Assets/Data/Decisions`.
+- Réglages : `CampaignSettings`, rubrique « Décisions ». Essai rapide : « Decision First Day » à 0 et 1, « Decision Delay Days » à 1 et 1.

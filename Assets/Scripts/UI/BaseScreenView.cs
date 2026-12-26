@@ -89,6 +89,8 @@ namespace DoorToHeaven.UI
             return builder.ToString();
         }
 
+        private FundingReportHud news;
+
         private void Awake()
         {
             if (settings == null)
@@ -123,6 +125,11 @@ namespace DoorToHeaven.UI
 
         private void OnEnable()
         {
+            news = GetComponent<FundingReportHud>();
+            if (news != null)
+            {
+                news.Changed += Refresh; // décision prise (étape 65)
+            }
             if (clock != null)
             {
                 clock.TimeAdvanced += Refresh;
@@ -163,6 +170,10 @@ namespace DoorToHeaven.UI
 
         private void OnDisable()
         {
+            if (news != null)
+            {
+                news.Changed -= Refresh;
+            }
             if (clock != null)
             {
                 clock.TimeAdvanced -= Refresh;

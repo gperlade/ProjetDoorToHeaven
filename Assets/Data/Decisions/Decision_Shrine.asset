@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 677fee7b6c02ef84c80506dd06105126, type: 3}
+  m_Name: Decision_Shrine
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.CampaignDecisionData
+  title: "Le tr\xE9sor du sanctuaire"
+  text: "Sous l'autel d'un village alli\xE9, nos d\xE9tecteurs s'affolent : du naquadah raffin\xE9. Pour les habitants, c'est une offrande sacr\xE9e. Pour notre laboratoire, c'est un mois de travail."
+  minDay: 20
+  options:
+  - label: "PRENDRE LE M\xC9TAL"
+    costBudget: 0
+    costNaquadah: 0
+    costTrinium: 0
+    riskPercent: 0
+    success:
+      budget: 0
+      confidence: -5
+      naquadah: 16
+      trinium: 0
+      invasion: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+    successText: "Les caisses sont pleines. Les villageois ont regard\xE9 en silence. La nouvelle s'est r\xE9pandue de monde en monde."
+    failure:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+    failureText: 
+  - label: RESPECTER LE LIEU
+    costBudget: 0
+    costNaquadah: 0
+    costTrinium: 0
+    riskPercent: 0
+    success:
+      budget: 0
+      confidence: 3
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+    successText: "Le pr\xEAtre a pos\xE9 la main sur votre rapport comme sur un livre saint. Nos alli\xE9s sauront qu'on peut nous faire confiance."
+    failure:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+    failureText: 

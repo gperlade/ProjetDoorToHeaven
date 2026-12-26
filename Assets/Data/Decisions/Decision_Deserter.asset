@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 677fee7b6c02ef84c80506dd06105126, type: 3}
+  m_Name: Decision_Deserter
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.CampaignDecisionData
+  title: "Un d\xE9serteur jaffa"
+  text: "Un guerrier jaffa s'est pr\xE9sent\xE9 devant nos sentinelles, sans arme. Il dit avoir refus\xE9 de tirer sur des civils. Rien ne prouve qu'il dise vrai : l'ennemi a d\xE9j\xE0 envoy\xE9 des espions de cette fa\xE7on."
+  minDay: 5
+  options:
+  - label: LUI FAIRE CONFIANCE
+    costBudget: 0
+    costNaquadah: 0
+    costTrinium: 0
+    riskPercent: 25
+    success:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      volunteers: 1
+      volunteerClassId: Class_Jaffa
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+    successText: "Il a donn\xE9 sa lance au premier soldat qui lui a tendu la main. Il rejoindra nos rangs."
+    failure:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 1
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+    failureText: "Il a disparu pendant la nuit, avec des plans de la base. C'\xE9tait un espion."
+  - label: REFUSER
+    costBudget: 0
+    costNaquadah: 0
+    costTrinium: 0
+    riskPercent: 0
+    success:
+      budget: 0
+      confidence: 1
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+    successText: "Il hoche la t\xEAte et repasse la porte. Le gouvernement appr\xE9cie votre prudence."
+    failure:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+    failureText: 

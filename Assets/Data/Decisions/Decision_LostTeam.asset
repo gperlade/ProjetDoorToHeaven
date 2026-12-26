@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 677fee7b6c02ef84c80506dd06105126, type: 3}
+  m_Name: Decision_LostTeam
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.CampaignDecisionData
+  title: "Une \xE9quipe ne r\xE9pond plus"
+  text: "Une \xE9quipe scientifique \xE9tudiait un temple abandonn\xE9. Elle a manqu\xE9 trois contacts radio. La temp\xEAte qui couvre la r\xE9gion doit durer encore deux semaines."
+  minDay: 18
+  options:
+  - label: PARTIR LES CHERCHER
+    costBudget: 0
+    costNaquadah: 0
+    costTrinium: 0
+    riskPercent: 35
+    success:
+      budget: 0
+      confidence: 4
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 11400000, guid: a8a34a45ab535d244b4b941982350d9b, type: 2}
+      weaponCount: 1
+    successText: "Ils \xE9taient vivants, enferm\xE9s derri\xE8re une porte qui ne s'ouvrait que de l'ext\xE9rieur. Ils n'ont pas perdu leur temps : le temple cachait une lance intacte."
+    failure:
+      budget: 0
+      confidence: 2
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 2
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+    failureText: "Ils sont tous rentr\xE9s. Mais la temp\xEAte a co\xFBt\xE9 cher \xE0 ceux qui sont all\xE9s les chercher."
+  - label: ATTENDRE
+    costBudget: 0
+    costNaquadah: 0
+    costTrinium: 0
+    riskPercent: 0
+    success:
+      budget: 0
+      confidence: -4
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+    successText: "Ils sont rentr\xE9s seuls, douze jours plus tard, \xE0 bout de forces. Ils n'ont pas compris pourquoi personne n'\xE9tait venu."
+    failure:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+    failureText: 

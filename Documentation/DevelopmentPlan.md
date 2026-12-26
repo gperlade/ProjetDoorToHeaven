@@ -142,6 +142,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 62 | Touches modifiables dans les options ; tous les textes du jeu suivent | Fait, à valider |
 | 63 | Soldats capturés : un soldat laissé à terre est emmené ; sa trace est retrouvée, une mission de sauvetage le ramène | Fait, à valider |
 | 64 | Binômes : deux soldats qui partent souvent ensemble combattent mieux côte à côte | Fait, à valider |
+| 65 | Décisions du commandant : 14 situations à la base, deux choix et leurs conséquences | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -265,3 +266,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Touches modifiables, étape 62 : onglet COMMANDES où chaque touche du clavier se change, échange automatique si elle est déjà prise, pavé numérique qui suit, textes du jeu à jour partout ; 609 tests automatiques et 61 tests en mode Play |
 | 2026-12-26 | Soldats capturés, étape 63 : un soldat laissé à terre est emmené par l'ennemi (deux au plus par mission), sa trace est retrouvée après 5 à 10 jours, 8 jours pour mener une mission de sauvetage où le prisonnier est ce soldat ; transféré une fois, puis perdu ; un trentième conseil ; 615 tests automatiques et 62 tests en mode Play |
 | 2026-12-26 | Binômes, étape 64 : cohésion gagnée à chaque mission et expédition faites ensemble, trois niveaux (visée, puis défense) quand les deux soldats sont proches, bonus de visée quand l'un tombe ; visible sur la fiche, à la préparation de l'équipe et en combat ; 620 tests automatiques et 63 tests en mode Play |
+| 2026-12-26 | Décisions du commandant, étape 65 : 14 situations inventées, deux choix dont un toujours gratuit, conséquences et chances affichées avant de choisir ; un fichier par situation, modifiable dans l'Inspector ; 625 tests automatiques et 64 tests en mode Play |

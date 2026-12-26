@@ -115,7 +115,9 @@ namespace DoorToHeaven.Tests
         protected static void ContinueNews()
         {
             Assert.IsTrue(Object.FindAnyObjectByType<FundingReportHud>().IsOpen);
-            GameObject.Find("FundingReportContinueButton").GetComponent<Button>().onClick.Invoke();
+            // Une décision (étape 65) : le second choix est toujours gratuit dans les fichiers du projet.
+            GameObject choice = GameObject.Find("DecisionButton_2");
+            (choice != null ? choice : GameObject.Find("FundingReportContinueButton")).GetComponent<Button>().onClick.Invoke();
         }
 
         protected IEnumerator StartMission(MissionType type, int seed, int threatLevel = 1, System.Action<MissionPlan> configure = null)

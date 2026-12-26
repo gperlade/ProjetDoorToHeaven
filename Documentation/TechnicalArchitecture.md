@@ -1035,6 +1035,19 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - La campagne pose `UnitBond` (`CampaignMissionBridge.ApplyBond`), dans les deux sens. Hors campagne, personne n'en a.
 - Rien à ajouter dans `MissionSnapshot` : le lien est recalculé d'après la partie, et le bonus « Pour … » est un `UnitBuffs`, déjà enregistré.
 
+### Étape 65 : décisions
+
+| Fichier | Rôle |
+|---|---|
+| `Campaign/CampaignDecisionData.cs` | Une situation et ses deux choix (`DecisionOption`, `DecisionEffects`), modifiable dans l'Inspector |
+| `Campaign/CampaignDecisions.cs` | Quand elles arrivent (`Progress`), application du choix (`Choose`), textes écrits d'après les effets |
+| `UI/FundingReportHud.cs` | Fenêtre des nouvelles : deux boutons à la place de CONTINUER quand une décision attend |
+| `Editor/DecisionsBuilder.cs` | Crée les 14 fichiers de `Assets/Data/Decisions` s'ils manquent |
+
+- Une décision est une nouvelle (`StoryNewsType.Decision`, `detail` = nom du fichier) : elle arrête le temps comme les autres. Le choix la remplace par `DecisionResult`.
+- Les conséquences affichées sont calculées depuis les effets : le texte et les chiffres ne peuvent pas se contredire.
+- **Ajouter une décision** : clic droit dans `Assets/Data/Decisions` > Create > Door to Heaven > Décision, puis l'ajouter à la liste « Decisions » de `CampaignSettings`. Une option au moins doit être gratuite (un test le vérifie).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -260,6 +260,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Soldats aux mains de l'ennemi (étape 63).</summary>
         public List<CapturedSoldier> captives = new List<CapturedSoldier>();
 
+        /// <summary>Décisions du commandant (étape 65).</summary>
+        public DecisionState decisions = new DecisionState();
+
         /// <summary>Cohésion entre soldats et binômes (étape 64).</summary>
         public List<SoldierBond> bonds = new List<SoldierBond>();
 

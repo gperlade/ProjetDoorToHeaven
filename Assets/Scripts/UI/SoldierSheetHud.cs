@@ -168,7 +168,7 @@ namespace DoorToHeaven.UI
             ProgressionRules rules = settings.ProgressionRules;
             SoldierClassData classData = settings.FindClass(soldier.classId);
             var text = new StringBuilder();
-            text.Append("<b>").Append(soldier.name).Append("</b>\n");
+            text.Append("<b>").Append(soldier.FullName).Append("</b>\n");
             text.Append(classData != null ? classData.DisplayName : soldier.classId).Append(" — ")
                 .Append(CampaignProgression.GetRankTitle(soldier, soldier.rank, rules).name).Append('\n');
             if (!string.IsNullOrEmpty(soldier.formerGod))

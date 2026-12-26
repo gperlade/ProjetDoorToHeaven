@@ -294,25 +294,22 @@ namespace DoorToHeaven.Campaign
             }
         }
 
-        /// <summary>Nom nettoyé (espaces en trop retirés, longueur limitée), ou chaîne vide s'il n'y a rien.</summary>
-        public static string CleanName(string name)
-        {
-            if (string.IsNullOrWhiteSpace(name))
-            {
-                return string.Empty;
-            }
-            string trimmed = string.Join(" ", name.Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
-            return trimmed.Length > MaxNameLength ? trimmed.Substring(0, MaxNameLength).TrimEnd() : trimmed;
-        }
-
-        /// <summary>Renomme un soldat vivant. Refusé pour un nom vide ou un soldat mort ou inconnu.</summary>
+        /// <summary>
+        /// Renomme un soldat vivant. Un texte entre guillemets devient son surnom (étape 61) ; sans guillemets, il n'en a plus.
+        /// Refusé pour un nom vide ou un soldat mort ou inconnu.
+        /// </summary>
         public static bool TryRename(CampaignState state, int soldierId, string newName)
         {
             SoldierRecord soldier = state?.FindSoldier(soldierId);
-            string clean = CleanName(newName);
+            SoldierNicknames.Split(newName, out string clean, out string nickname);
             if (soldier == null || !soldier.IsAlive || clean.Length == 0)
             {
                 return false;
+            }
+            if (nickname != soldier.nickname)
+            {
+                soldier.nickname = nickname;
+                soldier.nicknameGiven = true; // choix du joueur : le jeu n'en donnera pas d'autre
             }
             soldier.name = clean;
             return true;
@@ -377,7 +374,7 @@ namespace DoorToHeaven.Campaign
         public static string FormatSoldier(SoldierRecord soldier, Func<string, string> className, string woundText = null,
             string rankAbbreviation = null)
         {
-            string line = $"{CampaignProgression.WithRank(rankAbbreviation, FormatName(soldier.name, soldier.nationality, soldier.formerGod))} — {GetClassName(soldier.classId, className)} — {FormatMissions(soldier.missions)}";
+            string line = $"{CampaignProgression.WithRank(rankAbbreviation, FormatName(soldier.FullName, soldier.nationality, soldier.formerGod))} — {GetClassName(soldier.classId, className)} — {FormatMissions(soldier.missions)}";
             if (soldier.status == SoldierStatus.Away)
             {
                 return line + " — en expédition"; // étape 59
@@ -406,7 +403,8 @@ namespace DoorToHeaven.Campaign
                 DateTime start = new DateTime(state.startYear, state.startMonth, state.startDay);
                 line += " le " + CampaignRules.FormatDate(start.AddDays(soldier.deathDay - 1));
             }
-            return line;
+            MissionLogEntry last = CampaignHistory.FindLastMission(state, soldier.id);
+            return last == null || string.IsNullOrEmpty(last.destination) ? line : line + " sur " + last.destination;
         }
 
         /// <summary>Ligne d'un candidat : « Lucas Moreau (France) — Soldat ».</summary>

@@ -29,6 +29,9 @@ namespace DoorToHeaven.Campaign
         public int id;
         public string name;
         public string classId;
+        /// <summary>Surnom (étape 61 ; vide : aucun), et vrai une fois qu'il a été gagné ou choisi : il n'est donné qu'une fois.</summary>
+        public string nickname = string.Empty;
+        public bool nicknameGiven;
         /// <summary>Nationalité (« France », « Jaffa »…), tirée au hasard ; vide dans les sauvegardes d'avant l'étape 30 (complétée au chargement).</summary>
         public string nationality;
         /// <summary>Jaffa : dieu servi avant de rejoindre les forces de la Terre (vide pour un Terrien).</summary>
@@ -51,6 +54,9 @@ namespace DoorToHeaven.Campaign
         public int rank;
         /// <summary>Compétences choisies, une par promotion, dans l'ordre des grades (moins que le grade : choix en attente).</summary>
         public List<string> skills = new List<string>();
+
+        /// <summary>« Ren « Faucon » Nakamura », ou le nom seul sans surnom.</summary>
+        public string FullName => SoldierNicknames.Format(name, nickname);
 
         public bool IsAlive => status != SoldierStatus.Dead;
 
@@ -149,6 +155,9 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Bilan de la dernière mission (vide avant la première).</summary>
         public MissionReport lastMission;
+
+        /// <summary>Toutes les missions terminées, de la plus ancienne à la plus récente (étape 61).</summary>
+        public List<MissionLogEntry> missionLog = new List<MissionLogEntry>();
 
         /// <summary>Vrai tant que le RAPPORT DE MISSION n'a pas été lu à la base (le temps reste arrêté, étape 33).</summary>
         public bool missionReportPending;
@@ -451,5 +460,7 @@ namespace DoorToHeaven.Campaign
         /// <summary>Grade avant et après la mission (promu s'ils diffèrent).</summary>
         public int rankBefore;
         public int rankAfter;
+        /// <summary>Surnom gagné pendant cette mission (étape 61 ; vide : aucun).</summary>
+        public string nickname = string.Empty;
     }
 }

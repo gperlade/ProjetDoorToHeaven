@@ -1900,6 +1900,12 @@ namespace DoorToHeaven.EditorTools
                 new Vector2(HudMargin, HudMargin), new Vector2(480f, 150f), HudPanelColor);
             Text unitNameText = CreateUiText("UnitNameLabel", unitPanel, uiLayer, font, 32, FontStyle.Bold, TextAnchor.LowerLeft, "—");
             StretchInParent(unitNameText.rectTransform, new Vector2(22f, 92f), new Vector2(-22f, -10f));
+            // Nom long suivi de la classe : le texte rétrécit au lieu de dépasser du panneau.
+            unitNameText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            unitNameText.verticalOverflow = VerticalWrapMode.Truncate;
+            unitNameText.resizeTextForBestFit = true;
+            unitNameText.resizeTextMinSize = 16;
+            unitNameText.resizeTextMaxSize = 32;
             Text actionPointsText = CreateUiText("ActionPointsLabel", unitPanel, uiLayer, font, 26, FontStyle.Normal, TextAnchor.UpperLeft, "Points d'action : —");
             StretchInParent(actionPointsText.rectTransform, new Vector2(22f, 50f), new Vector2(-22f, -64f));
             Text ammoText = CreateUiText("AmmoLabel", unitPanel, uiLayer, font, 26, FontStyle.Normal, TextAnchor.UpperLeft, "Munitions : —");

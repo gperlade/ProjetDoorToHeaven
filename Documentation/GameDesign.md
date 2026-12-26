@@ -1585,3 +1585,16 @@ Le jeu a maintenant beaucoup de règles. Comme dans XCOM, il explique chaque sit
 - **COMPRIS** ferme le conseil, qui ne revient plus, même dans une autre campagne. **NE PLUS EN MONTRER** les coupe tous. Au moins 3 secondes séparent deux conseils ; les plus urgents passent d'abord.
 - **OPTIONS, onglet JEU** : « Conseils » Oui / Non. **Onglet AIDE** : tous les conseils à relire à tout moment, depuis le menu principal ou le menu pause ; **LES REVOIR EN JEU** les fait réapparaître.
 - Les touches citées sont lues dans les vraies commandes du jeu.
+
+## Surnoms, mémorial et historique (étape 61, mis en place le 2026-12-26 ; à valider)
+
+Dans XCOM, on s'attache à ses soldats parce qu'ils ont une histoire. Cette étape garde la trace de tout ce qu'ils ont vécu.
+
+- **Surnom** : gagné automatiquement au grade de **Sergent** (Maître d'armes pour les Jaffas), annoncé dans le rapport de mission ou au retour d'une expédition. Il est tiré dans une liste propre à la classe et dans une liste commune ; jamais deux fois le même dans une campagne. 14 caractères au plus.
+- **Affichage** : « Ren « Faucon » Nakamura » dans les listes et sur la fiche ; seulement « Faucon » en combat et dans la ligne d'équipe de la base, plus court et plus parlant.
+- **Changer ou retirer un surnom** : bouton **RENOMMER** ; le surnom s'écrit entre guillemets (`Ren "Faucon" Nakamura`). Sans guillemets, le soldat n'a plus de surnom. On peut donc en donner un avant le grade de Sergent.
+- **Fenêtre PERSONNEL, onglet HISTORIQUE** :
+  - résumé de la campagne : jour, missions et réussites, ennemis éliminés, morts, meilleur tireur ;
+  - **MÉMORIAL** (auparavant sous la liste des soldats) : grade, nom, pays, classe, missions, date et lieu de la mort ;
+  - **MISSIONS**, de la plus récente à la plus ancienne : date, adresse, type, résultat, nombre de tours, ennemis éliminés, équipe envoyée (les morts sont signalés).
+- Les missions jouées avant cette étape ne sont pas dans la liste (elles n'étaient pas enregistrées) ; les morts, si.

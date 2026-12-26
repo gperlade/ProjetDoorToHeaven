@@ -403,7 +403,14 @@ namespace DoorToHeaven.Campaign
             {
                 return "?";
             }
-            return WithRank(GetRankAbbreviation(soldier, rules), soldier.name);
+            return WithRank(GetRankAbbreviation(soldier, rules), soldier.FullName);
+        }
+
+        /// <summary>Nom court pour les listes sur une ligne : « Sgt « Faucon » » s'il a un surnom, sinon « Cal Lena Weber ».</summary>
+        public static string FormatShortName(SoldierRecord soldier, ProgressionRules rules)
+        {
+            return soldier == null || string.IsNullOrEmpty(soldier.nickname) ? FormatRankedName(soldier, rules)
+                : WithRank(GetRankAbbreviation(soldier, rules), $"« {soldier.nickname} »");
         }
 
         /// <summary>Abréviation devant un nom (« Sgt Ren Nakamura ») ; le nom seul si l'abréviation est vide.</summary>

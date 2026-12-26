@@ -377,6 +377,7 @@ namespace DoorToHeaven.Campaign
                 {
                     if (CampaignProgression.GrantExperience(soldier, xp, rules.Progression) > 0)
                     {
+                        SoldierNicknames.GiveEarned(state, random);
                         report.Append($"\n<color=#8CFF8C>Promotion : {CampaignProgression.FormatRankedName(soldier, rules.Progression)}</color>");
                     }
                 }

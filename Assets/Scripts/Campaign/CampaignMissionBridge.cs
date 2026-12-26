@@ -93,7 +93,8 @@ namespace DoorToHeaven.Campaign
                     continue;
                 }
 
-                units[i].SetDisplayName(record.name);
+                // Au combat, on s'appelle par son surnom (étape 61).
+                units[i].SetDisplayName(string.IsNullOrEmpty(record.nickname) ? record.name : record.nickname);
                 SoldierClassData classData = settings.FindClass(record.classId);
                 if (classData != null && units[i].TryGetComponent(out UnitClass unitClass))
                 {

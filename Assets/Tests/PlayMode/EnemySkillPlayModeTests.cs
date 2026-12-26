@@ -25,6 +25,12 @@ namespace DoorToHeaven.Tests
             public int Range(int minInclusive, int maxExclusive) => minInclusive;
         }
 
+        /// <summary>Hasard truqué : toujours le plus grand tirage (le tir manque, sauf à 100 % de chance de toucher).</summary>
+        private sealed class HighestRoll : IRandomSource
+        {
+            public int Range(int minInclusive, int maxExclusive) => maxExclusive - 1;
+        }
+
         [UnityTest]
         public IEnumerator AWatchingEnemy_StopsAMovingSoldier_AndADownedSoldierStaysWhereHeFell()
         {
@@ -154,6 +160,8 @@ namespace DoorToHeaven.Tests
             Assert.IsTrue(warrior.PlaceAt(lane[1]));
             Assert.IsTrue(soldier.PlaceAt(lane[7]));
             HoldPosition(officer, warrior);
+            // Les tirs manquent : si l'officier mettait le soldat à terre, le guerrier n'aurait plus de cible.
+            Object.FindAnyObjectByType<ShotController>().SetRandomSource(new HighestRoll());
 
             var skills = Object.FindAnyObjectByType<EnemySkillController>();
             Unit marked = null;

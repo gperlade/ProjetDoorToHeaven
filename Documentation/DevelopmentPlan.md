@@ -138,6 +138,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 58 | Comptoir d'échange : vendre les surplus et les armes récupérées, demande et offres qui changent chaque mois | Fait, à valider |
 | 59 | Expéditions : deux soldats partent quelques jours sans combat à jouer (matériaux, adresse, confiance, invasion, argent, recrue) | Fait, à valider |
 | 60 | Conseils en jeu : chaque situation expliquée la première fois, en mission et à la base ; onglet AIDE dans les options | Fait, à valider |
+| 61 | Surnoms des soldats, mémorial et historique des missions (onglet HISTORIQUE de la fenêtre PERSONNEL) | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -257,3 +258,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-25 | Comptoir d'échange, étape 58 : un monde neutre achète le naquadah, le trinium et les armes prises à l'ennemi, avec une demande du mois mieux payée ; quatre offres par mois (matériaux, équipement, combattant expérimenté, adresse) ; 586 tests automatiques et 55 tests en mode Play |
 | 2026-12-26 | Expéditions, étape 59 : huit buts possibles, trois propositions, une équipe de deux soldats absente quelques jours, risque d'embuscade réduit par la classe adaptée et les grades, compte rendu au retour ; le robot de test utilise le comptoir et les expéditions, et gagne une campagne entière sur quatre (jour 127) ; 595 tests automatiques et 56 tests en mode Play |
 | 2026-12-26 | Conseils en jeu, étape 60 : 29 conseils montrés une seule fois, au bon moment, en mission (carte à droite, sans bloquer) et à la base (fenêtre, temps arrêté) ; onglet AIDE pour tout relire ; option pour les couper ; 598 tests automatiques et 59 tests en mode Play |
+| 2026-12-26 | Surnoms, mémorial et historique, étape 61 : surnom gagné au grade de Sergent, modifiable entre guillemets ; onglet HISTORIQUE avec les chiffres de la campagne, les morts et toutes les missions passées ; 602 tests automatiques et 60 tests en mode Play |

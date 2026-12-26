@@ -84,7 +84,7 @@ namespace DoorToHeaven.UI
             for (int i = 0; i < squad.Count; i++)
             {
                 SoldierRecord soldier = state.FindSoldier(squad[i]);
-                builder.Append(i > 0 ? ", " : string.Empty).Append(CampaignProgression.FormatRankedName(soldier, progression));
+                builder.Append(i > 0 ? ", " : string.Empty).Append(CampaignProgression.FormatShortName(soldier, progression));
             }
             return builder.ToString();
         }

@@ -984,6 +984,18 @@ Principe : la carte et les personnages sont reconstruits à l'identique par le n
 
 Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les sauvegardes. Les systèmes du jeu ne connaissent pas les conseils : ce sont les conseils qui observent le jeu. Ajouter un conseil : une ligne dans `TipCatalog` et une ligne `Watch` ; un test vérifie que chaque texte a sa situation. Les tests en mode Play coupent les conseils (`showTips = false`), sauf `TipsPlayModeTests`.
 
+### Étape 61 : surnoms, mémorial et historique
+
+| Fichier | Rôle |
+|---|---|
+| `Campaign/SoldierNicknames.cs` | Listes de surnoms par classe, tirage sans doublon (`GiveEarned`), écriture (`Format`) et lecture d'un nom saisi avec des guillemets (`Split`) |
+| `Campaign/CampaignHistory.cs` | `MissionLogEntry` (une mission passée), enregistrement (`Record`) et textes de l'onglet HISTORIQUE |
+| `UI/PersonnelHud.cs` | Troisième onglet : résumé, mémorial, missions |
+
+- `SoldierRecord.nickname` et `nicknameGiven` (un surnom retiré par le joueur n'est pas redonné) ; `CampaignState.missionLog`. Les anciennes sauvegardes se chargent avec une liste vide.
+- `CampaignRules.ApplyMissionResult` donne les surnoms puis enregistre la mission, à la toute fin, quand grades et morts sont connus. La date est celle du **départ** de la mission, relevée avant l'avance du temps.
+- Trois écritures d'un nom : `SoldierRecord.FullName` (complet), `CampaignProgression.FormatRankedName` (avec le grade), `CampaignProgression.FormatShortName` (grade et surnom seulement).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

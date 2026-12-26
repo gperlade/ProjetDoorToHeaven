@@ -801,8 +801,8 @@ namespace DoorToHeaven.EditorTools
         }
 
         /// <summary>
-        /// Fenêtre PERSONNEL (étape 30), cachée au départ : onglets SOLDATS (liste défilante : soldats, recrues en route, mémorial)
-        /// et RECRUTEMENT (candidats du mois), fenêtre de validation pour renommer ou renvoyer un soldat.
+        /// Fenêtre PERSONNEL (étape 30), cachée au départ : onglets SOLDATS (liste défilante : soldats, recrues en route),
+        /// RECRUTEMENT (candidats du mois) et HISTORIQUE (étape 61), fenêtre de validation pour renommer ou renvoyer un soldat.
         /// </summary>
         private static PersonnelHud BuildPersonnelWindow(Transform root, int uiLayer, Font font, CampaignSettings settings, BaseClock clock, Button openButton)
         {
@@ -852,6 +852,22 @@ namespace DoorToHeaven.EditorTools
             Text recruitMessage = CombatTestSceneBuilder.CreateUiText("RecruitMessage", recruitPage, uiLayer, font, 24, FontStyle.Bold, TextAnchor.LowerLeft, string.Empty);
             CombatTestSceneBuilder.StretchInParent(recruitMessage.rectTransform, new Vector2(0f, 10f), Vector2.zero);
 
+            // --- Onglet HISTORIQUE (étape 61) ---
+            Button historyTab = CombatTestSceneBuilder.CreateUiButton("HistoryTab", box, uiLayer, font, new Vector2(0f, 1f),
+                new Vector2(662f, -90f), new Vector2(300f, 60f), SecondaryButtonColor, "HISTORIQUE", out _, 24);
+            RectTransform historyPage = CreateUiGroup("HistoryPage", box, uiLayer);
+            CombatTestSceneBuilder.StretchInParent(historyPage, new Vector2(30f, 30f), new Vector2(-30f, -170f));
+            Text historyHeader = CombatTestSceneBuilder.CreateUiText("HistoryHeader", historyPage, uiLayer, font, 22, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            historyHeader.lineSpacing = 1.15f;
+            CombatTestSceneBuilder.StretchInParent(historyHeader.rectTransform, Vector2.zero, Vector2.zero);
+            RectTransform historyContent = CreateScrollList("HistoryScroll", historyPage, uiLayer, new Vector2(0f, 0f), new Vector2(0f, -84f));
+            Text historyTitleLine = CreateListLine("HistoryTitleTemplate", historyContent, uiLayer, font);
+            Text historyLine = CreateListLine("HistoryLineTemplate", historyContent, uiLayer, font);
+            historyLine.fontSize = 20;
+            historyLine.horizontalOverflow = HorizontalWrapMode.Wrap;
+            historyLine.GetComponent<LayoutElement>().preferredHeight = 62f;
+            historyPage.gameObject.SetActive(false);
+
             // --- Fenêtre de validation (renommer, renvoyer), par-dessus la fenêtre ---
             var dialog = new GameObject("PersonnelDialog", typeof(RectTransform)) { layer = uiLayer };
             var dialogRect = (RectTransform)dialog.transform;
@@ -900,6 +916,7 @@ namespace DoorToHeaven.EditorTools
             personnel.Configure(settings, clock, openButton, window, close, soldiersTab, recruitTab, SecondaryButtonColor, ActiveSpeedColor,
                 soldiersPage.gameObject, recruitPage.gameObject);
             personnel.ConfigureLists(soldiersHeader, soldiersContent, soldierRow, soldiersLine, recruitHeader, candidates, candidateRow, candidatesLine, recruitMessage);
+            personnel.ConfigureHistory(historyTab, historyPage.gameObject, historyHeader, historyContent, historyTitleLine, historyLine);
             personnel.ConfigureDialog(dialog, dialogMessage, nameInput, dialogConfirm, dialogCancel);
             personnel.ConfigurePromotion(promotion, promotionMessage, activeChoice, passiveChoice, promotionLater);
             personnel.ConfigureSheet(sheet);

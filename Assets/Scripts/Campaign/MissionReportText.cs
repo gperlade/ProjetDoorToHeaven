@@ -88,6 +88,10 @@ namespace DoorToHeaven.Campaign
                 {
                     builder.Append($" — PROMU : {CampaignProgression.GetRankTitle(soldier, result.rankAfter, progression).name}");
                 }
+                if (!dead && !string.IsNullOrEmpty(result.nickname))
+                {
+                    builder.Append($" — surnom gagné : « {result.nickname} »");
+                }
             }
             return builder.ToString();
         }

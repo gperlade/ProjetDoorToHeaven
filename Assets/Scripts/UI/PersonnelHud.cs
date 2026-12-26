@@ -11,10 +11,11 @@ namespace DoorToHeaven.UI
 {
     /// <summary>
     /// Fenêtre PERSONNEL de la base (étape 30, validé le 2026-12-22), ouverte par le bouton « PERSONNEL ».
-    /// Onglet SOLDATS : soldats de la base (grade, expérience, compétences ; renommer, renvoyer), recrues en route, mémorial.
+    /// Onglet SOLDATS : soldats de la base (grade, expérience, compétences ; renommer, renvoyer), recrues en route.
     /// PROMOTION (étape 34) : choix définitif de la compétence d'une promotion parmi deux (étape 37 : choix de l'arbre de la classe).
     /// FICHE (étape 37) : fiche du soldat avec son arbre de compétences complet (SoldierSheetHud).
     /// Onglet RECRUTEMENT : candidats du mois (nom et classe imposés), bouton RECRUTER.
+    /// Onglet HISTORIQUE (étape 61) : chiffres de la campagne, mémorial et missions passées.
     /// Le temps est en pause tant que la fenêtre est ouverte ; il reprend à sa vitesse d'avant à la fermeture.
     /// </summary>
     [DisallowMultipleComponent]
@@ -25,6 +26,13 @@ namespace DoorToHeaven.UI
         private const string MemorialColor = "#9A9A9A";
         private const string SuccessColor = "#8CFF8C";
         private const string ErrorColor = "#FF7F6E";
+
+        private enum Tab
+        {
+            Soldiers,
+            Recruit,
+            History
+        }
 
         private enum DialogMode
         {
@@ -42,10 +50,12 @@ namespace DoorToHeaven.UI
         [Header("Onglets")]
         [SerializeField] private Button soldiersTab;
         [SerializeField] private Button recruitTab;
+        [SerializeField] private Button historyTab;
         [SerializeField] private Color tabColor = new Color(0.22f, 0.24f, 0.27f, 0.95f);
         [SerializeField] private Color activeTabColor = new Color(0.85f, 0.62f, 0.18f, 0.95f);
         [SerializeField] private GameObject soldiersPage;
         [SerializeField] private GameObject recruitPage;
+        [SerializeField] private GameObject historyPage;
 
         [Header("Onglet SOLDATS")]
         [SerializeField] private Text soldiersHeader;
@@ -59,6 +69,13 @@ namespace DoorToHeaven.UI
         [SerializeField] private PersonnelRow candidateTemplate;
         [SerializeField] private Text candidatesLineTemplate;
         [SerializeField] private Text recruitMessage;
+
+        [Header("Onglet HISTORIQUE (étape 61)")]
+        [SerializeField] private Text historyHeader;
+        [SerializeField] private RectTransform historyContent;
+        [SerializeField] private Text historyTitleTemplate;
+        [Tooltip("Ligne d'une mission ou d'un soldat mort (deux lignes de texte).")]
+        [SerializeField] private Text historyLineTemplate;
 
         [Header("Fenêtre de validation (renommer, renvoyer)")]
         [SerializeField] private GameObject dialogPanel;
@@ -81,9 +98,10 @@ namespace DoorToHeaven.UI
         private readonly List<Skills.SkillTreeNode> promotionOptions = new List<Skills.SkillTreeNode>();
         private readonly List<GameObject> soldierLines = new List<GameObject>();
         private readonly List<GameObject> candidateLines = new List<GameObject>();
+        private readonly List<GameObject> historyLines = new List<GameObject>();
         private readonly List<BaseRoomRecord> disabledRooms = new List<BaseRoomRecord>();
         private int resumeSpeed = -1;
-        private bool recruitTabShown;
+        private Tab currentTab;
         private DialogMode dialogMode;
         private int dialogSoldierId;
         private string lastMessage = string.Empty;
@@ -125,6 +143,17 @@ namespace DoorToHeaven.UI
             recruitMessage = message;
         }
 
+        /// <summary>Réglages appliqués par les outils d'éditeur : onglet HISTORIQUE.</summary>
+        public void ConfigureHistory(Button tab, GameObject page, Text header, RectTransform content, Text titleLine, Text line)
+        {
+            historyTab = tab;
+            historyPage = page;
+            historyHeader = header;
+            historyContent = content;
+            historyTitleTemplate = titleLine;
+            historyLineTemplate = line;
+        }
+
         /// <summary>Réglages appliqués par les outils d'éditeur : fenêtre de validation.</summary>
         public void ConfigureDialog(GameObject dialogRoot, Text message, InputField input, Button confirm, Button cancel)
         {
@@ -160,9 +189,11 @@ namespace DoorToHeaven.UI
             candidateTemplate?.gameObject.SetActive(false);
             soldiersLineTemplate?.gameObject.SetActive(false);
             candidatesLineTemplate?.gameObject.SetActive(false);
+            historyTitleTemplate?.gameObject.SetActive(false);
+            historyLineTemplate?.gameObject.SetActive(false);
             if (nameInput != null)
             {
-                nameInput.characterLimit = CampaignRecruitment.MaxNameLength;
+                nameInput.characterLimit = CampaignRecruitment.MaxNameLength + SoldierNicknames.MaxLength + 3; // surnom entre guillemets
             }
         }
 
@@ -172,6 +203,7 @@ namespace DoorToHeaven.UI
             closeButton?.onClick.AddListener(Close);
             soldiersTab?.onClick.AddListener(ShowSoldiersTab);
             recruitTab?.onClick.AddListener(ShowRecruitTab);
+            historyTab?.onClick.AddListener(ShowHistoryTab);
             dialogConfirm?.onClick.AddListener(ConfirmDialog);
             dialogCancel?.onClick.AddListener(CloseDialog);
             activeChoiceButton?.onClick.AddListener(ChooseActiveSkill);
@@ -195,6 +227,7 @@ namespace DoorToHeaven.UI
             closeButton?.onClick.RemoveListener(Close);
             soldiersTab?.onClick.RemoveListener(ShowSoldiersTab);
             recruitTab?.onClick.RemoveListener(ShowRecruitTab);
+            historyTab?.onClick.RemoveListener(ShowHistoryTab);
             dialogConfirm?.onClick.RemoveListener(ConfirmDialog);
             dialogCancel?.onClick.RemoveListener(CloseDialog);
             activeChoiceButton?.onClick.RemoveListener(ChooseActiveSkill);
@@ -262,7 +295,7 @@ namespace DoorToHeaven.UI
             panel.SetActive(true);
             panel.transform.SetAsLastSibling();
             dialogPanel?.SetActive(false);
-            ShowTab(recruitTabShown);
+            ShowTab(currentTab);
         }
 
         public void Close()
@@ -281,22 +314,29 @@ namespace DoorToHeaven.UI
 
         private void ShowSoldiersTab()
         {
-            ShowTab(false);
+            ShowTab(Tab.Soldiers);
         }
 
         private void ShowRecruitTab()
         {
             lastMessage = string.Empty;
-            ShowTab(true);
+            ShowTab(Tab.Recruit);
         }
 
-        private void ShowTab(bool recruit)
+        private void ShowHistoryTab()
         {
-            recruitTabShown = recruit;
-            soldiersPage?.SetActive(!recruit);
-            recruitPage?.SetActive(recruit);
-            SetTabColor(soldiersTab, !recruit);
-            SetTabColor(recruitTab, recruit);
+            ShowTab(Tab.History);
+        }
+
+        private void ShowTab(Tab tab)
+        {
+            currentTab = tab;
+            soldiersPage?.SetActive(tab == Tab.Soldiers);
+            recruitPage?.SetActive(tab == Tab.Recruit);
+            historyPage?.SetActive(tab == Tab.History);
+            SetTabColor(soldiersTab, tab == Tab.Soldiers);
+            SetTabColor(recruitTab, tab == Tab.Recruit);
+            SetTabColor(historyTab, tab == Tab.History);
             Refresh();
         }
 
@@ -335,9 +375,13 @@ namespace DoorToHeaven.UI
             }
             CampaignRecruitment.EnsureCandidates(state, settings.RecruitmentRules);
             int beds = GetActiveBeds(state);
-            if (recruitTabShown)
+            if (currentTab == Tab.Recruit)
             {
                 RefreshCandidates(state, beds);
+            }
+            else if (currentTab == Tab.History)
+            {
+                RefreshHistory(state);
             }
             else
             {
@@ -396,22 +440,55 @@ namespace DoorToHeaven.UI
                     UiList.AddLine(soldierLines, soldiersLineTemplate, soldiersContent, CampaignRecruitment.FormatIncoming(recruit, GetClassName));
                 }
             }
+        }
 
-            bool memorialTitle = false;
+        // ------------------------------------------------------------------
+        // Onglet HISTORIQUE (étape 61)
+        // ------------------------------------------------------------------
+
+        private void RefreshHistory(CampaignState state)
+        {
+            UiList.Clear(historyLines);
+            ProgressionRules progression = settings.ProgressionRules;
+            SetText(historyHeader, CampaignHistory.FormatSummary(state, progression));
+
+            AddHistoryTitle("MÉMORIAL");
+            int fallen = 0;
             foreach (SoldierRecord soldier in state.soldiers)
             {
                 if (soldier.IsAlive)
                 {
                     continue;
                 }
-                if (!memorialTitle)
-                {
-                    UiList.AddLine(soldierLines, soldiersLineTemplate, soldiersContent, $"<b><color={HeadingColor}>MÉMORIAL</color></b>");
-                    memorialTitle = true;
-                }
-                UiList.AddLine(soldierLines, soldiersLineTemplate, soldiersContent,
-                    $"<color={MemorialColor}>{CampaignRecruitment.FormatMemorial(state, soldier, GetClassName, CampaignProgression.GetRankAbbreviation(soldier, settings.ProgressionRules))}</color>");
+                fallen++;
+                AddHistoryLine($"{CampaignRecruitment.FormatMemorial(state, soldier, GetClassName, CampaignProgression.GetRankAbbreviation(soldier, progression))}"
+                    + $"\n<size=18><color={MemorialColor}>{MissionReportText.FormatKills(soldier.kills)}</color></size>");
             }
+            if (fallen == 0)
+            {
+                AddHistoryLine("Personne n'est tombé au combat.");
+            }
+
+            AddHistoryTitle("MISSIONS");
+            int count = state.missionLog != null ? state.missionLog.Count : 0;
+            for (int i = count - 1; i >= 0; i--) // la plus récente en premier
+            {
+                AddHistoryLine(CampaignHistory.FormatMission(state, state.missionLog[i], progression));
+            }
+            if (count == 0)
+            {
+                AddHistoryLine("Aucune mission notée pour l'instant.");
+            }
+        }
+
+        private void AddHistoryTitle(string title)
+        {
+            UiList.AddLine(historyLines, historyTitleTemplate, historyContent, $"<b><color={HeadingColor}>{title}</color></b>");
+        }
+
+        private void AddHistoryLine(string text)
+        {
+            UiList.AddLine(historyLines, historyLineTemplate, historyContent, text);
         }
 
         /// <summary>
@@ -539,10 +616,10 @@ namespace DoorToHeaven.UI
             {
                 return;
             }
-            OpenDialog(DialogMode.Rename, soldierId, $"Nouveau nom pour {soldier.name} :", true);
+            OpenDialog(DialogMode.Rename, soldierId, $"Nouveau nom pour {soldier.FullName} :\n<size=20>Surnom facultatif, entre guillemets : Ren \"Faucon\" Nakamura</size>", true);
             if (nameInput != null)
             {
-                nameInput.text = soldier.name;
+                nameInput.text = SoldierNicknames.FormatForInput(soldier.name, soldier.nickname);
                 nameInput.Select();
                 nameInput.ActivateInputField();
             }

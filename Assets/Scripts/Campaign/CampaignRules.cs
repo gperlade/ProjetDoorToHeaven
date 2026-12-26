@@ -191,6 +191,7 @@ namespace DoorToHeaven.Campaign
             {
                 return;
             }
+            int missionDay = state.day;
 
             foreach (int id in report.sentSoldierIds)
             {
@@ -302,6 +303,8 @@ namespace DoorToHeaven.Campaign
                         state.bonuses != null ? state.bonuses.experience : 0); // étape 34
                 }
             }
+            SoldierNicknames.GiveEarned(state, null, report.soldierResults); // étape 61
+            CampaignHistory.Record(state, report, missionDay);
             if (report.victory)
             {
                 state.missionsWon++;

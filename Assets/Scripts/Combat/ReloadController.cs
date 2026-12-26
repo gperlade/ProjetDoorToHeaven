@@ -9,7 +9,7 @@ namespace DoorToHeaven.Combat
     /// <summary>
     /// Action « Recharger », placée sur "Squad" (GameDesign, section « Arsenal ») :
     /// touche 4 (ou bouton "Recharger") ; coûte 1 point d'action et remet le chargeur plein.
-    /// Impossible si le chargeur est déjà plein.
+    /// Impossible si le chargeur est déjà plein, ou avec l'arme de poing portée en seconde arme (un seul chargeur, étape 82).
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(UnitSelectionController), typeof(TacticalModeState))]
@@ -41,7 +41,7 @@ namespace DoorToHeaven.Combat
                     && modeState.Current == TacticalMode.Move
                     && unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid && !unit.IsCarrying
                     && unit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(ReloadActionCost)
-                    && unit.TryGetComponent(out UnitAmmo ammo) && !ammo.IsFull
+                    && unit.TryGetComponent(out UnitAmmo ammo) && !ammo.IsFull && ammo.IsReloadable
                     && !IsAnySquadMemberMoving();
             }
         }

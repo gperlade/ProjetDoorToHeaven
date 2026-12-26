@@ -84,6 +84,7 @@ namespace DoorToHeaven.Core
             Key("Vigilance", null, "Tactical/Overwatch"),
             Key("Se mettre à l'abri", null, "Tactical/HunkerDown"),
             Key("Recharger", null, "Tactical/Reload"),
+            Key("Changer d'arme", null, "Tactical/SwapWeapon"),
             Key("Grenade", null, "Tactical/Grenade"),
             Key("Compétence de la classe", null, "Tactical/Skill"),
             Key("Compétence de spécialisation", null, "Tactical/Skill2"),

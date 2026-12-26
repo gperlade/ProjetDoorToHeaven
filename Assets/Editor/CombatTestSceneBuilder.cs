@@ -1112,9 +1112,9 @@ namespace DoorToHeaven.EditorTools
 
             return new[]
             {
-                EnsureArmor(EnsurePassive(EnsureActiveSkill(GetOrCreateSoldierClass("Class_Soldat", "Soldat", 5, assaultRifle), assault), discipline), tacticalVest),
-                EnsurePassive(EnsureActiveSkill(GetOrCreateSoldierClass("Class_Scientifique", "Scientifique", 5, standardRifle), heal), gadgets),
-                EnsureArmor(EnsurePassive(EnsureActiveSkill(GetOrCreateSoldierClass("Class_Jaffa", "Jaffa", 7, jaffaStaff), suppression), symbiote), jaffaArmor),
+                EnsureSidearm(EnsureArmor(EnsurePassive(EnsureActiveSkill(GetOrCreateSoldierClass("Class_Soldat", "Soldat", 5, assaultRifle), assault), discipline), tacticalVest), sidearm),
+                EnsureSidearm(EnsurePassive(EnsureActiveSkill(GetOrCreateSoldierClass("Class_Scientifique", "Scientifique", 5, standardRifle), heal), gadgets), sidearm),
+                EnsureSidearm(EnsureArmor(EnsurePassive(EnsureActiveSkill(GetOrCreateSoldierClass("Class_Jaffa", "Jaffa", 7, jaffaStaff), suppression), symbiote), jaffaArmor), sidearm),
                 EnsurePassive(EnsureActiveSkill(GetOrCreateSoldierClass("Class_Archeologue", "Archéologue", 5, sidearm), coordination), observer)
             };
         }
@@ -1196,6 +1196,17 @@ namespace DoorToHeaven.EditorTools
             if (soldierClass.Armor == null)
             {
                 soldierClass.SetArmor(armor);
+                EditorUtility.SetDirty(soldierClass);
+            }
+            return soldierClass;
+        }
+
+        /// <summary>Donne sa seconde arme à une classe qui n'en a pas encore (étape 82 ; une arme déjà choisie est gardée).</summary>
+        private static SoldierClassData EnsureSidearm(SoldierClassData soldierClass, WeaponData sidearm)
+        {
+            if (soldierClass.Sidearm == null)
+            {
+                soldierClass.SetSidearm(sidearm);
                 EditorUtility.SetDirty(soldierClass);
             }
             return soldierClass;

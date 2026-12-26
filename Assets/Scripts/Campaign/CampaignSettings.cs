@@ -786,7 +786,8 @@ namespace DoorToHeaven.Campaign
                 classId => FindClass(classId) is SoldierClassData data ? ArmoryCatalog.GetId(data.Weapon) : string.Empty,
                 classId => FindClass(classId) is SoldierClassData data ? ArmoryCatalog.GetId(data.Armor) : string.Empty,
                 armoryCatalog != null ? ArmoryCatalog.GetId(armoryCatalog.StartingItem) : string.Empty,
-                missionSquadSize);
+                missionSquadSize,
+                classId => FindClass(classId) is SoldierClassData data ? ArmoryCatalog.GetId(data.Sidearm) : string.Empty);
         }
 
         /// <summary>Outils d'éditeur : catalogue de l'armurerie.</summary>

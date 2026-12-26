@@ -48,6 +48,8 @@ namespace DoorToHeaven.Campaign
         public string weaponId = string.Empty;
         public string armorId = string.Empty;
         public string itemId = string.Empty;
+        /// <summary>Seconde arme, une arme de poing (étape 82).</summary>
+        public string sidearmId = string.Empty;
         /// <summary>Soins restants d'un blessé (étape 33), en « points » : un lit d'infirmerie en retire 2 par heure, sinon 1.</summary>
         public int woundPoints;
         /// <summary>Ennemis éliminés depuis son arrivée à la base (étape 33).</summary>

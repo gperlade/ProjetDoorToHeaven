@@ -293,7 +293,7 @@ namespace DoorToHeaven.UI
                     names.Add(classData.DisplayName);
                 }
             }
-            return string.Join(", ", names);
+            return string.Join(", ", names) + (ArmoryRules.Fits(EquipmentSlot.Sidearm, offer) ? " ; en seconde arme : toutes les classes" : string.Empty);
         }
 
         private void RefreshQueue(CampaignState state, TechnologyRules rules)

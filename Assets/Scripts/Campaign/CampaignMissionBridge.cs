@@ -171,7 +171,7 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>
         /// Équipement choisi à la préparation de l'équipe (étape 31) : arme (celle de la classe si elle est introuvable),
-        /// armure (aucune si vide), objet (grenade, ou rien).
+        /// arme de poing et armure (aucune si vide), objet (grenade, ou rien).
         /// </summary>
         private void ApplyEquipment(Unit unit, SoldierRecord record)
         {
@@ -182,7 +182,7 @@ namespace DoorToHeaven.Campaign
             }
             if (unit.TryGetComponent(out UnitClass unitClass))
             {
-                unitClass.SetEquipment(catalog.FindWeapon(record.weaponId), catalog.FindArmor(record.armorId));
+                unitClass.SetEquipment(catalog.FindWeapon(record.weaponId), catalog.FindArmor(record.armorId), catalog.FindWeapon(record.sidearmId));
             }
             if (unit.TryGetComponent(out UnitGrenades grenades))
             {

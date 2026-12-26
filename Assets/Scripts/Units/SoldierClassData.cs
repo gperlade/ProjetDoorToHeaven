@@ -53,6 +53,8 @@ namespace DoorToHeaven.Units
         [SerializeField, Min(1)] private int maxHealth = 5;
         [Tooltip("Arme de la classe (fichier de données dans Assets/Data/Weapons/).")]
         [SerializeField] private WeaponData weapon;
+        [Tooltip("Seconde arme de la classe, une arme de poing (étape 82). Vide : aucune, le joueur peut en donner une à la préparation de l'équipe.")]
+        [SerializeField] private WeaponData sidearm;
         [Tooltip("Compétence active de la classe (fichier de données dans Assets/Data/Skills/), touche 6.")]
         [SerializeField] private SkillData activeSkill;
         [Tooltip("Compétence passive de la classe (fichier de données dans Assets/Data/Skills/).")]
@@ -71,6 +73,7 @@ namespace DoorToHeaven.Units
         public string DisplayName => displayName;
         public int MaxHealth => maxHealth;
         public WeaponData Weapon => weapon;
+        public WeaponData Sidearm => sidearm;
         public SkillData ActiveSkill => activeSkill;
         public PassiveData Passive => passive;
         public ArmorData Armor => armor;
@@ -109,6 +112,12 @@ namespace DoorToHeaven.Units
             displayName = className;
             maxHealth = Mathf.Max(1, health);
             weapon = classWeapon;
+        }
+
+        /// <summary>Seconde arme appliquée par les outils d'éditeur (null : aucune).</summary>
+        public void SetSidearm(WeaponData sidearmData)
+        {
+            sidearm = sidearmData;
         }
 
         /// <summary>Compétence active appliquée par les outils d'éditeur.</summary>

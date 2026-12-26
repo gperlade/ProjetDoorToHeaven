@@ -43,6 +43,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **79** | Élimination, de jour | « APPROCHE DISCRÈTE » sous le tour, yeux rouges sur les cases surveillées ; mettre trois soldats en vigilance, puis tirer avec le dernier : embuscade |
 | **80** | Élimination, « Off Campaign Threat » à 2 ou plus | assommer un ennemi (zat'nik'tel, grenade étourdissante), placer un soldat à côté, touche 0 : CAPTURER L'ENNEMI |
 | **81** | Capture | repère « CIBLE », tours restants ; blesser le chef jusqu'à 2 PV ou l'assommer, puis touche 0 à côté de lui : CAPTURER L'ENNEMI. Laisser passer les tours : il part par les anneaux |
+| **82** | Élimination | touche X, ou bouton au-dessus du panneau du soldat : prendre l'arme de poing (gratuit), tirer, revenir à l'arme principale. À la base : préparation de l'équipe, ligne « Seconde arme » |
 | **78** | La même, soldat dans un bâtiment | tourner la caméra : les murs de votre côté s'abaissent, les autres se relèvent |
 
 ## 3. Événements à faire venir plus vite

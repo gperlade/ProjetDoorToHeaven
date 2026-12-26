@@ -1221,6 +1221,20 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - L'objectif n'enregistre que le départ du chef : la capture et l'élimination se lisent sur le personnage, déjà enregistré.
 - Tests : `MissionTypeTests` (EditMode), `LeaderPlayModeTests` (PlayMode).
 
+### Étape 82 : seconde arme
+
+| Script | Rôle |
+|---|---|
+| `Combat/UnitSidearm.cs` | Les deux armes d'un soldat et les munitions de celle qui est rangée ; ajouté par `UnitClass` si le soldat a une arme de poing |
+| `Combat/SidearmController.cs` | Touche X (`Tactical/SwapWeapon`) et règles ; ajouté à « Squad » par `MissionMapBuilder` |
+| `UI/SidearmHud.cs` | Bouton au-dessus du panneau du soldat, créé par `TacticalHud` au lancement |
+| `Combat/UnitAmmo.cs` | `IsReloadable` : faux quand la seconde arme est en main ; `GetMagazine` : chargeur d'une arme pour ce soldat |
+
+- L'arme en main reste `Combatant.Weapon` : aucun autre système n'a eu à changer.
+- Armurerie : `EquipmentSlot.Sidearm = 3`, `SoldierRecord.sidearmId`. `ArmoryRules.Fits` dit quel objet va dans quel emplacement, `CanBeEmpty` lequel peut rester vide.
+- Sauvegarde en mission : `UnitSnapshot.sidearmInHand` et `stowedAmmo`.
+- Tests : `SidearmTests` (EditMode), `SidearmPlayModeTests` (PlayMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

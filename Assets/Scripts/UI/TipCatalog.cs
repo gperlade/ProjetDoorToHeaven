@@ -79,8 +79,8 @@ namespace DoorToHeaven.UI
                 "Chaque classe a sa compétence ({Tactical/Skill}), utilisable de nouveau après quelques tours. Les promotions en ajoutent d'autres.\n"
                 + "{Tactical/UnitDetails} : fiche complète du soldat, ou de l'ennemi sous la souris."),
             Mission("mission.reload", "CHARGEUR VIDE",
-                "Ce soldat n'a plus de munitions. Recharger ({Tactical/Reload}) coûte 1 point d'action : "
-                + "faites-le à couvert, avant d'être face à l'ennemi."),
+                "Recharger ({Tactical/Reload}) coûte 1 point d'action : faites-le à couvert. Prendre la seconde arme ({Tactical/SwapWeapon}) "
+                + "ne coûte rien : de quoi tirer encore ce tour-ci. Elle n'a qu'un chargeur pour toute la mission."),
             Mission("mission.objective", "L'OBJECTIF",
                 "Le repère doré montre l'objectif, même hors de l'écran. Un soldat placé à côté peut interagir ({Tactical/Interact}). "
                 + "Les tours restants sont affichés en haut à droite."),

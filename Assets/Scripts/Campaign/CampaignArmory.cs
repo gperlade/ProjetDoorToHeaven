@@ -10,7 +10,9 @@ namespace DoorToHeaven.Campaign
     {
         Weapon = 0,
         Armor = 1,
-        Item = 2
+        Item = 2,
+        /// <summary>Seconde arme (étape 82) : une arme de la catégorie « Arme de poing », pour toutes les classes.</summary>
+        Sidearm = 3
     }
 
     /// <summary>Un objet du catalogue de l'armurerie, sans Unity (ArmoryCatalog.CreateOffers).</summary>
@@ -59,6 +61,8 @@ namespace DoorToHeaven.Campaign
         public Func<string, IReadOnlyList<WeaponCategory>> AllowedCategories { get; }
         /// <summary>Arme de la classe, donnée aux soldats qui n'en ont pas (soldats de départ, recrues).</summary>
         public Func<string, string> DefaultWeapon { get; }
+        /// <summary>Seconde arme de la classe, donnée aux soldats qui n'en ont pas (vide : la classe n'en a pas, le joueur peut en choisir une).</summary>
+        public Func<string, string> DefaultSidearm { get; }
         /// <summary>Armure de la classe, donnée aux soldats de départ (vide : aucune).</summary>
         public Func<string, string> DefaultArmor { get; }
         /// <summary>Objet donné aux soldats de départ (la grenade).</summary>
@@ -67,7 +71,8 @@ namespace DoorToHeaven.Campaign
         public int SquadSize { get; }
 
         public ArmoryRules(IReadOnlyList<ArmoryOffer> offers, Func<string, IReadOnlyList<WeaponCategory>> allowedCategories,
-            Func<string, string> defaultWeapon, Func<string, string> defaultArmor, string startingItem, int squadSize)
+            Func<string, string> defaultWeapon, Func<string, string> defaultArmor, string startingItem, int squadSize,
+            Func<string, string> defaultSidearm = null)
         {
             Offers = offers ?? Array.Empty<ArmoryOffer>();
             foreach (ArmoryOffer offer in Offers)
@@ -77,6 +82,7 @@ namespace DoorToHeaven.Campaign
             AllowedCategories = allowedCategories ?? (classId => Array.Empty<WeaponCategory>());
             DefaultWeapon = defaultWeapon ?? (classId => string.Empty);
             DefaultArmor = defaultArmor ?? (classId => string.Empty);
+            DefaultSidearm = defaultSidearm ?? (classId => string.Empty);
             StartingItem = startingItem ?? string.Empty;
             SquadSize = Math.Max(1, squadSize);
         }
@@ -84,6 +90,20 @@ namespace DoorToHeaven.Campaign
         public ArmoryOffer Find(string id)
         {
             return !string.IsNullOrEmpty(id) && offersById.TryGetValue(id, out ArmoryOffer offer) ? offer : null;
+        }
+
+        /// <summary>Vrai si cet objet va dans cet emplacement, classe du soldat non comprise : toute arme de poing peut servir de seconde arme.</summary>
+        public static bool Fits(EquipmentSlot slot, ArmoryOffer offer)
+        {
+            return offer != null && (slot == EquipmentSlot.Sidearm
+                ? offer.Slot == EquipmentSlot.Weapon && offer.Category == WeaponCategory.Sidearm
+                : offer.Slot == slot);
+        }
+
+        /// <summary>Vrai si l'emplacement peut rester vide : jamais l'arme, ni l'arme de poing si la classe en a une.</summary>
+        public bool CanBeEmpty(EquipmentSlot slot, string classId)
+        {
+            return slot != EquipmentSlot.Weapon && (slot != EquipmentSlot.Sidearm || string.IsNullOrEmpty(DefaultSidearm(classId)));
         }
 
         /// <summary>Vrai si la classe accepte cette arme (sa catégorie est dans la liste de la classe).</summary>
@@ -131,7 +151,7 @@ namespace DoorToHeaven.Campaign
     /// <summary>
     /// Armurerie et préparation de l'équipe (étape 31, validé le 2026-12-22), sans Unity (testées automatiquement) :
     /// stock limité acheté avec le budget, équipement porté par chaque soldat (arme d'une catégorie autorisée par sa classe,
-    /// armure, objet) et gardé d'une mission à l'autre, emplacements de l'équipe (1 à SquadSize soldats).
+    /// arme de poing, armure, objet) et gardé d'une mission à l'autre, emplacements de l'équipe (1 à SquadSize soldats).
     /// Changer d'équipement ou acheter demande une armurerie active.
     /// </summary>
     public static class CampaignArmory
@@ -142,7 +162,8 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>
         /// Prépare l'armurerie : au premier appel, stock de départ du catalogue et équipement de la classe offert aux soldats
-        /// vivants (arme, armure, objet de départ). Ensuite, un soldat vivant sans arme (recrue arrivée) reçoit l'arme de sa classe.
+        /// vivants (arme, armure, objet de départ). Ensuite, un soldat vivant sans arme (recrue arrivée) reçoit celle de sa classe ;
+        /// de même pour l'arme de poing (étape 82), y compris dans une ancienne partie.
         /// </summary>
         public static void EnsureArmory(CampaignState state, ArmoryRules rules)
         {
@@ -182,6 +203,10 @@ namespace DoorToHeaven.Campaign
                 if (soldier.IsInService && string.IsNullOrEmpty(soldier.weaponId))
                 {
                     soldier.weaponId = rules.DefaultWeapon(soldier.classId) ?? string.Empty;
+                }
+                if (soldier.IsInService && string.IsNullOrEmpty(soldier.sidearmId))
+                {
+                    soldier.sidearmId = rules.DefaultSidearm(soldier.classId) ?? string.Empty;
                 }
             }
         }
@@ -239,6 +264,7 @@ namespace DoorToHeaven.Campaign
             {
                 case EquipmentSlot.Weapon: return soldier.weaponId ?? string.Empty;
                 case EquipmentSlot.Armor: return soldier.armorId ?? string.Empty;
+                case EquipmentSlot.Sidearm: return soldier.sidearmId ?? string.Empty;
                 default: return soldier.itemId ?? string.Empty;
             }
         }
@@ -249,6 +275,7 @@ namespace DoorToHeaven.Campaign
             {
                 case EquipmentSlot.Weapon: soldier.weaponId = itemId; break;
                 case EquipmentSlot.Armor: soldier.armorId = itemId; break;
+                case EquipmentSlot.Sidearm: soldier.sidearmId = itemId; break;
                 default: soldier.itemId = itemId; break;
             }
         }
@@ -268,14 +295,14 @@ namespace DoorToHeaven.Campaign
             string current = GetEquipped(soldier, slot);
             if (string.IsNullOrEmpty(itemId))
             {
-                if (slot == EquipmentSlot.Weapon)
+                if (!rules.CanBeEmpty(slot, soldier.classId))
                 {
                     return EquipCheck.WeaponRequired;
                 }
                 return string.IsNullOrEmpty(current) ? EquipCheck.AlreadyEquipped : EquipCheck.Ok;
             }
             ArmoryOffer offer = rules.Find(itemId);
-            if (offer == null || offer.Slot != slot)
+            if (!ArmoryRules.Fits(slot, offer))
             {
                 return EquipCheck.UnknownItem;
             }
@@ -325,6 +352,7 @@ namespace DoorToHeaven.Campaign
                 return;
             }
             AddStock(state, soldier.weaponId, 1);
+            AddStock(state, soldier.sidearmId, 1);
             AddStock(state, soldier.armorId, 1);
             AddStock(state, soldier.itemId, 1);
             ClearEquipment(soldier);
@@ -334,6 +362,7 @@ namespace DoorToHeaven.Campaign
         public static void ClearEquipment(SoldierRecord soldier)
         {
             soldier.weaponId = string.Empty;
+            soldier.sidearmId = string.Empty;
             soldier.armorId = string.Empty;
             soldier.itemId = string.Empty;
         }
@@ -496,22 +525,28 @@ namespace DoorToHeaven.Campaign
             return offer != null ? offer.DisplayName : itemId;
         }
 
-        /// <summary>Équipement en une ligne : « Fusil d'assaut · Gilet tactique · Grenade » (« sans armure », « sans objet »).</summary>
+        /// <summary>Équipement en une ligne : « Fusil d'assaut · Gilet tactique · Grenade » (« sans armure », « sans objet »).
+        /// L'arme de poing n'est citée que si ce n'est pas celle de la classe : « Fusil d'assaut + Zat'nik'tel · … ».</summary>
         public static string FormatEquipment(SoldierRecord soldier, ArmoryRules rules)
         {
             string weapon = string.IsNullOrEmpty(soldier.weaponId) ? "sans arme" : GetItemName(rules, soldier.weaponId);
+            if (!string.IsNullOrEmpty(soldier.sidearmId) && (rules == null || soldier.sidearmId != rules.DefaultSidearm(soldier.classId)))
+            {
+                weapon += " + " + GetItemName(rules, soldier.sidearmId);
+            }
             string armor = string.IsNullOrEmpty(soldier.armorId) ? "sans armure" : GetItemName(rules, soldier.armorId);
             string item = string.IsNullOrEmpty(soldier.itemId) ? "sans objet" : GetItemName(rules, soldier.itemId);
             return $"{weapon} · {armor} · {item}";
         }
 
-        /// <summary>Nom d'un emplacement : « Arme », « Armure », « Objet ».</summary>
+        /// <summary>Nom d'un emplacement : « Arme », « Seconde arme », « Armure », « Objet ».</summary>
         public static string GetSlotName(EquipmentSlot slot)
         {
             switch (slot)
             {
                 case EquipmentSlot.Weapon: return "Arme";
                 case EquipmentSlot.Armor: return "Armure";
+                case EquipmentSlot.Sidearm: return "Seconde arme";
                 default: return "Objet";
             }
         }
@@ -522,7 +557,7 @@ namespace DoorToHeaven.Campaign
             string itemId = GetEquipped(soldier, slot);
             if (string.IsNullOrEmpty(itemId))
             {
-                return $"{GetSlotName(slot)} : {(slot == EquipmentSlot.Armor ? "aucune" : "aucun")}";
+                return $"{GetSlotName(slot)} : {(slot == EquipmentSlot.Item ? "aucun" : "aucune")}";
             }
             ArmoryOffer offer = rules?.Find(itemId);
             return offer != null && offer.Stats.Length > 0

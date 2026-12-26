@@ -53,6 +53,10 @@ namespace DoorToHeaven.UI
         public int Ammo;
         public int Magazine;
         public bool InfiniteAmmo;
+        /// <summary>Arme rangée (étape 82) : null pour un personnage qui n'a qu'une arme.</summary>
+        public WeaponData StowedWeapon;
+        public int StowedRounds;
+        public int StowedMagazine;
 
         /// <summary>Grenades restantes ; -1 si le personnage n'en porte pas.</summary>
         public int Grenades = -1;
@@ -143,6 +147,8 @@ namespace DoorToHeaven.UI
             VisionRange = 0f;
             VisionReducedByNight = false;
             Weapon = null;
+            StowedWeapon = null;
+            StowedRounds = StowedMagazine = 0;
             Skill = null;
             SkillRestTurns = 0;
             SkillUsesLeft = -1;
@@ -210,6 +216,12 @@ namespace DoorToHeaven.UI
                 InfiniteAmmo = ammo.IsInfinite;
                 Ammo = ammo.Current;
                 Magazine = ammo.Max;
+            }
+            if (unit.TryGetComponent(out UnitSidearm sidearm) && sidearm.Stowed != null)
+            {
+                StowedWeapon = sidearm.Stowed;
+                StowedRounds = sidearm.StowedRounds;
+                StowedMagazine = sidearm.StowedMagazine;
             }
             if (unit.TryGetComponent(out UnitGrenades grenades))
             {

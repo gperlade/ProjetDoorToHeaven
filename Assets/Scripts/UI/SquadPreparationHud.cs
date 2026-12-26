@@ -412,13 +412,16 @@ namespace DoorToHeaven.UI
                 SetText(equipmentHeader, $"{name} — {GetClassName(soldier.classId)}\n<color={MutedColor}>{CampaignArmory.FormatAllowedCategories(rules, soldier.classId)}</color>");
                 SetText(backLabel, "RETIRER DE L'ÉQUIPE");
                 AddSlotRow(state, soldier, EquipmentSlot.Weapon, rules);
+                AddSlotRow(state, soldier, EquipmentSlot.Sidearm, rules);
                 AddSlotRow(state, soldier, EquipmentSlot.Armor, rules);
                 AddSlotRow(state, soldier, EquipmentSlot.Item, rules);
             }
             else
             {
                 SetText(equipmentHeader, $"{CampaignArmory.GetSlotName(choosingSlot)} pour {name}"
-                    + (choosingSlot == EquipmentSlot.Weapon ? $"\n<color={MutedColor}>{CampaignArmory.FormatAllowedCategories(rules, soldier.classId)}</color>" : string.Empty));
+                    + (choosingSlot == EquipmentSlot.Weapon ? $"\n<color={MutedColor}>{CampaignArmory.FormatAllowedCategories(rules, soldier.classId)}</color>"
+                        : choosingSlot == EquipmentSlot.Sidearm ? $"\n<color={MutedColor}>Une arme de poing, un seul chargeur par mission. En mission : touche {ControlsCatalog.GetKeys("Tactical/SwapWeapon")}.</color>"
+                        : string.Empty));
                 SetText(backLabel, "RETOUR");
                 AddChoices(state, soldier, rules, armoryActive);
             }
@@ -436,9 +439,9 @@ namespace DoorToHeaven.UI
         {
             string current = CampaignArmory.GetEquipped(soldier, choosingSlot);
             int id = soldier.id;
-            if (choosingSlot != EquipmentSlot.Weapon)
+            if (rules.CanBeEmpty(choosingSlot, soldier.classId))
             {
-                string none = choosingSlot == EquipmentSlot.Armor ? "Aucune armure" : "Aucun objet";
+                string none = choosingSlot == EquipmentSlot.Armor ? "Aucune armure" : choosingSlot == EquipmentSlot.Item ? "Aucun objet" : "Aucune seconde arme";
                 PersonnelRow noneRow = UiList.AddRow(equipmentLines, equipmentTemplate, equipmentContent,
                     string.IsNullOrEmpty(current) ? $"<color={HighlightColor}>{none} — équipé</color>" : none, () => Equip(id, string.Empty), null);
                 noneRow?.SetButtonTexts("ÉQUIPER", null);
@@ -448,7 +451,7 @@ namespace DoorToHeaven.UI
             int shown = 0;
             foreach (ArmoryOffer offer in rules.Offers)
             {
-                if (offer.Slot != choosingSlot || (offer.Slot == EquipmentSlot.Weapon && !rules.IsWeaponAllowed(soldier.classId, offer))
+                if (!ArmoryRules.Fits(choosingSlot, offer) || (choosingSlot == EquipmentSlot.Weapon && !rules.IsWeaponAllowed(soldier.classId, offer))
                     || !CampaignArmory.IsListed(state, offer, current))
                 {
                     continue;

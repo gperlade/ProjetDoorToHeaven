@@ -1307,6 +1307,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "SwapWeapon",
+                    "type": "Button",
+                    "id": "c4e0b7a2-5d18-4f36-9a7b-2e6d81f05c93",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Grenade",
                     "type": "Button",
                     "id": "a31576d1-b830-4cb9-ab59-66866a8287c8",
@@ -1551,6 +1560,17 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "HunkerDown",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "6b1f3d58-97c4-4ea0-8d2f-b35a7c90e416",
+                    "path": "<Keyboard>/x",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "SwapWeapon",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

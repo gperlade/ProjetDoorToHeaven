@@ -72,6 +72,11 @@ namespace DoorToHeaven.Campaign
             {
                 saved.ammo = ammo.SavedRounds;
             }
+            if (unit.TryGetComponent(out UnitSidearm sidearm))
+            {
+                saved.sidearmInHand = sidearm.IsInHand;
+                saved.stowedAmmo = sidearm.SavedStowedRounds;
+            }
             CaptureStatuses(unit, saved);
             if (unit.TryGetComponent(out UnitSkills skills))
             {
@@ -166,6 +171,10 @@ namespace DoorToHeaven.Campaign
             if (unit.TryGetComponent(out UnitEnergyShield shield))
             {
                 shield.RestoreState(saved.shield);
+            }
+            if (unit.TryGetComponent(out UnitSidearm sidearm))
+            {
+                sidearm.RestoreState(saved.sidearmInHand, saved.stowedAmmo); // avant les munitions : elles sont celles de l'arme en main
             }
             if (unit.TryGetComponent(out UnitAmmo ammo))
             {

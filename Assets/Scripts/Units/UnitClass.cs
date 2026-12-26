@@ -19,6 +19,7 @@ namespace DoorToHeaven.Units
         // Équipement de campagne (étape 31) : remplace celui de la classe quand il est donné.
         private bool hasEquipment;
         private WeaponData equippedWeapon;
+        private WeaponData equippedSidearm;
         private ArmorData equippedArmor;
         // Bonus du grade (étape 34).
         private int rankHealthBonus;
@@ -46,14 +47,16 @@ namespace DoorToHeaven.Units
         }
 
         /// <summary>
-        /// Équipement choisi à la préparation de l'équipe : arme (null = celle de la classe) et armure (null = aucune).
+        /// Équipement choisi à la préparation de l'équipe : arme (null = celle de la classe), armure (null = aucune) et arme de poing
+        /// (null = aucune, étape 82).
         /// Appliqué tout de suite, et à nouveau si Apply est rappelé.
         /// </summary>
-        public void SetEquipment(WeaponData weapon, ArmorData armor)
+        public void SetEquipment(WeaponData weapon, ArmorData armor, WeaponData sidearm = null)
         {
             hasEquipment = true;
             equippedWeapon = weapon;
             equippedArmor = armor;
+            equippedSidearm = sidearm;
             Apply();
         }
 
@@ -76,6 +79,7 @@ namespace DoorToHeaven.Units
                     combatant.SetWeapon(weapon);
                 }
                 combatant.SetAimBonus(rankAimBonus);
+                UnitSidearm.Equip(gameObject, combatant.Weapon, hasEquipment ? equippedSidearm : classData.Sidearm);
             }
             if (TryGetComponent(out UnitArmor armor))
             {

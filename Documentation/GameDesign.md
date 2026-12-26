@@ -1975,3 +1975,26 @@ Un nouveau type de mission, sur le modèle des cibles prioritaires de XCOM : un 
 - **Difficulté mesurée** par le joueur automatique sur 20 cartes : 9 victoires, contre 11 pour le sabotage sur les mêmes cartes.
 - Réglages : `CampaignSettings`, « Capture Reward » et « Capture Confidence ».
 - Essai rapide : scène `CombatTest`, objet qui porte `MissionMapBuilder`, « Off Campaign Mission » sur **Capture**.
+
+## Seconde arme (étape 82, mis en place le 2026-12-26 ; à valider)
+
+Comme dans XCOM, chaque soldat porte une arme de poing en plus de son arme principale. Dans l'univers Stargate, c'est aussi la place naturelle du zat'nik'tel.
+
+**En mission**
+- **Touche X**, ou le bouton au-dessus du panneau du soldat : prendre l'autre arme. C'est **gratuit**, tant qu'il reste un point d'action. Pendant la visée, la visée reprend avec l'autre arme.
+- L'arme en main sert à tout : tir, vigilance, compétences, coup de crosse.
+- Chaque arme garde ses munitions. La seconde arme n'a **qu'un chargeur pour toute la mission** : 6 tirs pour l'arme de poing, 3 pour le zat'nik'tel. Vide, elle ne peut plus être reprise.
+- Utilité : tirer encore quand le chargeur est vide et qu'il ne reste qu'un point ; assommer un ennemi au zat pour le capturer (étape 80), quel que soit le soldat.
+
+**À la base** (préparation de l'équipe, ligne « Seconde arme »)
+
+| Classe | Seconde arme de départ |
+|---|---|
+| Soldat, Scientifique, Jaffa | Arme de poing (2–3 dégâts, portée 12), offerte |
+| Archéologue | aucune : son arme principale est déjà une arme de poing |
+
+- Toutes les classes peuvent porter n'importe quelle arme de poing en seconde arme : arme de poing, zat'nik'tel (fabriqué à l'atelier après la recherche), arme de poing au naquadah.
+- Les soldats des parties déjà commencées reçoivent leur arme de poing au retour à la base.
+- Un prisonnier libéré en mission n'a que l'arme qu'on lui apporte.
+- **Difficulté mesurée** par le joueur automatique sur 40 missions : 22 victoires, contre 20 avant ; l'écart n'est pas significatif.
+- Réglage : champ « Sidearm » de chaque classe (`Assets/Data/Classes/`).

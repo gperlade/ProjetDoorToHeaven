@@ -31,6 +31,7 @@ namespace DoorToHeaven.UI
         private const string BondMention = "   <size=24><color=#8CFF8C>BINÔME</color></size>";
         private const string ShakenMention = "   <size=24><color=#CC99FF>SECOUÉ</color></size>";
         private const string EmptyMagazineWarning = "   <size=22><color=#FF7A5C>VIDE — rechargez ({Tactical/Reload})</color></size>";
+        private const string EmptySidearmWarning = "   <size=22><color=#FF7A5C>VIDE — rangez-la ({Tactical/SwapWeapon})</color></size>";
         private const string ClassSeparator = " — ";
         public const string InfiniteAmmoText = "Munitions : ∞";
 
@@ -131,6 +132,14 @@ namespace DoorToHeaven.UI
             WatchSuppression(null);
             WatchCarry(null);
             WatchAmmo(null);
+        }
+
+        private void Start()
+        {
+            if (ammoLabel != null && endTurnButton != null && ammoLabel.transform.parent is RectTransform unitPanel)
+            {
+                SidearmHud.Create(unitPanel, endTurnButton, selection); // étape 82
+            }
         }
 
         private void Update()
@@ -420,11 +429,14 @@ namespace DoorToHeaven.UI
             }
 
             ammoLabel.text = FormatAmmo(watchedAmmo != null, watchedAmmo != null ? watchedAmmo.Current : 0, watchedAmmo != null ? watchedAmmo.Max : 0,
-                watchedAmmo != null && watchedAmmo.IsInfinite);
+                watchedAmmo != null && watchedAmmo.IsInfinite, watchedAmmo == null || watchedAmmo.IsReloadable);
         }
 
-        /// <summary>Texte de la ligne des munitions (public pour les tests). Munitions infinies : « Munitions : ∞ ».</summary>
-        public static string FormatAmmo(bool hasAmmoCounter, int current, int max, bool infinite = false)
+        /// <summary>
+        /// Texte de la ligne des munitions (public pour les tests). Munitions infinies : « Munitions : ∞ ». Une seconde arme ne se
+        /// recharge pas (étape 82) : vide, elle se range.
+        /// </summary>
+        public static string FormatAmmo(bool hasAmmoCounter, int current, int max, bool infinite = false, bool reloadable = true)
         {
             if (!hasAmmoCounter)
             {
@@ -435,7 +447,7 @@ namespace DoorToHeaven.UI
                 return InfiniteAmmoText;
             }
             string text = "Munitions : " + current + "/" + max;
-            return current <= 0 ? text + ControlsCatalog.Format(EmptyMagazineWarning) : text;
+            return current <= 0 ? text + ControlsCatalog.Format(reloadable ? EmptyMagazineWarning : EmptySidearmWarning) : text;
         }
 
         private void ResolveInputActions()

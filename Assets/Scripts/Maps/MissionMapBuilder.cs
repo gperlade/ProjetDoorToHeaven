@@ -284,6 +284,7 @@ namespace DoorToHeaven.Maps
             CreateReserves(staging.transform, squadSize);
             PrepareGlider();
             PrepareConcealment();
+            PrepareSidearms();
             Destroy(staging);
             PreparePatrols();
 
@@ -328,6 +329,15 @@ namespace DoorToHeaven.Maps
             }
             awareness.SetConcealmentAllowed(true);
             awareness.gameObject.AddComponent<SquadConcealment>();
+        }
+
+        /// <summary>Étape 82 : la touche X, pour passer à l'arme de poing.</summary>
+        private void PrepareSidearms()
+        {
+            if (squadRoot != null && squadRoot.GetComponent<UnitSelectionController>() != null)
+            {
+                GetOrAdd<SidearmController>(squadRoot.gameObject);
+            }
         }
 
         /// <summary>Étape 68 : planeur de la mort, dans certaines missions selon la graine et le niveau de menace.</summary>

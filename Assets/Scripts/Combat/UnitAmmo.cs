@@ -33,11 +33,14 @@ namespace DoorToHeaven.Combat
                 {
                     combatant = GetComponent<Combatant>();
                 }
-                // Compétences de l'arbre (étape 37) : munitions en plus.
-                return combatant != null && combatant.Weapon != null
-                    ? Mathf.Max(1, combatant.Weapon.MagazineSize + Skills.UnitPerks.Get(this, Skills.PerkType.Ammo))
-                    : 1;
+                return GetMagazine(this, combatant != null ? combatant.Weapon : null);
             }
+        }
+
+        /// <summary>Chargeur d'une arme dans les mains de ce soldat : les compétences de l'arbre (étape 37) donnent des munitions en plus.</summary>
+        internal static int GetMagazine(Component unit, WeaponData weapon)
+        {
+            return weapon != null ? Mathf.Max(1, weapon.MagazineSize + Skills.UnitPerks.Get(unit, Skills.PerkType.Ammo)) : 1;
         }
 
         /// <summary>Vrai si l'arme a des munitions infinies.</summary>
@@ -58,6 +61,14 @@ namespace DoorToHeaven.Combat
 
         public bool IsEmpty => Current <= 0;
         public bool IsFull => Current >= Max;
+
+        /// <summary>Faux pour l'arme de poing portée en seconde arme (étape 82) : un seul chargeur pour la mission.</summary>
+        public bool IsReloadable { get; private set; } = true;
+
+        internal void SetReloadable(bool reloadable)
+        {
+            IsReloadable = reloadable;
+        }
 
         /// <summary>
         /// Vrai si le personnage peut tirer : il a au moins une munition, ou il n'a pas de composant UnitAmmo

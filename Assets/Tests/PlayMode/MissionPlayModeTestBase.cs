@@ -168,7 +168,7 @@ namespace DoorToHeaven.Tests
             var enemies = new List<Unit>();
             foreach (Unit unit in Object.FindObjectsByType<Unit>())
             {
-                if (unit.Team == UnitTeam.Enemy)
+                if (unit.Team == UnitTeam.Enemy && !unit.IsEliminated)
                 {
                     enemies.Add(unit);
                 }

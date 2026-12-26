@@ -114,6 +114,8 @@ namespace DoorToHeaven.Campaign
         // Équipement et points d'action
         public int actionPoints;
         public int ammo = -1;
+        public bool sidearmInHand;
+        public int stowedAmmo = -1;
         public int grenadesThrown = -1;
 
         // États

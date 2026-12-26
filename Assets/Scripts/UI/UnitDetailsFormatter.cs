@@ -159,6 +159,10 @@ namespace DoorToHeaven.UI
                 AppendWeapon(text, sheet.Weapon, !sheet.IsEnemy, sheet.VisionReducedByNight ? sheet.VisionRange : float.PositiveInfinity);
                 hasWeapon = true;
             }
+            if (sheet.StowedWeapon != null)
+            {
+                AppendStowedWeapon(text, sheet);
+            }
             if (sheet.Grenades >= 0 && sheet.Grenade != null)
             {
                 AppendGrenade(text, sheet.Grenade, sheet.Grenades);
@@ -258,6 +262,19 @@ namespace DoorToHeaven.UI
         private static void AppendSection(StringBuilder text, string title)
         {
             text.Append("<color=").Append(SectionColor).Append("><b>").Append(title).Append("</b></color>\n");
+        }
+
+        /// <summary>Arme qui n'est pas en main, en une ligne : « Zat'nik'tel (en réserve, 3/3) : dégâts 1, portée 12 ».</summary>
+        private static void AppendStowedWeapon(StringBuilder text, UnitDetailsSheet sheet)
+        {
+            WeaponData weapon = sheet.StowedWeapon;
+            text.Append("<b>").Append(weapon.DisplayName).Append("</b> (en réserve, ")
+                .Append(weapon.InfiniteAmmo ? "∞" : sheet.StowedRounds + "/" + sheet.StowedMagazine).Append(") : dégâts ").Append(weapon.MinDamage);
+            if (weapon.MaxDamage != weapon.MinDamage)
+            {
+                text.Append(" à ").Append(weapon.MaxDamage);
+            }
+            text.Append(", portée ").Append(Mathf.RoundToInt(weapon.Range)).Append('\n');
         }
 
         /// <summary>Une arme et ses particularités. sightRange : distance de vue ; si elle est plus courte que la portée (la nuit), elle est indiquée.</summary>

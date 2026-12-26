@@ -111,7 +111,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b3f4ce8caf5b31743a92a85d40d30a2c, type: 2}
   - {fileID: 11400000, guid: 4729c4b8cb63bc344850fd33ea07bf0a, type: 2}
   storyEpilogue: "Montu est mort au milieu de sa forteresse, et ses fid\xE8les ont vu qu'un dieu pouvait saigner. Priv\xE9e de ma\xEEtre, sa flotte s'est dispers\xE9e. Des guerriers jaffas d\xE9posent leurs lances devant notre porte et demandent asile.\n\nLa Terre ne saura jamais ce qui a failli lui arriver. Mais ici, sous la montagne, on sait qui l'a sauv\xE9e."
-  invasionDaysPerSegment: 8
+  invasionDaysPerSegment: 9
   invasionSegments: 12
   invasionCountdownDays: 20
   sabotageInvasionReduction: 1

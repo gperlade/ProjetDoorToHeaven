@@ -26,12 +26,12 @@ namespace DoorToHeaven.Maps
     public static class MissionTypeRules
     {
         /// <summary>Tours accordés en plus du trajet, pour une mission à limite de tours.</summary>
-        public const int BaseTurns = 4;
+        public const int BaseTurns = 6;
         /// <summary>Cases parcourues par tour dans le calcul de la limite (un soldat prudent, qui garde son 2e point d'action).</summary>
         public const int CellsPerTurn = 6;
         /// <summary>Bornes de la limite de tours.</summary>
         public const int MinTurns = 8;
-        public const int MaxTurns = 14;
+        public const int MaxTurns = 16;
 
         /// <summary>
         /// Types proposés par les adresses ordinaires. La défense n'en fait pas partie : elle ne vient que d'un appel à l'aide.
@@ -95,7 +95,7 @@ namespace DoorToHeaven.Maps
 
         /// <summary>
         /// Dernier tour pour libérer le prisonnier ou poser la charge (0 : pas de limite) : d'après la distance de marche
-        /// entre la zone d'arrivée et l'objectif, de 8 à 14 tours.
+        /// entre la zone d'arrivée et l'objectif, de 8 à 16 tours.
         /// </summary>
         public static int GetTurnLimit(MissionType type, int walkingDistance)
         {

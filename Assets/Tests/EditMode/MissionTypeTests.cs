@@ -65,8 +65,8 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual(0, MissionTypeRules.GetTurnLimit(MissionType.Elimination, 40));
             Assert.AreEqual(0, MissionTypeRules.GetTurnLimit(MissionType.Recovery, 40));
             Assert.AreEqual(8, MissionTypeRules.GetTurnLimit(MissionType.Rescue, 10));
-            Assert.AreEqual(4 + 7, MissionTypeRules.GetTurnLimit(MissionType.Sabotage, 40));
-            Assert.AreEqual(14, MissionTypeRules.GetTurnLimit(MissionType.Rescue, 200));
+            Assert.AreEqual(6 + 7, MissionTypeRules.GetTurnLimit(MissionType.Sabotage, 40));
+            Assert.AreEqual(16, MissionTypeRules.GetTurnLimit(MissionType.Rescue, 200));
         }
 
         // ------------------------------------------------------------------

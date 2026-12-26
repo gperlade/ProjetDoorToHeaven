@@ -131,7 +131,7 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Texte de la fenêtre CAMPAGNE GAGNÉE.")]
         [SerializeField, TextArea(4, 10)] private string storyEpilogue = string.Empty;
         [Tooltip("Les préparatifs de l'invasion avancent d'un cran tous les X jours.")]
-        [SerializeField, Min(1)] private int invasionDaysPerSegment = 8;
+        [SerializeField, Min(1)] private int invasionDaysPerSegment = 9;
         [Tooltip("Nombre de crans avant que la flotte soit prête.")]
         [SerializeField, Range(4, 20)] private int invasionSegments = 12;
         [Tooltip("Jours entre « la flotte est prête » et son départ (campagne perdue).")]
@@ -246,11 +246,11 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Décoché : aucune opération.")]
         [SerializeField] private bool enemyOperationsEnabled = true;
         [Tooltip("La première est découverte entre ces deux jours de campagne.")]
-        [SerializeField] private Vector2Int operationFirstDay = new Vector2Int(20, 26);
+        [SerializeField] private Vector2Int operationFirstDay = new Vector2Int(26, 32);
         [Tooltip("Jours pour l'empêcher (x), puis durée de ses effets (y).")]
         [SerializeField] private Vector2Int operationDays = new Vector2Int(8, 31);
         [Tooltip("Jours entre la fin d'une opération et la suivante (minimum, maximum).")]
-        [SerializeField] private Vector2Int operationDelayDays = new Vector2Int(12, 20);
+        [SerializeField] private Vector2Int operationDelayDays = new Vector2Int(16, 26);
         [Tooltip("Confiance gagnée quand une opération est empêchée, en plus de celle de la victoire.")]
         [SerializeField, Range(0, 20)] private int operationStoppedConfidence = 2;
         [SerializeField] private EnemyOperation[] enemyOperations = OperationRules.CreateDefaults();

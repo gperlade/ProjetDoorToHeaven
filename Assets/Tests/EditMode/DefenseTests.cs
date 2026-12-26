@@ -45,12 +45,12 @@ namespace DoorToHeaven.Tests
                 Assert.AreEqual(0, schedule.WavesLeft);
                 Assert.AreEqual(lastArrival + DefenseRules.TurnsAfterLastWave, DefenseRules.GetShieldTurn(level), $"niveau {level}");
             }
-            Assert.AreEqual(2, DefenseRules.GetWaveCount(1));
-            Assert.AreEqual(8, DefenseRules.GetShieldTurn(1));
-            Assert.AreEqual(3, DefenseRules.GetWaveCount(4));
+            Assert.AreEqual(3, DefenseRules.GetWaveCount(1));
+            Assert.AreEqual(11, DefenseRules.GetShieldTurn(1));
+            Assert.AreEqual(4, DefenseRules.GetWaveCount(4));
             Assert.AreEqual(11, DefenseRules.GetShieldTurn(4));
-            Assert.AreEqual(4, DefenseRules.GetWaveCount(8));
-            Assert.AreEqual(11, DefenseRules.GetShieldTurn(8));
+            Assert.AreEqual(5, DefenseRules.GetWaveCount(8));
+            Assert.AreEqual(13, DefenseRules.GetShieldTurn(8));
             Assert.Greater(DefenseRules.GetDeviceHealth(8), DefenseRules.GetDeviceHealth(1));
         }
 

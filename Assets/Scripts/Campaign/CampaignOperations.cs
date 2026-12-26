@@ -65,14 +65,14 @@ namespace DoorToHeaven.Campaign
     {
         public IReadOnlyList<EnemyOperation> Operations = CreateDefaults();
         /// <summary>La première est découverte entre ces deux jours de campagne.</summary>
-        public int FirstDayMin = 20;
-        public int FirstDayMax = 26;
+        public int FirstDayMin = 26;
+        public int FirstDayMax = 32;
         /// <summary>Jours pour l'empêcher, puis durée de ses effets (31 : un bilan mensuel tombe toujours dedans).</summary>
         public int PrepareDays = 8;
         public int DurationDays = 31;
         /// <summary>Jours entre la fin d'une opération et la suivante.</summary>
-        public int DelayMin = 12;
-        public int DelayMax = 20;
+        public int DelayMin = 16;
+        public int DelayMax = 26;
         /// <summary>Confiance gagnée quand une opération est empêchée (en plus de celle de la victoire).</summary>
         public int StoppedConfidence = 2;
 

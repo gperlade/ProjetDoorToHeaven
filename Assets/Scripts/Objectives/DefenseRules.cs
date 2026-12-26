@@ -24,22 +24,25 @@ namespace DoorToHeaven.Objectives
         /// <summary>Distance recherchée entre les anneaux et le générateur, en cases.</summary>
         public const float RingDistance = 12f;
 
-        /// <summary>Nombre de vagues selon le niveau de menace : 2, puis 3 à partir du niveau 3, puis 4 à partir du niveau 6.</summary>
+        /// <summary>
+        /// Nombre de vagues selon le niveau de menace : 3, puis 4 à partir du niveau 3, puis 5 à partir du niveau 6
+        /// (une de plus depuis l'étape 70 : ces missions étaient les plus faciles du jeu).
+        /// </summary>
         public static int GetWaveCount(int level)
         {
             int clamped = EnemyForceRules.ClampLevel(level);
-            return clamped >= 6 ? 4 : clamped >= 3 ? 3 : 2;
+            return clamped >= 6 ? 5 : clamped >= 3 ? 4 : 3;
         }
 
-        /// <summary>Tours de répit entre l'arrivée d'une vague et l'annonce de la suivante (aucun à partir du niveau 6).</summary>
+        /// <summary>Tours de répit entre l'arrivée d'une vague et l'annonce de la suivante (aucun à partir du niveau 3).</summary>
         public static int GetRestTurns(int level)
         {
-            return EnemyForceRules.ClampLevel(level) >= 6 ? 0 : 1;
+            return EnemyForceRules.ClampLevel(level) >= 3 ? 0 : 1;
         }
 
         /// <summary>
         /// Tour à la fin duquel le bouclier se lève. La première vague est annoncée à la fin du tour 1 et arrive à la fin du tour 2 ;
-        /// la suivante est annoncée après le répit et arrive un tour plus tard. Niveau 1 : tour 8 ; niveau 3 et plus : tour 11.
+        /// la suivante est annoncée après le répit et arrive un tour plus tard. Niveaux 1 à 5 : tour 11 ; niveau 6 et plus : tour 13.
         /// </summary>
         public static int GetShieldTurn(int level)
         {

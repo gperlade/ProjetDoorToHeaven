@@ -49,14 +49,14 @@ namespace DoorToHeaven.Tests
         {
             yield return StartDefense(4243);
             Assert.IsEmpty(Enemies(), "personne sur la carte au départ");
-            Assert.AreEqual(2, waves.WaveCount);
+            Assert.AreEqual(3, waves.WaveCount);
             foreach (Unit soldier in SquadUnits())
             {
                 Assert.LessOrEqual(Mathf.Abs(soldier.GridPosition.X - device.Cell.X) + Mathf.Abs(soldier.GridPosition.Z - device.Cell.Z),
                     MapGenerator.DefenseRadius, "l'escouade commence autour du générateur");
                 Assert.IsFalse(extraction.IsInArrivalZone(soldier));
             }
-            StringAssert.Contains("Bouclier prêt dans 8 tours", device.Describe());
+            StringAssert.Contains("Bouclier prêt dans 11 tours", device.Describe());
 
             yield return EndTurn();
             Assert.IsTrue(waves.IsIncoming);
@@ -128,7 +128,7 @@ namespace DoorToHeaven.Tests
         public IEnumerator DestroyedDevice_StopsTheWaves_AndLeavesOnlyTheRetreat()
         {
             yield return StartDefense(77, 4);
-            Assert.AreEqual(3, waves.WaveCount);
+            Assert.AreEqual(4, waves.WaveCount);
             Unit enemy = Reserve()[0];
             device.TakeDamage(5, enemy);
             Assert.AreEqual(device.MaxHealth - 5, device.Health);

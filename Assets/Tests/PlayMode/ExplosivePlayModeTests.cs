@@ -38,6 +38,8 @@ namespace DoorToHeaven.Tests
             Unit soldier = SquadUnits()[0];
             Unit target = Enemies()[0];
             Unit other = Enemies()[1];
+            SetType(target, "jaffa"); // l'ordre des ennemis varie : un officier résisterait aux deux explosions
+            SetType(other, "jaffa");
             GameObject prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<StructureKitData>("Assets/Data/Maps/StructureKit.asset")
                 .GetProp(MapLayout.BarrelSymbol, SiteKind.EarthOutpost);
             ExplosiveCover first = Place(prefab, lane[4]);

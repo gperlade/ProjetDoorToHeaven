@@ -1563,6 +1563,15 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **Sauvegarde** : `UnitSnapshot.nishtaLastTurn`, `nishtaPriest`, `nishtaRecovered`.
 - **Tests** : `NishtaTests` (EditMode), `NishtaPlayModeTests` et `CombatSavePlayModeTests` (PlayMode).
 
+### Étape 120 : munitions spéciales, protections et trousse de secours
+
+- **Quatre accessoires** (`GearData`, `Assets/Data/Items/Gear_…`) : seulement des données, avec quatre nouveaux effets permanents dans `PerkType` : `ArmorShred` (17, lu par `ShotController`), `MachineDamage` (18, lu par `ShotPrediction`), `ClearMind` (19, lu par `NishtaRules` et `UnitMorale`), `StunProof` (20, lu par `UnitStun.IsImmune`). `UnitStun.IsImmuneByNature` ne compte que les super-soldats et les machines.
+- **La trousse** : un `GrenadeData` de type `FieldDeviceKind.Medkit` (5). `IsInstant` : elle sert sans viser, comme le voile ; `IsReusable` : elle revient à l'armurerie. Règles dans `Combat/MedkitRules` (qui soigner, combien), action dans `GrenadeThrower.TryTreat`, événement `Treated` pour le texte et le son.
+- **Bouton** : `GrenadeHud.FormatButtonLabel` reçoit le nom du soldat que la trousse soignerait (`GrenadeController.Patient`).
+- **Fiche F1** : `UnitPerks.Gear`, rempli par `CampaignMissionBridge`.
+- **Atelier** : quatre recettes (`Assets/Data/Workshop`), créées aussi par `WorkshopBuilder`.
+- **Tests** : `SpecialGearTests` (EditMode), `SpecialGearPlayModeTests` (PlayMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -2584,3 +2584,19 @@ L'équivalent du contrôle mental de XCOM, avec un gaz bien connu de la série. 
 - Les ennemis ne tirent pas sur lui, et l'escouade ne peut pas le viser ; une explosion le blesse.
 
 Réglage : `Priest Chance` dans CampaignSettings (0 : jamais). La fiche du prêtre et celle du Nish'ta sont dans `Assets/Data`. Son corps est celui d'un garde teinté en violet (provisoire).
+
+## Munitions spéciales, protections et trousse de secours (étape 120, mis en place le 2026-12-26 ; à valider)
+
+Comme les objets d'utilité de XCOM 2 : cinq nouveaux objets, portés **à la place d'une grenade**. Aucun n'est consommé.
+
+| Objet | Effet | Comment l'obtenir |
+|---|---|---|
+| **Munitions perforantes** | les balles détruisent l'armure : 1 point par dégât arrêté, comme une lance jaffa (au lieu de 1 point pour 3 dégâts) | atelier, après « Munitions à pointe de trinium » : 10 000 $, 6 trinium, 3 jours |
+| **Munitions à fragmentation** | +2 dégâts contre un Réplicateur ou un canon | atelier, après « Explosifs au naquadah » : 12 000 $, 2 naquadah, 3 jours |
+| **Antidote au Nish'ta** | insensible au Nish'ta, et jamais secoué par la chute d'un camarade | atelier, après « Médecine goa'uld » : 10 000 $, 1 naquadah, 3 jours |
+| **Doublure isolante** | ne peut pas être assommé (zat'nik'tel, grenade étourdissante, onde de choc) | atelier, après l'étude du zat : 10 000 $, 4 trinium, 3 jours |
+| **Trousse de secours** | rend 4 points de vie au soldat ou à un voisin, une fois par mission | armurerie : 6 000 $ ; une en stock au début de la campagne |
+
+- Les deux sortes de munitions n'agissent qu'avec une **arme à balles** : ni lance, ni zat, ni perturbateur.
+- La **trousse de secours** s'utilise avec la touche des grenades (5), pour 1 point d'action, sans rien viser : elle va à celui qui en a le plus besoin, et son nom est écrit sur le bouton. Un soldat à terre passe en premier : il se relève avec 4 points de vie. N'importe quel soldat peut donc soigner, mais le Scientifique soigne deux fois et garde sa grenade.
+- La fiche F1 montre l'accessoire porté et son effet.

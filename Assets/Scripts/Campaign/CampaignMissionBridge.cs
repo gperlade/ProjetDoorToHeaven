@@ -245,7 +245,8 @@ namespace DoorToHeaven.Campaign
             CampaignProgression.CollectModifiers(record, rules, modifiers);
             CampaignTalents.CollectModifiers(record, modifiers); // étape 113
             CampaignResearch.CollectSquadModifiers(CampaignSession.Current, settings.TechnologyRules, modifiers); // étape 46 : recherche et entraînement
-            if (settings.ArmoryCatalog != null && settings.ArmoryCatalog.FindItem(record.itemId) is GearData gear)
+            var gear = settings.ArmoryCatalog != null ? settings.ArmoryCatalog.FindItem(record.itemId) as GearData : null;
+            if (gear != null)
             {
                 modifiers.AddRange(gear.Modifiers); // accessoire porté (étape 47)
             }
@@ -260,6 +261,7 @@ namespace DoorToHeaven.Campaign
             }
             UnitPerks perks = unit.TryGetComponent(out UnitPerks existing) ? existing : unit.gameObject.AddComponent<UnitPerks>();
             perks.Configure(modifiers, names, CampaignProgression.GetSpecializationName(record, rules));
+            perks.SetGear(gear != null ? "<b>" + gear.DisplayName + "</b> : " + gear.FormatStats() : string.Empty);
             if (unit.TryGetComponent(out UnitSkills skills))
             {
                 skills.SetSpecialSkill(CampaignProgression.GetSpecialSkill(record, rules));

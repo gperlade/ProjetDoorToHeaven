@@ -26,11 +26,11 @@ namespace DoorToHeaven.Combat
         [SerializeField] private bool destroysCovers = true;
 
         [Header("Objet posé (étape 90)")]
-        [Tooltip("Ce que l'objet laisse sur le terrain au lieu d'exploser : fumée, leurre holographique, balise de détection. Voile : le soldat devient invisible.")]
+        [Tooltip("Ce que l'objet laisse sur le terrain au lieu d'exploser : fumée, leurre holographique, balise de détection. Voile : le soldat devient invisible. Trousse : il soigne.")]
         [SerializeField] private FieldDeviceKind deploys = FieldDeviceKind.None;
         [Tooltip("Durée en tours, celui du lancer compris. Le tour ennemi qui suit compte avec le tour du joueur.")]
         [SerializeField, Min(1)] private int deviceTurns = 2;
-        [Tooltip("Fumigène : malus pour toucher dans la fumée. Leurre : nombre de tirs supportés. Inutile pour la balise.")]
+        [Tooltip("Fumigène : malus pour toucher dans la fumée. Leurre : nombre de tirs supportés. Trousse : points de vie rendus. Inutile pour la balise.")]
         [SerializeField, Min(0)] private int devicePower;
 
         public int Damage => damage;
@@ -49,8 +49,11 @@ namespace DoorToHeaven.Combat
         /// <summary>Vrai pour un objet que le soldat utilise sur lui-même, sans viser (voile, étape 118).</summary>
         public bool IsWorn => deploys == FieldDeviceKind.Veil;
 
+        /// <summary>Vrai s'il sert tout de suite, sans rien viser : voile, trousse de secours (étape 120).</summary>
+        public bool IsInstant => IsWorn || deploys == FieldDeviceKind.Medkit;
+
         /// <summary>Vrai s'il revient à l'armurerie même quand il a servi. Il ne sert alors qu'une fois par mission.</summary>
-        public bool IsReusable => IsWorn;
+        public bool IsReusable => IsInstant;
 
         /// <summary>« 3 dégâts, zone 3 × 3 », « assomme, zone 3 × 3 ».</summary>
         public override string FormatStats()

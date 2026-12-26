@@ -105,4 +105,19 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: f1521bcf6231ab09f5198ae0a62a21fb, type: 2}
     price: 0
     startingStock: 0
+  - item: {fileID: 11400000, guid: ecc4857cf5ebaffb3204dc714dc9bcac, type: 2}
+    price: 6000
+    startingStock: 1
+  - item: {fileID: 11400000, guid: e841ab61216f165b866754cd723d141e, type: 2}
+    price: 0
+    startingStock: 0
+  - item: {fileID: 11400000, guid: bcefa3b78bda68604a53103e16653a03, type: 2}
+    price: 0
+    startingStock: 0
+  - item: {fileID: 11400000, guid: f22267fa108d63a4a4031c2219850b7a, type: 2}
+    price: 0
+    startingStock: 0
+  - item: {fileID: 11400000, guid: f82d3f2597e92cf8f7ed0c5ffa1883df, type: 2}
+    price: 0
+    startingStock: 0
   startingItem: {fileID: 11400000, guid: 8dbd918cb8af7ad4fbee142fc4f44093, type: 2}

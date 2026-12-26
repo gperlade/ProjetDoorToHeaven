@@ -112,12 +112,23 @@ namespace DoorToHeaven.Combat
                     && unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid && !unit.IsCarrying
                     && thrower.CanThrow(unit)
                     && !(Item.IsWorn && UnitVeil.IsVeiled(unit)) // étape 118 : déjà voilé
+                    && (Item.Deploys != FieldDeviceKind.Medkit || Patient != null) // étape 120 : personne à soigner
                     && !IsAnySquadMemberMoving();
             }
         }
 
         /// <summary>Grenades restantes du soldat sélectionné (0 s'il n'en a pas).</summary>
-        public int SelectedUnitGrenades
+                /// <summary>Soldat que la trousse de secours du soldat sélectionné soignerait (étape 120) ; null avec un autre objet, ou sans blessé à côté.</summary>
+        public Unit Patient
+        {
+            get
+            {
+                Unit unit = selection != null ? selection.SelectedUnit : null;
+                return unit != null && Item.Deploys == FieldDeviceKind.Medkit ? MedkitRules.FindPatient(selection.Units, unit) : null;
+            }
+        }
+
+public int SelectedUnitGrenades
         {
             get
             {
@@ -137,8 +148,8 @@ namespace DoorToHeaven.Combat
         }
 
         /// <summary>
-        /// Commence la visée avec le soldat sélectionné. Retourne false si c'est impossible. Un voile (étape 118) s'allume tout de suite : il n'y a
-        /// rien à viser.
+        /// Commence la visée avec le soldat sélectionné. Retourne false si c'est impossible. Un voile (étape 118) s'allume tout de suite et
+        /// une trousse de secours (étape 120) soigne tout de suite : il n'y a rien à viser.
         /// </summary>
         public bool TryStartGrenade()
         {
@@ -150,6 +161,10 @@ namespace DoorToHeaven.Combat
             if (Item.IsWorn)
             {
                 return thrower.TryRaiseVeil(selection.SelectedUnit);
+            }
+            if (Item.Deploys == FieldDeviceKind.Medkit)
+            {
+                return thrower.TryTreat(selection.SelectedUnit, Patient);
             }
 
             Thrower = selection.SelectedUnit;

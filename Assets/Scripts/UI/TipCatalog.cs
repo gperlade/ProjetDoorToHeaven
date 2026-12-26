@@ -78,6 +78,9 @@ namespace DoorToHeaven.UI
             Mission("mission.device", "OBJETS À LANCER",
                 "Ils se lancent comme une grenade ({Tactical/Grenade}), sans bruit. La fumée gêne tous ceux qui tirent sur quelqu'un dedans. "
                 + "Les ennemis tirent d'abord sur le leurre. La balise montre tout autour d'elle, même derrière les murs."),
+            Mission("mission.medkit", "TROUSSE DE SECOURS",
+                "{Tactical/Grenade} soigne tout de suite le soldat ou un voisin, une fois par mission : son nom est écrit sur le bouton. "
+                + "Un soldat à terre passe en premier, et il se relève. La trousse revient à l'armurerie après la mission."),
             Mission("mission.grenade", "GRENADES",
                 "Une grenade ({Tactical/Grenade}) touche toujours, ignore les couvertures et détruit les rochers, dans un carré de 3 cases sur 3. "
                 + "Attention : elle blesse aussi vos soldats."),

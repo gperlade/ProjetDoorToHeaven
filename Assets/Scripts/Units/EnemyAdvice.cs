@@ -11,8 +11,8 @@ namespace DoorToHeaven.Units
         private static readonly Dictionary<string, string> Texts = new Dictionary<string, string>
         {
             ["jaffa"] = "Il s'abrite bien : contournez-le ou délogez-le à la grenade. Au contact, il frappe de sa lance : gardez vos distances.",
-            ["zat"] = "Son tir assomme : éliminez-le tôt, et ne laissez pas un soldat seul à sa portée.",
-            ["elite"] = "Son armure absorbe une partie de chaque coup. Concentrez les tirs sur lui, ou usez-la à la grenade.",
+            ["zat"] = "Son tir assomme : éliminez-le tôt, et ne laissez pas un soldat seul à sa portée. Une doublure isolante en protège.",
+            ["elite"] = "Son armure absorbe une partie de chaque coup. Concentrez les tirs sur lui, ou usez-la : grenades, lances, munitions perforantes.",
             ["officier"] = "Visez-le en premier : sa chute retire aux siens leur bonus de visée, et peut les secouer.",
             ["unas"] = "Il doit vous rejoindre pour frapper. Mettez deux soldats en vigilance sur son chemin, et abattez-le avant le contact.",
             ["kull"] = "Le zat ne lui fait rien et son armure est épaisse. Tirez à plusieurs ; le perturbateur est fait pour lui.",
@@ -23,8 +23,8 @@ namespace DoorToHeaven.Units
             ["canon"] = "Restez hors de sa portée, ou venez à côté pour le saboter. Piraté par un Scientifique, il tire pour vous.",
             ["infiltre"] = "Un soldat jaffa ou une balise le sent parmi les villageois. Démasqué, abattez-le vite et de loin : il guérit à chaque tour.",
             ["pretre"] = "Abattez-le en premier : sa mort libère le soldat qu'il contrôle. Secouer ce soldat ou lui tirer dessus au zat le libère aussi. "
-                + "Un Jaffa y est insensible.",
-            ["replicateur"] = "Prenez des armes à balles. Chaque tir qui en détruit un rend le point d'action : commencez par eux, rechargez à temps.",
+                + "Un Jaffa y est insensible, et l'antidote en protège.",
+            ["replicateur"] = "Prenez des armes à balles, à fragmentation si possible. Chaque tir qui en détruit un rend le point d'action : commencez par eux, rechargez à temps.",
             ["mere"] = "Tant qu'elle est debout, l'essaim grandit. Foncez sur elle avant de nettoyer le reste : balles et grenades, pas d'armes à énergie."
         };
 

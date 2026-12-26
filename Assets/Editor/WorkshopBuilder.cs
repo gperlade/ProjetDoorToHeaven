@@ -74,6 +74,26 @@ namespace DoorToHeaven.EditorTools
             GrenadeData veil = GetOrCreate<GrenadeData>(ItemsFolder, "Device_Veil", asset =>
                 asset.ConfigureDevice("Voile de l'Ashrak", FieldDeviceKind.Veil, 0, 1f, 0, 2));
 
+            // --- Munitions spéciales, protections et trousse de secours (étape 120) : portées à la place d'une grenade ---
+            GrenadeData medkit = GetOrCreate<GrenadeData>(ItemsFolder, "Device_Medkit", asset =>
+                asset.ConfigureDevice("Trousse de secours", FieldDeviceKind.Medkit, 0, 1f, 4, 1));
+            GearData piercing = GetOrCreate<GearData>(ItemsFolder, "Gear_PiercingAmmo", asset =>
+                asset.Configure("Munitions perforantes", new SkillModifier(PerkType.ArmorShred, 1)));
+            GearData fragment = GetOrCreate<GearData>(ItemsFolder, "Gear_FragmentAmmo", asset =>
+                asset.Configure("Munitions à fragmentation", new SkillModifier(PerkType.MachineDamage, 2)));
+            GearData antidote = GetOrCreate<GearData>(ItemsFolder, "Gear_NishtaAntidote", asset =>
+                asset.Configure("Antidote au Nish'ta", new SkillModifier(PerkType.ClearMind, 1)));
+            GearData lining = GetOrCreate<GearData>(ItemsFolder, "Gear_InsulatedLining", asset =>
+                asset.Configure("Doublure isolante", new SkillModifier(PerkType.StunProof, 1)));
+            recipes.Add(Recipe("Recipe_PiercingAmmo", piercing, 1, "Un chargeur de balles à noyau de trinium : chaque point arrêté détruit un point d'armure, comme le fait une lance jaffa.",
+                10000, 0, 6, null, 3, "Research_TriniumAmmo"));
+            recipes.Add(Recipe("Recipe_FragmentAmmo", fragment, 1, "La balle éclate dans sa cible. Terrible contre les blocs des Réplicateurs et les canons, sans effet de plus sur les êtres vivants.",
+                12000, 2, 0, null, 3, "Research_NaquadahExplosives"));
+            recipes.Add(Recipe("Recipe_NishtaAntidote", antidote, 1, "Une dose avant le départ, et le gaz des prêtres goa'uld ne peut plus rien contre la volonté du soldat.",
+                10000, 1, 0, null, 3, "Research_GoauldMedicine"));
+            recipes.Add(Recipe("Recipe_InsulatedLining", lining, 1, "Une doublure tissée de trinium qui disperse les décharges : ni zat'nik'tel ni grenade étourdissante ne font perdre connaissance.",
+                10000, 0, 4, null, 3, "Research_Zat"));
+
             // --- Armes ---
             WeaponData zat = Load<WeaponData>(WeaponsFolder, "Weapon_Zat");
             WeaponData assault = GetOrCreate<WeaponData>(WeaponsFolder, "Weapon_NaquadahAssaultRifle", asset =>
@@ -149,7 +169,8 @@ namespace DoorToHeaven.EditorTools
             catalogChanged |= catalog.AddItemIfMissing(magazine, 20000, 0);
             catalogChanged |= catalog.AddItemIfMissing(smoke, 4000, 2);
             catalogChanged |= catalog.AddItemIfMissing(scanner, 8000, 0);
-            foreach (ItemData item in new ItemData[] { plates, naquadahGrenade, stunGrenade, decoy, veil })
+            catalogChanged |= catalog.AddItemIfMissing(medkit, 6000, 1);
+            foreach (ItemData item in new ItemData[] { plates, naquadahGrenade, stunGrenade, decoy, veil, piercing, fragment, antidote, lining })
             {
                 catalogChanged |= catalog.AddItemIfMissing(item, 0, 0);
             }

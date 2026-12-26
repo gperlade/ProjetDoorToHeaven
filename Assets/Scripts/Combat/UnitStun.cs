@@ -35,8 +35,14 @@ namespace DoorToHeaven.Combat
             return target != null && target.TryGetComponent(out UnitStun stun) && stun.IsActive;
         }
 
-        /// <summary>Vrai si ce personnage ne peut pas être assommé (super-soldat, machine).</summary>
+        /// <summary>Vrai si ce personnage ne peut pas être assommé : par nature, ou grâce à une doublure isolante (étape 120).</summary>
         public static bool IsImmune(Unit target)
+        {
+            return IsImmuneByNature(target) || Skills.UnitPerks.Get(target, Skills.PerkType.StunProof) > 0;
+        }
+
+        /// <summary>Super-soldat ou machine.</summary>
+        public static bool IsImmuneByNature(Unit target)
         {
             return target != null && (target.IsVehicle // étape 106
                 || (target.TryGetComponent(out UnitEnemyType type) && type.Data != null && type.Data.ImmuneToStun));

@@ -1,4 +1,5 @@
 using System;
+using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
 using UnityEngine;
 
@@ -119,7 +120,7 @@ namespace DoorToHeaven.Combat
                 {
                     result = result.WithStun(result.Damage, stun);
                     // L'armure encaisse d'abord (destructrice selon l'arme) ; un coup critique l'ignore.
-                    armorHit = DamageRules.ApplyDamage(target, result.Damage, weapon != null && weapon.DestroysArmor, result.IsCritical, shooter);
+                    armorHit = DamageRules.ApplyDamage(target, result.Damage, DestroysArmor(shooter, weapon), result.IsCritical, shooter);
                 }
                 result = result.WithAbsorbed(armorHit);
                 if (armorHit.Absorbed > 0)
@@ -162,7 +163,13 @@ namespace DoorToHeaven.Combat
         private bool IsLucky(int chance) => chance > 0 && random.Range(0, 100) < chance;
 
         /// <summary>Surcharge (étape 100) : ce tir réussi élimine-t-il la cible ? Jamais un chef, un super-soldat ni une machine.</summary>
-        private bool IsExecution(Unit shooter, Unit target, ShotPrediction prediction)
+                /// <summary>Arme destructrice, ou munitions perforantes dans une arme à balles (étape 120).</summary>
+        private static bool DestroysArmor(Unit shooter, WeaponData weapon)
+        {
+            return weapon != null && (weapon.DestroysArmor || (!weapon.IsEnergyWeapon && UnitPerks.Get(shooter, PerkType.ArmorShred) > 0));
+        }
+
+private bool IsExecution(Unit shooter, Unit target, ShotPrediction prediction)
         {
             return !prediction.IsAbsorbed && UnitEnemyType.CanBeExecuted(target) && !UnitEnergyShield.IsUp(target)
                 && IsLucky(UnitWeaponModule.Get(shooter, ModuleEffect.Execute));

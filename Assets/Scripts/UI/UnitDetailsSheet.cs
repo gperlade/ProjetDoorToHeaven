@@ -63,6 +63,8 @@ namespace DoorToHeaven.UI
         /// <summary>Grenades restantes ; -1 si le personnage n'en porte pas.</summary>
         public int Grenades = -1;
         public GrenadeData Grenade;
+        /// <summary>Accessoire porté à la place d'une grenade, avec son effet (étape 120), ou chaîne vide.</summary>
+        public string Gear = string.Empty;
 
         public bool HasAim;
         /// <summary>Visée de base, avant les bonus.</summary>
@@ -154,6 +156,7 @@ namespace DoorToHeaven.UI
             Health = MaxHealth = Armor = MaxArmor = ArmorWear = ActionPoints = MaxActionPoints = Ammo = Magazine = BaseAim = MovementRange = 0;
             Grenades = -1;
             Grenade = null;
+            Gear = string.Empty;
             AimBonuses.Clear();
             Bond = string.Empty;
             Morale = string.Empty;
@@ -320,6 +323,11 @@ namespace DoorToHeaven.UI
             {
                 Specialization = perks.Specialization;
                 TreeSkills.AddRange(perks.SkillNames);
+                Gear = perks.Gear;
+                if (Gear.Length > 0)
+                {
+                    Grenades = -1; // l'accessoire a pris la place de la grenade
+                }
             }
             if (unit.TryGetComponent(out UnitBuffs buffs))
             {

@@ -141,6 +141,10 @@ namespace DoorToHeaven.Combat
             {
                 bonusDamage += weapon.SuperSoldierBonus; // perturbateur (étape 47)
             }
+            if (weapon != null && !weapon.IsEnergyWeapon && UnitEnemyType.IsMachine(target))
+            {
+                bonusDamage += UnitPerks.Get(shooter, PerkType.MachineDamage); // munitions à fragmentation (étape 120)
+            }
             MinDamage = weapon != null ? weapon.MinDamage + bonusDamage : 0;
             MaxDamage = weapon != null ? weapon.MaxDamage + bonusDamage : 0;
             CriticalChance = weapon != null ? Mathf.Clamp(weapon.CriticalChance + bonusCritical, 0, 100) : 0;

@@ -259,7 +259,28 @@ namespace DoorToHeaven.Combat
         /// Lancer complet (à attendre avec yield return) : dépense, vol, explosion. Ne fait rien si c'est impossible.
         /// La case visée doit avoir été vérifiée avant (GrenadeRules.CheckTarget).
         /// </summary>
-        public IEnumerator Throw(Unit thrower, GridPosition target)
+                /// <summary>Trousse de secours (étape 120) : qui soigne, qui est soigné, points de vie rendus.</summary>
+        public event System.Action<Unit, Unit, int> Treated;
+
+        /// <summary>Trousse de secours (étape 120) : soigne ce voisin, ou le soldat lui-même. 1 point d'action, une fois par mission, sans bruit.</summary>
+        public bool TryTreat(Unit soldier, Unit patient)
+        {
+            if (patient == null || !CanThrow(soldier))
+            {
+                return false;
+            }
+            var grenades = soldier.GetComponent<UnitGrenades>();
+            if (grenades.Data.Deploys != FieldDeviceKind.Medkit || !soldier.GetComponent<UnitActionPoints>().TrySpend(ThrowActionCost) || !grenades.TrySpend())
+            {
+                return false;
+            }
+            int healed = MedkitRules.Treat(soldier, patient, grenades.Data.DevicePower);
+            Debug.Log(LogPrefix + $"{soldier.DisplayName} ouvre sa trousse de secours : {patient.DisplayName}, +{healed} point(s) de vie.", this);
+            Treated?.Invoke(soldier, patient, healed);
+            return true;
+        }
+
+public IEnumerator Throw(Unit thrower, GridPosition target)
         {
             if (!CanThrow(thrower))
             {

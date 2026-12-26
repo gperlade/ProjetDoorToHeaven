@@ -90,6 +90,7 @@ namespace DoorToHeaven.UI
             Watch("mission.objective", () => IsPlaying && turns.TurnNumber > 1 && Objective != null && !(Objective is DefenseObjective) && !(Objective is LeaderObjective) && !(Objective is EvacuationObjective));
             Watch("mission.condition", () => IsPlaying && MissionConditions.Current != MissionCondition.None);
             Watch("mission.veil", () => IsPlaying && HasVeil(selection.SelectedUnit));
+            Watch("mission.medkit", () => IsPlaying && HasMedkit(selection.SelectedUnit) && MedkitRules.FindPatient(selection.Units, selection.SelectedUnit) != null);
             Watch("mission.device", () => IsPlaying && turns.TurnNumber > 1 && HasDevice(selection.SelectedUnit));
             Watch("mission.grenade", () => IsPlaying && visibleEnemies > 1 && turns.TurnNumber > 1 && !HasDevice(selection.SelectedUnit) && !HasVeil(selection.SelectedUnit));
             Watch("mission.overwatch", () => IsPlaying && visibleEnemies == 0 && turns.TurnNumber > 1);
@@ -157,7 +158,7 @@ namespace DoorToHeaven.UI
         /// <summary>Le soldat porte un fumigène, un leurre ou une balise (étape 90).</summary>
         private static bool HasDevice(Unit unit)
         {
-            return unit != null && unit.TryGetComponent(out UnitGrenades grenades) && grenades.HasGrenade && grenades.Data.IsDevice && !grenades.Data.IsWorn;
+            return unit != null && unit.TryGetComponent(out UnitGrenades grenades) && grenades.HasGrenade && grenades.Data.IsDevice && !grenades.Data.IsInstant;
         }
 
         /// <summary>Le soldat porte le voile d'un Ashrak (étape 118).</summary>
@@ -167,7 +168,13 @@ namespace DoorToHeaven.UI
         }
 
         /// <summary>Un soldat est sous l'emprise du Nish'ta (étape 119).</summary>
-        private bool HasControlledSoldier()
+                /// <summary>Le soldat porte une trousse de secours encore pleine (étape 120).</summary>
+        private static bool HasMedkit(Unit unit)
+        {
+            return unit != null && unit.TryGetComponent(out UnitGrenades grenades) && grenades.HasGrenade && grenades.Data.Deploys == FieldDeviceKind.Medkit;
+        }
+
+private bool HasControlledSoldier()
         {
             foreach (Unit soldier in awareness.Soldiers)
             {

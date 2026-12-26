@@ -43,6 +43,7 @@ namespace DoorToHeaven.UI
         private int shownGrenades = -1;
         private bool shownChoosing;
         private FieldDeviceKind shownDevice;
+        private Unit shownPatient;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(GrenadeController controller, GameObject panelRoot, Text title, Text details, Text hint,
@@ -58,9 +59,11 @@ namespace DoorToHeaven.UI
         }
 
         /// <summary>Texte du bouton hors visée : « GRENADE (5) ×1 » (public pour les tests).</summary>
-        public static string FormatButtonLabel(int remainingGrenades, FieldDeviceKind device = FieldDeviceKind.None)
+        /// <param name="patient">Trousse de secours (étape 120) : le soldat qu'elle soignerait.</param>
+        public static string FormatButtonLabel(int remainingGrenades, FieldDeviceKind device = FieldDeviceKind.None, string patient = null)
         {
-            return FieldDeviceRules.GetButtonName(device) + " ×" + Mathf.Max(0, remainingGrenades) + ControlsCatalog.Format("\n<size=16>({Tactical/Grenade})</size>");
+            return FieldDeviceRules.GetButtonName(device) + " ×" + Mathf.Max(0, remainingGrenades)
+                + ControlsCatalog.Format("\n<size=16>({Tactical/Grenade})") + (string.IsNullOrEmpty(patient) ? string.Empty : " " + patient) + "</size>";
         }
 
         private void Awake()
@@ -112,14 +115,16 @@ namespace DoorToHeaven.UI
             // Le texte du bouton n'est réécrit que si le nombre de grenades ou la visée change.
             int remaining = grenade.SelectedUnitGrenades;
             FieldDeviceKind device = grenade.Item.Deploys; // étape 90 : FUMIGÈNE, LEURRE, BALISE
-            if (remaining != shownGrenades || grenade.IsChoosing != shownChoosing || device != shownDevice)
+            Unit patient = remaining > 0 ? grenade.Patient : null; // étape 120
+            if (remaining != shownGrenades || grenade.IsChoosing != shownChoosing || device != shownDevice || patient != shownPatient)
             {
+                shownPatient = patient;
                 shownDevice = device;
                 shownGrenades = remaining;
                 shownChoosing = grenade.IsChoosing;
                 if (grenadeButtonText != null)
                 {
-                    grenadeButtonText.text = shownChoosing ? CancelButtonLabel : FormatButtonLabel(remaining, device);
+                    grenadeButtonText.text = shownChoosing ? CancelButtonLabel : FormatButtonLabel(remaining, device, patient != null ? patient.DisplayName : null);
                 }
             }
         }

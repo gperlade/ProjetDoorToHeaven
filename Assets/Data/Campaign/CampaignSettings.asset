@@ -457,6 +457,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8559c4c484f90204b98b9f2977c4f9e0, type: 2}
   - {fileID: 11400000, guid: 9b19982e62942a00f9ebfb58af2163c9, type: 2}
   - {fileID: 11400000, guid: f671e68cc61820119195733f6ddf4c2d, type: 2}
+  - {fileID: 11400000, guid: ebca3055bb03a0854fca0a8d21e4c0a2, type: 2}
+  - {fileID: 11400000, guid: d8eae14900b63195b262a131436457ef, type: 2}
+  - {fileID: 11400000, guid: 5c49e8aaf61efbbb3949e23cb40ee3a0, type: 2}
+  - {fileID: 11400000, guid: 8cff0fe4841a833ff83ea10d15b9d10f, type: 2}
   ancientPowers:
   - {fileID: 11400000, guid: 6e5ba7bd9a3c41ae0866770c9eed57e1, type: 2}
   - {fileID: 11400000, guid: d28175fde71ffb14344962e76c1ee2f0, type: 2}

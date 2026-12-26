@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08d0c2e2616f00e44aa664a00ca94bc2, type: 3}
+  m_Name: Recipe_PiercingAmmo
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.WorkshopRecipe
+  weapon: {fileID: 0}
+  armor: {fileID: 0}
+  item: {fileID: 11400000, guid: e841ab61216f165b866754cd723d141e, type: 2}
+  quantity: 1
+  description: "Un chargeur de balles \xE0 noyau de trinium : chaque point arr\xEAt\xE9 d\xE9truit un point d'armure, comme le fait une lance jaffa."
+  cost: 10000
+  naquadah: 0
+  trinium: 6
+  usedWeapon: {fileID: 0}
+  days: 3
+  requiredResearch:
+  - {fileID: 11400000, guid: da076cf0e48cb564e8a678927b4c04b3, type: 2}

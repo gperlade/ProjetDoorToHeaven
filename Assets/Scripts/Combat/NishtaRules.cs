@@ -34,6 +34,7 @@ namespace DoorToHeaven.Combat
         public static bool CanAffect(Unit soldier)
         {
             return TargetFinder.IsInPlay(soldier) && !soldier.IsVehicle && !soldier.IsCarrying && !UnitNishta.IsImmune(soldier)
+                && UnitPerks.Get(soldier, PerkType.ClearMind) <= 0 // antidote (étape 120)
                 && !(soldier.TryGetComponent(out UnitRank rank) && rank.IsJaffa) && !PassiveRules.TryGetPassive(soldier, PassiveKind.Symbiote, out _);
         }
 

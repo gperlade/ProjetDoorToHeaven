@@ -154,7 +154,8 @@ namespace DoorToHeaven.Combat
             bool isPartner = TryGetComponent(out UnitBond bond) && bond.Partner == fallen;
             EnemyTypeData fallenType = UnitEnemyType.GetData(fallen);
             int chance = MoraleRules.GetChance(settings, Unit.Team, TryGetComponent(out UnitRank rank) ? rank.Rank : 0,
-                fallenType != null && fallenType.AuraAimBonus > 0, isPartner || UnitStun.IsImmune(Unit));
+                fallenType != null && fallenType.AuraAimBonus > 0, isPartner || UnitStun.IsImmuneByNature(Unit)
+                || Skills.UnitPerks.Get(this, Skills.PerkType.ClearMind) > 0); // antidote (étape 120)
             return chance <= 0 ? 0 : Mathf.Clamp(chance + UnitFatigue.GetShakenBonus(this) + UnitTrauma.GetShakenBonus(this), 0, 100); // étapes 86 et 96
         }
 

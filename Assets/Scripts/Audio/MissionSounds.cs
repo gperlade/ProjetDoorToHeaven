@@ -87,6 +87,7 @@ namespace DoorToHeaven.Audio
                 if (on) grenades.ThrowStarted += OnThrowStarted; else grenades.ThrowStarted -= OnThrowStarted;
                 if (on) grenades.Exploded += OnExploded; else grenades.Exploded -= OnExploded;
                 if (on) grenades.DeviceLanded += OnDeviceLanded; else grenades.DeviceLanded -= OnDeviceLanded;
+                if (on) grenades.Treated += OnTreated; else grenades.Treated -= OnTreated;
             }
             if (on) UnitVeil.Switched += OnVeilSwitched; else UnitVeil.Switched -= OnVeilSwitched;
             if (melee != null)
@@ -207,6 +208,8 @@ namespace DoorToHeaven.Audio
         }
 
         private static void OnDeviceLanded(Vector3 point) => SoundPlayer.PlayAt(SoundId.Interact, point); // étape 90 : discret, pas d'explosion
+
+        private static void OnTreated(Unit user, Unit patient, int healed) => SoundPlayer.PlayAt(SoundId.Heal, patient.transform.position); // étape 120
 
         private static void OnStruck(Unit attacker, Unit target, ShotResult result) =>
             SoundPlayer.PlayAt(result.ShieldAbsorbed > 0 ? SoundId.ShieldHit : SoundId.MeleeHit, target.transform.position);

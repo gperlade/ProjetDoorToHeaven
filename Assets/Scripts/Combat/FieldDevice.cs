@@ -20,7 +20,10 @@ namespace DoorToHeaven.Combat
         Scanner = 3,
 
         /// <summary>Voile d'un Ashrak (étape 118) : rien n'est posé, c'est le soldat qui devient invisible (UnitVeil).</summary>
-        Veil = 4
+        Veil = 4,
+
+        /// <summary>Trousse de secours (étape 120) : rien n'est posé, elle soigne le soldat ou un voisin (MedkitRules).</summary>
+        Medkit = 5
     }
 
     /// <summary>Un objet posé sur le terrain, jusqu'à un certain tour (étape 90).</summary>
@@ -112,6 +115,7 @@ namespace DoorToHeaven.Combat
                 case FieldDeviceKind.Decoy: return "LEURRE";
                 case FieldDeviceKind.Scanner: return "BALISE";
                 case FieldDeviceKind.Veil: return "VOILE";
+                case FieldDeviceKind.Medkit: return "TROUSSE";
                 default: return "GRENADE";
             }
         }
@@ -127,6 +131,7 @@ namespace DoorToHeaven.Combat
                 case FieldDeviceKind.Decoy: return $"attire {power} tir{(power > 1 ? "s" : string.Empty)} ennemi{(power > 1 ? "s" : string.Empty)}, {duration}";
                 case FieldDeviceKind.Scanner: return $"montre tout à {radius} cases, {duration}";
                 case FieldDeviceKind.Veil: return $"invisible à plus de {UnitVeil.RevealRadius} cases, {duration}, une fois par mission, réutilisable";
+                case FieldDeviceKind.Medkit: return $"rend {power} PV à lui-même ou à un voisin, une fois par mission, réutilisable";
                 default: return string.Empty;
             }
         }

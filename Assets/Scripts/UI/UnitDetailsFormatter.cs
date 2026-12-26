@@ -173,6 +173,10 @@ namespace DoorToHeaven.UI
                 AppendGrenade(text, sheet.Grenade, sheet.Grenades);
                 hasWeapon = true;
             }
+            if (sheet.Gear.Length > 0)
+            {
+                text.Append(sheet.Gear).Append('\n'); // accessoire (étape 120)
+            }
             if (!hasWeapon)
             {
                 text.Append("aucune\n");
@@ -353,7 +357,7 @@ namespace DoorToHeaven.UI
 
         private static void AppendGrenade(StringBuilder text, GrenadeData grenade, int remaining)
         {
-            if (grenade.IsWorn)
+            if (grenade.IsInstant)
             {
                 text.Append("<b>").Append(grenade.DisplayName).Append("</b> × ").Append(remaining).Append(" : ").Append(grenade.FormatStats()).Append('\n');
                 return;

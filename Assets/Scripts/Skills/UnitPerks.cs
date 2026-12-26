@@ -23,6 +23,12 @@ namespace DoorToHeaven.Skills
         /// <summary>Spécialisation choisie (« Tireur d'élite »), ou chaîne vide.</summary>
         public string Specialization { get; private set; } = string.Empty;
 
+        /// <summary>Accessoire porté à la place d'une grenade, avec son effet (F1, étape 120), ou chaîne vide.</summary>
+        public string Gear { get; private set; } = string.Empty;
+
+        /// <summary>Accessoire porté : seulement son texte, ses effets sont déjà dans Modifiers.</summary>
+        public void SetGear(string description) => Gear = description ?? string.Empty;
+
         /// <summary>Compétences choisies : effets, noms et spécialisation.</summary>
         public void Configure(IReadOnlyList<SkillModifier> perks, IReadOnlyList<string> names, string specialization)
         {

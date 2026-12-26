@@ -197,6 +197,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 117 | Outils d'essai (provisoires) | Fait, à valider |
 | 118 | Voile de l'Ashrak | Fait, à valider |
 | 119 | Prêtre goa'uld et Nish'ta | Fait, à valider |
+| 120 | Munitions spéciales, protections et trousse de secours | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -377,3 +378,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Étape 117 : fenêtre ESSAIS (TEST) à la base et boutons d'essai dans le menu pause des missions, pour voir chaque nouveauté en un clic. |
 | 2026-12-26 | Étape 118 : voile de l'Ashrak, pris sur lui après sa défaite ; un soldat devient invisible 2 tours, une fois par mission. |
 | 2026-12-26 | Étape 119 : prêtre goa'uld, dont le Nish'ta retourne un soldat contre les siens ; on le libère au contact, au zat ou en abattant le prêtre. |
+| 2026-12-26 | Étape 120 : munitions perforantes et à fragmentation, antidote au Nish'ta, doublure isolante et trousse de secours, portés à la place d'une grenade. |

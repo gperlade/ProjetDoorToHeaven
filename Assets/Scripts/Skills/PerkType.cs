@@ -42,7 +42,15 @@ namespace DoorToHeaven.Skills
         /// <summary>Portée en plus (cases) d'une compétence active.</summary>
         SkillRange = 15,
         /// <summary>Tours en plus avant de mourir quand le soldat est à terre.</summary>
-        BleedOut = 16
+        BleedOut = 16,
+        /// <summary>Munitions perforantes (étape 120) : les balles détruisent l'armure, comme une lance jaffa. Armes à balles seulement.</summary>
+        ArmorShred = 17,
+        /// <summary>Munitions à fragmentation (étape 120) : dégâts en plus contre un Réplicateur ou un canon. Armes à balles seulement.</summary>
+        MachineDamage = 18,
+        /// <summary>Antidote (étape 120) : insensible au Nish'ta, et jamais secoué par la chute d'un camarade.</summary>
+        ClearMind = 19,
+        /// <summary>Doublure isolante (étape 120) : ni zat'nik'tel, ni grenade étourdissante, ni onde de choc ne l'assomment.</summary>
+        StunProof = 20
     }
 
     /// <summary>Un effet permanent : type, valeur et, pour les effets « Skill… », la compétence concernée.</summary>

@@ -61,6 +61,7 @@ namespace DoorToHeaven.UI
         private bool bondShown;
         private UnitMorale watchedMorale;
         private bool shakenShown;
+        private TurnFlowHud flow;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(TurnManager turns, UnitSelectionController unitSelection,
@@ -139,6 +140,7 @@ namespace DoorToHeaven.UI
             if (ammoLabel != null && endTurnButton != null && ammoLabel.transform.parent is RectTransform unitPanel)
             {
                 SidearmHud.Create(unitPanel, endTurnButton, selection); // étape 82
+                flow = TurnFlowHud.Create(this, turnManager, selection, endTurnButton); // étape 104
                 SkillHud skillHud = FindAnyObjectByType<SkillHud>();
                 ActionBarFit.Create(skillHud != null ? skillHud.ActionBar : null, unitPanel, (RectTransform)endTurnButton.transform); // étape 91
             }
@@ -151,7 +153,7 @@ namespace DoorToHeaven.UI
             bool inMoveMode = modeState == null || (modeState.Current == TacticalMode.Move && !modeState.ChangedThisFrame);
             if (inMoveMode && endTurnAction != null && endTurnAction.WasPressedThisFrame())
             {
-                turnManager.EndTurn();
+                RequestEndTurn();
             }
 
             // Binôme (étape 64) : la mention suit les déplacements des deux soldats. Secoué (étape 66) : début et fin de l'état.
@@ -168,9 +170,21 @@ namespace DoorToHeaven.UI
             }
         }
 
+        private void RequestEndTurn()
+        {
+            if (flow != null)
+            {
+                flow.RequestEndTurn();
+            }
+            else
+            {
+                turnManager.EndTurn();
+            }
+        }
+
         private void OnEndTurnButtonClicked()
         {
-            turnManager.EndTurn();
+            RequestEndTurn();
 
             // Après un clic, Unity garde le bouton "sélectionné" : la touche Entrée le déclencherait
             // alors une seconde fois (en plus de l'action EndTurn). On le désélectionne donc.

@@ -2367,3 +2367,13 @@ Les toits servaient surtout au joueur. L'ennemi y poste maintenant un guetteur.
 - **Pour l'avoir** : grenade sur le toit, tir depuis un autre toit, ou échelle.
 
 **Réglage** : `CampaignSettings.asset`, « Guetteur sur un toit » : `Lookout Chance`. Hors campagne : `Off Campaign Lookout` sur le constructeur de carte de la scène CombatTest.
+
+## Confort en combat (étape 104, mis en place le 2026-12-26 ; à valider)
+
+Trois habitudes de XCOM, chacune réglable dans **Options > JEU**.
+
+- **Soldat suivant automatique** (activé) : quand le soldat choisi n'a plus de point d'action, la sélection passe au suivant qui peut agir, juste après l'effet de son action. Choisir exprès un soldat épuisé reste possible : la sélection ne repart pas.
+- **Prévenir si un soldat n'a pas joué** (activé) : si un soldat a encore tous ses points, FIN DE TOUR devient rouge et le nomme (« BRAVO N'A PAS JOUÉ »). Un second appui dans les 5 secondes termine le tour.
+- **Fin de tour automatique** (désactivée) : le tour se termine seul quand plus personne ne peut agir.
+- **Le bouton FIN DE TOUR devient doré** quand plus personne ne peut agir.
+- **Tab** saute les soldats qui n'ont plus de point. S'ils sont tous épuisés, il les parcourt comme avant. Un clic sur un soldat ou sur sa vignette marche toujours.

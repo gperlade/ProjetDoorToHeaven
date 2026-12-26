@@ -1426,6 +1426,12 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`MissionMapBuilder`** pose l'ennemi à la hauteur du toit ; la grille trouve son étage toute seule (`TacticalGrid.WorldToGrid`). Sa case de poste (`EnemyGroupMember`) est sur le toit : l'IA l'y garde comme un autre poste.
 - **Tests** : `LookoutTests` (EditMode), `LookoutPlayModeTests` (mode Play).
 
+### Étape 104 : confort en combat
+
+- **`UI/TurnFlowHud`** (créé par `TacticalHud`) : surveille les points du soldat choisi, passe au suivant (`UnitSelectionController.SelectNextReady`), change le bouton FIN DE TOUR et filtre la demande de fin de tour du joueur (`RequestEndTurn`). `TurnManager.EndTurn` n'est pas modifié : les tests et l'IA l'appellent comme avant.
+- **Options** : `autoNextSoldier`, `warnIdleSoldier`, `autoEndTurn` dans `GameOptions`, affichées par `OptionCatalog`.
+- **Tests** : `TurnFlowPlayModeTests`. Les autres tests de mission coupent le passage automatique pour choisir leurs soldats eux-mêmes.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -20,6 +20,12 @@ namespace DoorToHeaven.Core
         // Jeu
         /// <summary>Vitesse au début de chaque mission (1, 2 ou 4).</summary>
         public int combatStartSpeed = 1;
+        /// <summary>Combat (étape 104) : la sélection passe au soldat suivant quand le sien n'a plus de point d'action.</summary>
+        public bool autoNextSoldier = true;
+        /// <summary>Combat : FIN DE TOUR prévient une fois quand un soldat n'a rien fait.</summary>
+        public bool warnIdleSoldier = true;
+        /// <summary>Combat : le tour se termine seul quand plus personne ne peut agir.</summary>
+        public bool autoEndTurn;
         /// <summary>Base : pause quand un chantier se termine ou qu'une recrue arrive.</summary>
         public bool pauseOnProjectDone = true;
         /// <summary>Base : pause quand un soldat est guéri.</summary>

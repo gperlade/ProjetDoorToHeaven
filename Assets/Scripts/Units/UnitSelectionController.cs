@@ -9,7 +9,7 @@ namespace DoorToHeaven.Units
     /// <summary>
     /// Gère le soldat sélectionné. Placé sur l'objet "Squad", parent des soldats.
     /// - Clic gauche sur un soldat : il est sélectionné.
-    /// - Tab : soldat suivant, dans l'ordre des enfants de Squad.
+    /// - Tab : soldat suivant qui peut encore agir, dans l'ordre des enfants de Squad.
     /// - Clic dans le vide : la sélection est gardée.
     ///
     /// À chaque sélection, l'événement SelectionChanged prévient les scripts qui l'écoutent
@@ -83,7 +83,22 @@ namespace DoorToHeaven.Units
             }
         }
 
-        /// <summary>Un soldat éliminé (ou désactivé) ne peut plus être sélectionné.</summary>
+        /// <summary>Soldat suivant qui a encore des points d'action (étape 104) ; si aucun n'en a, simplement le suivant.</summary>
+        public void SelectNextReady()
+        {
+            int currentIndex = SelectedUnit != null ? units.IndexOf(SelectedUnit) : -1;
+            for (int step = 1; step <= units.Count; step++)
+            {
+                Unit candidate = units[(currentIndex + step) % units.Count];
+                if (IsSelectable(candidate) && candidate.TryGetComponent(out UnitActionPoints points) && points.Current > 0)
+                {
+                    Select(candidate);
+                    return;
+                }
+            }
+            SelectNext();
+        }
+
         // Aussi vrai pendant l'image où le lancer (ou la compétence) vient d'être validé : le mode est déjà revenu au déplacement.
         private bool IsChoosingGrenadeTarget => modeState != null
             && (IsClickTargetMode(modeState.Current) || (modeState.ChangedThisFrame && IsClickTargetMode(modeState.Previous)));
@@ -94,6 +109,7 @@ namespace DoorToHeaven.Units
             return mode == TacticalMode.Grenade || mode == TacticalMode.SkillTarget;
         }
 
+        /// <summary>Un soldat éliminé (ou désactivé) ne peut plus être sélectionné.</summary>
         private static bool IsSelectable(Unit unit)
         {
             return unit != null && unit.isActiveAndEnabled && !unit.IsEliminated && !unit.IsDowned && !unit.IsCaptive && !unit.IsEvacuated;
@@ -175,7 +191,7 @@ namespace DoorToHeaven.Units
         {
             if (nextUnitAction.WasPressedThisFrame())
             {
-                SelectNext();
+                SelectNextReady();
             }
 
             // En visée de grenade, le clic gauche lance la grenade : il ne sélectionne pas le soldat visé.

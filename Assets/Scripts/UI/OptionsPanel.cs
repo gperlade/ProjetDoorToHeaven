@@ -37,6 +37,9 @@ namespace DoorToHeaven.UI
         /// <summary>Prévient que la fenêtre vient d'être fermée.</summary>
         public event Action Closed;
 
+        /// <summary>Au-delà, la liste réduit la hauteur des lignes pour tout montrer.</summary>
+        private const int MaxTallRows = 6;
+
         public bool IsOpen => panel != null && panel.activeSelf;
 
         /// <summary>Onglet affiché (pour les tests).</summary>
@@ -117,9 +120,16 @@ namespace DoorToHeaven.UI
                     tabButtons[i].targetGraphic.color = i == (int)tab ? activeTabColor : tabColor;
                 }
             }
+            int shown = 0;
             foreach (OptionRow row in rows)
             {
-                row.gameObject.SetActive(row.Entry.Tab == tab);
+                bool visible = row.Entry.Tab == tab;
+                row.gameObject.SetActive(visible);
+                shown += visible ? 1 : 0;
+            }
+            foreach (OptionRow row in rows)
+            {
+                row.SetCompact(shown > MaxTallRows);
             }
             controlsPage?.gameObject.SetActive(tab == OptionTab.Controls);
             helpPage?.gameObject.SetActive(tab == OptionTab.Help);

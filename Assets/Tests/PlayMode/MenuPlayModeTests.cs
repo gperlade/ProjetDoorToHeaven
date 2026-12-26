@@ -60,13 +60,13 @@ namespace DoorToHeaven.Tests
             Assert.IsTrue(options.IsOpen);
             Assert.AreEqual(OptionTab.Game, options.CurrentTab);
 
-            // Vitesse des missions : ► passe de ×1 à ×2, l'onglet JEU montre 4 réglages.
+            // Vitesse des missions : ► passe de ×1 à ×2, l'onglet JEU montre 9 réglages.
             int visible = 0;
             foreach (OptionRow row in options.Rows)
             {
                 visible += row.gameObject.activeSelf ? 1 : 0;
             }
-            Assert.AreEqual(6, visible);
+            Assert.AreEqual(9, visible);
             options.Rows[0].transform.Find("NextButton").GetComponent<Button>().onClick.Invoke();
             Assert.AreEqual(2, GameOptionsStore.Current.combatStartSpeed);
             Assert.AreEqual("×2", options.Rows[0].transform.Find("Value").GetComponent<Text>().text);

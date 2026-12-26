@@ -181,6 +181,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 101 | Trajet sous surveillance : losange rouge et chance de toucher quand un déplacement déclencherait un tir de réaction ennemi | Fait, à valider |
 | 102 | L'ennemi vise les conteneurs explosifs : au plus un tir par tour, dans les mêmes conditions que sa grenade | Fait, à valider |
 | 103 | Guetteur sur un toit | Fait, à valider |
+| 104 | Confort en combat : soldat suivant, soldat oublié, fin de tour | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -345,3 +346,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Étape 101 : le trajet proposé prévient des tirs de réaction des ennemis repérés en vigilance, comme dans XCOM 2 |
 | 2026-12-26 | Étape 102 : un ennemi peut tirer sur un fût ou un conteneur explosif quand des soldats sont dans la zone, une fois par tour |
 | 2026-12-26 | Étape 103 : une fois sur deux à partir du niveau de menace 2, un garde du site est posté sur un toit plat (LookoutRules). Tests : LookoutTests, LookoutPlayModeTests. |
+| 2026-12-26 | Étape 104 : passage automatique au soldat suivant, avertissement quand un soldat n'a pas joué, fin de tour automatique en option (TurnFlowHud). Les lignes des onglets longs du menu des options se resserrent. Tests : TurnFlowPlayModeTests. |

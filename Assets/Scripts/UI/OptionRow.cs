@@ -37,6 +37,14 @@ namespace DoorToHeaven.UI
             nextButton.onClick.AddListener(() => onStep(this, 1));
         }
 
+        /// <summary>Onglet long : les lignes sont moins hautes, les deux textes se rapprochent des bords pour ne pas se chevaucher.</summary>
+        public void SetCompact(bool compact)
+        {
+            float margin = compact ? 6f : 15f;
+            label.rectTransform.offsetMax = new Vector2(label.rectTransform.offsetMax.x, -margin);
+            help.rectTransform.offsetMin = new Vector2(help.rectTransform.offsetMin.x, margin);
+        }
+
         public void Refresh(GameOptions options)
         {
             value.text = Entry.Format(options);

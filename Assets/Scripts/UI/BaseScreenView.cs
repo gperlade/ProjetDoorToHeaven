@@ -47,6 +47,7 @@ namespace DoorToHeaven.UI
         private string launchText = string.Empty;
         private bool shownUnsavedChanges;
         private AgendaHud agenda;
+        private DirectiveHud directive;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(CampaignSettings campaignSettings, Text date, Text budget, Text baseStats, Text report, Text squad, Text save,
@@ -218,6 +219,15 @@ namespace DoorToHeaven.UI
             launchLabel = launchButton != null ? launchButton.GetComponentInChildren<Text>(true) : null;
             launchText = launchLabel != null ? launchLabel.text : string.Empty;
             AllianceHud.Create(settings, clock, expedition != null ? expedition.OpenButton : null); // étape 83
+            directive = DirectiveHud.Create(settings, clock, expedition != null ? expedition.OpenButton : null); // étape 98
+            if (directive != null)
+            {
+                directive.Changed += Refresh;
+                if (TryGetComponent(out ProjectsHud projects))
+                {
+                    directive.Changed += projects.Refresh; // la directive y est écrite
+                }
+            }
             agenda = AgendaHud.Create(settings, expedition != null ? expedition.OpenButton : null, OpenAgendaItem); // étape 95
             Refresh();
         }
@@ -244,6 +254,9 @@ namespace DoorToHeaven.UI
                     break;
                 case AgendaTarget.Expedition:
                     expedition?.Open();
+                    break;
+                case AgendaTarget.Directive:
+                    directive?.Open();
                     break;
             }
         }

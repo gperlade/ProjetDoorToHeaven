@@ -2275,3 +2275,27 @@ Comme dans la série : deux **plateformes d'anneaux** reliées entre elles, que 
 - **Quand** : 30 % des missions à partir du niveau de menace 2, 60 % à bord d'un vaisseau goa'uld ; jamais en défense, chez les Réplicateurs ou à la première mission. Une carte sans deux places dégagées n'en a pas.
 
 **Réglage** : `CampaignSettings`, « Anneaux de transport sur la carte (étape 97) » : `Ring Chance` (30 ; 0 : jamais).
+
+## Directives du mois (étape 98, mises en place le 2026-12-26 ; à valider)
+
+Comme les ordres de la résistance de XCOM 2 : après chaque bilan mensuel, le commandant choisit une politique parmi trois tirées au hasard. Elle dure jusqu'au bilan suivant.
+
+| Directive | Effet |
+| --- | --- |
+| Priorité à la recherche | laboratoire +30 % |
+| Économie de guerre | atelier +40 % |
+| Renfort médical | soins +40 % |
+| Instruction intensive | expérience +30 % |
+| Audition au Sénat | prochain financement +15 % |
+| Calcul prioritaire | recherche d'adresses +40 % |
+| Équipes de récupération | naquadah et trinium rapportés +40 % |
+| Permissions élargies | 3 jours de repos en moins par mission |
+| Désinformation | l'invasion se prépare 25 % moins vite |
+| Campagne de recrutement | recrues à moitié prix |
+
+- **Gratuite et sans piège** : aucune directive n'a de mauvais côté ; le choix est de renoncer aux deux autres.
+- **Quand** : le premier choix vient avec le premier bilan. La fenêtre s'ouvre une fois les nouvelles lues ; PLUS TARD la ferme, et la liste À FAIRE rappelle qu'un choix attend. Une fois faite, la directive ne change plus jusqu'au bilan suivant.
+- **Variété** : celle du mois précédent n'est pas proposée ; « Priorité à la recherche » et « Économie de guerre » attendent que le laboratoire et l'atelier existent.
+- La directive en vigueur est écrite dans la liste CHANTIERS, et dans le bilan pour l'audition au Sénat.
+
+**Réglage** : `CampaignSettings`, « Directives du mois (étape 98) » : `Enabled`, `Choices`, puis le texte et la valeur de chaque directive.

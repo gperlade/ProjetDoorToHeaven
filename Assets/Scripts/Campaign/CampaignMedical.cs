@@ -59,10 +59,10 @@ namespace DoorToHeaven.Campaign
             soldier.woundPoints += Math.Max(1, missingHealth * rules.HoursPerMissingHealth * rules.NoBedSlowdown * 100 / Math.Max(10, 100 + speedPercent));
         }
 
-        /// <summary>Vitesse des soins en plus ou en moins, en % : recherche (étape 46) et opération ennemie en cours (étape 67).</summary>
+        /// <summary>Vitesse des soins en plus ou en moins, en % : recherche (étape 46), directive (étape 98) et opération ennemie en cours (étape 67).</summary>
         public static int GetHealingSpeed(CampaignState state)
         {
-            int bonus = state?.bonuses != null ? Math.Max(0, state.bonuses.healingSpeed) : 0;
+            int bonus = (state?.bonuses != null ? Math.Max(0, state.bonuses.healingSpeed) : 0) + CampaignDirectives.GetValue(state, DirectiveType.Healing);
             return (100 + bonus) * (100 - CampaignOperations.GetEffects(state).healingLoss) / 100 - 100;
         }
 

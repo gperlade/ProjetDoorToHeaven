@@ -92,12 +92,14 @@ namespace DoorToHeaven.Campaign
             {
                 someoneLost |= report.sentSoldierIds.Contains(id);
             }
+            int leave = CampaignDirectives.GetValue(state, DirectiveType.Rest) * BaseConstruction.HoursPerDay; // étape 98
+            int missionHours = Math.Max(0, rules.MissionHours - leave);
             foreach (int id in report.sentSoldierIds)
             {
                 SoldierRecord soldier = state.FindSoldier(id);
                 if (soldier != null && soldier.IsInService)
                 {
-                    soldier.fatigueHours = Math.Min(rules.MaxHours, soldier.fatigueHours + rules.MissionHours + (someoneLost ? rules.LossHours : 0));
+                    soldier.fatigueHours = Math.Min(rules.MaxHours, soldier.fatigueHours + missionHours + (someoneLost ? rules.LossHours : 0));
                 }
             }
             if (report.captiveOutcome == CaptiveOutcome.Freed)

@@ -330,6 +330,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Vrai quand la campagne est terminée, gagnée ou perdue.</summary>
         public bool IsCampaignOver => campaignLost || campaignWon;
 
+        /// <summary>Directive du mois (étape 98).</summary>
+        public DirectiveState directives = new DirectiveState();
+
         /// <summary>Points et paliers des alliances (étape 83).</summary>
         public AllianceState alliances = new AllianceState();
 

@@ -195,6 +195,7 @@ namespace DoorToHeaven.Campaign
         public static int GetHoursPerAddress(CampaignState state, DiscoveryRules rules)
         {
             int speed = 100 + (state?.bonuses != null ? Math.Max(0, state.bonuses.discoverySpeed) : 0) + GetHelpPercent(state, rules)
+                + CampaignDirectives.GetValue(state, DirectiveType.Discovery) // étape 98
                 - CampaignOperations.GetEffects(state).discoveryLoss; // étape 67
             return Math.Max(1, rules.HoursPerAddress * 100 / Math.Max(10, speed));
         }

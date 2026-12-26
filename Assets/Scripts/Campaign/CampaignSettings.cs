@@ -344,6 +344,9 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("Directives du mois (étape 98) : une politique à choisir après chaque bilan")]
+        [SerializeField] private DirectiveRules directives = new DirectiveRules();
+
         [Header("Alliances (étape 83) : Tok'ra, Jaffas libres, Asgard")]
         [SerializeField] private AllianceRules alliances = new AllianceRules();
 
@@ -836,7 +839,7 @@ namespace DoorToHeaven.Campaign
                     CreateSupportRules(supportSoldiers + difficulty.supportSoldiers), CreateBaseAttackRules(), CreateTradeRules(),
                     CreateExpeditionRules(), CreateCaptivityRules(), CreateBondRules(), CreateDecisionRules(),
                     CreateOperationRules(), CreateTrailRules(), CreateInterrogationRules(), GetAllianceRules(), CreateShipRules(), CreateReplicatorRules(),
-                    new RespiteRules(respiteLossPercent, respiteLevelsPerDisaster, difficulty.respiteLevels, respiteDays), CreateAshrakRules(), CreateAncientRules());
+                    new RespiteRules(respiteLossPercent, respiteLevelsPerDisaster, difficulty.respiteLevels, respiteDays), CreateAshrakRules(), CreateAncientRules(), directives);
             }
         }
 

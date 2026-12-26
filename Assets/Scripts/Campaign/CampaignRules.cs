@@ -152,6 +152,7 @@ namespace DoorToHeaven.Campaign
             CampaignExpedition.Progress(state, hours, story); // étape 59
             CampaignDecisions.Progress(state, hours, story); // étape 65
             CampaignFunding.ProcessMonths(state, funding);
+            CampaignDirectives.Progress(state, story); // étape 98, après le bilan : la directive du mois écoulé y a compté
         }
 
         public static SoldierRecord AddSoldier(CampaignState state, string name, string classId, string nationality = "", string formerGod = "")
@@ -330,7 +331,8 @@ namespace DoorToHeaven.Campaign
                 {
                     CampaignMedical.ApplyWound(soldier, result.missingHealth, medical, CampaignMedical.GetHealingSpeed(state));
                     CampaignProgression.AwardMission(soldier, result, report.victory, progression,
-                        state.bonuses != null ? state.bonuses.experience : 0); // étape 34
+                        (state.bonuses != null ? state.bonuses.experience : 0) // étape 34
+                        + CampaignDirectives.GetValue(state, DirectiveType.Experience)); // étape 98
                 }
             }
             SoldierNicknames.GiveEarned(state, null, report.soldierResults); // étape 61

@@ -1383,6 +1383,14 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **Essai hors campagne** : `Off Campaign Rings` de `MissionMapBuilder`.
 - **Tests** : `RingPadTests` (EditMode), `RingPadPlayModeTests` (mode Play).
 
+### Étape 98 : directives du mois
+
+- **`Campaign/CampaignDirectives`** (logique pure) : `Progress` au changement de mois (après `CampaignFunding.ProcessMonths`, pour que la directive du mois écoulé compte dans le bilan), `Choose`, `GetValue`.
+- **Chaque système demande sa valeur** au moment de son calcul, avec `CampaignDirectives.GetValue(state, type)` : recherche, atelier, soins, expérience, financement, adresses, matériaux, fatigue, invasion, prix des recrues (`CampaignRecruitment.GetCost`). Rien n'est recopié dans `CampaignBonuses`, donc rien n'est à annuler à la fin du mois.
+- **`CampaignState.directives`** : la directive en vigueur, sa valeur (retenue au moment du choix), les propositions. Une sauvegarde d'avant l'étape 98 reçoit son premier choix au bilan suivant.
+- **`UI/DirectiveHud`** : créée au lancement par `BaseScreenView`, ouverte par `FundingReportHud.Closed` ou par la liste À FAIRE. `RuntimeUi.PlaceAtBottom` : bouton placé au bas de sa fenêtre, commun avec `AllianceHud`.
+- **Tests** : `DirectiveTests` (EditMode), `DirectivePlayModeTests` (mode Play).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

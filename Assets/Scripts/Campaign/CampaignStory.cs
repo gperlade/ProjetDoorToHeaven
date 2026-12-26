@@ -85,8 +85,9 @@ namespace DoorToHeaven.Campaign
             CaptivityRules captivity = null, BondRules bonds = null,
             DecisionRules decisions = null, OperationRules operations = null, TrailRules trails = null,
             InterrogationRules interrogation = null, AllianceRules alliances = null, ShipRules ships = null, ReplicatorRules replicators = null,
-            RespiteRules respite = null, AshrakRules ashrak = null, AncientRules ancients = null)
+            RespiteRules respite = null, AshrakRules ashrak = null, AncientRules ancients = null, DirectiveRules directives = null)
         {
+            Directives = directives;
             Ashrak = ashrak;
             Ancients = ancients;
             Respite = respite;
@@ -155,6 +156,8 @@ namespace DoorToHeaven.Campaign
         public AshrakRules Ashrak { get; }
         /// <summary>Gène des Anciens (étape 91 ; null : jamais).</summary>
         public AncientRules Ancients { get; }
+        /// <summary>Directives du mois (étape 98 ; null : aucune).</summary>
+        public DirectiveRules Directives { get; }
         /// <summary>Pistes (étape 74 ; null : aucune).</summary>
         public TrailRules Trails { get; }
         /// <summary>Attaques de la base (étape 56 ; null : aucune).</summary>
@@ -326,7 +329,8 @@ namespace DoorToHeaven.Campaign
                 return;
             }
             int full = rules.HoursPerSegment * rules.SegmentCount;
-            hours = CampaignOperations.ScaleHours(state, hours, 100 + CampaignOperations.GetEffects(state).invasionSpeed); // étape 67
+            hours = CampaignOperations.ScaleHours(state, hours, Math.Max(0, 100 + CampaignOperations.GetEffects(state).invasionSpeed // étape 67
+                - CampaignDirectives.GetValue(state, DirectiveType.Invasion))); // étape 98
             state.invasionPoints = Math.Min(full, state.invasionPoints + hours);
             if (state.invasionPoints >= full)
             {

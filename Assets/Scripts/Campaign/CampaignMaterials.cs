@@ -38,7 +38,8 @@ namespace DoorToHeaven.Campaign
                 report.trinium = 0;
                 return;
             }
-            int bonus = state.bonuses != null ? state.bonuses.recoveredMaterials : 0;
+            int bonus = (state.bonuses != null ? state.bonuses.recoveredMaterials : 0)
+                + CampaignDirectives.GetValue(state, DirectiveType.Materials); // étape 98
             report.naquadah = AddPercent(report.naquadah, bonus);
             report.trinium = AddPercent(report.trinium, bonus);
             state.naquadah += report.naquadah;

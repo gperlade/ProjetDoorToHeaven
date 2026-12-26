@@ -36,13 +36,16 @@ namespace DoorToHeaven.UI
 
         private static CampaignState State => CampaignSession.Current;
 
-        /// <summary>Vrai si aucune fenêtre n'est ouverte : les conseils généraux attendent ce moment.</summary>
         private AgendaHud agenda; // créée au lancement par BaseScreenView (étape 95)
+        private DirectiveHud directive; // idem (étape 98)
 
+        /// <summary>Vrai si aucune fenêtre n'est ouverte : les conseils généraux attendent ce moment.</summary>
         private bool IsAtRest => !gate.IsOpen && !squad.IsOpen && !personnel.IsOpen && !sheet.IsOpen && !technology.IsOpen && !workshop.IsOpen
-            && !trade.IsOpen && !expedition.IsOpen && !story.IsOpen && !IsAllianceOpen && !IsBuilding;
+            && !trade.IsOpen && !expedition.IsOpen && !story.IsOpen && !IsAllianceOpen && !IsDirectiveOpen && !IsBuilding;
 
         private bool IsAllianceOpen => (alliances != null || TryGetComponent(out alliances)) && alliances.IsOpen;
+
+        private bool IsDirectiveOpen => (directive != null || TryGetComponent(out directive)) && directive.IsOpen;
 
         private bool IsBuilding => (buildList != null && buildList.activeSelf)
             || (construction != null && construction.Mode != BaseConstructionController.PlacementMode.None);
@@ -77,6 +80,7 @@ namespace DoorToHeaven.UI
             Watch("base.trade", () => trade.IsOpen);
             Watch("base.expedition", () => expedition.IsOpen);
             Watch("base.alliances", () => IsAllianceOpen);
+            Watch("base.directive", () => IsDirectiveOpen);
             Watch("base.build", () => IsBuilding);
             // Sinon, l'état de la campagne.
             Watch("base.welcome", () => IsAtRest);

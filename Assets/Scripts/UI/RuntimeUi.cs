@@ -27,6 +27,17 @@ namespace DoorToHeaven.UI
             return copy;
         }
 
+        /// <summary>Bouton centré au bas de son parent, avec son action.</summary>
+        public static void PlaceAtBottom(Button button, Vector2 position, Vector2 size, UnityEngine.Events.UnityAction clicked)
+        {
+            var rect = (RectTransform)button.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            button.interactable = true;
+            button.onClick.AddListener(clicked);
+        }
+
         /// <summary>Rectangle de couleur, accroché au point anchor de son parent (0,5 et 0,5 : le milieu).</summary>
         public static RectTransform CreatePanel(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size, Color color)
         {

@@ -84,24 +84,13 @@ namespace DoorToHeaven.UI
                     new Vector2(20f, 14f), new Vector2(-20f, -16f));
                 AllyFaction faction = settings.StoryRules.Alliances.profiles[i].faction;
                 Button test = RuntimeUi.CloneButton(model, column, "AllianceTestButton_" + (i + 1), $"+{TestPoints} POINTS (TEST)");
-                PlaceButton(test, new Vector2(0f, 14f), new Vector2(260f, 48f), () => AddTestPoints(faction));
+                RuntimeUi.PlaceAtBottom(test, new Vector2(0f, 14f), new Vector2(260f, 48f), () => AddTestPoints(faction));
                 test.GetComponentInChildren<Text>(true).fontSize = 20;
                 test.image.color = TestButtonColor;
             }
             Button close = RuntimeUi.CloneButton(model, window, "AllianceCloseButton", "FERMER (Échap)");
-            PlaceButton(close, new Vector2(0f, 20f), new Vector2(320f, 66f), Close);
+            RuntimeUi.PlaceAtBottom(close, new Vector2(0f, 20f), new Vector2(320f, 66f), Close);
             panel.SetActive(false);
-        }
-
-        /// <summary>Bouton centré au bas de son parent.</summary>
-        private static void PlaceButton(Button button, Vector2 position, Vector2 size, UnityEngine.Events.UnityAction clicked)
-        {
-            var rect = (RectTransform)button.transform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0f);
-            rect.anchoredPosition = position;
-            rect.sizeDelta = size;
-            button.interactable = true;
-            button.onClick.AddListener(clicked);
         }
 
         /// <summary>Outil de test : des points tout de suite. Un palier atteint ferme la fenêtre et montre son annonce.</summary>

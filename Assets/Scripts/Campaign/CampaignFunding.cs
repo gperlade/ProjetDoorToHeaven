@@ -67,6 +67,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Opération ennemie qui a réduit le financement (étape 67 ; vide : aucune), et part perdue en %.</summary>
         public string operation = string.Empty;
         public int operationLoss;
+        /// <summary>Part du financement gagnée grâce à la directive du mois, en % (étape 98).</summary>
+        public int directiveBonus;
         public List<UpkeepLine> upkeep = new List<UpkeepLine>();
         public int soldiers;
         public long pay;
@@ -179,6 +181,8 @@ namespace DoorToHeaven.Campaign
                 report.operationLoss = effects.fundingLoss;
                 report.funding = report.funding * Math.Max(0, 100 - effects.fundingLoss) / 100;
             }
+            report.directiveBonus = CampaignDirectives.GetValue(state, DirectiveType.Funding); // étape 98
+            report.funding = report.funding * (100 + report.directiveBonus) / 100;
             report.pay = report.soldiers * rules.SoldierPay;
             AddUpkeep(report, state.facility != null ? state.facility.rooms : null, rules.RoomData);
 
@@ -277,6 +281,10 @@ namespace DoorToHeaven.Campaign
             if (report.operationLoss > 0)
             {
                 builder.Append($"    <color=#FF7F6E>dont −{report.operationLoss} % : opération ennemie « {report.operation} »</color>\n");
+            }
+            if (report.directiveBonus > 0)
+            {
+                builder.Append($"    <color=#8CFF8C>dont +{report.directiveBonus} % : directive du mois</color>\n");
             }
             builder.Append($"Entretien des salles : −{CampaignRules.FormatBudget(report.UpkeepTotal)}\n");
             foreach (UpkeepLine line in report.upkeep)

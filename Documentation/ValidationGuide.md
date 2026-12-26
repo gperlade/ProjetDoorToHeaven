@@ -78,6 +78,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **74** Pistes | Trail Chance / Trail Days | 100 / 0 et 0 | gagner sur G3X-219 (ni l'histoire, ni TEST) donne un indice |
 | **96** Séquelles | CampaignSettings : Trauma Downed Chance et Trauma Wounded Chance | 100 | un soldat blessé garde une séquelle, écrite dans le rapport. Sa fiche a un bouton SOIGNER LA SÉQUELLE (10 000 $, 6 jours dans un lit) ; ensuite il est « Endurci » |
 | **97** Anneaux de transport | CampaignSettings : Ring Chance | 100 | à partir du niveau de menace 2, chaque mission ordinaire a ses deux plateformes |
+| **98** Directives du mois | rien à régler : passer le premier du mois en vitesse ×24 | — | après le bilan mensuel, une fenêtre propose trois politiques. PLUS TARD la referme, et la liste À FAIRE la rappelle. La directive choisie est écrite dans CHANTIERS |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 

@@ -168,6 +168,9 @@ namespace DoorToHeaven.UI
             Base("base.trauma", "SÉQUELLE",
                 "Un soldat revenu gravement blessé peut garder une séquelle : un petit malus, écrit sur sa fiche, avec lequel il peut toujours partir.\n\n"
                 + "Le bouton SOIGNER de sa fiche l'envoie à l'infirmerie. Il en revient endurci : il n'en aura plus."),
+            Base("base.directive", "DIRECTIVE DU MOIS",
+                "Après chaque bilan mensuel, choisissez une politique parmi trois : recherche, soins, financement…\n\n"
+                + "Elle est gratuite et dure jusqu'au bilan suivant. Elle ne sera pas proposée deux mois de suite."),
             Base("base.agenda", "LA LISTE À FAIRE",
                 "À droite, la base rappelle ce qui attend votre décision : promotion, laboratoire à l'arrêt, recrue à engager…\n\n"
                 + "Un clic ouvre la bonne fenêtre. En rouge : une adresse qui disparaît dans moins de trois jours."),

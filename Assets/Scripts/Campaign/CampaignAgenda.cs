@@ -11,7 +11,8 @@ namespace DoorToHeaven.Campaign
         Laboratory,
         Training,
         Workshop,
-        Expedition
+        Expedition,
+        Directive
     }
 
     /// <summary>Une ligne de la liste « À FAIRE ».</summary>
@@ -54,6 +55,10 @@ namespace DoorToHeaven.Campaign
                 return; // base attaquée : il n'y a qu'une chose à faire, et l'écran le dit déjà
             }
             AddDeadlines(state, result);
+            if (CampaignDirectives.IsPending(state))
+            {
+                result.Add(new AgendaItem(AgendaTarget.Directive, "Directive du mois à choisir")); // étape 98
+            }
             AddSoldiers(state, settings, result);
             AddRooms(state, settings, result);
         }

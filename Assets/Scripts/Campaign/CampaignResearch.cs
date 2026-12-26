@@ -156,7 +156,8 @@ namespace DoorToHeaven.Campaign
             {
                 return 0;
             }
-            return rooms * PointsPerHour * (100 + GetHelpPercent(state, branch, rules)) / 100;
+            int directive = branch == ResearchBranch.Laboratory ? CampaignDirectives.GetValue(state, DirectiveType.Research) : 0; // étape 98
+            return rooms * PointsPerHour * (100 + GetHelpPercent(state, branch, rules) + directive) / 100;
         }
 
         /// <summary>Heures restantes au rythme actuel (−1 : arrêté, aucune salle active).</summary>

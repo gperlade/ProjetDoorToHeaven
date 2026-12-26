@@ -216,7 +216,13 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>Peut-on recruter le candidat n° index ? beds : lits des casernes actives.</summary>
-        public static RecruitCheck CheckRecruit(CampaignState state, int index, RecruitmentRules rules, int beds)
+                /// <summary>Prix d'une recrue, réduit par la directive du mois (étape 98).</summary>
+        public static long GetCost(CampaignState state, RecruitmentRules rules)
+        {
+            return rules.Cost * (100 - Math.Min(100, CampaignDirectives.GetValue(state, DirectiveType.Recruitment))) / 100;
+        }
+
+public static RecruitCheck CheckRecruit(CampaignState state, int index, RecruitmentRules rules, int beds)
         {
             if (state?.candidates == null || rules == null || index < 0 || index >= state.candidates.Count)
             {
@@ -226,7 +232,7 @@ namespace DoorToHeaven.Campaign
             {
                 return RecruitCheck.NoFreeBed;
             }
-            if (state.budget < rules.Cost)
+            if (state.budget < GetCost(state, rules))
             {
                 return RecruitCheck.NotEnoughBudget;
             }
@@ -246,7 +252,7 @@ namespace DoorToHeaven.Campaign
             }
             RecruitCandidate candidate = state.candidates[index];
             state.candidates.RemoveAt(index);
-            state.budget -= rules.Cost;
+            state.budget -= GetCost(state, rules);
             AddRecruit(state, candidate, rules.ArrivalHours);
             return RecruitCheck.Ok;
         }
@@ -434,7 +440,7 @@ namespace DoorToHeaven.Campaign
         public static string FormatRecruitmentInfo(CampaignState state, RecruitmentRules rules)
         {
             var builder = new StringBuilder();
-            builder.Append($"Prix d'une recrue : {CampaignRules.FormatBudget(rules.Cost)}");
+            builder.Append($"Prix d'une recrue : {CampaignRules.FormatBudget(GetCost(state, rules))}");
             builder.Append(rules.ArrivalHours > 0
                 ? $" — arrivée à la base en {BaseManagement.BaseConstruction.FormatDuration(rules.ArrivalHours)}"
                 : " — arrivée immédiate");

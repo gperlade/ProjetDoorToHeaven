@@ -41,6 +41,11 @@ namespace DoorToHeaven.Maps
 
         public DoorToHeaven.Objectives.CacheSettings Caches => caches;
 
+        [Header("Réplicateurs (étape 85) : ils remplacent tous les ennemis d'un monde envahi")]
+        [SerializeField] private InfestationSettings infestation = new InfestationSettings();
+
+        public InfestationSettings Infestation => infestation;
+
         public IReadOnlyList<Group> Groups => groups;
 
         /// <summary>Réglages appliqués par les outils d'éditeur.</summary>

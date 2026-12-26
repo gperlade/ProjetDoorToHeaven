@@ -46,7 +46,10 @@ namespace DoorToHeaven.Campaign
         /// <summary>Un palier d'alliance est atteint, ou un allié nous aide (étape 83 ; detail : titre, puis texte).</summary>
         Alliance = 20,
         /// <summary>Un vaisseau goa'uld peut être abordé (étape 84 ; detail : son adresse).</summary>
-        ShipSighted = 21
+        ShipSighted = 21,
+        /// <summary>Réplicateurs (étape 85) : un monde est envahi (detail : son adresse), puis abandonné (chapter : taille de l'essaim).</summary>
+        ReplicatorsFound = 22,
+        ReplicatorsSpread = 23
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -77,8 +80,9 @@ namespace DoorToHeaven.Campaign
             BaseAttackRules baseAttack = null, TradeRules trade = null, ExpeditionRules expedition = null,
             CaptivityRules captivity = null, BondRules bonds = null,
             DecisionRules decisions = null, OperationRules operations = null, TrailRules trails = null,
-            InterrogationRules interrogation = null, AllianceRules alliances = null, ShipRules ships = null)
+            InterrogationRules interrogation = null, AllianceRules alliances = null, ShipRules ships = null, ReplicatorRules replicators = null)
         {
+            Replicators = replicators;
             Ships = ships;
             Alliances = alliances;
             Interrogation = interrogation;
@@ -135,6 +139,8 @@ namespace DoorToHeaven.Campaign
         public AllianceRules Alliances { get; }
         /// <summary>Vaisseaux goa'uld à aborder (étape 84 ; null : aucun).</summary>
         public ShipRules Ships { get; }
+        /// <summary>Mondes envahis par les Réplicateurs (étape 85 ; null : aucun).</summary>
+        public ReplicatorRules Replicators { get; }
         /// <summary>Pistes (étape 74 ; null : aucune).</summary>
         public TrailRules Trails { get; }
         /// <summary>Attaques de la base (étape 56 ; null : aucune).</summary>
@@ -230,7 +236,7 @@ namespace DoorToHeaven.Campaign
                 CompleteChapter(state, rules);
                 CompleteResearchChapters(state, rules);
             }
-            else if (report.missionType == MissionType.Sabotage)
+            else if (report.missionType == MissionType.Sabotage && !report.infested) // étape 85 : rien à voir avec la flotte de Montu
             {
                 ReduceInvasion(state, rules, rules.SabotageReduction);
             }

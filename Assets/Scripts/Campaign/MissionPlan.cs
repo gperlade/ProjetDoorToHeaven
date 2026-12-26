@@ -50,6 +50,10 @@ namespace DoorToHeaven.Campaign
         /// <summary>Un soldat à terre qui va mourir est ramené à la base, une fois (Asgard).</summary>
         public bool emergencyBeam;
 
+        // Étape 85 : monde envahi par les Réplicateurs, et taille de l'essaim (InfestationRules).
+        public bool infested;
+        public int swarm;
+
         // Étape 52 : effets de la difficulté de la campagne sur les ennemis (0 : aucun).
         public int enemyAimBonus;
         public int enemyHealthBonus;
@@ -60,8 +64,11 @@ namespace DoorToHeaven.Campaign
         /// <summary>La mission se passe à bord d'un vaisseau goa'uld (étape 84) : ni planeur, ni nuit, un plan de salles.</summary>
         public bool IsInsideShip => environmentId == EnvironmentChoice.Ship;
 
-        /// <summary>Site imposé à la carte : le vaisseau, sinon celui de l'histoire (None : tiré d'après la graine).</summary>
-        public SiteKind ImposedSite => IsInsideShip ? SiteKind.GoauldShip : site;
+        /// <summary>
+        /// Site imposé à la carte : le vaisseau, sinon celui de l'histoire, sinon un village ou des ruines pour les Réplicateurs
+        /// (None : tiré d'après la graine).
+        /// </summary>
+        public SiteKind ImposedSite => IsInsideShip ? SiteKind.GoauldShip : infested && site == SiteKind.None ? InfestationRules.GetSite(seed) : site;
 
         public MissionPlan Clone() => (MissionPlan)MemberwiseClone();
     }
@@ -105,6 +112,7 @@ namespace DoorToHeaven.Campaign
             CampaignCaptivity.PreparePlan(state, destination, plan); // étape 63
             CampaignTrails.PreparePlan(state, destination, plan); // étape 74
             CampaignStory.PreparePlan(state, settings != null ? settings.StoryRules : null, destination, plan);
+            CampaignReplicators.PreparePlan(state, destination, plan); // étape 85
             CampaignAlliances.PreparePlan(state, settings != null ? settings.StoryRules : null, plan); // étape 83
             return plan;
         }
@@ -117,10 +125,12 @@ namespace DoorToHeaven.Campaign
             EnvironmentChoice choice = testMap ? EnvironmentChoice.Default
                 : insideBase ? new EnvironmentChoice(EnvironmentChoice.Base, TerrainVariant.Standard, LiquidKind.None, false)
                 : EnvironmentResolver.Resolve(description);
+            bool infested = !testMap && !insideBase && InfestationRules.IsInfested(description); // étape 85
             return new MissionPlan
             {
                 seed = planSeed,
-                type = testMap ? MissionType.Elimination : type, // la carte de test n'a ni porte ni objectif
+                infested = infested,
+                type = testMap ? MissionType.Elimination : infested ? InfestationRules.GetMission(type) : type, // la carte de test n'a ni porte ni objectif
                 environmentId = choice.EnvironmentId,
                 testMap = testMap,
                 terrain = choice.Terrain,

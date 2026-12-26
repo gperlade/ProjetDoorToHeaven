@@ -413,6 +413,31 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("Réplicateurs (étape 85)")]
+        [Tooltip("De temps en temps, un monde est envahi par les Réplicateurs ; s'il est abandonné, l'essaim grandit.")]
+        [SerializeField] private bool replicatorWorlds = true;
+        [Tooltip("Premier monde envahi : entre X et Y jours après le début de la campagne.")]
+        [SerializeField] private Vector2Int firstReplicatorDays = new Vector2Int(48, 58);
+        [Tooltip("Mondes suivants : entre X et Y jours après la fin du précédent.")]
+        [SerializeField] private Vector2Int replicatorDays = new Vector2Int(34, 48);
+        [Tooltip("Jours de moins avant le monde suivant, par taille d'essaim (0 à 3).")]
+        [SerializeField, Range(0, 12)] private int replicatorDaysPerSwarm = 6;
+        [Tooltip("Jours pour intervenir.")]
+        [SerializeField, Range(1, 30)] private int replicatorStayDays = 12;
+        [Tooltip("Monde nettoyé : trinium tiré des blocs.")]
+        [SerializeField, Min(0)] private int replicatorTrinium = 10;
+        [Tooltip("Chances sur 100 que l'essaim soit à bord d'un vaisseau à la dérive au lieu d'une planète.")]
+        [SerializeField, Range(0, 100)] private int replicatorShipChance = 35;
+
+        private ReplicatorRules CreateReplicatorRules()
+        {
+            return !replicatorWorlds ? null : new ReplicatorRules
+            {
+                FirstMinDays = firstReplicatorDays.x, FirstMaxDays = firstReplicatorDays.y, MinDays = replicatorDays.x, MaxDays = replicatorDays.y,
+                DaysPerSwarm = replicatorDaysPerSwarm, StayDays = replicatorStayDays, Trinium = replicatorTrinium, ShipChance = replicatorShipChance
+            };
+        }
+
         [Header("Comptoir d'échange (étape 58) : vendre les surplus, acheter ce que la Terre ne vend pas")]
         [Tooltip("Le comptoir existe.")]
         [SerializeField] private bool tradePost = true;
@@ -550,6 +575,11 @@ namespace DoorToHeaven.Campaign
         {
             if (enemyForces != null)
             {
+                Units.EnemyTypeData machine = enemyForces.Infestation.Find(key); // étape 85
+                if (machine != null)
+                {
+                    return machine.DisplayName;
+                }
                 foreach (Maps.EnemyForceData.Group group in enemyForces.Groups)
                 {
                     foreach (Units.EnemyTypeData member in group.members)
@@ -687,7 +717,7 @@ namespace DoorToHeaven.Campaign
                     invasionSegments, invasionCountdownDays, sabotageInvasionReduction, storyEpilogue, CreateDistressRules(),
                     CreateSupportRules(supportSoldiers + difficulty.supportSoldiers), CreateBaseAttackRules(), CreateTradeRules(),
                     CreateExpeditionRules(), CreateCaptivityRules(), CreateBondRules(), CreateDecisionRules(),
-                    CreateOperationRules(), CreateTrailRules(), CreateInterrogationRules(), GetAllianceRules(), CreateShipRules());
+                    CreateOperationRules(), CreateTrailRules(), CreateInterrogationRules(), GetAllianceRules(), CreateShipRules(), CreateReplicatorRules());
             }
         }
 
@@ -849,6 +879,7 @@ namespace DoorToHeaven.Campaign
                 result.Insert(0, story);
             }
             CampaignShips.AddDestinations(state, result); // étape 84
+            CampaignReplicators.AddDestinations(state, result); // étape 85
             CampaignOperations.AddDestinations(state, result); // étape 67
             CampaignCaptivity.AddDestinations(state, result); // étape 63
             if (CampaignDistress.GetDestination(state) is IGateDestination distress)

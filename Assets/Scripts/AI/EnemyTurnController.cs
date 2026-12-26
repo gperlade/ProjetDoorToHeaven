@@ -65,6 +65,9 @@ namespace DoorToHeaven.AI
         /// <summary>Prévient qu'une sentinelle vient d'alerter tous les groupes (étape 41).</summary>
         public event System.Action RadioAlertAnnounced;
 
+        /// <summary>Tout l'essaim de Réplicateurs vient d'être prévenu (étape 85).</summary>
+        public event System.Action SwarmAlertAnnounced;
+
         /// <summary>Prévient qu'un ennemi va frapper au corps à corps (attaquant, cible, nom de l'attaque), juste avant le coup.</summary>
         public event System.Action<Unit, Unit, string> MeleeAnnounced;
 
@@ -214,9 +217,10 @@ namespace DoorToHeaven.AI
         {
             awareness.CheckForVisibleSoldiers();
             // Étape 41 : alerte radio, renforts, puis patrouilles au repos.
-            if ((awareness.ProcessCalls() & EnemyCalls.Radio) != 0)
+            EnemyCalls calls = awareness.ProcessCalls();
+            if ((calls & (EnemyCalls.Radio | EnemyCalls.Swarm)) != 0)
             {
-                RadioAlertAnnounced?.Invoke();
+                ((calls & EnemyCalls.Radio) != 0 ? RadioAlertAnnounced : SwarmAlertAnnounced)?.Invoke();
                 yield return GameSpeedRules.WaitAfterAnnouncement(behavior.DelayAfterAnnouncement);
             }
             // Étape 43 : anneaux de transport (avertissement ou arrivée d'une vague).
@@ -1119,6 +1123,9 @@ namespace DoorToHeaven.AI
             yield return new WaitForSeconds(behavior.DelayAfterShot);
         }
 
+        /// <summary>Les ennemis d'un essaim sont nombreux : la caméra s'attarde moins sur chacun.</summary>
+        private const float SwarmDelayFactor = 0.35f;
+
         /// <summary>
         /// Tour d'un ennemi sans arme à distance (Unas) : il frappe un soldat au contact ; sinon il fonce vers une case au
         /// contact d'un soldat connu (déplacement de 1 point pour frapper ensuite, sinon sprint) ; sinon il se rapproche
@@ -1128,6 +1135,7 @@ namespace DoorToHeaven.AI
         {
             holdsPost = awareness.TryGetPost(enemy, out postCell);
             bool cameraOnEnemy = false;
+            bool swarm = UnitEnemyType.IsSwarm(enemy); // Réplicateurs (étape 85) : un seul coup par tour, et des gestes plus rapides
             for (int step = 0; step < 4; step++)
             {
                 if (!IsEnemyPhase || !TargetFinder.IsInPlay(enemy) || points.Current <= 0)
@@ -1141,7 +1149,7 @@ namespace DoorToHeaven.AI
                 {
                     cameraOnEnemy = true;
                     cameraController?.FocusOn(enemy.transform.position);
-                    yield return new WaitForSeconds(behavior.DelayAfterFocus);
+                    yield return new WaitForSeconds(behavior.DelayAfterFocus * (swarm ? SwarmDelayFactor : 1f));
                     if (!IsEnemyPhase)
                     {
                         yield break;
@@ -1153,8 +1161,9 @@ namespace DoorToHeaven.AI
                 {
                     vision?.Reveal(enemy);
                     yield return StrikeInMelee(enemy, points, target);
-                    if (!lastStrikeSucceeded)
+                    if (!lastStrikeSucceeded || swarm)
                     {
+                        points.SpendAll();
                         yield break;
                     }
                     continue;

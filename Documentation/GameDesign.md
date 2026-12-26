@@ -2051,3 +2051,28 @@ Comme les ovnis posés de XCOM, un vaisseau de la flotte de Montu s'arrête de t
 **Dernier chapitre** : Montu ne se cache plus dans une forteresse. Le combat final a lieu à bord de son vaisseau amiral, comme le vaisseau-temple de XCOM. Pour revenir en arrière : `Destination_G8Z-711.asset` (description) et `Chapter_7_Montu.asset` (texte, site).
 
 **Réglages** : `Assets/Data/Campaign/CampaignSettings.asset`, partie « Vaisseaux goa'uld à aborder ».
+
+## Réplicateurs (étape 85, mis en place le 2026-12-26 ; à valider)
+
+Une troisième force, ennemie de tout le monde : des araignées faites de petits blocs de métal, qui démontent les machines pour en fabriquer d'autres comme elles. C'est l'équivalent des « Perdus » de XCOM 2 : un ennemi qui change les règles d'une mission entière.
+
+**En combat**
+- Pas un seul Goa'uld sur ces cartes : une **Mère** garde le site, et de petits groupes courent sur le terrain.
+- **Aucune arme à énergie ne leur fait de mal** (lances, zat'nik'tels, disrupteur). La fenêtre de visée le dit et rappelle la touche pour changer d'arme. Les balles, les grenades, les charges et les coups fonctionnent.
+- Un petit Réplicateur est fragile (4 points de vie). **En détruire un d'un tir rend le point d'action** : un soldat bien placé peut en abattre plusieurs de suite, jusqu'au premier raté ou au chargeur vide.
+- Ils courent vite (10 cases) et frappent au contact, une fois par tour chacun (2 à 3 dégâts). Ils ne tirent pas : s'éloigner vaut mieux que se couvrir.
+- **Pensée commune** : si un groupe a repéré l'escouade et qu'il en reste un debout à la fin du tour, tout l'essaim sait où elle est. Un groupe entièrement détruit dans le tour n'a pas le temps de prévenir.
+- La **Mère** (16 points de vie) assemble deux ou trois petits de plus tous les deux tours, dès que l'alerte est donnée et tant qu'elle est debout. La détruire arrête tout, même une série déjà commencée.
+- Une Mère ou un Réplicateur ne s'assomme pas et ne se capture pas. Deux petits comptent pour un ennemi éliminé dans l'expérience.
+
+**Dans la campagne**
+- Vers le jour 48 à 58, les Asgard signalent un premier monde envahi (parfois un ha'tak à la dérive). Il reste **12 jours** pour intervenir, mission d'élimination ou de sabotage. Un autre monde suit environ 34 à 48 jours plus tard.
+- **Monde nettoyé** : 10 trinium de plus, trois points de confiance des Asgard, et l'essaim diminue d'un niveau.
+- **Monde abandonné** : l'essaim gagne un niveau (de 0 à 3). Les groupes et les séries sont plus grands, et le monde suivant arrive plus tôt.
+- Une mission ratée n'est pas perdue : l'adresse reste jusqu'à la fin des 12 jours.
+
+**Réglages** : fichier CampaignSettings, partie « Réplicateurs (étape 85) » ; fiches EnemyType_Replicateur et EnemyType_Mere ; tailles de l'essaim dans InfestationRules.
+
+**Difficulté mesurée** (joueur automatique, 20 parties par ligne) : 10 victoires sur 20 à la menace 3 et 13 sur 20 à la menace 5, contre 11 et 4 sur 20 pour une mission ordinaire. À la menace 6 : 7 sur 20.
+
+**Limites** : le corps est provisoire (des blocs assemblés par le code, en attendant de vrais modèles). Les Réplicateurs n'attaquent pas encore la base et n'affrontent pas les Goa'uld sur une même carte.

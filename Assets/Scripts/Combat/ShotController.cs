@@ -27,6 +27,9 @@ namespace DoorToHeaven.Combat
         /// <summary>Prévient qu'un tir vient d'être résolu (tireur, cible, résultat).</summary>
         public event Action<Unit, Unit, ShotResult> ShotResolved;
 
+        /// <summary>Étape 85 : un petit Réplicateur détruit d'un tir a rendu son point d'action au tireur.</summary>
+        public event Action<Unit> ShotChained;
+
         /// <summary>État des dés, enregistré avec la mission (étape 55).</summary>
         internal uint RandomState
         {
@@ -65,7 +68,8 @@ namespace DoorToHeaven.Combat
 
             // Le tir coûte 1 point d'action. Sans point, le tir est refusé par sécurité
             // (le mode visée et l'intelligence artificielle vérifient déjà qu'il en reste un).
-            if (spendActionPoint && shooter.TryGetComponent(out UnitActionPoints points) && !points.TrySpend(ShotActionCost))
+            shooter.TryGetComponent(out UnitActionPoints points);
+            if (spendActionPoint && points != null && !points.TrySpend(ShotActionCost))
             {
                 Debug.LogWarning(LogPrefix + $"{shooter.DisplayName} n'a plus de point d'action : tir annulé.", this);
                 return false;
@@ -89,7 +93,12 @@ namespace DoorToHeaven.Combat
                 StunOutcome stun = StunRules.Resolve(weapon != null && weapon.StunsTarget, true, UnitEnergyShield.IsUp(target),
                     UnitStun.IsStunned(target), UnitStun.IsImmune(target));
                 ArmorHit armorHit;
-                if (stun == StunOutcome.Neutralized && target.TryGetComponent(out Health targetHealth))
+                if (prediction.IsAbsorbed)
+                {
+                    // Étape 85 : un Réplicateur absorbe les armes à énergie (« Absorbé »).
+                    armorHit = new ArmorHit(0, result.Damage, UnitArmor.GetCurrent(target), 0);
+                }
+                else if (stun == StunOutcome.Neutralized && target.TryGetComponent(out Health targetHealth))
                 {
                     // Neutralisé : tous ses points de vie, sans armure (soldat à terre, ennemi éliminé).
                     int lethal = Mathf.Max(1, targetHealth.Current);
@@ -117,6 +126,11 @@ namespace DoorToHeaven.Combat
                 }
             }
 
+            if (spendActionPoint && target.IsEliminated && UnitEnemyType.IsSwarm(target) && points != null && points.Restore(ShotActionCost) > 0)
+            {
+                Debug.Log(LogPrefix + $"{shooter.DisplayName} enchaîne : son point d'action lui est rendu.", this);
+                ShotChained?.Invoke(shooter);
+            }
             ShotResolved?.Invoke(shooter, target, result);
             if (!result.IsHit)
             {

@@ -31,8 +31,12 @@ namespace DoorToHeaven.UI
             iconTemplate = template;
         }
 
+        /// <summary>Le carré d'une icône n'a de place que pour deux lettres.</summary>
+        private const int MaxLetters = 2;
+
         /// <summary>
         /// Lettre de la cible (public pour les tests) : dernier mot du nom en majuscules (« Garde A » donne « A »),
+        /// les deux premières lettres du nom quand il n'a pas de lettre (« Mère des Réplicateurs » donne « MÈ »),
         /// « ? » sans nom.
         /// </summary>
         public static string FormatTargetLetter(string unitName)
@@ -43,7 +47,12 @@ namespace DoorToHeaven.UI
             }
             string trimmed = unitName.Trim();
             int lastSpace = trimmed.LastIndexOf(' ');
-            return trimmed.Substring(lastSpace + 1).ToUpperInvariant();
+            string lastWord = trimmed.Substring(lastSpace + 1);
+            if (lastWord.Length > MaxLetters)
+            {
+                lastWord = trimmed.Substring(0, MaxLetters);
+            }
+            return lastWord.ToUpperInvariant();
         }
 
         /// <summary>

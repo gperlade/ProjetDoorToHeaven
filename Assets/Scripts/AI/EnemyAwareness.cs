@@ -85,6 +85,17 @@ namespace DoorToHeaven.AI
             concealmentAllowed = allowed;
         }
 
+        private bool sharedMind;
+
+        /// <summary>
+        /// Étape 85 : les Réplicateurs pensent ensemble. Dès qu'un groupe est en alerte, tous les autres le sont à la phase ennemie suivante,
+        /// et ce que voit l'un, les autres le savent. Réglé par la carte au lancement.
+        /// </summary>
+        public void SetSharedMind(bool shared)
+        {
+            sharedMind = shared;
+        }
+
         /// <summary>
         /// Vrai tant que l'escouade est dissimulée (étape 79) : aucun groupe n'est en alerte. Rien à sauvegarder de plus que l'alerte.
         /// </summary>
@@ -384,6 +395,7 @@ namespace DoorToHeaven.AI
         /// - une sentinelle en alerte, encore en jeu et pas assommée, prévient tous les groupes (une seule fois) ;
         /// - les renforts se mettent en route si un autre groupe était déjà en alerte ;
         /// - les derniers ennemis, si plus aucun n'est en alerte, cherchent l'escouade.
+        /// - chez les Réplicateurs (SetSharedMind), tous les groupes sont prévenus dès le premier repérage.
         /// Un groupe prévenu connaît les mêmes positions de soldats que celui qui l'appelle.
         /// </summary>
         public EnemyCalls ProcessCalls()
@@ -404,6 +416,27 @@ namespace DoorToHeaven.AI
                         AlertGroup(group, $"Alerte radio du groupe {caller.Id}", AlertCause.Called);
                         ShareMemory(caller, group);
                         calls |= EnemyCalls.Radio;
+                    }
+                }
+            }
+            // Un groupe entièrement détruit avant la fin du tour n'a pas eu le temps de prévenir les autres.
+            List<GroupState> thinking = sharedMind ? alertedBefore.FindAll(group => group.Members.Exists(CanCall)) : null;
+            if (thinking != null && thinking.Count > 0)
+            {
+                foreach (GroupState group in groups)
+                {
+                    bool isCalled = !group.IsAlerted && group.Members.Exists(TargetFinder.IsInPlay);
+                    if (isCalled)
+                    {
+                        AlertGroup(group, "Pensée commune de l'essaim", AlertCause.Called);
+                        calls |= EnemyCalls.Swarm;
+                    }
+                    if (group.IsAlerted)
+                    {
+                        foreach (GroupState source in thinking)
+                        {
+                            ShareMemory(source, group);
+                        }
                     }
                 }
             }

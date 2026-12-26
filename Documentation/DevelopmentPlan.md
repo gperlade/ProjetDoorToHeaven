@@ -162,6 +162,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 82 | Seconde arme (arme de poing, zat'nik'tel) | Fait, à valider |
 | 83 | Alliances (Tok'ra, Jaffas libres, Asgard) | Fait, à valider |
 | 84 | Abordage d'un ha'tak, combat final à bord du vaisseau amiral | Fait, à valider |
+| 85 | Réplicateurs : essaim fragile et immunisé contre l'énergie, Mère à détruire, pensée commune, mondes envahis dans la campagne | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -307,3 +308,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Étape 82 : chaque soldat porte une seconde arme (arme de poing, ou zat'nik'tel de l'atelier), prise en main gratuitement avec la touche X ; un seul chargeur par mission |
 | 2026-12-26 | Étape 83 : trois peuples nous aident selon nos actes (paliers, guerrier allié, gardes signalés, rayon des Asgard), fenêtre ALLIANCES |
 | 2026-12-26 | Étape 84 : abordage d'un ha'tak (carte intérieure, occasion de quelques jours), combat final contre Montu à bord de son vaisseau amiral |
+| 2026-12-26 | Réplicateurs, étape 85 (les « Perdus » de XCOM 2) : mondes envahis signalés par les Asgard, armes à énergie sans effet, point d'action rendu à chaque petit détruit, Mère qui en fabrique d'autres ; 734 tests automatiques et 98 tests en mode Play |

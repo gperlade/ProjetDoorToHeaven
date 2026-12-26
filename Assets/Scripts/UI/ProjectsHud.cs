@@ -190,6 +190,7 @@ namespace DoorToHeaven.UI
                 AddLines(CampaignCaptivity.FormatProgressLines(state)); // étape 63
                 AddLines(CampaignOperations.FormatProgressLine(state)); // étape 67
                 AddLines(CampaignShips.FormatProgressLine(state)); // étape 84
+                AddLines(CampaignReplicators.FormatProgressLine(state)); // étape 85
                 AddLines(CampaignExpedition.FormatProgressLine(state)); // étape 59
                 AddLines(CampaignTrails.FormatProgressLine(state)); // étape 74
                 AddLines(settings != null ? CampaignInterrogation.FormatProgressLine(state, settings.StoryRules, settings.TechnologyRules) : string.Empty); // étape 80

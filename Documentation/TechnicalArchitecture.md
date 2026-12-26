@@ -1266,6 +1266,17 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - La base et le vaisseau ont maintenant l'ambiance sonore de l'intérieur et des pas sur un sol dur (avant : les oiseaux de la forêt).
 - Tests : `ShipTests` (EditMode, 120 vaisseaux vérifiés), `ShipPlayModeTests` (PlayMode).
 
+### Étape 85 : Réplicateurs
+
+- **`Maps/InfestationRules`** (logique pure) : groupes, copies et séries selon la menace et la taille de l'essaim. `IsInfested(description)` reconnaît le mot « réplicateur » dans la description d'une adresse, ce qui permet aussi de lancer une mission d'essai hors campagne.
+- **`InfestationSettings`** : les deux fiches sont rangées dans `EnemyForces.asset`, que la scène connaît déjà. Aucune scène n'est à reconstruire.
+- **`EnemyTypeData`** : `immuneToEnergy`, `swarm` (un coup par tour, point rendu), `blockBody` (corps de blocs). `WeaponData.IsEnergyWeapon` dit si une arme est absorbée, `ShotPrediction.IsAbsorbed` l'annonce, `ShotController` l'applique et émet `ShotChained` quand un point est rendu.
+- **`EnemyAwareness.SetSharedMind`** : pensée commune. `ProcessCalls` renvoie `EnemyCalls.Swarm`, annoncé par `EnemyTurnController.SwarmAlertAnnounced`.
+- **`ReinforcementController.SetSpawner(mother)`** : les séries apparaissent à côté de la Mère et s'arrêtent à sa destruction. Les copies sont des ennemis en réserve, comme les renforts par anneaux : la sauvegarde en cours de mission n'a rien de plus à retenir.
+- **`Units/ReplicatorView`** : corps provisoire construit au lancement. L'objet du modèle humain est désactivé, et non ses rendus, car `UnitVisibility` les rallume.
+- **`Campaign/CampaignReplicators`** : `ReplicatorThreat` (dans `CampaignState.replicators`), `ReplicatorRules`, puis `Progress` (temps qui passe) et `ApplyMission` (retour de mission). Nouvelles : `ReplicatorsFound = 22`, `ReplicatorsSpread = 23`.
+- **Tests** : `ReplicatorTests` (EditMode), `ReplicatorPlayModeTests` (PlayMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

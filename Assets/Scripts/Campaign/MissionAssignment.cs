@@ -52,6 +52,10 @@ namespace DoorToHeaven.Campaign
             {
                 return state.trail.mission; // étape 74 : étape d'une piste
             }
+            if (CampaignReplicators.IsTarget(state, destination.Designation))
+            {
+                return state.replicators.mission; // étape 85
+            }
             int visits = GetVisits(state, destination.Designation);
             if (destination is GateDestination fixedDestination && (visits == 0 || fixedDestination.IsStoryMission))
             {

@@ -273,6 +273,8 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Vaisseau goa'uld en orbite, à aborder (étape 84).</summary>
         public ShipSighting ship = new ShipSighting();
+        /// <summary>Monde envahi par les Réplicateurs, et taille de l'essaim (étape 85).</summary>
+        public ReplicatorThreat replicators = new ReplicatorThreat();
 
         /// <summary>Piste suivie, adresse après adresse (étape 74).</summary>
         public TrailState trail = new TrailState();
@@ -410,6 +412,8 @@ namespace DoorToHeaven.Campaign
         public string allianceNews = string.Empty;
         /// <summary>Un vaisseau goa'uld a été abordé avec succès (étape 84) ; ses matériaux sont dans giftNaquadah et giftTrinium.</summary>
         public bool shipTaken;
+        /// <summary>Mission sur un monde envahi par les Réplicateurs (étape 85).</summary>
+        public bool infested;
         /// <summary>Mission de capture (étape 81) : le chef est ramené vivant.</summary>
         public bool leaderCaptured;
         /// <summary>Piste commencée, avancée ou terminée par cette mission (étape 74 ; vide : aucune).</summary>

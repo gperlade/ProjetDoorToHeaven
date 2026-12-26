@@ -29,6 +29,7 @@ namespace DoorToHeaven.UI
 
         private int visibleEnemies;
         private bool visibleEnemyAlerted;
+        private bool visibleSwarm;
         private int mostSoldiers;
 
         private bool IsPlaying => turns.IsPlayerTurn;
@@ -66,7 +67,8 @@ namespace DoorToHeaven.UI
             Watch("mission.unaware", () => IsPlaying && visibleEnemies > 0 && !visibleEnemyAlerted && !awareness.IsSquadConcealed);
             Watch("mission.shoot", () => targeting != null && targeting.IsAiming && targeting.Purpose == AimPurpose.Shot);
             Watch("mission.reload", () => IsPlaying && IsSelectedUnitEmpty());
-            Watch("mission.rings", () => IsPlaying && reinforcements != null && reinforcements.IsIncoming && !reinforcements.UsesGate);
+            Watch("mission.rings", () => IsPlaying && reinforcements != null && reinforcements.IsIncoming && !reinforcements.UsesGate && !reinforcements.UsesSpawner);
+            Watch("mission.replicators", () => IsPlaying && visibleSwarm);
             Watch("mission.leave", () => IsPlaying && Objective != null && Objective.ShouldLeave && HasGate);
             Watch("mission.cover", () => IsPlaying && (turns.TurnNumber > 1 || HasSpentPoints()));
             Watch("mission.roof", () => IsPlaying && turns.TurnNumber > 1 && CanClimb());
@@ -92,12 +94,14 @@ namespace DoorToHeaven.UI
             }
             visibleEnemies = 0;
             visibleEnemyAlerted = false;
+            visibleSwarm = false;
             foreach (Unit enemy in awareness.Enemies)
             {
                 if (TargetFinder.IsInPlay(enemy) && UnitVisibility.IsVisibleToPlayer(enemy))
                 {
                     visibleEnemies++;
                     visibleEnemyAlerted |= awareness.IsEnemyAlerted(enemy);
+                    visibleSwarm |= UnitEnemyType.IsSwarm(enemy);
                 }
             }
             return true;

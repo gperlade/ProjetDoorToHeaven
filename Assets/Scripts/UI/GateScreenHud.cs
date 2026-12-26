@@ -258,6 +258,10 @@ namespace DoorToHeaven.UI
                 {
                     text += $"\n<size=16><color={HighlightColor}>HA'TAK EN ORBITE</color></size>"; // étape 84
                 }
+                else if (CampaignReplicators.IsTarget(state, destination.Designation))
+                {
+                    text += $"\n<size=16><color={ErrorColor}>RÉPLICATEURS</color></size>"; // étape 85
+                }
                 UiList.AddRow(destinationLines, destinationTemplate, destinationsContent, text, selected ? null : () => Select(index), null);
             }
 
@@ -315,6 +319,10 @@ namespace DoorToHeaven.UI
                 else if (CampaignShips.IsShip(state, chosen.Designation))
                 {
                     message = $"<color={HighlightColor}><b>HA'TAK À ABORDER</b> — il repart dans {CampaignShips.FormatTimeLeft(state)}</color>\n" + message;
+                }
+                else if (CampaignReplicators.IsTarget(state, chosen.Designation))
+                {
+                    message = $"<color={ErrorColor}>{CampaignReplicators.FormatDestination(state)}</color>\n" + message;
                 }
             }
             SetText(messageLabel, message);

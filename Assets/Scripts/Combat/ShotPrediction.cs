@@ -47,6 +47,9 @@ namespace DoorToHeaven.Combat
         /// <summary>Vrai si la cible s'est mise à l'abri (bonus seulement si elle est couverte face au tireur).</summary>
         public bool IsTargetHunkered { get; private set; }
 
+        /// <summary>Étape 85 : arme à énergie contre un Réplicateur, le tir ne fera rien.</summary>
+        public bool IsAbsorbed { get; private set; }
+
         /// <summary>Détail du calcul de la chance de toucher (précision, couverture, hauteur).</summary>
         public IReadOnlyList<HitModifier> Modifiers => modifiers;
 
@@ -114,6 +117,8 @@ namespace DoorToHeaven.Combat
             MaxDamage = weapon != null ? weapon.MaxDamage + bonusDamage : 0;
             CriticalChance = weapon != null ? Mathf.Clamp(weapon.CriticalChance + bonusCritical, 0, 100) : 0;
             CriticalBonusDamage = weapon != null ? weapon.CriticalBonusDamage : 0;
+            IsAbsorbed = UnitEnemyType.AbsorbsWeapon(target, weapon);
+            CriticalChance = IsAbsorbed ? 0 : CriticalChance;
         }
 
         /// <summary>

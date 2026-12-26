@@ -291,7 +291,8 @@ namespace DoorToHeaven.Maps
             PreparePatrols();
 
             Debug.Log(LogPrefix + (UsesTestMap ? $"Carte de test « {(testMap != null ? testMap.name : "?")} »"
-                : $"Carte générée (graine {Seed}, {MissionTypeRules.GetName(Plan.type)}, {DescribeEnvironment()}, site : {SiteKindNames.Get(Layout.Site)}, menace {EnemyForceRules.ClampLevel(Plan.threatLevel)})")
+                : $"Carte générée (graine {Seed}, {MissionTypeRules.GetName(Plan.type)}, {DescribeEnvironment()}, site : {SiteKindNames.Get(Layout.Site)}, menace {EnemyForceRules.ClampLevel(Plan.threatLevel)}"
+                    + (Plan.infested ? $", Réplicateurs, essaim {Plan.swarm}" : string.Empty) + ")")
                 + $" : {Layout.Width} × {Layout.Depth} cases, {soldiers.Count} soldats, {Layout.EnemyStarts.Count} ennemis.", this);
         }
 
@@ -303,7 +304,7 @@ namespace DoorToHeaven.Maps
         {
             CacheSettings settings = enemyForces != null ? enemyForces.Caches : new CacheSettings();
             GameObject chest = structureKit != null ? structureKit.CacheChest : null;
-            if (UsesTestMap || interactions == null || chest == null || Layout.CacheSpots.Count == 0 || !CacheRules.HasCaches(settings, Plan.type))
+            if (UsesTestMap || Plan.infested || interactions == null || chest == null || Layout.CacheSpots.Count == 0 || !CacheRules.HasCaches(settings, Plan.type))
             {
                 return;
             }
@@ -346,7 +347,7 @@ namespace DoorToHeaven.Maps
         private void PrepareGlider()
         {
             EnemyAwareness awareness = enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>();
-            if (UsesTestMap || Plan.IsInsideShip || awareness == null || !awareness.TryGetComponent(out GliderController glider))
+            if (UsesTestMap || Plan.IsInsideShip || Plan.infested || awareness == null || !awareness.TryGetComponent(out GliderController glider))
             {
                 return;
             }
@@ -482,6 +483,10 @@ namespace DoorToHeaven.Maps
                             Mathf.Max(1, squadSize), Plan.threatLevel, enemyForces != null ? enemyForces.CreateTable() : null);
                         MissionMapRules.ApplyVariant(settings, Plan.terrain, Plan.liquid);
                         MissionMapRules.ApplyStory(settings, Plan.ImposedSite, Plan.siteGuards);
+                        if (Plan.infested)
+                        {
+                            InfestationRules.Apply(settings, seed, Plan.threatLevel, Plan.swarm); // étape 85
+                        }
                         if (SiteOverrideForTests.HasValue)
                         {
                             settings.Site = SiteOverrideForTests.Value;
@@ -969,7 +974,8 @@ namespace DoorToHeaven.Maps
         private void CreateReserves(Transform staging, int squadSize)
         {
             EnemyAwareness awareness = enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>();
-            int waveCount = UsesTestMap ? 0 : ReinforcementRules.GetWaveCount(Plan.type, Plan.threatLevel);
+            int waveCount = UsesTestMap ? 0 : Plan.infested ? InfestationRules.GetWaveCount(Plan.threatLevel, Plan.swarm)
+                : ReinforcementRules.GetWaveCount(Plan.type, Plan.threatLevel);
             if (waveCount == 0 || enemiesRoot == null || awareness == null || !awareness.TryGetComponent(out ReinforcementController reinforcements))
             {
                 return;
@@ -986,7 +992,7 @@ namespace DoorToHeaven.Maps
             for (int wave = 0; wave < waveCount; wave++)
             {
                 var units = new List<Unit>();
-                var keys = new List<string>(ReinforcementRules.DrawWave(table, Plan.threatLevel, squadSize, random,
+                List<string> keys = Plan.infested ? CreateCopies() : new List<string>(ReinforcementRules.DrawWave(table, Plan.threatLevel, squadSize, random,
                     ReinforcementRules.GetMaxWaveSize(Plan.type, Plan.threatLevel)));
                 for (int extra = Plan.type == MissionType.BaseDefense ? BaseDefenseRules.GetExtraEnemies(Plan.threatLevel, wave, squadSize) : 0; extra > 0; extra--)
                 {
@@ -1010,6 +1016,18 @@ namespace DoorToHeaven.Maps
                     units.Add(unit);
                 }
                 waves.Add(units);
+            }
+            if (Plan.infested)
+            {
+                awareness.SetSharedMind(true);
+                // Étape 85 : la Mère fabrique une série tous les deux tours dès que l'alerte est donnée, tant qu'elle est debout.
+                reinforcements.SetWaves(waves, null, unchecked(Seed * 31 + 7), () => awareness.IsAlerted, InfestationRules.RestTurns);
+                Unit mother = FindMother();
+                if (mother != null)
+                {
+                    reinforcements.SetSpawner(mother);
+                }
+                return;
             }
             MissionObjective objective = Objective;
             if (objective is DefenseObjective defended)
@@ -1046,6 +1064,31 @@ namespace DoorToHeaven.Maps
                 : awareness.IsAlerted);                                                     // élimination : l'alerte est donnée
         }
 
+        /// <summary>Étape 85 : une série de petits Réplicateurs fabriqués par la Mère.</summary>
+        private List<string> CreateCopies()
+        {
+            var keys = new List<string>();
+            for (int i = 0; i < InfestationRules.GetCopiesPerWave(Plan.threatLevel, Plan.swarm); i++)
+            {
+                keys.Add(InfestationRules.ReplicatorKey);
+            }
+            return keys;
+        }
+
+        /// <summary>La Mère des Réplicateurs (null : aucune sur la carte).</summary>
+        private Unit FindMother()
+        {
+            foreach (UnitEnemyType enemy in enemiesRoot.GetComponentsInChildren<UnitEnemyType>(true))
+            {
+                if (enemy.Data != null && enemy.Data.Key == InfestationRules.MotherKey)
+                {
+                    return enemy.Unit;
+                }
+            }
+            Debug.LogWarning(LogPrefix + "Monde envahi sans Mère : aucun Réplicateur ne sera fabriqué.", this);
+            return null;
+        }
+
         /// <summary>Commande de l'iris de la base (étape 72) ; null sans poste de sécurité.</summary>
         public IrisConsole Iris { get; private set; }
 
@@ -1073,7 +1116,9 @@ namespace DoorToHeaven.Maps
                     return entry;
                 }
             }
-            return null;
+            // Étape 85 : les Réplicateurs viennent d'EnemyForces, une scène construite avant eux les connaît donc aussi.
+            EnemyTypeData machine = enemyForces != null ? enemyForces.Infestation.Find(key) : null;
+            return machine != null ? new EnemyTypeEntry { type = machine } : null;
         }
 
         /// <summary>Crée un personnage désactivé (pas encore démarré) à sa position de départ, sous son objet parent.</summary>

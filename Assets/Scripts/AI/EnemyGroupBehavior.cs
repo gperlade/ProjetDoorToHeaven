@@ -30,7 +30,9 @@ namespace DoorToHeaven.AI
         /// <summary>Un groupe de renforts se met en route.</summary>
         Reinforcements = 2,
         /// <summary>Les derniers ennemis partent à la recherche de l'escouade.</summary>
-        Hunt = 4
+        Hunt = 4,
+        /// <summary>Réplicateurs (étape 85) : un groupe a repéré l'escouade, tout l'essaim le sait.</summary>
+        Swarm = 8
     }
 
     /// <summary>Règles des comportements de groupe (étape 41, logique pure).</summary>

@@ -202,8 +202,15 @@ namespace DoorToHeaven.UI
             {
                 builder.Append(FormatExplosive(prediction.TargetExplosive)).Append('\n');
             }
-            builder.Append("Dégâts : ").Append(prediction.MinDamage).Append(" à ").Append(prediction.MaxDamage);
-            if (prediction.CriticalChance > 0)
+            if (prediction.IsAbsorbed)
+            {
+                builder.Append(ControlsCatalog.Format(AbsorbedText)); // étape 85
+            }
+            else
+            {
+                builder.Append("Dégâts : ").Append(prediction.MinDamage).Append(" à ").Append(prediction.MaxDamage);
+            }
+            if (!prediction.IsAbsorbed && prediction.CriticalChance > 0)
             {
                 builder.Append("\nCritique : ").Append(prediction.CriticalChance).Append(" % (+")
                     .Append(prediction.CriticalBonusDamage).Append(" dégâts)");
@@ -215,6 +222,9 @@ namespace DoorToHeaven.UI
                     ? "Tir payé par la compétence   ·   Clic sur la cible ou {Tactical/Confirm} : tirer   ·   Échap : annuler"
                     : "Clic sur la cible ou {Tactical/Confirm} : tirer   ·   Échap ou clic droit : annuler"));
         }
+
+        /// <summary>Arme à énergie contre un Réplicateur (étape 85).</summary>
+        public const string AbsorbedText = "<color=#FF8A70>Aucun dégât : il absorbe les armes à énergie.\nTouche {Tactical/SwapWeapon} : changer d'arme</color>";
 
         /// <summary>La cible se cache derrière un fût ou un conteneur (étape 69).</summary>
         public static string FormatExplosive(ExplosiveCover cover)

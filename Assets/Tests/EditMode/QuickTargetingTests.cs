@@ -15,6 +15,8 @@ namespace DoorToHeaven.Tests
         {
             Assert.AreEqual("A", TargetIconsHud.FormatTargetLetter("Garde A"));
             Assert.AreEqual("B", TargetIconsHud.FormatTargetLetter("  garde b "));
+            Assert.AreEqual("MÈ", TargetIconsHud.FormatTargetLetter("Mère des Réplicateurs"), "un ennemi unique n'a pas de lettre");
+            Assert.AreEqual("MO", TargetIconsHud.FormatTargetLetter("Montu"));
             Assert.AreEqual("?", TargetIconsHud.FormatTargetLetter(""));
             Assert.AreEqual("65 %", TargetIconsHud.FormatHitChance(65));
             Assert.AreEqual("100 %", TargetIconsHud.FormatHitChance(130), "La chance affichée est bornée à 100 %.");

@@ -191,6 +191,7 @@ namespace DoorToHeaven.Combat
                 UnitOverwatch overwatch = watchers[i];
                 if (overwatch != null && overwatch.IsActive && overwatch.Unit.Team != target.Team && TargetFinder.IsInPlay(overwatch.Unit) && UnitAmmo.HasAmmo(overwatch.Unit)
                     && overwatch.TryGetComponent(out Combatant combatant) && combatant.Weapon != null
+                    && !UnitEnemyType.AbsorbsWeapon(target, combatant.Weapon) // étape 85 : il garde sa vigilance pour une cible qu'il peut blesser
                     && OverwatchRules.IsCellWatched(grid, overwatch.Unit, overwatch.Direction,
                         PassiveRules.GetOverwatchConeAngle(overwatch.Unit, Settings.ConeAngleDegrees), combatant.ShotRangeInCells,
                         cell, sightBlockingLayers))

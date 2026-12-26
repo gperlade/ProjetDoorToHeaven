@@ -83,6 +83,11 @@ namespace DoorToHeaven.Units
             {
                 return; // pas de MaterialPropertyBlock ni de changement d'échelle enregistré dans la scène
             }
+            if (data.HasBlockBody)
+            {
+                ReplicatorView.Attach(gameObject, data);
+                return;
+            }
             Animator animator = GetComponentInChildren<Animator>(true);
             if (animator != null && animator.transform != transform && !Mathf.Approximately(data.ModelScale, 1f))
             {
@@ -127,6 +132,20 @@ namespace DoorToHeaven.Units
         {
             EnemyTypeData type = GetData(target);
             return type != null && type.Key == EnemyTypeData.SuperSoldierKey;
+        }
+
+        /// <summary>Étape 85 : cette arme ne fait rien à cette cible (arme à énergie contre un Réplicateur).</summary>
+        public static bool AbsorbsWeapon(Component target, WeaponData weapon)
+        {
+            EnemyTypeData type = weapon != null && weapon.IsEnergyWeapon ? GetData(target) : null;
+            return type != null && type.ImmuneToEnergy;
+        }
+
+        /// <summary>Étape 85 : ennemi d'un essaim ; le détruire d'un tir rend le point d'action.</summary>
+        public static bool IsSwarm(Component target)
+        {
+            EnemyTypeData type = GetData(target);
+            return type != null && type.IsSwarm;
         }
 
         /// <summary>
@@ -192,9 +211,17 @@ namespace DoorToHeaven.Units
                 text.Append("Bouclier personnel : arrête ").Append(type.EnergyShield)
                     .Append(" dégâts de tirs et d'explosions (pas les coups au contact)\n");
             }
-            if (type.ImmuneToStun)
+            if (type.ImmuneToEnergy)
+            {
+                text.Append("Absorbe les armes à énergie : lances et zat'nik'tels ne lui font rien. Balles, grenades et coups au contact\n");
+            }
+            else if (type.ImmuneToStun)
             {
                 text.Append("Insensible au zat'nik'tel et à la peur\n");
+            }
+            if (type.IsSwarm)
+            {
+                text.Append("Fragile : le détruire d'un tir rend le point d'action\n");
             }
             if (!type.SeeksCover)
             {

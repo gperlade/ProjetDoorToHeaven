@@ -89,6 +89,9 @@ namespace DoorToHeaven.UI
             Mission("mission.rings", "RENFORTS",
                 "Les anneaux s'allument : des ennemis arriveront là à la fin de ce tour. Écartez-vous, et gardez des soldats en vigilance "
                 + "({Tactical/Overwatch}) de ce côté."),
+            Mission("mission.replicators", "RÉPLICATEURS",
+                "Lances et zat'nik'tels ne leur font rien : passez à l'arme de poing ({Tactical/SwapWeapon}). Détruire un petit Réplicateur d'un tir "
+                + "rend le point d'action. Leur Mère en fabrique d'autres : c'est elle qu'il faut trouver."),
             Mission("mission.glider", "PLANEUR DE LA MORT",
                 "La zone rouge sera mitraillée à la fin de ce tour : sortez-en, ou entrez dans un bâtiment. Les couvertures touchées seront détruites."),
             Mission("mission.iris", "FERMER L'IRIS",

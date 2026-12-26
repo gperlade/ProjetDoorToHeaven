@@ -23,6 +23,8 @@ namespace DoorToHeaven.AI
     ///   normalement à partir du tour suivant.
     /// Défense de la base (étape 56) : les vagues entrent par la porte des étoiles (SetGate). Les chevrons s'allument un tour avant ;
     /// à l'ouverture, une grenade incapacitante assomme les soldats postés devant l'anneau.
+    /// Monde envahi par les Réplicateurs (étape 85) : c'est la Mère qui les fabrique, à côté d'elle (SetSpawner). Détruite, elle n'en
+    /// fabrique plus, même pas ceux qu'elle avait commencés.
     /// Le calendrier est dans ReinforcementSchedule, les choix dans ReinforcementRules.
     /// </summary>
     [DisallowMultipleComponent]
@@ -55,6 +57,15 @@ namespace DoorToHeaven.AI
 
         /// <summary>Vrai si les vagues entrent par la porte des étoiles (défense de la base).</summary>
         public bool UsesGate => gate != null;
+
+        // Étape 85 : ennemi qui fabrique les vagues à côté de lui.
+        private Unit spawner;
+
+        /// <summary>Vrai si les vagues sont fabriquées par un ennemi (la Mère des Réplicateurs).</summary>
+        public bool UsesSpawner => spawner != null;
+
+        /// <summary>La Mère est détruite alors qu'elle pouvait encore fabriquer des Réplicateurs.</summary>
+        public event Action SpawnerLost;
 
         /// <summary>Prévient que les anneaux viennent de s'allumer (vrai) ou qu'une vague arrive (faux), pour l'annonce.</summary>
         public event Action<bool> Announced;
@@ -121,6 +132,38 @@ namespace DoorToHeaven.AI
             shockRadius = radius;
         }
 
+        /// <summary>Réplicateurs (étape 85) : les vagues sont fabriquées par cet ennemi, là où il se trouve.</summary>
+        public void SetSpawner(Unit mother)
+        {
+            spawner = mother;
+            spawner.Eliminated += OnSpawnerEliminated;
+        }
+
+        private void OnSpawnerEliminated(Unit mother)
+        {
+            mother.Eliminated -= OnSpawnerEliminated;
+            bool wasActive = schedule.WavesLeft > 0;
+            for (int i = schedule.NextWave; i < waves.Count; i++)
+            {
+                CancelWave(waves[i]);
+            }
+            schedule.Cancel();
+            schedule.Stop();
+            if (wasActive)
+            {
+                Debug.Log(LogPrefix + $"{mother.DisplayName} est détruite : plus aucun Réplicateur ne sera fabriqué.", this);
+                SpawnerLost?.Invoke();
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (spawner != null)
+            {
+                spawner.Eliminated -= OnSpawnerEliminated;
+            }
+        }
+
         /// <summary>L'ennemi n'envoie plus personne : seule une vague déjà annoncée arrive encore (étape 49, générateur détruit).</summary>
         public void StopWaves()
         {
@@ -183,7 +226,7 @@ namespace DoorToHeaven.AI
                 return;
             }
             TacticalGrid grid = awareness != null ? awareness.Grid : null;
-            if (saved.incoming && rings != null && grid != null)
+            if (saved.incoming && rings != null && !UsesSpawner && grid != null)
             {
                 rings.ShowMarker(grid.GridToWorld(Site));
             }
@@ -234,8 +277,8 @@ namespace DoorToHeaven.AI
 
         private IEnumerator Announce(TacticalGrid grid, List<Unit> units, EnemyBehaviorData behavior)
         {
-            GridPosition site = gateSite;
-            if (!UsesGate && !TryChooseRingSite(grid, out site))
+            GridPosition site = UsesSpawner ? spawner.GridPosition : gateSite;
+            if (!UsesGate && !UsesSpawner && !TryChooseRingSite(grid, out site))
             {
                 Debug.LogWarning(LogPrefix + "Aucune place libre pour les anneaux : la vague est annulée.", this);
                 schedule.Cancel();
@@ -249,17 +292,18 @@ namespace DoorToHeaven.AI
                 unit.SetIncoming(); // annoncés, ils comptent parmi les ennemis encore à vaincre
             }
             Vector3 center = grid.GridToWorld(site);
-            Debug.Log(LogPrefix + (UsesGate ? "La porte compose" : $"Les anneaux s'allument en {site}")
+            Debug.Log(LogPrefix + (UsesGate ? "La porte compose" : UsesSpawner ? spawner.DisplayName + " assemble des blocs" : $"Les anneaux s'allument en {site}")
                 + $" : {units.Count} ennemi(s) au prochain tour ennemi.", this);
             if (UsesGate)
             {
                 gate.ShowDialing();
             }
-            else if (rings != null)
+            else if (rings != null && !UsesSpawner)
             {
                 rings.ShowMarker(center);
             }
-            if (cameraController != null)
+            bool isShown = !UsesSpawner || UnitVisibility.IsVisibleToPlayer(spawner); // brouillard de guerre : on ne montre pas où est la Mère
+            if (cameraController != null && isShown)
             {
                 cameraController.FocusOn(center);
             }
@@ -295,18 +339,26 @@ namespace DoorToHeaven.AI
 
         private IEnumerator Arrive(TacticalGrid grid, List<Unit> units, EnemyTurnController enemyTurn)
         {
+            if (UsesSpawner)
+            {
+                Site = spawner.GridPosition; // elle a pu bouger depuis l'annonce
+            }
             Vector3 center = grid.GridToWorld(Site);
-            if (cameraController != null)
+            bool isShown = !UsesSpawner || UnitVisibility.IsVisibleToPlayer(spawner);
+            if (cameraController != null && isShown)
             {
                 cameraController.FocusOn(center);
             }
             Announced?.Invoke(false);
-            yield return new WaitForSeconds(enemyTurn.Behavior.DelayAfterFocus);
+            if (isShown)
+            {
+                yield return new WaitForSeconds(enemyTurn.Behavior.DelayAfterFocus);
+            }
             if (UsesGate)
             {
                 yield return OpenGate(enemyTurn.Behavior);
             }
-            else if (rings != null)
+            else if (rings != null && !UsesSpawner)
             {
                 yield return rings.PlayArrival(center); // jusqu'à l'éclair : les arrivants apparaissent dedans
             }
@@ -334,10 +386,10 @@ namespace DoorToHeaven.AI
             {
                 vision.Refresh();
             }
-            Debug.Log(LogPrefix + $"{arrived.Count} ennemi(s) arrivé(s) par {(UsesGate ? "la porte" : "les anneaux")} en {Site}.", this);
+            Debug.Log(LogPrefix + $"{arrived.Count} ennemi(s) arrivé(s) par {(UsesGate ? "la porte" : UsesSpawner ? "la Mère" : "les anneaux")} en {Site}.", this);
             if (arrived.Count > 0)
             {
-                awareness.CallGroup(awareness.GetGroupId(arrived[0]), UsesGate ? "Attaque par la porte" : "Renforts par les anneaux de transport");
+                awareness.CallGroup(awareness.GetGroupId(arrived[0]), UsesGate ? "Attaque par la porte" : UsesSpawner ? "Nouveaux Réplicateurs" : "Renforts par les anneaux de transport");
                 yield return new WaitForSeconds(enemyTurn.Behavior.DelayAfterMove);
                 yield return RunToCover(arrived, enemyTurn);
             }

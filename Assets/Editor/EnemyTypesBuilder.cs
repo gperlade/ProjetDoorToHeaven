@@ -126,6 +126,32 @@ namespace DoorToHeaven.EditorTools
                 type.SetMaterials(10, 5);
                 type.SetUnique(true);
             });
+            // Étape 85 : les Réplicateurs, sur les mondes envahis seulement (EnemyForces, « Réplicateurs »). Corps de blocs provisoire.
+            Add(types, "Replicateur", "Replicator", type =>
+            {
+                type.ConfigureIdentity(InfestationRules.ReplicatorKey, "Réplicateur",
+                    "Araignée faite de petits blocs de métal. Fragile et rapide, elle ne craint pas les armes à énergie et frappe au contact, "
+                        + "une fois par tour.",
+                    new Color(0.62f, 0.66f, 0.72f), 1f);
+                type.ConfigureStats(4, 50, null, null, grenade: false, movement: 10);
+                type.ConfigureMelee("Pinces", 2, 3);
+                type.ConfigureTraits(false, true, 0, 6, 0, null);
+                type.ConfigureMachine(energyImmune: true, swarmUnit: true, blocks: true);
+                type.SetMaterials(0, 1);
+            });
+            Add(types, "Mere", "ReplicatorMother", type =>
+            {
+                type.ConfigureIdentity(InfestationRules.MotherKey, "Mère des Réplicateurs",
+                    "Grande machine lente qui assemble d'autres Réplicateurs, tous les deux tours, tant qu'elle est debout. Les armes à énergie "
+                        + "ne lui font rien.",
+                    new Color(0.42f, 0.45f, 0.52f), 2f);
+                type.ConfigureStats(16, 50, null, null, grenade: false, movement: 4);
+                type.ConfigureMelee("Pinces", 3, 5);
+                type.ConfigureTraits(false, true, 0, 6, 0, null);
+                type.ConfigureMachine(energyImmune: true, swarmUnit: false, blocks: true);
+                type.SetMaterials(2, 6);
+                type.SetUnique(true);
+            });
             AddSkills(types);
             AssetDatabase.SaveAssets();
             return types;
@@ -185,6 +211,7 @@ namespace DoorToHeaven.EditorTools
             var forces = AssetDatabase.LoadAssetAtPath<EnemyForceData>(path);
             if (forces != null)
             {
+                LinkReplicators(forces, types);
                 return forces;
             }
             var groups = new List<EnemyForceData.Group>();
@@ -206,9 +233,25 @@ namespace DoorToHeaven.EditorTools
             }
             forces = ScriptableObject.CreateInstance<EnemyForceData>();
             forces.Configure(groups.ToArray());
+            LinkReplicators(forces, types);
             AssetDatabase.CreateAsset(forces, path);
             Debug.Log(LogPrefix + "Groupes d'ennemis créés : " + path);
             return forces;
+        }
+
+        /// <summary>Étape 85 : fiches des Réplicateurs, si elles manquent dans EnemyForces.</summary>
+        private static void LinkReplicators(EnemyForceData forces, Dictionary<string, EnemyTypeData> types)
+        {
+            InfestationSettings infestation = forces.Infestation;
+            if (infestation.replicator != null && infestation.mother != null)
+            {
+                return;
+            }
+            types.TryGetValue(InfestationRules.ReplicatorKey, out EnemyTypeData replicator);
+            types.TryGetValue(InfestationRules.MotherKey, out EnemyTypeData mother);
+            infestation.replicator = infestation.replicator != null ? infestation.replicator : replicator;
+            infestation.mother = infestation.mother != null ? infestation.mother : mother;
+            EditorUtility.SetDirty(forces);
         }
 
         /// <summary>Zat'nik'tel : arme des gardes et des Goa'uld, récupérable pour l'armurerie (arme de poing).</summary>

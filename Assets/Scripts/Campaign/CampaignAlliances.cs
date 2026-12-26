@@ -86,6 +86,8 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Par super-soldat détruit, zone sécurisée, au plus deux par mission.")]
         public int superSoldier = 1;
         public int baseDefended = 2;
+        [Tooltip("Un monde envahi par les Réplicateurs est nettoyé (étape 85).")]
+        public int worldCleansed = 3;
         [Header("Les alliés")]
         public AllianceProfile[] profiles = CreateDefaults();
 
@@ -178,7 +180,7 @@ namespace DoorToHeaven.Campaign
                 {
                     faction = AllyFaction.Asgard,
                     description = "Une race très ancienne, qui protège les jeunes mondes depuis ses vaisseaux. Elle observe longtemps avant d'aider.",
-                    earnedBy = "artefacts rapportés, super-soldats détruits, base défendue",
+                    earnedBy = "artefacts rapportés, super-soldats détruits, base défendue, mondes libérés des Réplicateurs",
                     levels = new[]
                     {
                         new AllianceLevel
@@ -367,7 +369,7 @@ namespace DoorToHeaven.Campaign
             {
                 return; // l'ennemi vient à nous, et la base a ses propres gardes
             }
-            plan.guardsReported = GetAbility(state, rules, AllianceAbility.EnemyIntel) > 0;
+            plan.guardsReported = GetAbility(state, rules, AllianceAbility.EnemyIntel) > 0 && !plan.infested; // pas d'agent chez les Réplicateurs
             plan.allyName = IsWarriorReady(state, rules) ? DrawWarriorName(state, plan.seed) : string.Empty;
         }
 
@@ -397,7 +399,11 @@ namespace DoorToHeaven.Campaign
                 return;
             }
             var gains = new int[FactionCount];
-            if (report.victory)
+            if (report.victory && report.infested)
+            {
+                gains[(int)AllyFaction.Asgard] += rules.worldCleansed; // étape 85 : ni sabotage ni objectif goa'uld
+            }
+            else if (report.victory)
             {
                 switch (report.missionType)
                 {

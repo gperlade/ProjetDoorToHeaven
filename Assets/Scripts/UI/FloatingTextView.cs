@@ -108,6 +108,7 @@ namespace DoorToHeaven.UI
             if (shots != null)
             {
                 shots.ShotResolved += OnShotResolved;
+                shots.ShotChained += OnShotChained;
             }
             if (grenades != null)
             {
@@ -140,6 +141,7 @@ namespace DoorToHeaven.UI
             if (shots != null)
             {
                 shots.ShotResolved -= OnShotResolved;
+                shots.ShotChained -= OnShotChained;
             }
             if (grenades != null)
             {
@@ -198,6 +200,11 @@ namespace DoorToHeaven.UI
             Show(FormatShotText(result), target.transform.position,
                 result.IsCritical ? criticalColor : result.IsFullyAbsorbed ? absorbedColor : result.IsHit ? damageColor : missColor);
         }
+
+        /// <summary>Petit Réplicateur détruit d'un tir (étape 85) : le tireur récupère son point d'action.</summary>
+        private void OnShotChained(Unit shooter) => Show(ChainText, shooter.transform.position, skillColor);
+
+        public const string ChainText = "ENCHAÎNE +1 PA";
 
         private void OnGrenadeExploded(GrenadeExplosion explosion)
         {

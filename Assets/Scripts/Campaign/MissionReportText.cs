@@ -159,6 +159,11 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append('\n').Append(ship);
             }
+            string replicators = CampaignReplicators.FormatReport(report); // étape 85
+            if (replicators.Length > 0)
+            {
+                builder.Append('\n').Append(replicators);
+            }
             string captive = CampaignCaptivity.FormatReport(state, report); // étape 63
             if (captive.Length > 0)
             {

@@ -96,6 +96,8 @@ namespace DoorToHeaven.Combat
         public bool StunsTarget => stunsTarget;
         /// <summary>Dégâts en plus contre un super-soldat (perturbateur, étape 47).</summary>
         public int SuperSoldierBonus => superSoldierBonus;
+        /// <summary>Arme à énergie (lance, zat'nik'tel, perturbateur) : les Réplicateurs l'absorbent (étape 85).</summary>
+        public bool IsEnergyWeapon => category == WeaponCategory.StaffWeapon || stunsTarget || superSoldierBonus > 0;
         public string MeleeName => meleeName;
         public int MeleeMinDamage => meleeMinDamage;
         public int MeleeMaxDamage => meleeMaxDamage;

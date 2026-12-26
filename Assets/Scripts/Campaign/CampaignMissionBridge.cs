@@ -286,6 +286,7 @@ namespace DoorToHeaven.Campaign
         private Dictionary<Unit, int> CountKills()
         {
             var kills = new Dictionary<Unit, int>();
+            var swarm = new Dictionary<Unit, int>(); // étape 85 : deux petits Réplicateurs comptent pour un ennemi
             Unit[] units = FindObjectsByType<Unit>(FindObjectsInactive.Include);
             foreach (Unit unit in units)
             {
@@ -296,9 +297,15 @@ namespace DoorToHeaven.Campaign
                 Unit killer = unit.IsDetained ? unit.Captor : health.LastAttacker; // une capture compte pour celui qui la fait
                 if (killer != null && soldierIds.ContainsKey(killer))
                 {
-                    kills.TryGetValue(killer, out int count);
-                    kills[killer] = count + 1;
+                    Dictionary<Unit, int> counts = UnitEnemyType.IsSwarm(unit) ? swarm : kills;
+                    counts.TryGetValue(killer, out int count);
+                    counts[killer] = count + 1;
                 }
+            }
+            foreach (KeyValuePair<Unit, int> pair in swarm)
+            {
+                kills.TryGetValue(pair.Key, out int count);
+                kills[pair.Key] = count + (pair.Value + 1) / 2;
             }
             return kills;
         }

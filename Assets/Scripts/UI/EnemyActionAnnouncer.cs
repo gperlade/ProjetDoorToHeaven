@@ -79,6 +79,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.GrenadeAnnounced += OnGrenadeAnnounced;
                 enemyTurn.MeleeAnnounced += OnMeleeAnnounced;
                 enemyTurn.RadioAlertAnnounced += OnRadioAlertAnnounced;
+                enemyTurn.SwarmAlertAnnounced += OnSwarmAlertAnnounced;
                 enemyTurn.StanceAnnounced += OnStanceAnnounced;
                 enemyTurn.ObjectiveStrikeAnnounced += OnObjectiveStrikeAnnounced;
             }
@@ -89,6 +90,7 @@ namespace DoorToHeaven.UI
             if (reinforcements != null)
             {
                 reinforcements.Announced += OnReinforcementsAnnounced;
+                reinforcements.SpawnerLost += OnSpawnerLost;
             }
             if (glider != null)
             {
@@ -122,6 +124,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.GrenadeAnnounced -= OnGrenadeAnnounced;
                 enemyTurn.MeleeAnnounced -= OnMeleeAnnounced;
                 enemyTurn.RadioAlertAnnounced -= OnRadioAlertAnnounced;
+                enemyTurn.SwarmAlertAnnounced -= OnSwarmAlertAnnounced;
                 enemyTurn.StanceAnnounced -= OnStanceAnnounced;
                 enemyTurn.ObjectiveStrikeAnnounced -= OnObjectiveStrikeAnnounced;
             }
@@ -132,6 +135,7 @@ namespace DoorToHeaven.UI
             if (reinforcements != null)
             {
                 reinforcements.Announced -= OnReinforcementsAnnounced;
+                reinforcements.SpawnerLost -= OnSpawnerLost;
             }
             if (glider != null)
             {
@@ -282,6 +286,9 @@ namespace DoorToHeaven.UI
         /// <summary>Annonce de l'alerte radio, au début du tour ennemi.</summary>
         public const string RadioAlertText = "ALERTE RADIO : tous les ennemis sont prévenus";
 
+        /// <summary>Pensée commune des Réplicateurs (public pour les tests, étape 85).</summary>
+        public const string SwarmAlertText = "PENSÉE COMMUNE : tout l'essaim sait où vous êtes";
+
         /// <summary>Annonce des anneaux qui s'allument (étape 43) : le joueur a un tour pour réagir.</summary>
         public const string RingsWarningText = "ANNEAUX DE TRANSPORT : renforts ennemis au prochain tour";
 
@@ -313,8 +320,20 @@ namespace DoorToHeaven.UI
 
         private void OnGliderAnnounced(bool isWarning) => Show(isWarning ? GliderWarningText : GliderStrikeText);
 
+        /// <summary>Réplicateurs (étape 85) : la Mère assemble une série, puis elle est prête ; ou bien la Mère vient d'être détruite.</summary>
+        public const string CopiesWarningText = "LA MÈRE ASSEMBLE DES BLOCS : de nouveaux Réplicateurs au prochain tour";
+        public const string CopiesArrivalText = "DE NOUVEAUX RÉPLICATEURS SONT PRÊTS";
+        public const string MotherLostText = "LA MÈRE EST DÉTRUITE : elle ne fabriquera plus rien";
+
+        private void OnSpawnerLost() => Show(MotherLostText);
+
         private void OnReinforcementsAnnounced(bool isWarning)
         {
+            if (reinforcements != null && reinforcements.UsesSpawner)
+            {
+                Show(isWarning ? CopiesWarningText : CopiesArrivalText);
+                return;
+            }
             if (reinforcements != null && reinforcements.UsesGate)
             {
                 Show(isWarning ? GateWarningText : GateArrivalText);
@@ -333,6 +352,11 @@ namespace DoorToHeaven.UI
         private void OnRadioAlertAnnounced()
         {
             Show(RadioAlertText);
+        }
+
+        private void OnSwarmAlertAnnounced()
+        {
+            Show(SwarmAlertText);
         }
 
         private void OnReactionShotAnnounced(Unit soldier, Unit guard, int hitChance)

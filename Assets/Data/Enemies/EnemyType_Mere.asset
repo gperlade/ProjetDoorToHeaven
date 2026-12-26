@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d463ad3df49bed1458d6cc9a4bfa7bf3, type: 3}
+  m_Name: EnemyType_Mere
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.EnemyTypeData
+  key: mere
+  displayName: "M\xE8re des R\xE9plicateurs"
+  description: "Grande machine lente qui assemble d'autres R\xE9plicateurs, tous les deux tours, tant qu'elle est debout. Les armes \xE0 \xE9nergie ne lui font rien."
+  unique: 1
+  tint: {r: 0.42, g: 0.45, b: 0.52, a: 1}
+  modelScale: 2
+  maxHealth: 16
+  aim: 50
+  weapon: {fileID: 0}
+  armor: {fileID: 0}
+  carriesGrenade: 0
+  movementRange: 4
+  meleeName: Pinces
+  meleeMinDamage: 3
+  meleeMaxDamage: 5
+  seeksCover: 0
+  immuneToStun: 1
+  immuneToEnergy: 1
+  swarm: 0
+  blockBody: 1
+  auraAimBonus: 0
+  auraRadius: 6
+  energyShield: 0
+  recoveredWeapon: {fileID: 0}
+  naquadah: 2
+  trinium: 6

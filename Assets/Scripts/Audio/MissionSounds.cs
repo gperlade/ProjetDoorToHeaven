@@ -284,6 +284,10 @@ namespace DoorToHeaven.Audio
                 SoundPlayer.Play(announced ? SoundId.GateTurn : SoundId.GateOpen); // étape 56 : par notre porte
                 return;
             }
+            if (!announced && reinforcements != null && reinforcements.UsesSpawner)
+            {
+                return; // étape 85 : pas d'anneaux
+            }
             if (!announced && gridManager != null && gridManager.Grid != null)
             {
                 SoundPlayer.PlayAt(SoundId.TransportRings, gridManager.Grid.GridToWorld(reinforcements.Site));

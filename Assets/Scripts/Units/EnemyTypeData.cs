@@ -55,6 +55,13 @@ namespace DoorToHeaven.Units
         [SerializeField] private bool seeksCover = true;
         [Tooltip("Ne peut pas être assommé par un zat'nik'tel.")]
         [SerializeField] private bool immuneToStun;
+        [Tooltip("Les armes à énergie (lances, zat'nik'tel, perturbateur) ne lui font rien (Réplicateurs, étape 85).")]
+        [SerializeField] private bool immuneToEnergy;
+        [Tooltip("Le détruire d'un tir rend le point d'action du tireur (essaim de Réplicateurs, étape 85). "
+            + "Deux de ces ennemis comptent pour un seul dans l'expérience gagnée.")]
+        [SerializeField] private bool swarm;
+        [Tooltip("Corps provisoire fait de blocs de métal, à la place du modèle humanoïde (étape 85).")]
+        [SerializeField] private bool blockBody;
         [Tooltip("Bonus de précision donné aux autres ennemis proches (officier). 0 : aucun.")]
         [SerializeField, Range(0, 50)] private int auraAimBonus;
         [Tooltip("Distance de ce bonus, en cases (diagonales comprises).")]
@@ -97,6 +104,10 @@ namespace DoorToHeaven.Units
         public int MeleeMaxDamage => meleeMaxDamage;
         public bool SeeksCover => seeksCover;
         public bool ImmuneToStun => immuneToStun;
+        public bool ImmuneToEnergy => immuneToEnergy;
+        /// <summary>Ennemi fragile et nombreux : un tir qui le détruit est gratuit.</summary>
+        public bool IsSwarm => swarm;
+        public bool HasBlockBody => blockBody;
         public int AuraAimBonus => auraAimBonus;
         public int AuraRadius => auraRadius;
         public int EnergyShield => energyShield;
@@ -170,6 +181,14 @@ namespace DoorToHeaven.Units
             auraRadius = Mathf.Max(0, radius);
             energyShield = Mathf.Max(0, shield);
             recoveredWeapon = reward;
+        }
+
+        /// <summary>Réplicateurs (étape 85) : outils d'éditeur, tests.</summary>
+        public void ConfigureMachine(bool energyImmune, bool swarmUnit, bool blocks)
+        {
+            immuneToEnergy = energyImmune;
+            swarm = swarmUnit;
+            blockBody = blocks;
         }
 
         /// <summary>Compétences du type (outils d'éditeur, tests).</summary>

@@ -21,6 +21,9 @@ namespace DoorToHeaven.Skills
                 case SkillKind.Rally: return "Cri de guerre";
                 case SkillKind.Mark: return "Analyse tactique";
                 case SkillKind.SecondWind: return "Second souffle";
+                case SkillKind.AncientWave: return "Onde de force";
+                case SkillKind.AncientShield: return "Bouclier des Anciens";
+                case SkillKind.AncientHealing: return "Guérison des Anciens";
                 default: return kind.ToString();
             }
         }

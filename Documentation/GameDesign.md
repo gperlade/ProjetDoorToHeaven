@@ -2159,3 +2159,32 @@ Trois nouveaux objets, qui prennent la place de la grenade et se lancent comme e
 - Un texte au-dessus de l'objet donne les tours restants ; le bouton d'action prend son nom (FUMIGÈNE, LEURRE, BALISE).
 
 **Réglages** : fichiers `Assets/Data/Items/Device_…` (rayon, portée, force, durée) et prix dans `ArmoryCatalog`.
+
+## Le gène des Anciens (étape 91, mis en place le 2026-12-26 ; à valider)
+
+L'équivalent des pouvoirs psioniques de XCOM : quelques soldats descendent des Anciens et peuvent éveiller un pouvoir.
+
+### Trouver les porteurs
+
+- Nouvelle recherche au laboratoire, **Le gène des Anciens** : 60 000 $, 6 naquadah, 9 jours, après la Médecine goa'uld.
+- À la fin, **tous les soldats sont testés** : 30 % des humains portent le gène, et il y a toujours au moins un porteur. Une nouvelle donne leurs noms. Chaque recrue est ensuite testée à son arrivée.
+- Les **Jaffas** ne portent jamais le gène : il est resté sur Terre. Ils ont déjà leur symbiote.
+- Dans la fenêtre PERSONNEL, la ligne d'un porteur rappelle « gène des Anciens à éveiller ».
+
+### Éveiller un pouvoir
+
+Fiche du soldat, bouton **GÈNE DES ANCIENS** : les trois pouvoirs prennent la place de l'arbre de la classe. L'éveil coûte **30 000 $** et **8 jours dans un lit d'infirmerie** (deux fois plus sans lit). **Un seul pouvoir par soldat, et le choix est définitif.**
+
+| Pouvoir (1 point d'action) | Niveau 1 | Niveau 2 | Niveau 3 |
+|---|---|---|---|
+| **Onde de force** : frappe un ennemi en vue à 10 cases ou moins, sans jamais manquer, à travers couverture et armure, et **l'assomme** | 2 dégâts, repos 4 tours | 3, repos 3 | 4, repos 2 |
+| **Bouclier des Anciens** : soi-même ou un allié en vue à 8 cases ; il arrête tirs et explosions jusqu'à épuisement, pas les coups au contact | 4 points, 2 par mission | 5, 3 par mission | 6, 4 par mission |
+| **Guérison des Anciens** : soi-même ou un allié en vue à 8 cases ; **relève aussi un soldat à terre** | 3 points de vie, 2 par mission | 4, 3 par mission | 5, 4 par mission |
+
+- Le pouvoir gagne un niveau toutes les **3 missions** dont le soldat revient, jusqu'au niveau 3 ; le rapport de mission l'annonce.
+- En mission : **touche F** (modifiable dans les options) ou le bouton bleu de la barre d'actions. Il s'ajoute à la compétence de la classe et à celle de la spécialisation.
+- L'Onde de force ne fait pas de bruit d'arme mais reste une attaque : elle donne l'alerte. Un **bouclier goa'uld** l'arrête, un **super-soldat** reste debout. Un ennemi assommé peut être capturé.
+- Un bouclier ne s'ajoute pas à celui qui reste : il est remis à neuf.
+- La barre d'actions rétrécit quand un soldat a huit boutons, pour ne plus passer sous le bouton FIN DE TOUR.
+
+**Réglages** : `CampaignSettings`, partie « Gène des Anciens (étape 91) » ; chaque pouvoir est un fichier `Assets/Data/Skills/Skill_Ancient…`.

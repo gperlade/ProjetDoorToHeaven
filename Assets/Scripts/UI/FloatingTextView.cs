@@ -294,7 +294,10 @@ namespace DoorToHeaven.UI
             }
             switch (skill.Kind)
             {
-                case SkillKind.Heal: return "+" + effect + " PV";
+                case SkillKind.Heal:
+                case SkillKind.AncientHealing: return "+" + effect + " PV";
+                case SkillKind.AncientShield: return "BOUCLIER " + effect;
+                case SkillKind.AncientWave: return effect > 0 ? "ONDE −" + effect : "BOUCLIER";
                 case SkillKind.Coordination: return "+" + effect + " PA";
                 case SkillKind.Suppression: return "SUPPRESSION";
                 case SkillKind.Meditation: return "+" + effect + " PV";

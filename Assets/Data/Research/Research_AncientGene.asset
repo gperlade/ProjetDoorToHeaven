@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea7df3f611439894c86b586e3c767aad, type: 3}
+  m_Name: Research_AncientGene
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.ResearchData
+  branch: 0
+  displayName: "Le g\xE8ne des Anciens"
+  description: "Quelques humains descendent des Anciens, les b\xE2tisseurs des portes des \xE9toiles. Une analyse de sang dira lesquels de nos soldats ont h\xE9rit\xE9 de leur g\xE8ne, et de leurs pouvoirs."
+  cost: 60000
+  naquadah: 6
+  trinium: 0
+  days: 9
+  prerequisites:
+  - {fileID: 11400000, guid: 314055f56e40c4045bb07b980b2b92d8, type: 2}
+  sample: {fileID: 0}
+  requiredRank: 0
+  requiredEnemy: {fileID: 0}
+  requiredChapters: 0
+  effects:
+  - type: 7
+    value: 1
+  squadModifiers: []

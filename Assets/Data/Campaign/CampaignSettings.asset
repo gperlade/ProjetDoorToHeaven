@@ -100,6 +100,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e10e07ecf39108148a2375ce8c43f9c3, type: 2}
   - {fileID: 11400000, guid: 5bd394a9497533a4fb6ad5155526a9e3, type: 2}
   - {fileID: 11400000, guid: 94907b0910b706a47a7cf862142499eb, type: 2}
+  - {fileID: 11400000, guid: 1d698a1eea83c0152bff3c3a6d383e44, type: 2}
   researcherClass: {fileID: 11400000, guid: 860ea5c8f6be59a49a6cadc3b585f56d, type: 2}
   researcherBonusPercent: 10
   maxResearchers: 5
@@ -447,3 +448,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 975017bfa1f42574096f24c0caf0fbbf, type: 2}
   - {fileID: 11400000, guid: 8559c4c484f90204b98b9f2977c4f9e0, type: 2}
   - {fileID: 11400000, guid: 9b19982e62942a00f9ebfb58af2163c9, type: 2}
+  ancientPowers:
+  - {fileID: 11400000, guid: 6e5ba7bd9a3c41ae0866770c9eed57e1, type: 2}
+  - {fileID: 11400000, guid: d28175fde71ffb14344962e76c1ee2f0, type: 2}
+  - {fileID: 11400000, guid: 950bfeb0fbeac9059f2b296277500420, type: 2}

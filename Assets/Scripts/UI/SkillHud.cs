@@ -12,6 +12,7 @@ namespace DoorToHeaven.UI
     /// - bouton de la compétence de la classe du soldat sélectionné, à la fin de la ligne d'actions (« SOINS ×2 (6) »,
     ///   « REPOS 2 » pendant le repos, « ANNULER (Échap) » pendant le choix) ; caché si le soldat n'a pas de compétence ;
     /// - bouton de la compétence de sa spécialisation (étape 37, touche 8), caché s'il n'en a pas ;
+    /// - bouton de son pouvoir des Anciens (étape 91, touche F), créé au lancement ;
     /// - panneau d'aide au-dessus de la ligne pendant l'Assaut éclair et le choix d'un allié.
     /// </summary>
     [DisallowMultipleComponent]
@@ -36,11 +37,16 @@ namespace DoorToHeaven.UI
         [SerializeField] private Button specialButton;
         [SerializeField] private Text specialButtonText;
 
+        // Bouton du pouvoir des Anciens (étape 91), copie du précédent.
+        private Button ancientButton;
+        private Text ancientButtonText;
+        private static readonly Color AncientColor = new Color(0.13f, 0.36f, 0.47f, 0.95f);
+
         private readonly StringBuilder builder = new StringBuilder();
         // Dernier texte écrit sur chaque bouton : il n'est réécrit que si quelque chose change.
         private readonly SkillData[] shownSkills = new SkillData[UnitSkills.SlotCount];
-        private readonly int[] shownUses = { int.MinValue, int.MinValue };
-        private readonly int[] shownRests = { -1, -1 };
+        private readonly int[] shownUses = { int.MinValue, int.MinValue, int.MinValue };
+        private readonly int[] shownRests = { -1, -1, -1 };
         private readonly bool[] shownChoosing = new bool[UnitSkills.SlotCount];
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
@@ -63,10 +69,14 @@ namespace DoorToHeaven.UI
             specialButtonText = buttonText;
         }
 
+        /// <summary>Barre qui contient les boutons d'action (null si la scène n'en a pas).</summary>
+        internal RectTransform ActionBar => skillButton != null ? skillButton.transform.parent as RectTransform : null;
+
         /// <summary>Touche affichée sur le bouton d'un emplacement.</summary>
         public static string GetSlotKey(int slot)
         {
-            return ControlsCatalog.GetKeys(slot == UnitSkills.SpecialSlot ? "Tactical/Skill2" : "Tactical/Skill");
+            return ControlsCatalog.GetKeys(slot == UnitSkills.AncientSlot ? "Tactical/Ancient"
+                : slot == UnitSkills.SpecialSlot ? "Tactical/Skill2" : "Tactical/Skill");
         }
 
         /// <summary>
@@ -100,6 +110,17 @@ namespace DoorToHeaven.UI
             {
                 Debug.LogError("[SkillHud] Aucun SkillController trouvé : l'interface des compétences est désactivée.", this);
                 enabled = false;
+            }
+            if (specialButton != null)
+            {
+                ancientButton = RuntimeUi.CloneButton(specialButton, specialButton.transform.parent, "AncientSkillButton", string.Empty);
+                ancientButton.transform.SetSiblingIndex(specialButton.transform.GetSiblingIndex() + 1);
+                ancientButtonText = ancientButton.GetComponentInChildren<Text>(true);
+                if (ancientButton.TryGetComponent(out Image image))
+                {
+                    image.color = AncientColor;
+                }
+                ancientButton.onClick.AddListener(OnAncientButtonClicked);
             }
         }
 
@@ -142,6 +163,7 @@ namespace DoorToHeaven.UI
             int choosingSlot = skills.IsChoosing ? skills.ChoosingSlot : -1;
             RefreshButton(skillButton, skillButtonText, UnitSkills.ClassSlot, unitSkills, choosingSlot);
             RefreshButton(specialButton, specialButtonText, UnitSkills.SpecialSlot, unitSkills, choosingSlot);
+            RefreshButton(ancientButton, ancientButtonText, UnitSkills.AncientSlot, unitSkills, choosingSlot);
         }
 
         /// <summary>
@@ -210,6 +232,11 @@ namespace DoorToHeaven.UI
             OnSlotButtonClicked(UnitSkills.SpecialSlot);
         }
 
+        private void OnAncientButtonClicked()
+        {
+            OnSlotButtonClicked(UnitSkills.AncientSlot);
+        }
+
         private void OnSlotButtonClicked(int slot)
         {
             if (skills.IsChoosing)
@@ -272,7 +299,12 @@ namespace DoorToHeaven.UI
                     builder.Append("Cliquez sur un allié entouré en vert (en vue, à ")
                         .Append(Mathf.RoundToInt(GetRange(skill))).Append(" cases ou moins).");
                     break;
+                case SkillKind.AncientHealing:
+                    builder.Append("Cliquez sur un soldat entouré en vert, blessé ou à terre : lui-même, ou un allié en vue à ")
+                        .Append(Mathf.RoundToInt(GetRange(skill))).Append(" cases ou moins.");
+                    break;
                 case SkillKind.Shield:
+                case SkillKind.AncientShield:
                     builder.Append("Cliquez sur un soldat entouré en vert : lui-même, ou un allié en vue à ")
                         .Append(Mathf.RoundToInt(GetRange(skill))).Append(" cases ou moins.");
                     break;

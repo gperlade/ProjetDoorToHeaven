@@ -88,6 +88,7 @@ namespace DoorToHeaven.Core
             Key("Grenade", null, "Tactical/Grenade"),
             Key("Compétence de la classe", null, "Tactical/Skill"),
             Key("Compétence de spécialisation", null, "Tactical/Skill2"),
+            Key("Pouvoir des Anciens", null, "Tactical/Ancient"),
             Key("Stabiliser", null, "Tactical/Stabilize"),
             Key("Corps à corps", null, "Tactical/Melee"),
             Key("Interagir", null, "Tactical/Interact"),

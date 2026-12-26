@@ -130,6 +130,7 @@ namespace DoorToHeaven.Campaign
                     if (soldier.woundPoints <= 0)
                     {
                         soldier.woundPoints = 0;
+                        soldier.awakening = false; // étape 91
                         soldier.status = SoldierStatus.Active;
                         healed?.Add(soldier);
                     }
@@ -158,7 +159,7 @@ namespace DoorToHeaven.Campaign
         public static string FormatWound(SoldierRecord soldier, bool hasBed, MedicalRules rules)
         {
             rules ??= MedicalRules.Default;
-            string text = $"blessé — {FormatDuration(GetRemainingHours(soldier, hasBed, rules))}";
+            string text = $"{(soldier != null && soldier.awakening ? "éveil du gène" : "blessé")} — {FormatDuration(GetRemainingHours(soldier, hasBed, rules))}";
             return hasBed ? text : $"{text} (sans lit : soins {rules.NoBedSlowdown} fois plus lents)";
         }
 

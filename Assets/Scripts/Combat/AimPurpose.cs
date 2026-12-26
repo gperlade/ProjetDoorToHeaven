@@ -16,6 +16,9 @@ namespace DoorToHeaven.Combat
         AimedShot,
 
         /// <summary>Analyse tactique (spécialisation, étape 37) : pas de tir, la cible est analysée (bonus pour toucher contre elle).</summary>
-        Mark
+        Mark,
+
+        /// <summary>Onde de force (gène des Anciens, étape 91) : pas de tir, la cible est blessée et assommée à coup sûr.</summary>
+        AncientWave
     }
 }

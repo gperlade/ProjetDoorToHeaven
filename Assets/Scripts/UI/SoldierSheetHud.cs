@@ -23,7 +23,7 @@ namespace DoorToHeaven.UI
     /// « DebugXpButton » de CampaignScenesBuilder.BuildSoldierSheet.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class SoldierSheetHud : MonoBehaviour
+    public sealed partial class SoldierSheetHud : MonoBehaviour
     {
         private const string LogPrefix = "[SoldierSheetHud] ";
         private const string HeadingColor = "#E0B45A";
@@ -119,6 +119,8 @@ namespace DoorToHeaven.UI
             }
             soldierId = id;
             selectedNodeId = null;
+            selectedPower = null;
+            showsAncients = false;
             panel.SetActive(true);
             panel.transform.SetAsLastSibling();
             Refresh();
@@ -150,8 +152,11 @@ namespace DoorToHeaven.UI
 
             SetText(titleLabel, "FICHE — " + CampaignProgression.FormatRankedName(soldier, rules).ToUpperInvariant());
             SetText(infoLabel, FormatInfo(soldier));
-            BuildTree(soldier, tree, rules);
-            RefreshDetails(soldier, tree, rules);
+            if (!RefreshAncients(soldier)) // étape 91
+            {
+                BuildTree(soldier, tree, rules);
+                RefreshDetails(soldier, tree, rules);
+            }
             if (debugXpButton != null)
             {
                 // Grisé au grade maximal : l'expérience n'y sert plus.
@@ -225,6 +230,10 @@ namespace DoorToHeaven.UI
             {
                 text.Append("<b>").Append(special.DisplayName).Append("</b> (touche ").Append(SkillHud.GetSlotKey(UnitSkills.SpecialSlot)).Append(") — ")
                     .Append(CampaignProgression.GetSpecializationName(soldier, rules)).Append('\n');
+            }
+            if (soldier.gene == AncientGeneStatus.Carrier && Ancients != null)
+            {
+                text.Append("<color=#7FD8E8><b>Gène des Anciens</b></color> — ").Append(CampaignAncients.FormatProgress(soldier, Ancients)).Append('\n');
             }
             if (classData?.Passive != null)
             {

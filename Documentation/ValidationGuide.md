@@ -49,6 +49,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **87** | Celle de votre choix, « Off Campaign Description » vide | touche 1 (TIRER), puis clic sur un fût rouge ou un conteneur éclairé : la zone de l'explosion et ses victimes s'affichent ; second clic pour tirer |
 | **89** | N'importe laquelle sauf Défense, « Off Campaign Ashrak » coché, « Off Campaign Threat » 4 | au premier coup de feu, un bandeau annonce l'Ashrak ; grouper l'équipe et la mettre en vigilance : il apparaît à 4 cases, ou après avoir frappé. Décocher la case ensuite |
 | **90** | Depuis la base : préparation de l'équipe, Objet d'un soldat : « Grenade fumigène » (2 en stock dans une nouvelle partie, sinon 4 000 $ l'unité), « Balise de détection » (8 000 $) | touche 5 puis clic : la fumée apparaît sans donner l'alerte, son nombre de tours s'affiche au-dessus, et viser un ennemi dedans montre « Fumée −20 ». La balise montre les ennemis derrière les murs |
+| **91** | N'importe laquelle, « Off Campaign Ancients » coché | les trois premiers soldats ont chacun un pouvoir (bouton bleu, touche F) : Onde de force sur un ennemi à 10 cases, Bouclier et Guérison sur soi ou un allié. Décocher la case ensuite |
 | **83** | À la base, bouton ALLIANCES, puis une mission de campagne | bouton violet « +5 POINTS (TEST) » sous chaque peuple : l'annonce du palier. À 10 points chez les Tok'ra et les Jaffas libres, partir en mission : un guerrier jaffa en plus dans l'équipe, et des silhouettes grises à l'emplacement des gardes du site. À 18 points chez les Asgard : laisser un soldat à terre jusqu'au bout du compte à rebours |
 | **78** | La même, soldat dans un bâtiment | tourner la caméra : les murs de votre côté s'abaissent, les autres se relèvent |
 
@@ -67,6 +68,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **86** Fatigue | Fatigue Tired Days | 1 | après une mission, l'équipe est fatiguée : la préparation de l'équipe et la visée l'indiquent |
 | **88** Répit | Respite Loss Percent | 25 | une défaite avec un seul soldat perdu sur trois ou quatre suffit : le rapport annonce en bleu le répit, et la mission suivante a une menace plus basse (console Unity : « menace … ») |
 | **89** Ashrak | First Ashrak Days et Ashrak Chance | 1 et 1, puis 100 | une nouvelle annonce l'Ashrak, une ligne rouge reste dans le suivi des projets, et il vient à la mission suivante |
+| **91** Gène des Anciens | Dans `Assets/Data/Research/Research_AncientGene` : Days, Cost et Naquadah ; dans CampaignSettings : Awakening Days | 1, 0 et 0 ; 1 | une nouvelle donne les porteurs ; dans PERSONNEL, la fiche d'un porteur a le bouton GÈNE DES ANCIENS. La Médecine goa'uld doit être terminée |
 | **74** Pistes | Trail Chance / Trail Days | 100 / 0 et 0 | gagner sur G3X-219 (ni l'histoire, ni TEST) donne un indice |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
@@ -107,6 +109,8 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | Respite Loss Percent | 50 |
 | First Ashrak Days | 36 et 46 |
 | Ashrak Chance | 35 |
+| Research_AncientGene : Days, Cost, Naquadah | 9, 60000 et 6 |
+| Awakening Days | 8 |
 
 ## Si quelque chose ne va pas
 

@@ -1388,6 +1388,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Ancient",
+                    "type": "Button",
+                    "id": "5e2f7c18-93ab-4d06-8c71-b04d9e6a21f7",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Melee",
                     "type": "Button",
                     "id": "1521cf36-fc69-409e-aeb0-37a8b8e1eae7",
@@ -1725,6 +1734,17 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "Skill2",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a73d1e94-06cb-4f5a-9b28-3c8f7d10e652",
+                    "path": "<Keyboard>/f",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "Ancient",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

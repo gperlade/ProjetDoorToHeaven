@@ -95,6 +95,11 @@ namespace DoorToHeaven.UI
         public int SpecialSkillRestTurns;
         public int SpecialSkillUsesLeft = -1;
         public int SpecialSkillUsesMax;
+        /// <summary>Pouvoir des Anciens (étape 91), ou null.</summary>
+        public SkillData AncientSkill;
+        public int AncientSkillRestTurns;
+        public int AncientSkillUsesLeft = -1;
+        public int AncientSkillUsesMax;
         /// <summary>Spécialisation choisie dans l'arbre, ou chaîne vide.</summary>
         public string Specialization = string.Empty;
         /// <summary>Noms des compétences choisies dans l'arbre, dans l'ordre.</summary>
@@ -158,6 +163,10 @@ namespace DoorToHeaven.UI
             SpecialSkillRestTurns = 0;
             SpecialSkillUsesLeft = -1;
             SpecialSkillUsesMax = 0;
+            AncientSkill = null;
+            AncientSkillRestTurns = 0;
+            AncientSkillUsesLeft = -1;
+            AncientSkillUsesMax = 0;
             Specialization = string.Empty;
             TreeSkills.Clear();
             Buffs.Clear();
@@ -281,6 +290,13 @@ namespace DoorToHeaven.UI
                     SpecialSkillRestTurns = skills.GetRestTurnsLeft(UnitSkills.SpecialSlot, currentTurn);
                     SpecialSkillUsesLeft = skills.GetUsesLeft(UnitSkills.SpecialSlot);
                     SpecialSkillUsesMax = skills.GetUsesPerMission(UnitSkills.SpecialSlot);
+                }
+                if (skills.AncientSkill != null)
+                {
+                    AncientSkill = skills.AncientSkill;
+                    AncientSkillRestTurns = skills.GetRestTurnsLeft(UnitSkills.AncientSlot, currentTurn);
+                    AncientSkillUsesLeft = skills.GetUsesLeft(UnitSkills.AncientSlot);
+                    AncientSkillUsesMax = skills.GetUsesPerMission(UnitSkills.AncientSlot);
                 }
             }
             if (unit.TryGetComponent(out UnitPerks perks))

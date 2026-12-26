@@ -8,6 +8,7 @@ namespace DoorToHeaven.Skills
     /// et utilisations restantes, pour chaque emplacement.
     /// - Emplacement 0 (touche 6) : compétence de la classe (UnitClass).
     /// - Emplacement 1 (touche 8, étape 37) : compétence de la spécialisation choisie dans l'arbre, donnée par la campagne.
+    /// - Emplacement 2 (touche F, étape 91) : pouvoir des Anciens éveillé, donné par la campagne.
     /// Les valeurs utiles (puissance, repos, utilisations, portée) tiennent compte des compétences de l'arbre (UnitPerks).
     /// </summary>
     [DisallowMultipleComponent]
@@ -18,12 +19,15 @@ namespace DoorToHeaven.Skills
         public const int ClassSlot = 0;
         /// <summary>Emplacement de la compétence de spécialisation (touche 8).</summary>
         public const int SpecialSlot = 1;
+        /// <summary>Emplacement du pouvoir des Anciens (touche F).</summary>
+        public const int AncientSlot = 2;
         /// <summary>Nombre d'emplacements.</summary>
-        public const int SlotCount = 2;
+        public const int SlotCount = 3;
 
         private UnitClass unitClass;
         private SkillData specialSkill;
-        private readonly int[] lastUsedTurns = { SkillRules.NeverUsed, SkillRules.NeverUsed };
+        private SkillData ancientSkill;
+        private readonly int[] lastUsedTurns = { SkillRules.NeverUsed, SkillRules.NeverUsed, SkillRules.NeverUsed };
         private readonly int[] usesSpent = new int[SlotCount];
 
         /// <summary>Compétence active de la classe, ou null si elle n'en a pas.</summary>
@@ -32,8 +36,11 @@ namespace DoorToHeaven.Skills
         /// <summary>Compétence de spécialisation, ou null.</summary>
         public SkillData SpecialSkill => specialSkill;
 
+        /// <summary>Pouvoir des Anciens, ou null.</summary>
+        public SkillData AncientSkill => ancientSkill;
+
         /// <summary>Vrai si au moins un emplacement a une compétence.</summary>
-        public bool HasAnySkill => GetSkill(ClassSlot) != null || specialSkill != null;
+        public bool HasAnySkill => GetSkill(ClassSlot) != null || specialSkill != null || ancientSkill != null;
 
         /// <summary>Utilisations restantes de la compétence de la classe (-1 = illimité).</summary>
         public int UsesLeft => GetUsesLeft(ClassSlot);
@@ -46,9 +53,21 @@ namespace DoorToHeaven.Skills
             usesSpent[SpecialSlot] = 0;
         }
 
+        /// <summary>Pouvoir des Anciens donné par la campagne (null : aucun).</summary>
+        public void SetAncientSkill(SkillData skill)
+        {
+            ancientSkill = skill;
+            lastUsedTurns[AncientSlot] = SkillRules.NeverUsed;
+            usesSpent[AncientSlot] = 0;
+        }
+
         /// <summary>Compétence d'un emplacement, ou null.</summary>
         public SkillData GetSkill(int slot)
         {
+            if (slot == AncientSlot)
+            {
+                return ancientSkill;
+            }
             if (slot == SpecialSlot)
             {
                 return specialSkill;

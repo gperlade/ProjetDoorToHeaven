@@ -62,6 +62,12 @@ namespace DoorToHeaven.Campaign
         public int rank;
         /// <summary>Compétences choisies, une par promotion, dans l'ordre des grades (moins que le grade : choix en attente).</summary>
         public List<string> skills = new List<string>();
+        /// <summary>Gène des Anciens (étape 91) : analyse de sang, pouvoir éveillé (nom de fichier ; vide : aucun), missions faites depuis.</summary>
+        public AncientGeneStatus gene;
+        public string ancientPower = string.Empty;
+        public int ancientMissions;
+        /// <summary>À l'infirmerie pour l'éveil de son pouvoir, et non pour une blessure.</summary>
+        public bool awakening;
 
         /// <summary>« Ren « Faucon » Nakamura », ou le nom seul sans surnom.</summary>
         public string FullName => SoldierNicknames.Format(name, nickname);
@@ -280,6 +286,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Ashrak lancé à nos trousses (étape 89).</summary>
         public AshrakHunt ashrak = new AshrakHunt();
 
+        /// <summary>Vrai dès qu'un porteur du gène des Anciens a été trouvé (étape 91).</summary>
+        public bool ancientGeneFound;
+
         /// <summary>Piste suivie, adresse après adresse (étape 74).</summary>
         public TrailState trail = new TrailState();
 
@@ -425,6 +434,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Ce que l'Ashrak est devenu pendant cette mission (étape 89), et la confiance gagnée s'il est vaincu.</summary>
         public AshrakOutcome ashrak;
         public int ashrakConfidence;
+        /// <summary>Pouvoirs des Anciens qui ont gagné un niveau (étape 91), un par ligne.</summary>
+        public string ancientNews = string.Empty;
         /// <summary>Mission de capture (étape 81) : le chef est ramené vivant.</summary>
         public bool leaderCaptured;
         /// <summary>Piste commencée, avancée ou terminée par cette mission (étape 74 ; vide : aucune).</summary>

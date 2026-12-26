@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DoorToHeaven.BaseManagement;
+using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
 using UnityEngine;
 
@@ -492,6 +493,36 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("Gène des Anciens (étape 91) : quelques soldats ont un pouvoir à éveiller")]
+        [Tooltip("Pouvoirs proposés à un porteur (Assets/Data/Skills/Skill_Ancient…). Vide : personne ne porte le gène.")]
+        [SerializeField] private SkillData[] ancientPowers = Array.Empty<SkillData>();
+        [Tooltip("Chances sur 100 qu'un humain porte le gène (au moins un porteur à la fin de la recherche).")]
+        [SerializeField, Range(0, 100)] private int geneCarrierChance = 30;
+        [Tooltip("Prix de l'éveil d'un pouvoir, en dollars.")]
+        [SerializeField, Min(0)] private int awakeningCost = 30000;
+        [Tooltip("Jours passés dans un lit d'infirmerie pour l'éveil.")]
+        [SerializeField, Range(0, 30)] private int awakeningDays = 8;
+        [Tooltip("Missions à faire pour que le pouvoir gagne un niveau (3 niveaux).")]
+        [SerializeField, Range(1, 10)] private int missionsPerAncientLevel = 3;
+
+        /// <summary>Outils d'éditeur, tests : pouvoirs des Anciens.</summary>
+        public void SetAncientPowers(SkillData[] powers)
+        {
+            ancientPowers = powers ?? Array.Empty<SkillData>();
+            storyRules = null;
+        }
+
+        public SkillData[] AncientPowers => ancientPowers;
+
+        private AncientRules CreateAncientRules()
+        {
+            return ancientPowers == null || ancientPowers.Length == 0 ? null : new AncientRules
+            {
+                Powers = ancientPowers, CarrierChance = geneCarrierChance, AwakeningCost = awakeningCost, AwakeningDays = awakeningDays,
+                MissionsPerLevel = missionsPerAncientLevel
+            };
+        }
+
         [Header("Comptoir d'échange (étape 58) : vendre les surplus, acheter ce que la Terre ne vend pas")]
         [Tooltip("Le comptoir existe.")]
         [SerializeField] private bool tradePost = true;
@@ -772,7 +803,7 @@ namespace DoorToHeaven.Campaign
                     CreateSupportRules(supportSoldiers + difficulty.supportSoldiers), CreateBaseAttackRules(), CreateTradeRules(),
                     CreateExpeditionRules(), CreateCaptivityRules(), CreateBondRules(), CreateDecisionRules(),
                     CreateOperationRules(), CreateTrailRules(), CreateInterrogationRules(), GetAllianceRules(), CreateShipRules(), CreateReplicatorRules(),
-                    new RespiteRules(respiteLossPercent, respiteLevelsPerDisaster, difficulty.respiteLevels, respiteDays), CreateAshrakRules());
+                    new RespiteRules(respiteLossPercent, respiteLevelsPerDisaster, difficulty.respiteLevels, respiteDays), CreateAshrakRules(), CreateAncientRules());
             }
         }
 

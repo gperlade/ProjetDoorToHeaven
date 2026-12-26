@@ -8,6 +8,7 @@ namespace DoorToHeaven.Combat
     /// jusqu'à épuisement de ses points. Comme dans la série, il ne protège pas d'un coup porté au contact
     /// (corps à corps). Il ne se recharge pas pendant la mission. Un losange doré flotte au-dessus du personnage tant
     /// qu'il est actif (ShieldMarkersView).
+    /// Un soldat peut en recevoir un pendant la mission : le Bouclier des Anciens (étape 91, GetOrAdd et Charge).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class UnitEnergyShield : MonoBehaviour, IUnitStatus
@@ -18,6 +19,9 @@ namespace DoorToHeaven.Combat
         private int current = -1;
 
         public event Action<IUnitStatus> StatusChanged;
+
+        /// <summary>Prévient qu'un personnage vient de recevoir un bouclier qu'il n'avait pas au début de la mission (étape 91).</summary>
+        public static event Action<UnitEnergyShield> Added;
 
         /// <summary>Prévient que le bouclier a encaissé des dégâts (points arrêtés).</summary>
         public event Action<UnitEnergyShield, int> Absorbed;
@@ -39,6 +43,29 @@ namespace DoorToHeaven.Combat
         {
             bool wasActive = IsActive;
             maxPoints = Mathf.Max(0, points);
+            current = -1;
+            if (wasActive != IsActive)
+            {
+                StatusChanged?.Invoke(this);
+            }
+        }
+
+        /// <summary>Bouclier d'un personnage, ajouté s'il n'en a pas (un soldat n'en a pas au départ).</summary>
+        public static UnitEnergyShield GetOrAdd(Component target)
+        {
+            if (!target.TryGetComponent(out UnitEnergyShield shield))
+            {
+                shield = target.gameObject.AddComponent<UnitEnergyShield>();
+                Added?.Invoke(shield);
+            }
+            return shield;
+        }
+
+        /// <summary>Bouclier des Anciens (étape 91) : remis à ce nombre de points. Il ne s'ajoute pas à celui qui reste, le meilleur compte.</summary>
+        public void Charge(int points)
+        {
+            bool wasActive = IsActive;
+            maxPoints = Mathf.Max(points, Current);
             current = -1;
             if (wasActive != IsActive)
             {

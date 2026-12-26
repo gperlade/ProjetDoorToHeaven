@@ -29,6 +29,12 @@ namespace DoorToHeaven.Skills
         /// <summary>Spécialisation : le soldat regagne des points d'action (sans dépasser son maximum).</summary>
         SecondWind,
         /// <summary>Goa'uld (étape 42) : dégâts (puissance) et malus pour toucher (valeur secondaire) à tous les adversaires proches et en vue.</summary>
-        Shockwave
+        Shockwave,
+        /// <summary>Pouvoir des Anciens (étape 91) : dégâts sûrs (puissance) à un ennemi en vue à portée, et il est assommé.</summary>
+        AncientWave,
+        /// <summary>Pouvoir des Anciens : bouclier d'énergie (puissance) sur soi ou sur un allié en vue à portée.</summary>
+        AncientShield,
+        /// <summary>Pouvoir des Anciens : soigne à distance (puissance), et relève un soldat à terre.</summary>
+        AncientHealing
     }
 }

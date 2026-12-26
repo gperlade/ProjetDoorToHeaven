@@ -27,6 +27,7 @@ namespace DoorToHeaven.UI
         private readonly List<IUnitStatus> statuses = new List<IUnitStatus>();
         private readonly List<IUnitStatus> activeStatuses = new List<IUnitStatus>();
         private readonly List<Transform> markers = new List<Transform>();
+        private bool started;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(GameObject template)
@@ -47,12 +48,25 @@ namespace DoorToHeaven.UI
 
         private void Start()
         {
+            started = true;
             CollectStatuses(statuses);
             for (int i = 0; i < statuses.Count; i++)
             {
                 statuses[i].StatusChanged += OnStatusChanged;
             }
             Refresh();
+        }
+
+        /// <summary>État apparu pendant la mission (bouclier donné à un soldat, étape 91) : suivi à partir de maintenant.</summary>
+        protected void Track(IUnitStatus status)
+        {
+            // Avant le démarrage, CollectStatuses le trouvera avec les autres.
+            if (started && !statuses.Contains(status))
+            {
+                statuses.Add(status);
+                status.StatusChanged += OnStatusChanged;
+                Refresh();
+            }
         }
 
         private void OnDestroy()

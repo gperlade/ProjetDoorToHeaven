@@ -272,6 +272,26 @@ namespace DoorToHeaven.EditorTools
         }
 
         /// <summary>Fichier d'une compétence active, créé s'il n'existe pas (un fichier existant est gardé).</summary>
+        /// <summary>Pouvoirs des Anciens (étape 91), ajoutés aux réglages s'il n'y en a pas encore.</summary>
+        internal static void EnsureAncientPowers(Campaign.CampaignSettings settings)
+        {
+            if (settings.AncientPowers != null && settings.AncientPowers.Length > 0)
+            {
+                return;
+            }
+            EnsureFolder(SkillsFolder);
+            settings.SetAncientPowers(new[]
+            {
+                GetOrCreateSkill("Skill_AncientWave", "Onde de force", SkillKind.AncientWave, cost: 1, cooldown: 4, uses: 0, power: 2, range: 10f, secondary: 0,
+                    duration: 0, "Frappe un ennemi en vue sans jamais manquer, malgré sa couverture et son armure, et l'assomme. Un bouclier l'arrête."),
+                GetOrCreateSkill("Skill_AncientShield", "Bouclier des Anciens", SkillKind.AncientShield, cost: 1, cooldown: 2, uses: 2, power: 4, range: 8f,
+                    secondary: 0, duration: 0, "Entoure un soldat en vue d'un bouclier qui arrête les tirs et les explosions, jusqu'à épuisement."),
+                GetOrCreateSkill("Skill_AncientHealing", "Guérison des Anciens", SkillKind.AncientHealing, cost: 1, cooldown: 2, uses: 2, power: 3, range: 8f,
+                    secondary: 0, duration: 0, "Soigne à distance un soldat en vue, et relève un soldat à terre.")
+            });
+            EditorUtility.SetDirty(settings);
+        }
+
         private static SkillData GetOrCreateSkill(string fileName, string skillName, SkillKind kind, int cost, int cooldown, int uses,
             int power, float range, int secondary, int duration, string description)
         {

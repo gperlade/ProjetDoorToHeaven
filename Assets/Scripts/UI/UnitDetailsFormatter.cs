@@ -176,11 +176,17 @@ namespace DoorToHeaven.UI
             if (sheet.HasClass)
             {
                 text.Append('\n');
-                AppendSection(text, sheet.SpecialSkill != null ? "COMPÉTENCES" : "COMPÉTENCE");
-                AppendSkill(text, sheet.Skill, sheet.SkillRestTurns, sheet.SkillUsesLeft, sheet.SkillUsesMax, "6");
+                AppendSection(text, sheet.SpecialSkill != null || sheet.AncientSkill != null ? "COMPÉTENCES" : "COMPÉTENCE");
+                AppendSkill(text, sheet.Skill, sheet.SkillRestTurns, sheet.SkillUsesLeft, sheet.SkillUsesMax, SkillHud.GetSlotKey(UnitSkills.ClassSlot));
                 if (sheet.SpecialSkill != null)
                 {
-                    AppendSkill(text, sheet.SpecialSkill, sheet.SpecialSkillRestTurns, sheet.SpecialSkillUsesLeft, sheet.SpecialSkillUsesMax, "8");
+                    AppendSkill(text, sheet.SpecialSkill, sheet.SpecialSkillRestTurns, sheet.SpecialSkillUsesLeft, sheet.SpecialSkillUsesMax,
+                        SkillHud.GetSlotKey(UnitSkills.SpecialSlot));
+                }
+                if (sheet.AncientSkill != null)
+                {
+                    AppendSkill(text, sheet.AncientSkill, sheet.AncientSkillRestTurns, sheet.AncientSkillUsesLeft, sheet.AncientSkillUsesMax,
+                        SkillHud.GetSlotKey(UnitSkills.AncientSlot));
                 }
                 if (sheet.TreeSkills.Count > 0)
                 {

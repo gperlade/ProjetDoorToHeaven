@@ -34,6 +34,7 @@ namespace DoorToHeaven.Campaign
                 case ResearchEffectType.RecruitRank: return "les nouvelles recrues arrivent déjà promues";
                 case ResearchEffectType.RecoveredMaterials: return $"+{effect.value} % de matériaux récupérés en mission";
                 case ResearchEffectType.GeneratorEnergy: return $"+{effect.value} d'énergie par générateur";
+                case ResearchEffectType.AncientGene: return "révèle les soldats qui portent le gène des Anciens, et leurs pouvoirs";
                 default: return effect.type.ToString();
             }
         }

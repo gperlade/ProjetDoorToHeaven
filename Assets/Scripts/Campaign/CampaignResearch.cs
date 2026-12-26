@@ -360,6 +360,7 @@ namespace DoorToHeaven.Campaign
                 case ResearchEffectType.RecruitRank: bonuses.recruitRank += effect.value; break;
                 case ResearchEffectType.RecoveredMaterials: bonuses.recoveredMaterials += effect.value; break;
                 case ResearchEffectType.GeneratorEnergy: bonuses.generatorEnergy += effect.value; break;
+                case ResearchEffectType.AncientGene: bonuses.ancientGene += effect.value; break;
             }
         }
 

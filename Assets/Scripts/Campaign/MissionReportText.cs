@@ -205,6 +205,10 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append('\n').Append(report.trailNews); // étape 74
             }
+            if (!string.IsNullOrEmpty(report.ancientNews))
+            {
+                builder.Append("\n<color=#7FD8E8>").Append(report.ancientNews).Append("</color>"); // étape 91
+            }
             string bonds = CampaignBonds.FormatNews(state, report.bondNews, bondRules); // étape 64
             if (bonds.Length > 0)
             {

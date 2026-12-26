@@ -76,7 +76,7 @@ namespace DoorToHeaven.Combat
         public event Action<Unit, Unit> SuppressionConfirmed;
 
         /// <summary>
-        /// Prévient qu'une cible est confirmée pour une compétence sans tir (suppression, analyse tactique) : tireur, cible, raison.
+        /// Prévient qu'une cible est confirmée pour une compétence sans tir (suppression, analyse tactique, onde de force) : tireur, cible, raison.
         /// L'effet est appliqué par SkillController.
         /// </summary>
         public event Action<Unit, Unit, AimPurpose> SkillTargetConfirmed;
@@ -89,6 +89,9 @@ namespace DoorToHeaven.Combat
 
         /// <summary>Deuxième valeur de cette compétence (critique en plus).</summary>
         public int AimSkillSecondary { get; private set; }
+
+        /// <summary>Portée propre à cette compétence (0 : celle de l'arme).</summary>
+        private float skillRange;
 
         /// <summary>Tir sur les fûts et conteneurs explosifs (étape 87).</summary>
         public ExplosiveTargeting Explosives { get; private set; }
@@ -164,16 +167,17 @@ namespace DoorToHeaven.Combat
 
         /// <summary>
         /// Ouvre la visée pour une compétence connue : sa puissance et sa deuxième valeur sont affichées, et le Tir ajusté
-        /// les ajoute à la prévision (précision, critique). L'Analyse tactique ne demande pas de munition.
+        /// les ajoute à la prévision (précision, critique). L'Analyse tactique et l'Onde de force ne demandent pas de munition.
+        /// range : portée propre à la compétence, en cases (0 : celle de l'arme).
         /// </summary>
-        public bool TryStartSkillAiming(AimPurpose purpose, Skills.SkillData skill, int power, int secondary)
+        public bool TryStartSkillAiming(AimPurpose purpose, Skills.SkillData skill, int power, int secondary, float range = 0f)
         {
             Unit unit = selection != null ? selection.SelectedUnit : null;
             bool possible = !IsAiming && purpose != AimPurpose.Shot
                 && (turnManager == null || turnManager.IsPlayerTurn)
                 && unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid
                 && unit.TryGetComponent(out Combatant combatant) && combatant.Weapon != null
-                && (purpose == AimPurpose.Mark || UnitAmmo.HasAmmo(unit))
+                && (purpose == AimPurpose.Mark || purpose == AimPurpose.AncientWave || UnitAmmo.HasAmmo(unit))
                 && !IsAnySquadMemberMoving();
             if (!possible)
             {
@@ -182,6 +186,7 @@ namespace DoorToHeaven.Combat
             AimSkill = skill;
             AimSkillPower = power;
             AimSkillSecondary = secondary;
+            skillRange = range;
             if (purpose == AimPurpose.AimedShot)
             {
                 string label = skill != null ? skill.DisplayName : "Tir ajusté";
@@ -201,6 +206,7 @@ namespace DoorToHeaven.Combat
             AimSkill = null;
             AimSkillPower = 0;
             AimSkillSecondary = 0;
+            skillRange = 0f;
             prediction.ClearShotBonus();
             sortingPrediction.ClearShotBonus();
         }
@@ -215,8 +221,8 @@ namespace DoorToHeaven.Combat
             Purpose = purpose;
             Shooter = selection.SelectedUnit;
             Combatant combatant = Shooter.GetComponent<Combatant>();
-            WeaponRange = combatant.ShotRangeInCells;
-            IsRangeLimitedBySight = combatant.IsShotRangeLimitedBySight;
+            WeaponRange = skillRange > 0f ? Mathf.Min(skillRange, combatant.SightRangeInCells) : combatant.ShotRangeInCells;
+            IsRangeLimitedBySight = skillRange > 0f ? combatant.SightRangeInCells < skillRange : combatant.IsShotRangeLimitedBySight;
             CurrentTarget = null;
             FindVisibleTargets(WeaponRange);
             if (purpose == AimPurpose.Shot)
@@ -509,9 +515,9 @@ namespace DoorToHeaven.Combat
                 SuppressionConfirmed?.Invoke(Shooter, CurrentTarget);
                 SkillTargetConfirmed?.Invoke(Shooter, CurrentTarget, Purpose);
             }
-            else if (Purpose == AimPurpose.Mark)
+            else if (Purpose == AimPurpose.Mark || Purpose == AimPurpose.AncientWave)
             {
-                Debug.Log(LogPrefix + $"Analyse confirmée : {Shooter.DisplayName} sur {CurrentTarget.DisplayName}.", this);
+                Debug.Log(LogPrefix + $"Cible confirmée : {Shooter.DisplayName} sur {CurrentTarget.DisplayName}.", this);
                 SkillTargetConfirmed?.Invoke(Shooter, CurrentTarget, Purpose);
             }
             else

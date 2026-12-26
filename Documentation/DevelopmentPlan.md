@@ -168,6 +168,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 88 | Se relever d'un désastre : répit de menace après une équipe anéantie, fonds d'urgence avec les volontaires | Fait, à valider |
 | 89 | L'Ashrak : assassin invisible qui suit l'équipe de mission en mission, jusqu'à sa mort ou sa capture | Fait, à valider |
 | 90 | Fumigène, leurre holographique et balise de détection : trois objets à lancer, sans bruit | Fait, à valider |
+| 91 | Le gène des Anciens : soldats porteurs, éveil, Onde de force, Bouclier et Guérison des Anciens | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -319,3 +320,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Étape 88 : répit après un désastre (menace −2 niveaux pendant 30 jours, selon la difficulté) et fonds d'urgence de 100 000 $ avec les volontaires. 743 tests EditMode et 101 tests en mode Play réussis. Quatre campagnes du joueur automatique : 1 gagnée, 3 perdues, mais elles durent plus longtemps et des équipes de débutants gagnent de nouveau après un désastre |
 | 2026-12-26 | Étape 89 : l'Ashrak, assassin invisible unique (UnitCloak, EnemyTurnController.Hunter, CampaignAshrak). 753 tests EditMode et 105 tests en mode Play réussis |
 | 2026-12-26 | Étape 90 : fumigène, leurre holographique et balise de détection (FieldDevice, FieldDevices, EnemyTurnController.Decoy). 761 tests EditMode et 108 tests en mode Play réussis |
+| 2026-12-26 | Étape 91 : le gène des Anciens (CampaignAncients, UnitSkills.AncientSlot, UnitEnergyShield.Charge). 769 tests EditMode et 111 tests en mode Play réussis |

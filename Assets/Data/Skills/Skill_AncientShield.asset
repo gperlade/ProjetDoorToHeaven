@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8be7baea3be2e4147a75acc06d8a1349, type: 3}
+  m_Name: Skill_AncientShield
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Skills.SkillData
+  displayName: "Bouclier des Anciens"
+  kind: 13
+  actionPointCost: 1
+  cooldownTurns: 2
+  usesPerMission: 2
+  power: 4
+  rangeInCells: 8
+  secondaryPower: 0
+  durationTurns: 0
+  description: "Entoure un soldat en vue d'un bouclier qui arr\xEAte les tirs et les explosions, jusqu'\xE0 \xE9puisement."

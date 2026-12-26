@@ -113,6 +113,8 @@ namespace DoorToHeaven.Campaign
         public int armor = -1;
         public int armorWear;
         public int shield = -1;
+        /// <summary>Points du bouclier plein ; pour un soldat, il a été reçu pendant la mission (étape 91).</summary>
+        public int shieldMax;
 
         // Équipement et points d'action
         public int actionPoints;

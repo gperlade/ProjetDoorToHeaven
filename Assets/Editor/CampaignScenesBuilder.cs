@@ -76,6 +76,7 @@ namespace DoorToHeaven.EditorTools
                 MissionMapAssetsBuilder.EnsureTestDestination(settings); // mission de test provisoire (étape 40)
                 EnsureProgression(settings, classes);
                 ResearchBuilder.EnsureResearch(settings, classes); // étape 46
+                SkillTreesBuilder.EnsureAncientPowers(settings); // étape 91
                 WorkshopBuilder.EnsureWorkshop(settings); // étape 47
                 SoundAssetsBuilder.EnsureSounds(); // étape 54
                 StoryBuilder.EnsureStory(settings); // étape 48

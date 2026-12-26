@@ -59,6 +59,8 @@ namespace DoorToHeaven.Maps
         [SerializeField, Range(0, EnemyForceRules.MaxLevel)] private int offCampaignThreat = EnemyForceRules.MinLevel;
         [Tooltip("Un Ashrak suit l'équipe (étape 89) ; jamais en défense, à bord d'un vaisseau ou chez les Réplicateurs.")]
         [SerializeField] private bool offCampaignAshrak;
+        [Tooltip("Les trois premiers soldats ont chacun un pouvoir des Anciens (étape 91), touche F.")]
+        [SerializeField] private bool offCampaignAncients;
 
         [Header("Décor commun")]
         [SerializeField] private GameObject stargatePrefab;
@@ -267,6 +269,10 @@ namespace DoorToHeaven.Maps
             if (campaign != null)
             {
                 campaign.PrepareSquad(); // soldats de la campagne : nom, classe, équipement, compétences, grade
+                if (offCampaignAncients && !campaignMission)
+                {
+                    campaign.GiveAncientPowers();
+                }
             }
             foreach (GameObject soldier in soldiers)
             {

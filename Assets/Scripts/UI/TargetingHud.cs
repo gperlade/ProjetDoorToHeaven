@@ -186,6 +186,11 @@ namespace DoorToHeaven.UI
                 ShowMarkDetails(prediction);
                 return;
             }
+            if (purpose == AimPurpose.AncientWave)
+            {
+                ShowWaveDetails(prediction);
+                return;
+            }
 
             SetText(titleLabel, prediction.Target.DisplayName.ToUpperInvariant());
             SetText(hitChanceLabel, prediction.HitChance + " %");
@@ -298,6 +303,7 @@ namespace DoorToHeaven.UI
                 case AimPurpose.Suppression: return "TIR DE SUPPRESSION";
                 case AimPurpose.AimedShot: return "TIR AJUSTÉ";
                 case AimPurpose.Mark: return "ANALYSE TACTIQUE";
+                case AimPurpose.AncientWave: return "ONDE DE FORCE";
                 default: return "VISÉE";
             }
         }
@@ -336,6 +342,22 @@ namespace DoorToHeaven.UI
             AppendCost(skill, cooldown);
             SetText(detailsLabel, builder.ToString());
             SetText(hintLabel, ControlsCatalog.Format("Clic sur la cible ou {Tactical/Confirm} : analyser   ·   Échap ou clic droit : annuler"));
+        }
+
+        /// <summary>Onde de force (étape 91) : elle touche toujours ; ce qui compte est ce qui l'arrête.</summary>
+        private void ShowWaveDetails(ShotPrediction prediction)
+        {
+            SkillData skill = GetAimSkill(prediction, out int damage, out int cooldown);
+            Unit target = prediction.Target;
+            SetText(titleLabel, target.DisplayName.ToUpperInvariant());
+            SetText(hitChanceLabel, "100 %");
+            builder.Append("Dégâts : ").Append(damage).Append(", à travers la couverture et l'armure\n");
+            builder.Append(UnitEnergyShield.IsUp(target) ? "<color=#FF8A70>Son bouclier l'arrête : pas assommé.</color>"
+                : UnitStun.IsImmune(target) ? "<color=#FF8A70>Il ne peut pas être assommé.</color>"
+                : "Assommé : il perd son prochain tour.");
+            AppendCost(skill, cooldown);
+            SetText(detailsLabel, builder.ToString());
+            SetText(hintLabel, ControlsCatalog.Format("Clic sur la cible ou {Tactical/Confirm} : frapper   ·   Échap ou clic droit : annuler"));
         }
 
         /// <summary>

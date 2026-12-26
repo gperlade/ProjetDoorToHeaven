@@ -64,6 +64,7 @@ namespace DoorToHeaven.Campaign
             if (unit.TryGetComponent(out UnitEnergyShield shield))
             {
                 saved.shield = shield.SavedPoints;
+                saved.shieldMax = shield.Max;
             }
             if (unit.TryGetComponent(out UnitActionPoints points))
             {
@@ -173,6 +174,10 @@ namespace DoorToHeaven.Campaign
             if (unit.TryGetComponent(out UnitArmor armor))
             {
                 armor.RestoreState(saved.armor, saved.armorWear);
+            }
+            if (saved.shieldMax > 0 && unit.Team == UnitTeam.Player)
+            {
+                UnitEnergyShield.GetOrAdd(unit).Configure(saved.shieldMax); // reçu pendant la mission (étape 91)
             }
             if (unit.TryGetComponent(out UnitEnergyShield shield))
             {

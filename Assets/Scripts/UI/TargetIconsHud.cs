@@ -57,11 +57,11 @@ namespace DoorToHeaven.UI
 
         /// <summary>
         /// Vrai si la visée a un taux de succès à afficher sous les icônes (public pour les tests). Le tir de suppression
-        /// ne fait ni jet ni dégâts : pas de pourcentage.
+        /// ne fait ni jet ni dégâts, l'Onde de force touche toujours : pas de pourcentage.
         /// </summary>
         public static bool ShowsHitChance(AimPurpose purpose)
         {
-            return purpose != AimPurpose.Suppression && purpose != AimPurpose.Mark;
+            return purpose != AimPurpose.Suppression && purpose != AimPurpose.Mark && purpose != AimPurpose.AncientWave;
         }
 
         /// <summary>Chance de toucher affichée sous l'icône (public pour les tests), bornée entre 0 et 100 : « 65 % ».</summary>

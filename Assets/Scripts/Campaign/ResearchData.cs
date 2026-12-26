@@ -30,7 +30,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Matériaux récupérés en mission en plus, en %.</summary>
         RecoveredMaterials = 5,
         /// <summary>Énergie en plus produite par chaque générateur (étape 47).</summary>
-        GeneratorEnergy = 6
+        GeneratorEnergy = 6,
+        /// <summary>Les soldats sont testés : on sait lesquels portent le gène des Anciens (étape 91).</summary>
+        AncientGene = 7
     }
 
     [Serializable]

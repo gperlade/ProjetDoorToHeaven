@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8be7baea3be2e4147a75acc06d8a1349, type: 3}
+  m_Name: Skill_AncientHealing
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Skills.SkillData
+  displayName: "Gu\xE9rison des Anciens"
+  kind: 14
+  actionPointCost: 1
+  cooldownTurns: 2
+  usesPerMission: 2
+  power: 3
+  rangeInCells: 8
+  secondaryPower: 0
+  durationTurns: 0
+  description: "Soigne \xE0 distance un soldat en vue, et rel\xE8ve un soldat \xE0 terre."

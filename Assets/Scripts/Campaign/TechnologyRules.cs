@@ -137,5 +137,7 @@ namespace DoorToHeaven.Campaign
         public int recruitRank;
         public int recoveredMaterials;
         public int generatorEnergy;
+        /// <summary>Au-dessus de 0 : les soldats sont testés (étape 91).</summary>
+        public int ancientGene;
     }
 }

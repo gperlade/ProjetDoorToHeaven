@@ -11,12 +11,14 @@ namespace DoorToHeaven.Skills
 {
     /// <summary>
     /// Compétences actives, placé sur "Squad" (GameDesign, « Classes et compétences ») : touche 6 (ou bouton) pour la compétence
-    /// de la classe du soldat sélectionné, touche 8 pour celle de sa spécialisation (étape 37).
+    /// de la classe du soldat sélectionné, touche 8 pour celle de sa spécialisation (étape 37), touche F pour son pouvoir des Anciens
+    /// (étape 91).
     /// - Assaut éclair : mode AssaultMove (zone bleue), clic droit pour se déplacer ; la compétence est payée au départ,
     ///   puis la visée s'ouvre à l'arrivée pour un tir gratuit. Sans ennemi en vue, le tir est perdu.
     /// - Tir de suppression, Tir ajusté, Analyse tactique : la visée s'ouvre ; la cible confirmée reçoit l'effet
     ///   (le Tir ajusté est un vrai tir, avec ses bonus, payé par la compétence).
-    /// - Soins, Coordination, Bouclier personnel : mode SkillTarget, clic gauche sur un allié entouré en vert.
+    /// - Onde de force : la visée s'ouvre avec la portée du pouvoir ; la cible confirmée est blessée et assommée, sans jet.
+    /// - Soins, Coordination, Bouclier personnel, Bouclier et Guérison des Anciens : mode SkillTarget, clic gauche sur un allié entouré en vert.
     /// - Soins d'urgence, Kel'no'reem, Cri de guerre, Second souffle : effet immédiat à l'appui.
     /// Échap, la touche ou le bouton annulent tant que la compétence n'est pas payée.
     /// </summary>
@@ -49,6 +51,7 @@ namespace DoorToHeaven.Skills
         private TargetingController targeting;
         private InputAction skillAction;
         private InputAction specialSkillAction; // touche 8 (étape 37), facultative : absente des anciennes actions
+        private InputAction ancientSkillAction; // touche F (étape 91), facultative elle aussi
         private InputAction cancelAction;
         private InputAction selectAction;
         private InputAction moveOrderAction;
@@ -168,6 +171,7 @@ namespace DoorToHeaven.Skills
                 case SkillKind.AimedShot:
                     return HasWeaponAndAmmo(unit);
                 case SkillKind.Mark:
+                case SkillKind.AncientWave:
                     return unit.TryGetComponent(out Combatant combatant) && combatant.Weapon != null;
                 case SkillKind.Heal:
                     CollectCandidates(unit, skill, scratchCandidates);
@@ -226,6 +230,9 @@ namespace DoorToHeaven.Skills
                 case SkillKind.Mark:
                     return StartSkillAiming(AimPurpose.Mark, skills, slot, skill.SecondaryPower);
 
+                case SkillKind.AncientWave:
+                    return StartSkillAiming(AimPurpose.AncientWave, skills, slot, 0, skills.GetRange(slot));
+
                 case SkillKind.FieldTriage:
                 case SkillKind.Meditation:
                 case SkillKind.Rally:
@@ -271,7 +278,9 @@ namespace DoorToHeaven.Skills
         /// Coordination : autre soldat en vue, à portée, à qui il manque au moins 1 point, ni en vigilance ni à l'abri ;
         /// Bouclier personnel : le soldat lui-même ou un allié en vue à portée ;
         /// Soins d'urgence : soldat blessé à portée (le soigneur compris) ;
-        /// Cri de guerre : soldat à portée (le soldat compris).
+        /// Cri de guerre : soldat à portée (le soldat compris) ;
+        /// Bouclier des Anciens : lui-même ou un allié en vue à portée, sans bouclier au moins aussi fort ;
+        /// Guérison des Anciens : lui-même ou un allié en vue à portée, blessé ou à terre.
         /// La portée tient compte des compétences de l'arbre du soldat.
         /// </summary>
         public void CollectCandidates(Unit user, SkillData skill, List<Unit> results)
@@ -283,12 +292,14 @@ namespace DoorToHeaven.Skills
                 return;
             }
             float range = skill.RangeInCells;
+            int power = skill.Power;
             if (user.TryGetComponent(out UnitSkills userSkills))
             {
                 int slot = userSkills.FindSlot(skill);
                 if (slot >= 0)
                 {
                     range = userSkills.GetRange(slot);
+                    power = userSkills.GetPower(slot);
                 }
             }
 
@@ -300,6 +311,15 @@ namespace DoorToHeaven.Skills
                 {
                     // Soldat à terre : Soins le relève.
                     if (SkillRules.IsHealNeighbor(user.GridPosition, ally.GridPosition))
+                    {
+                        results.Add(ally);
+                    }
+                    continue;
+                }
+                if (skill.Kind == SkillKind.AncientHealing && IsRescuable(ally))
+                {
+                    // Soldat à terre : la Guérison des Anciens le relève à distance.
+                    if (TargetFinder.CanSee(grid, user, ally, range, sightBlockingLayers))
                     {
                         results.Add(ally);
                     }
@@ -330,6 +350,20 @@ namespace DoorToHeaven.Skills
                         break;
                     case SkillKind.Shield:
                         if (ally == user || TargetFinder.CanSee(grid, user, ally, range, sightBlockingLayers))
+                        {
+                            results.Add(ally);
+                        }
+                        break;
+                    case SkillKind.AncientShield:
+                        if ((ally == user || TargetFinder.CanSee(grid, user, ally, range, sightBlockingLayers))
+                            && !(ally.TryGetComponent(out UnitEnergyShield shield) && shield.Current >= power))
+                        {
+                            results.Add(ally);
+                        }
+                        break;
+                    case SkillKind.AncientHealing:
+                        if ((ally == user || TargetFinder.CanSee(grid, user, ally, range, sightBlockingLayers))
+                            && ally.TryGetComponent(out Health hurt) && hurt.IsWounded)
                         {
                             results.Add(ally);
                         }
@@ -433,7 +467,8 @@ namespace DoorToHeaven.Skills
                 }
             }
 
-            if (HandleSkillKey(skillAction, UnitSkills.ClassSlot) || HandleSkillKey(specialSkillAction, UnitSkills.SpecialSlot))
+            if (HandleSkillKey(skillAction, UnitSkills.ClassSlot) || HandleSkillKey(specialSkillAction, UnitSkills.SpecialSlot)
+                || HandleSkillKey(ancientSkillAction, UnitSkills.AncientSlot))
             {
                 return;
             }
@@ -492,10 +527,10 @@ namespace DoorToHeaven.Skills
             return true;
         }
 
-        private bool StartSkillAiming(AimPurpose purpose, UnitSkills skills, int slot, int secondary)
+        private bool StartSkillAiming(AimPurpose purpose, UnitSkills skills, int slot, int secondary, float range = 0f)
         {
             aimingSlot = slot;
-            if (targeting.TryStartSkillAiming(purpose, skills.GetSkill(slot), skills.GetPower(slot), secondary))
+            if (targeting.TryStartSkillAiming(purpose, skills.GetSkill(slot), skills.GetPower(slot), secondary, range))
             {
                 return true;
             }
@@ -634,14 +669,15 @@ namespace DoorToHeaven.Skills
             return -1;
         }
 
-        /// <summary>Tir de suppression ou Analyse tactique confirmés sur une cible.</summary>
+        /// <summary>Tir de suppression, Analyse tactique ou Onde de force confirmés sur une cible.</summary>
         private void OnSkillTargetConfirmed(Unit shooter, Unit target, AimPurpose purpose)
         {
             if (shooter == null || target == null || !shooter.TryGetComponent(out UnitSkills skills))
             {
                 return;
             }
-            SkillKind kind = purpose == AimPurpose.Mark ? SkillKind.Mark : SkillKind.Suppression;
+            SkillKind kind = purpose == AimPurpose.Mark ? SkillKind.Mark
+                : purpose == AimPurpose.AncientWave ? SkillKind.AncientWave : SkillKind.Suppression;
             int slot = ResolveAimingSlot(skills, kind);
             if (slot < 0 || !skills.IsReady(slot, CurrentTurn))
             {
@@ -659,6 +695,13 @@ namespace DoorToHeaven.Skills
                 return;
             }
 
+            if (kind == SkillKind.AncientWave)
+            {
+                PaySkill(shooter, skill, slot);
+                SkillUsed?.Invoke(shooter, target, skill, StrikeWithWave(shooter, target, power));
+                return;
+            }
+
             if (!target.TryGetComponent(out UnitSuppression suppression))
             {
                 Debug.LogWarning(LogPrefix + $"{target.DisplayName} ne peut pas être mis sous suppression (composant UnitSuppression absent).", target);
@@ -668,6 +711,21 @@ namespace DoorToHeaven.Skills
             suppression.Apply(power, shooter);
             Debug.Log(LogPrefix + $"{shooter.DisplayName} met {target.DisplayName} sous suppression (−{power} % pour toucher).", this);
             SkillUsed?.Invoke(shooter, target, skill, power);
+        }
+
+        /// <summary>
+        /// Onde de force (étape 91) : elle traverse la couverture et l'armure, et assomme. Un bouclier levé l'encaisse et empêche
+        /// d'assommer ; un super-soldat reste debout. Retourne les points de vie retirés.
+        /// </summary>
+        private int StrikeWithWave(Unit user, Unit target, int damage)
+        {
+            // Avant les dégâts : c'est le bouclier encore levé qui protège.
+            StunOutcome outcome = StunRules.Resolve(true, true, UnitEnergyShield.IsUp(target), false, UnitStun.IsImmune(target));
+            bool stunned = outcome == StunOutcome.Stunned && target.TryGetComponent(out UnitStun stun) && stun.TryStun();
+            ArmorHit hit = DamageRules.ApplyDamage(target, damage, false, true, user);
+            Debug.Log(LogPrefix + $"{user.DisplayName} projette une onde de force sur {target.DisplayName} : {hit.HealthDamage} dégât(s)"
+                + (stunned ? ", assommé." : "."), this);
+            return hit.HealthDamage;
         }
 
         /// <summary>Tir ajusté : le tir part (ShotController, sans dépenser de point) ; la compétence est payée ici.</summary>
@@ -749,10 +807,15 @@ namespace DoorToHeaven.Skills
                 return;
             }
 
-            Unit clicked = hit.collider.GetComponentInParent<Unit>();
-            if (clicked == null || !candidates.Contains(clicked))
+            ApplyToAlly(hit.collider.GetComponentInParent<Unit>());
+        }
+
+        /// <summary>Applique la compétence en cours de choix à un allié possible. Faux, sans rien dépenser, si ce n'en est pas un.</summary>
+        internal bool ApplyToAlly(Unit clicked)
+        {
+            if (User == null || clicked == null || !candidates.Contains(clicked))
             {
-                return; // pas un allié possible
+                return false;
             }
 
             Unit user = User;
@@ -761,13 +824,14 @@ namespace DoorToHeaven.Skills
             UnitSkills skills = user.GetComponent<UnitSkills>();
             int power = skills != null && slot >= 0 ? skills.GetPower(slot) : skill.Power;
             int effect = 0;
-            if (skill.Kind == SkillKind.Heal && clicked.TryGetComponent(out UnitDowned downed) && downed.CanBeRescued)
+            bool heals = skill.Kind == SkillKind.Heal || skill.Kind == SkillKind.AncientHealing;
+            if (heals && clicked.TryGetComponent(out UnitDowned downed) && downed.CanBeRescued)
             {
                 // Soldat à terre : il se relève avec les points de la compétence.
                 effect = downed.Rescue(power, user) ? clicked.GetComponent<Health>().Current : 0;
                 Debug.Log(LogPrefix + $"{user.DisplayName} relève {clicked.DisplayName} : {effect} point(s) de vie.", this);
             }
-            else if (skill.Kind == SkillKind.Heal && clicked.TryGetComponent(out Health health))
+            else if (heals && clicked.TryGetComponent(out Health health))
             {
                 effect = health.Heal(power);
                 Debug.Log(LogPrefix + $"{user.DisplayName} soigne {clicked.DisplayName} : +{effect} points de vie.", this);
@@ -784,9 +848,17 @@ namespace DoorToHeaven.Skills
                 Debug.Log(LogPrefix + $"{user.DisplayName} protège {clicked.DisplayName} : +{power} de défense.", this);
             }
 
+            else if (skill.Kind == SkillKind.AncientShield)
+            {
+                UnitEnergyShield.GetOrAdd(clicked).Charge(power);
+                effect = power;
+                Debug.Log(LogPrefix + $"{user.DisplayName} entoure {clicked.DisplayName} d'un bouclier : {power} point(s).", this);
+            }
+
             PaySkill(user, skill, slot);
             EndChoice();
             SkillUsed?.Invoke(user, clicked, skill, effect);
+            return true;
         }
 
         /// <summary>Dépense le coût de la compétence et note son utilisation (début du repos).</summary>
@@ -877,6 +949,11 @@ namespace DoorToHeaven.Skills
             if (specialSkillAction == null)
             {
                 Debug.LogWarning(LogPrefix + $"Action \"{ActionMapName}/Skill2\" introuvable : la touche 8 ne fonctionnera pas (le bouton reste utilisable).", this);
+            }
+            ancientSkillAction = map.FindAction("Ancient");
+            if (ancientSkillAction == null)
+            {
+                Debug.LogWarning(LogPrefix + $"Action \"{ActionMapName}/Ancient\" introuvable : la touche F ne fonctionnera pas (le bouton reste utilisable).", this);
             }
             cancelAction = map.FindAction("Cancel", true);
             selectAction = map.FindAction("Select", true);

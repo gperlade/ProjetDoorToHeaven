@@ -62,6 +62,7 @@ namespace DoorToHeaven.AI
         }
 
         private InteractController interactions;
+        private Skills.SkillController skills;
         private readonly List<Unit> enemies = new List<Unit>();
         private readonly List<Unit> soldiers = new List<Unit>();
         private readonly List<UnitMovement> soldierMovements = new List<UnitMovement>();
@@ -651,6 +652,11 @@ namespace DoorToHeaven.AI
             {
                 grenades.Exploded += OnGrenadeExploded;
             }
+            skills = FindAnyObjectByType<Skills.SkillController>();
+            if (skills != null)
+            {
+                skills.SkillUsed += OnSkillUsed;
+            }
             interactions = FindAnyObjectByType<InteractController>();
             if (interactions != null)
             {
@@ -697,6 +703,10 @@ namespace DoorToHeaven.AI
             {
                 grenades.Exploded -= OnGrenadeExploded;
             }
+            if (skills != null)
+            {
+                skills.SkillUsed -= OnSkillUsed;
+            }
             if (interactions != null)
             {
                 interactions.Interacted -= OnSoldierInteracted;
@@ -719,6 +729,15 @@ namespace DoorToHeaven.AI
             if (target != null && target.Team == UnitTeam.Enemy)
             {
                 AlertGroupOf(target, $"{target.DisplayName} est pris pour cible par {shooter.DisplayName}");
+            }
+        }
+
+        // L'Onde de force (étape 91) est une attaque, comme un tir.
+        private void OnSkillUsed(Unit user, Unit target, Skills.SkillData skill, int effect)
+        {
+            if (skill.Kind == Skills.SkillKind.AncientWave && target != null && target.Team == UnitTeam.Enemy)
+            {
+                AlertGroupOf(target, $"{target.DisplayName} est frappé par l'Onde de force de {user.DisplayName}");
             }
         }
 

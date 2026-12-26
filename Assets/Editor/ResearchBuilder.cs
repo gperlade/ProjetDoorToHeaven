@@ -151,7 +151,16 @@ namespace DoorToHeaven.EditorTools
                     75000, 8, 8, 10);
                 project.SetRequiredEnemy(AssetDatabase.LoadAssetAtPath<EnemyTypeData>("Assets/Data/Enemies/EnemyType_Kull.asset"));
             });
-            projects.AddRange(new[] { staff, zat, alloys, explosives, weapons, generator, superSoldier });
+            // Étape 91 : révèle les porteurs du gène des Anciens.
+            ResearchData gene = GetOrCreate("Research_AncientGene", project =>
+            {
+                project.Configure(ResearchBranch.Laboratory, "Le gène des Anciens",
+                    "Quelques humains descendent des Anciens, les bâtisseurs des portes des étoiles. Une analyse de sang dira lesquels de nos soldats ont hérité de leur gène, et de leurs pouvoirs.",
+                    60000, 6, 0, 9);
+                project.ConfigureConditions(0, null, medicine);
+                project.ConfigureEffects(new[] { new ResearchEffect(ResearchEffectType.AncientGene, 1) });
+            });
+            projects.AddRange(new[] { staff, zat, alloys, explosives, weapons, generator, superSoldier, gene });
         }
 
         private static void CreateTrainingPrograms(List<ResearchData> projects)

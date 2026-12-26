@@ -214,7 +214,7 @@ namespace DoorToHeaven.Audio
                 return; // le tir de suppression a son propre bruit (SuppressionFireView)
             }
             Unit focus = target != null ? target : user;
-            SoundPlayer.PlayAt(skill.Kind == SkillKind.Heal ? SoundId.Heal : SoundId.Skill, focus.transform.position);
+            SoundPlayer.PlayAt(skill.Kind == SkillKind.Heal || skill.Kind == SkillKind.AncientHealing ? SoundId.Heal : SoundId.Skill, focus.transform.position);
         }
 
         private static void OnEnemySkill(Unit user, Unit target, SkillData skill) => SoundPlayer.PlayAt(SoundId.Skill, user.transform.position);

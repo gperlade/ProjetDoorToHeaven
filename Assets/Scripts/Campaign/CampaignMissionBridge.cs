@@ -120,6 +120,21 @@ namespace DoorToHeaven.Campaign
             Debug.Log(LogPrefix + $"Mission de campagne : {sentIds.Count} soldats envoyés.", this);
         }
 
+        /// <summary>Essai hors campagne (étape 91) : un pouvoir des Anciens différent pour chacun des premiers soldats.</summary>
+        internal void GiveAncientPowers()
+        {
+            AncientRules ancients = settings != null ? settings.StoryRules?.Ancients : null;
+            if (ancients == null || squadRoot == null)
+            {
+                return;
+            }
+            UnitSkills[] soldiers = squadRoot.GetComponentsInChildren<UnitSkills>(true);
+            for (int i = 0; i < soldiers.Length && i < ancients.Powers.Count; i++)
+            {
+                soldiers[i].SetAncientSkill(ancients.Powers[i]);
+            }
+        }
+
         /// <summary>Binôme (étape 64) : relie ce soldat à son partenaire, s'il est dans la même mission. Un seul sens.</summary>
         private void ApplyBond(Unit unit, int soldierId, Unit knownPartner = null)
         {
@@ -193,7 +208,7 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>
         /// Compétences choisies dans l'arbre (étape 37) : effets permanents (UnitPerks, lus par le tir, l'armure, les munitions…)
-        /// et compétence active de la spécialisation (touche 8).
+        /// et compétence active de la spécialisation (touche 8). Pouvoir des Anciens, s'il en a éveillé un (étape 91).
         /// </summary>
         private void ApplySkills(Unit unit, SoldierRecord record)
         {
@@ -206,6 +221,9 @@ namespace DoorToHeaven.Campaign
             {
                 modifiers.AddRange(gear.Modifiers); // accessoire porté (étape 47)
             }
+            AncientRules ancients = settings.StoryRules?.Ancients; // étape 91
+            SkillData ancientPower = CampaignAncients.GetPower(record, ancients);
+            CampaignAncients.CollectModifiers(ancientPower, CampaignAncients.GetLevel(record, ancients), modifiers);
             CampaignProgression.GetAcquiredNodes(record, rules, nodes);
             var names = new List<string>(nodes.Count);
             foreach (SkillTreeNode node in nodes)
@@ -217,6 +235,7 @@ namespace DoorToHeaven.Campaign
             if (unit.TryGetComponent(out UnitSkills skills))
             {
                 skills.SetSpecialSkill(CampaignProgression.GetSpecialSkill(record, rules));
+                skills.SetAncientSkill(ancientPower);
             }
         }
 

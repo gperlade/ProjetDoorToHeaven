@@ -1321,6 +1321,17 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **Sauvegarde en mission** : `MissionSnapshot.devices`.
 - **Tests** : `FieldDeviceTests` (EditMode), `FieldDevicePlayModeTests` et `CombatSavePlayModeTests` (mode Play).
 
+### Étape 91 : le gène des Anciens
+
+- **`Campaign/CampaignAncients`** (logique pure) : test des soldats (`Progress`, appelé après la recherche et l'arrivée des recrues), éveil (`Check`, `TryAwaken`), niveaux (`GetLevel`, `CollectModifiers`), textes. Réglages : `AncientRules`, créés par `CampaignSettings` et rangés dans `StoryRules.Ancients`.
+- **Sauvegarde** : `SoldierRecord.gene`, `ancientPower` (nom du fichier de la compétence), `ancientMissions`, `awakening` ; `CampaignState.ancientGeneFound`. L'éveil réutilise les soins (`SoldierStatus.Wounded` et `woundPoints`), `awakening` ne change que le texte.
+- **Recherche** : nouvel effet `ResearchEffectType.AncientGene`, qui met `CampaignBonuses.ancientGene` au-dessus de 0.
+- **En mission** : troisième emplacement `UnitSkills.AncientSlot`, rempli par `CampaignMissionBridge`. Les niveaux sont des `SkillModifier` ordinaires (`UnitPerks`). Trois nouveaux `SkillKind` ; l'Onde de force passe par la visée (`AimPurpose.AncientWave`, avec sa propre portée), les deux autres par le choix d'un allié.
+- **`UnitEnergyShield.GetOrAdd` et `Charge`** : un soldat peut recevoir un bouclier pendant la mission. L'événement `Added` prévient `ShieldMarkersView` ; `UnitSnapshot.shieldMax` le remet à la reprise d'une mission.
+- **Interface** : `SoldierSheetHud.Ancients` (partie de la fiche), bouton de `SkillHud` créé au lancement, `ActionBarFit` (la barre d'actions tient entre ses deux voisins). Aucune scène à reconstruire.
+- **Essai hors campagne** : case « Off Campaign Ancients » de `MissionMapBuilder`.
+- **Tests** : `AncientTests` (EditMode), `AncientPlayModeTests` (mode Play).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -16,14 +16,14 @@ namespace DoorToHeaven.Campaign
     /// Mission proposée par une adresse de la porte (étape 40d, logique pure testée). Elle ne dépend que de la désignation et du
     /// nombre de missions déjà faites là-bas : elle est donc connue avant le départ, ne change pas si l'on recharge la partie,
     /// et une nouvelle est proposée après chaque mission. La première mission d'une destination fixe est écrite dans son fichier.
-    /// Répartition : 4 éliminations sur 10, 2 récupérations, 2 sauvetages, 2 sabotages.
+    /// Répartition : 3 éliminations sur 10, 2 récupérations, 2 sauvetages, 2 sabotages, 1 capture (étape 81).
     /// </summary>
     public static class MissionAssignment
     {
         private static readonly MissionType[] Draw =
         {
             MissionType.Elimination, MissionType.Recovery, MissionType.Rescue, MissionType.Sabotage, MissionType.Elimination,
-            MissionType.Recovery, MissionType.Rescue, MissionType.Sabotage, MissionType.Elimination, MissionType.Elimination
+            MissionType.Recovery, MissionType.Rescue, MissionType.Sabotage, MissionType.Elimination, MissionType.Capture
         };
 
         public static MissionType GetType(CampaignState state, IGateDestination destination)

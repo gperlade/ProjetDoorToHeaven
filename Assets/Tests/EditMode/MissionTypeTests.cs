@@ -67,6 +67,7 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual(11, MissionTypeRules.GetTurnLimit(MissionType.Rescue, 10));
             Assert.AreEqual(9 + 7, MissionTypeRules.GetTurnLimit(MissionType.Sabotage, 40));
             Assert.AreEqual(19, MissionTypeRules.GetTurnLimit(MissionType.Rescue, 200));
+            Assert.AreEqual(9 + 5, MissionTypeRules.GetTurnLimit(MissionType.Capture, 30));
         }
 
         // ------------------------------------------------------------------
@@ -274,7 +275,8 @@ namespace DoorToHeaven.Tests
                 changed += MissionAssignment.GetType(state, address) != first ? 1 : 0;
             }
             Assert.Greater(changed, 150, "le type change le plus souvent après une mission");
-            Assert.That(counts[MissionType.Elimination], Is.InRange(90, 150), "4 sur 10");
+            Assert.That(counts[MissionType.Elimination], Is.InRange(66, 114), "3 sur 10");
+            Assert.That(counts[MissionType.Capture], Is.InRange(16, 48), "1 sur 10");
             foreach (MissionType type in ObjectiveTypes)
             {
                 Assert.That(counts[type], Is.InRange(36, 84), $"{type} : 2 sur 10");
@@ -367,6 +369,18 @@ namespace DoorToHeaven.Tests
             };
             report.sentSoldierIds.Add(soldier.id);
             return state;
+        }
+
+        [TestCase(true, 60000L, 3, "Chef ennemi capturé")]
+        [TestCase(false, 30000L, 0, "Chef ennemi éliminé")]
+        public void Capture_PaysMoreForALivingLeader(bool alive, long money, int confidence, string line)
+        {
+            var state = new CampaignState { budget = 100000, confidence = 50 };
+            var report = new MissionReport { victory = true, missionType = MissionType.Capture, leaderCaptured = alive };
+            MissionRewards.Apply(state, report, null, null);
+            Assert.AreEqual(100000 + money, state.budget);
+            Assert.AreEqual(50 + confidence, state.confidence);
+            StringAssert.StartsWith(line, MissionRewards.Format(report));
         }
 
         [Test]

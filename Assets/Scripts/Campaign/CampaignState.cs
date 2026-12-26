@@ -394,6 +394,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Ennemis capturés et ramenés (étape 80), et ce qu'ils sont devenus au retour (ligne du rapport, vide : aucun).</summary>
         public List<EnemyPrisoner> capturedEnemies = new List<EnemyPrisoner>();
         public string prisonerNews = string.Empty;
+        /// <summary>Mission de capture (étape 81) : le chef est ramené vivant.</summary>
+        public bool leaderCaptured;
         /// <summary>Piste commencée, avancée ou terminée par cette mission (étape 74 ; vide : aucune).</summary>
         public string trailNews = string.Empty;
         public int captiveSoldierId;

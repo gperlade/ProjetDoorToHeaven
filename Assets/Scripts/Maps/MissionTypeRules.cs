@@ -16,7 +16,9 @@ namespace DoorToHeaven.Maps
         /// <summary>Protéger le générateur d'un village allié jusqu'à ce que son bouclier soit levé (étape 49).</summary>
         [UnityEngine.InspectorName("Défense")] Defense = 4,
         /// <summary>Repousser une attaque de la base, par vagues, à travers la porte des étoiles (étape 56).</summary>
-        [UnityEngine.InspectorName("Défense de la base")] BaseDefense = 5
+        [UnityEngine.InspectorName("Défense de la base")] BaseDefense = 5,
+        /// <summary>Capturer le chef qui garde le site avant son départ, ou l'éliminer (étape 81).</summary>
+        [UnityEngine.InspectorName("Capture")] Capture = 6
     }
 
     /// <summary>
@@ -38,7 +40,7 @@ namespace DoorToHeaven.Maps
         /// La défense de la base non plus : c'est l'ennemi qui vient.
         /// </summary>
         public static readonly MissionType[] All =
-            { MissionType.Elimination, MissionType.Recovery, MissionType.Rescue, MissionType.Sabotage };
+            { MissionType.Elimination, MissionType.Recovery, MissionType.Rescue, MissionType.Sabotage, MissionType.Capture };
 
         /// <summary>Nom affiché : « Récupération ».</summary>
         public static string GetName(MissionType type)
@@ -50,6 +52,7 @@ namespace DoorToHeaven.Maps
                 case MissionType.Sabotage: return "Sabotage";
                 case MissionType.Defense: return "Défense";
                 case MissionType.BaseDefense: return "Défense de la base";
+                case MissionType.Capture: return "Capture";
                 default: return "Élimination";
             }
         }
@@ -69,6 +72,8 @@ namespace DoorToHeaven.Maps
                     return "Protéger le générateur du village jusqu'à ce que son bouclier soit levé.";
                 case MissionType.BaseDefense:
                     return "Repousser toutes les vagues qui passent la porte et protéger le générateur de la base.";
+                case MissionType.Capture:
+                    return "Capturer un chef ennemi avant son départ (assommé ou à bout de forces), ou à défaut l'éliminer.";
                 default:
                     return "Éliminer tous les ennemis de la zone.";
             }
@@ -90,8 +95,11 @@ namespace DoorToHeaven.Maps
 
         public static bool HasObjectiveObject(MissionType type) => GetObjectiveSymbol(type) != MapLayout.EmptySymbol;
 
-        /// <summary>Vrai si l'objectif doit être atteint avant un certain tour (sauvetage et sabotage, comme dans XCOM).</summary>
-        public static bool HasTurnLimit(MissionType type) => type == MissionType.Rescue || type == MissionType.Sabotage;
+        /// <summary>Vrai si l'objectif doit être atteint avant un certain tour (sauvetage, sabotage et capture, comme dans XCOM).</summary>
+        public static bool HasTurnLimit(MissionType type)
+        {
+            return type == MissionType.Rescue || type == MissionType.Sabotage || type == MissionType.Capture;
+        }
 
         /// <summary>
         /// Dernier tour pour libérer le prisonnier ou poser la charge (0 : pas de limite) : d'après la distance de marche
@@ -121,6 +129,8 @@ namespace DoorToHeaven.Maps
                     return site == SiteKind.JaffaCamp ? 4 : site == SiteKind.Village || site == SiteKind.Temple ? 2 : 1;
                 case MissionType.Sabotage:
                     return site == SiteKind.JaffaCamp || site == SiteKind.Temple ? 3 : site == SiteKind.EarthOutpost ? 2 : 1;
+                case MissionType.Capture:
+                    return site == SiteKind.JaffaCamp || site == SiteKind.Temple ? 3 : site == SiteKind.Village ? 2 : 1; // un chef inspecte ses troupes
                 case MissionType.Defense:
                     return site == SiteKind.Village ? 1 : 0; // toujours un village allié
                 default:

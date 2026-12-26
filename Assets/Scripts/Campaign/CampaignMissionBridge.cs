@@ -270,6 +270,7 @@ namespace DoorToHeaven.Campaign
                 {
                     continue;
                 }
+                report.leaderCaptured |= unit.IsPrimaryTarget; // étape 81
                 EnemyTypeData type = UnitEnemyType.GetData(unit);
                 if (type != null)
                 {

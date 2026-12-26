@@ -73,7 +73,8 @@ namespace DoorToHeaven.UI
             Watch("mission.iris", () => IsPlaying && map != null && map.Iris != null && map.Iris.IsUsable);
             Watch("mission.cache", () => IsPlaying && turns.TurnNumber > 1 && map != null && map.Caches != null && map.Caches.Remaining > 0);
             Watch("mission.defense", () => IsPlaying && Objective is DefenseObjective defense && !defense.IsBase);
-            Watch("mission.objective", () => IsPlaying && turns.TurnNumber > 1 && Objective != null && !(Objective is DefenseObjective));
+            Watch("mission.leader", () => IsPlaying && turns.TurnNumber > 1 && Objective is LeaderObjective leader && leader.IsTimed);
+            Watch("mission.objective", () => IsPlaying && turns.TurnNumber > 1 && Objective != null && !(Objective is DefenseObjective) && !(Objective is LeaderObjective));
             Watch("mission.grenade", () => IsPlaying && visibleEnemies > 1 && turns.TurnNumber > 1);
             Watch("mission.overwatch", () => IsPlaying && visibleEnemies == 0 && turns.TurnNumber > 1);
             Watch("mission.skill", () => IsPlaying && turns.TurnNumber > 2);
@@ -136,7 +137,7 @@ namespace DoorToHeaven.UI
         {
             foreach (Unit enemy in awareness.Enemies)
             {
-                if (CaptureInteraction.CanBeCaptured(enemy))
+                if (UnitStun.IsStunned(enemy) && CaptureInteraction.CanBeCaptured(enemy))
                 {
                     return true;
                 }

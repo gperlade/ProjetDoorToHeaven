@@ -1207,6 +1207,20 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `StoryNewsType.Interrogation = 19`.
 - Tests : `InterrogationTests` (EditMode), `CapturePlayModeTests` (PlayMode).
 
+### Étape 81 : mission de capture
+
+| Script | Rôle |
+|---|---|
+| `Objectives/LeaderObjective.cs` | Objectif de la mission : suit l'état du chef (capturé, éliminé, parti), son repère, son départ par les anneaux |
+| `Objectives/CaptureInteraction.cs` | `SurrenderHealth` : la cible se rend à 2 PV ou moins, même debout |
+| `Units/Unit.cs` | `IsPrimaryTarget` : posé par l'objectif au début de la mission |
+| `Maps/MissionMapBuilder.cs` | `CreateLeaderObjective` : le chef est le premier du groupe 1, celui qui garde le site ; ce groupe reste à son poste |
+| `Campaign/MissionRewards.cs` | Récompense vivant ou éliminé, d'après `MissionReport.leaderCaptured` |
+
+- `MissionType.Capture = 6`, `OffCampaignMission.Capture = 7`.
+- L'objectif n'enregistre que le départ du chef : la capture et l'élimination se lisent sur le personnage, déjà enregistré.
+- Tests : `MissionTypeTests` (EditMode), `LeaderPlayModeTests` (PlayMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

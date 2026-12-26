@@ -1954,3 +1954,24 @@ Comme dans XCOM, un ennemi vaut plus cher vivant que mort. Le zat'nik'tel et la 
 
 - Le prisonnier en cours d'interrogatoire est affiché dans la liste des travaux et dans la fiche du poste de sécurité.
 - Réglages : `CampaignSettings`, rubrique « Ennemis capturés ».
+
+## Mission de capture d'un chef ennemi (étape 81, mis en place le 2026-12-26 ; à valider)
+
+Un nouveau type de mission, sur le modèle des cibles prioritaires de XCOM : un chef (officier jaffa ou goa'uld) inspecte les troupes du site et repart bientôt par les anneaux de transport.
+
+- **Objectif** : le capturer vivant avant son départ, ou à défaut l'éliminer.
+- **Capturer** : un soldat sur une des 8 cases autour de lui, touche 0, 1 point d'action. Il faut qu'il soit **assommé**, ou à **2 PV ou moins** : à bout de forces, il se rend. Cette seconde règle ne vaut que pour la cible de la mission ; elle permet de réussir sans zat'nik'tel.
+- **Limite de tours** : 11 à 19 tours selon la distance, comptés comme pour le sauvetage et le sabotage. À la fin du dernier tour, il part dans l'éclair des anneaux et l'objectif est perdu.
+- Le chef reste à son poste avec sa garde. Un repère **CIBLE** le suit tant qu'il est en vue ; « CIBLE ? » marque l'endroit où il a été vu en dernier.
+- Une fois l'objectif atteint : rentrer par la porte avec le soldat qui l'a pris, ou sécuriser la zone.
+
+| Résultat | Argent | Confiance | En plus |
+|---|---|---|---|
+| Chef ramené vivant | 60 000 $ | +3 | un prisonnier à interroger (étape 80) |
+| Chef éliminé | 30 000 $ | 0 | son arme et ses matériaux |
+| Chef parti | 0 | 0 | |
+
+- **Répartition des missions** proposées par la porte : 3 éliminations sur 10 (4 avant), 2 récupérations, 2 sauvetages, 2 sabotages, 1 capture. Elle se déroule plus souvent dans un camp jaffa ou un temple.
+- **Difficulté mesurée** par le joueur automatique sur 20 cartes : 9 victoires, contre 11 pour le sabotage sur les mêmes cartes.
+- Réglages : `CampaignSettings`, « Capture Reward » et « Capture Confidence ».
+- Essai rapide : scène `CombatTest`, objet qui porte `MissionMapBuilder`, « Off Campaign Mission » sur **Capture**.

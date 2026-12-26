@@ -16,6 +16,9 @@ namespace DoorToHeaven.Objectives
     {
         public const string ActionLabel = "CAPTURER L'ENNEMI";
 
+        /// <summary>Points de vie à partir desquels la cible de la mission (étape 81) ne résiste plus.</summary>
+        public const int SurrenderHealth = 2;
+
         private readonly MissionController mission;
 
         public CaptureInteraction(MissionController missionController)
@@ -48,11 +51,19 @@ namespace DoorToHeaven.Objectives
             }
         }
 
-        /// <summary>Vrai si cet ennemi peut être capturé maintenant : assommé, en jeu, et vu par l'escouade.</summary>
+        /// <summary>
+        /// Vrai si cet ennemi peut être capturé maintenant : en jeu, vu par l'escouade, et assommé. La cible d'une mission de capture
+        /// (étape 81) peut aussi être prise quand il ne lui reste presque plus de points de vie.
+        /// </summary>
         public static bool CanBeCaptured(Unit target)
         {
-            return target != null && target.Team == UnitTeam.Enemy && UnitStun.IsStunned(target) && UnitVisibility.IsVisibleToPlayer(target)
-                && target.TryGetComponent(out EliminationHandler _);
+            return TargetFinder.IsInPlay(target) && target.Team == UnitTeam.Enemy && UnitVisibility.IsVisibleToPlayer(target)
+                && (UnitStun.IsStunned(target) || IsExhausted(target)) && target.TryGetComponent(out EliminationHandler _);
+        }
+
+        private static bool IsExhausted(Unit target)
+        {
+            return target.IsPrimaryTarget && target.TryGetComponent(out Health health) && health.Current <= SurrenderHealth;
         }
 
         /// <summary>Ennemi à capturer sur une des 8 cases autour du soldat (null : aucun).</summary>

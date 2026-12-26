@@ -158,6 +158,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 78 | Murs et feuillages selon la caméra : les murs gênants s'abaissent, les arbres s'effacent devant les cases accessibles | Fait, à valider |
 | 79 | Approche discrète et embuscade : l'ennemi au repos voit moins loin, cases surveillées marquées d'un œil, bonus d'embuscade | Fait, à valider |
 | 80 | Capturer un ennemi assommé (touche 0) et l'interroger dans les cellules du poste de sécurité | Fait, à valider |
+| 81 | Mission de capture d'un chef ennemi | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -298,3 +299,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Murs et feuillages, étape 78 (demandé) : les murs du côté de la caméra s'abaissent et laissent un pied de 35 cm, un bâtiment qui cache quelqu'un s'ouvre, les feuillages s'effacent aussi devant les cases accessibles ; 683 tests automatiques et 81 tests en mode Play |
 | 2026-12-26 | Approche discrète, étape 79 (comme XCOM 2) : l'ennemi au repos ne remarque l'escouade qu'à 10 cases (14 pour les sentinelles), un œil rouge marque les cases surveillées, la première attaque donne +10 de visée et +20 % de critique ; difficulté mesurée inchangée (20 victoires sur 40, contre 19 sur 40) ; 686 tests automatiques et 83 tests en mode Play |
 | 2026-12-26 | Capture et interrogatoire, étape 80 (comme XCOM) : un ennemi assommé se capture pour 1 point d'action, le poste de sécurité a deux cellules, chaque type d'ennemi apporte des renseignements, des matériaux ou un volontaire ; 692 tests automatiques et 85 tests en mode Play |
+| 2026-12-26 | Étape 81 : nouveau type de mission, capturer un chef ennemi avant son départ par les anneaux (assommé, ou à 2 PV ou moins), ou l'éliminer pour la moitié de la prime |

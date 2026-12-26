@@ -10,8 +10,10 @@ namespace DoorToHeaven.Campaign
     {
         public static readonly MissionRewardRules Default = new MissionRewardRules(40000, 50000, 3);
 
-        public MissionRewardRules(long recoveryMoney, long sabotageMoney, int sabotageConfidence)
+        public MissionRewardRules(long recoveryMoney, long sabotageMoney, int sabotageConfidence, long captureMoney = 60000, int captureConfidence = 3)
         {
+            CaptureMoney = captureMoney;
+            CaptureConfidence = captureConfidence;
             RecoveryMoney = recoveryMoney;
             SabotageMoney = sabotageMoney;
             SabotageConfidence = sabotageConfidence;
@@ -22,6 +24,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Prime pour un générateur détruit, et confiance en plus de celle d'une victoire.</summary>
         public long SabotageMoney { get; }
         public int SabotageConfidence { get; }
+        /// <summary>Chef ennemi ramené vivant (étape 81) : prime et confiance. Éliminé : la moitié de la prime, sans la confiance.</summary>
+        public long CaptureMoney { get; }
+        public int CaptureConfidence { get; }
     }
 
     /// <summary>Prisonnier sauvé (étape 40d) : il rejoint la base.</summary>
@@ -42,7 +47,7 @@ namespace DoorToHeaven.Campaign
     /// <summary>
     /// Récompenses d'une mission réussie selon son type (étape 40d, logique pure testée) :
     /// récupération — une nouvelle adresse de la porte et une prime ; sauvetage — le prisonnier devient un soldat de la base ;
-    /// sabotage — une prime et plus de confiance. L'élimination garde les armes récupérées sur les ennemis (étape 38).
+    /// sabotage — une prime et plus de confiance ; capture (étape 81) — une prime, plus forte si le chef est vivant. L'élimination garde les armes récupérées sur les ennemis (étape 38).
     /// </summary>
     public static class MissionRewards
     {
@@ -76,6 +81,13 @@ namespace DoorToHeaven.Campaign
                     report.rewardMoney = rules.SabotageMoney;
                     state.confidence = Math.Clamp(state.confidence + rules.SabotageConfidence, 0, 100);
                     break;
+                case MissionType.Capture:
+                    report.rewardMoney = report.leaderCaptured ? rules.CaptureMoney : rules.CaptureMoney / 2;
+                    if (report.leaderCaptured)
+                    {
+                        state.confidence = Math.Clamp(state.confidence + rules.CaptureConfidence, 0, 100);
+                    }
+                    break;
             }
             state.budget += report.rewardMoney;
         }
@@ -97,6 +109,8 @@ namespace DoorToHeaven.Campaign
                     return report.rescued != null && report.rescued.IsValid && report.rescued.soldierId == 0 ? $"{report.rescued.name} rejoint la base." : string.Empty;
                 case MissionType.Sabotage:
                     return money.Length > 0 ? "Générateur détruit : " + money : string.Empty;
+                case MissionType.Capture:
+                    return money.Length == 0 ? string.Empty : (report.leaderCaptured ? "Chef ennemi capturé : " : "Chef ennemi éliminé : ") + money;
                 default:
                     return string.Empty;
             }

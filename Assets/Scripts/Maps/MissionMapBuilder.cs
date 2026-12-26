@@ -126,7 +126,8 @@ namespace DoorToHeaven.Maps
             [InspectorName("Sauvetage")] Rescue = 3,
             [InspectorName("Sabotage")] Sabotage = 4,
             [InspectorName("Défense")] Defense = 5,
-            [InspectorName("Défense de la base")] BaseDefense = 6
+            [InspectorName("Défense de la base")] BaseDefense = 6,
+            [InspectorName("Capture")] Capture = 7
         }
 
         /// <summary>Moment de la journée hors campagne (réglage de l'Inspector).</summary>
@@ -279,6 +280,7 @@ namespace DoorToHeaven.Maps
             {
                 enemy.SetActive(true);
             }
+            CreateLeaderObjective();
             CreateReserves(staging.transform, squadSize);
             PrepareGlider();
             PrepareConcealment();
@@ -701,6 +703,47 @@ namespace DoorToHeaven.Maps
             interactions.Register(Objective);
         }
 
+        /// <summary>Groupe qui garde le site : son premier membre est son chef (EnemyForceTable, « le chef d'abord »).</summary>
+        private const int LeaderGroup = 1;
+
+        /// <summary>
+        /// Étape 81, mission de capture : la cible est le chef du groupe qui garde le site. Rien n'est posé sur la carte ; l'objectif le suit.
+        /// </summary>
+        private void CreateLeaderObjective()
+        {
+            if (Plan.type != MissionType.Capture || UsesTestMap || mission == null || interactions == null || enemiesRoot == null)
+            {
+                return;
+            }
+            foreach (EnemyStart start in Layout.EnemyStarts)
+            {
+                Transform enemy = Layout.GetEnemyGroup(start.Letter) == LeaderGroup ? enemiesRoot.Find("Enemy_" + char.ToUpperInvariant(start.Letter)) : null;
+                if (enemy == null)
+                {
+                    continue;
+                }
+                var leader = new GameObject("Objective_" + Plan.type).AddComponent<LeaderObjective>();
+                leader.SetTarget(enemy.GetComponent<Unit>());
+                leader.Initialize(mission, turnManager, gridManager, extraction, new GridPosition(start.X, start.Z),
+                    MissionTypeRules.GetTurnLimit(Plan.type, EstimateWalk(new Vector2Int(start.X, start.Z))));
+                interactions.Register(leader);
+                Objective = leader;
+                return;
+            }
+            Debug.LogError(LogPrefix + "Mission de capture sans chef sur la carte.", this);
+        }
+
+        /// <summary>Distance de marche estimée depuis la zone d'arrivée : à vol d'oiseau, et un quart de détours.</summary>
+        private int EstimateWalk(Vector2Int cell)
+        {
+            float nearest = float.MaxValue;
+            foreach (Vector2Int start in Layout.DeploymentCells)
+            {
+                nearest = Mathf.Min(nearest, Vector2Int.Distance(start, cell));
+            }
+            return nearest < float.MaxValue ? Mathf.RoundToInt(nearest * 1.25f) : 0;
+        }
+
         private static T GetOrAdd<T>(GameObject target) where T : Component
         {
             return target.TryGetComponent(out T existing) ? existing : target.AddComponent<T>();
@@ -790,7 +833,10 @@ namespace DoorToHeaven.Maps
             foreach (EnemyStart start in Layout.EnemyStarts)
             {
                 int group = Layout.GetEnemyGroup(start.Letter);
-                GameObject enemy = CreateEnemy(staging, Layout.GetEnemyTypeKey(start.Letter), start, group, Layout.GetGroupBehavior(group));
+                EnemyGroupBehavior behavior = Plan.type == MissionType.Capture && group == LeaderGroup
+                    ? EnemyGroupBehavior.Post // étape 81 : le chef et sa garde ne quittent pas le site
+                    : Layout.GetGroupBehavior(group);
+                GameObject enemy = CreateEnemy(staging, Layout.GetEnemyTypeKey(start.Letter), start, group, behavior);
                 if (enemy != null)
                 {
                     enemies.Add(enemy);

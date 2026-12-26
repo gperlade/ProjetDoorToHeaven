@@ -62,6 +62,9 @@ namespace DoorToHeaven.Units
         /// <summary>Ennemi capturé (étape 80) : hors du combat comme un éliminé, mais vivant. Il est interrogé à la base.</summary>
         public bool IsDetained { get; private set; }
 
+        /// <summary>Chef à capturer dans cette mission (étape 81) : à bout de forces, il peut être pris sans être assommé.</summary>
+        public bool IsPrimaryTarget { get; private set; }
+
         /// <summary>Soldat qui a capturé cet ennemi (null : aucun).</summary>
         public Unit Captor { get; private set; }
 
@@ -166,6 +169,12 @@ namespace DoorToHeaven.Units
         {
             IsDetained = true;
             Captor = captor;
+        }
+
+        /// <summary>Cet ennemi est l'objectif de la mission (étape 81).</summary>
+        public void MarkPrimaryTarget()
+        {
+            IsPrimaryTarget = true;
         }
 
         /// <summary>

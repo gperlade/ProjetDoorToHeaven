@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Units;
 using UnityEngine;
@@ -34,7 +35,16 @@ namespace DoorToHeaven.UI
         private Vector3 flightEnd;
         private float flightDuration;
         private float flightTime = -1f;
-        private float blastTime = -1f;
+
+        /// <summary>Une explosion en cours. Plusieurs à la fois pendant une réaction en chaîne (étape 69).</summary>
+        private sealed class Blast
+        {
+            public Transform Ball;
+            public float Time = -1f;
+            public float Diameter;
+        }
+
+        private readonly List<Blast> blasts = new List<Blast>();
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(GrenadeThrower grenadeThrower, Transform projectileObject, Transform blastObject)
@@ -88,18 +98,35 @@ namespace DoorToHeaven.UI
             SetActive(projectile, false);
             if (blast != null)
             {
-                if (blast.TryGetComponent(out Renderer blastRenderer))
+                Blast current = GetFreeBlast();
+                if (current.Ball.TryGetComponent(out Renderer blastRenderer))
                 {
                     // Bleu pour une grenade étourdissante, couleur du matériau sinon.
                     stunProperties ??= new MaterialPropertyBlock();
                     stunProperties.SetColor(BaseColorId, stunColor);
                     blastRenderer.SetPropertyBlock(explosion.IsStun ? stunProperties : null);
                 }
-                blast.position = explosion.WorldCenter + Vector3.up * 0.5f;
-                blastTime = 0f;
-                SetActive(blast, true);
-                UpdateBlast();
+                current.Ball.position = explosion.WorldCenter + Vector3.up * 0.5f;
+                current.Time = 0f;
+                current.Diameter = blastDiameter * (2 * explosion.Radius + 1) / 3f; // 3 × 3 cases : le diamètre réglé
+                SetActive(current.Ball, true);
+                UpdateBlast(current);
             }
+        }
+
+        /// <summary>Boule d'explosion libre ; copiée si les autres sont encore visibles.</summary>
+        private Blast GetFreeBlast()
+        {
+            for (int i = 0; i < blasts.Count; i++)
+            {
+                if (blasts[i].Time < 0f)
+                {
+                    return blasts[i];
+                }
+            }
+            var added = new Blast { Ball = blasts.Count == 0 ? blast : Instantiate(blast, blast.parent) };
+            blasts.Add(added);
+            return added;
         }
 
         private void Update()
@@ -109,10 +136,13 @@ namespace DoorToHeaven.UI
                 flightTime += Time.deltaTime;
                 UpdateProjectile();
             }
-            if (blastTime >= 0f)
+            for (int i = 0; i < blasts.Count; i++)
             {
-                blastTime += Time.deltaTime;
-                UpdateBlast();
+                if (blasts[i].Time >= 0f)
+                {
+                    blasts[i].Time += Time.deltaTime;
+                    UpdateBlast(blasts[i]);
+                }
             }
         }
 
@@ -131,19 +161,19 @@ namespace DoorToHeaven.UI
         }
 
         /// <summary>La boule grossit vite puis disparaît.</summary>
-        private void UpdateBlast()
+        private void UpdateBlast(Blast current)
         {
-            float t = blastTime / blastDuration;
+            float t = current.Time / blastDuration;
             if (t >= 1f)
             {
-                blastTime = -1f;
-                SetActive(blast, false);
+                current.Time = -1f;
+                SetActive(current.Ball, false);
                 return;
             }
 
             float grow = 1f - (1f - t) * (1f - t); // rapide au début, plus lent à la fin
-            float size = blastDiameter * Mathf.Lerp(0.2f, 1f, grow) * (t > 0.6f ? Mathf.Lerp(1f, 0.85f, (t - 0.6f) / 0.4f) : 1f);
-            blast.localScale = Vector3.one * size;
+            float size = current.Diameter * Mathf.Lerp(0.2f, 1f, grow) * (t > 0.6f ? Mathf.Lerp(1f, 0.85f, (t - 0.6f) / 0.4f) : 1f);
+            current.Ball.localScale = Vector3.one * size;
         }
 
         private static void SetActive(Transform target, bool active)

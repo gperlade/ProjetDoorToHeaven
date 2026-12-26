@@ -22,6 +22,7 @@ namespace DoorToHeaven.Combat
 
         private TargetingController targeting;
         private IRandomSource random;
+        private GrenadeThrower explosives;
 
         /// <summary>Prévient qu'un tir vient d'être résolu (tireur, cible, résultat).</summary>
         public event Action<Unit, Unit, ShotResult> ShotResolved;
@@ -117,7 +118,28 @@ namespace DoorToHeaven.Combat
             }
 
             ShotResolved?.Invoke(shooter, target, result);
+            if (!result.IsHit)
+            {
+                HitExplosive(shooter, prediction.TargetExplosive);
+            }
             return true;
+        }
+
+        /// <summary>Étape 69 : le tir raté finit dans la couverture de la cible ; un fût ou un conteneur peut exploser.</summary>
+        private void HitExplosive(Unit shooter, ExplosiveCover cover)
+        {
+            if (cover == null || random.Range(0, 100) >= cover.MissChance)
+            {
+                return;
+            }
+            if (explosives == null)
+            {
+                explosives = FindAnyObjectByType<GrenadeThrower>();
+            }
+            if (explosives != null)
+            {
+                explosives.Trigger(shooter, cover);
+            }
         }
 
         private void Awake()

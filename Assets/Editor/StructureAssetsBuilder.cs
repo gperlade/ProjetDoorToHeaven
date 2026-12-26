@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using DoorToHeaven.Combat;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Maps;
 using UnityEditor;
@@ -42,6 +43,7 @@ namespace DoorToHeaven.EditorTools
             if (kit != null)
             {
                 AddBasePillar(kit, obstacleLayer);
+                AddExplosives(kit, obstacleLayer);
                 return kit; // fichier existant : ses réglages (peut-être modifiés à la main) sont gardés
             }
 
@@ -67,6 +69,7 @@ namespace DoorToHeaven.EditorTools
                 GetOrCreatePrefab("FirePit", obstacleLayer, () => BuildFirePit(palette)));
             AssetDatabase.CreateAsset(kit, KitPath);
             AddBasePillar(kit, obstacleLayer);
+            AddExplosives(kit, obstacleLayer);
             AssetDatabase.SaveAssets();
             Debug.Log(LogPrefix + "Kit de construction créé : " + KitPath);
             return kit;
@@ -83,6 +86,55 @@ namespace DoorToHeaven.EditorTools
             EditorUtility.SetDirty(kit);
             AssetDatabase.SaveAssets();
             Debug.Log(LogPrefix + "Pilier de la base ajouté au kit.");
+        }
+
+        /// <summary>Étape 69 : le fût de carburant peut exploser, et le kit reçoit le conteneur de naquadah.</summary>
+        private static void AddExplosives(StructureKitData kit, int obstacleLayer)
+        {
+            if (kit.FuelDrum != null)
+            {
+                AddExplosive(kit.FuelDrum, "Fût de carburant", 3, 1);
+            }
+            if (kit.HasNaquadahContainer)
+            {
+                return;
+            }
+            GameObject container = GetOrCreatePrefab("Container_Naquadah", obstacleLayer, () => BuildNaquadahContainer(CreatePalette()));
+            AddExplosive(container, "Conteneur de naquadah", 4, 2);
+            kit.ConfigureNaquadahContainer(container);
+            EditorUtility.SetDirty(kit);
+            AssetDatabase.SaveAssets();
+            Debug.Log(LogPrefix + "Conteneur de naquadah ajouté au kit.");
+        }
+
+        /// <summary>Ajoute ExplosiveCover à un prefab qui n'en a pas ; des réglages déjà faits à la main sont gardés.</summary>
+        private static void AddExplosive(GameObject prefab, string label, int damage, int radius)
+        {
+            if (prefab.TryGetComponent(out ExplosiveCover _))
+            {
+                return;
+            }
+            string path = AssetDatabase.GetAssetPath(prefab);
+            GameObject root = PrefabUtility.LoadPrefabContents(path);
+            root.AddComponent<ExplosiveCover>().Configure(label, damage, radius, 50);
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        /// <summary>Conteneur de naquadah (90 cm) : colonne de métal sombre cerclée d'or, avec des fentes lumineuses orange.</summary>
+        private static PropShape BuildNaquadahContainer(Palette p)
+        {
+            var root = new GameObject();
+            AddCylinder(root.transform, "Core", new Vector3(0f, 0.45f, 0f), 0.5f, 0.7f, p.Fire);
+            AddCylinder(root.transform, "Foot", new Vector3(0f, 0.08f, 0f), 0.66f, 0.16f, p.GoauldMetal);
+            AddCylinder(root.transform, "Top", new Vector3(0f, 0.82f, 0f), 0.66f, 0.16f, p.GoauldMetal);
+            AddCylinder(root.transform, "Ring", new Vector3(0f, 0.45f, 0f), 0.6f, 0.08f, p.Gold);
+            for (int i = 0; i < 4; i++)
+            {
+                Transform side = Group(root.transform, "Side", Vector3.zero, 90f * i + 45f);
+                AddCube(side, "Bar", new Vector3(0f, 0.45f, 0.26f), new Vector3(0.3f, 0.66f, 0.1f), p.GoauldMetal);
+            }
+            return new PropShape { Root = root, ColliderSize = new Vector3(0.66f, 0.9f, 0.66f), Cover = CoverLevel.Partial, Destructible = true };
         }
 
         /// <summary>Pilier carré de béton, à la hauteur des murs de la base : couverture totale, résiste aux grenades.</summary>

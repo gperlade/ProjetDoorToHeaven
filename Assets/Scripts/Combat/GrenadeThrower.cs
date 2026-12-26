@@ -12,8 +12,9 @@ namespace DoorToHeaven.Combat
     public sealed class GrenadeExplosion
     {
         public GrenadeExplosion(Unit thrower, GridPosition center, Vector3 worldCenter, int damage, List<Unit> victims, int destroyedCovers,
-            List<int> healthDamages = null, List<StunOutcome> stuns = null)
+            List<int> healthDamages = null, List<StunOutcome> stuns = null, int radius = 1)
         {
+            Radius = radius;
             Stuns = stuns;
             HealthDamages = healthDamages;
             Thrower = thrower;
@@ -27,6 +28,9 @@ namespace DoorToHeaven.Combat
         public Unit Thrower { get; }
         public GridPosition Center { get; }
         public Vector3 WorldCenter { get; }
+
+        /// <summary>Rayon en cases (1 : 3 × 3 cases).</summary>
+        public int Radius { get; }
 
         /// <summary>Dégâts infligés à chaque victime.</summary>
         public int Damage { get; }
@@ -144,6 +148,56 @@ namespace DoorToHeaven.Combat
             }
         }
 
+        /// <summary>
+        /// Prévoit une explosion, réactions en chaîne comprises (étape 69), sans rien détruire. Les listes sont complétées sans doublon :
+        /// cases touchées, personnages et couvertures.
+        /// </summary>
+        public void PreviewChain(GridPosition center, int radius, List<GridPosition> cells, List<Unit> victims, List<DestructibleCover> covers)
+        {
+            TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
+            if (grid == null)
+            {
+                return;
+            }
+            var foundCells = new List<GridPosition>();
+            var foundUnits = new List<Unit>();
+            var foundCovers = new List<DestructibleCover>();
+            var pending = new Queue<(GridPosition center, int radius)>();
+            pending.Enqueue((center, radius));
+            while (pending.Count > 0)
+            {
+                (GridPosition blast, int size) = pending.Dequeue();
+                GrenadeRules.GetBlastCells(grid, blast, size, foundCells);
+                AddNew(foundCells, cells);
+                CollectVictims(blast, size, foundUnits);
+                AddNew(foundUnits, victims);
+                CollectDestructibleCovers(blast, size, foundCovers);
+                foreach (DestructibleCover cover in foundCovers)
+                {
+                    if (covers.Contains(cover))
+                    {
+                        continue;
+                    }
+                    covers.Add(cover);
+                    if (cover.TryGetComponent(out ExplosiveCover explosive))
+                    {
+                        pending.Enqueue((explosive.GetCell(grid), explosive.BlastRadius));
+                    }
+                }
+            }
+        }
+
+        private static void AddNew<T>(List<T> found, List<T> results)
+        {
+            for (int i = 0; i < found.Count; i++)
+            {
+                if (!results.Contains(found[i]))
+                {
+                    results.Add(found[i]);
+                }
+            }
+        }
+
         private static void AddDestructibles(List<Collider> colliders, List<DestructibleCover> results)
         {
             for (int i = 0; i < colliders.Count; i++)
@@ -228,6 +282,19 @@ namespace DoorToHeaven.Combat
             }
         }
 
+        /// <summary>Étape 69 : un fût ou un conteneur explose. source : qui l'a provoqué (ses victimes comptent pour lui).</summary>
+        public void Trigger(Unit source, ExplosiveCover cover)
+        {
+            TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
+            if (grid == null || cover == null || !cover.TryTrigger())
+            {
+                return;
+            }
+            GridPosition cell = cover.GetCell(grid);
+            Debug.Log(LogPrefix + $"{cover.DisplayName} : explosion en {cell}.", this);
+            Explode(source, cell, grid.GridToWorld(cell), cover.Damage, cover.BlastRadius);
+        }
+
         /// <summary>
         /// Grenade incapacitante (étape 56) : assomme les personnages de ce camp dans la zone, sans dégâts ni destruction.
         /// Même effet et mêmes protections qu'une grenade étourdissante (bouclier personnel, super-soldats).
@@ -260,8 +327,14 @@ namespace DoorToHeaven.Combat
             {
                 CollectDestructibleCovers(target, radius, covers);
             }
+            // Étape 69 : les fûts et conteneurs touchés sauteront à leur tour, une fois cette explosion terminée.
+            List<ExplosiveCover> chain = null;
             for (int i = 0; i < covers.Count; i++)
             {
+                if (covers[i].TryGetComponent(out ExplosiveCover explosive) && explosive.TryTrigger())
+                {
+                    (chain ??= new List<ExplosiveCover>()).Add(explosive);
+                }
                 covers[i].DestroyCover();
             }
             if (covers.Count > 0)
@@ -295,7 +368,13 @@ namespace DoorToHeaven.Combat
 
             Debug.Log(LogPrefix + $"Explosion en {target} : {victims.Count} personnage(s) touché(s) ({damage} dégâts), "
                 + $"{covers.Count} rocher(s) détruit(s).", this);
-            Exploded?.Invoke(new GrenadeExplosion(thrower, target, impact, damage, victims, covers.Count, healthDamages, outcomes));
+            Exploded?.Invoke(new GrenadeExplosion(thrower, target, impact, damage, victims, covers.Count, healthDamages, outcomes, radius));
+
+            for (int i = 0; chain != null && i < chain.Count; i++)
+            {
+                GridPosition cell = chain[i].GetCell(gridManager.Grid);
+                Explode(thrower, cell, gridManager.Grid.GridToWorld(cell), chain[i].Damage, chain[i].BlastRadius);
+            }
         }
 
         /// <summary>

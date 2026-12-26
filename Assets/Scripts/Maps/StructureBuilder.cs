@@ -553,7 +553,7 @@ namespace DoorToHeaven.Maps
                     {
                         continue;
                     }
-                    GameObject prefab = context.Kit.GetProp(symbol, layout.Site);
+                    GameObject prefab = context.Kit.GetProp(symbol, layout.Site, x, z, seed);
                     if (prefab == null)
                     {
                         continue;

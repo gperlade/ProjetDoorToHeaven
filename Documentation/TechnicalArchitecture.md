@@ -1083,6 +1083,18 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Les dégâts passent par `GrenadeThrower.Strafe` : mêmes règles qu'une explosion (couvertures détruites, bouclier, armure), mais seulement sur les personnages choisis.
 - La bande, le calendrier et l'état du tirage sont dans `MissionSnapshot.glider` : recharger une sauvegarde ne change pas la zone.
 
+### Étape 69 : couvertures explosives
+
+| Fichier | Rôle |
+|---|---|
+| `Combat/ExplosiveCover.cs` | Composant des prefabs concernés (dégâts, rayon, chance sur un tir raté) et recherche : sur une case, entre un tireur et sa cible |
+| `Combat/GrenadeThrower.cs` | `Trigger` fait sauter une couverture, `Explode` enchaîne celles qu'elle touche, `PreviewChain` prévoit le tout sans rien détruire |
+| `Combat/ShotController.cs` | Après un tir raté, tire au sort l'explosion de `ShotPrediction.TargetExplosive` |
+
+- Une couverture ne se déclenche qu'une fois (`TryTrigger`) : deux fûts voisins ne se relancent pas sans fin.
+- Le tirage utilise le hasard du combat, enregistré avec la mission : recharger redonne le même résultat. Un conteneur détruit est enregistré comme toute couverture détruite, et ne réexplose pas au chargement.
+- `StructureKitData.GetProp(symbole, site, x, z, graine)` remplace une partie des caisses goa'uld : le plan des cartes n'a pas changé.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

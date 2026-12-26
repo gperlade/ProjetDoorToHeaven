@@ -37,6 +37,9 @@ namespace DoorToHeaven.Combat
         /// <summary>Dégâts ajoutés par un coup critique.</summary>
         public int CriticalBonusDamage { get; private set; }
 
+        /// <summary>Couverture explosive derrière laquelle la cible se cache (étape 69) : un tir raté peut la faire sauter. Null : aucune.</summary>
+        public ExplosiveCover TargetExplosive { get; private set; }
+
         /// <summary>Vrai si la cible a des couvertures, mais aucune face au tireur.</summary>
         public bool IsTargetFlanked { get; private set; }
 
@@ -77,6 +80,7 @@ namespace DoorToHeaven.Combat
             Shooter = shooter;
             Target = target;
             TargetCover = CoverEvaluator.GetCover(grid, targetCell, shooter.GridPosition);
+            TargetExplosive = ExplosiveCover.FindProtecting(grid, targetCell, shooter.GridPosition);
             IsTargetFlanked = TargetCover == CoverLevel.None && CoverEvaluator.HasAnyCover(grid, targetCell);
             IsTargetHunkered = target.TryGetComponent(out UnitHunker hunker) && hunker.IsActive;
             int hunkerBonus = IsTargetHunkered ? hunker.DefenseBonus : 0;

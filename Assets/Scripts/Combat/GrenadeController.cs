@@ -296,13 +296,17 @@ namespace DoorToHeaven.Combat
 
             if (TargetStatus == GrenadeTargetStatus.Valid)
             {
-                thrower.CollectVictims(TargetCell, data.BlastRadius, previewUnits);
-                previewUnits.RemoveAll(IsHiddenFromPlayer); // brouillard de guerre : les gardes cachés ne sont pas annoncés
+                previewUnits.Clear();
                 previewCovers.Clear();
                 if (data.DestroysCovers)
                 {
-                    thrower.CollectDestructibleCovers(TargetCell, data.BlastRadius, previewCovers);
+                    thrower.PreviewChain(TargetCell, data.BlastRadius, blastCells, previewUnits, previewCovers); // fûts compris (étape 69)
                 }
+                else
+                {
+                    thrower.CollectVictims(TargetCell, data.BlastRadius, previewUnits);
+                }
+                previewUnits.RemoveAll(IsHiddenFromPlayer); // brouillard de guerre : les gardes cachés ne sont pas annoncés
             }
             else
             {

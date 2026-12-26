@@ -75,3 +75,5 @@ MonoBehaviour:
   brazier: {fileID: 5656363517488747606, guid: 0ee592af73507b1469bf3cf79a43f2a5, type: 3}
   firePit: {fileID: 7735571595497153203, guid: dab6427284d0e7542852b7ac553b59b7, type: 3}
   basePillar: {fileID: 4208781116875214549, guid: 08bb53d3258e39343bab9538d18e2e46, type: 3}
+  naquadahContainer: {fileID: 881139543311988187, guid: 9a14726e58ea5f941949c0d8390bbd13, type: 3}
+  containerShare: 0.35

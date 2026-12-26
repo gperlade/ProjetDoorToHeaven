@@ -56,6 +56,11 @@ namespace DoorToHeaven.Maps
         [Tooltip("Pilier de béton de l'intérieur de la base (étape 56).")]
         [SerializeField] private GameObject basePillar;
 
+        [Tooltip("Conteneur de naquadah, qui explose (étape 69) : remplace une partie des caisses goa'uld.")]
+        [SerializeField] private GameObject naquadahContainer;
+        [Tooltip("Part des caisses goa'uld remplacées par un conteneur de naquadah.")]
+        [SerializeField, Range(0f, 1f)] private float containerShare = 0.35f;
+
         public TerrainLayer PathLayer => pathLayer;
         public Material PathTop => pathTop;
         public Material Ladder => ladder;
@@ -87,6 +92,16 @@ namespace DoorToHeaven.Maps
         /// <summary>Sites tenus par les Terriens : caisses militaires et fûts.</summary>
         private static bool IsMilitary(SiteKind site) => site == SiteKind.EarthOutpost || site == SiteKind.StargateBase;
 
+        /// <summary>Sites tenus par les Goa'uld : caisses et conteneurs de naquadah.</summary>
+        private static bool IsGoauld(SiteKind site) => site == SiteKind.JaffaCamp || site == SiteKind.Temple || site == SiteKind.RuinedTemple;
+
+        /// <summary>Objet de décor d'une case : comme GetProp, avec des conteneurs de naquadah parmi les caisses goa'uld (toujours les mêmes pour une carte).</summary>
+        public GameObject GetProp(char symbol, SiteKind site, int x, int z, int seed)
+        {
+            return symbol == MapLayout.CrateSymbol && naquadahContainer != null && IsGoauld(site) && MapRandom.Hash01(x, z, seed, 69) < containerShare
+                ? naquadahContainer : GetProp(symbol, site);
+        }
+
         /// <summary>
         /// Prefab d'un objet de décor du plan, selon le site : caisses goa'uld au camp et aux temples, caisses militaires et fûts
         /// à l'avant-poste, colonnes dorées au temple intact.
@@ -97,7 +112,7 @@ namespace DoorToHeaven.Maps
             {
                 case MapLayout.CrateSymbol:
                     if (IsMilitary(site)) return militaryCrate;
-                    if (site == SiteKind.JaffaCamp || site == SiteKind.Temple || site == SiteKind.RuinedTemple) return goauldCrate;
+                    if (IsGoauld(site)) return goauldCrate;
                     return woodenCrate;
                 case MapLayout.BarrelSymbol: return IsMilitary(site) && fuelDrum != null ? fuelDrum : barrel;
                 case MapLayout.ColumnSymbol:
@@ -130,6 +145,15 @@ namespace DoorToHeaven.Maps
         }
 
         public bool HasBasePillar => basePillar != null;
+
+        /// <summary>Conteneur de naquadah (outil d'éditeur, étape 69), ajouté à un kit déjà créé.</summary>
+        public void ConfigureNaquadahContainer(GameObject container)
+        {
+            naquadahContainer = container;
+        }
+
+        public bool HasNaquadahContainer => naquadahContainer != null;
+        public GameObject FuelDrum => fuelDrum;
 
         /// <summary>Prefabs des objets de décor (outil d'éditeur).</summary>
         public void ConfigureProps(GameObject wooden, GameObject goauld, GameObject military, GameObject barrelPrefab, GameObject fuelDrumPrefab,

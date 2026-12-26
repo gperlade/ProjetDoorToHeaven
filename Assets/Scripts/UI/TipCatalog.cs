@@ -77,6 +77,9 @@ namespace DoorToHeaven.UI
                 + "({Tactical/Overwatch}) de ce côté."),
             Mission("mission.glider", "PLANEUR DE LA MORT",
                 "La zone rouge sera mitraillée à la fin de ce tour : sortez-en, ou entrez dans un bâtiment. Les couvertures touchées seront détruites."),
+            Mission("mission.explosive", "DANGER D'EXPLOSION",
+                "Un bouclier orange signale une couverture qui peut exploser : fût de carburant ou conteneur de naquadah. Un tir raté ou une grenade "
+                + "suffit. N'y restez pas, et profitez-en si l'ennemi s'y cache."),
             Mission("mission.downed", "SOLDAT À TERRE",
                 "Il mourra dans quelques tours si personne ne l'aide. Un soldat placé à côté peut le stabiliser ({Tactical/Stabilize}), "
                 + "ou le porter jusqu'à la porte ({Tactical/Interact})."),

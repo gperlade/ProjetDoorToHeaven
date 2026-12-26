@@ -1580,7 +1580,7 @@ Le robot de test a joué des campagnes entières, jusqu'à la fin. Il joue moins
 
 Le jeu a maintenant beaucoup de règles. Comme dans XCOM, il explique chaque situation **la première fois qu'elle se présente**, puis n'en parle plus.
 
-- **En mission** : une petite carte à droite, sous l'objectif. Elle ne bloque pas le combat. 17 conseils : déploiement, déplacements, couvertures, effet de surprise, tir, grenades, vigilance, compétences, chargeur vide, objectif, défense, renforts, planeur, soldat à terre, moral, retour par la porte, repli.
+- **En mission** : une petite carte à droite, sous l'objectif. Elle ne bloque pas le combat. 18 conseils : déploiement, déplacements, couvertures, effet de surprise, tir, grenades, vigilance, compétences, chargeur vide, objectif, défense, renforts, planeur, danger d'explosion, soldat à terre, moral, retour par la porte, repli.
 - **À la base** : une fenêtre au centre, qui arrête le temps pendant la lecture. 17 conseils : accueil, chaque fenêtre à sa première ouverture (construire, personnel, porte, équipe, recherche, atelier, comptoir, expéditions), puis premier blessé, première promotion, premier soldat capturé, première opération ennemie, premier binôme, budget négatif, invasion à moitié prête, sauvegarde.
 - **COMPRIS** ferme le conseil, qui ne revient plus, même dans une autre campagne. **NE PLUS EN MONTRER** les coupe tous. Au moins 3 secondes séparent deux conseils ; les plus urgents passent d'abord.
 - **OPTIONS, onglet JEU** : « Conseils » Oui / Non. **Onglet AIDE** : tous les conseils à relire à tout moment, depuis le menu principal ou le menu pause ; **LES REVOIR EN JEU** les fait réapparaître.
@@ -1724,3 +1724,26 @@ Un planeur goa'uld patrouille au-dessus de certaines missions. Il oblige l'escou
 - **Où le voir** : annonce au centre de l'écran, zone rouge au sol, avertissement sous l'objectif. Un conseil l'explique la première fois.
 - Le modèle du planeur est provisoire (formes simples), à remplacer par un vrai modèle 3D.
 - Réglages : `Assets/Data/Enemies/EnemyForces.asset`, rubrique « Glider ». Essai rapide : « Chance » à 100 et « Min Level » à 1.
+
+## Couvertures explosives (étape 69, mis en place le 2026-12-26 ; à valider)
+
+Comme les voitures de XCOM, certaines couvertures protègent… jusqu'à ce qu'elles explosent.
+
+| Objet | Où | Dégâts | Zone |
+|---|---|---|---|
+| Fût de carburant (rouge) | avant-poste terrien, couloirs de notre base attaquée | 3 | 3 × 3 cases |
+| Conteneur de naquadah (métal sombre, lueur orange) | camps jaffas et temples : environ une caisse sur trois | 4 | 5 × 5 cases |
+
+- **Ce qui les fait sauter** :
+  - toute explosion qui les touche : grenade, charge de sabotage, planeur, autre conteneur ;
+  - un **tir raté** sur quelqu'un qui se cache derrière : **une chance sur deux**.
+- **Réaction en chaîne** : un conteneur en fait sauter un autre s'il est dans sa zone.
+- L'explosion blesse **les deux camps**, sans tenir compte des couvertures. Les victimes comptent pour celui qui l'a provoquée.
+- **Le joueur est prévenu** :
+  - bouclier **orange** au lieu de bleu quand la couverture d'une case peut exploser ;
+  - ligne orange dans le panneau de visée quand la cible se cache derrière ;
+  - aperçu de grenade : la zone et les victimes comprennent les réactions en chaîne ;
+  - un conseil la première fois.
+- Les ennemis ne s'en méfient pas : c'est une occasion pour le joueur.
+- On ne peut pas viser un conteneur directement (à décider : ajouter ou non ce tir).
+- Réglages : prefabs `FuelDrum` et `Container_Naquadah` (dossier `Assets/Prefabs/Structures`), composant « Explosive Cover ». Part de conteneurs : `StructureKit.asset`, « Container Share ».

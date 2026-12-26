@@ -136,6 +136,12 @@ namespace DoorToHeaven.Combat
             return cover;
         }
 
+        /// <summary>Vrai si ce côté de la cible fait face au tireur : c'est ce qui s'y trouve qui la protège.</summary>
+        public static bool IsProtectingSide(GridPosition target, GridPosition direction, GridPosition shooter)
+        {
+            return target + direction != shooter && IsFacing(direction, shooter.X - target.X, shooter.Z - target.Z);
+        }
+
         /// <summary>Vrai si le tireur se trouve dans le cône de 120° qui fait face à ce côté de la cible.</summary>
         private static bool IsFacing(GridPosition direction, int toShooterX, int toShooterZ)
         {

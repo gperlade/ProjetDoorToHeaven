@@ -29,6 +29,11 @@ namespace DoorToHeaven.UI
         [Tooltip("Hauteur du centre du bouclier au-dessus du sol de la case, en mètres.")]
         [SerializeField, Min(0f)] private float shieldHeight = 0.8f;
 
+        [Tooltip("Couleur du bouclier quand la couverture peut exploser (étape 69).")]
+        [SerializeField] private Color explosiveColor = new Color(2.6f, 0.42f, 0.05f);
+
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private MaterialPropertyBlock explosiveProperties;
         private readonly List<MeshFilter> shields = new List<MeshFilter>();
         private GridManager gridManager;
         private bool hasShownCell;
@@ -162,6 +167,16 @@ namespace DoorToHeaven.UI
                 Vector3 position = grid.GridToWorld(cell.Position) + outward * (grid.CellSize * 0.45f) + Vector3.up * shieldHeight;
                 shield.transform.SetPositionAndRotation(position, Quaternion.LookRotation(outward));
                 shield.sharedMesh = cover == CoverLevel.Full ? fullShieldMesh : halfShieldMesh;
+                if (shield.TryGetComponent(out Renderer shieldRenderer))
+                {
+                    if (explosiveProperties == null)
+                    {
+                        explosiveProperties = new MaterialPropertyBlock();
+                        explosiveProperties.SetColor(BaseColorId, explosiveColor);
+                    }
+                    bool isExplosive = ExplosiveCover.FindAt(grid, cell.Position + directions[i]) != null;
+                    shieldRenderer.SetPropertyBlock(isExplosive ? explosiveProperties : null);
+                }
                 shield.gameObject.SetActive(true);
             }
         }

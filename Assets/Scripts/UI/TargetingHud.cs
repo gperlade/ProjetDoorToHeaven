@@ -198,6 +198,10 @@ namespace DoorToHeaven.UI
             {
                 builder.Append(prediction.IsTargetFlanked ? "Pris de flanc\n" : "À découvert\n");
             }
+            if (prediction.TargetExplosive != null)
+            {
+                builder.Append(FormatExplosive(prediction.TargetExplosive)).Append('\n');
+            }
             builder.Append("Dégâts : ").Append(prediction.MinDamage).Append(" à ").Append(prediction.MaxDamage);
             if (prediction.CriticalChance > 0)
             {
@@ -210,6 +214,12 @@ namespace DoorToHeaven.UI
                 : purpose == AimPurpose.AimedShot
                     ? "Tir payé par la compétence   ·   Clic sur la cible ou {Tactical/Confirm} : tirer   ·   Échap : annuler"
                     : "Clic sur la cible ou {Tactical/Confirm} : tirer   ·   Échap ou clic droit : annuler"));
+        }
+
+        /// <summary>La cible se cache derrière un fût ou un conteneur (étape 69).</summary>
+        public static string FormatExplosive(ExplosiveCover cover)
+        {
+            return $"<color=#FFB040>{cover.DisplayName} : {cover.MissChance} % d'exploser si le tir rate</color>";
         }
 
         /// <summary>Titre du panneau avant le choix d'une cible (public pour les tests).</summary>

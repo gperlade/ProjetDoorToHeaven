@@ -55,6 +55,7 @@ namespace DoorToHeaven.UI
             Watch("mission.glider", () => IsPlaying && glider != null && glider.IsIncoming);
             Watch("mission.downed", () => IsPlaying && HasDownedSoldier());
             Watch("mission.morale", () => IsPlaying && (HasShaken(awareness.Soldiers) || HasShaken(awareness.Enemies)));
+            Watch("mission.explosive", () => IsPlaying && HasSoldierNearExplosive());
             Watch("mission.retreat", () => IsPlaying && IsLosing());
             Watch("mission.move", () => IsPlaying && selection.SelectedUnit != null);
             Watch("mission.unaware", () => IsPlaying && visibleEnemies > 0 && !visibleEnemyAlerted);
@@ -98,6 +99,23 @@ namespace DoorToHeaven.UI
             foreach (Unit soldier in awareness.Soldiers)
             {
                 if (soldier != null && soldier.TryGetComponent(out UnitDowned downed) && downed.IsBleeding)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Un soldat est à côté d'un fût ou d'un conteneur (étape 69).</summary>
+        private bool HasSoldierNearExplosive()
+        {
+            if (awareness.Grid == null || ExplosiveCover.Active.Count == 0)
+            {
+                return false;
+            }
+            foreach (Unit soldier in awareness.Soldiers)
+            {
+                if (TargetFinder.IsInPlay(soldier) && ExplosiveCover.IsNear(awareness.Grid, soldier.GridPosition))
                 {
                     return true;
                 }

@@ -6,7 +6,7 @@ namespace DoorToHeaven.Units
 {
     /// <summary>
     /// Corps provisoire fait de blocs, construit par le programme en attendant un vrai modèle : Réplicateurs (étape 85), canon de défense
-    /// (étape 94). Présentation seulement : il remplace le modèle humanoïde de l'ennemi, et tombe en morceaux quand il est détruit.
+    /// (étape 94), M.A.L.P. armé (étape 106). Présentation seulement : il remplace le modèle humanoïde de l'ennemi, et tombe en morceaux quand il est détruit.
     /// </summary>
     [DisallowMultipleComponent]
     public abstract class BlockBodyView : MonoBehaviour
@@ -32,7 +32,7 @@ namespace DoorToHeaven.Units
         /// <summary>Parent de tous les blocs.</summary>
         protected Transform Body { get; private set; }
 
-        /// <summary>Remplace le modèle humanoïde de cet ennemi par un corps de blocs. Sans effet s'il en a déjà un.</summary>
+        /// <summary>Remplace le modèle humanoïde par un corps de blocs. Sans effet s'il en a déjà un. type : null pour une machine de l'équipe.</summary>
         protected static void Attach<T>(GameObject enemy, EnemyTypeData type) where T : BlockBodyView
         {
             if (enemy.TryGetComponent(out BlockBodyView _))
@@ -50,7 +50,7 @@ namespace DoorToHeaven.Units
             view.Unit = enemy.GetComponent<Unit>();
             view.Body = new GameObject("Blocks").transform;
             view.Body.SetParent(enemy.transform, false);
-            view.Body.localScale = Vector3.one * type.ModelScale;
+            view.Body.localScale = Vector3.one * (type != null ? type.ModelScale : 1f);
             view.Build(type);
         }
 

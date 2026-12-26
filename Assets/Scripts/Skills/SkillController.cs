@@ -307,6 +307,10 @@ namespace DoorToHeaven.Skills
             for (int i = 0; i < squad.Count; i++)
             {
                 Unit ally = squad[i];
+                if (ally != null && ally.IsVehicle && skill.Kind != SkillKind.Shield && skill.Kind != SkillKind.AncientShield)
+                {
+                    continue; // étape 106 : une machine ne se soigne pas et n'écoute pas les ordres ; un bouclier la protège
+                }
                 if (skill.Kind == SkillKind.Heal && IsRescuable(ally))
                 {
                     // Soldat à terre : Soins le relève.

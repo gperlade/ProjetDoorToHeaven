@@ -21,6 +21,10 @@ namespace DoorToHeaven.Campaign
         /// <summary>Nom affiché dans la liste, avec le stock quand il y en a : « Gilet au trinium (en stock : 1) ».</summary>
         public static string FormatName(CampaignState state, WorkshopRecipe recipe)
         {
+            if (recipe.IsVehicle)
+            {
+                return CampaignVehicles.GetStatus(state) != VehicleStatus.None ? recipe.DisplayName + " (construit)" : recipe.DisplayName; // étape 106
+            }
             int stock = CampaignArmory.GetStock(state, recipe.ProductId);
             return stock > 0 ? $"{recipe.DisplayName} (en stock : {stock})" : recipe.DisplayName;
         }
@@ -46,6 +50,10 @@ namespace DoorToHeaven.Campaign
             if (product != null && product.Stats.Length > 0)
             {
                 builder.Append("\n\n<b>Caractéristiques :</b> ").Append(product.Stats);
+            }
+            if (recipe.IsVehicle)
+            {
+                builder.Append("\n\n<b>Caractéristiques :</b> ").Append(CampaignVehicles.FormatStats(recipe.Vehicle));
             }
             if (!string.IsNullOrEmpty(users))
             {
@@ -110,6 +118,7 @@ namespace DoorToHeaven.Campaign
                 case ProductionCheck.MissingWeapon: return "L'arme à démonter manque au stock de l'armurerie.";
                 case ProductionCheck.NotEnoughBudget: return "Budget insuffisant.";
                 case ProductionCheck.NotEnoughMaterials: return "Matériaux insuffisants : ils se récupèrent sur les ennemis éliminés, zone sécurisée.";
+                case ProductionCheck.AlreadyOwned: return "Un seul à la fois : il est déjà construit, ou commandé.";
                 default: return "Fabrication inconnue.";
             }
         }

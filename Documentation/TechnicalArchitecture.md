@@ -1442,6 +1442,18 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`UI/VillagerLabels`** : un repère par habitant.
 - **Tests** : `EvacuationTests` (EditMode), `EvacuationPlayModeTests` (mode Play).
 
+### Étape 106 : M.A.L.P. armé
+
+- **`Campaign/CampaignVehicles`** : logique pure (construit, emmené, en réparation, perdu) et textes. État dans `CampaignState.vehicle`, règles dans `StoryRules.Vehicle`.
+- **`WorkshopRecipe.vehicle`** : une fabrication peut produire un véhicule (`SoldierClassData`), qui va au garage et non à l'armurerie. `ProductionCheck.AlreadyOwned` empêche d'en faire deux.
+- **`MissionPlan.vehicle`**, décidé au départ ; `MissionMapBuilder.CreateVehicle` le crée comme le guerrier allié, à partir du prefab du soldat.
+- **`Units/UnitVehicle`** : transforme ce personnage (`Unit.IsVehicle`), compte les réparations. **`RepairInteraction`** : la touche 0 du Scientifique.
+- **`Unit.IsVehicle`** est lu là où une machine diffère d'un soldat : couverture, abri, corps à corps, secours, moral, étourdissement, soins, décompte des soldats, rayon des Asgard. `IMissionInteraction.AllowsVehicle` : faux par défaut, vrai seulement pour passer la porte.
+- **`IGridOccupant.OccupantCover`** : ce qui occupe une case peut protéger ses voisines ; `CoverEvaluator` le lit, donc le tir, l'ennemi et les boucliers affichés suivent.
+- **`GridPathfinder`**, paramètre `groundOnly` : sans les échelles.
+- **`Units/MalpView`** : corps de blocs provisoire (`BlockBodyView`).
+- **Tests** : `VehicleTests` (EditMode), `VehiclePlayModeTests` (mode Play).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

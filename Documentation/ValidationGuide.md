@@ -56,6 +56,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **78** | La même, soldat dans un bâtiment | tourner la caméra : les murs de votre côté s'abaissent, les autres se relèvent |
 | **97** | N'importe laquelle sauf Défense, « Off Campaign Rings » coché | deux cercles dorés au sol, avec le mot ANNEAUX. Poster un soldat sur l'un, un second à côté de lui, touche 0 : les deux changent de plateforme, avec tout ennemi qui se trouve sur l'autre. Il faut ensuite deux tours avant de recommencer. Décocher ensuite |
 | **105** Évacuation d'un village | Répondre à un appel à l'aide de type rafle : passer à côté d'un villageois | il court vers la porte, le compte « Sauvés » augmente, aucun point dépensé |
+| **106** M.A.L.P. armé | Le construire à l'atelier, laisser une place libre dans l'équipe, partir en mission | il est à la fin de la liste de l'équipe ; un soldat placé juste derrière lui a un demi-bouclier |
 
 ## 3. Événements à faire venir plus vite
 
@@ -85,6 +86,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **102** L'ennemi vise un conteneur | EnemyBehavior_Guard.asset : Explosive Shot Chance | 100 | sur un site avec des fûts ou des conteneurs, laisser deux soldats à côté de l'un d'eux face à un ennemi en alerte : « … vise : fût de carburant » |
 | **103** Guetteur sur un toit | Lookout Chance | 100 | mission dans un village ou un avant-poste à partir du niveau de menace 2 : un garde est debout sur un toit plat |
 | **105** Évacuation d'un village | Evacuation Chance ; First Distress Days | 100 ; 1 et 2 | après un ou deux jours, un appel à l'aide propose une mission ÉVACUATION |
+| **106** M.A.L.P. armé | Recipe_Malp.asset : Cost, Naquadah, Trinium, Days, Required Research | 0 ; 0 ; 0 ; 1 ; liste vide | il se construit en un jour dès qu'un atelier fonctionne |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 
@@ -134,6 +136,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | Explosive Shot Chance | 60 |
 | Lookout Chance | 50 |
 | Evacuation Chance ; First Distress Days | 50 ; 14 et 20 |
+| Recipe_Malp : Cost ; Naquadah ; Trinium ; Days ; Required Research | 60000 ; 4 ; 10 ; 6 ; Research_TriniumAlloys |
 
 ## Si quelque chose ne va pas
 

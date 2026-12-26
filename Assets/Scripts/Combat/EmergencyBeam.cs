@@ -25,7 +25,7 @@ namespace DoorToHeaven.Combat
         /// <summary>Un soldat vient d'être ramené.</summary>
         public static event Action<Unit> Used;
 
-        /// <summary>Les gardes de la base sont déjà chez eux : le rayon est gardé pour l'équipe.</summary>
+        /// <summary>Les gardes de la base sont déjà chez eux, et une machine se remplace : le rayon est gardé pour l'équipe.</summary>
         public void Exclude(IEnumerable<Unit> units) => excluded.UnionWith(units);
 
         /// <summary>Déjà utilisé pendant cette mission (relu sur les personnages : rien de plus à sauvegarder).</summary>
@@ -44,7 +44,7 @@ namespace DoorToHeaven.Combat
         /// <summary>Ramène ce soldat à terre. Retourne false si le rayon a déjà servi, ou s'il n'est pas pour lui.</summary>
         public bool TryUse(Unit unit)
         {
-            if (unit == null || excluded.Contains(unit) || IsSpent())
+            if (unit == null || unit.IsVehicle || excluded.Contains(unit) || IsSpent())
             {
                 return false;
             }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DoorToHeaven.Combat;
+using DoorToHeaven.Units;
 using UnityEngine;
 
 namespace DoorToHeaven.Campaign
@@ -13,10 +14,12 @@ namespace DoorToHeaven.Campaign
     [CreateAssetMenu(fileName = "Recipe_New", menuName = "Door to Heaven/Fabrication de l'atelier")]
     public sealed class WorkshopRecipe : ScriptableObject
     {
-        [Header("Produit (un seul des trois ; il doit être au catalogue de l'armurerie)")]
+        [Header("Produit (un seul des quatre ; une arme, une armure ou un objet doit être au catalogue de l'armurerie)")]
         [SerializeField] private WeaponData weapon;
         [SerializeField] private ArmorData armor;
         [SerializeField] private ItemData item;
+        [Tooltip("Véhicule qui part en mission avec l'équipe (étape 106) : sa fiche. Un seul à la fois, il ne va pas à l'armurerie.")]
+        [SerializeField] private SoldierClassData vehicle;
         [Tooltip("Exemplaires fabriqués en une fois.")]
         [SerializeField, Min(1)] private int quantity = 1;
         [SerializeField, TextArea(2, 4)] private string description = string.Empty;
@@ -37,10 +40,17 @@ namespace DoorToHeaven.Campaign
         /// <summary>Identifiant dans les sauvegardes : le nom du fichier.</summary>
         public string Id => name;
 
-        /// <summary>Identifiant du produit au catalogue de l'armurerie (vide : fabrication mal remplie).</summary>
-        public string ProductId => ArmoryCatalog.GetId(weapon != null ? weapon : armor != null ? armor : (UnityEngine.Object)item);
+        /// <summary>Identifiant du produit au catalogue de l'armurerie, ou de la fiche du véhicule (vide : fabrication mal remplie).</summary>
+        public string ProductId => ArmoryCatalog.GetId(weapon != null ? weapon : armor != null ? armor : item != null ? item : (UnityEngine.Object)vehicle);
 
-        public string ProductName => weapon != null ? weapon.DisplayName : armor != null ? armor.DisplayName : item != null ? item.DisplayName : name;
+        public string ProductName => weapon != null ? weapon.DisplayName : armor != null ? armor.DisplayName : item != null ? item.DisplayName
+            : vehicle != null ? vehicle.DisplayName : name;
+
+        /// <summary>Fiche du véhicule fabriqué (null : autre chose).</summary>
+        public SoldierClassData Vehicle => vehicle;
+        public bool IsVehicle => vehicle != null;
+        /// <summary>Où va le produit, pour les annonces : « M.A.L.P. armé (garage) ».</summary>
+        public string DoneText => DisplayName + (IsVehicle ? " (garage)" : " (armurerie)");
 
         /// <summary>« 2 × Grenade au naquadah », « Gilet au trinium ».</summary>
         public string DisplayName => quantity > 1 ? $"{quantity} × {ProductName}" : ProductName;
@@ -59,6 +69,7 @@ namespace DoorToHeaven.Campaign
             weapon = product as WeaponData;
             armor = product as ArmorData;
             item = product as ItemData;
+            vehicle = product as SoldierClassData;
             quantity = Mathf.Max(1, count);
             description = text ?? string.Empty;
         }

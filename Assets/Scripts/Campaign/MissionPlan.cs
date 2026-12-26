@@ -50,6 +50,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Un soldat à terre qui va mourir est ramené à la base, une fois (Asgard).</summary>
         public bool emergencyBeam;
 
+        /// <summary>Le M.A.L.P. armé accompagne l'équipe (étape 106, CampaignVehicles.PreparePlan).</summary>
+        public bool vehicle;
+
         // Étape 85 : monde envahi par les Réplicateurs, et taille de l'essaim (InfestationRules).
         public bool infested;
         public int swarm;
@@ -130,6 +133,7 @@ namespace DoorToHeaven.Campaign
             CampaignStory.PreparePlan(state, settings != null ? settings.StoryRules : null, destination, plan);
             CampaignReplicators.PreparePlan(state, destination, plan); // étape 85
             CampaignAlliances.PreparePlan(state, settings != null ? settings.StoryRules : null, plan); // étape 83
+            CampaignVehicles.PreparePlan(state, plan); // étape 106
             if (settings != null && state != null && state.missionsWon + state.missionsLost > 0)
             {
                 plan.condition = MissionConditionRules.Draw(plan, settings.ConditionChance); // étape 93, jamais à la première mission

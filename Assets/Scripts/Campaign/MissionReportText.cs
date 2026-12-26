@@ -152,6 +152,10 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append(report.traumaNews).Append('\n');
             }
+            if (!string.IsNullOrEmpty(report.vehicleNews)) // étape 106
+            {
+                builder.Append(report.vehicleNews).Append('\n');
+            }
             builder.Append('\n').Append(FormatConfidence(report));
             string story = StoryText.FormatReport(report); // étape 48
             if (story.Length > 0)

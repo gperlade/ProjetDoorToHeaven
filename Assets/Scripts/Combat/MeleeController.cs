@@ -67,7 +67,7 @@ namespace DoorToHeaven.Combat
             get
             {
                 Unit unit = selection != null ? selection.SelectedUnit : null;
-                return unit != null && unit.Team == UnitTeam.Player && FindTarget(unit) != null;
+                return unit != null && unit.Team == UnitTeam.Player && !unit.IsVehicle && FindTarget(unit) != null;
             }
         }
 
@@ -79,7 +79,7 @@ namespace DoorToHeaven.Combat
                 Unit unit = selection != null ? selection.SelectedUnit : null;
                 return (turnManager == null || turnManager.IsPlayerTurn)
                     && modeState.Current == TacticalMode.Move
-                    && unit != null && unit.Team == UnitTeam.Player && TargetFinder.IsInPlay(unit) && !unit.IsCarrying
+                    && unit != null && unit.Team == UnitTeam.Player && TargetFinder.IsInPlay(unit) && !unit.IsCarrying && !unit.IsVehicle
                     && unit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(MeleeRules.ActionCost)
                     && !IsMoving(unit)
                     && FindTarget(unit) != null;

@@ -84,9 +84,9 @@ namespace DoorToHeaven.Combat
         {
             Shooter = shooter;
             Target = target;
-            TargetCover = CoverEvaluator.GetCover(grid, targetCell, shooter.GridPosition);
+            TargetCover = target.IsVehicle ? CoverLevel.None : CoverEvaluator.GetCover(grid, targetCell, shooter.GridPosition); // étape 106
             TargetExplosive = ExplosiveCover.FindProtecting(grid, targetCell, shooter.GridPosition);
-            IsTargetFlanked = TargetCover == CoverLevel.None && CoverEvaluator.HasAnyCover(grid, targetCell);
+            IsTargetFlanked = !target.IsVehicle && TargetCover == CoverLevel.None && CoverEvaluator.HasAnyCover(grid, targetCell);
             IsTargetHunkered = target.TryGetComponent(out UnitHunker hunker) && hunker.IsActive;
             int hunkerBonus = IsTargetHunkered ? hunker.DefenseBonus : 0;
 

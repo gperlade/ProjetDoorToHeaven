@@ -126,6 +126,26 @@ namespace DoorToHeaven.Campaign
             Debug.Log(LogPrefix + $"Mission de campagne : {sentIds.Count} soldats envoyés.", this);
         }
 
+        /// <summary>Fiche du M.A.L.P. armé (étape 106 ; null : aucun dans ce projet).</summary>
+        public SoldierClassData VehicleData => settings != null ? settings.VehicleData : null;
+
+        /// <summary>Étape 106 : le véhicule profite des recherches de la base, comme les soldats.</summary>
+        internal void PrepareVehicle(Unit unit)
+        {
+            if (!IsCampaignMission || unit == null)
+            {
+                return;
+            }
+            var modifiers = new List<SkillModifier>();
+            CampaignResearch.CollectSquadModifiers(CampaignSession.Current, settings.TechnologyRules, modifiers);
+            UnitPerks perks = unit.TryGetComponent(out UnitPerks existing) ? existing : unit.gameObject.AddComponent<UnitPerks>();
+            perks.Configure(modifiers, new List<string>(), string.Empty);
+            if (unit.TryGetComponent(out UnitClass unitClass))
+            {
+                unitClass.SetRankBonus(UnitPerks.Get(unit, PerkType.Health), UnitPerks.Get(unit, PerkType.Aim));
+            }
+        }
+
         /// <summary>Essai hors campagne (étape 91) : un pouvoir des Anciens différent pour chacun des premiers soldats.</summary>
         internal void GiveAncientPowers()
         {
@@ -415,6 +435,22 @@ namespace DoorToHeaven.Campaign
             }
         }
 
+        /// <summary>Étape 106 : le véhicule est rentré, détruit, ou laissé derrière une équipe qui s'est repliée.</summary>
+        private void CollectVehicle(MissionReport report)
+        {
+            var map = FindAnyObjectByType<MissionMapBuilder>();
+            Unit vehicle = map != null ? map.Vehicle : null;
+            if (vehicle == null || !vehicle.TryGetComponent(out Health health))
+            {
+                return;
+            }
+            bool isHome = vehicle.IsEvacuated || mission.IsZoneSecured || (report.missionType == MissionType.BaseDefense && report.victory);
+            report.vehicleSent = true;
+            report.vehicleLost = vehicle.IsEliminated || health.IsDead || !isHome;
+            report.vehicleWreck = report.vehicleLost && mission.IsZoneSecured;
+            report.vehicleDamage = report.vehicleLost ? 0 : Mathf.Max(0, health.Max - health.Current);
+        }
+
         /// <summary>Étape 89 : ce que l'Ashrak est devenu. Capturé, il doit encore arriver à la base.</summary>
         private void CollectAshrak(MissionReport report)
         {
@@ -507,6 +543,7 @@ namespace DoorToHeaven.Campaign
             CollectModule(report);
             CollectCapturedEnemies(report);
             CollectAllies(report);
+            CollectVehicle(report);
             CollectAshrak(report);
             Dictionary<Unit, int> kills = CountKills();
             foreach (KeyValuePair<Unit, int> pair in soldierIds)

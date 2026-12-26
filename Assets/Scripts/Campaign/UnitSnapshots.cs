@@ -84,6 +84,10 @@ namespace DoorToHeaven.Campaign
             {
                 saved.moduleUses = module.Uses;
             }
+            if (unit.TryGetComponent(out UnitVehicle vehicle))
+            {
+                saved.repairs = vehicle.Repairs;
+            }
             CaptureStatuses(unit, saved);
             if (unit.TryGetComponent(out UnitSkills skills))
             {
@@ -180,6 +184,10 @@ namespace DoorToHeaven.Campaign
                 return true;
             }
             unit.SetCaptive(saved.captive);
+            if (unit.TryGetComponent(out UnitVehicle vehicle))
+            {
+                vehicle.RestoreState(saved.repairs);
+            }
             if (unit.TryGetComponent(out UnitAnimator animated))
             {
                 animated.RestoreFacing(saved.yaw);

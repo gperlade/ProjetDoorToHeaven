@@ -200,6 +200,7 @@ namespace DoorToHeaven.UI
                 AddLines(noProject ? string.Empty : projects);
                 AddLines(ResearchText.FormatProgressLines(state, settings != null ? settings.TechnologyRules : null));
                 AddLines(WorkshopText.FormatProgressLine(state, settings != null ? settings.TechnologyRules : null));
+                AddLines(CampaignVehicles.FormatProgressLine(state)); // étape 106
                 AddLines(CampaignDiscovery.FormatProgressLine(state, settings != null ? settings.DiscoveryRules : null));
                 AddLines(FormatIncomingRecruits(state.incomingRecruits));
                 AddLines(CampaignMedical.FormatHealingLines(state, settings != null ? settings.MedicalRules : null));
@@ -225,7 +226,7 @@ namespace DoorToHeaven.UI
             }
             foreach (WorkshopRecipe recipe in results.Produced)
             {
-                builder.Append(builder.Length > 0 ? ", " : string.Empty).Append(recipe.DisplayName).Append(" (armurerie)");
+                builder.Append(builder.Length > 0 ? ", " : string.Empty).Append(recipe.DoneText);
             }
             SetMessage($"<color={DoneColor}>Terminé : {builder}</color>" + (clock != null && clock.IsPaused ? "\nTemps en pause." : string.Empty));
             Refresh();

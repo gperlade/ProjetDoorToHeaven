@@ -129,6 +129,9 @@ namespace DoorToHeaven.Maps
         [SerializeField] private WeaponData captiveWeapon;
         [SerializeField] private Color captiveColor = new Color(0.95f, 0.75f, 0.25f);
 
+        /// <summary>Couleur du M.A.L.P. armé dans la liste de l'équipe (étape 106).</summary>
+        private static readonly Color vehicleColor = new Color(0.62f, 0.66f, 0.60f);
+
         /// <summary>Type de mission hors campagne (réglage de l'Inspector).</summary>
         public enum OffCampaignMission
         {
@@ -296,6 +299,7 @@ namespace DoorToHeaven.Maps
             CreateCaches();
             CreateGuards(staging.transform); // les gardes non plus
             CreateAlly(staging.transform, soldiers.Count);
+            CreateVehicle(staging.transform, soldiers.Count);
             PrepareEmergencyBeam();
             foreach (GameObject enemy in CreateEnemies(staging.transform))
             {
@@ -304,7 +308,7 @@ namespace DoorToHeaven.Maps
             PrepareAshrak();
             CreateLeaderObjective();
             CreateEvacuation();
-            CreateReserves(staging.transform, squadSize);
+            CreateReserves(staging.transform, squadSize + (Vehicle != null ? 1 : 0));
             PrepareGlider();
             PrepareConcealment();
             PrepareSidearms();
@@ -997,6 +1001,35 @@ namespace DoorToHeaven.Maps
             ally.SetActive(true);
         }
 
+        /// <summary>M.A.L.P. armé de l'équipe (étape 106) ; null s'il n'est pas venu.</summary>
+        public Unit Vehicle { get; private set; }
+
+        /// <summary>Étape 106 : le véhicule, joué par le joueur à la fin de l'escouade.</summary>
+        private void CreateVehicle(Transform staging, int squadSize)
+        {
+            SoldierClassData data = Plan.vehicle && !UsesTestMap && campaign != null ? campaign.VehicleData : null;
+            if (data == null || soldierPrefab == null || squadRoot == null || !TryFindFreeStart(squadSize, out Vector2Int cell))
+            {
+                return;
+            }
+            GameObject instance = Spawn(soldierPrefab, staging, squadRoot, "Vehicle", cell.x, cell.y);
+            Vehicle = instance.GetComponent<Unit>();
+            Vehicle.Configure("M.A.L.P.", vehicleColor, gridManager);
+            UnitVehicle vehicle = UnitVehicle.Setup(instance);
+            instance.GetComponent<Combatant>().Configure(data.Weapon, soldierAim);
+            instance.GetComponent<UnitClass>().Configure(data);
+            campaign.PrepareVehicle(Vehicle);
+            MalpView.Attach(instance);
+            if (interactions != null)
+            {
+                interactions.Register(new RepairInteraction(vehicle));
+            }
+            instance.SetActive(true);
+        }
+
+        /// <summary>Cases de départ déjà données au guerrier allié et au véhicule.</summary>
+        private readonly HashSet<Vector2Int> extraStarts = new HashSet<Vector2Int>();
+
         /// <summary>Case libre de la zone de départ, la plus proche de la première position de l'escouade.</summary>
         private bool TryFindFreeStart(int squadSize, out Vector2Int cell)
         {
@@ -1009,7 +1042,7 @@ namespace DoorToHeaven.Maps
             float best = float.MaxValue;
             foreach (Vector2Int candidate in Layout.StartCells)
             {
-                bool taken = false;
+                bool taken = extraStarts.Contains(candidate);
                 for (int i = 0; i < Mathf.Min(squadSize, Layout.SoldierStarts.Count); i++)
                 {
                     taken |= Layout.SoldierStarts[i].X == candidate.x && Layout.SoldierStarts[i].Z == candidate.y;
@@ -1021,7 +1054,12 @@ namespace DoorToHeaven.Maps
                     cell = candidate;
                 }
             }
-            return best < float.MaxValue;
+            if (best >= float.MaxValue)
+            {
+                return false;
+            }
+            extraStarts.Add(cell);
+            return true;
         }
 
         /// <summary>Étape 83 : les Asgard ramènent un soldat qui allait mourir, une fois dans la mission.</summary>

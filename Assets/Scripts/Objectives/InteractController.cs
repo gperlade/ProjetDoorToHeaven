@@ -60,7 +60,7 @@ namespace DoorToHeaven.Objectives
                 }
                 for (int i = 0; i < interactions.Count; i++)
                 {
-                    if (interactions[i].CanInteract(unit))
+                    if ((!unit.IsVehicle || interactions[i].AllowsVehicle) && interactions[i].CanInteract(unit))
                     {
                         return interactions[i];
                     }

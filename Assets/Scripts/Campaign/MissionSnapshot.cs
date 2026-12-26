@@ -126,6 +126,8 @@ namespace DoorToHeaven.Campaign
         public int moduleUses;
         public int stowedAmmo = -1;
         public int grenadesThrown = -1;
+        /// <summary>Réparations déjà faites sur ce véhicule (étape 106).</summary>
+        public int repairs;
 
         // États
         public bool hunkered;

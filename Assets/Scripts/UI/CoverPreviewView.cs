@@ -149,7 +149,8 @@ namespace DoorToHeaven.UI
         {
             TacticalGrid grid = moveController != null ? moveController.Grid : null;
             GridCell cell = null;
-            bool hasCell = hasPosition && grid != null && grid.TryGetCell(cellPosition, out cell);
+            bool isVehicle = selection != null && selection.SelectedUnit != null && selection.SelectedUnit.IsVehicle; // étape 106 : rien ne le protège
+            bool hasCell = hasPosition && !isVehicle && grid != null && grid.TryGetCell(cellPosition, out cell);
 
             IReadOnlyList<GridPosition> directions = GridPosition.CardinalDirections;
             for (int i = 0; i < shields.Count; i++)

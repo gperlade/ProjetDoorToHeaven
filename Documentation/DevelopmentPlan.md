@@ -183,6 +183,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 103 | Guetteur sur un toit | Fait, à valider |
 | 104 | Confort en combat : soldat suivant, soldat oublié, fin de tour | Fait, à valider |
 | 105 | Évacuation d'un village | Fait, à valider |
+| 106 | M.A.L.P. armé | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -349,3 +350,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Étape 103 : une fois sur deux à partir du niveau de menace 2, un garde du site est posté sur un toit plat (LookoutRules). Tests : LookoutTests, LookoutPlayModeTests. |
 | 2026-12-26 | Étape 104 : passage automatique au soldat suivant, avertissement quand un soldat n'a pas joué, fin de tour automatique en option (TurnFlowHud). Les lignes des onglets longs du menu des options se resserrent. Tests : TurnFlowPlayModeTests. |
 | 2026-12-26 | Étape 105 : évacuation d'un village (MissionType.Evacuation), un appel à l'aide sur deux. Douze habitants, l'ennemi les emmène un par un. Difficulté mesurée par le robot. Tests : EvacuationTests, EvacuationPlayModeTests. |
+| 2026-12-26 | Étape 106 : M.A.L.P. armé (CampaignVehicles, UnitVehicle, MalpView), l'équivalent des robots de XCOM. Fabriqué à l'atelier, il prend la place d'un soldat et sert d'abri mobile. 842 tests EditMode et 148 tests en mode Play réussis. |

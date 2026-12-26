@@ -9,5 +9,8 @@ namespace DoorToHeaven.Grid
     {
         /// <summary>Nom lisible, utilisé dans les messages de la Console.</summary>
         string OccupantName { get; }
+
+        /// <summary>Couverture offerte aux cases voisines par ce qui occupe celle-ci (étape 106 : un véhicule). Un personnage n'en offre pas.</summary>
+        CoverLevel OccupantCover => CoverLevel.None;
     }
 }

@@ -25,7 +25,8 @@ namespace DoorToHeaven.Grid
         /// Calcule les cases atteignables depuis origin avec au plus stepsPerAction × actions pas.
         /// </summary>
         /// <param name="result">Résultat à réutiliser ; si null, un nouveau est créé.</param>
-        public ReachableArea ComputeReachableArea(TacticalGrid grid, GridPosition origin, int stepsPerAction, int actions, ReachableArea result = null)
+        /// <param name="groundOnly">Vrai : sans emprunter les échelles (véhicule, étape 106).</param>
+        public ReachableArea ComputeReachableArea(TacticalGrid grid, GridPosition origin, int stepsPerAction, int actions, ReachableArea result = null, bool groundOnly = false)
         {
             if (grid == null) throw new ArgumentNullException(nameof(grid));
             if (!grid.IsInside(origin)) throw new ArgumentOutOfRangeException(nameof(origin), $"La case de départ {origin} est hors de la grille.");
@@ -52,7 +53,7 @@ namespace DoorToHeaven.Grid
                 for (int i = 0; i < neighbors.Count; i++)
                 {
                     GridPosition neighbor = neighbors[i];
-                    if (result.IsVisited(neighbor) || grid.IsOccupied(neighbor))
+                    if (result.IsVisited(neighbor) || grid.IsOccupied(neighbor) || (groundOnly && grid.AreLinked(current, neighbor)))
                     {
                         continue;
                     }

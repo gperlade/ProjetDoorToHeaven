@@ -95,7 +95,7 @@ namespace DoorToHeaven.Combat
             var status = new MissionStatus { Type = Type, ObjectiveDone = IsObjectiveDone, ObjectiveFailed = IsObjectiveFailed };
             foreach (Unit unit in players)
             {
-                if (unit == null)
+                if (unit == null || unit.IsVehicle) // étape 106 : une machine seule ne tient pas le terrain
                 {
                     continue;
                 }

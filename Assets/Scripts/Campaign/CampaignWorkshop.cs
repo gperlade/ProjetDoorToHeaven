@@ -14,7 +14,8 @@ namespace DoorToHeaven.Campaign
         QueueFull = 4,
         MissingWeapon = 5,
         NotEnoughBudget = 6,
-        NotEnoughMaterials = 7
+        NotEnoughMaterials = 7,
+        AlreadyOwned = 8
     }
 
     /// <summary>Une fabrication commandée (payée), telle qu'elle est sauvegardée.</summary>
@@ -28,7 +29,7 @@ namespace DoorToHeaven.Campaign
 
     /// <summary>
     /// Atelier (étape 47), logique pure et testable : fabrications commandées et payées tout de suite, faites l'une après l'autre.
-    /// Tous les ateliers actifs travaillent sur la première de la file. Le produit va au stock de l'armurerie.
+    /// Tous les ateliers actifs travaillent sur la première de la file. Le produit va au stock de l'armurerie (un véhicule, au garage).
     /// Une commande annulée est entièrement remboursée.
     /// </summary>
     public static class CampaignWorkshop
@@ -63,6 +64,10 @@ namespace DoorToHeaven.Campaign
             if (!IsUnlocked(state, recipe))
             {
                 return ProductionCheck.MissingResearch;
+            }
+            if (recipe.IsVehicle && CampaignVehicles.IsOwnedOrOrdered(state, rules))
+            {
+                return ProductionCheck.AlreadyOwned; // étape 106
             }
             if (GetRate(state, rules) <= 0)
             {
@@ -173,7 +178,14 @@ namespace DoorToHeaven.Campaign
                 }
                 work -= left;
                 state.production.RemoveAt(0);
-                CampaignArmory.AddStock(state, recipe.ProductId, recipe.Quantity);
+                if (recipe.IsVehicle)
+                {
+                    CampaignVehicles.Build(state); // étape 106
+                }
+                else
+                {
+                    CampaignArmory.AddStock(state, recipe.ProductId, recipe.Quantity);
+                }
                 finished?.Produced.Add(recipe);
             }
         }

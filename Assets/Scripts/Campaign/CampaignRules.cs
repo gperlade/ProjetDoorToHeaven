@@ -145,6 +145,7 @@ namespace DoorToHeaven.Campaign
             CampaignAncients.Progress(state, story); // étape 91, après la recherche et l'arrivée des recrues
             CampaignAlliances.Progress(state, hours, story); // étape 83
             CampaignRespite.Progress(state, hours); // étape 88
+            CampaignVehicles.Progress(state, hours); // étape 106
             CampaignSupport.Progress(state, hours, story); // étape 50
             CampaignBaseAttack.Progress(state, hours, story); // étape 56
             CampaignProbe.Progress(state, hours); // étape 51
@@ -306,7 +307,7 @@ namespace DoorToHeaven.Campaign
             }
             foreach (WorkshopRecipe recipe in finished.Produced)
             {
-                report.finishedProjects.Add(recipe.DisplayName + " (armurerie)");
+                report.finishedProjects.Add(recipe.DoneText);
             }
             report.discoveredAddresses ??= new List<string>();
             foreach (DiscoveredAddress address in discovered)
@@ -314,6 +315,7 @@ namespace DoorToHeaven.Campaign
                 report.discoveredAddresses.Add(address.designation);
             }
 
+            CampaignVehicles.ApplyMission(state, report, story?.Vehicle); // étape 106
             CampaignTrauma.ApplyMission(state, report, medical); // étape 96, avant la fatigue de cette mission
             CampaignFatigue.ApplyMission(state, report, medical?.Fatigue); // étape 86 : le repos commence au retour
 

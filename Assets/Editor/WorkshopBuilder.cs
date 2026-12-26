@@ -5,6 +5,7 @@ using DoorToHeaven.Campaign;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Skills;
 using DoorToHeaven.UI;
+using DoorToHeaven.Units;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -119,6 +120,14 @@ namespace DoorToHeaven.EditorTools
                 40000, 8, 4, null, 6, "Research_SuperSoldier"));
             recipes.Add(Recipe("Recipe_ReinforcedArmor", reinforced, 1, "La meilleure protection que la base sache fabriquer.",
                 45000, 4, 14, null, 6, "Research_SuperSoldier"));
+
+            // --- Véhicule (étape 106) ---
+            SoldierClassData malp = AssetDatabase.LoadAssetAtPath<SoldierClassData>("Assets/Data/Classes/Class_Malp.asset");
+            if (malp != null)
+            {
+                recipes.Add(Recipe("Recipe_Malp", malp, 1, "Le véhicule qui part en éclaireur, blindé et armé de deux mitrailleuses. Il prend la place d'un soldat.",
+                    60000, 4, 10, null, 6, "Research_TriniumAlloys"));
+            }
 
             // --- Accessoires vendus sur Terre ---
             GearData sight = GetOrCreate<GearData>(ItemsFolder, "Gear_LaserSight", asset =>

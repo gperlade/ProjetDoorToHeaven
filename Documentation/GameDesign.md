@@ -2395,3 +2395,22 @@ La mission signature de XCOM (terreur, représailles), à la façon de Stargate 
 - **Apparence provisoire** : le modèle du soldat sans arme, d'une couleur unie. De vrais modèles de villageois viendront avec les graphismes.
 
 **Réglages** : `CampaignSettings.asset`, « Appels à l'aide » : `Evacuation Chance` (0 : jamais de rafle). Les nombres (12 habitants, 5 à sauver, premier tour) sont dans `EvacuationRules.cs`.
+
+## M.A.L.P. armé (étape 106, mis en place le 2026-12-26 ; à valider)
+
+L'équivalent des robots de XCOM (SHIV, SPARK) : le véhicule que la base envoie toujours devant, blindé et armé.
+
+- **Construction** : à l'atelier, après la recherche Alliages de trinium. 60 000 $, 4 naquadah, 10 trinium, 6 jours. **Un seul à la fois.**
+- **Place** : il prend la place d'un soldat. Il faut donc un emplacement libre dans l'équipe. Dans PRÉPARATION DE L'ÉQUIPE, un bouton l'emmène ou le laisse à la base.
+- **Fiche** : 8 points de vie, blindage 2, mitrailleuses jumelées (3 à 5 dégâts, portée 18, 5 tirs), 5 cases par déplacement (6 pour un soldat). Les recherches qui aident les soldats l'aident aussi.
+- **Ce qu'il fait** : rouler, tirer, surveiller, recharger, et rentrer par la porte.
+- **Ce qu'il ne fait pas** : s'abriter, monter à l'échelle, frapper, lancer, ouvrir, porter un blessé, prendre un objectif.
+- **Abri mobile** : rien ne le protège, mais un personnage arrêté **juste derrière lui** a une demi-couverture. Elle disparaît quand il repart.
+- **Machine** : le zat ne l'assomme pas, la peur ne l'atteint pas, les soins et les ordres non plus. Un bouclier personnel, lui, le protège.
+- **Réparation en mission** : un **Scientifique** à côté de lui, 1 point d'action, touche 0 : +3 points de vie, 2 fois par mission.
+- **Après la mission** : 1 jour de réparation par point de vie perdu.
+- **Perdu** s'il est détruit, ou laissé sur place quand l'équipe se replie. Zone sécurisée : son épave rend 4 trinium. Il faut alors en construire un autre.
+- **Pas un soldat** : si tous les soldats tombent, la mission est perdue, même s'il roule encore.
+- **Apparence provisoire**, faite de blocs par le programme : six roues, un mât avec sa caméra, une tourelle.
+
+**Réglages** : `CampaignSettings.asset`, « M.A.L.P. armé » ; prix et durée dans `Recipe_Malp.asset`, points de vie dans `Class_Malp.asset`, arme dans `Weapon_Malp.asset`.

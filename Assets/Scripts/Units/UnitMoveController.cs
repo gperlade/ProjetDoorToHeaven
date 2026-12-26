@@ -336,7 +336,7 @@ namespace DoorToHeaven.Units
                 return;
             }
 
-            pathfinder.ComputeReachableArea(grid, unit.GridPosition, movement.MovementRange, movementActions, area);
+            pathfinder.ComputeReachableArea(grid, unit.GridPosition, movement.MovementRange, movementActions, area, unit.IsVehicle); // étape 106 : pas d'échelle pour un véhicule
             hasArea = true;
             hasHoveredCell = false;
             ClearPreview();

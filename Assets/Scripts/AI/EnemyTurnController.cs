@@ -992,7 +992,7 @@ namespace DoorToHeaven.AI
                 // Le garde pourrait-il tirer sur ce soldat depuis cette case ?
                 if (distance <= weaponRange && LineOfSight.HasLineOfSight(cellFeet, soldierFeet, sightBlockingLayers))
                 {
-                    CoverLevel soldierCover = CoverEvaluator.GetCover(grid, soldier.GridPosition, cell);
+                    CoverLevel soldierCover = soldier.IsVehicle ? CoverLevel.None : CoverEvaluator.GetCover(grid, soldier.GridPosition, cell);
                     float heightAboveTarget = cellHeight - grid.GetCell(soldier.GridPosition).SurfaceHeight;
                     int hitChance = HitChanceCalculator.Calculate(combatant.Aim, soldierCover, heightAboveTarget);
                     if (hitChance > bestHitChance)

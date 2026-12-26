@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08d0c2e2616f00e44aa664a00ca94bc2, type: 3}
+  m_Name: Recipe_Malp
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.WorkshopRecipe
+  weapon: {fileID: 0}
+  armor: {fileID: 0}
+  item: {fileID: 0}
+  vehicle: {fileID: 11400000, guid: 149cf74e930a6a34fb0d9f2675fd1f17, type: 2}
+  quantity: 1
+  description: "Le v\xE9hicule qui part en \xE9claireur, blind\xE9 et arm\xE9 de deux mitrailleuses. Il prend la place d'un soldat, et l'\xE9quipe peut s'abriter derri\xE8re lui. D\xE9truit ou laiss\xE9 sur place, il est perdu."
+  cost: 60000
+  naquadah: 4
+  trinium: 10
+  usedWeapon: {fileID: 0}
+  days: 6
+  requiredResearch:
+  - {fileID: 11400000, guid: 41c139ec797055842b0d6aa2dbc423cc, type: 2}

@@ -36,6 +36,20 @@ namespace DoorToHeaven.Units
         public Sprite Portrait => portrait;
         public string OccupantName => displayName;
 
+        /// <summary>
+        /// Véhicule (étape 106, UnitVehicle) : ni couverture pour lui, ni moral, ni soins, ni étourdissement ; il ne compte pas parmi les soldats.
+        /// </summary>
+        public bool IsVehicle { get; private set; }
+
+        /// <summary>On peut s'abriter derrière un véhicule : il protège comme un muret.</summary>
+        public CoverLevel OccupantCover => IsVehicle ? CoverLevel.Partial : CoverLevel.None;
+
+        /// <summary>Marque ce personnage comme un véhicule, avant son démarrage (UnitVehicle.Setup).</summary>
+        internal void SetVehicle()
+        {
+            IsVehicle = true;
+        }
+
         /// <summary>Case occupée par le soldat (valide seulement si IsPlacedOnGrid).</summary>
         public GridPosition GridPosition { get; private set; }
         public bool IsPlacedOnGrid { get; private set; }

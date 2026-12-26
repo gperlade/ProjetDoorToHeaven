@@ -591,6 +591,33 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("M.A.L.P. armé (étape 106) : sa fiche est dans sa fabrication, à l'atelier")]
+        [Tooltip("Jours de réparation par point de vie perdu en mission.")]
+        [SerializeField, Range(0, 10)] private int vehicleRepairDays = 1;
+        [Tooltip("Trinium repris sur son épave quand la zone est sécurisée.")]
+        [SerializeField, Min(0)] private int vehicleWreckTrinium = 4;
+
+        private VehicleRules CreateVehicleRules()
+        {
+            return new VehicleRules { Data = VehicleData, RepairDaysPerPoint = vehicleRepairDays, WreckTrinium = vehicleWreckTrinium };
+        }
+
+        /// <summary>Fiche du véhicule que l'atelier sait construire (null : aucun).</summary>
+        public SoldierClassData VehicleData
+        {
+            get
+            {
+                foreach (WorkshopRecipe recipe in workshopRecipes ?? Array.Empty<WorkshopRecipe>())
+                {
+                    if (recipe != null && recipe.IsVehicle)
+                    {
+                        return recipe.Vehicle;
+                    }
+                }
+                return null;
+            }
+        }
+
         [Header("Comptoir d'échange (étape 58) : vendre les surplus, acheter ce que la Terre ne vend pas")]
         [Tooltip("Le comptoir existe.")]
         [SerializeField] private bool tradePost = true;
@@ -875,7 +902,8 @@ namespace DoorToHeaven.Campaign
                     CreateSupportRules(supportSoldiers + difficulty.supportSoldiers), CreateBaseAttackRules(), CreateTradeRules(),
                     CreateExpeditionRules(), CreateCaptivityRules(), CreateBondRules(), CreateDecisionRules(),
                     CreateOperationRules(), CreateTrailRules(), CreateInterrogationRules(), GetAllianceRules(), CreateShipRules(), CreateReplicatorRules(),
-                    new RespiteRules(respiteLossPercent, respiteLevelsPerDisaster, difficulty.respiteLevels, respiteDays), CreateAshrakRules(), CreateAncientRules(), directives);
+                    new RespiteRules(respiteLossPercent, respiteLevelsPerDisaster, difficulty.respiteLevels, respiteDays), CreateAshrakRules(), CreateAncientRules(), directives)
+                    { Vehicle = CreateVehicleRules() };
             }
         }
 

@@ -159,6 +159,7 @@ namespace DoorToHeaven.Objectives
 
             public string Label => "PASSER LA PORTE";
             public int Priority => 20;
+            public bool AllowsVehicle => true;
             public bool CanInteract(Unit unit) => owner.IsGateOpen && owner.IsInArrivalZone(unit);
             public void Interact(Unit unit) => owner.Leave(unit);
         }

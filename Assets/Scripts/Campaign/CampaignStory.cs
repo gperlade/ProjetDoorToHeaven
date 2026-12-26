@@ -168,6 +168,8 @@ namespace DoorToHeaven.Campaign
         public ExpeditionRules Expedition { get; }
         /// <summary>Texte de la victoire.</summary>
         public string Epilogue { get; }
+        /// <summary>M.A.L.P. armé (étape 106 ; null : valeurs d'origine).</summary>
+        public VehicleRules Vehicle { get; set; }
     }
 
     /// <summary>

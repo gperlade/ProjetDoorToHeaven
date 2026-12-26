@@ -15,6 +15,7 @@ namespace DoorToHeaven.Combat
     ///   étape 40b, murs fins entre les cases ;
     /// - un côté ne protège que si le tireur se trouve en face de lui, dans un cône de 120°
     ///   (60° de part et d'autre) : en dehors, le tireur a pris la cible de flanc ;
+    /// - un véhicule de l'équipe arrêté sur la case voisine protège comme un muret (étape 106) ;
     /// - si plusieurs côtés protègent, la meilleure couverture compte.
     /// </summary>
     public static class CoverEvaluator
@@ -111,6 +112,10 @@ namespace DoorToHeaven.Combat
             }
 
             CoverLevel best = sideCell.ObstacleCover > reliefCover ? sideCell.ObstacleCover : reliefCover;
+            if (best == CoverLevel.None && sideCell.Occupant != null)
+            {
+                best = sideCell.Occupant.OccupantCover; // étape 106 : un véhicule sert d'abri, tant qu'il reste là
+            }
             return edgeCover > best ? edgeCover : best;
         }
 

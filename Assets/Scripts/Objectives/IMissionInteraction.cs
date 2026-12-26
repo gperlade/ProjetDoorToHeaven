@@ -17,6 +17,9 @@ namespace DoorToHeaven.Objectives
         /// <summary>Coût en points d'action (0 : gratuit).</summary>
         int ActionCost => InteractionRules.ActionCost;
 
+        /// <summary>Vrai si un véhicule peut aussi la faire (étape 106) : il n'a pas de mains.</summary>
+        bool AllowsVehicle => false;
+
         /// <summary>Vrai si ce soldat est bien placé et si l'action a un sens (les points d'action sont vérifiés ailleurs).</summary>
         bool CanInteract(Unit unit);
 

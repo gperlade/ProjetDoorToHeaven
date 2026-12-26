@@ -335,6 +335,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Directive du mois (étape 98).</summary>
         public DirectiveState directives = new DirectiveState();
 
+        /// <summary>M.A.L.P. armé (étape 106).</summary>
+        public VehicleState vehicle = new VehicleState();
+
         /// <summary>Points et paliers des alliances (étape 83).</summary>
         public AllianceState alliances = new AllianceState();
 
@@ -453,6 +456,12 @@ namespace DoorToHeaven.Campaign
         public string ancientNews = string.Empty;
         /// <summary>Séquelle gardée par un soldat (étape 96 ; vide : aucune).</summary>
         public string traumaNews = string.Empty;
+        /// <summary>M.A.L.P. armé (étape 106) : parti avec l'équipe, perdu, épave récupérée, points de vie à réparer, et ligne du rapport.</summary>
+        public bool vehicleSent;
+        public bool vehicleLost;
+        public bool vehicleWreck;
+        public int vehicleDamage;
+        public string vehicleNews = string.Empty;
         /// <summary>Mission de capture (étape 81) : le chef est ramené vivant.</summary>
         public bool leaderCaptured;
         /// <summary>Piste commencée, avancée ou terminée par cette mission (étape 74 ; vide : aucune).</summary>

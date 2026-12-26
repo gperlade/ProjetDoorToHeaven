@@ -127,7 +127,7 @@ namespace DoorToHeaven.Combat
             {
                 StatusChanged?.Invoke(this);
             }
-            if (settings == null || !settings.Enabled || Unit.IsCaptive)
+            if (settings == null || !settings.Enabled || Unit.IsCaptive || Unit.IsVehicle)
             {
                 return;
             }
@@ -146,7 +146,7 @@ namespace DoorToHeaven.Combat
         /// <summary>Chance que ce personnage soit secoué par la chute d'un camarade (0 : trop loin, autre camp, insensible).</summary>
         internal int GetChance(Unit fallen)
         {
-            if (settings == null || fallen.Team != Unit.Team || !TargetFinder.IsInPlay(Unit)
+            if (settings == null || Unit.IsVehicle || fallen.Team != Unit.Team || !TargetFinder.IsInPlay(Unit)
                 || !UnitEnemyType.IsWithinRadius(fallen.GridPosition, Unit.GridPosition, settings.Radius))
             {
                 return 0;

@@ -31,7 +31,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Défense d'un village : les ennemis ne sont pas encore arrivés.</summary>
         NoEnemyYet = 3,
         AlreadySent = 4,
-        NotEnoughBudget = 5
+        NotEnoughBudget = 5,
+        /// <summary>Une opération ennemie brouille la porte (étape 67).</summary>
+        Jammed = 6
     }
 
     /// <summary>Réglages de la sonde (étape 51), créés par CampaignSettings.ProbeRules.</summary>
@@ -84,6 +86,10 @@ namespace DoorToHeaven.Campaign
             if (Get(state, destination.Designation) != null)
             {
                 return ProbeCheck.AlreadySent;
+            }
+            if (CampaignOperations.GetEffects(state).blocksProbe)
+            {
+                return ProbeCheck.Jammed;
             }
             return state.budget < rules.Cost ? ProbeCheck.NotEnoughBudget : ProbeCheck.Ok;
         }
@@ -196,6 +202,7 @@ namespace DoorToHeaven.Campaign
             switch (check)
             {
                 case ProbeCheck.NoEnemyYet: return "Sonde inutile : les ennemis ne sont pas encore arrivés au village.";
+                case ProbeCheck.Jammed: return "L'ennemi brouille les transmissions : la sonde ne répondrait pas.";
                 case ProbeCheck.NotEnoughBudget: return "Budget insuffisant pour une sonde.";
                 default: return string.Empty;
             }

@@ -79,6 +79,10 @@ namespace DoorToHeaven.Campaign
                 plan.enemyAimBonus = difficulty.enemyAim;
                 plan.enemyHealthBonus = difficulty.enemyHealth;
             }
+            EnemyOperation effects = CampaignOperations.GetEffects(state); // étape 67
+            plan.enemyAimBonus += effects.enemyAim;
+            plan.enemyHealthBonus += effects.enemyHealth;
+            plan.threatLevel = EnemyForceRules.ClampLevel(plan.threatLevel + effects.threatLevels);
             CampaignCaptivity.PreparePlan(state, destination, plan); // étape 63
             CampaignStory.PreparePlan(state, settings != null ? settings.StoryRules : null, destination, plan);
             return plan;

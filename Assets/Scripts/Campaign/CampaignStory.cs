@@ -34,7 +34,10 @@ namespace DoorToHeaven.Campaign
         CaptiveLost = 12,
         /// <summary>Décision à prendre (étape 65 ; detail : son fichier), puis ce qui est arrivé (detail : titre, puis texte).</summary>
         Decision = 13,
-        DecisionResult = 14
+        DecisionResult = 14,
+        /// <summary>Opération ennemie (étape 67 ; detail : son nom) : découverte, puis commencée.</summary>
+        OperationPrepared = 15,
+        OperationStarted = 16
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -64,8 +67,9 @@ namespace DoorToHeaven.Campaign
             int sabotageReduction, string epilogue = "", DistressRules distress = null, SupportRules support = null,
             BaseAttackRules baseAttack = null, TradeRules trade = null, ExpeditionRules expedition = null,
             CaptivityRules captivity = null, BondRules bonds = null,
-            DecisionRules decisions = null)
+            DecisionRules decisions = null, OperationRules operations = null)
         {
+            Operations = operations;
             Decisions = decisions;
             Bonds = bonds;
             Captivity = captivity;
@@ -109,6 +113,8 @@ namespace DoorToHeaven.Campaign
         public DecisionRules Decisions { get; }
         /// <summary>Binômes (étape 64 ; null : aucun).</summary>
         public BondRules Bonds { get; }
+        /// <summary>Opérations ennemies (étape 67 ; null : aucune).</summary>
+        public OperationRules Operations { get; }
         /// <summary>Attaques de la base (étape 56 ; null : aucune).</summary>
         public BaseAttackRules BaseAttack { get; }
         /// <summary>Comptoir d'échange (étape 58 ; null : aucun).</summary>
@@ -274,6 +280,7 @@ namespace DoorToHeaven.Campaign
                 return;
             }
             int full = rules.HoursPerSegment * rules.SegmentCount;
+            hours = CampaignOperations.ScaleHours(state, hours, 100 + CampaignOperations.GetEffects(state).invasionSpeed); // étape 67
             state.invasionPoints = Math.Min(full, state.invasionPoints + hours);
             if (state.invasionPoints >= full)
             {

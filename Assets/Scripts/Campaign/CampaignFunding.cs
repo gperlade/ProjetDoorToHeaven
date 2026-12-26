@@ -64,6 +64,9 @@ namespace DoorToHeaven.Campaign
         public long funding;
         /// <summary>Part du financement de base versée, si le minimum garanti a joué (étape 57 ; 0 : c'est la confiance).</summary>
         public int guaranteedPercent;
+        /// <summary>Opération ennemie qui a réduit le financement (étape 67 ; vide : aucune), et part perdue en %.</summary>
+        public string operation = string.Empty;
+        public int operationLoss;
         public List<UpkeepLine> upkeep = new List<UpkeepLine>();
         public int soldiers;
         public long pay;
@@ -169,6 +172,13 @@ namespace DoorToHeaven.Campaign
                 soldiers = state.LivingSoldierCount,
                 budgetBefore = state.budget
             };
+            EnemyOperation effects = CampaignOperations.GetEffects(state); // étape 67
+            if (effects.fundingLoss > 0)
+            {
+                report.operation = effects.name;
+                report.operationLoss = effects.fundingLoss;
+                report.funding = report.funding * Math.Max(0, 100 - effects.fundingLoss) / 100;
+            }
             report.pay = report.soldiers * rules.SoldierPay;
             AddUpkeep(report, state.facility != null ? state.facility.rooms : null, rules.RoomData);
 
@@ -264,6 +274,10 @@ namespace DoorToHeaven.Campaign
             builder.Append($"Confiance du gouvernement : {report.confidence} %\n\n");
             string share = report.guaranteedPercent > 0 ? $"minimum garanti : {report.guaranteedPercent} %" : $"{report.confidence} %";
             builder.Append($"Financement ({share} du financement de base) : +{CampaignRules.FormatBudget(report.funding)}\n");
+            if (report.operationLoss > 0)
+            {
+                builder.Append($"    <color=#FF7F6E>dont −{report.operationLoss} % : opération ennemie « {report.operation} »</color>\n");
+            }
             builder.Append($"Entretien des salles : −{CampaignRules.FormatBudget(report.UpkeepTotal)}\n");
             foreach (UpkeepLine line in report.upkeep)
             {

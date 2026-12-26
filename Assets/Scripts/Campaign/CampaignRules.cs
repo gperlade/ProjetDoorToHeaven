@@ -136,6 +136,7 @@ namespace DoorToHeaven.Campaign
             CampaignStory.Progress(state, hours, story); // étape 48, après la recherche
             CampaignDistress.Progress(state, hours, story, discovery); // étape 49
             CampaignCaptivity.Progress(state, hours, story, discovery); // étape 63
+            CampaignOperations.Progress(state, hours, story, discovery); // étape 67
             CampaignSupport.Progress(state, hours, story); // étape 50
             CampaignBaseAttack.Progress(state, hours, story); // étape 56
             CampaignProbe.Progress(state, hours); // étape 51
@@ -269,6 +270,7 @@ namespace DoorToHeaven.Campaign
             }
             CampaignDistress.ApplyMission(state, report, story); // étape 49 : le monde allié est sauvé ou perdu
             CampaignCaptivity.ApplyMission(state, report, story, medical); // étape 63 : le prisonnier est libre, mort ou emmené ailleurs
+            CampaignOperations.ApplyMission(state, report, story); // étape 67 : l'opération n'aura pas lieu
             CampaignBaseAttack.ApplyMission(state, report, story); // étape 56 : la base est sauvée ou perdue
             CampaignStory.ApplyMission(state, report, story); // étape 48, avant que le temps passe : la flotte peut être retenue au dernier moment
             report.confidenceAfter = state.confidence;
@@ -307,7 +309,7 @@ namespace DoorToHeaven.Campaign
                 soldier.kills += Math.Max(0, result.kills);
                 if (soldier.IsInService)
                 {
-                    CampaignMedical.ApplyWound(soldier, result.missingHealth, medical, state.bonuses != null ? state.bonuses.healingSpeed : 0);
+                    CampaignMedical.ApplyWound(soldier, result.missingHealth, medical, CampaignMedical.GetHealingSpeed(state));
                     CampaignProgression.AwardMission(soldier, result, report.victory, progression,
                         state.bonuses != null ? state.bonuses.experience : 0); // étape 34
                 }

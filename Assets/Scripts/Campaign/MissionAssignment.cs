@@ -40,6 +40,10 @@ namespace DoorToHeaven.Campaign
             {
                 return MissionType.Defense; // étape 49 : village allié attaqué
             }
+            if (CampaignOperations.IsTarget(state, destination.Designation))
+            {
+                return MissionType.Sabotage; // étape 67 : relais qui coordonne une opération ennemie
+            }
             if (CampaignCaptivity.Find(state, destination.Designation) != null)
             {
                 return MissionType.Rescue; // étape 63 : un de nos soldats y est retenu

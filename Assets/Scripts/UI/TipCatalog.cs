@@ -125,6 +125,9 @@ namespace DoorToHeaven.UI
             Base("base.captured", "SOLDAT CAPTURÉ",
                 "L'ennemi a emmené un soldat resté à terre. Il n'est pas mort : dans quelques jours, un informateur retrouvera sa trace.\n\n"
                 + "La porte proposera alors une mission pour le libérer. Il revient avec son grade et ses compétences, mais sans son équipement."),
+            Base("base.operation", "OPÉRATION ENNEMIE",
+                "Nos informateurs ont appris ce que l'ennemi prépare. Une mission sur le relais indiqué, avant la date prévue, l'empêche.\n\n"
+                + "Sinon ses effets durent un mois. La liste CHANTIERS, à gauche, rappelle le temps qui reste."),
             Base("base.bond", "UN BINÔME",
                 "Deux soldats partis plusieurs fois ensemble forment maintenant un binôme. Côte à côte en mission, ils visent mieux ; si l'un tombe, l'autre se bat pour lui.\n\n"
                 + "Leur lien grandit à chaque mission et expédition faites ensemble. La FICHE d'un soldat le montre."),

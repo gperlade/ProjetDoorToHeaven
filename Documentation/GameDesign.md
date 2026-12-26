@@ -1581,7 +1581,7 @@ Le robot de test a joué des campagnes entières, jusqu'à la fin. Il joue moins
 Le jeu a maintenant beaucoup de règles. Comme dans XCOM, il explique chaque situation **la première fois qu'elle se présente**, puis n'en parle plus.
 
 - **En mission** : une petite carte à droite, sous l'objectif. Elle ne bloque pas le combat. 16 conseils : déploiement, déplacements, couvertures, effet de surprise, tir, grenades, vigilance, compétences, chargeur vide, objectif, défense, renforts, soldat à terre, moral, retour par la porte, repli.
-- **À la base** : une fenêtre au centre, qui arrête le temps pendant la lecture. 16 conseils : accueil, chaque fenêtre à sa première ouverture (construire, personnel, porte, équipe, recherche, atelier, comptoir, expéditions), puis premier blessé, première promotion, premier soldat capturé, premier binôme, budget négatif, invasion à moitié prête, sauvegarde.
+- **À la base** : une fenêtre au centre, qui arrête le temps pendant la lecture. 17 conseils : accueil, chaque fenêtre à sa première ouverture (construire, personnel, porte, équipe, recherche, atelier, comptoir, expéditions), puis premier blessé, première promotion, premier soldat capturé, première opération ennemie, premier binôme, budget négatif, invasion à moitié prête, sauvegarde.
 - **COMPRIS** ferme le conseil, qui ne revient plus, même dans une autre campagne. **NE PLUS EN MONTRER** les coupe tous. Au moins 3 secondes séparent deux conseils ; les plus urgents passent d'abord.
 - **OPTIONS, onglet JEU** : « Conseils » Oui / Non. **Onglet AIDE** : tous les conseils à relire à tout moment, depuis le menu principal ou le menu pause ; **LES REVOIR EN JEU** les fait réapparaître.
 - Les touches citées sont lues dans les vraies commandes du jeu.
@@ -1686,3 +1686,25 @@ Dans XCOM, voir tomber un camarade peut faire paniquer un soldat. Ici, la règle
 - **Où le voir** : texte « SECOUÉ », losange violet au-dessus de la tête, mention à côté du nom, détail du tir, fenêtre F1. Un conseil l'explique la première fois.
 - **Conséquence tactique** : éliminer l'officier en premier affaiblit tout son groupe ; mettre des gradés dans l'équipe la rend plus solide.
 - Réglages : `Assets/Data/Soldiers/MoraleSettings.asset`. « Enabled In Game » décoché coupe tout le système. Essai rapide : chances à 100.
+
+## Opérations ennemies (étape 67, mis en place le 2026-12-26 ; à valider)
+
+L'ennemi n'attend pas : comme les événements sombres de XCOM 2, Montu prépare des **opérations** qui changent les règles pendant un mois. Nos informateurs les découvrent à temps ; au joueur de décider laquelle mérite une mission.
+
+- **Rythme** : la première est découverte entre les jours 20 et 26. Ensuite, 12 à 20 jours passent entre la fin d'une opération et la suivante. Une seule à la fois, et jamais deux fois la même avant de les avoir toutes vues.
+- **L'empêcher** : la nouvelle donne l'adresse du relais qui la dirige. Une mission de **sabotage** réussie là-bas, dans les **8 jours**, l'annule (confiance +2, et l'invasion recule d'un cran comme après tout sabotage). Mission ratée : on peut réessayer jusqu'à la date prévue.
+- **Sinon** : ses effets durent **31 jours**.
+
+| Opération | Effet |
+|---|---|
+| Alliage de guerre | points de vie des ennemis +1 |
+| Les camps d'entraînement | visée des ennemis +10 |
+| La garde du temple | ennemis plus dangereux (un niveau de menace de plus) |
+| Fuites dans la presse | financement du mois −25 % |
+| Les chantiers forcés | préparatifs de l'invasion 50 % plus rapides |
+| Les lames empoisonnées | blessures deux fois plus longues à soigner |
+| Le grand brouillage | plus de sonde, recherche d'adresses deux fois plus lente |
+| Le blocus des marchands | comptoir fermé, risque des expéditions +20 % |
+
+- **Où le voir** : fenêtre de la nouvelle, première ligne de CHANTIERS, étiquette « OPÉRATION ENNEMIE » dans la fenêtre de la porte, rapport de mission, bilan mensuel. Un conseil l'explique la première fois.
+- Réglages : `CampaignSettings`, rubrique « Opérations ennemies » (liste, textes et chiffres modifiables). Essai rapide : « Operation First Day » à 1 et 1.

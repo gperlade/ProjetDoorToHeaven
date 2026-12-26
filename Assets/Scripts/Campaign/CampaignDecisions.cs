@@ -224,7 +224,7 @@ namespace DoorToHeaven.Campaign
             {
                 SoldierRecord wounded = available[random.Next(available.Count)];
                 available.Remove(wounded);
-                CampaignMedical.ApplyWound(wounded, rules.WoundHealth, rules.Medical, state.bonuses != null ? state.bonuses.healingSpeed : 0);
+                CampaignMedical.ApplyWound(wounded, rules.WoundHealth, rules.Medical, CampaignMedical.GetHealingSpeed(state));
                 lines.Add($"<color=#FF7F6E>{wounded.FullName} : blessure à soigner</color>");
             }
         }

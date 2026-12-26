@@ -250,7 +250,7 @@ namespace DoorToHeaven.Campaign
             {
                 return 0;
             }
-            int risk = template.risk;
+            int risk = template.risk + CampaignOperations.GetEffects(state).expeditionRisk; // étape 67
             int ranks = 0;
             bool hasSpecialist = false;
             if (team != null)
@@ -394,7 +394,7 @@ namespace DoorToHeaven.Campaign
             {
                 SoldierRecord wounded = team[random.Next(team.Count)];
                 int lost = random.Next(rules.MinWound, Math.Max(rules.MinWound, rules.MaxWound) + 1);
-                CampaignMedical.ApplyWound(wounded, lost, rules.Medical, state.bonuses != null ? state.bonuses.healingSpeed : 0);
+                CampaignMedical.ApplyWound(wounded, lost, rules.Medical, CampaignMedical.GetHealingSpeed(state));
                 report.Append($"\n\n<color=#FF7F6E>Embuscade sur le chemin du retour : {wounded.name}, blessure à soigner.</color>");
             }
 

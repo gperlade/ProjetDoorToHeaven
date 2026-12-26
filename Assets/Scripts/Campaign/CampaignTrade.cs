@@ -111,7 +111,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Hasard par défaut (les tests passent le leur).</summary>
         private static readonly Random SharedRandom = new Random();
 
-        public static bool IsOpen(CampaignState state) => state?.trade != null && state.trade.open;
+        /// <summary>Vrai si l'on peut y commercer (faux avant sa découverte, et pendant un blocus ennemi, étape 67).</summary>
+        public static bool IsOpen(CampaignState state) => state?.trade != null && state.trade.open && !CampaignOperations.GetEffects(state).blocksTrade;
 
         /// <summary>Le temps passe : le comptoir se fait connaître, puis ses offres changent chaque mois.</summary>
         public static void Progress(CampaignState state, StoryRules story, Random random = null)

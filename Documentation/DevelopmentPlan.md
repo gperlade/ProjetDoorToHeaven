@@ -144,6 +144,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 64 | Binômes : deux soldats qui partent souvent ensemble combattent mieux côte à côte | Fait, à valider |
 | 65 | Décisions du commandant : 14 situations à la base, deux choix et leurs conséquences | Fait, à valider |
 | 66 | Moral : un personnage qui voit tomber un des siens peut être secoué (un point d'action et de la visée en moins) | Fait, à valider |
+| 67 | Opérations ennemies : ce que l'ennemi prépare, et la mission qui l'empêche | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -269,3 +270,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Binômes, étape 64 : cohésion gagnée à chaque mission et expédition faites ensemble, trois niveaux (visée, puis défense) quand les deux soldats sont proches, bonus de visée quand l'un tombe ; visible sur la fiche, à la préparation de l'équipe et en combat ; 620 tests automatiques et 63 tests en mode Play |
 | 2026-12-26 | Décisions du commandant, étape 65 : 14 situations inventées, deux choix dont un toujours gratuit, conséquences et chances affichées avant de choisir ; un fichier par situation, modifiable dans l'Inspector ; 625 tests automatiques et 64 tests en mode Play |
 | 2026-12-26 | Moral, étape 66 : dans les deux camps, voir tomber un des siens peut secouer (1 point d'action et 10 de visée en moins au tour suivant), les gradés résistent mieux, la chute d'un officier touche tout son groupe ; 627 tests automatiques et 65 tests en mode Play |
+| 2026-12-26 | Opérations ennemies, étape 67 : huit opérations (ennemis plus résistants, financement réduit, invasion accélérée, comptoir fermé…), découvertes 8 jours à l'avance, empêchées par une mission de sabotage, sinon un mois d'effets ; 634 tests automatiques et 66 tests en mode Play |

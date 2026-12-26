@@ -1061,6 +1061,16 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Le tirage est calculé d'après la graine de la carte, le tour et les noms (`MoraleRules.Roll`) : rien de plus à enregistrer, et recharger ne change pas le résultat. L'état lui-même est dans `UnitSnapshot` (`shakenPending`, `shakenActive`).
 - Le grade vient de `UnitRank` (posé par `CampaignMissionBridge`) ; hors campagne, tous les soldats sont sans grade.
 
+### Étape 67 : opérations ennemies
+
+| Fichier | Rôle |
+|---|---|
+| `Campaign/CampaignOperations.cs` | Liste (`EnemyOperation`, `OperationRules`), état sauvegardé (`OperationState`), calendrier, mission qui l'empêche, textes |
+
+- L'opération en cours est **copiée** dans la partie : chaque règle lit ses effets par `CampaignOperations.GetEffects(state)`, qui rend un objet sans effet quand rien n'est en cours. Aucune règle n'a besoin de connaître la liste.
+- Où les effets sont lus : `MissionPlanner.CreateCampaignPlan` (ennemis), `CampaignFunding.ApplyMonth`, `CampaignStory.Progress`, `CampaignMedical.GetHealingSpeed`, `CampaignDiscovery.GetHoursPerAddress`, `CampaignProbe.Check`, `CampaignTrade.IsOpen`, `CampaignExpedition.GetRisk`.
+- **Ajouter une opération** : une ligne de plus dans la liste « Enemy Operations » de `CampaignSettings`, avec un identifiant nouveau. Son texte d'effet est écrit d'après les chiffres.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

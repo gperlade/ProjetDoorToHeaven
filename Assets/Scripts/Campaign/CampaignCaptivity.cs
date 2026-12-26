@@ -224,7 +224,7 @@ namespace DoorToHeaven.Campaign
             {
                 state.captives.Remove(captive);
                 soldier.status = SoldierStatus.Active;
-                CampaignMedical.ApplyWound(soldier, rules.MissingHealth, medical, state.bonuses != null ? state.bonuses.healingSpeed : 0);
+                CampaignMedical.ApplyWound(soldier, rules.MissingHealth, medical, CampaignMedical.GetHealingSpeed(state));
                 report.captiveOutcome = CaptiveOutcome.Freed;
             }
             else if (report.captiveKilled)

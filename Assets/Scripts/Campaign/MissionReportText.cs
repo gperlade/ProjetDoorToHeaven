@@ -163,6 +163,11 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append("\nNos informateurs cherchent la trace ").Append(report.capturedSoldierIds.Count > 1 ? "des prisonniers." : "du prisonnier.");
             }
+            string operation = CampaignOperations.FormatReport(report); // étape 67
+            if (operation.Length > 0)
+            {
+                builder.Append('\n').Append(operation);
+            }
             string bonds = CampaignBonds.FormatNews(state, report.bondNews, bondRules); // étape 64
             if (bonds.Length > 0)
             {

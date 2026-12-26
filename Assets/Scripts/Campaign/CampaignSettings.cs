@@ -242,6 +242,29 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("Opérations ennemies (étape 67) : ce que l'ennemi prépare, et qu'une mission peut empêcher")]
+        [Tooltip("Décoché : aucune opération.")]
+        [SerializeField] private bool enemyOperationsEnabled = true;
+        [Tooltip("La première est découverte entre ces deux jours de campagne.")]
+        [SerializeField] private Vector2Int operationFirstDay = new Vector2Int(20, 26);
+        [Tooltip("Jours pour l'empêcher (x), puis durée de ses effets (y).")]
+        [SerializeField] private Vector2Int operationDays = new Vector2Int(8, 31);
+        [Tooltip("Jours entre la fin d'une opération et la suivante (minimum, maximum).")]
+        [SerializeField] private Vector2Int operationDelayDays = new Vector2Int(12, 20);
+        [Tooltip("Confiance gagnée quand une opération est empêchée, en plus de celle de la victoire.")]
+        [SerializeField, Range(0, 20)] private int operationStoppedConfidence = 2;
+        [SerializeField] private EnemyOperation[] enemyOperations = OperationRules.CreateDefaults();
+
+        private OperationRules CreateOperationRules()
+        {
+            return !enemyOperationsEnabled || enemyOperations == null || enemyOperations.Length == 0 ? null : new OperationRules
+            {
+                Operations = enemyOperations, FirstDayMin = operationFirstDay.x, FirstDayMax = operationFirstDay.y,
+                PrepareDays = operationDays.x, DurationDays = operationDays.y,
+                DelayMin = operationDelayDays.x, DelayMax = operationDelayDays.y, StoppedConfidence = operationStoppedConfidence
+            };
+        }
+
         [Header("Attaque de la base (étape 56) : l'ennemi arrive par notre porte des étoiles")]
         [Tooltip("La base peut être attaquée.")]
         [SerializeField] private bool baseAttacks = true;
@@ -564,7 +587,8 @@ namespace DoorToHeaven.Campaign
                 return storyRules ??= new StoryRules(storyChapters, DifficultyLevel.Scale(invasionDaysPerSegment, difficulty.invasionTimePercent),
                     invasionSegments, invasionCountdownDays, sabotageInvasionReduction, storyEpilogue, CreateDistressRules(),
                     CreateSupportRules(supportSoldiers + difficulty.supportSoldiers), CreateBaseAttackRules(), CreateTradeRules(),
-                    CreateExpeditionRules(), CreateCaptivityRules(), CreateBondRules(), CreateDecisionRules());
+                    CreateExpeditionRules(), CreateCaptivityRules(), CreateBondRules(), CreateDecisionRules(),
+                    CreateOperationRules());
             }
         }
 
@@ -703,6 +727,7 @@ namespace DoorToHeaven.Campaign
             {
                 result.Insert(0, story);
             }
+            CampaignOperations.AddDestinations(state, result); // étape 67
             CampaignCaptivity.AddDestinations(state, result); // étape 63
             if (CampaignDistress.GetDestination(state) is IGateDestination distress)
             {

@@ -181,8 +181,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Heures de calcul par adresse, réduites par la recherche (étape 46 : +50 % de vitesse, 240 heures deviennent 160).</summary>
         public static int GetHoursPerAddress(CampaignState state, DiscoveryRules rules)
         {
-            int speed = 100 + (state?.bonuses != null ? Math.Max(0, state.bonuses.discoverySpeed) : 0);
-            return Math.Max(1, rules.HoursPerAddress * 100 / speed);
+            int speed = 100 + (state?.bonuses != null ? Math.Max(0, state.bonuses.discoverySpeed) : 0) - CampaignOperations.GetEffects(state).discoveryLoss; // étape 67
+            return Math.Max(1, rules.HoursPerAddress * 100 / Math.Max(10, speed));
         }
 
         /// <summary>Heures avant la prochaine adresse au rythme actuel (−1 : aucun super-ordinateur actif, le calcul est arrêté).</summary>
@@ -268,7 +268,8 @@ namespace DoorToHeaven.Campaign
                 }
             }
             return (state?.discoveredAddresses != null && state.discoveredAddresses.Exists(known => known.designation == designation))
-                || CampaignDistress.IsDistress(state, designation) || CampaignCaptivity.Find(state, designation) != null;
+                || CampaignDistress.IsDistress(state, designation) || CampaignCaptivity.Find(state, designation) != null
+                || CampaignOperations.IsTarget(state, designation);
         }
 
         private static bool IsKnownAddress(CampaignState state, DiscoveryRules rules, int[] glyphs)

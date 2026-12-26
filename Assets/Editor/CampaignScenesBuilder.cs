@@ -653,6 +653,7 @@ namespace DoorToHeaven.EditorTools
             Text projectsTitle = CombatTestSceneBuilder.CreateUiText("ProjectsTitle", projectsPanel, uiLayer, font, 24, FontStyle.Bold, TextAnchor.UpperLeft, "CHANTIERS");
             CombatTestSceneBuilder.StretchInParent(projectsTitle.rectTransform, new Vector2(22f, 0f), new Vector2(-22f, -12f));
             Text projects = CombatTestSceneBuilder.CreateUiText("ProjectsLabel", projectsPanel, uiLayer, font, 20, FontStyle.Normal, TextAnchor.UpperLeft, string.Empty);
+            projects.horizontalOverflow = HorizontalWrapMode.Wrap;
             projects.verticalOverflow = VerticalWrapMode.Truncate;
             CombatTestSceneBuilder.StretchInParent(projects.rectTransform, new Vector2(22f, 56f), new Vector2(-22f, -48f));
             Text projectMessage = CombatTestSceneBuilder.CreateUiText("ProjectMessage", projectsPanel, uiLayer, font, 20, FontStyle.Bold, TextAnchor.LowerLeft, string.Empty);

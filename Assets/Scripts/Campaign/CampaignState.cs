@@ -263,6 +263,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Décisions du commandant (étape 65).</summary>
         public DecisionState decisions = new DecisionState();
 
+        /// <summary>Opération ennemie préparée ou en cours (étape 67).</summary>
+        public OperationState operation = new OperationState();
+
         /// <summary>Cohésion entre soldats et binômes (étape 64).</summary>
         public List<SoldierBond> bonds = new List<SoldierBond>();
 
@@ -375,6 +378,9 @@ namespace DoorToHeaven.Campaign
         /// s'il a été tué pendant l'opération, et le résultat.
         /// </summary>
         public List<int> capturedSoldierIds = new List<int>();
+
+        /// <summary>Opération ennemie empêchée par cette mission (étape 67 ; vide : aucune).</summary>
+        public string operationStopped = string.Empty;
         public int captiveSoldierId;
         public bool captiveKilled;
         public CaptiveOutcome captiveOutcome;

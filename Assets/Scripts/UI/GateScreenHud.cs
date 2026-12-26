@@ -246,6 +246,10 @@ namespace DoorToHeaven.UI
                 {
                     text += $"\n<size=16><color={ErrorColor}>SOLDAT CAPTURÉ</color></size>"; // étape 63
                 }
+                else if (CampaignOperations.IsTarget(state, destination.Designation))
+                {
+                    text += $"\n<size=16><color={ErrorColor}>OPÉRATION ENNEMIE</color></size>"; // étape 67
+                }
                 UiList.AddRow(destinationLines, destinationTemplate, destinationsContent, text, selected ? null : () => Select(index), null);
             }
 
@@ -291,6 +295,10 @@ namespace DoorToHeaven.UI
                 else if (CampaignCaptivity.Find(state, chosen.Designation) != null)
                 {
                     message = $"<color={ErrorColor}>{CampaignCaptivity.FormatDestination(state, chosen.Designation)}</color>\n" + message;
+                }
+                else if (CampaignOperations.IsTarget(state, chosen.Designation))
+                {
+                    message = $"<color={ErrorColor}>{CampaignOperations.FormatDestination(state, chosen.Designation)}</color>\n" + message;
                 }
             }
             SetText(messageLabel, message);

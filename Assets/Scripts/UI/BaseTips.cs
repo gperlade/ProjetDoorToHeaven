@@ -77,6 +77,7 @@ namespace DoorToHeaven.UI
             Watch("base.debt", () => IsAtRest && State.budget < 0);
             Watch("base.wounded", () => IsAtRest && HasSoldier(soldier => soldier.status == SoldierStatus.Wounded));
             Watch("base.captured", () => IsAtRest && HasSoldier(soldier => soldier.status == SoldierStatus.Captured));
+            Watch("base.operation", () => IsAtRest && State.operation != null && State.operation.IsPrepared);
             Watch("base.bond", () => IsAtRest && CampaignBonds.HasPairs(State));
             Watch("base.promotion", () => IsAtRest && HasSoldier(soldier => soldier.IsInService && CampaignProgression.GetPendingChoices(soldier) > 0));
             Watch("base.invasion", () => IsAtRest && settings.StoryRules != null

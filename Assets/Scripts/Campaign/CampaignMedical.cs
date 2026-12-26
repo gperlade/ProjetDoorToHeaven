@@ -39,7 +39,7 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>
         /// Blesse le soldat (sans effet s'il ne manque aucun point de vie). speedPercent : soins plus rapides grâce à la recherche
-        /// (étape 46 : 50 donne des soins 1,5 fois plus courts).
+        /// (étape 46 : 50 donne des soins 1,5 fois plus courts), ou plus lents si le nombre est négatif (étape 67). Voir GetHealingSpeed.
         /// </summary>
         public static void ApplyWound(SoldierRecord soldier, int missingHealth, MedicalRules rules, int speedPercent = 0)
         {
@@ -49,7 +49,14 @@ namespace DoorToHeaven.Campaign
             }
             rules ??= MedicalRules.Default;
             soldier.status = SoldierStatus.Wounded;
-            soldier.woundPoints += Math.Max(1, missingHealth * rules.HoursPerMissingHealth * rules.NoBedSlowdown * 100 / (100 + Math.Max(0, speedPercent)));
+            soldier.woundPoints += Math.Max(1, missingHealth * rules.HoursPerMissingHealth * rules.NoBedSlowdown * 100 / Math.Max(10, 100 + speedPercent));
+        }
+
+        /// <summary>Vitesse des soins en plus ou en moins, en % : recherche (étape 46) et opération ennemie en cours (étape 67).</summary>
+        public static int GetHealingSpeed(CampaignState state)
+        {
+            int bonus = state?.bonuses != null ? Math.Max(0, state.bonuses.healingSpeed) : 0;
+            return (100 + bonus) * (100 - CampaignOperations.GetEffects(state).healingLoss) / 100 - 100;
         }
 
         /// <summary>Lits des infirmeries qui fonctionnent (une infirmerie désactivée faute d'énergie ne soigne plus).</summary>

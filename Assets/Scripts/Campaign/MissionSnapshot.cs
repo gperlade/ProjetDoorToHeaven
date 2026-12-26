@@ -47,6 +47,7 @@ namespace DoorToHeaven.Campaign
         public ReinforcementSnapshot reinforcements = new ReinforcementSnapshot();
         public GliderSnapshot glider = new GliderSnapshot();
         public List<CacheSnapshot> caches = new List<CacheSnapshot>();
+        public List<DeviceSnapshot> devices = new List<DeviceSnapshot>();
 
         /// <summary>Décor détruit et portes ouvertes, repérés par leur position (en centimètres).</summary>
         public List<Vector3Int> destroyedCovers = new List<Vector3Int>();
@@ -230,6 +231,18 @@ namespace DoorToHeaven.Campaign
     {
         public bool taken;
         public bool lost;
+    }
+
+    /// <summary>Fumée, leurre ou balise en place (FieldDevices, étape 90).</summary>
+    [Serializable]
+    public sealed class DeviceSnapshot
+    {
+        public int kind;
+        public SavedCell cell;
+        public int radius;
+        public int power;
+        public int lastTurn;
+        public string owner = string.Empty;
     }
 
     /// <summary>Planeur de la mort (GliderController, étape 68). random à 0 : non enregistré.</summary>

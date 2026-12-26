@@ -132,6 +132,10 @@ namespace DoorToHeaven.UI
             {
                 FloorHintHud.Create(objectiveMarker, roofs);
             }
+            if (FieldDevices.Active != null && objectiveMarker != null)
+            {
+                FieldDeviceLabels.Create(objectiveMarker, FieldDevices.Active); // étape 90
+            }
             // Étape 79 : approche discrète.
             if (SquadConcealment.Active != null && SquadConcealment.Active.IsConcealed && objectiveMarker != null)
             {

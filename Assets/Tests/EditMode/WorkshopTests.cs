@@ -244,7 +244,7 @@ namespace DoorToHeaven.Tests
         {
             var settings = AssetDatabase.LoadAssetAtPath<CampaignSettings>("Assets/Data/Campaign/CampaignSettings.asset");
             TechnologyRules rules = settings.TechnologyRules;
-            Assert.AreEqual(11, rules.Recipes.Count);
+            Assert.AreEqual(12, rules.Recipes.Count);
             foreach (WorkshopRecipe recipe in rules.Recipes)
             {
                 ArmoryOffer offer = settings.ArmoryRules.Find(recipe.ProductId);

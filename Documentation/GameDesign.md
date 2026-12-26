@@ -2140,3 +2140,22 @@ XCOM 2 a ses Élus : un adversaire unique qui revient de mission en mission. Sta
 - Un zat'nik'tel l'assomme : il peut alors être capturé (étape 80).
 
 **Réglages** : fichier CampaignSettings, partie « Ashrak », et la fiche `Assets/Data/Enemies/EnemyType_Ashrak`. Décocher « Ashrak Hunts » le retire du jeu.
+
+## Fumigène, leurre et balise (étape 90, mis en place le 2026-12-26 ; à valider)
+
+Trois nouveaux objets, qui prennent la place de la grenade et se lancent comme elle (touche 5, 1 point d'action). Ils n'explosent pas : ils ne blessent personne, **ne font pas de bruit** et ne donnent donc pas l'alerte.
+
+| Objet | Effet | Durée | Comment l'avoir |
+|---|---|---|---|
+| **Grenade fumigène** | nuage de 5 × 5 cases : **−20 pour toucher** quiconque s'y trouve, ami ou ennemi. La vue n'est pas coupée | 2 tours | 4 000 $ à l'armurerie, 2 en stock au départ |
+| **Leurre holographique** | l'image du soldat : les ennemis armés à distance qui la voient à portée **tirent dessus d'abord**, jusqu'à 4 tirs | 2 tours | atelier, 12 000 $, 2 naquadah, 1 trinium, 3 jours, après l'étude du zat'nik'tel |
+| **Balise de détection** | **montre tout** à 8 cases à la ronde, même derrière les murs et dans les bâtiments, Ashrak camouflé compris | 2 tours | 8 000 $ à l'armurerie |
+
+- Le tour du lancer compte : « 2 tours » couvre deux tours ennemis.
+- Deux nuages de fumée ne s'ajoutent pas.
+- Le leurre se pose sur une case libre. Les ennemis qui se battent au contact (Unas, Ashrak) et les Réplicateurs ne s'y trompent pas.
+- La balise montre un ennemi, mais un soldat doit toujours le voir lui-même pour tirer.
+- Comme une grenade, l'objet lancé est perdu. Le Scientifique (Gadgets) en emporte deux.
+- Un texte au-dessus de l'objet donne les tours restants ; le bouton d'action prend son nom (FUMIGÈNE, LEURRE, BALISE).
+
+**Réglages** : fichiers `Assets/Data/Items/Device_…` (rayon, portée, force, durée) et prix dans `ArmoryCatalog`.

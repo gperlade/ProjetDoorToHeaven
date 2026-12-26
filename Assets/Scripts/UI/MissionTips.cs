@@ -79,7 +79,8 @@ namespace DoorToHeaven.UI
             Watch("mission.defense", () => IsPlaying && Objective is DefenseObjective defense && !defense.IsBase);
             Watch("mission.leader", () => IsPlaying && turns.TurnNumber > 1 && Objective is LeaderObjective leader && leader.IsTimed);
             Watch("mission.objective", () => IsPlaying && turns.TurnNumber > 1 && Objective != null && !(Objective is DefenseObjective) && !(Objective is LeaderObjective));
-            Watch("mission.grenade", () => IsPlaying && visibleEnemies > 1 && turns.TurnNumber > 1);
+            Watch("mission.device", () => IsPlaying && turns.TurnNumber > 1 && HasDevice(selection.SelectedUnit));
+            Watch("mission.grenade", () => IsPlaying && visibleEnemies > 1 && turns.TurnNumber > 1 && !HasDevice(selection.SelectedUnit));
             Watch("mission.overwatch", () => IsPlaying && visibleEnemies == 0 && turns.TurnNumber > 1);
             Watch("mission.skill", () => IsPlaying && turns.TurnNumber > 2);
         }
@@ -138,6 +139,12 @@ namespace DoorToHeaven.UI
                 }
             }
             return false;
+        }
+
+        /// <summary>Le soldat porte un fumigène, un leurre ou une balise (étape 90).</summary>
+        private static bool HasDevice(Unit unit)
+        {
+            return unit != null && unit.TryGetComponent(out UnitGrenades grenades) && grenades.HasGrenade && grenades.Data.IsDevice;
         }
 
         /// <summary>Un ennemi en vue est assommé : il peut être capturé (étape 80).</summary>

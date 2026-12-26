@@ -59,6 +59,16 @@ namespace DoorToHeaven.EditorTools
             recipes.Add(Recipe("Recipe_StunGrenade", stunGrenade, 2, "Copie des grenades des Goa'uld : tout le monde perd connaissance dans la zone, y compris vos soldats. Le bouclier personnel et les super-soldats y résistent.",
                 5000, 1, 1, null, 2, "Research_Zat"));
 
+            // --- Objets posés (étape 90) : fumigène et balise vendus sur Terre, leurre fabriqué ---
+            GrenadeData smoke = GetOrCreate<GrenadeData>(ItemsFolder, "Device_Smoke", asset =>
+                asset.ConfigureDevice("Grenade fumigène", FieldDeviceKind.Smoke, 2, 10f, 20, 2));
+            GrenadeData scanner = GetOrCreate<GrenadeData>(ItemsFolder, "Device_Scanner", asset =>
+                asset.ConfigureDevice("Balise de détection", FieldDeviceKind.Scanner, 8, 14f, 0, 2));
+            GrenadeData decoy = GetOrCreate<GrenadeData>(ItemsFolder, "Device_Decoy", asset =>
+                asset.ConfigureDevice("Leurre holographique", FieldDeviceKind.Decoy, 0, 12f, 4, 2));
+            recipes.Add(Recipe("Recipe_HologramDecoy", decoy, 1, "Un projecteur copié sur la technologie des Goa'uld : l'image de votre soldat attire les tirs. Les ennemis qui se battent au contact et les Réplicateurs ne s'y trompent pas.",
+                12000, 2, 1, null, 3, "Research_Zat"));
+
             // --- Armes ---
             WeaponData zat = Load<WeaponData>(WeaponsFolder, "Weapon_Zat");
             WeaponData assault = GetOrCreate<WeaponData>(WeaponsFolder, "Weapon_NaquadahAssaultRifle", asset =>
@@ -124,7 +134,9 @@ namespace DoorToHeaven.EditorTools
             }
             catalogChanged |= catalog.AddItemIfMissing(sight, 35000, 0);
             catalogChanged |= catalog.AddItemIfMissing(magazine, 20000, 0);
-            foreach (ItemData item in new ItemData[] { plates, naquadahGrenade, stunGrenade })
+            catalogChanged |= catalog.AddItemIfMissing(smoke, 4000, 2);
+            catalogChanged |= catalog.AddItemIfMissing(scanner, 8000, 0);
+            foreach (ItemData item in new ItemData[] { plates, naquadahGrenade, stunGrenade, decoy })
             {
                 catalogChanged |= catalog.AddItemIfMissing(item, 0, 0);
             }

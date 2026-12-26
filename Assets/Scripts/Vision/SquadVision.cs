@@ -34,6 +34,7 @@ namespace DoorToHeaven.Vision
         private readonly List<UnitMovement> movements = new List<UnitMovement>();
         private readonly List<Unit> allUnits = new List<Unit>();
         private readonly List<GridPosition> soldierCells = new List<GridPosition>();
+        private FieldDevices devices;
         private bool initialized;
         private bool[] seenCells = new bool[0];
         private bool[] seenScratch = new bool[0];
@@ -59,11 +60,12 @@ namespace DoorToHeaven.Vision
             return index < seenCells.Length && seenCells[index];
         }
 
-        /// <summary>Étape 89 : vrai si un soldat est assez près de cette case pour deviner un personnage camouflé (UnitCloak.RevealRadius).</summary>
+        /// <summary>Étape 89 : vrai si un soldat est assez près de cette case pour deviner un personnage camouflé (UnitCloak.RevealRadius),
+        /// ou si une balise de détection l'éclaire (étape 90).</summary>
         public bool IsCloakPierced(GridPosition cell)
         {
             TacticalGrid grid = Grid;
-            return grid != null && VisionRules.IsCellSeenByAny(grid, soldierCells, cell, UnitCloak.RevealRadius, sightBlockingLayers);
+            return grid != null && (FieldDevices.IsScanned(cell) || VisionRules.IsCellSeenByAny(grid, soldierCells, cell, UnitCloak.RevealRadius, sightBlockingLayers));
         }
 
         /// <summary>Distance de vue de l'escouade, en cases (réduite la nuit, étape 40c).</summary>
@@ -158,7 +160,8 @@ namespace DoorToHeaven.Vision
                 seenScratch = new bool[cellCount];
                 recomputeCells = true;
             }
-            if (recomputeCells && VisionRules.ComputeSeenCells(grid, soldierCells, VisionRangeInCells, sightBlockingLayers, seenCells, seenScratch))
+            if (recomputeCells && VisionRules.ComputeSeenCells(grid, soldierCells, VisionRangeInCells, sightBlockingLayers, seenCells, seenScratch,
+                devices != null ? devices.Devices : null))
             {
                 SeenCellsChanged?.Invoke();
             }
@@ -239,6 +242,12 @@ namespace DoorToHeaven.Vision
                 }
             }
             ShareSightRange();
+            devices = FieldDevices.Active; // étape 90 : une balise qui s'allume ou s'éteint change la vue
+            if (devices != null)
+            {
+                devices.Deployed += OnDeviceChanged;
+                devices.Ended += OnDeviceChanged;
+            }
         }
 
         private void OnEnable()
@@ -267,6 +276,11 @@ namespace DoorToHeaven.Vision
 
         private void OnDestroy()
         {
+            if (devices != null)
+            {
+                devices.Deployed -= OnDeviceChanged;
+                devices.Ended -= OnDeviceChanged;
+            }
             for (int i = 0; i < allUnits.Count; i++)
             {
                 if (allUnits[i] != null)
@@ -320,6 +334,14 @@ namespace DoorToHeaven.Vision
         private void OnUnitEliminated(Unit unit)
         {
             Refresh(unit != null && unit.Team != UnitTeam.Enemy);
+        }
+
+        private void OnDeviceChanged(FieldDevice device)
+        {
+            if (device.Kind == FieldDeviceKind.Scanner)
+            {
+                Refresh();
+            }
         }
 
         private void OnCloakChanged(UnitCloak cloak)

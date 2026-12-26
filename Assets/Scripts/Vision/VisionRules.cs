@@ -47,10 +47,11 @@ namespace DoorToHeaven.Vision
         /// <summary>
         /// Remplit seenCells (taille grid.CellIndexCount, index GetCellIndex) : vrai pour chaque case avec un sol qu'au moins
         /// un observateur voit (un personnage qui s'y tiendrait serait vu). Seules les cases à portée sont testées.
+        /// Les cases montrées par une balise de détection (étape 90) s'y ajoutent, même derrière un mur.
         /// Retourne true si le résultat diffère du contenu précédent du tableau.
         /// </summary>
         public static bool ComputeSeenCells(TacticalGrid grid, IReadOnlyList<GridPosition> observerCells, float rangeInCells,
-            LayerMask sightBlockingLayers, bool[] seenCells, bool[] scratch)
+            LayerMask sightBlockingLayers, bool[] seenCells, bool[] scratch, IReadOnlyList<FieldDevice> devices = null)
         {
             System.Array.Clear(scratch, 0, scratch.Length);
             int reach = Mathf.CeilToInt(rangeInCells);
@@ -81,6 +82,8 @@ namespace DoorToHeaven.Vision
                 }
             }
 
+            AddScannedCells(grid, devices, scratch);
+
             bool changed = false;
             for (int i = 0; i < seenCells.Length; i++)
             {
@@ -91,6 +94,32 @@ namespace DoorToHeaven.Vision
                 }
             }
             return changed;
+        }
+
+        private static void AddScannedCells(TacticalGrid grid, IReadOnlyList<FieldDevice> devices, bool[] seenCells)
+        {
+            for (int d = 0; devices != null && d < devices.Count; d++)
+            {
+                FieldDevice device = devices[d];
+                if (device.Kind != FieldDeviceKind.Scanner)
+                {
+                    continue;
+                }
+                for (int z = Mathf.Max(0, device.Cell.Z - device.Radius); z <= Mathf.Min(grid.Depth - 1, device.Cell.Z + device.Radius); z++)
+                {
+                    for (int x = Mathf.Max(0, device.Cell.X - device.Radius); x <= Mathf.Min(grid.Width - 1, device.Cell.X + device.Radius); x++)
+                    {
+                        for (int level = 0; level < TacticalGrid.LevelCount; level++)
+                        {
+                            var cell = new GridPosition(x, z, level);
+                            if (grid.TryGetCell(cell, out GridCell gridCell) && gridCell.HasGround)
+                            {
+                                seenCells[GetCellIndex(grid, cell)] = true;
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

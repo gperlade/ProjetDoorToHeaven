@@ -62,6 +62,7 @@ namespace DoorToHeaven.UI
             }
             SetActive(projectile, false);
             SetActive(blast, false);
+            FieldDeviceView.Create(transform.parent); // étape 90 : fumée, leurre, balise
         }
 
         private void OnEnable()
@@ -70,6 +71,7 @@ namespace DoorToHeaven.UI
             {
                 thrower.ThrowStarted += OnThrowStarted;
                 thrower.Exploded += OnExploded;
+                thrower.DeviceLanded += OnDeviceLanded;
             }
         }
 
@@ -79,6 +81,7 @@ namespace DoorToHeaven.UI
             {
                 thrower.ThrowStarted -= OnThrowStarted;
                 thrower.Exploded -= OnExploded;
+                thrower.DeviceLanded -= OnDeviceLanded;
             }
         }
 
@@ -90,6 +93,13 @@ namespace DoorToHeaven.UI
             flightTime = 0f;
             SetActive(projectile, true);
             UpdateProjectile();
+        }
+
+        /// <summary>Objet posé (étape 90) : l'objet en vol disparaît, sans boule d'explosion.</summary>
+        private void OnDeviceLanded(Vector3 point)
+        {
+            flightTime = -1f;
+            SetActive(projectile, false);
         }
 
         private void OnExploded(GrenadeExplosion explosion)

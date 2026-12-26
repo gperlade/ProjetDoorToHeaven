@@ -81,6 +81,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.RadioAlertAnnounced += OnRadioAlertAnnounced;
                 enemyTurn.SwarmAlertAnnounced += OnSwarmAlertAnnounced;
                 enemyTurn.HunterAnnounced += OnHunterAnnounced;
+                enemyTurn.DecoyShotAnnounced += OnDecoyShotAnnounced;
                 enemyTurn.StanceAnnounced += OnStanceAnnounced;
                 enemyTurn.ObjectiveStrikeAnnounced += OnObjectiveStrikeAnnounced;
             }
@@ -127,6 +128,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.RadioAlertAnnounced -= OnRadioAlertAnnounced;
                 enemyTurn.SwarmAlertAnnounced -= OnSwarmAlertAnnounced;
                 enemyTurn.HunterAnnounced -= OnHunterAnnounced;
+                enemyTurn.DecoyShotAnnounced -= OnDecoyShotAnnounced;
                 enemyTurn.StanceAnnounced -= OnStanceAnnounced;
                 enemyTurn.ObjectiveStrikeAnnounced -= OnObjectiveStrikeAnnounced;
             }
@@ -191,6 +193,11 @@ namespace DoorToHeaven.UI
                 Show(FormatMelee(attacker.DisplayName, target.DisplayName, attackName));
             }
         }
+
+        /// <summary>Texte d'un tir sur un leurre (étape 90) : « Jaffa A tire sur le leurre ».</summary>
+        public static string FormatDecoyShot(string shooterName) => $"{shooterName} tire sur le leurre";
+
+        private void OnDecoyShotAnnounced(Unit shooter) => Show(FormatDecoyShot(shooter.DisplayName));
 
         /// <summary>Texte de l'entrée en chasse de l'Ashrak (étape 89) : « UN ASHRAK EST ICI, INVISIBLE — il vient pour Bravo ».</summary>
         public static string FormatHunter(string preyName)

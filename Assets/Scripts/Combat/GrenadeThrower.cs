@@ -84,12 +84,16 @@ namespace DoorToHeaven.Combat
         private readonly List<Unit> units = new List<Unit>();
         private readonly List<GridPosition> blastCells = new List<GridPosition>();
         private readonly List<Collider> obstacleColliders = new List<Collider>();
+        private FieldDevices devices;
 
         /// <summary>Prévient qu'une grenade part (lanceur, point de départ, point d'impact, durée du vol).</summary>
         public event Action<Unit, Vector3, Vector3, float> ThrowStarted;
 
         /// <summary>Prévient qu'une grenade vient d'exploser (dégâts déjà appliqués, rochers déjà détruits).</summary>
         public event Action<GrenadeExplosion> Exploded;
+
+        /// <summary>Étape 90 : l'objet lancé est arrivé et se met en marche, sans explosion (point d'arrivée).</summary>
+        public event Action<Vector3> DeviceLanded;
 
         /// <summary>Vrai pendant le vol et l'explosion d'une grenade.</summary>
         public bool IsThrowing { get; private set; }
@@ -262,7 +266,15 @@ namespace DoorToHeaven.Combat
                 yield return new WaitForSeconds(flightDuration);
             }
 
-            Explode(thrower, target, impact, data.Damage, data.BlastRadius, data.StunsVictims, data.DestroysCovers);
+            if (data.IsDevice)
+            {
+                devices.Deploy(thrower, target, data); // étape 90 : ni explosion, ni bruit
+                DeviceLanded?.Invoke(impact);
+            }
+            else
+            {
+                Explode(thrower, target, impact, data.Damage, data.BlastRadius, data.StunsVictims, data.DestroysCovers);
+            }
 
             if (delayAfterExplosion > 0f)
             {
@@ -400,6 +412,10 @@ namespace DoorToHeaven.Combat
             if (turnManager == null)
             {
                 turnManager = FindAnyObjectByType<TurnManager>();
+            }
+            if (!TryGetComponent(out devices))
+            {
+                devices = gameObject.AddComponent<FieldDevices>(); // étape 90
             }
         }
 

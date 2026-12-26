@@ -290,6 +290,7 @@ namespace DoorToHeaven.Campaign
             {
                 saved.glider = glider.Capture();
             }
+            FieldDevices.Active?.Capture(saved.devices);
             foreach (KeyValuePair<Vector3Int, DestructibleCover> cover in covers)
             {
                 if (cover.Value == null)
@@ -405,6 +406,7 @@ namespace DoorToHeaven.Campaign
                     ghosts.RestoreState(units[i], saved.units[i]);
                 }
             }
+            FieldDevices.Active?.RestoreState(saved.devices); // les personnages sont en place : le leurre ressemble à son soldat
             if (shots != null)
             {
                 shots.RandomState = saved.shotRandom;

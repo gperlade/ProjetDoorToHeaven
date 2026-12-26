@@ -30,7 +30,7 @@ namespace DoorToHeaven.Combat
         /// <summary>Étape 85 : un petit Réplicateur détruit d'un tir a rendu son point d'action au tireur.</summary>
         public event Action<Unit> ShotChained;
 
-        /// <summary>Étape 87 : tir volontaire sur un fût ou un conteneur (tireur, point visé), juste avant l'explosion.</summary>
+        /// <summary>Tir sur autre chose qu'un personnage (tireur, point visé) : fût ou conteneur (étape 87), leurre (étape 90).</summary>
         public event Action<Unit, Vector3> CoverShot;
 
         /// <summary>État des dés, enregistré avec la mission (étape 55).</summary>
@@ -144,6 +144,22 @@ namespace DoorToHeaven.Combat
             explosives.Trigger(shooter, cover);
             return true;
         }
+
+        /// <summary>Tir d'un ennemi sur un leurre holographique (étape 90) : même prix qu'un tir. Faux si le tir est impossible.</summary>
+        public bool FireAtDecoy(Unit shooter, FieldDevice decoy)
+        {
+            FieldDevices field = FieldDevices.Active;
+            if (shooter == null || decoy == null || field == null || !TryPay(shooter, true, out _))
+            {
+                return false;
+            }
+            Debug.Log(LogPrefix + $"{shooter.DisplayName} tire sur un leurre en {decoy.Cell}.", this);
+            CoverShot?.Invoke(shooter, field.GetWorldPosition(decoy) + Vector3.up * DecoyAimHeight);
+            field.HitDecoy(decoy);
+            return true;
+        }
+
+        private const float DecoyAimHeight = 1.1f;
 
         /// <summary>Paie un tir : 1 munition, et 1 point d'action sauf si le tir est déjà payé. Faux, sans rien dépenser, si c'est impossible.</summary>
         private bool TryPay(Unit shooter, bool spendActionPoint, out UnitActionPoints points)

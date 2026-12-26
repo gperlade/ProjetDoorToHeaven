@@ -391,6 +391,20 @@ namespace DoorToHeaven.AI
                 awareness.UpdateKnowledge();
                 awareness.GetKnownSoldierCells(enemy, knownSoldierCells);
 
+                // Leurre holographique (étape 90) : il passe avant les vrais soldats.
+                FieldDevice decoy = FindDecoy(grid, enemy, combatant, points.Current);
+                if (decoy != null)
+                {
+                    hasActed = true;
+                    yield return ShootDecoy(enemy, decoy, !cameraOnEnemy);
+                    cameraOnEnemy = true;
+                    if (!lastDecoyShotSucceeded)
+                    {
+                        break;
+                    }
+                    continue;
+                }
+
                 CellOption here = EvaluateCell(grid, combatant, enemy.GridPosition, 0);
                 int visibleCount = CountVisibleTargets(grid, enemy, combatant);
                 EnemyActionKind action = EnemyDecisionMaker.DecideNextAction(points.Current, visibleCount, here.UncoveredThreats, coverAlreadySought);

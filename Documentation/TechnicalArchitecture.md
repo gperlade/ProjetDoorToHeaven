@@ -1311,6 +1311,16 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **Sauvegarde en mission** : `UnitSnapshot.cloaked` et `cloakJammed`. La cible vient du plan (`ashrakTargetId`).
 - **Tests** : `AshrakTests` (EditMode), `AshrakPlayModeTests` (mode Play).
 
+### Étape 90 : objets posés (fumigène, leurre, balise)
+
+- **`Combat/FieldDevice`** (logique pure) : `FieldDeviceKind`, `FieldDevice` (case, rayon, force, dernier tour) et `FieldDeviceRules` (malus de fumée, cases montrées, durée, textes).
+- **`Combat/FieldDevices`** : la liste des objets en place, ajoutée à « Squad » par `GrenadeThrower.Awake` (pas de scène à reconstruire). `FieldDevices.Active` est lu par `ShotPrediction` (ligne « Fumée »), `SquadVision` (cases montrées par une balise) et le tour ennemi.
+- **`GrenadeData.Deploys`** : un objet posé est une `GrenadeData` qui n'explose pas (`IsDevice`). Tout le reste (visée, portée, stock, atelier) est partagé avec les grenades. `GrenadeThrower.DeviceLanded` remplace `Exploded`, d'où l'absence d'alerte.
+- **`AI/EnemyTurnController.Decoy`** : avant chaque décision, `ChooseDecoy` cherche le leurre le plus proche en vue et à portée ; `ShotController.FireAtDecoy` fait payer le tir. Les ennemis de corps à corps et l'Ashrak ont leur propre tour et ne passent pas par là.
+- **Affichage** : `UI/FieldDeviceView` (créé par `GrenadeEffectView`) et `UI/FieldDeviceLabels` (créé par `ObjectiveHud`).
+- **Sauvegarde en mission** : `MissionSnapshot.devices`.
+- **Tests** : `FieldDeviceTests` (EditMode), `FieldDevicePlayModeTests` et `CombatSavePlayModeTests` (mode Play).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

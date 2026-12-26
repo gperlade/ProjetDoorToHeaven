@@ -86,6 +86,7 @@ namespace DoorToHeaven.Audio
             {
                 if (on) grenades.ThrowStarted += OnThrowStarted; else grenades.ThrowStarted -= OnThrowStarted;
                 if (on) grenades.Exploded += OnExploded; else grenades.Exploded -= OnExploded;
+                if (on) grenades.DeviceLanded += OnDeviceLanded; else grenades.DeviceLanded -= OnDeviceLanded;
             }
             if (melee != null)
             {
@@ -200,6 +201,8 @@ namespace DoorToHeaven.Audio
                 SoundPlayer.PlayAt(SoundId.CoverDestroyed, explosion.WorldCenter, 0.15f);
             }
         }
+
+        private static void OnDeviceLanded(Vector3 point) => SoundPlayer.PlayAt(SoundId.Interact, point); // étape 90 : discret, pas d'explosion
 
         private static void OnStruck(Unit attacker, Unit target, ShotResult result) =>
             SoundPlayer.PlayAt(result.ShieldAbsorbed > 0 ? SoundId.ShieldHit : SoundId.MeleeHit, target.transform.position);

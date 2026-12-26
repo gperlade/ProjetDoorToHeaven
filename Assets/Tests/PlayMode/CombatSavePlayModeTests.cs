@@ -8,6 +8,7 @@ using DoorToHeaven.Deployment;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Maps;
 using DoorToHeaven.Objectives;
+using DoorToHeaven.UI;
 using DoorToHeaven.Units;
 using NUnit.Framework;
 using UnityEngine;
@@ -102,6 +103,11 @@ namespace DoorToHeaven.Tests
             covers[0].DestroyCover();
             Object.FindAnyObjectByType<GridManager>().RescanCell(destroyedCell);
             bool walkable = grid.GetCell(destroyedCell).IsWalkable;
+            var decoy = ScriptableObject.CreateInstance<GrenadeData>(); // étape 90
+            decoy.ConfigureDevice("Leurre", FieldDeviceKind.Decoy, 0, 12f, 4, 2);
+            FieldDevices.Active.Deploy(leader, leaderCell, decoy);
+            FieldDevices.Active.HitDecoy(FieldDevices.Active.Devices[0]);
+            Object.Destroy(decoy);
             selection.Select(carrier);
             yield return null;
 
@@ -126,6 +132,10 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual(leaderAmmo, leader.GetComponent<UnitAmmo>().Current);
             Assert.IsTrue(leader.GetComponent<UnitOverwatch>().IsActive);
             Assert.AreEqual("Soldier_2", selection.SelectedUnit.name);
+            Assert.AreEqual(1, FieldDevices.Active.Devices.Count, "le leurre est toujours là");
+            Assert.AreEqual(3, FieldDevices.Active.Devices[0].Power);
+            Assert.AreEqual(2, FieldDeviceRules.GetTurnsLeft(FieldDevices.Active.Devices[0], turns.TurnNumber));
+            Assert.AreEqual(1, Object.FindAnyObjectByType<FieldDeviceView>().ShownCount);
             carrier = Find("Soldier_2");
             wounded = Find("Soldier_3");
             Assert.AreEqual(carrierCell, carrier.GridPosition);

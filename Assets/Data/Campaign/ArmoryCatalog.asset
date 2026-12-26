@@ -75,4 +75,13 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 2e442b9c40ac69e449c5ff3d78f8a4b0, type: 2}
     price: 0
     startingStock: 0
+  - item: {fileID: 11400000, guid: 2ca2be99e197f3bc31c1741d00f13dae, type: 2}
+    price: 4000
+    startingStock: 2
+  - item: {fileID: 11400000, guid: 71f32b2b449ec0a463ed89445e563b39, type: 2}
+    price: 8000
+    startingStock: 0
+  - item: {fileID: 11400000, guid: f499278afc4168b0f90f2e9a8d6a3e8c, type: 2}
+    price: 0
+    startingStock: 0
   startingItem: {fileID: 11400000, guid: 8dbd918cb8af7ad4fbee142fc4f44093, type: 2}

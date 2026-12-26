@@ -173,6 +173,8 @@ namespace DoorToHeaven.Tests
                     enemies.Add(unit);
                 }
             }
+            // Les ennemis présents d'abord : une réserve gardée à leur place ne serait jamais sur la carte.
+            enemies.Sort((first, second) => TargetFinder.IsInPlay(second).CompareTo(TargetFinder.IsInPlay(first)));
             SetBehavior(enemies.GetRange(0, Mathf.Min(kept, enemies.Count)), EnemyGroupBehavior.Assault);
             for (int i = kept; i < enemies.Count; i++)
             {

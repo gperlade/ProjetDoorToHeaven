@@ -14,8 +14,8 @@ namespace DoorToHeaven.Combat
 
         [Tooltip("Dégâts infligés à chaque personnage dans la zone (la grenade touche toujours et ignore la couverture).")]
         [SerializeField, Min(0)] private int damage = 3;
-        [Tooltip("Rayon de l'explosion en cases autour du point d'impact : 1 donne un carré de 3 × 3 cases.")]
-        [SerializeField, Range(0, 3)] private int blastRadius = 1;
+        [Tooltip("Rayon de l'explosion en cases autour du point d'impact : 1 donne un carré de 3 × 3 cases. Objet posé : rayon de son effet.")]
+        [SerializeField, Range(0, 10)] private int blastRadius = 1;
         [Tooltip("Portée maximale du lancer, en cases (distance à vol d'oiseau entre les centres des cases).")]
         [SerializeField, Min(1f)] private float throwRange = 10f;
         [Tooltip("Nombre de grenades de chaque personnage au début de la mission.")]
@@ -25,16 +25,34 @@ namespace DoorToHeaven.Combat
         [Tooltip("Détruit les rochers, caisses et murets de la zone.")]
         [SerializeField] private bool destroysCovers = true;
 
+        [Header("Objet posé (étape 90)")]
+        [Tooltip("Ce que l'objet laisse sur le terrain au lieu d'exploser : fumée, leurre holographique ou balise de détection.")]
+        [SerializeField] private FieldDeviceKind deploys = FieldDeviceKind.None;
+        [Tooltip("Durée en tours, celui du lancer compris. Le tour ennemi qui suit compte avec le tour du joueur.")]
+        [SerializeField, Min(1)] private int deviceTurns = 2;
+        [Tooltip("Fumigène : malus pour toucher dans la fumée. Leurre : nombre de tirs supportés. Inutile pour la balise.")]
+        [SerializeField, Min(0)] private int devicePower;
+
         public int Damage => damage;
         public int BlastRadius => blastRadius;
         public float ThrowRange => throwRange;
         public int GrenadesPerUnit => grenadesPerUnit;
         public bool StunsVictims => stunsVictims;
         public bool DestroysCovers => destroysCovers;
+        public FieldDeviceKind Deploys => deploys;
+        public int DeviceTurns => Mathf.Max(1, deviceTurns);
+        public int DevicePower => devicePower;
+
+        /// <summary>Vrai pour un objet posé (fumigène, leurre, balise) : il n'explose pas et ne fait pas de bruit.</summary>
+        public bool IsDevice => deploys != FieldDeviceKind.None;
 
         /// <summary>« 3 dégâts, zone 3 × 3 », « assomme, zone 3 × 3 ».</summary>
         public override string FormatStats()
         {
+            if (IsDevice)
+            {
+                return FieldDeviceRules.FormatStats(deploys, blastRadius, devicePower, DeviceTurns);
+            }
             int zone = blastRadius * 2 + 1;
             string effect = !stunsVictims ? $"{damage} dégâts" : damage > 0 ? $"{damage} dégâts et assomme" : "assomme";
             return $"{effect}, zone {zone} × {zone}";
@@ -49,6 +67,16 @@ namespace DoorToHeaven.Combat
             throwRange = Mathf.Max(1f, rangeInCells);
             stunsVictims = stuns;
             destroysCovers = breaksCovers;
+        }
+
+        /// <summary>Objet posé (étape 90) : réglages appliqués par les outils d'éditeur et les tests.</summary>
+        public void ConfigureDevice(string deviceName, FieldDeviceKind kind, int radius, float rangeInCells, int power, int turns)
+        {
+            Configure(deviceName, 0, 0, rangeInCells, false, false);
+            deploys = kind;
+            blastRadius = Mathf.Clamp(radius, 0, 10);
+            devicePower = Mathf.Max(0, power);
+            deviceTurns = Mathf.Max(1, turns);
         }
 
         /// <summary>Valeurs par défaut (validées), utilisées quand aucun fichier n'est branché.</summary>

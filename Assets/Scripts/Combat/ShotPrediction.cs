@@ -103,6 +103,11 @@ namespace DoorToHeaven.Combat
             }
 
             int bonusCritical = CollectSkillModifiers(shooter, target);
+            int smoke = FieldDevices.GetSmokePenalty(targetCell); // étape 90
+            if (smoke > 0)
+            {
+                extraModifiers.Add(new HitModifier(FieldDeviceRules.SmokeLabel, -smoke));
+            }
             HitChance = HitChanceCalculator.Calculate(shooterCombat.Aim, TargetCover, heightAboveTarget, modifiers, reactionPenalty,
                 hunkerBonus, weaponAimModifier, weapon != null ? weapon.DisplayName : null, closeRangeBonus, UnitSuppression.GetPenalty(shooter),
                 extraModifiers);

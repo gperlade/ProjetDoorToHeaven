@@ -33,8 +33,12 @@ namespace DoorToHeaven.UI
         private readonly List<int> triangles = new List<int>();
         private readonly List<GameObject> coverMarkers = new List<GameObject>();
 
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly Color DeviceColor = new Color(0.35f, 0.75f, 1f, 0.34f); // bleu : objet posé, personne n'est blessé (étape 90)
+
         private Mesh mesh;
         private MeshRenderer meshRenderer;
+        private MaterialPropertyBlock deviceProperties;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(GrenadeController controller, Material valid, Material invalid, GameObject coverMarker)
@@ -125,6 +129,10 @@ namespace DoorToHeaven.UI
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateBounds();
             meshRenderer.sharedMaterial = grenade.TargetStatus == GrenadeTargetStatus.Valid ? validMaterial : invalidMaterial;
+            deviceProperties ??= new MaterialPropertyBlock();
+            deviceProperties.SetColor(BaseColorId, DeviceColor);
+            bool device = grenade.Item.IsDevice && grenade.TargetStatus == GrenadeTargetStatus.Valid;
+            meshRenderer.SetPropertyBlock(device ? deviceProperties : null);
         }
 
         /// <summary>Une croix au-dessus de chaque rocher qui sera détruit, les autres croix sont cachées.</summary>

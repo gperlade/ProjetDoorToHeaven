@@ -17,7 +17,10 @@ namespace DoorToHeaven.Combat
         OutOfRange,
 
         /// <summary>Le lanceur ne voit pas la case (pas de lancer par-dessus un mur).</summary>
-        NotVisible
+        NotVisible,
+
+        /// <summary>Un personnage ou un obstacle occupe la case, et l'objet a besoin d'une case libre (leurre, étape 90).</summary>
+        Occupied
     }
 
     /// <summary>
@@ -85,6 +88,18 @@ namespace DoorToHeaven.Combat
             return GrenadeTargetStatus.Valid;
         }
 
+        /// <summary>Même question pour l'objet du lanceur : un leurre demande en plus une case libre (étape 90).</summary>
+        public static GrenadeTargetStatus CheckTarget(TacticalGrid grid, GridPosition from, GridPosition target, GrenadeData data, LayerMask sightBlockingLayers)
+        {
+            GrenadeTargetStatus status = CheckTarget(grid, from, target, data.ThrowRange, sightBlockingLayers);
+            if (status == GrenadeTargetStatus.Valid && FieldDeviceRules.NeedsFreeCell(data.Deploys)
+                && (grid.IsOccupied(target) || grid.GetCell(target).HasObstacle))
+            {
+                return GrenadeTargetStatus.Occupied;
+            }
+            return status;
+        }
+
         /// <summary>Texte affiché quand le lancer est impossible (vide si le lancer est possible).</summary>
         public static string Describe(GrenadeTargetStatus status)
         {
@@ -93,6 +108,7 @@ namespace DoorToHeaven.Combat
                 case GrenadeTargetStatus.NoGround: return "Case impossible";
                 case GrenadeTargetStatus.OutOfRange: return "Hors de portée";
                 case GrenadeTargetStatus.NotVisible: return "Case non visible";
+                case GrenadeTargetStatus.Occupied: return "Case occupée";
                 default: return string.Empty;
             }
         }

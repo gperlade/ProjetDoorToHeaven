@@ -39,6 +39,7 @@ namespace DoorToHeaven.Combat
         private readonly List<GridPosition> blastCells = new List<GridPosition>();
         private readonly List<Unit> previewUnits = new List<Unit>();
         private readonly List<DestructibleCover> previewCovers = new List<DestructibleCover>();
+        private readonly List<Unit> protectedUnits = new List<Unit>();
 
         private UnitSelectionController selection;
         private TacticalModeState modeState;
@@ -63,6 +64,16 @@ namespace DoorToHeaven.Combat
         /// <summary>Soldat qui lance (null hors visée).</summary>
         public Unit Thrower { get; private set; }
 
+        /// <summary>Objet du lanceur, ou celui du soldat sélectionné hors visée (jamais null).</summary>
+        public GrenadeData Item
+        {
+            get
+            {
+                Unit unit = Thrower != null ? Thrower : selection != null ? selection.SelectedUnit : null;
+                return unit != null && unit.TryGetComponent(out UnitGrenades grenades) ? grenades.Data : GrenadeData.Default;
+            }
+        }
+
         /// <summary>Vrai si la souris vise une case de la grille.</summary>
         public bool HasTarget { get; private set; }
 
@@ -76,6 +87,9 @@ namespace DoorToHeaven.Combat
 
         /// <summary>Personnages qui seraient touchés (vide si le lancer est impossible).</summary>
         public IReadOnlyList<Unit> PreviewUnits => previewUnits;
+
+        /// <summary>Personnages qui se trouveraient dans la fumée (étape 90 ; vide pour les autres objets).</summary>
+        public IReadOnlyList<Unit> ProtectedUnits => protectedUnits;
 
         /// <summary>Rochers qui seraient détruits (vide si le lancer est impossible).</summary>
         public IReadOnlyList<DestructibleCover> PreviewCovers => previewCovers;
@@ -291,10 +305,21 @@ namespace DoorToHeaven.Combat
         {
             TacticalGrid grid = Grid;
             GrenadeData data = Thrower.GetComponent<UnitGrenades>().Data;
-            TargetStatus = GrenadeRules.CheckTarget(grid, Thrower.GridPosition, TargetCell, data.ThrowRange, sightBlockingLayers);
+            TargetStatus = GrenadeRules.CheckTarget(grid, Thrower.GridPosition, TargetCell, data, sightBlockingLayers);
             GrenadeRules.GetBlastCells(grid, TargetCell, data.BlastRadius, blastCells);
 
-            if (TargetStatus == GrenadeTargetStatus.Valid)
+            protectedUnits.Clear();
+            if (TargetStatus == GrenadeTargetStatus.Valid && data.IsDevice)
+            {
+                previewUnits.Clear(); // étape 90 : personne n'est touché
+                previewCovers.Clear();
+                if (data.Deploys == FieldDeviceKind.Smoke)
+                {
+                    thrower.CollectVictims(TargetCell, data.BlastRadius, protectedUnits);
+                    protectedUnits.RemoveAll(IsHiddenFromPlayer);
+                }
+            }
+            else if (TargetStatus == GrenadeTargetStatus.Valid)
             {
                 previewUnits.Clear();
                 previewCovers.Clear();
@@ -354,6 +379,7 @@ namespace DoorToHeaven.Combat
             blastCells.Clear();
             previewUnits.Clear();
             previewCovers.Clear();
+            protectedUnits.Clear();
         }
 
         private bool IsAnySquadMemberMoving()

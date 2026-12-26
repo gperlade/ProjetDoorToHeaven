@@ -40,6 +40,7 @@ namespace DoorToHeaven.UI
         private bool generatorSearched;
         private int shownGrenades = -1;
         private bool shownChoosing;
+        private FieldDeviceKind shownDevice;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(GrenadeController controller, GameObject panelRoot, Text title, Text details, Text hint,
@@ -55,9 +56,9 @@ namespace DoorToHeaven.UI
         }
 
         /// <summary>Texte du bouton hors visée : « GRENADE (5) ×1 » (public pour les tests).</summary>
-        public static string FormatButtonLabel(int remainingGrenades)
+        public static string FormatButtonLabel(int remainingGrenades, FieldDeviceKind device = FieldDeviceKind.None)
         {
-            return "GRENADE ×" + Mathf.Max(0, remainingGrenades) + ControlsCatalog.Format("\n<size=16>({Tactical/Grenade})</size>");
+            return FieldDeviceRules.GetButtonName(device) + " ×" + Mathf.Max(0, remainingGrenades) + ControlsCatalog.Format("\n<size=16>({Tactical/Grenade})</size>");
         }
 
         private void Awake()
@@ -108,13 +109,15 @@ namespace DoorToHeaven.UI
 
             // Le texte du bouton n'est réécrit que si le nombre de grenades ou la visée change.
             int remaining = grenade.SelectedUnitGrenades;
-            if (remaining != shownGrenades || grenade.IsChoosing != shownChoosing)
+            FieldDeviceKind device = grenade.Item.Deploys; // étape 90 : FUMIGÈNE, LEURRE, BALISE
+            if (remaining != shownGrenades || grenade.IsChoosing != shownChoosing || device != shownDevice)
             {
+                shownDevice = device;
                 shownGrenades = remaining;
                 shownChoosing = grenade.IsChoosing;
                 if (grenadeButtonText != null)
                 {
-                    grenadeButtonText.text = shownChoosing ? CancelButtonLabel : FormatButtonLabel(remaining);
+                    grenadeButtonText.text = shownChoosing ? CancelButtonLabel : FormatButtonLabel(remaining, device);
                 }
             }
         }
@@ -154,7 +157,7 @@ namespace DoorToHeaven.UI
                 return;
             }
 
-            GrenadeData data = grenade.Thrower != null && grenade.Thrower.TryGetComponent(out UnitGrenades grenades) ? grenades.Data : GrenadeData.Default;
+            GrenadeData data = grenade.Item;
             SetText(titleLabel, data.DisplayName.ToUpperInvariant());
             SetText(detailsLabel, BuildDetails(data));
             SetText(hintLabel, "Clic gauche : lancer   ·   Échap ou clic droit : annuler");
@@ -171,6 +174,10 @@ namespace DoorToHeaven.UI
             {
                 builder.Append("<color=").Append(WarningColor).Append('>')
                     .Append(GrenadeRules.Describe(grenade.TargetStatus)).Append("</color> : lancer impossible.");
+            }
+            else if (data.IsDevice)
+            {
+                AppendDevice(data);
             }
             else
             {
@@ -208,7 +215,11 @@ namespace DoorToHeaven.UI
                 AppendGenerator(data);
             }
 
-            if (data.StunsVictims)
+            if (data.IsDevice)
+            {
+                builder.Append("\nSans bruit : pas d'alerte   ·   Coût : 1 point d'action.");
+            }
+            else if (data.StunsVictims)
             {
                 builder.Append("\nAssomme : prochain tour perdu   ·   Coût : 1 point d'action.");
             }
@@ -217,6 +228,30 @@ namespace DoorToHeaven.UI
                 builder.Append("\nDégâts : ").Append(data.Damage).Append("   ·   Coût : 1 point d'action.");
             }
             return builder.ToString();
+        }
+
+        /// <summary>Objet posé (étape 90) : ce qu'il fera sur cette case.</summary>
+        private void AppendDevice(GrenadeData data)
+        {
+            string turns = data.DeviceTurns > 1 ? $"{data.DeviceTurns} tours" : "1 tour";
+            switch (data.Deploys)
+            {
+                case FieldDeviceKind.Smoke:
+                    IReadOnlyList<Unit> inside = grenade.ProtectedUnits;
+                    builder.Append("Dans la fumée : ").Append(inside.Count == 0 ? "personne" : string.Empty);
+                    for (int i = 0; i < inside.Count; i++)
+                    {
+                        builder.Append(i > 0 ? ", " : string.Empty).Append(inside[i].DisplayName);
+                    }
+                    builder.Append(". Pour les toucher : −").Append(data.DevicePower).Append(" pendant ").Append(turns).Append('.');
+                    break;
+                case FieldDeviceKind.Decoy:
+                    builder.Append("Les ennemis qui le voient lui tirent dessus d'abord : ").Append(data.DevicePower).Append(" tirs, ").Append(turns).Append('.');
+                    break;
+                case FieldDeviceKind.Scanner:
+                    builder.Append("Montre tous les ennemis de la zone, même derrière les murs, pendant ").Append(turns).Append('.');
+                    break;
+            }
         }
 
         /// <summary>Mission de sabotage (étape 76) : ce que la grenade ferait au générateur, avec le danger de son explosion.</summary>

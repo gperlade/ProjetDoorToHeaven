@@ -167,6 +167,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 87 | Tirer sur les conteneurs explosifs : clic sur un fût pendant la visée, zone et victimes annoncées, le tir touche toujours | Fait, à valider |
 | 88 | Se relever d'un désastre : répit de menace après une équipe anéantie, fonds d'urgence avec les volontaires | Fait, à valider |
 | 89 | L'Ashrak : assassin invisible qui suit l'équipe de mission en mission, jusqu'à sa mort ou sa capture | Fait, à valider |
+| 90 | Fumigène, leurre holographique et balise de détection : trois objets à lancer, sans bruit | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -317,3 +318,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Tir volontaire sur les conteneurs explosifs, étape 87 : pendant la visée, un clic sur un fût ou un conteneur montre l'explosion prévue (réactions en chaîne comprises), un second la déclenche ; 739 tests automatiques et 101 tests en mode Play |
 | 2026-12-26 | Étape 88 : répit après un désastre (menace −2 niveaux pendant 30 jours, selon la difficulté) et fonds d'urgence de 100 000 $ avec les volontaires. 743 tests EditMode et 101 tests en mode Play réussis. Quatre campagnes du joueur automatique : 1 gagnée, 3 perdues, mais elles durent plus longtemps et des équipes de débutants gagnent de nouveau après un désastre |
 | 2026-12-26 | Étape 89 : l'Ashrak, assassin invisible unique (UnitCloak, EnemyTurnController.Hunter, CampaignAshrak). 753 tests EditMode et 105 tests en mode Play réussis |
+| 2026-12-26 | Étape 90 : fumigène, leurre holographique et balise de détection (FieldDevice, FieldDevices, EnemyTurnController.Decoy). 761 tests EditMode et 108 tests en mode Play réussis |

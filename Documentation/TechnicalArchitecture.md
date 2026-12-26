@@ -1572,6 +1572,15 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **Atelier** : quatre recettes (`Assets/Data/Workshop`), créées aussi par `WorkshopBuilder`.
 - **Tests** : `SpecialGearTests` (EditMode), `SpecialGearPlayModeTests` (PlayMode).
 
+### Étape 121 : ouvrir les murs, et la charge de C4
+
+- **Une seule règle** : `Grid/DestructibleCover` porte maintenant une solidité (`Strength`, en dégâts ; 0 pour les rochers, caisses et murets). `StructureBuilder.MakeBreachable` la pose sur les murs (`WallStrength`, 4), les portes, les fenêtres et la toile (`LightStrength`, 3). Tout le reste (aperçu, croix, sauvegarde, réactions en chaîne) suivait déjà ce composant.
+- **Qui s'ouvre** : `GrenadeThrower.CollectDestructibleCovers` reçoit les dégâts de l'explosion, et ne garde un morceau de bâtiment que si l'explosion le traverse (`IsCrossedByBlast` : une case de chaque côté dans la zone).
+- **Intérieurs** : `MapLayout.HasSolidWalls`, vrai pour la base et les vaisseaux (`InteriorDraft`).
+- **La grille** est relue par `RescanCell`, comme pour un rocher : passages, couvertures, vue et chemins des ennemis sont à jour aussitôt.
+- **Données** : `Assets/Data/Items/Grenade_C4.asset`, vendue à l'armurerie. `GrenadeData.OpensWalls` sert au texte et au conseil `mission.breach`.
+- **Tests** : `BreachPlayModeTests`, `CombatSavePlayModeTests` (la brèche est encore là après un chargement).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

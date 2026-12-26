@@ -267,6 +267,8 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual("+8 % de précision", settings.ArmoryRules.Find("Gear_LaserSight").Stats);
             Assert.AreEqual("assomme, zone 3 × 3", settings.ArmoryRules.Find("Grenade_Stun").Stats);
             Assert.AreEqual("3 dégâts, zone 3 × 3", settings.ArmoryRules.Find("Grenade").Stats);
+            Assert.AreEqual("6 dégâts, zone 3 × 3, ouvre les murs", settings.ArmoryRules.Find("Grenade_C4").Stats);
+            Assert.AreEqual(8000, settings.ArmoryRules.Find("Grenade_C4").Price);
             StringAssert.Contains("+5 contre les super-soldats", settings.ArmoryRules.Find("Weapon_KullDisruptor").Stats);
         }
     }

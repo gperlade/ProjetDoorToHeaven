@@ -116,6 +116,9 @@ namespace DoorToHeaven.Maps
     /// </summary>
     public sealed partial class MapLayout
     {
+        /// <summary>Intérieur d'une base ou d'un vaisseau (étape 121) : aucune explosion n'ouvre ses murs, il n'y a rien derrière.</summary>
+        public bool HasSolidWalls { get; set; }
+
         /// <summary>Caisse (couverture partielle, détruite par une grenade).</summary>
         public const char CrateSymbol = 'C';
         /// <summary>Tonneau (couverture partielle, détruit par une grenade).</summary>

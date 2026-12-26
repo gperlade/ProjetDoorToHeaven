@@ -96,6 +96,7 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual(1, state.storyNews.Count);
             Assert.AreEqual("ACTIVATION NON PROGRAMMÉE DE LA PORTE", StoryText.FormatNewsTitle(state.storyNews[0], story));
             StringAssert.Contains("150 000 $", StoryText.FormatNewsBody(state.storyNews[0], state, story));
+            StringAssert.DoesNotMatch(@"\d{7,}", StoryText.FormatNewsBody(state.storyNews[0], state, story)); // un nombre parasite s'y affichait
             StringAssert.Contains("LA BASE EST ATTAQUÉE", CampaignBaseAttack.FormatProgressLine(state));
             Assert.IsFalse(CampaignRecruitment.Dismiss(state, state.soldiers[0].id), "personne ne part pendant l'attaque");
 

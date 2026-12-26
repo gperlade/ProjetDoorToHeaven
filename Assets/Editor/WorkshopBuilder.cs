@@ -94,6 +94,10 @@ namespace DoorToHeaven.EditorTools
             recipes.Add(Recipe("Recipe_InsulatedLining", lining, 1, "Une doublure tissée de trinium qui disperse les décharges : ni zat'nik'tel ni grenade étourdissante ne font perdre connaissance.",
                 10000, 0, 4, null, 3, "Research_Zat"));
 
+            // --- Charge de C4 (étape 121), vendue sur Terre : lancée de près, elle ouvre les murs ---
+            GrenadeData charge = GetOrCreate<GrenadeData>(ItemsFolder, "Grenade_C4", asset =>
+                asset.Configure("Charge de C4", 6, 1, 4f, false, true));
+
             // --- Armes ---
             WeaponData zat = Load<WeaponData>(WeaponsFolder, "Weapon_Zat");
             WeaponData assault = GetOrCreate<WeaponData>(WeaponsFolder, "Weapon_NaquadahAssaultRifle", asset =>
@@ -170,6 +174,7 @@ namespace DoorToHeaven.EditorTools
             catalogChanged |= catalog.AddItemIfMissing(smoke, 4000, 2);
             catalogChanged |= catalog.AddItemIfMissing(scanner, 8000, 0);
             catalogChanged |= catalog.AddItemIfMissing(medkit, 6000, 1);
+            catalogChanged |= catalog.AddItemIfMissing(charge, 8000, 1);
             foreach (ItemData item in new ItemData[] { plates, naquadahGrenade, stunGrenade, decoy, veil, piercing, fragment, antidote, lining })
             {
                 catalogChanged |= catalog.AddItemIfMissing(item, 0, 0);

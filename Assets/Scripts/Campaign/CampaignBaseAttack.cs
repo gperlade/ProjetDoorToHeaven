@@ -198,7 +198,7 @@ namespace DoorToHeaven.Campaign
             {
                 return "Les chevrons s'enclenchent, et personne n'est attendu. L'iris s'est ouvert tout seul : l'ennemi utilise un code volé. "
                     + "Les Jaffas de Montu arrivent.\n\n"
-                    + "Choisissez les soldats qui défendront la base. 42949908720\n\n"
+                    + "Choisissez les soldats qui défendront la base.\n\n"
                     + (rules.LossEndsCampaign ? "<b>Si tous les défenseurs tombent, la base et la campagne sont perdues.</b>\n"
                         : "Si tous les défenseurs tombent, la confiance du gouvernement s'effondre.\n")
                     + $"Si le générateur de la base est détruit, sa réparation coûtera {CampaignRules.FormatBudget(rules.GeneratorRepairCost)}.";

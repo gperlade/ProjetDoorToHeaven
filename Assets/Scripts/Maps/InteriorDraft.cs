@@ -37,6 +37,7 @@ namespace DoorToHeaven.Maps
         public InteriorDraft(MapLayout layout, MapRandom random, int roomsWidth, bool mirrored, StructureStyle wallStyle, float height)
         {
             Layout = layout;
+            layout.HasSolidWalls = true; // étape 121 : on n'ouvre pas la coque d'un vaisseau, ni la roche autour de la base
             Random = random;
             innerWidth = roomsWidth;
             IsMirrored = mirrored;

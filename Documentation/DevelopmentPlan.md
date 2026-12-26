@@ -198,6 +198,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 118 | Voile de l'Ashrak | Fait, à valider |
 | 119 | Prêtre goa'uld et Nish'ta | Fait, à valider |
 | 120 | Munitions spéciales, protections et trousse de secours | Fait, à valider |
+| 121 | Ouvrir les murs, et la charge de C4 | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -379,3 +380,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Étape 118 : voile de l'Ashrak, pris sur lui après sa défaite ; un soldat devient invisible 2 tours, une fois par mission. |
 | 2026-12-26 | Étape 119 : prêtre goa'uld, dont le Nish'ta retourne un soldat contre les siens ; on le libère au contact, au zat ou en abattant le prêtre. |
 | 2026-12-26 | Étape 120 : munitions perforantes et à fragmentation, antidote au Nish'ta, doublure isolante et trousse de secours, portés à la place d'une grenade. |
+| 2026-12-27 | Étape 121 : une explosion assez forte ouvre les murs, les portes et les fenêtres ; charge de C4 à l'armurerie. |

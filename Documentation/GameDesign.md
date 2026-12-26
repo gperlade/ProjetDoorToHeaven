@@ -2600,3 +2600,18 @@ Comme les objets d'utilité de XCOM 2 : cinq nouveaux objets, portés **à la pl
 - Les deux sortes de munitions n'agissent qu'avec une **arme à balles** : ni lance, ni zat, ni perturbateur.
 - La **trousse de secours** s'utilise avec la touche des grenades (5), pour 1 point d'action, sans rien viser : elle va à celui qui en a le plus besoin, et son nom est écrit sur le bouton. Un soldat à terre passe en premier : il se relève avec 4 points de vie. N'importe quel soldat peut donc soigner, mais le Scientifique soigne deux fois et garde sa grenade.
 - La fiche F1 montre l'accessoire porté et son effet.
+
+## Ouvrir les murs, et la charge de C4 (étape 121, mis en place le 2026-12-27 ; à valider)
+
+Comme dans XCOM, le décor des bâtiments se détruit. Une explosion **assez forte** ouvre un mur : on passe et on tire par la brèche.
+
+| Morceau de bâtiment | Explosion nécessaire |
+|---|---|
+| porte, fenêtre, toile de tente | 3 dégâts : une grenade ordinaire suffit |
+| mur de pierre, de terre, de bois ou de métal, palissade | 4 dégâts : conteneur de naquadah (4), grenade au naquadah (5), charge de C4 (6) |
+
+- Il faut viser **au pied du mur** : un morceau ne s'ouvre que si l'explosion a une case de chaque côté dans sa zone. Une grenade au milieu d'une pièce n'en rase pas les quatre murs. La brèche fait 3 mètres au plus pour une zone de 3 × 3.
+- Le panneau de visée annonce la longueur de la brèche, et une croix marque chaque morceau.
+- La règle vaut pour les deux camps, et pour les réactions en chaîne.
+- Les murs de la **base** et des **vaisseaux** ne s'ouvrent jamais. Un toit reste en place même si ses murs tombent.
+- **Charge de C4** : nouvel objet d'armurerie, 8 000 $, une en stock au début de la campagne. 6 dégâts, zone 3 × 3, mais lancer de 4 cases seulement. Consommée, comme une grenade.

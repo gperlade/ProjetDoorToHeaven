@@ -89,7 +89,7 @@ namespace DoorToHeaven.Combat
             }
             if (explosives != null)
             {
-                explosives.PreviewChain(cover.GetCell(grid), cover.BlastRadius, blastCells, victims, covers);
+                explosives.PreviewChain(cover.GetCell(grid), cover.BlastRadius, cover.Damage, blastCells, victims, covers);
                 victims.RemoveAll(IsHiddenFromPlayer); // brouillard de guerre : les ennemis cachés ne sont pas annoncés
             }
             foreach (DestructibleCover destroyed in covers)

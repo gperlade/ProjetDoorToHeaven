@@ -349,7 +349,7 @@ public int SelectedUnitGrenades
                 previewCovers.Clear();
                 if (data.DestroysCovers)
                 {
-                    thrower.PreviewChain(TargetCell, data.BlastRadius, blastCells, previewUnits, previewCovers); // fûts compris (étape 69)
+                    thrower.PreviewChain(TargetCell, data.BlastRadius, data.Damage, blastCells, previewUnits, previewCovers); // fûts compris (étape 69)
                 }
                 else
                 {

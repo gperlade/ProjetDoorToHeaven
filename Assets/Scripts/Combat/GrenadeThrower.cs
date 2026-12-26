@@ -122,10 +122,10 @@ namespace DoorToHeaven.Combat
         }
 
         /// <summary>
-        /// Remplit results (vidée d'abord) avec les obstacles destructibles de la zone d'explosion : rochers et caisses
-        /// dans les cases, murets sur leurs bords (étape 40b).
+        /// Remplit results (vidée d'abord) avec les obstacles qu'une explosion de ces dégâts détruit : rochers et caisses dans les cases, murets
+        /// sur leurs bords (étape 40b), murs, portes et fenêtres dont les deux côtés sont dans la zone (étape 121).
         /// </summary>
-        public void CollectDestructibleCovers(GridPosition center, int radius, List<DestructibleCover> results)
+        public void CollectDestructibleCovers(GridPosition center, int radius, int damage, List<DestructibleCover> results)
         {
             results.Clear();
             TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
@@ -150,13 +150,14 @@ namespace DoorToHeaven.Combat
                     AddDestructibles(obstacleColliders, results);
                 }
             }
+            results.RemoveAll(cover => cover.IsBuildingPart && (cover.Resists(damage) || !IsCrossedByBlast(grid, cover, center, radius)));
         }
 
         /// <summary>
         /// Prévoit une explosion, réactions en chaîne comprises (étape 69), sans rien détruire. Les listes sont complétées sans doublon :
         /// cases touchées, personnages et couvertures.
         /// </summary>
-        public void PreviewChain(GridPosition center, int radius, List<GridPosition> cells, List<Unit> victims, List<DestructibleCover> covers)
+        public void PreviewChain(GridPosition center, int radius, int damage, List<GridPosition> cells, List<Unit> victims, List<DestructibleCover> covers)
         {
             TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
             if (grid == null)
@@ -166,16 +167,16 @@ namespace DoorToHeaven.Combat
             var foundCells = new List<GridPosition>();
             var foundUnits = new List<Unit>();
             var foundCovers = new List<DestructibleCover>();
-            var pending = new Queue<(GridPosition center, int radius)>();
-            pending.Enqueue((center, radius));
+            var pending = new Queue<(GridPosition center, int radius, int damage)>();
+            pending.Enqueue((center, radius, damage));
             while (pending.Count > 0)
             {
-                (GridPosition blast, int size) = pending.Dequeue();
+                (GridPosition blast, int size, int force) = pending.Dequeue();
                 GrenadeRules.GetBlastCells(grid, blast, size, foundCells);
                 AddNew(foundCells, cells);
                 CollectVictims(blast, size, foundUnits);
                 AddNew(foundUnits, victims);
-                CollectDestructibleCovers(blast, size, foundCovers);
+                CollectDestructibleCovers(blast, size, force, foundCovers);
                 foreach (DestructibleCover cover in foundCovers)
                 {
                     if (covers.Contains(cover))
@@ -185,13 +186,26 @@ namespace DoorToHeaven.Combat
                     covers.Add(cover);
                     if (cover.TryGetComponent(out ExplosiveCover explosive))
                     {
-                        pending.Enqueue((explosive.GetCell(grid), explosive.BlastRadius));
+                        pending.Enqueue((explosive.GetCell(grid), explosive.BlastRadius, explosive.Damage));
                     }
                 }
             }
         }
 
-        private static void AddNew<T>(List<T> found, List<T> results)
+                /// <summary>
+        /// Étape 121 : un mur ne s'ouvre que si l'explosion le traverse, avec une case de chaque côté dans sa zone. Une grenade au milieu d'une
+        /// pièce n'en rase donc pas les quatre murs : il faut viser au pied du mur.
+        /// </summary>
+        private static bool IsCrossedByBlast(TacticalGrid grid, DestructibleCover wall, GridPosition center, int radius)
+        {
+            Transform piece = wall.transform;
+            Vector3 middle = piece.position + Vector3.up * GridManager.EdgeCheckHeight;
+            Vector3 across = piece.forward * (grid.CellSize / 2f);
+            return GrenadeRules.IsInBlast(center, radius, grid.WorldToGrid(middle + across))
+                && GrenadeRules.IsInBlast(center, radius, grid.WorldToGrid(middle - across));
+        }
+
+private static void AddNew<T>(List<T> found, List<T> results)
         {
             for (int i = 0; i < found.Count; i++)
             {
@@ -376,7 +390,7 @@ public IEnumerator Throw(Unit thrower, GridPosition target)
             var covers = new List<DestructibleCover>();
             if (destroysCovers)
             {
-                CollectDestructibleCovers(target, radius, covers);
+                CollectDestructibleCovers(target, radius, damage, covers);
             }
             // Étape 69 : les fûts et conteneurs touchés sauteront à leur tour, une fois cette explosion terminée.
             List<ExplosiveCover> chain = null;

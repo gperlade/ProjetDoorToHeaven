@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Text;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
+using DoorToHeaven.Grid;
 using DoorToHeaven.Objectives;
 using DoorToHeaven.Units;
 using UnityEngine;
@@ -214,11 +215,7 @@ namespace DoorToHeaven.UI
                     }
                 }
 
-                int covers = grenade.PreviewCovers.Count;
-                if (covers > 0)
-                {
-                    builder.Append("\nRochers détruits : ").Append(covers);
-                }
+                AppendCovers();
                 AppendGenerator(data);
                 AppendVillagers(data);
             }
@@ -239,7 +236,30 @@ namespace DoorToHeaven.UI
         }
 
         /// <summary>Objet posé (étape 90) : ce qu'il fera sur cette case.</summary>
-        private void AppendDevice(GrenadeData data)
+                /// <summary>Ce qui sera détruit : rochers, caisses et murets ; murs, portes et fenêtres (étape 121).</summary>
+        private void AppendCovers()
+        {
+            int covers = 0;
+            int walls = 0;
+            foreach (DestructibleCover cover in grenade.PreviewCovers)
+            {
+                if (cover != null)
+                {
+                    covers += cover.IsBuildingPart ? 0 : 1;
+                    walls += cover.IsBuildingPart ? 1 : 0;
+                }
+            }
+            if (covers > 0)
+            {
+                builder.Append("\nRochers détruits : ").Append(covers);
+            }
+            if (walls > 0)
+            {
+                builder.Append(covers > 0 ? "   ·   " : "\n").Append("Brèche dans le bâtiment : ").Append(walls).Append(" m");
+            }
+        }
+
+private void AppendDevice(GrenadeData data)
         {
             string turns = data.DeviceTurns > 1 ? $"{data.DeviceTurns} tours" : "1 tour";
             switch (data.Deploys)

@@ -46,7 +46,7 @@ namespace DoorToHeaven.AI
                 blastVictims.Clear();
                 blastCovers.Clear();
                 GridPosition center = candidate.GetCell(grid);
-                grenadeThrower.PreviewChain(center, candidate.BlastRadius, blastCells, blastVictims, blastCovers);
+                grenadeThrower.PreviewChain(center, candidate.BlastRadius, candidate.Damage, blastCells, blastVictims, blastCovers);
                 CountVictims(grid, enemy, combatant, out int soldiers, out int others, out int bestRifleChance);
                 if (soldiers > 0)
                 {

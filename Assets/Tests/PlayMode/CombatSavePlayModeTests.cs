@@ -44,7 +44,9 @@ namespace DoorToHeaven.Tests
 
         private static MissionRecorder Recorder => Object.FindAnyObjectByType<MissionRecorder>();
 
-        private static Unit Find(string unitName)
+                private bool HasWall(GridPosition front, GridPosition back) => grid.TryGetEdgeBetween(front, back, out CellEdge edge) && edge.Kind == EdgeKind.Wall;
+
+private static Unit Find(string unitName)
         {
             foreach (Unit unit in Object.FindObjectsByType<Unit>(FindObjectsInactive.Include))
             {
@@ -97,7 +99,20 @@ namespace DoorToHeaven.Tests
             }
             Vector3Int openDoor = doors.Length > 0 ? MissionSnapshot.GetKey(doors[0].transform.position) : default;
             DestructibleCover[] covers = Object.FindObjectsByType<DestructibleCover>();
+            DestructibleCover wall = System.Array.Find(covers, cover => cover.Strength == DestructibleCover.WallStrength); // un mur ouvert (étape 121)
+            GridPosition wallFront = default, wallBack = default;
+            if (wall != null)
+            {
+                Vector3 middle = wall.transform.position + Vector3.up * 0.1f;
+                wallFront = grid.WorldToGrid(middle + wall.transform.forward * 0.5f);
+                wallBack = grid.WorldToGrid(middle - wall.transform.forward * 0.5f);
+                wall.DestroyCover();
+                Object.FindAnyObjectByType<GridManager>().RescanCell(wallFront);
+                Assert.IsFalse(HasWall(wallFront, wallBack));
+            }
+            covers = System.Array.FindAll(covers, cover => !cover.IsBuildingPart);
             Assert.IsNotEmpty(covers);
+            bool hadWall = wall != null;
             Vector3 destroyed = covers[0].transform.position;
             GridPosition destroyedCell = grid.WorldToGrid(destroyed);
             covers[0].DestroyCover();
@@ -166,6 +181,7 @@ namespace DoorToHeaven.Tests
             Assert.IsFalse(System.Array.Exists(Object.FindObjectsByType<DestructibleCover>(),
                 cover => MissionSnapshot.GetKey(cover.transform.position) == MissionSnapshot.GetKey(destroyed)));
             Assert.AreEqual(walkable, grid.GetCell(destroyedCell).IsWalkable);
+            Assert.IsFalse(hadWall && HasWall(wallFront, wallBack), "la brèche est toujours là");
 
             // Relu dans la scène, l'état est le même au caractère près (la direction de vigilance est arrondie au passage).
             Assert.IsTrue(CampaignSession.CanSaveNow);

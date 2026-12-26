@@ -81,6 +81,9 @@ namespace DoorToHeaven.UI
             Mission("mission.medkit", "TROUSSE DE SECOURS",
                 "{Tactical/Grenade} soigne tout de suite le soldat ou un voisin, une fois par mission : son nom est écrit sur le bouton. "
                 + "Un soldat à terre passe en premier, et il se relève. La trousse revient à l'armurerie après la mission."),
+            Mission("mission.breach", "OUVRIR UN MUR",
+                "L'explosif de ce soldat est assez puissant pour percer les murs. Visez une case contre le mur ({Tactical/Grenade}) : la longueur de la "
+                + "brèche est annoncée. Une grenade ordinaire n'emporte que les portes, les fenêtres et la toile."),
             Mission("mission.grenade", "GRENADES",
                 "Une grenade ({Tactical/Grenade}) touche toujours, ignore les couvertures et détruit les rochers, dans un carré de 3 cases sur 3. "
                 + "Attention : elle blesse aussi vos soldats."),

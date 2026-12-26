@@ -60,7 +60,7 @@ namespace DoorToHeaven.Tests
             var cells = new List<GridPosition>();
             var victims = new List<Unit>();
             var covers = new List<DestructibleCover>();
-            thrower.PreviewChain(lane[3], 1, cells, victims, covers);
+            thrower.PreviewChain(lane[3], 1, 3, cells, victims, covers);
             CollectionAssert.AreEquivalent(new[] { target, other }, victims);
             CollectionAssert.IsSubsetOf(new[] { first.GetComponent<DestructibleCover>(), second.GetComponent<DestructibleCover>() }, covers);
             Assert.IsTrue(first != null && first.gameObject.activeSelf, "l'aperçu ne détruit rien");

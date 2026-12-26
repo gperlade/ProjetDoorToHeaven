@@ -48,6 +48,7 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **118** Voile de l'Ashrak | Objets : 3 de chaque | l'équiper à la place d'une grenade, touche 5 en mission |
 | **119** Prêtre goa'uld | Prêtre goa'uld (Nish'ta) | se laisser voir par le garde violet |
 | **120** Trousse de secours et accessoires | Objets : 3 de chaque | équiper un soldat à la place de sa grenade, puis touche 5 près d'un blessé |
+| **121** Ouvrir un mur | Objets : 3 de chaque | équiper une charge de C4, viser une case contre un mur, à 4 cases ou moins |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -104,6 +105,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **118** Voile de l'Ashrak | vaincre un Ashrak et sécuriser la zone, ou le capturer (pour le voir vite : fenêtre ESSAIS, « Objets : 3 de chaque ») ; l'équiper à la place d'une grenade, puis touche 5 en mission | silhouette bleutée, « VOILÉ · 2 tours » ; les ennemis à plus de 4 cases ne le voient plus ; son premier tir affiche « Embuscade », puis le voile s'éteint |
 | **119** Prêtre goa'uld | mission de menace 4 ou plus (pour le voir vite : fenêtre ESSAIS, « Prêtre goa'uld (Nish'ta) ») ; se laisser voir par le garde violet | « Nish'ta sur Bravo (80 %) » ; le soldat n'est plus sélectionnable, étiquette « SOUS NISH'TA » ; il tire sur les siens au tour ennemi suivant ; touche 0 à côté de lui pour le libérer |
 | **120** Trousse de secours et accessoires | armurerie : acheter une trousse de secours (6 000 $), ou fenêtre ESSAIS, « Objets : 3 de chaque » ; équiper un soldat, puis touche 5 à côté d'un blessé | bouton « TROUSSE ×1 (5) Bravo », « +4 PV » au-dessus de Bravo ; pour un accessoire (munitions perforantes, antidote…), la fiche F1 montre son nom et son effet |
+| **121** Ouvrir un mur | équiper une charge de C4 (armurerie, 8 000 $, ou fenêtre ESSAIS, « Objets : 3 de chaque ») ; carte avec des bâtiments ; touche 5, viser une case contre un mur, à 4 cases ou moins | « Brèche dans le bâtiment : 3 m » avant le lancer ; le mur disparaît, on passe et on tire au travers |
 
 ## 3. Événements à faire venir plus vite
 

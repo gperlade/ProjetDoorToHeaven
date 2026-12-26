@@ -384,6 +384,7 @@ namespace DoorToHeaven.Maps
             GameObject piece = NewPiece(name, parent, center, yaw, context.ObstacleLayer);
             // La toile d'une tente arrête la vue mais protège mal.
             piece.AddComponent<EdgeBarrier>().Configure(EdgeKind.Wall, style == StructureStyle.Canvas ? CoverLevel.Partial : CoverLevel.Full);
+            MakeBreachable(context, piece, style == StructureStyle.Canvas ? DestructibleCover.LightStrength : DestructibleCover.WallStrength);
             var colliderSize = new Vector3(1f + WallThickness, height, WallThickness);
             Material wall = materials != null ? materials.wall : null;
 
@@ -404,7 +405,16 @@ namespace DoorToHeaven.Maps
             return piece;
         }
 
-        private static void BuildLowWall(Context context, Transform parent, string name, Vector3 center, float yaw, float height, MapEdge edge,
+                /// <summary>Étape 121 : une explosion assez forte ouvre ce mur, cette fenêtre ou cette porte. Pas dans la base ni dans un vaisseau.</summary>
+        private static void MakeBreachable(Context context, GameObject piece, int strength)
+        {
+            if (!context.Layout.HasSolidWalls)
+            {
+                piece.AddComponent<DestructibleCover>().Configure(strength);
+            }
+        }
+
+private static void BuildLowWall(Context context, Transform parent, string name, Vector3 center, float yaw, float height, MapEdge edge,
             StructureKitData.StyleMaterials materials)
         {
             GameObject piece = NewPiece(name, parent, center, yaw, context.ObstacleLayer);
@@ -447,6 +457,7 @@ namespace DoorToHeaven.Maps
         {
             GameObject piece = NewPiece(name, parent, center, yaw, context.ObstacleLayer);
             piece.AddComponent<EdgeBarrier>().Configure(EdgeKind.Window, CoverLevel.Partial);
+            MakeBreachable(context, piece, DestructibleCover.LightStrength);
             Material wall = materials != null ? materials.wall : null;
             Material trim = materials != null && materials.trim != null ? materials.trim : wall;
             int layer = context.ObstacleLayer;
@@ -487,6 +498,7 @@ namespace DoorToHeaven.Maps
 
             GameObject door = NewPiece(name, context.Doors, center, yaw, layer);
             door.AddComponent<EdgeBarrier>().Configure(EdgeKind.Door, CoverLevel.Full);
+            MakeBreachable(context, door, DestructibleCover.LightStrength);
             var hinge = new GameObject("Hinge") { layer = layer };
             hinge.transform.SetParent(door.transform, false);
             hinge.transform.localPosition = new Vector3(-0.44f, 0f, 0f);

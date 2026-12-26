@@ -55,6 +55,9 @@ namespace DoorToHeaven.Combat
         /// <summary>Vrai s'il revient à l'armurerie même quand il a servi. Il ne sert alors qu'une fois par mission.</summary>
         public bool IsReusable => IsInstant;
 
+        /// <summary>Vrai si son explosion ouvre les murs d'un bâtiment (étape 121).</summary>
+        public bool OpensWalls => !IsDevice && destroysCovers && damage >= Grid.DestructibleCover.WallStrength;
+
         /// <summary>« 3 dégâts, zone 3 × 3 », « assomme, zone 3 × 3 ».</summary>
         public override string FormatStats()
         {
@@ -64,7 +67,7 @@ namespace DoorToHeaven.Combat
             }
             int zone = blastRadius * 2 + 1;
             string effect = !stunsVictims ? $"{damage} dégâts" : damage > 0 ? $"{damage} dégâts et assomme" : "assomme";
-            return $"{effect}, zone {zone} × {zone}";
+            return $"{effect}, zone {zone} × {zone}" + (OpensWalls ? ", ouvre les murs" : string.Empty);
         }
 
         /// <summary>Réglages appliqués par les outils d'éditeur et les tests.</summary>

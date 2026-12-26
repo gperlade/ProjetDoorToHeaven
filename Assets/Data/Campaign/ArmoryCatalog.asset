@@ -120,4 +120,7 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: f82d3f2597e92cf8f7ed0c5ffa1883df, type: 2}
     price: 0
     startingStock: 0
+  - item: {fileID: 11400000, guid: 85538067ed3c7cef1c89227bf14ec127, type: 2}
+    price: 8000
+    startingStock: 1
   startingItem: {fileID: 11400000, guid: 8dbd918cb8af7ad4fbee142fc4f44093, type: 2}

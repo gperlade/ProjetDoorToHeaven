@@ -81,6 +81,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.RadioAlertAnnounced += OnRadioAlertAnnounced;
                 enemyTurn.SwarmAlertAnnounced += OnSwarmAlertAnnounced;
                 enemyTurn.HunterAnnounced += OnHunterAnnounced;
+                enemyTurn.HuntAnnounced += OnHuntAnnounced; // étape 109
                 enemyTurn.DecoyShotAnnounced += OnDecoyShotAnnounced;
                 enemyTurn.ExplosiveShotAnnounced += OnExplosiveShotAnnounced;
                 enemyTurn.HackedShotAnnounced += OnHackedShotAnnounced;
@@ -132,6 +133,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.RadioAlertAnnounced -= OnRadioAlertAnnounced;
                 enemyTurn.SwarmAlertAnnounced -= OnSwarmAlertAnnounced;
                 enemyTurn.HunterAnnounced -= OnHunterAnnounced;
+                enemyTurn.HuntAnnounced -= OnHuntAnnounced;
                 enemyTurn.DecoyShotAnnounced -= OnDecoyShotAnnounced;
                 enemyTurn.ExplosiveShotAnnounced -= OnExplosiveShotAnnounced;
                 enemyTurn.HackedShotAnnounced -= OnHackedShotAnnounced;
@@ -331,6 +333,8 @@ namespace DoorToHeaven.UI
 
         /// <summary>Annonce de l'alerte radio, au début du tour ennemi.</summary>
         public const string RadioAlertText = "ALERTE RADIO : tous les ennemis sont prévenus";
+        /// <summary>Texte affiché quand les derniers ennemis cherchent l'escouade (étape 109).</summary>
+        public const string HuntText = "DERNIERS ENNEMIS : ils viennent vers vous";
 
         /// <summary>Pensée commune des Réplicateurs (public pour les tests, étape 85).</summary>
         public const string SwarmAlertText = "PENSÉE COMMUNE : tout l'essaim sait où vous êtes";
@@ -401,6 +405,11 @@ namespace DoorToHeaven.UI
             bool isSentinel = alertReaction != null && alertReaction.TryGetComponent(out EnemyAwareness awareness)
                 && awareness.GetBehavior(groupId) == EnemyGroupBehavior.Sentinel;
             Show(isSentinel ? SentinelAlertText : AlertReactionText);
+        }
+
+        private void OnHuntAnnounced()
+        {
+            Show(HuntText);
         }
 
         private void OnRadioAlertAnnounced()

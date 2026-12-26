@@ -31,9 +31,14 @@ namespace DoorToHeaven.Combat
         /// <summary>
         /// Vrai si un personnage placé sur observerCell verrait targetCell à moins de rangeInCells cases
         /// (sert aussi à l'aperçu des lignes de vue depuis une case de destination).
+        /// Les deux bouts d'une échelle se voient toujours (étape 109) : le bord du toit cachait l'un à l'autre, et chacun barrait la route à l'autre.
         /// </summary>
         public static bool CanSeeFrom(TacticalGrid grid, GridPosition observerCell, GridPosition targetCell, float rangeInCells, LayerMask sightBlockingLayers)
         {
+            if (grid.AreLinked(observerCell, targetCell))
+            {
+                return true;
+            }
             Vector3 observerFeet = grid.GridToWorld(observerCell);
             Vector3 targetFeet = grid.GridToWorld(targetCell);
 

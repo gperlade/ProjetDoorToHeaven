@@ -48,7 +48,7 @@ namespace DoorToHeaven.Combat
             return (dx != 0 || dz != 0) && dx >= -1 && dx <= 1 && dz >= -1 && dz <= 1;
         }
 
-        /// <summary>Vrai si la cible est à portée de coup : voisine et à une hauteur proche.</summary>
+        /// <summary>Vrai si la cible est à portée de coup : voisine et à une hauteur proche, ou à l'autre bout d'une échelle (étape 109).</summary>
         public static bool CanReach(TacticalGrid grid, GridPosition attacker, GridPosition target)
         {
             if (!IsAdjacent(attacker, target))
@@ -59,7 +59,7 @@ namespace DoorToHeaven.Combat
             {
                 return true;
             }
-            return Mathf.Abs(grid.GetCell(attacker).SurfaceHeight - grid.GetCell(target).SurfaceHeight) <= MaxHeightDifference;
+            return grid.AreLinked(attacker, target) || Mathf.Abs(grid.GetCell(attacker).SurfaceHeight - grid.GetCell(target).SurfaceHeight) <= MaxHeightDifference;
         }
 
         /// <summary>Attaque d'une arme : la sienne si elle en a une, sinon le coup de crosse (aussi sans arme).</summary>

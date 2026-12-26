@@ -128,6 +128,31 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
+        public void Ladder_BothEnds_SeeAndReachEachOther()
+        {
+            // Un mur entre les deux cases : sans l'échelle, personne ne se voit (étape 109).
+            GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            wall.transform.SetPositionAndRotation(new Vector3(3f, 1.5f, 1.5f), Quaternion.identity);
+            wall.transform.localScale = new Vector3(0.2f, 4f, 3f);
+            Physics.SyncTransforms();
+            GridPosition foot = new GridPosition(2, 1), top = new GridPosition(3, 1, 1);
+            try
+            {
+                Assert.IsFalse(TargetFinder.CanSeeFrom(GridWithRoof(false), foot, top, 20f, ~0));
+                TacticalGrid grid = GridWithRoof(true);
+                Assert.IsTrue(TargetFinder.CanSeeFrom(grid, foot, top, 20f, ~0));
+                Assert.IsTrue(TargetFinder.CanSeeFrom(grid, top, foot, 20f, ~0));
+                Assert.IsFalse(TargetFinder.CanSeeFrom(grid, foot, new GridPosition(4, 1, 1), 20f, ~0), "seulement le bout de l'échelle");
+                Assert.IsTrue(MeleeRules.CanReach(grid, foot, top));
+                Assert.IsFalse(MeleeRules.CanReach(GridWithRoof(false), foot, top), "le toit est trop haut");
+            }
+            finally
+            {
+                Object.DestroyImmediate(wall);
+            }
+        }
+
+        [Test]
         public void WorldToGrid_ChoosesTheRoof_AboveHalfItsHeight()
         {
             TacticalGrid grid = GridWithRoof(false);

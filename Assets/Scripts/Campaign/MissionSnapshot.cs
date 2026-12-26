@@ -184,6 +184,9 @@ namespace DoorToHeaven.Campaign
         public int id;
         public bool alerted;
         public bool called;
+        /// <summary>Tours sans aucune trace de l'escouade, et groupe parti à sa recherche (étape 109).</summary>
+        public int lostTurns;
+        public bool searching;
         public List<KnownSoldierSnapshot> known = new List<KnownSoldierSnapshot>();
     }
 

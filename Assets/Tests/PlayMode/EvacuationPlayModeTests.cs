@@ -113,7 +113,13 @@ namespace DoorToHeaven.Tests
                 victim = villager.State == VillagerState.Waiting ? villager : victim;
             }
             before = village.Lost;
-            Object.FindAnyObjectByType<GrenadeThrower>().Detonate(raider, victim.Cell, 1, 1);
+            var thrower = Object.FindAnyObjectByType<GrenadeThrower>();
+            Assert.AreEqual("<color=#FF8A70>ATTENTION : 1 villageois serait tué</color>", EvacuationObjective.FormatBlastWarning(village, new[] { victim.Cell }));
+            Assert.IsEmpty(EvacuationObjective.FormatBlastWarning(null, new[] { victim.Cell }), "pas une évacuation");
+            thrower.Detonate(raider, victim.Cell, 0, 1);
+            Assert.AreEqual(before, village.Lost, "une grenade sans dégâts ne tue personne");
+            thrower.Detonate(raider, victim.Cell, 1, 1);
+            Assert.AreEqual(0, village.CountInBlast(new[] { victim.Cell }), "il n'est plus là");
             Assert.Greater(village.Lost, before);
             Assert.AreEqual(VillagerState.Lost, victim.State);
 

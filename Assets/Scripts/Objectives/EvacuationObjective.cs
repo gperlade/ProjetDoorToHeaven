@@ -209,8 +209,37 @@ namespace DoorToHeaven.Objectives
             }
         }
 
+        /// <summary>Habitants encore là qu'une explosion sur ces cases tuerait (aperçu avant de lancer ou de tirer, étape 109).</summary>
+        public int CountInBlast(IReadOnlyList<GridPosition> cells)
+        {
+            int count = 0;
+            foreach (Villager villager in villagers)
+            {
+                for (int i = 0; villager.State == VillagerState.Waiting && i < cells.Count; i++)
+                {
+                    if (cells[i] == villager.Cell)
+                    {
+                        count++;
+                        break;
+                    }
+                }
+            }
+            return count;
+        }
+
+        /// <summary>« ATTENTION : 2 villageois seraient tués » en couleur, ou vide.</summary>
+        public static string FormatBlastWarning(EvacuationObjective village, IReadOnlyList<GridPosition> cells)
+        {
+            int count = village != null ? village.CountInBlast(cells) : 0;
+            return count == 0 ? string.Empty : $"<color=#FF8A70>ATTENTION : {(count == 1 ? "1 villageois serait tué" : count + " villageois seraient tués")}</color>";
+        }
+
         private void OnExploded(GrenadeExplosion explosion)
         {
+            if (explosion.Damage <= 0)
+            {
+                return; // une grenade étourdissante ne tue personne
+            }
             for (int i = 0; i < villagers.Count; i++)
             {
                 GridPosition cell = villagers[i].Cell;

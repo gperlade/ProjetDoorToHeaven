@@ -42,8 +42,12 @@ namespace DoorToHeaven.AI
     {
         /// <summary>Un groupe « Poste » ne s'éloigne pas de plus de ce nombre de cases de sa position de départ.</summary>
         public const int PostRadius = 8;
-        /// <summary>Quand il reste au plus ce nombre d'ennemis et qu'aucun n'est en alerte, ils cherchent l'escouade.</summary>
+        /// <summary>
+        /// Quand il reste au plus ce nombre d'ennemis et qu'aucun n'est en alerte, ils cherchent l'escouade ; ceux qui sont en alerte mais ont
+        /// perdu toute trace d'elle s'y mettent après LostTurns tours (étape 109).
+        /// </summary>
         public const int HuntMaxEnemies = 3;
+        public const int LostTurns = 2;
 
         /// <summary>Niveaux de menace (étape 40e) où ces comportements apparaissent.</summary>
         public const int SentinelMinLevel = 2;

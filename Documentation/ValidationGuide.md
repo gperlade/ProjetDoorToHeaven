@@ -57,6 +57,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **97** | N'importe laquelle sauf Défense, « Off Campaign Rings » coché | deux cercles dorés au sol, avec le mot ANNEAUX. Poster un soldat sur l'un, un second à côté de lui, touche 0 : les deux changent de plateforme, avec tout ennemi qui se trouve sur l'autre. Il faut ensuite deux tours avant de recommencer. Décocher ensuite |
 | **105** Évacuation d'un village | Répondre à un appel à l'aide de type rafle : passer à côté d'un villageois | il court vers la porte, le compte « Sauvés » augmente, aucun point dépensé |
 | **106** M.A.L.P. armé | Le construire à l'atelier, laisser une place libre dans l'équipe, partir en mission | il est à la fin de la liste de l'équipe ; un soldat placé juste derrière lui a un demi-bouclier |
+| **109** Derniers ennemis | mission d'élimination, 3 ennemis ou moins en vie, s'éloigner et se cacher 2 tours | bandeau DERNIERS ENNEMIS, puis ils arrivent |
 
 ## 3. Événements à faire venir plus vite
 

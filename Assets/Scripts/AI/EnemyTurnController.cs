@@ -65,6 +65,9 @@ namespace DoorToHeaven.AI
         /// <summary>Prévient qu'une sentinelle vient d'alerter tous les groupes (étape 41).</summary>
         public event System.Action RadioAlertAnnounced;
 
+        /// <summary>Les derniers ennemis partent à la recherche de l'escouade (étape 109).</summary>
+        public event System.Action HuntAnnounced;
+
         /// <summary>Tout l'essaim de Réplicateurs vient d'être prévenu (étape 85).</summary>
         public event System.Action SwarmAlertAnnounced;
 
@@ -226,6 +229,11 @@ namespace DoorToHeaven.AI
             if ((calls & (EnemyCalls.Radio | EnemyCalls.Swarm)) != 0)
             {
                 ((calls & EnemyCalls.Radio) != 0 ? RadioAlertAnnounced : SwarmAlertAnnounced)?.Invoke();
+                yield return GameSpeedRules.WaitAfterAnnouncement(behavior.DelayAfterAnnouncement);
+            }
+            if ((calls & EnemyCalls.Hunt) != 0)
+            {
+                HuntAnnounced?.Invoke(); // étape 109
                 yield return GameSpeedRules.WaitAfterAnnouncement(behavior.DelayAfterAnnouncement);
             }
             if ((calls & EnemyCalls.Hunter) != 0)

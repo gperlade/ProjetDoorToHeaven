@@ -1471,6 +1471,13 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`UI/RoomStaffHud`** : bouton créé au lancement par `RoomDetailsHud`. Après un clic, `BaseConstructionController.ApplyRoomChange` sauvegarde et reconstruit la base, puis la salle est sélectionnée à nouveau.
 - **Tests** : `StaffTests` (EditMode), `StaffPlayModeTests` (PlayMode).
 
+### Étape 109 : derniers ennemis et villageois
+
+- **`EnemyAwareness.SearchLostSquad`** (appelé à la fin de `ProcessCalls`) : compte les phases sans trace de chaque groupe (`LostTurns`), puis lui redonne la position de l'escouade. `IsSearching` le libère de son poste. Les deux sont sauvegardés dans `GroupSnapshot`.
+- `EnemyTurnController.HuntAnnounced` → `EnemyActionAnnouncer`.
+- **`EvacuationObjective.FormatBlastWarning`** : utilisé par `GrenadeHud` et `TargetingHud`.
+- **`TargetFinder.CanSeeFrom`** et **`MeleeRules.CanReach`** : deux cases reliées par une échelle (`TacticalGrid.AreLinked`) se voient et s'atteignent. Test dans `StructureTests`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

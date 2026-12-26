@@ -38,6 +38,8 @@ namespace DoorToHeaven.UI
         private readonly StringBuilder builder = new StringBuilder();
         private SabotageObjective generator;
         private bool generatorSearched;
+        private EvacuationObjective village;
+        private bool villageSearched;
         private int shownGrenades = -1;
         private bool shownChoosing;
         private FieldDeviceKind shownDevice;
@@ -213,6 +215,7 @@ namespace DoorToHeaven.UI
                     builder.Append("\nRochers détruits : ").Append(covers);
                 }
                 AppendGenerator(data);
+                AppendVillagers(data);
             }
 
             if (data.IsDevice)
@@ -251,6 +254,21 @@ namespace DoorToHeaven.UI
                 case FieldDeviceKind.Scanner:
                     builder.Append("Montre tous les ennemis de la zone, même derrière les murs, pendant ").Append(turns).Append('.');
                     break;
+            }
+        }
+
+        /// <summary>Évacuation (étape 109) : les villageois que la grenade tuerait.</summary>
+        private void AppendVillagers(GrenadeData data)
+        {
+            if (!villageSearched)
+            {
+                villageSearched = true;
+                village = FindAnyObjectByType<EvacuationObjective>();
+            }
+            string warning = data.Damage > 0 ? EvacuationObjective.FormatBlastWarning(village, grenade.BlastCells) : string.Empty;
+            if (warning.Length > 0)
+            {
+                builder.Append('\n').Append(warning);
             }
         }
 

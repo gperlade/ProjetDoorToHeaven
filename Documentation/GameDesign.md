@@ -2457,3 +2457,11 @@ Comme les scientifiques et les ingénieurs de XCOM 2 : peu de monde, beaucoup de
 - Ils ne se battent pas et ne coûtent pas de solde.
 
 **Réglages** : `CampaignSettings.asset`, « Spécialistes civils ».
+
+## Fin de mission sans fouille (étape 109, mis en place le 2026-12-26 ; à valider)
+
+- **Derniers ennemis** : un ennemi en alerte qui avait perdu l'équipe de vue restait dans son coin, et il fallait fouiller toute la carte. Maintenant, quand il reste **3 ennemis ou moins** et qu'ils n'ont plus aucune trace de l'équipe depuis **2 tours**, ils partent à sa recherche, même un groupe qui gardait un poste.
+- Le bandeau **DERNIERS ENNEMIS : ils viennent vers vous** l'annonce : c'est le moment de se mettre en vigilance.
+- L'Ashrak et les canons de défense ne changent pas.
+- **Évacuation** : l'aperçu d'une grenade ou d'un tir sur un conteneur prévient si un villageois serait tué. Une grenade étourdissante ne tue plus les villageois (défaut corrigé).
+- **Échelles** : un soldat en haut d'une échelle et un ennemi juste en dessous se barraient la route sans se voir, et la mission pouvait rester bloquée. Les deux bouts d'une échelle se voient maintenant toujours, et on peut y frapper au contact.

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using DoorToHeaven.AI;
 using DoorToHeaven.Campaign;
 using DoorToHeaven.Combat;
@@ -332,6 +333,33 @@ namespace DoorToHeaven.Tests
             var known = new List<GridPosition>();
             awareness.GetKnownSoldierCells(groups[1][0], known);
             Assert.AreEqual(4, known.Count);
+        }
+
+        [UnityTest]
+        public IEnumerator LastEnemies_WhoLostTheSquad_SearchForItAgain()
+        {
+            yield return StartMission(MissionType.Elimination, 4252);
+            Dictionary<int, List<Unit>> groups = GetGroups();
+            List<Unit> last = groups[1];
+            SetBehavior(last, EnemyGroupBehavior.Post);
+            foreach (Unit enemy in groups.Where(pair => pair.Key != 1).SelectMany(pair => pair.Value))
+            {
+                enemy.MarkEliminated();
+            }
+            var awareness = Object.FindAnyObjectByType<EnemyAwareness>();
+            awareness.AlertForTests(1); // en alerte, sans savoir où est l'escouade
+            if (last.Count > EnemyGroupRules.HuntMaxEnemies)
+            {
+                Assert.Inconclusive("groupe trop grand pour cette carte");
+            }
+            Assert.IsTrue(awareness.TryGetPost(last[0], out _));
+            Assert.AreEqual(EnemyCalls.None, awareness.ProcessCalls(), "un tour sans trace : ils attendent");
+            Assert.AreEqual(EnemyCalls.Hunt, awareness.ProcessCalls(), "deux tours : ils cherchent");
+            var known = new List<GridPosition>();
+            awareness.GetKnownSoldierCells(last[0], known);
+            Assert.AreEqual(4, known.Count);
+            Assert.IsFalse(awareness.TryGetPost(last[0], out _), "ils quittent leur poste");
+            Assert.AreEqual(EnemyCalls.None, awareness.ProcessCalls(), "ils savent où aller");
         }
 
         [UnityTest]

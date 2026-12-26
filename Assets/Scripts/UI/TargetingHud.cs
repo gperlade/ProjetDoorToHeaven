@@ -3,6 +3,7 @@ using System.Text;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
+using DoorToHeaven.Objectives;
 using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
 using UnityEngine;
@@ -249,7 +250,8 @@ namespace DoorToHeaven.UI
         {
             SetText(titleLabel, explosives.Current.DisplayName.ToUpperInvariant());
             SetText(hitChanceLabel, "100 %");
-            SetText(detailsLabel, FormatExplosion(explosives.Current, explosives.ExplosionCount, explosives.Victims));
+            string villagers = EvacuationObjective.FormatBlastWarning(FindAnyObjectByType<EvacuationObjective>(), explosives.BlastCells); // étape 109
+            SetText(detailsLabel, FormatExplosion(explosives.Current, explosives.ExplosionCount, explosives.Victims) + (villagers.Length > 0 ? "\n" + villagers : string.Empty));
             SetText(hintLabel, ControlsCatalog.Format("Nouveau clic ou {Tactical/Confirm} : tirer   ·   Échap ou clic droit : annuler"));
         }
 

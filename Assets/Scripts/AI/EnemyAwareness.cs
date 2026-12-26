@@ -46,6 +46,10 @@ namespace DoorToHeaven.AI
             public bool IsAlerted;
             /// <summary>Vrai une fois l'alerte radio lancée (groupe « Sentinelle », étape 41).</summary>
             public bool HasCalled;
+            /// <summary>Phases ennemies de suite où le groupe, en alerte, ne sait plus où est aucun soldat (étape 109).</summary>
+            public int LostTurns;
+            /// <summary>Le groupe a quitté son poste pour chercher l'escouade (étape 109).</summary>
+            public bool IsSearching;
 
             /// <summary>Un Ashrak (étape 89) : il sait toujours où est l'équipe, mais attend que l'alerte soit donnée pour attaquer.</summary>
             public bool IsHunter => Members.Count > 0 && Members[0] != null && Members[0].TryGetComponent(out UnitCloak _);
@@ -364,7 +368,7 @@ namespace DoorToHeaven.AI
         {
             foreach (GroupState group in groups)
             {
-                var saved = new GroupSnapshot { id = group.Id, alerted = group.IsAlerted, called = group.HasCalled };
+                var saved = new GroupSnapshot { id = group.Id, alerted = group.IsAlerted, called = group.HasCalled, lostTurns = group.LostTurns, searching = group.IsSearching };
                 foreach (Unit soldier in soldiers)
                 {
                     if (group.Memory.TryGetLastKnownCell(soldier, out GridPosition cell))
@@ -389,6 +393,8 @@ namespace DoorToHeaven.AI
                 }
                 group.IsAlerted = entry.alerted;
                 group.HasCalled = entry.called;
+                group.LostTurns = entry.lostTurns;
+                group.IsSearching = entry.searching;
                 IsAlerted |= entry.alerted;
                 foreach (KnownSoldierSnapshot known in entry.known)
                 {
@@ -399,13 +405,13 @@ namespace DoorToHeaven.AI
 
         /// <summary>
         /// Vrai si ce garde tient encore son poste (groupe « Poste » au complet) ; home : la case dont il ne s'éloigne pas.
-        /// La perte d'un membre libère les autres : ils attaquent.
+        /// La perte d'un membre libère les autres : ils attaquent. Partir à la recherche de l'escouade aussi (étape 109).
         /// </summary>
         public bool TryGetPost(Unit enemy, out GridPosition home)
         {
             home = default;
             if (enemy == null || !groupOfEnemy.TryGetValue(enemy, out GroupState group) || group.Behavior != EnemyGroupBehavior.Post
-                || !enemy.TryGetComponent(out EnemyGroupMember member))
+                || group.IsSearching || !enemy.TryGetComponent(out EnemyGroupMember member))
             {
                 return false;
             }
@@ -424,7 +430,7 @@ namespace DoorToHeaven.AI
         /// Appels du début de la phase ennemie (étape 41) :
         /// - une sentinelle en alerte, encore en jeu et pas assommée, prévient tous les groupes (une seule fois) ;
         /// - les renforts se mettent en route si un autre groupe était déjà en alerte ;
-        /// - les derniers ennemis, si plus aucun n'est en alerte, cherchent l'escouade.
+        /// - les derniers ennemis, si plus aucun n'est en alerte ou s'ils ont perdu l'escouade (étape 109), la cherchent ;
         /// - chez les Réplicateurs (SetSharedMind), tous les groupes sont prévenus dès le premier repérage.
         /// Un groupe prévenu connaît les mêmes positions de soldats que celui qui l'appelle.
         /// </summary>
@@ -511,6 +517,28 @@ namespace DoorToHeaven.AI
                         RememberSquad(group);
                         calls |= EnemyCalls.Hunt;
                     }
+                }
+            }
+            return calls | SearchLostSquad(inPlay);
+        }
+
+        /// <summary>
+        /// Étape 109 : un des derniers groupes, en alerte, qui ne sait plus où est l'escouade depuis LostTurns phases la cherche à nouveau. Sans
+        /// cela, il attendrait dans son coin et le joueur devrait fouiller toute la carte.
+        /// </summary>
+        private EnemyCalls SearchLostSquad(int enemiesInPlay)
+        {
+            var calls = EnemyCalls.None;
+            foreach (GroupState group in groups)
+            {
+                bool isLost = group.IsAlerted && !group.IsHunter && group.Memory.Count == 0 && group.Members.Exists(TargetFinder.IsInPlay);
+                group.LostTurns = isLost ? group.LostTurns + 1 : 0;
+                if (group.LostTurns >= EnemyGroupRules.LostTurns && enemiesInPlay <= EnemyGroupRules.HuntMaxEnemies)
+                {
+                    group.LostTurns = 0;
+                    group.IsSearching = true;
+                    RememberSquad(group);
+                    calls |= EnemyCalls.Hunt;
                 }
             }
             return calls;

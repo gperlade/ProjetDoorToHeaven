@@ -2355,3 +2355,15 @@ Jusqu'ici, seul le joueur pouvait tirer exprès sur un fût ou un conteneur de n
 - **Pour le joueur** : le bouclier orange prévient qu'une couverture peut exploser ; ne pas y laisser deux soldats.
 
 **Réglage** : `EnemyBehavior_Guard.asset`, « Conteneurs explosifs » : `Explosive Shot Chance` (0 : jamais).
+
+## Guetteur sur un toit (étape 103, mis en place le 2026-12-26 ; à valider)
+
+Les toits servaient surtout au joueur. L'ennemi y poste maintenant un guetteur.
+
+- **Quand** : une fois sur deux à partir du niveau de menace 2, si le site a un toit plat avec une échelle (villages et avant-postes surtout). Jamais dans les défenses, les vaisseaux, les mondes envahis par les Réplicateurs, ni les missions d'histoire qui choisissent leurs gardes.
+- **Qui** : un guerrier jaffa, un garde au zat ou un garde d'élite du groupe qui garde le site. Le chef reste en bas. **Ce n'est pas un ennemi de plus.**
+- **Où** : de préférence au bord du toit, du côté de l'arrivée, à 14 cases ou plus de l'escouade.
+- **Ses avantages** : la hauteur (+10 de visée), le rebord comme couverture, et une vue qui passe par-dessus les murs.
+- **Pour l'avoir** : grenade sur le toit, tir depuis un autre toit, ou échelle.
+
+**Réglage** : `CampaignSettings.asset`, « Guetteur sur un toit » : `Lookout Chance`. Hors campagne : `Off Campaign Lookout` sur le constructeur de carte de la scène CombatTest.

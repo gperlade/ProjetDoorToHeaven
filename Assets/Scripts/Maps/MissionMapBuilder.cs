@@ -67,6 +67,8 @@ namespace DoorToHeaven.Maps
         [SerializeField, Range(0, 2)] private int offCampaignCannons;
         [Tooltip("Deux plateformes d'anneaux de transport (étape 97) ; jamais en défense ni chez les Réplicateurs.")]
         [SerializeField] private bool offCampaignRings;
+        [Tooltip("Hors campagne : un garde posté sur un toit (étape 103), si le site a un toit plat avec une échelle.")]
+        [SerializeField] private bool offCampaignLookout;
 
         [Header("Décor commun")]
         [SerializeField] private GameObject stargatePrefab;
@@ -258,6 +260,7 @@ namespace DoorToHeaven.Maps
                 return;
             }
 
+            HasLookout = Plan.lookout && !UsesTestMap && LookoutRules.TryPlace(Layout, Seed); // étape 103
             Terrain terrain = MapWorldBuilder.BuildTerrain(Layout, Environment, groundLayer);
             MapWorldBuilder.PaintPaths(terrain, Layout, Environment, structureKit);
             MapWorldBuilder.BuildRelief(Layout, Environment, groundLayer, structureKit);
@@ -312,6 +315,9 @@ namespace DoorToHeaven.Maps
                     + (Plan.infested ? $", Réplicateurs, essaim {Plan.swarm}" : string.Empty) + (Plan.ashrak ? ", Ashrak" : string.Empty) + ")")
                 + $" : {Layout.Width} × {Layout.Depth} cases, {soldiers.Count} soldats, {Layout.EnemyStarts.Count} ennemis.", this);
         }
+
+        /// <summary>Vrai si un garde du site est posté sur un toit (étape 103).</summary>
+        public bool HasLookout { get; private set; }
 
         /// <summary>Caches ennemies de la mission (étape 71) ; null s'il n'y en a pas.</summary>
         public CacheController Caches { get; private set; }
@@ -566,6 +572,7 @@ namespace DoorToHeaven.Maps
             Plan.misty = false;
             Plan.condition = MissionCondition.None;
             Plan.rings = false;
+            Plan.lookout = false;
             Environment = FindEnvironment(MissionPlanner.DefaultEnvironment);
             return MapLayout.Parse(testMap.text, testMap.name);
         }
@@ -598,6 +605,7 @@ namespace DoorToHeaven.Maps
             offCampaignPlan.condition = MissionConditionRules.IsPossible(offCampaignPlan, offCampaignCondition) ? offCampaignCondition : MissionCondition.None;
             offCampaignPlan.cannons = CannonRules.IsPossible(offCampaignPlan) ? offCampaignCannons : 0;
             offCampaignPlan.rings = offCampaignRings && RingPadRules.IsPossible(offCampaignPlan);
+            offCampaignPlan.lookout = offCampaignLookout && CannonRules.IsPossible(offCampaignPlan);
             offCampaignPlan.securityPost = type == MissionType.BaseDefense; // étape 72 : l'iris peut être essayé sans campagne
             return offCampaignPlan;
         }
@@ -817,7 +825,7 @@ namespace DoorToHeaven.Maps
             var enemies = new List<GridPosition>();
             foreach (EnemyStart start in Layout.EnemyStarts)
             {
-                enemies.Add(new GridPosition(start.X, start.Z));
+                enemies.Add(new GridPosition(start.X, start.Z, start.Level));
                 keepFree.Add(new Vector2Int(start.X, start.Z));
             }
             Vector2 arrival = Vector2.zero;
@@ -1066,10 +1074,15 @@ namespace DoorToHeaven.Maps
             }
             string letter = char.ToUpperInvariant(start.Letter).ToString();
             GameObject enemy = Spawn(prefab, staging, enemiesRoot, "Enemy_" + letter, start.X, start.Z);
+            int building = start.Level > 0 ? Layout.GetStructureAt(start.X, start.Z) : -1;
+            if (building >= 0)
+            {
+                enemy.transform.position += Vector3.up * Layout.Structures[building].WallHeight; // étape 103 : sur le toit
+            }
             enemy.GetComponent<Unit>().Configure(entry.type.IsUnique ? entry.type.DisplayName : entry.type.DisplayName + " " + letter, enemyColor, gridManager, UnitTeam.Enemy);
             enemy.GetComponent<UnitEnemyType>().Configure(entry.type, Plan.enemyAimBonus,
                 Plan.enemyHealthBonus + (entry.type.IsCloaked ? AshrakSpawn.GetHealthBonus(Plan.threatLevel) : 0));
-            GetOrAdd<EnemyGroupMember>(enemy).Configure(group, behavior, new GridPosition(start.X, start.Z));
+            GetOrAdd<EnemyGroupMember>(enemy).Configure(group, behavior, new GridPosition(start.X, start.Z, start.Level));
             return enemy;
         }
 

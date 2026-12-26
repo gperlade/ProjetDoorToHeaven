@@ -82,6 +82,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **99** Abattre le planeur | EnemyForces.asset, « Glider » : Chance et Min Level | 100 et 1 | une fois l'alerte donnée, une bande rouge est annoncée. Mettre deux ou trois soldats en vigilance à ciel ouvert, puis finir le tour : ils tirent avant lui. À 0 point de coque, « PLANEUR ABATTU » |
 | **100** Trouver une pièce d'arme | Module Officer Chance et Module Cache Chance | 100 et 100 | gagner une mission en prenant une cache ou en éliminant un officier : la pièce est dans le rapport, puis dans PRÉPARATION DE L'ÉQUIPE, ligne « Pièce d'arme » |
 | **102** L'ennemi vise un conteneur | EnemyBehavior_Guard.asset : Explosive Shot Chance | 100 | sur un site avec des fûts ou des conteneurs, laisser deux soldats à côté de l'un d'eux face à un ennemi en alerte : « … vise : fût de carburant » |
+| **103** Guetteur sur un toit | Lookout Chance | 100 | mission dans un village ou un avant-poste à partir du niveau de menace 2 : un garde est debout sur un toit plat |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 
@@ -129,6 +130,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | Ring Chance | 30 |
 | Module Officer Chance / Module Cache Chance | 35 / 15 |
 | Explosive Shot Chance | 60 |
+| Lookout Chance | 50 |
 
 ## Si quelque chose ne va pas
 

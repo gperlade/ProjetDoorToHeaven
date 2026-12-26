@@ -46,12 +46,15 @@ namespace DoorToHeaven.Maps
         public char Letter { get; }
         public int X { get; }
         public int Z { get; }
+        /// <summary>Étage : 0 au sol, 1 sur un toit (guetteur, étape 103).</summary>
+        public int Level { get; }
 
-        public EnemyStart(char letter, int x, int z)
+        public EnemyStart(char letter, int x, int z, int level = 0)
         {
             Letter = letter;
             X = x;
             Z = z;
+            Level = level;
         }
     }
 
@@ -270,6 +273,16 @@ namespace DoorToHeaven.Maps
             soldierStarts.Add(new SoldierStart(number, x, z));
             soldierStarts.Sort((a, b) => a.Number.CompareTo(b.Number));
             AddDeploymentCell(x, z);
+        }
+
+        /// <summary>Change la case de départ d'un ennemi (guetteur sur un toit, étape 103).</summary>
+        public void MoveEnemy(char letter, int x, int z, int level)
+        {
+            int index = enemyStarts.FindIndex(start => start.Letter == letter);
+            if (index >= 0)
+            {
+                enemyStarts[index] = new EnemyStart(letter, x, z, level);
+            }
         }
 
         /// <summary>Ennemi (lettre a à z), avec son groupe (1 à 999) et la clé de son type.</summary>

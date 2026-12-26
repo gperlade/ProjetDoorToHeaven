@@ -553,6 +553,12 @@ namespace DoorToHeaven.Campaign
 
         public int RingChance => ringChance;
 
+        [Header("Guetteur sur un toit (étape 103)")]
+        [Tooltip("Chances sur 100 qu'un garde du site soit posté sur un toit, à partir du niveau de menace 2, si le site a un toit plat avec une échelle. 0 : jamais.")]
+        [SerializeField, Range(0, 100)] private int lookoutChance = 50;
+
+        public int LookoutChance => lookoutChance;
+
         [Header("Gène des Anciens (étape 91) : quelques soldats ont un pouvoir à éveiller")]
         [Tooltip("Pouvoirs proposés à un porteur (Assets/Data/Skills/Skill_Ancient…). Vide : personne ne porte le gène.")]
         [SerializeField] private SkillData[] ancientPowers = Array.Empty<SkillData>();

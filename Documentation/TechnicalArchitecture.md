@@ -1420,6 +1420,12 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Le tirage de `Explosive Shot Chance` n'a lieu que si un conteneur est intéressant : ailleurs, la suite des tirages ne change pas.
 - **Tests** : `ExplosivePlayModeTests.AnEnemy_ShootsTheContainer_NextToSoldiers_OnceATurn`.
 
+### Étape 103 : guetteur sur un toit
+
+- **`Maps/LookoutRules`** (logique pure) : `Draw` décide au départ de la mission (`MissionPlan.lookout`, suite de tirages à part), `TryPlace` choisit le garde et la case une fois la carte générée. `MapLayout.EnemyStart` a un étage (`Level`).
+- **`MissionMapBuilder`** pose l'ennemi à la hauteur du toit ; la grille trouve son étage toute seule (`TacticalGrid.WorldToGrid`). Sa case de poste (`EnemyGroupMember`) est sur le toit : l'IA l'y garde comme un autre poste.
+- **Tests** : `LookoutTests` (EditMode), `LookoutPlayModeTests` (mode Play).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

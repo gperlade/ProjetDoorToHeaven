@@ -24,6 +24,7 @@ namespace DoorToHeaven.Campaign
                 eliminated = unit.IsEliminated,
                 detained = unit.IsDetained,
                 captor = NameOf(unit.Captor),
+                hacked = unit.IsHacked,
                 downed = unit.IsDowned,
                 captive = unit.IsCaptive,
                 evacuated = unit.IsEvacuated,
@@ -154,6 +155,14 @@ namespace DoorToHeaven.Campaign
                 {
                     unit.SetDowned(saved.downed); // rentré sur les épaules d'un camarade : toujours à terre
                     unit.RestoreEvacuated(saved.beamedHome);
+                }
+                else if (saved.hacked)
+                {
+                    unit.Hack(findUnit(saved.captor)); // étape 94 : il reste debout, sur sa case
+                    if (unit.TryGetComponent(out UnitVisibility seen))
+                    {
+                        seen.SetVisible(true);
+                    }
                 }
                 else
                 {

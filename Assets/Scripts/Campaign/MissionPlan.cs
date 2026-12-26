@@ -61,6 +61,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Météo ou situation particulière (étape 93, MissionConditionRules).</summary>
         public MissionCondition condition;
 
+        /// <summary>Canons de défense goa'uld (étape 94, CannonRules) : chacun remplace un garde.</summary>
+        public int cannons;
+
         // Étape 52 : effets de la difficulté de la campagne sur les ennemis (0 : aucun).
         public int enemyAimBonus;
         public int enemyHealthBonus;
@@ -124,6 +127,7 @@ namespace DoorToHeaven.Campaign
             if (settings != null && state != null && state.missionsWon + state.missionsLost > 0)
             {
                 plan.condition = MissionConditionRules.Draw(plan, settings.ConditionChance); // étape 93, jamais à la première mission
+                plan.cannons = CannonRules.Draw(plan, settings.CannonChance); // étape 94
             }
             return plan;
         }

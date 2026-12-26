@@ -65,6 +65,7 @@ namespace DoorToHeaven.Units
             if (TryGetComponent(out UnitMovement movement))
             {
                 movement.SetMovementRange(data.MovementRange);
+                movement.IsFixed = data.IsStationary; // étape 94
             }
             if (TryGetComponent(out UnitEnergyShield shield))
             {
@@ -86,6 +87,11 @@ namespace DoorToHeaven.Units
             if (!Application.isPlaying)
             {
                 return; // pas de MaterialPropertyBlock ni de changement d'échelle enregistré dans la scène
+            }
+            if (data.IsStationary)
+            {
+                CannonView.Attach(gameObject, data);
+                return;
             }
             if (data.HasBlockBody)
             {
@@ -150,6 +156,13 @@ namespace DoorToHeaven.Units
         {
             EnemyTypeData type = GetData(target);
             return type != null && type.IsSwarm;
+        }
+
+        /// <summary>Étape 94 : canon de défense, fixé au sol.</summary>
+        public static bool IsStationary(Component target)
+        {
+            EnemyTypeData type = GetData(target);
+            return type != null && type.IsStationary;
         }
 
         /// <summary>
@@ -232,7 +245,13 @@ namespace DoorToHeaven.Units
             {
                 text.Append("Fragile : le détruire d'un tir rend le point d'action\n");
             }
-            if (!type.SeeksCover)
+            if (type.IsStationary)
+            {
+                text.Append("Fixé au sol : un tir par tour, puis il surveille devant lui\n")
+                    .Append("Un Scientifique peut le pirater : ").Append(HackRules.RemoteChance).Append(" % jusqu'à ").Append(HackRules.Range)
+                    .Append(" cases, à coup sûr au contact. Un autre soldat peut le saboter au contact\n");
+            }
+            else if (!type.SeeksCover)
             {
                 text.Append("Avance à découvert\n");
             }

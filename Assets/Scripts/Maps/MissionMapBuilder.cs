@@ -63,6 +63,8 @@ namespace DoorToHeaven.Maps
         [SerializeField] private bool offCampaignAncients;
         [Tooltip("Condition de la mission (étape 93). Une condition impossible sur cette carte (tempête de sable en forêt, par exemple) est ignorée.")]
         [SerializeField] private MissionCondition offCampaignCondition = MissionCondition.None;
+        [Tooltip("Canons de défense goa'uld (étape 94) ; jamais en défense, à bord d'un vaisseau ou chez les Réplicateurs.")]
+        [SerializeField, Range(0, 2)] private int offCampaignCannons;
 
         [Header("Décor commun")]
         [SerializeField] private GameObject stargatePrefab;
@@ -284,6 +286,7 @@ namespace DoorToHeaven.Maps
                 }
             }
             CreateObjective(gate, staging.transform); // après PrepareSquad : le prisonnier n'est pas un soldat envoyé
+            RegisterCannonActions();
             CreateCaches();
             CreateGuards(staging.transform); // les gardes non plus
             CreateAlly(staging.transform, soldiers.Count);
@@ -522,6 +525,7 @@ namespace DoorToHeaven.Maps
                         MissionMapRules.ApplyVariant(settings, Plan.terrain, Plan.liquid);
                         MissionMapRules.ApplyStory(settings, Plan.ImposedSite, Plan.siteGuards);
                         MissionConditionRules.Apply(settings, Plan, enemyForces != null ? enemyForces.CreateTable() : null); // étape 93
+                        CannonRules.Apply(settings, Plan); // étape 94
                         if (Plan.infested)
                         {
                             InfestationRules.Apply(settings, seed, Plan.threatLevel, Plan.swarm); // étape 85
@@ -587,6 +591,7 @@ namespace DoorToHeaven.Maps
                 : new MapRandom(unchecked(seed * 23 + 11)).Next(EnemyForceRules.MinLevel, EnemyForceRules.MaxLevel + 1);
             offCampaignPlan.ashrak = offCampaignAshrak && CampaignAshrak.CanCome(offCampaignPlan);
             offCampaignPlan.condition = MissionConditionRules.IsPossible(offCampaignPlan, offCampaignCondition) ? offCampaignCondition : MissionCondition.None;
+            offCampaignPlan.cannons = CannonRules.IsPossible(offCampaignPlan) ? offCampaignCannons : 0;
             offCampaignPlan.securityPost = type == MissionType.BaseDefense; // étape 72 : l'iris peut être essayé sans campagne
             return offCampaignPlan;
         }
@@ -772,6 +777,20 @@ namespace DoorToHeaven.Maps
             Objective.Initialize(mission, turnManager, gridManager, extraction, new GridPosition(cell.x, cell.y),
                 MissionTypeRules.GetTurnLimit(Plan.type, Layout.ObjectiveDistance));
             interactions.Register(Objective);
+        }
+
+        /// <summary>Étape 94 : s'il y a un canon de défense sur la carte, les soldats peuvent le pirater ou le saboter (touche 0).</summary>
+        private void RegisterCannonActions()
+        {
+            EnemyAwareness awareness = enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>();
+            if (Plan.cannons <= 0 || interactions == null || awareness == null)
+            {
+                return;
+            }
+            var shots = FindAnyObjectByType<ShotController>();
+            LayerMask blockers = 1 << (obstacleLayer != 0 ? obstacleLayer : Mathf.Max(0, LayerMask.NameToLayer("Obstacle")));
+            interactions.Register(new CannonInteraction(false, awareness, shots, mission, gridManager, blockers));
+            interactions.Register(new CannonInteraction(true, awareness, shots, mission, gridManager, blockers));
         }
 
         /// <summary>Groupe qui garde le site : son premier membre est son chef (EnemyForceTable, « le chef d'abord »).</summary>

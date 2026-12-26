@@ -46,6 +46,13 @@ namespace DoorToHeaven.Combat
             random = source ?? new CombatRandomSource();
         }
 
+        /// <summary>Tirage de 0 à 99 (piratage, étape 94), pris dans la même suite que les tirs : une mission reprise donne le même résultat.</summary>
+        internal int RollPercent()
+        {
+            random ??= new CombatRandomSource();
+            return random.Range(0, 100);
+        }
+
         /// <summary>
         /// Exécute un tir préparé (prévision calculée juste avant : tireur, cible, chance, dégâts).
         /// Retourne false, sans rien faire, si le tir est impossible (prévision incomplète, chargeur vide, plus de point d'action).

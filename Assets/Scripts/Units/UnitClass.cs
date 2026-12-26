@@ -31,6 +31,12 @@ namespace DoorToHeaven.Units
         /// <summary>Nom de la classe, ou chaîne vide sans classe.</summary>
         public string DisplayName => classData != null ? classData.DisplayName : string.Empty;
 
+        /// <summary>Vrai si ce soldat sait pirater un canon goa'uld (Scientifique, étape 94).</summary>
+        public static bool CanHack(Unit unit)
+        {
+            return unit != null && unit.TryGetComponent(out UnitClass soldier) && soldier.classData != null && soldier.classData.CanHack;
+        }
+
         /// <summary>Change la classe et l'applique tout de suite (outils d'éditeur, tests).</summary>
         public void Configure(SoldierClassData data)
         {

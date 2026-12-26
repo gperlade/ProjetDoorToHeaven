@@ -70,6 +70,10 @@ namespace DoorToHeaven.Units
         [Tooltip("Arbre de compétences de la classe (étape 37, Assets/Data/SkillTrees/). Vide : compétences réservées de l'étape 34.")]
         [SerializeField] private SkillTreeData skillTree;
 
+        [Tooltip("Sait pirater la technologie goa'uld (canon de défense, étape 94) : le Scientifique.")]
+        [SerializeField] private bool canHack;
+
+        public bool CanHack => canHack;
         public string DisplayName => displayName;
         public int MaxHealth => maxHealth;
         public WeaponData Weapon => weapon;

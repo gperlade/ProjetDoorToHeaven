@@ -30,6 +30,7 @@ namespace DoorToHeaven.UI
         private int visibleEnemies;
         private bool visibleEnemyAlerted;
         private bool visibleSwarm;
+        private bool visibleCannon;
         private bool isHunted;
         private int mostSoldiers;
 
@@ -70,6 +71,7 @@ namespace DoorToHeaven.UI
             Watch("mission.reload", () => IsPlaying && IsSelectedUnitEmpty());
             Watch("mission.rings", () => IsPlaying && reinforcements != null && reinforcements.IsIncoming && !reinforcements.UsesGate && !reinforcements.UsesSpawner);
             Watch("mission.ashrak", () => IsPlaying && isHunted);
+            Watch("mission.cannon", () => IsPlaying && visibleCannon);
             Watch("mission.replicators", () => IsPlaying && visibleSwarm);
             Watch("mission.leave", () => IsPlaying && Objective != null && Objective.ShouldLeave && HasGate);
             Watch("mission.cover", () => IsPlaying && (turns.TurnNumber > 1 || HasSpentPoints()));
@@ -99,6 +101,7 @@ namespace DoorToHeaven.UI
             visibleEnemies = 0;
             visibleEnemyAlerted = false;
             visibleSwarm = false;
+            visibleCannon = false;
             isHunted = false;
             foreach (Unit enemy in awareness.Enemies)
             {
@@ -108,6 +111,7 @@ namespace DoorToHeaven.UI
                     visibleEnemies++;
                     visibleEnemyAlerted |= awareness.IsEnemyAlerted(enemy);
                     visibleSwarm |= UnitEnemyType.IsSwarm(enemy);
+                    visibleCannon |= UnitEnemyType.IsStationary(enemy);
                 }
             }
             return true;

@@ -215,6 +215,11 @@ namespace DoorToHeaven.AI
 
         private IEnumerator RunEnemyPhase()
         {
+            yield return PlayHackedCannons(); // étape 94 : avant tout le monde
+            if (!IsEnemyPhase)
+            {
+                yield break;
+            }
             awareness.CheckForVisibleSoldiers();
             // Étape 41 : alerte radio, renforts, puis patrouilles au repos.
             EnemyCalls calls = awareness.ProcessCalls();
@@ -333,7 +338,12 @@ namespace DoorToHeaven.AI
             TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
             EnemyTypeData type = UnitEnemyType.GetData(enemy);
             enemy.TryGetComponent(out UnitMovement movement); // sans déplacement, le garde ne fait que tirer
-            if (grid != null && !UnitStun.IsStunned(enemy) && InteractionRules.TryFindClosedDoor(grid, enemy.GridPosition, out IGridDoor door, UnitTeam.Player))
+            bool isCannon = type != null && type.IsStationary; // étape 94
+            if (isCannon)
+            {
+                movement = null;
+            }
+            if (grid != null && !isCannon && !UnitStun.IsStunned(enemy) && InteractionRules.TryFindClosedDoor(grid, enemy.GridPosition, out IGridDoor door, UnitTeam.Player))
             {
                 // Étape 50 : un soldat bloque l'autre côté d'une porte fermée ; il l'ouvre sans la franchir, puis joue normalement.
                 Debug.Log(LogPrefix + $"{enemy.DisplayName} ouvre la porte à côté de lui.", enemy);
@@ -377,6 +387,7 @@ namespace DoorToHeaven.AI
             holdsPost = awareness.TryGetPost(enemy, out postCell);
             bool hasActed = false;
             bool hasMoved = false;
+            bool hasShot = false;
             bool cameraOnEnemy = false;
             bool coverAlreadySought = false;
             // Garde-fou : un tour compte au plus quelques actions (2 points). Évite toute boucle sans fin.
@@ -473,7 +484,7 @@ namespace DoorToHeaven.AI
 
                 // Corps à corps (étape 38) : un soldat au contact, et le coup vaut mieux que le tir.
                 Unit meleeTarget = null;
-                if ((action == EnemyActionKind.Shoot || action == EnemyActionKind.SeekCover) && TryChooseMelee(grid, enemy, combatant, type, out meleeTarget))
+                if (!isCannon && (action == EnemyActionKind.Shoot || action == EnemyActionKind.SeekCover) && TryChooseMelee(grid, enemy, combatant, type, out meleeTarget))
                 {
                     action = EnemyActionKind.Melee;
                 }
@@ -516,6 +527,12 @@ namespace DoorToHeaven.AI
                     knownSoldierCells.Count > 0, CanWatch(grid, enemy, suppressed)))
                 {
                     action = EnemyActionKind.Overwatch;
+                }
+
+                // Canon de défense (étape 94) : un seul tir par tour, puis il surveille.
+                if (isCannon && hasShot && action == EnemyActionKind.Shoot)
+                {
+                    action = CanWatch(grid, enemy, suppressed) ? EnemyActionKind.Overwatch : EnemyActionKind.EndTurn;
                 }
 
                 // Chargeur vide : il recharge au lieu de tirer (GameDesign, « Arsenal »).
@@ -642,6 +659,7 @@ namespace DoorToHeaven.AI
                     {
                         break;
                     }
+                    hasShot = true;
                     yield return new WaitForSeconds(behavior.DelayAfterShot);
                 }
                 else
@@ -746,7 +764,7 @@ namespace DoorToHeaven.AI
         {
             TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
             if (grid == null || !TargetFinder.IsInPlay(enemy) || !enemy.TryGetComponent(out Combatant combatant) || combatant.Weapon == null
-                || !enemy.TryGetComponent(out UnitMovement movement) || behavior.AlertMoveCells <= 0)
+                || !enemy.TryGetComponent(out UnitMovement movement) || movement.IsFixed || behavior.AlertMoveCells <= 0)
             {
                 yield break;
             }

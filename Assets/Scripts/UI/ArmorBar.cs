@@ -1,4 +1,5 @@
 using DoorToHeaven.Combat;
+using DoorToHeaven.Units;
 using UnityEngine;
 
 namespace DoorToHeaven.UI
@@ -27,6 +28,7 @@ namespace DoorToHeaven.UI
         [SerializeField] private Color emptyColor = new Color(0.10f, 0.12f, 0.16f);
 
         private UnitArmor armor;
+        private Unit unit;
         private Health health; // facultatif : la barre disparaît à la mort, comme la barre de vie
         private Transform barRoot;
         private Transform[] fills;
@@ -60,6 +62,7 @@ namespace DoorToHeaven.UI
         private void Awake()
         {
             armor = GetComponent<UnitArmor>();
+            unit = GetComponent<Unit>();
             health = GetComponent<Health>();
             // Créée dès l'Awake pour les gardes (armure du prefab) : le brouillard de guerre peut ainsi la cacher avec le reste.
             Rebuild();
@@ -73,6 +76,10 @@ namespace DoorToHeaven.UI
                 health.Died += OnDied;
                 health.Revived += OnRevived;
             }
+            if (unit != null)
+            {
+                unit.Eliminated += OnEliminated;
+            }
             Refresh();
         }
 
@@ -83,6 +90,19 @@ namespace DoorToHeaven.UI
             {
                 health.Died -= OnDied;
                 health.Revived -= OnRevived;
+            }
+            if (unit != null)
+            {
+                unit.Eliminated -= OnEliminated;
+            }
+        }
+
+        /// <summary>Canon piraté (étape 94) : il reste debout, mais ce n'est plus une cible.</summary>
+        private void OnEliminated(Unit eliminated)
+        {
+            if (eliminated.IsHacked)
+            {
+                OnDied(health);
             }
         }
 

@@ -51,6 +51,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **90** | Depuis la base : préparation de l'équipe, Objet d'un soldat : « Grenade fumigène » (2 en stock dans une nouvelle partie, sinon 4 000 $ l'unité), « Balise de détection » (8 000 $) | touche 5 puis clic : la fumée apparaît sans donner l'alerte, son nombre de tours s'affiche au-dessus, et viser un ennemi dedans montre « Fumée −20 ». La balise montre les ennemis derrière les murs |
 | **91** | N'importe laquelle, « Off Campaign Ancients » coché | les trois premiers soldats ont chacun un pouvoir (bouton bleu, touche F) : Onde de force sur un ennemi à 10 cases, Bouclier et Guérison sur soi ou un allié. Décocher la case ensuite |
 | **93** | N'importe laquelle, « Off Campaign Condition » + une description qui va avec : « Désert » → Tempête de sable, « Toundra glacée » → Blizzard, « Forêt » → Pluie ou Brouillard | une ligne bleue sous l'objectif donne la condition et son effet ; le temps change (sable, neige, pluie et son bruit, brume). Remettre sur « None » ensuite |
+| **94** | N'importe laquelle sauf Défense, « Off Campaign Cannons » : 1 ; un Scientifique dans l'équipe | un canon doré à cristal rouge près du site. Scientifique à 8 cases ou moins, en vue : touche 0, « PIRATER LE CANON (65 %) », toujours réussi au contact ; un autre soldat au contact : « SABOTER LE CANON ». Piraté, son cristal est bleu et il tire à la fin de votre tour. Remettre 0 ensuite |
 | **83** | À la base, bouton ALLIANCES, puis une mission de campagne | bouton violet « +5 POINTS (TEST) » sous chaque peuple : l'annonce du palier. À 10 points chez les Tok'ra et les Jaffas libres, partir en mission : un guerrier jaffa en plus dans l'équipe, et des silhouettes grises à l'emplacement des gardes du site. À 18 points chez les Asgard : laisser un soldat à terre jusqu'au bout du compte à rebours |
 | **78** | La même, soldat dans un bâtiment | tourner la caméra : les murs de votre côté s'abaissent, les autres se relèvent |
 
@@ -72,6 +73,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **91** Gène des Anciens | Dans `Assets/Data/Research/Research_AncientGene` : Days, Cost et Naquadah ; dans CampaignSettings : Awakening Days | 1, 0 et 0 ; 1 | une nouvelle donne les porteurs ; dans PERSONNEL, la fiche d'un porteur a le bouton GÈNE DES ANCIENS. La Médecine goa'uld doit être terminée |
 | **92** Préparation rapide | Rien à régler : ouvrir la porte, choisir une destination, PRÉPARER L'ÉQUIPE, retirer un ou deux soldats | — | COMPLÉTER L'ÉQUIPE remplit les places ; MEILLEUR ÉQUIPEMENT sort du stock les meilleures armes et armures ; le message du bas dit ce qui a changé. Après deux missions de suite, le premier bouton devient RELEVER LES FATIGUÉS |
 | **93** Conditions de mission | CampaignSettings : Condition Chance | 100 | à partir de la deuxième mission, chaque départ a une condition ; une sonde envoyée avant la donne dans la fenêtre de la porte |
+| **94** Canon de défense | CampaignSettings : Cannon Chance | 100 | à partir du niveau de menace 3, chaque mission ordinaire a un canon (deux à partir du niveau 6) |
 | **74** Pistes | Trail Chance / Trail Days | 100 / 0 et 0 | gagner sur G3X-219 (ni l'histoire, ni TEST) donne un indice |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
@@ -115,6 +117,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | Research_AncientGene : Days, Cost, Naquadah | 9, 60000 et 6 |
 | Awakening Days | 8 |
 | Condition Chance | 50 |
+| Cannon Chance | 35 |
 
 ## Si quelque chose ne va pas
 

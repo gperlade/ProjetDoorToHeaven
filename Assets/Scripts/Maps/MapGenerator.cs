@@ -1313,10 +1313,18 @@ namespace DoorToHeaven.Maps
 
                 for (int group = firstDispersedGroup; group < groups.Count && letter <= 'z'; group++)
                 {
-                    Vector2Int center = ChooseGroupCenter(candidates, centers);
-                    centers.Add(center);
                     string[] members = groups[group] ?? Array.Empty<string>();
-                    List<Vector2Int> cells = ChooseMemberCells(center, members.Length, minimum);
+                    List<Vector2Int> cells;
+                    if (CannonRules.IsCannonGroup(members))
+                    {
+                        cells = ChooseCannonCells(members.Length, minimum); // étape 94
+                    }
+                    else
+                    {
+                        Vector2Int center = ChooseGroupCenter(candidates, centers);
+                        centers.Add(center);
+                        cells = ChooseMemberCells(center, members.Length, minimum);
+                    }
                     for (int i = 0; i < cells.Count && letter <= 'z'; i++)
                     {
                         enemyCells[cells[i].x, cells[i].y] = true;
@@ -1455,6 +1463,93 @@ namespace DoorToHeaven.Maps
                     }
                 }
                 return chosen;
+            }
+
+            /// <summary>
+            /// Places des canons de défense (étape 94) : près du site, dehors, de préférence au milieu d'un terrain dégagé. Les cases libres autour se
+            /// touchent toutes : un canon ne coupe donc jamais un passage. Moins de cases que demandé si la carte n'en a pas.
+            /// </summary>
+            private List<Vector2Int> ChooseCannonCells(int count, int minimumDistance)
+            {
+                const int Spacing = 8;
+                const int MinOpenNeighbors = 5;
+                UnityEngine.RectInt site = Layout.Site != SiteKind.None ? Layout.SiteArea : new UnityEngine.RectInt(width / 2, depth / 2, 1, 1);
+                var options = new List<(Vector2Int cell, float score)>();
+                for (int z = 2; z < depth - 2; z++)
+                {
+                    for (int x = 2; x < width - 2; x++)
+                    {
+                        if (zoneDistances[x, z] < minimumDistance - 2 || distances[x, z] < 0)
+                        {
+                            continue;
+                        }
+                        int open = CountOpenNeighbors(x, z);
+                        if (open < MinOpenNeighbors)
+                        {
+                            continue;
+                        }
+                        int away = Math.Max(Math.Max(site.xMin - x, x - (site.xMax - 1)), Math.Max(site.yMin - z, z - (site.yMax - 1)));
+                        // Près du site, du côté d'où vient l'escouade.
+                        options.Add((new Vector2Int(x, z), 1.5f * open - Math.Max(0, away) - 0.15f * zoneDistances[x, z] + 2f * random.NextFloat()));
+                    }
+                }
+                options.Sort((first, second) => second.score.CompareTo(first.score));
+                var chosen = new List<Vector2Int>();
+                foreach ((Vector2Int cell, float _) in options)
+                {
+                    if (chosen.Count >= count)
+                    {
+                        break;
+                    }
+                    if (chosen.TrueForAll(other => Math.Max(Math.Abs(other.x - cell.x), Math.Abs(other.y - cell.y)) >= Spacing))
+                    {
+                        chosen.Add(cell);
+                    }
+                }
+                return chosen;
+            }
+
+            /// <summary>Les huit cases autour d'une autre, en tournant.</summary>
+            private static readonly (int dx, int dz)[] Ring = { (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1) };
+
+            /// <summary>
+            /// Cases dégagées autour de celle-ci (0 à 8), si elles se suivent toutes : on peut alors toujours la contourner. 0 si elle n'est pas dégagée
+            /// elle-même, ou si l'occuper couperait un passage.
+            /// </summary>
+            private int CountOpenNeighbors(int x, int z)
+            {
+                if (keepClear[x, z] || !IsOpenGround(x, z, Height(x, z)))
+                {
+                    return 0;
+                }
+                int open = 0, breaks = 0;
+                bool previous = IsOpenGround(x + Ring[7].dx, z + Ring[7].dz, Height(x, z));
+                foreach ((int dx, int dz) in Ring)
+                {
+                    bool free = IsOpenGround(x + dx, z + dz, Height(x, z));
+                    open += free ? 1 : 0;
+                    breaks += free != previous ? 1 : 0;
+                    previous = free;
+                }
+                return breaks <= 2 ? open : 0; // deux changements au plus : une seule suite de cases libres
+            }
+
+            /// <summary>Case libre à cette hauteur, hors des bâtiments, des rampes et des murets.</summary>
+            private bool IsOpenGround(int x, int z, float height)
+            {
+                if (!Layout.IsInside(x, z) || !IsWalkable(x, z) || enemyCells[x, z] || Layout.GetStructureAt(x, z) >= 0
+                    || Layout.GetRamp(x, z) != RampDirection.None || Math.Abs(Height(x, z) - height) > 0.01f)
+                {
+                    return false;
+                }
+                foreach ((int dx, int dz) in Directions)
+                {
+                    if (Layout.GetEdge(x, z, MapLayout.ToDirection(dx, dz)).Kind != EdgeKind.None)
+                    {
+                        return false;
+                    }
+                }
+                return true;
             }
 
             private static bool IsTouching(List<Vector2Int> cells, Vector2Int cell)

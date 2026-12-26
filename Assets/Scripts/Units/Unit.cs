@@ -62,6 +62,12 @@ namespace DoorToHeaven.Units
         /// <summary>Ennemi capturé (étape 80) : hors du combat comme un éliminé, mais vivant. Il est interrogé à la base.</summary>
         public bool IsDetained { get; private set; }
 
+        /// <summary>
+        /// Canon de défense piraté (étape 94) : hors du combat pour l'ennemi, comme un capturé, mais il reste debout sur sa case et tire pour
+        /// l'escouade.
+        /// </summary>
+        public bool IsHacked { get; private set; }
+
         /// <summary>Chef à capturer dans cette mission (étape 81) : à bout de forces, il peut être pris sans être assommé.</summary>
         public bool IsPrimaryTarget { get; private set; }
 
@@ -169,6 +175,19 @@ namespace DoorToHeaven.Units
         {
             IsDetained = true;
             Captor = captor;
+        }
+
+        /// <summary>Machine piratée par ce soldat (étape 94) : elle ne sert plus l'ennemi, sans quitter sa case.</summary>
+        public void Hack(Unit hacker)
+        {
+            if (IsEliminated)
+            {
+                return;
+            }
+            IsHacked = true;
+            MarkDetained(hacker);
+            IsEliminated = true;
+            Eliminated?.Invoke(this);
         }
 
         /// <summary>Cet ennemi est l'objectif de la mission (étape 81).</summary>

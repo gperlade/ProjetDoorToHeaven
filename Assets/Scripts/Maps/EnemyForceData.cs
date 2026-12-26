@@ -48,6 +48,8 @@ namespace DoorToHeaven.Maps
 
         [Header("Ashrak (étape 89) : assassin invisible qui suit l'équipe pendant la campagne")]
         [SerializeField] private EnemyTypeData ashrak;
+        [Tooltip("Canon de défense (étape 94), ajouté à certaines missions par CannonRules. Il ne figure dans aucun groupe.")]
+        [SerializeField] private EnemyTypeData cannon;
 
         public EnemyTypeData Ashrak => ashrak;
 
@@ -57,10 +59,10 @@ namespace DoorToHeaven.Maps
             ashrak = type;
         }
 
-        /// <summary>Fiche d'un ennemi que la scène de mission ne connaît pas elle-même : Réplicateur ou Ashrak (null : inconnu).</summary>
+        /// <summary>Fiche d'un ennemi que la scène de mission ne connaît pas elle-même : Réplicateur, Ashrak ou canon (null : inconnu).</summary>
         public EnemyTypeData FindSpecial(string key)
         {
-            return ashrak != null && ashrak.Key == key ? ashrak : infestation.Find(key);
+            return ashrak != null && ashrak.Key == key ? ashrak : cannon != null && cannon.Key == key ? cannon : infestation.Find(key);
         }
 
         public IReadOnlyList<Group> Groups => groups;

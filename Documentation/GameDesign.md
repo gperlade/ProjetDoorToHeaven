@@ -2221,3 +2221,16 @@ Comme les « sitreps » de XCOM 2, une mission sur deux environ a **une conditio
 - **Aspect provisoire**, fait par le code : pluie, neige, sable, brume plus épaisse, bruit de pluie.
 
 **Réglages** : `CampaignSettings`, partie « Conditions de mission (étape 93) » : `Condition Chance` (50 ; 0 pour n'en avoir jamais) et `Garrison Reward`.
+
+## Canon de défense goa'uld (étape 94, mis en place le 2026-12-26 ; à valider)
+
+Comme les tourelles de XCOM 2 : une machine fixée au sol garde les abords du site, et l'équipe peut la **retourner contre l'ennemi**.
+
+- **Le canon** : 6 points de vie, 2 d'armure, 2 à 3 dégâts, portée 18 cases. Il ne bouge jamais, **tire une fois par tour, puis surveille** (tir de réaction). Il craint les balles et les explosions, pas le zat'nik'tel ni la peur.
+- **Quand** : à partir du niveau de menace 3, environ une mission sur trois ; deux canons à partir du niveau 6. Il **remplace un garde**, jamais un chef : la mission n'a pas plus d'ennemis. Jamais en défense, à bord d'un vaisseau, chez les Réplicateurs ou dans une mission de l'histoire. La sonde le compte parmi les ennemis.
+- **Pirater (touche 0, 1 point d'action)** : réservé au **Scientifique**. Jusqu'à **8 cases** en ligne de vue, 65 % de chances ; **au contact, toujours réussi**. Raté : le point est perdu et le canon passe en alerte, l'approche discrète est finie.
+- **Canon piraté** : son cristal devient bleu, l'ennemi ne le vise plus, et il **tire une fois à la fin de chaque tour du joueur** sur l'ennemi qu'il a le plus de chances de toucher. Il ne vise que des ennemis vus et déjà en alerte (il ne trahit pas l'approche discrète), et laisse à l'escouade le chef à capturer. Le canon et ses victimes comptent pour le Scientifique.
+- **Saboter (touche 0, 1 point d'action)** : tout autre soldat, au contact, le met hors service, toujours et sans bruit.
+- **Aspect provisoire**, fait par le code : socle doré, deux tubes, cristal rouge.
+
+**Réglages** : `CampaignSettings`, « Canons de défense goa'uld (étape 94) » : `Cannon Chance` (35 ; 0 : jamais). Fiche : `Assets/Data/Enemies/EnemyType_Canon`, arme `Weapon_DefenseCannon`.

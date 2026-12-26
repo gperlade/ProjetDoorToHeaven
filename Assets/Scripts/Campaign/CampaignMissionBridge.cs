@@ -299,7 +299,7 @@ namespace DoorToHeaven.Campaign
         {
             foreach (Unit unit in FindObjectsByType<Unit>(FindObjectsInactive.Include))
             {
-                if (unit.Team != UnitTeam.Enemy || !unit.IsDetained || !(mission.IsZoneSecured || (unit.Captor != null && unit.Captor.IsEvacuated)))
+                if (unit.Team != UnitTeam.Enemy || !unit.IsDetained || unit.IsHacked || !(mission.IsZoneSecured || (unit.Captor != null && unit.Captor.IsEvacuated)))
                 {
                     continue;
                 }
@@ -328,6 +328,10 @@ namespace DoorToHeaven.Campaign
                     continue;
                 }
                 Unit killer = unit.IsDetained ? unit.Captor : health.LastAttacker; // une capture compte pour celui qui la fait
+                if (killer != null && killer.IsHacked)
+                {
+                    killer = killer.Captor; // étape 94 : le tir d'un canon piraté compte pour le Scientifique
+                }
                 if (killer != null && soldierIds.ContainsKey(killer))
                 {
                     Dictionary<Unit, int> counts = UnitEnemyType.IsSwarm(unit) ? swarm : kills;

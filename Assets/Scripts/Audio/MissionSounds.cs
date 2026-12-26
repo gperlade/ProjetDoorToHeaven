@@ -251,7 +251,13 @@ namespace DoorToHeaven.Audio
             }
         }
 
-        private static void OnEliminated(Unit unit) => SoundPlayer.PlayAt(SoundId.BodyFall, unit.transform.position, 0.35f);
+        private static void OnEliminated(Unit unit)
+        {
+            if (!unit.IsHacked) // un canon piraté reste debout (étape 94)
+            {
+                SoundPlayer.PlayAt(SoundId.BodyFall, unit.transform.position, 0.35f);
+            }
+        }
 
         private static void OnDoorOpened(GridDoor door) => SoundPlayer.PlayAt(SoundId.DoorOpen, door.transform.position);
 

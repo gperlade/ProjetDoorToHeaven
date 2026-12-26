@@ -501,6 +501,12 @@ namespace DoorToHeaven.Campaign
 
         public int ConditionChance => conditionChance;
 
+        [Header("Canons de défense goa'uld (étape 94)")]
+        [Tooltip("Chances sur 100 qu'un canon remplace un garde, à partir du niveau de menace 3 (deux canons à partir du niveau 6). 0 : jamais.")]
+        [SerializeField, Range(0, 100)] private int cannonChance = 35;
+
+        public int CannonChance => cannonChance;
+
         [Header("Gène des Anciens (étape 91) : quelques soldats ont un pouvoir à éveiller")]
         [Tooltip("Pouvoirs proposés à un porteur (Assets/Data/Skills/Skill_Ancient…). Vide : personne ne porte le gène.")]
         [SerializeField] private SkillData[] ancientPowers = Array.Empty<SkillData>();
@@ -668,10 +674,10 @@ namespace DoorToHeaven.Campaign
         {
             if (enemyForces != null)
             {
-                Units.EnemyTypeData machine = enemyForces.Infestation.Find(key); // étape 85
-                if (machine != null)
+                Units.EnemyTypeData special = enemyForces.FindSpecial(key); // Réplicateur (étape 85), canon (étape 94)
+                if (special != null)
                 {
-                    return machine.DisplayName;
+                    return special.DisplayName;
                 }
                 foreach (Maps.EnemyForceData.Group group in enemyForces.Groups)
                 {

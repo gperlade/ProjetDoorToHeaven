@@ -153,6 +153,7 @@ namespace DoorToHeaven.Campaign
                 InfestationRules.Apply(settings, plan.seed, plan.threatLevel, plan.swarm); // étape 85
             }
             MissionConditionRules.Apply(settings, plan, forces); // étape 93
+            CannonRules.Apply(settings, plan); // étape 94
             width = settings.Width;
             depth = settings.Depth;
             var enemies = new List<string>();

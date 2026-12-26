@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d463ad3df49bed1458d6cc9a4bfa7bf3, type: 3}
+  m_Name: EnemyType_Canon
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.EnemyTypeData
+  key: canon
+  displayName: "Canon de d\xE9fense"
+  description: "Tourelle goa'uld \xE0 deux tubes, fix\xE9e au sol, qui garde les abords d'un site. Elle tire de loin et surveille le terrain, mais ses cristaux de commande peuvent \xEAtre pirat\xE9s."
+  unique: 0
+  model: {fileID: 0}
+  tint: {r: 0.78, g: 0.6, b: 0.28, a: 1}
+  modelScale: 1
+  maxHealth: 6
+  aim: 60
+  weapon: {fileID: 11400000, guid: fcc26f7b15411cf15eb9a4e6fa0237d2, type: 2}
+  armor: {fileID: 11400000, guid: 07f7c3cf3f8379447ba1aedfc531b35f, type: 2}
+  carriesGrenade: 0
+  movementRange: 1
+  meleeName: 
+  meleeMinDamage: 0
+  meleeMaxDamage: 0
+  seeksCover: 0
+  immuneToStun: 1
+  immuneToEnergy: 0
+  swarm: 0
+  blockBody: 0
+  cloaked: 0
+  stationary: 1
+  auraAimBonus: 0
+  auraRadius: 6
+  energyShield: 0
+  skills: []
+  recoveredWeapon: {fileID: 0}
+  naquadah: 2
+  trinium: 2

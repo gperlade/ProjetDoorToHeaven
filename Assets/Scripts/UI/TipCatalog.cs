@@ -98,6 +98,9 @@ namespace DoorToHeaven.UI
             Mission("mission.ashrak", "UN ASHRAK INVISIBLE",
                 "On ne le devine qu'à 4 cases ou moins. Restez groupés, et gardez des soldats en vigilance ({Tactical/Overwatch}). Dès qu'il frappe, il "
                 + "apparaît : tirez, car touché, il ne disparaît pas au tour suivant."),
+            Mission("mission.cannon", "CANON DE DÉFENSE",
+                "Fixé au sol, il tire une fois par tour, puis surveille. Le Scientifique peut le pirater à 8 cases ({Tactical/Interact}), ou à coup sûr au "
+                + "contact : il tire alors pour vous. Un autre soldat, au contact, peut le mettre hors service."),
             Mission("mission.replicators", "RÉPLICATEURS",
                 "Lances et zat'nik'tels ne leur font rien : passez à l'arme de poing ({Tactical/SwapWeapon}). Détruire un petit Réplicateur d'un tir "
                 + "rend le point d'action. Leur Mère en fabrique d'autres : c'est elle qu'il faut trouver."),

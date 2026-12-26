@@ -82,6 +82,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.SwarmAlertAnnounced += OnSwarmAlertAnnounced;
                 enemyTurn.HunterAnnounced += OnHunterAnnounced;
                 enemyTurn.DecoyShotAnnounced += OnDecoyShotAnnounced;
+                enemyTurn.HackedShotAnnounced += OnHackedShotAnnounced;
                 enemyTurn.StanceAnnounced += OnStanceAnnounced;
                 enemyTurn.ObjectiveStrikeAnnounced += OnObjectiveStrikeAnnounced;
             }
@@ -129,6 +130,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.SwarmAlertAnnounced -= OnSwarmAlertAnnounced;
                 enemyTurn.HunterAnnounced -= OnHunterAnnounced;
                 enemyTurn.DecoyShotAnnounced -= OnDecoyShotAnnounced;
+                enemyTurn.HackedShotAnnounced -= OnHackedShotAnnounced;
                 enemyTurn.StanceAnnounced -= OnStanceAnnounced;
                 enemyTurn.ObjectiveStrikeAnnounced -= OnObjectiveStrikeAnnounced;
             }
@@ -198,6 +200,11 @@ namespace DoorToHeaven.UI
         public static string FormatDecoyShot(string shooterName) => $"{shooterName} tire sur le leurre";
 
         private void OnDecoyShotAnnounced(Unit shooter) => Show(FormatDecoyShot(shooter.DisplayName));
+
+        /// <summary>Texte du tir d'un canon piraté (étape 94) : « Canon piraté : tir sur Jaffa A (65 %) ».</summary>
+        public static string FormatHackedShot(string targetName, int hitChance) => $"Canon piraté : tir sur {targetName} ({hitChance} %)";
+
+        private void OnHackedShotAnnounced(Unit cannon, Unit target, int hitChance) => Show(FormatHackedShot(target.DisplayName, hitChance));
 
         /// <summary>Texte de l'entrée en chasse de l'Ashrak (étape 89) : « UN ASHRAK EST ICI, INVISIBLE — il vient pour Bravo ».</summary>
         public static string FormatHunter(string preyName)

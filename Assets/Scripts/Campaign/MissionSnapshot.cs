@@ -94,6 +94,7 @@ namespace DoorToHeaven.Campaign
         /// <summary>Ennemi capturé (étape 80), et le soldat qui l'a pris.</summary>
         public bool detained;
         public string captor = string.Empty;
+        public bool hacked; // étape 94
         public bool downed;
         public bool captive;
         public bool evacuated;

@@ -1348,6 +1348,17 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **Essai hors campagne** : `Off Campaign Condition` de `MissionMapBuilder` (ignorée si elle est impossible sur la carte).
 - **Tests** : `MissionConditionTests` (EditMode), `MissionConditionPlayModeTests` (mode Play).
 
+### Étape 94 : canon de défense et piratage
+
+- **`Maps/CannonRules`** (logique pure) : `Draw` (0, 1 ou 2 d'après la graine), `IsPossible`, `Apply` (un canon remplace le dernier garde du groupe le plus nombreux ; groupe à part, comportement « poste »). La sonde fait le même calcul. **`Combat/HackRules`** : portée et chances.
+- **`MapGenerator.ChooseCannonCells`** : dehors, près du site, là où les cases libres autour se touchent toutes (`CountOpenNeighbors`) : un canon ne coupe jamais un passage.
+- **`EnemyTypeData.IsStationary`** → `UnitMovement.IsFixed` (déplacement 0) et `CannonView`. Fiche rangée dans `EnemyForces.asset` (`FindSpecial`), comme l'Ashrak : la scène n'a pas à être reconstruite.
+- **`Objectives/CannonInteraction`** : deux actions inscrites, au contact (priorité 6) et à distance (priorité 95, seulement quand rien d'autre n'est possible). Le tirage vient de `ShotController.RollPercent`, donc de la suite sauvegardée.
+- **`Unit.Hack`** : comme un capturé (`IsDetained`, `IsEliminated`), mais il garde sa case et reste debout (`IsHacked`). `EnemyTurnController.Cannon` le fait tirer au début de la phase ennemie. `UnitSnapshot.hacked` le remet à la reprise d'une mission.
+- **`Units/BlockBodyView`** : base commune des corps provisoires faits de blocs (`ReplicatorView`, `CannonView`) : création, matériau, chute en morceaux.
+- **Essai hors campagne** : `Off Campaign Cannons` de `MissionMapBuilder`.
+- **Tests** : `CannonTests` (EditMode), `CannonPlayModeTests` (mode Play).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

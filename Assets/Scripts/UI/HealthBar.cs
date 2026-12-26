@@ -31,6 +31,7 @@ namespace DoorToHeaven.UI
         [SerializeField] private Color emptyColor = new Color(0.12f, 0.12f, 0.12f);
 
         private Health health;
+        private Unit unit;
         private Transform barRoot;
         private Renderer[] segments;
         private MaterialPropertyBlock propertyBlock;
@@ -46,7 +47,7 @@ namespace DoorToHeaven.UI
         private void Awake()
         {
             health = GetComponent<Health>();
-            Unit unit = GetComponent<Unit>();
+            unit = GetComponent<Unit>();
             filledColor = unit != null && unit.Team == UnitTeam.Enemy ? enemyColor : playerColor;
 
             if (segmentMaterial == null)
@@ -61,6 +62,10 @@ namespace DoorToHeaven.UI
             health.Damaged += OnDamaged;
             health.Healed += OnDamaged;
             health.Revived += OnRevived;
+            if (unit != null)
+            {
+                unit.Eliminated += OnEliminated;
+            }
             Refresh();
         }
 
@@ -69,6 +74,19 @@ namespace DoorToHeaven.UI
             health.Damaged -= OnDamaged;
             health.Healed -= OnDamaged;
             health.Revived -= OnRevived;
+            if (unit != null)
+            {
+                unit.Eliminated -= OnEliminated;
+            }
+        }
+
+        /// <summary>Canon piraté (étape 94) : il reste debout, mais ce n'est plus une cible.</summary>
+        private void OnEliminated(Unit eliminated)
+        {
+            if (eliminated.IsHacked)
+            {
+                barRoot.gameObject.SetActive(false);
+            }
         }
 
         private void LateUpdate()

@@ -105,6 +105,7 @@ namespace DoorToHeaven.UI
             UnitMorale.Shaken += OnShaken;
             CacheController.Taken += OnCacheTaken;
             CaptureInteraction.Captured += OnEnemyCaptured;
+            CannonInteraction.HackAttempted += OnHackAttempted;
             if (shots != null)
             {
                 shots.ShotResolved += OnShotResolved;
@@ -138,6 +139,7 @@ namespace DoorToHeaven.UI
             UnitMorale.Shaken -= OnShaken;
             CacheController.Taken -= OnCacheTaken;
             CaptureInteraction.Captured -= OnEnemyCaptured;
+            CannonInteraction.HackAttempted -= OnHackAttempted;
             if (shots != null)
             {
                 shots.ShotResolved -= OnShotResolved;
@@ -236,6 +238,12 @@ namespace DoorToHeaven.UI
         private void OnEnemyCaptured(Unit captor, Unit prisoner)
         {
             Show("CAPTURÉ", prisoner.transform.position, skillColor); // étape 80
+        }
+
+        /// <summary>Canon de défense (étape 94).</summary>
+        private void OnHackAttempted(Unit hacker, Unit cannon, bool success)
+        {
+            Show(success ? "PIRATÉ" : "PIRATAGE RATÉ", cannon.transform.position, success ? skillColor : missColor);
         }
 
         /// <summary>Effet d'une compétence au-dessus de la cible : « +3 PV », « +1 PA », « SUPPRESSION ».</summary>

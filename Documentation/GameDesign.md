@@ -2263,3 +2263,15 @@ Comme les traits négatifs de XCOM 2 : une mission qui tourne mal peut marquer u
 - La séquelle est écrite dans le rapport de mission, la liste du personnel, la préparation de l'équipe, la fiche, la fenêtre de visée et la fenêtre F1. La liste « À FAIRE » la rappelle.
 
 **Réglages** : `CampaignSettings`, « Séquelles (étape 96) ». Tout à 0 : jamais de séquelle.
+
+## Anneaux de transport sur la carte (étape 97, mis en place le 2026-12-26 ; à valider)
+
+Comme dans la série : deux **plateformes d'anneaux** reliées entre elles, que l'escouade peut utiliser. L'ennemi s'en sert pour ses renforts, nous pour le prendre à revers.
+
+- **Où** : une plateforme de 3 × 3 cases à une huitaine de cases de l'arrivée, l'autre à l'écart du site ennemi, le plus souvent derrière ou sur le côté. Elles sont dorées, avec le mot ANNEAUX au-dessus, et visibles dès le début.
+- **S'en servir** : un soldat posté dessus, touche 0, 1 point d'action. **Tout ce qui se trouve sur les deux plateformes est échangé**, amis comme ennemis, chacun gardant sa place. Se regrouper d'abord fait passer toute l'équipe d'un coup.
+- **Repos** : deux tours avant de pouvoir recommencer. Un soldat resté derrière devra marcher ou attendre.
+- **Discrétion** : le transport n'alerte personne par son bruit (comme les grenades), mais un ennemi emporté est en alerte, et ceux qui voient l'équipe arriver aussi.
+- **Quand** : 30 % des missions à partir du niveau de menace 2, 60 % à bord d'un vaisseau goa'uld ; jamais en défense, chez les Réplicateurs ou à la première mission. Une carte sans deux places dégagées n'en a pas.
+
+**Réglage** : `CampaignSettings`, « Anneaux de transport sur la carte (étape 97) » : `Ring Chance` (30 ; 0 : jamais).

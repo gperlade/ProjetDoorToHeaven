@@ -65,6 +65,8 @@ namespace DoorToHeaven.Maps
         [SerializeField] private MissionCondition offCampaignCondition = MissionCondition.None;
         [Tooltip("Canons de défense goa'uld (étape 94) ; jamais en défense, à bord d'un vaisseau ou chez les Réplicateurs.")]
         [SerializeField, Range(0, 2)] private int offCampaignCannons;
+        [Tooltip("Deux plateformes d'anneaux de transport (étape 97) ; jamais en défense ni chez les Réplicateurs.")]
+        [SerializeField] private bool offCampaignRings;
 
         [Header("Décor commun")]
         [SerializeField] private GameObject stargatePrefab;
@@ -287,6 +289,7 @@ namespace DoorToHeaven.Maps
             }
             CreateObjective(gate, staging.transform); // après PrepareSquad : le prisonnier n'est pas un soldat envoyé
             RegisterCannonActions();
+            CreateRings();
             CreateCaches();
             CreateGuards(staging.transform); // les gardes non plus
             CreateAlly(staging.transform, soldiers.Count);
@@ -561,6 +564,7 @@ namespace DoorToHeaven.Maps
             Plan.timeOfDay = TimeOfDay.Day;
             Plan.misty = false;
             Plan.condition = MissionCondition.None;
+            Plan.rings = false;
             Environment = FindEnvironment(MissionPlanner.DefaultEnvironment);
             return MapLayout.Parse(testMap.text, testMap.name);
         }
@@ -592,6 +596,7 @@ namespace DoorToHeaven.Maps
             offCampaignPlan.ashrak = offCampaignAshrak && CampaignAshrak.CanCome(offCampaignPlan);
             offCampaignPlan.condition = MissionConditionRules.IsPossible(offCampaignPlan, offCampaignCondition) ? offCampaignCondition : MissionCondition.None;
             offCampaignPlan.cannons = CannonRules.IsPossible(offCampaignPlan) ? offCampaignCannons : 0;
+            offCampaignPlan.rings = offCampaignRings && RingPadRules.IsPossible(offCampaignPlan);
             offCampaignPlan.securityPost = type == MissionType.BaseDefense; // étape 72 : l'iris peut être essayé sans campagne
             return offCampaignPlan;
         }
@@ -791,6 +796,40 @@ namespace DoorToHeaven.Maps
             LayerMask blockers = 1 << (obstacleLayer != 0 ? obstacleLayer : Mathf.Max(0, LayerMask.NameToLayer("Obstacle")));
             interactions.Register(new CannonInteraction(false, awareness, shots, mission, gridManager, blockers));
             interactions.Register(new CannonInteraction(true, awareness, shots, mission, gridManager, blockers));
+        }
+
+        /// <summary>Anneaux de transport de la mission (étape 97) ; null s'il n'y en a pas.</summary>
+        public TransportRings Rings { get; private set; }
+
+        /// <summary>Étape 97 : deux plateformes reliées. Leur place est choisie au démarrage, quand la grille connaît le terrain.</summary>
+        private void CreateRings()
+        {
+            if (!Plan.rings || interactions == null || Layout.DeploymentCells.Count == 0)
+            {
+                return;
+            }
+            var keepFree = new HashSet<Vector2Int>(Layout.DeploymentCells);
+            foreach ((Vector2Int cell, int _) in Layout.CacheSpots)
+            {
+                keepFree.Add(cell);
+            }
+            var enemies = new List<GridPosition>();
+            foreach (EnemyStart start in Layout.EnemyStarts)
+            {
+                enemies.Add(new GridPosition(start.X, start.Z));
+                keepFree.Add(new Vector2Int(start.X, start.Z));
+            }
+            Vector2 arrival = Vector2.zero;
+            foreach (Vector2Int cell in Layout.DeploymentCells)
+            {
+                arrival += cell;
+            }
+            arrival /= Layout.DeploymentCells.Count;
+            Vector2 site = Layout.Site != SiteKind.None ? Layout.SiteArea.center : new Vector2(Layout.Width / 2f, Layout.Depth / 2f);
+            Rings = new GameObject("TransportRingPads").AddComponent<TransportRings>();
+            Rings.Initialize(Plan.seed, gridManager, turnManager, enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>(), arrival, site,
+                position => keepFree.Contains(new Vector2Int(position.X, position.Z)), enemies);
+            interactions.Register(Rings);
         }
 
         /// <summary>Groupe qui garde le site : son premier membre est son chef (EnemyForceTable, « le chef d'abord »).</summary>

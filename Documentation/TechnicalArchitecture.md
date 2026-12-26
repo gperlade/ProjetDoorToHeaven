@@ -1373,6 +1373,16 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **Fiche** : `SoldierSheetHud.Treatment` crée le bouton à la première ouverture.
 - **Tests** : `TraumaTests` (EditMode), `TraumaPlayModeTests` (mode Play).
 
+### Étape 97 : anneaux de transport
+
+- **`Maps/RingPadRules`** (logique pure) : `Draw` (d'après la graine), `TryChoose` (deux centres : neuf cases plates, sans mur ni toit, accessibles à pied), `GetDestination`.
+- **`Maps/TransportRings`** : créé par `MissionMapBuilder.CreateRings`, il choisit ses places dans `Start`, quand la grille a lu le terrain ; la génération de la carte ne change pas. C'est aussi une `IMissionInteraction` (priorité 90).
+- **`Unit.Transport`** : libère toutes les cases avant d'occuper les nouvelles, pour que des personnages puissent prendre la place les uns des autres.
+- **`TransportRingsView`** : la vue des renforts sert aussi aux plateformes (`CreateTwin`, `ShowPad`, `PlayTransport`). **`UI/RingPadLabels`** : le texte au-dessus.
+- **Sauvegarde en mission** : `MissionSnapshot.rings` (places et tour où ils seront prêts). Une photo d'avant l'étape 97 n'en contient pas.
+- **Essai hors campagne** : `Off Campaign Rings` de `MissionMapBuilder`.
+- **Tests** : `RingPadTests` (EditMode), `RingPadPlayModeTests` (mode Play).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

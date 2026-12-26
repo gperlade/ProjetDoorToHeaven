@@ -48,6 +48,7 @@ namespace DoorToHeaven.Campaign
         public GliderSnapshot glider = new GliderSnapshot();
         public List<CacheSnapshot> caches = new List<CacheSnapshot>();
         public List<DeviceSnapshot> devices = new List<DeviceSnapshot>();
+        public RingSnapshot rings = new RingSnapshot();
 
         /// <summary>Décor détruit et portes ouvertes, repérés par leur position (en centimètres).</summary>
         public List<Vector3Int> destroyedCovers = new List<Vector3Int>();
@@ -246,6 +247,16 @@ namespace DoorToHeaven.Campaign
         public int power;
         public int lastTurn;
         public string owner = string.Empty;
+    }
+
+    /// <summary>Anneaux de transport de la carte (TransportRings, étape 97).</summary>
+    [Serializable]
+    public sealed class RingSnapshot
+    {
+        public bool placed;
+        public SavedCell first;
+        public SavedCell second;
+        public int readyTurn;
     }
 
     /// <summary>Planeur de la mort (GliderController, étape 68). random à 0 : non enregistré.</summary>

@@ -101,6 +101,9 @@ namespace DoorToHeaven.UI
             Mission("mission.cannon", "CANON DE DÉFENSE",
                 "Fixé au sol, il tire une fois par tour, puis surveille. Le Scientifique peut le pirater à 8 cases ({Tactical/Interact}), ou à coup sûr au "
                 + "contact : il tire alors pour vous. Un autre soldat, au contact, peut le mettre hors service."),
+            Mission("mission.ringpads", "ANNEAUX DE TRANSPORT",
+                "Deux plateformes dorées sont reliées. Un soldat posté sur l'une les active ({Tactical/Interact}, 1 point d'action) : tous ceux qui s'y "
+                + "trouvent, amis ou ennemis, changent de place avec ceux de l'autre. Elles se rechargent ensuite pendant deux tours."),
             Mission("mission.replicators", "RÉPLICATEURS",
                 "Lances et zat'nik'tels ne leur font rien : passez à l'arme de poing ({Tactical/SwapWeapon}). Détruire un petit Réplicateur d'un tir "
                 + "rend le point d'action. Leur Mère en fabrique d'autres : c'est elle qu'il faut trouver."),

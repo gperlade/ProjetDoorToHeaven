@@ -72,6 +72,7 @@ namespace DoorToHeaven.UI
             Watch("mission.rings", () => IsPlaying && reinforcements != null && reinforcements.IsIncoming && !reinforcements.UsesGate && !reinforcements.UsesSpawner);
             Watch("mission.ashrak", () => IsPlaying && isHunted);
             Watch("mission.cannon", () => IsPlaying && visibleCannon);
+            Watch("mission.ringpads", () => IsPlaying && turns.TurnNumber > 1 && map != null && map.Rings != null && map.Rings.IsSet);
             Watch("mission.replicators", () => IsPlaying && visibleSwarm);
             Watch("mission.leave", () => IsPlaying && Objective != null && Objective.ShouldLeave && HasGate);
             Watch("mission.cover", () => IsPlaying && (turns.TurnNumber > 1 || HasSpentPoints()));

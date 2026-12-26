@@ -64,6 +64,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Canons de défense goa'uld (étape 94, CannonRules) : chacun remplace un garde.</summary>
         public int cannons;
 
+        /// <summary>Anneaux de transport sur la carte (étape 97, RingPadRules).</summary>
+        public bool rings;
+
         // Étape 52 : effets de la difficulté de la campagne sur les ennemis (0 : aucun).
         public int enemyAimBonus;
         public int enemyHealthBonus;
@@ -128,6 +131,7 @@ namespace DoorToHeaven.Campaign
             {
                 plan.condition = MissionConditionRules.Draw(plan, settings.ConditionChance); // étape 93, jamais à la première mission
                 plan.cannons = CannonRules.Draw(plan, settings.CannonChance); // étape 94
+                plan.rings = RingPadRules.Draw(plan, settings.RingChance); // étape 97
             }
             return plan;
         }

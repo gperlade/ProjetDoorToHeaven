@@ -291,6 +291,10 @@ namespace DoorToHeaven.Campaign
                 saved.glider = glider.Capture();
             }
             FieldDevices.Active?.Capture(saved.devices);
+            if (map != null && map.Rings != null)
+            {
+                saved.rings = map.Rings.Capture(); // étape 97
+            }
             foreach (KeyValuePair<Vector3Int, DestructibleCover> cover in covers)
             {
                 if (cover.Value == null)
@@ -406,6 +410,7 @@ namespace DoorToHeaven.Campaign
                     ghosts.RestoreState(units[i], saved.units[i]);
                 }
             }
+            map?.Rings?.RestoreState(saved.rings); // étape 97
             FieldDevices.Active?.RestoreState(saved.devices); // les personnages sont en place : le leurre ressemble à son soldat
             if (shots != null)
             {

@@ -520,6 +520,12 @@ namespace DoorToHeaven.Campaign
 
         public int CannonChance => cannonChance;
 
+        [Header("Anneaux de transport sur la carte (étape 97)")]
+        [Tooltip("Chances sur 100 que la carte ait deux plateformes d'anneaux, à partir du niveau de menace 2 (le double à bord d'un vaisseau). 0 : jamais.")]
+        [SerializeField, Range(0, 100)] private int ringChance = 30;
+
+        public int RingChance => ringChance;
+
         [Header("Gène des Anciens (étape 91) : quelques soldats ont un pouvoir à éveiller")]
         [Tooltip("Pouvoirs proposés à un porteur (Assets/Data/Skills/Skill_Ancient…). Vide : personne ne porte le gène.")]
         [SerializeField] private SkillData[] ancientPowers = Array.Empty<SkillData>();

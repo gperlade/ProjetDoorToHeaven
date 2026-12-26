@@ -1,5 +1,6 @@
 using System;
 using DoorToHeaven.Grid;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace DoorToHeaven.Units
@@ -145,6 +146,24 @@ namespace DoorToHeaven.Units
             first.transform.position = grid.GridToWorld(secondCell);
             second.transform.position = grid.GridToWorld(firstCell);
             return true;
+        }
+
+        /// <summary>
+        /// Anneaux de transport (étape 97) : déplace d'un coup plusieurs personnages, qui peuvent prendre la place les uns des autres.
+        /// Toutes les cases d'arrivée doivent être libres ou occupées par un personnage du groupe.
+        /// </summary>
+        public static void Transport(IReadOnlyList<Unit> units, Func<GridPosition, GridPosition> getDestination)
+        {
+            foreach (Unit unit in units)
+            {
+                unit.Grid.ClearOccupant(unit.GridPosition, unit);
+            }
+            foreach (Unit unit in units)
+            {
+                unit.GridPosition = getDestination(unit.GridPosition);
+                unit.Grid.SetOccupant(unit.GridPosition, unit);
+                unit.transform.position = unit.Grid.GridToWorld(unit.GridPosition);
+            }
         }
 
         /// <summary>

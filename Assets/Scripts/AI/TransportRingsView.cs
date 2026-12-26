@@ -27,6 +27,7 @@ namespace DoorToHeaven.AI
         private readonly LineRenderer[] rings = new LineRenderer[RingCount];
         private Light flash;
         private bool markerVisible;
+        private bool isPad;
 
         /// <summary>Réglage appliqué par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(Material material)
@@ -65,7 +66,55 @@ namespace DoorToHeaven.AI
             yield return null;
         }
 
-        /// <summary>Cache tout.</summary>
+        /// <summary>Étape 97 : une autre vue, avec les mêmes anneaux, pour une plateforme de la carte.</summary>
+        public TransportRingsView CreateTwin(string viewName)
+        {
+            var twin = new GameObject(viewName).AddComponent<TransportRingsView>();
+            twin.ringMaterial = ringMaterial != null ? new Material(ringMaterial) : null;
+            return twin;
+        }
+
+        /// <summary>Plateforme au repos : des cercles fixes, dessinés au sol, tant que la mission dure.</summary>
+        public void ShowPad(Vector3 center)
+        {
+            EnsureParts();
+            transform.position = center;
+            isPad = true;
+            Hide();
+        }
+
+        /// <summary>Couleur de la plateforme : dorée, ou éteinte pendant que ses cristaux se rechargent.</summary>
+        public void SetPadColor(Color color)
+        {
+            if (ringMaterial != null)
+            {
+                ringMaterial.color = color;
+            }
+        }
+
+        /// <summary>Un éclair, puis les anneaux redescendent : le transport vient d'avoir lieu.</summary>
+        public void PlayTransport()
+        {
+            StopAllCoroutines();
+            for (int i = 0; i < RingCount; i++)
+            {
+                rings[i].gameObject.SetActive(true);
+            }
+            SetHeight(1f);
+            StartCoroutine(FlashThenLower());
+        }
+
+        private void ApplyPad()
+        {
+            float[] scales = { 1f, 0.8f, 0.3f };
+            for (int i = 0; i < scales.Length; i++)
+            {
+                rings[i].gameObject.SetActive(true);
+                Place(rings[i], 0.06f, scales[i], i == 0 ? 0.12f : 0.05f);
+            }
+        }
+
+        /// <summary>Cache tout ; une plateforme garde ses cercles au sol.</summary>
         public void Hide()
         {
             markerVisible = false;
@@ -79,6 +128,10 @@ namespace DoorToHeaven.AI
             if (flash != null)
             {
                 flash.enabled = false;
+            }
+            if (isPad)
+            {
+                ApplyPad();
             }
         }
 

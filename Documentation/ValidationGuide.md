@@ -54,6 +54,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **94** | N'importe laquelle sauf Défense, « Off Campaign Cannons » : 1 ; un Scientifique dans l'équipe | un canon doré à cristal rouge près du site. Scientifique à 8 cases ou moins, en vue : touche 0, « PIRATER LE CANON (65 %) », toujours réussi au contact ; un autre soldat au contact : « SABOTER LE CANON ». Piraté, son cristal est bleu et il tire à la fin de votre tour. Remettre 0 ensuite |
 | **83** | À la base, bouton ALLIANCES, puis une mission de campagne | bouton violet « +5 POINTS (TEST) » sous chaque peuple : l'annonce du palier. À 10 points chez les Tok'ra et les Jaffas libres, partir en mission : un guerrier jaffa en plus dans l'équipe, et des silhouettes grises à l'emplacement des gardes du site. À 18 points chez les Asgard : laisser un soldat à terre jusqu'au bout du compte à rebours |
 | **78** | La même, soldat dans un bâtiment | tourner la caméra : les murs de votre côté s'abaissent, les autres se relèvent |
+| **97** | N'importe laquelle sauf Défense, « Off Campaign Rings » coché | deux cercles dorés au sol, avec le mot ANNEAUX. Poster un soldat sur l'un, un second à côté de lui, touche 0 : les deux changent de plateforme, avec tout ennemi qui se trouve sur l'autre. Il faut ensuite deux tours avant de recommencer. Décocher ensuite |
 
 ## 3. Événements à faire venir plus vite
 
@@ -76,6 +77,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **94** Canon de défense | CampaignSettings : Cannon Chance | 100 | à partir du niveau de menace 3, chaque mission ordinaire a un canon (deux à partir du niveau 6) |
 | **74** Pistes | Trail Chance / Trail Days | 100 / 0 et 0 | gagner sur G3X-219 (ni l'histoire, ni TEST) donne un indice |
 | **96** Séquelles | CampaignSettings : Trauma Downed Chance et Trauma Wounded Chance | 100 | un soldat blessé garde une séquelle, écrite dans le rapport. Sa fiche a un bouton SOIGNER LA SÉQUELLE (10 000 $, 6 jours dans un lit) ; ensuite il est « Endurci » |
+| **97** Anneaux de transport | CampaignSettings : Ring Chance | 100 | à partir du niveau de menace 2, chaque mission ordinaire a ses deux plateformes |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 
@@ -120,6 +122,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | Condition Chance | 50 |
 | Cannon Chance | 35 |
 | Trauma Downed Chance / Trauma Wounded Chance | 35 / 12 |
+| Ring Chance | 30 |
 
 ## Si quelque chose ne va pas
 

@@ -75,6 +75,8 @@ namespace DoorToHeaven.UI
             Mission("mission.rings", "RENFORTS",
                 "Les anneaux s'allument : des ennemis arriveront là à la fin de ce tour. Écartez-vous, et gardez des soldats en vigilance "
                 + "({Tactical/Overwatch}) de ce côté."),
+            Mission("mission.glider", "PLANEUR DE LA MORT",
+                "La zone rouge sera mitraillée à la fin de ce tour : sortez-en, ou entrez dans un bâtiment. Les couvertures touchées seront détruites."),
             Mission("mission.downed", "SOLDAT À TERRE",
                 "Il mourra dans quelques tours si personne ne l'aide. Un soldat placé à côté peut le stabiliser ({Tactical/Stabilize}), "
                 + "ou le porter jusqu'à la porte ({Tactical/Interact})."),

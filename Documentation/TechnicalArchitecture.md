@@ -1071,6 +1071,18 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Où les effets sont lus : `MissionPlanner.CreateCampaignPlan` (ennemis), `CampaignFunding.ApplyMonth`, `CampaignStory.Progress`, `CampaignMedical.GetHealingSpeed`, `CampaignDiscovery.GetHoursPerAddress`, `CampaignProbe.Check`, `CampaignTrade.IsOpen`, `CampaignExpedition.GetRisk`.
 - **Ajouter une opération** : une ligne de plus dans la liste « Enemy Operations » de `CampaignSettings`, avec un identifiant nouveau. Son texte d'effet est écrit d'après les chiffres.
 
+### Étape 68 : planeur de la mort
+
+| Fichier | Rôle |
+|---|---|
+| `AI/GliderRules.cs` | Réglages (`GliderSettings`, dans `EnemyForceData`) et règles pures testées : missions concernées, bande choisie, cases exposées, carré de chaque tir |
+| `AI/GliderController.cs` | Sur « EnemyForces » : annonce, passage, sauvegarde. Joué par `EnemyTurnController` après les renforts |
+| `AI/GliderView.cs` | Image : zone rouge (`CellAreaMesh`), planeur provisoire, tirs |
+
+- Le calendrier est celui des renforts (`ReinforcementSchedule`), avec `Postpone()` quand personne n'est à découvert.
+- Les dégâts passent par `GrenadeThrower.Strafe` : mêmes règles qu'une explosion (couvertures détruites, bouclier, armure), mais seulement sur les personnages choisis.
+- La bande, le calendrier et l'état du tirage sont dans `MissionSnapshot.glider` : recharger une sauvegarde ne change pas la zone.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

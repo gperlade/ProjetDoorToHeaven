@@ -240,8 +240,19 @@ namespace DoorToHeaven.Combat
             }
         }
 
+        /// <summary>
+        /// Tir d'un planeur (étape 68) : explosion au sol qui ne blesse que les personnages choisis par isHit, et détruit les couvertures.
+        /// </summary>
+        public void Strafe(GridPosition center, int damage, int radius, Predicate<Unit> isHit)
+        {
+            if (gridManager != null && gridManager.Grid != null && gridManager.Grid.IsInside(center))
+            {
+                Explode(null, center, gridManager.Grid.GridToWorld(center), damage, radius, isHit: isHit);
+            }
+        }
+
         private void Explode(Unit thrower, GridPosition target, Vector3 impact, int damage, int radius, bool stuns = false, bool destroysCovers = true,
-            UnitTeam? victimTeam = null)
+            UnitTeam? victimTeam = null, Predicate<Unit> isHit = null)
         {
             // 1. Rochers, caisses et murets : retirés de la scène, puis leurs cases relues (couvertures et passages à jour).
             var covers = new List<DestructibleCover>();
@@ -268,6 +279,10 @@ namespace DoorToHeaven.Combat
             if (victimTeam.HasValue)
             {
                 victims.RemoveAll(victim => victim.Team != victimTeam.Value);
+            }
+            if (isHit != null)
+            {
+                victims.RemoveAll(victim => !isHit(victim));
             }
             // L'armure encaisse d'abord ; une grenade est destructrice d'armure (1 dégât absorbé = 1 point détruit).
             var healthDamages = new List<int>(victims.Count);

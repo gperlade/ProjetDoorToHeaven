@@ -22,6 +22,7 @@ namespace DoorToHeaven.UI
         private EnemyAwareness awareness;
         private EnemyAlertReaction reaction;
         private ReinforcementController reinforcements;
+        private GliderController glider;
         private ExtractionController extraction;
 
         private int visibleEnemies;
@@ -40,6 +41,7 @@ namespace DoorToHeaven.UI
             awareness = FindAnyObjectByType<EnemyAwareness>();
             reaction = FindAnyObjectByType<EnemyAlertReaction>();
             reinforcements = FindAnyObjectByType<ReinforcementController>();
+            glider = FindAnyObjectByType<GliderController>();
             extraction = FindAnyObjectByType<ExtractionController>();
             if (turns == null || selection == null || mission == null || awareness == null)
             {
@@ -50,6 +52,7 @@ namespace DoorToHeaven.UI
 
             // Les plus urgents d'abord : une seule fenêtre à la fois.
             Watch("mission.deploy", () => turns.IsDeployment);
+            Watch("mission.glider", () => IsPlaying && glider != null && glider.IsIncoming);
             Watch("mission.downed", () => IsPlaying && HasDownedSoldier());
             Watch("mission.morale", () => IsPlaying && (HasShaken(awareness.Soldiers) || HasShaken(awareness.Enemies)));
             Watch("mission.retreat", () => IsPlaying && IsLosing());

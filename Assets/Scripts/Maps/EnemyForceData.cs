@@ -31,6 +31,11 @@ namespace DoorToHeaven.Maps
 
         [SerializeField] private Group[] groups = Array.Empty<Group>();
 
+        [Header("Planeur de la mort (étape 68)")]
+        [SerializeField] private DoorToHeaven.AI.GliderSettings glider = new DoorToHeaven.AI.GliderSettings();
+
+        public DoorToHeaven.AI.GliderSettings Glider => glider;
+
         public IReadOnlyList<Group> Groups => groups;
 
         /// <summary>Réglages appliqués par les outils d'éditeur.</summary>

@@ -276,6 +276,12 @@ namespace DoorToHeaven.AI
             return ReinforcementStep.Announce;
         }
 
+        /// <summary>L'annonce n'a pas eu lieu (planeur sans cible, étape 68) : on réessaie à la phase suivante.</summary>
+        public void Postpone()
+        {
+            IsIncoming = false;
+        }
+
         /// <summary>La vague annoncée ne peut pas arriver (aucune place pour les anneaux) : elle est annulée.</summary>
         public void Cancel()
         {

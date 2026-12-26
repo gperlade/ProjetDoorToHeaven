@@ -278,12 +278,26 @@ namespace DoorToHeaven.Maps
                 enemy.SetActive(true);
             }
             CreateReserves(staging.transform, squadSize);
+            PrepareGlider();
             Destroy(staging);
             PreparePatrols();
 
             Debug.Log(LogPrefix + (UsesTestMap ? $"Carte de test « {(testMap != null ? testMap.name : "?")} »"
                 : $"Carte générée (graine {Seed}, {MissionTypeRules.GetName(Plan.type)}, {DescribeEnvironment()}, site : {SiteKindNames.Get(Layout.Site)}, menace {EnemyForceRules.ClampLevel(Plan.threatLevel)})")
                 + $" : {Layout.Width} × {Layout.Depth} cases, {soldiers.Count} soldats, {Layout.EnemyStarts.Count} ennemis.", this);
+        }
+
+        /// <summary>Étape 68 : planeur de la mort, dans certaines missions selon la graine et le niveau de menace.</summary>
+        private void PrepareGlider()
+        {
+            EnemyAwareness awareness = enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>();
+            if (UsesTestMap || awareness == null || !awareness.TryGetComponent(out GliderController glider))
+            {
+                return;
+            }
+            GliderSettings settings = enemyForces != null ? enemyForces.Glider : new GliderSettings();
+            glider.SetPasses(GliderRules.GetPassCount(settings, Plan.type, Plan.threatLevel, Seed), GliderRules.GetDamage(settings, Plan.threatLevel),
+                settings.restTurns, unchecked(Seed * 71 + 307), explosives);
         }
 
         /// <summary>Étape 41 : trajets des patrouilles tirés d'après la graine, loin de la zone d'arrivée.</summary>

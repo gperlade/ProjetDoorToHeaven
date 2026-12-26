@@ -50,6 +50,7 @@ namespace DoorToHeaven.Campaign
         private EnemyAwareness awareness;
         private EnemyPatrolController patrols;
         private ReinforcementController reinforcements;
+        private GliderController glider;
         private EnemyTurnController enemyTurn;
         private ShotController shots;
         private MeleeController melee;
@@ -111,6 +112,7 @@ namespace DoorToHeaven.Campaign
             awareness = FindAnyObjectByType<EnemyAwareness>();
             patrols = FindAnyObjectByType<EnemyPatrolController>();
             reinforcements = FindAnyObjectByType<ReinforcementController>();
+            glider = FindAnyObjectByType<GliderController>();
             enemyTurn = FindAnyObjectByType<EnemyTurnController>();
             shots = FindAnyObjectByType<ShotController>();
             melee = FindAnyObjectByType<MeleeController>();
@@ -280,6 +282,10 @@ namespace DoorToHeaven.Campaign
             {
                 saved.reinforcements = reinforcements.Capture();
             }
+            if (glider != null)
+            {
+                saved.glider = glider.Capture();
+            }
             foreach (KeyValuePair<Vector3Int, DestructibleCover> cover in covers)
             {
                 if (cover.Value == null)
@@ -368,6 +374,7 @@ namespace DoorToHeaven.Campaign
                 extraction.RestoreOpenGate();
             }
             reinforcements?.RestoreState(saved.reinforcements);
+            glider?.RestoreState(saved.glider);
 
             // Toutes les cases de départ sont libérées d'abord : un soldat peut se trouver sur l'ancienne case d'un autre.
             foreach (Unit unit in units)

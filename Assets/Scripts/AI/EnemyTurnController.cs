@@ -74,6 +74,7 @@ namespace DoorToHeaven.AI
         private EnemyAwareness awareness;
         private EnemySkillController enemySkills;
         private ReinforcementController reinforcements;
+        private GliderController glider;
         // Ordre de jeu : les officiers d'abord, pour que leur désignation profite aux autres.
         private readonly List<Unit> turnOrder = new List<Unit>();
         private int alliesStillToPlay;
@@ -149,6 +150,7 @@ namespace DoorToHeaven.AI
         {
             awareness = GetComponent<EnemyAwareness>();
             patrols = GetComponent<EnemyPatrolController>(); // facultatif : sans lui, personne ne patrouille
+            glider = GetComponent<GliderController>(); // étape 68 (facultatif)
             reinforcements = GetComponent<ReinforcementController>(); // facultatif : sans lui, pas de renforts par les anneaux
             enemySkills = GetComponent<EnemySkillController>(); // facultatif : sans lui, pas de compétence
             if (behavior == null)
@@ -221,6 +223,15 @@ namespace DoorToHeaven.AI
             if (reinforcements != null)
             {
                 yield return reinforcements.PlayPhaseStart(this);
+                if (!IsEnemyPhase)
+                {
+                    yield break;
+                }
+            }
+            // Étape 68 : planeur de la mort (bande marquée, ou passage).
+            if (glider != null)
+            {
+                yield return glider.PlayPhaseStart(behavior);
                 if (!IsEnemyPhase)
                 {
                     yield break;

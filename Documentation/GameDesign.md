@@ -1580,7 +1580,7 @@ Le robot de test a joué des campagnes entières, jusqu'à la fin. Il joue moins
 
 Le jeu a maintenant beaucoup de règles. Comme dans XCOM, il explique chaque situation **la première fois qu'elle se présente**, puis n'en parle plus.
 
-- **En mission** : une petite carte à droite, sous l'objectif. Elle ne bloque pas le combat. 16 conseils : déploiement, déplacements, couvertures, effet de surprise, tir, grenades, vigilance, compétences, chargeur vide, objectif, défense, renforts, soldat à terre, moral, retour par la porte, repli.
+- **En mission** : une petite carte à droite, sous l'objectif. Elle ne bloque pas le combat. 17 conseils : déploiement, déplacements, couvertures, effet de surprise, tir, grenades, vigilance, compétences, chargeur vide, objectif, défense, renforts, planeur, soldat à terre, moral, retour par la porte, repli.
 - **À la base** : une fenêtre au centre, qui arrête le temps pendant la lecture. 17 conseils : accueil, chaque fenêtre à sa première ouverture (construire, personnel, porte, équipe, recherche, atelier, comptoir, expéditions), puis premier blessé, première promotion, premier soldat capturé, première opération ennemie, premier binôme, budget négatif, invasion à moitié prête, sauvegarde.
 - **COMPRIS** ferme le conseil, qui ne revient plus, même dans une autre campagne. **NE PLUS EN MONTRER** les coupe tous. Au moins 3 secondes séparent deux conseils ; les plus urgents passent d'abord.
 - **OPTIONS, onglet JEU** : « Conseils » Oui / Non. **Onglet AIDE** : tous les conseils à relire à tout moment, depuis le menu principal ou le menu pause ; **LES REVOIR EN JEU** les fait réapparaître.
@@ -1708,3 +1708,19 @@ L'ennemi n'attend pas : comme les événements sombres de XCOM 2, Montu prépare
 
 - **Où le voir** : fenêtre de la nouvelle, première ligne de CHANTIERS, étiquette « OPÉRATION ENNEMIE » dans la fenêtre de la porte, rapport de mission, bilan mensuel. Un conseil l'explique la première fois.
 - Réglages : `CampaignSettings`, rubrique « Opérations ennemies » (liste, textes et chiffres modifiables). Essai rapide : « Operation First Day » à 1 et 1.
+
+## Planeur de la mort (étape 68, mis en place le 2026-12-26 ; à valider)
+
+Un planeur goa'uld patrouille au-dessus de certaines missions. Il oblige l'escouade à bouger, au lieu de tenir une bonne position jusqu'à la fin.
+
+- **Quand** : à partir du **niveau de menace 3**, dans environ **30 %** des missions. Jamais pendant une défense de village ni une attaque de la base. Il ne vient qu'une fois l'alerte donnée : une approche discrète l'évite.
+- **Déroulement** :
+  1. au début du tour ennemi, une **bande rouge de 12 × 3 cases** est marquée là où elle touche le plus de soldats ;
+  2. le joueur a tout son tour pour en sortir ;
+  3. au tour ennemi suivant, le planeur la mitraille.
+- **Effet** : 3 dégâts à chaque soldat resté dans la bande (4 à partir du niveau de menace 6), et les couvertures touchées sont détruites. Le planeur épargne ses propres troupes.
+- **S'abriter** : les bâtiments protègent, dedans comme sur le toit. Si aucun soldat n'est à découvert, le planeur attend.
+- **Rythme** : 3 passages au plus, avec 2 tours de répit entre deux passages. On ne peut pas l'abattre.
+- **Où le voir** : annonce au centre de l'écran, zone rouge au sol, avertissement sous l'objectif. Un conseil l'explique la première fois.
+- Le modèle du planeur est provisoire (formes simples), à remplacer par un vrai modèle 3D.
+- Réglages : `Assets/Data/Enemies/EnemyForces.asset`, rubrique « Glider ». Essai rapide : « Chance » à 100 et « Min Level » à 1.

@@ -32,12 +32,14 @@ namespace DoorToHeaven.UI
         [SerializeField, Min(0f)] private float screenMargin = 70f;
 
         /// <summary>Rappel pendant le tour d'avertissement des anneaux de transport (étape 43).</summary>
+        public const string GliderText = "<color=#FF6A55><b>Planeur en approche : quittez la zone rouge avant la fin de ce tour</b></color>"; // étape 68
         public const string ReinforcementsText = "<color=#FF6A55><b>Anneaux allumés : renforts à la fin de ce tour</b></color>";
         /// <summary>Même rappel dans la base attaquée (étape 56) : les chevrons sont allumés.</summary>
         public const string GateIntrusionText = "<color=#FF6A55><b>La porte s'active : intrusion à la fin de ce tour</b></color>";
 
         private MissionObjective objective;
         private ReinforcementController reinforcements;
+        private GliderController glider;
         private Camera mainCamera;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
@@ -91,6 +93,11 @@ namespace DoorToHeaven.UI
             }
             objective = map != null ? map.Objective : null;
             reinforcements = FindAnyObjectByType<ReinforcementController>();
+            glider = FindAnyObjectByType<GliderController>();
+            if (glider != null)
+            {
+                glider.Announced += OnGliderAnnounced;
+            }
             if (objective != null)
             {
                 objective.Changed += Refresh;
@@ -108,6 +115,10 @@ namespace DoorToHeaven.UI
 
         private void OnDestroy()
         {
+            if (glider != null)
+            {
+                glider.Announced -= OnGliderAnnounced;
+            }
             if (objective != null)
             {
                 objective.Changed -= Refresh;
@@ -123,6 +134,8 @@ namespace DoorToHeaven.UI
         }
 
         private void OnPhaseChanged(TurnPhase phase) => Refresh();
+
+        private void OnGliderAnnounced(bool isWarning) => Refresh();
 
         private void Refresh()
         {
@@ -143,6 +156,7 @@ namespace DoorToHeaven.UI
             {
                 warning = "\n" + DefenseRules.FormatWaves(reinforcements.WavesLeft) + warning; // étape 49
             }
+            warning += glider != null && glider.IsIncoming ? "\n" + GliderText : string.Empty;
             bodyLabel.text = text + warning + (turns.Length > 0 ? "\n" + turns : string.Empty) + (gate.Length > 0 ? "\n" + gate : string.Empty);
         }
 

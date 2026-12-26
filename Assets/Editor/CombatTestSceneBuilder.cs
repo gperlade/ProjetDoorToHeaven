@@ -426,6 +426,7 @@ namespace DoorToHeaven.EditorTools
             enemyForces.AddComponent<EnemyPatrolController>(); // étape 41 : trajets réglés au lancement par MissionMapBuilder
             enemyForces.AddComponent<EnemySkillController>().Configure(turnManager, sightBlockers); // étape 42 : compétences des ennemis
             enemyForces.AddComponent<ReinforcementController>().Configure(CreateTransportRings()); // étape 43 : renforts par les anneaux
+            enemyForces.AddComponent<GliderController>().Configure(CreateGliderView()); // étape 68 : planeur de la mort
             var enemyTurn = enemyForces.AddComponent<EnemyTurnController>();
             enemyTurn.Configure(turnManager, shots, gridManager, cameraController, sightBlockers, guardBehavior, reactionFire, grenadeThrower);
             // Groupe qui passe en alerte pendant le tour du joueur : déplacement gratuit vers une couverture.
@@ -1670,6 +1671,22 @@ namespace DoorToHeaven.EditorTools
         {
             var view = new GameObject("TransportRings").AddComponent<TransportRingsView>();
             view.Configure(GetOrCreateMaterial("M_TransportRings", FindShaderOrThrow("Universal Render Pipeline/Unlit"), new Color(1f, 0.82f, 0.45f)));
+            return view;
+        }
+
+        /// <summary>Planeur de la mort (étape 68) : zone rouge au sol, planeur provisoire et ses tirs.</summary>
+        private static GliderView CreateGliderView()
+        {
+            var glider = new GameObject("DeathGlider");
+            glider.AddComponent<MeshFilter>();
+            var zoneRenderer = glider.AddComponent<MeshRenderer>();
+            zoneRenderer.sharedMaterial = GetOrCreateTransparentUnlitMaterial("M_GliderZone", new Color(1f, 0.12f, 0.08f, 0.7f));
+            zoneRenderer.sortingOrder = 1; // par-dessus les cases bleues et jaunes du déplacement
+            zoneRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            zoneRenderer.receiveShadows = false;
+            var view = glider.AddComponent<GliderView>();
+            view.Configure(GetOrCreateMaterial("M_DeathGlider", FindShaderOrThrow("Universal Render Pipeline/Lit"), new Color(0.20f, 0.17f, 0.13f)),
+                GetOrCreateMaterial("M_GliderBolt", FindShaderOrThrow("Universal Render Pipeline/Unlit"), new Color(2.4f, 1.1f, 0.3f)));
             return view;
         }
 

@@ -31,6 +31,7 @@ namespace DoorToHeaven.UI
 
         private EnemySkillController enemySkills;
         private ReinforcementController reinforcements;
+        private GliderController glider;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(EnemyTurnController enemyTurnController, TurnManager turns, GameObject panelRoot, Text text,
@@ -52,6 +53,7 @@ namespace DoorToHeaven.UI
             }
             enemySkills = FindAnyObjectByType<EnemySkillController>(); // étape 42 (facultatif)
             reinforcements = FindAnyObjectByType<ReinforcementController>(); // étape 43 (facultatif)
+            glider = FindAnyObjectByType<GliderController>(); // étape 68 (facultatif)
             if (reactionFire == null)
             {
                 reactionFire = FindAnyObjectByType<ReactionFireController>();
@@ -86,6 +88,10 @@ namespace DoorToHeaven.UI
             if (reinforcements != null)
             {
                 reinforcements.Announced += OnReinforcementsAnnounced;
+            }
+            if (glider != null)
+            {
+                glider.Announced += OnGliderAnnounced;
             }
             if (reactionFire != null)
             {
@@ -122,6 +128,10 @@ namespace DoorToHeaven.UI
             if (reinforcements != null)
             {
                 reinforcements.Announced -= OnReinforcementsAnnounced;
+            }
+            if (glider != null)
+            {
+                glider.Announced -= OnGliderAnnounced;
             }
             if (reactionFire != null)
             {
@@ -274,6 +284,12 @@ namespace DoorToHeaven.UI
         /// <summary>Défense de la base (étape 56) : les chevrons s'allument, puis la vague passe la porte.</summary>
         public const string GateWarningText = "LA PORTE S'ACTIVE : intrusion au prochain tour, éloignez-vous de l'anneau";
         public const string GateArrivalText = "INTRUSION : ils passent la porte";
+
+        /// <summary>Planeur de la mort (étape 68) : bande marquée, puis passage.</summary>
+        public const string GliderWarningText = "PLANEUR DE LA MORT : il mitraillera la zone rouge au prochain tour";
+        public const string GliderStrikeText = "Le planeur ouvre le feu";
+
+        private void OnGliderAnnounced(bool isWarning) => Show(isWarning ? GliderWarningText : GliderStrikeText);
 
         private void OnReinforcementsAnnounced(bool isWarning)
         {

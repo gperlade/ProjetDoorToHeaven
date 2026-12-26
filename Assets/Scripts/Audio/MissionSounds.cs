@@ -35,6 +35,7 @@ namespace DoorToHeaven.Audio
         private ExtractionController extraction;
         private EnemyAwareness awareness;
         private ReinforcementController reinforcements;
+        private GliderController glider;
         private TurnManager turns;
         private MissionController mission;
         private GridManager gridManager;
@@ -56,6 +57,7 @@ namespace DoorToHeaven.Audio
             extraction = FindAnyObjectByType<ExtractionController>();
             awareness = FindAnyObjectByType<EnemyAwareness>();
             reinforcements = FindAnyObjectByType<ReinforcementController>();
+            glider = FindAnyObjectByType<GliderController>();
             turns = FindAnyObjectByType<TurnManager>();
             mission = FindAnyObjectByType<MissionController>();
             gridManager = FindAnyObjectByType<GridManager>();
@@ -107,6 +109,19 @@ namespace DoorToHeaven.Audio
             if (awareness != null)
             {
                 if (on) awareness.Alerted += OnAlerted; else awareness.Alerted -= OnAlerted;
+            }
+            if (glider != null)
+            {
+                if (on)
+                {
+                    glider.Announced += OnGlider;
+                    glider.ShotLanded += OnGliderShot;
+                }
+                else
+                {
+                    glider.Announced -= OnGlider;
+                    glider.ShotLanded -= OnGliderShot;
+                }
             }
             if (reinforcements != null)
             {
@@ -246,6 +261,10 @@ namespace DoorToHeaven.Audio
         private static void OnGateOpened() => SoundPlayer.Play(SoundId.GateOpen);
 
         private static void OnAlerted() => SoundPlayer.Play(SoundId.Alert);
+
+        private static void OnGlider(bool announced) => SoundPlayer.Play(announced ? SoundId.Reinforcements : SoundId.None);
+
+        private static void OnGliderShot(Vector3 position) => SoundPlayer.PlayAt(SoundId.StaffShot, position);
 
         private void OnReinforcements(bool announced)
         {

@@ -53,7 +53,10 @@ namespace DoorToHeaven.Campaign
         /// <summary>Un Ashrak est lancé à nos trousses (étape 89 ; chapter : ceux déjà vaincus).</summary>
         AshrakHunt = 24,
         /// <summary>Des porteurs du gène des Anciens sont connus (étape 91 ; chapter : 0 la première fois ; detail : leurs noms).</summary>
-        AncientGene = 25
+        AncientGene = 25,
+        /// <summary>Idées du laboratoire (étape 107 ; detail : le projet, puis ses effets ; chapter : jours pour en profiter).</summary>
+        Breakthrough = 26,
+        Inspiration = 27
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>

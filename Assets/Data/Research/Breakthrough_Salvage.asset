@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea7df3f611439894c86b586e3c767aad, type: 3}
+  m_Name: Breakthrough_Salvage
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.ResearchData
+  branch: 0
+  displayName: "Tri des \xE9paves"
+  description: "Un d\xE9tecteur r\xE9gl\xE9 sur le naquadah raffin\xE9 : plus rien n'est oubli\xE9 sur le terrain."
+  breakthrough: 1
+  cost: 20000
+  naquadah: 2
+  trinium: 0
+  days: 3
+  prerequisites:
+  - {fileID: 11400000, guid: 0dc9b28c3dd266b4f9c52a7245918717, type: 2}
+  sample: {fileID: 0}
+  requiredRank: 0
+  requiredEnemy: {fileID: 0}
+  requiredChapters: 0
+  effects:
+  - type: 5
+    value: 15
+  squadModifiers: []

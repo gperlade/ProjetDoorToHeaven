@@ -12,6 +12,9 @@ namespace DoorToHeaven.Campaign
         private const string MissingColor = "#FF7F6E";
         private const string DoneColor = "#8CFF8C";
 
+        /// <summary>Couleur d'une percée ou d'une inspiration.</summary>
+        private const string IdeaColor = "#7FD8E8";
+
         public static string GetBranchName(ResearchBranch branch)
         {
             return branch == ResearchBranch.Training ? "Entraînement" : "Recherche";
@@ -101,7 +104,7 @@ namespace DoorToHeaven.Campaign
                 {
                     foreach (ResearchData required in other.Prerequisites)
                     {
-                        if (required == project)
+                        if (required == project && !other.IsBreakthrough) // une percée est une surprise (étape 107)
                         {
                             names.Add(other.DisplayName);
                         }
@@ -126,8 +129,10 @@ namespace DoorToHeaven.Campaign
                 case ResearchCheck.EnemyNotDefeated:
                     return $"ennemi à vaincre : {project.RequiredEnemy.DisplayName}";
                 default:
+                    string mark = CampaignInsights.FormatMark(state, project); // étape 107
                     return CampaignResearch.IsPaid(state, project)
                         ? "commencé, en attente"
+                        : mark.Length > 0 ? $"<color={IdeaColor}>{mark}</color>"
                         : $"{CampaignMaterials.FormatPrice(project.Cost, project.Naquadah, project.Trinium)} — {project.Days} j";
             }
         }
@@ -141,7 +146,13 @@ namespace DoorToHeaven.Campaign
         /// <summary>Fiche complète d'un projet : description, effets, prix, durée et conditions (en rouge si elles manquent).</summary>
         public static string FormatDetails(CampaignState state, ResearchData project, TechnologyRules rules)
         {
-            var builder = new StringBuilder(project.Description);
+            var builder = new StringBuilder();
+            string mark = CampaignInsights.FormatMark(state, project); // étape 107
+            if (mark.Length > 0)
+            {
+                builder.Append($"<color={IdeaColor}><b>{mark}</b>{(project.IsBreakthrough ? string.Empty : " : la moitié du travail est déjà faite")}</color>\n");
+            }
+            builder.Append(project.Description);
             string effects = FormatEffects(project, rules);
             if (effects.Length > 0)
             {

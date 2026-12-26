@@ -131,6 +131,7 @@ namespace DoorToHeaven.Campaign
             state.hour = totalHours % BaseConstruction.HoursPerDay;
             // Après la date : une adresse trouvée est datée du jour où le calcul se termine.
             CampaignDiscovery.Progress(state, hours, discovery, discovered);
+            CampaignInsights.Progress(state, hours); // étape 107, avant la recherche : une idée neuve garde tout son temps
             CampaignResearch.Progress(state, hours, technology, finished);
             CampaignWorkshop.Progress(state, hours, technology, finished); // étape 47
             CampaignResearch.RefreshGenerators(state);

@@ -1454,6 +1454,14 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`Units/MalpView`** : corps de blocs provisoire (`BlockBodyView`).
 - **Tests** : `VehicleTests` (EditMode), `VehiclePlayModeTests` (mode Play).
 
+### Étape 107 : percées et inspirations
+
+- **`Campaign/CampaignInsights`** : logique pure (tirage à la fin d'une recherche, délais, travail offert, textes). État dans `CampaignState.insights`, règles dans `TechnologyRules.Insights`.
+- **`ResearchData.IsBreakthrough`** : projet caché (`ResearchCheck.Hidden`) tant qu'il n'est pas proposé. Le reste (prix, durée, effets) est celui d'une recherche ordinaire.
+- Une inspiration remplit d'avance la moitié de `ResearchProgress.points` au lancement : rien d'autre à changer dans l'avancement.
+- Le tirage vient d'une graine faite du jour, des missions et du projet : recharger ne change rien.
+- **Tests** : `InsightTests` (EditMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

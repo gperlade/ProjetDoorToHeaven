@@ -101,6 +101,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5bd394a9497533a4fb6ad5155526a9e3, type: 2}
   - {fileID: 11400000, guid: 94907b0910b706a47a7cf862142499eb, type: 2}
   - {fileID: 11400000, guid: 1d698a1eea83c0152bff3c3a6d383e44, type: 2}
+  - {fileID: 11400000, guid: 23248a6c5c8950111f7b3dab618fb7b5, type: 2}
+  - {fileID: 11400000, guid: 6ebc1b789171da3833f2a170d4ba0f82, type: 2}
+  - {fileID: 11400000, guid: d89a6a81b5f9910daf695cd9a88e2741, type: 2}
+  - {fileID: 11400000, guid: 9cfbb9800fa5adb966e0e3294e6b2b6e, type: 2}
+  - {fileID: 11400000, guid: b423997b89860fbfc47112b41b75a6c0, type: 2}
+  - {fileID: 11400000, guid: 21c01297af5c1543153a2e419d998430, type: 2}
+  - {fileID: 11400000, guid: fe062d5c96a784d88aa0ad94510513d7, type: 2}
+  - {fileID: 11400000, guid: 9c0edc33945ceb92eabe46c598e50a7e, type: 2}
   researcherClass: {fileID: 11400000, guid: 860ea5c8f6be59a49a6cadc3b585f56d, type: 2}
   researcherBonusPercent: 10
   maxResearchers: 5

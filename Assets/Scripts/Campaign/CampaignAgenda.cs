@@ -161,7 +161,13 @@ namespace DoorToHeaven.Campaign
         private static void AddRooms(CampaignState state, CampaignSettings settings, List<AgendaItem> result)
         {
             TechnologyRules technology = settings.TechnologyRules;
-            if (IsIdle(state, ResearchBranch.Laboratory, technology))
+            ResearchData breakthrough = CampaignInsights.GetBreakthrough(state, technology); // étape 107
+            if (breakthrough != null)
+            {
+                int left = state.insights.breakthroughHours;
+                result.Add(new AgendaItem(AgendaTarget.Laboratory, $"Percée : encore {CampaignMedical.FormatDuration(left)}", left <= UrgentHours));
+            }
+            else if (IsIdle(state, ResearchBranch.Laboratory, technology))
             {
                 result.Add(new AgendaItem(AgendaTarget.Laboratory, "Laboratoire sans recherche"));
             }

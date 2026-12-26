@@ -20,7 +20,7 @@ namespace DoorToHeaven.Campaign
         NotEnoughMaterials = 9,
         /// <summary>Un type d'ennemi à étudier n'a pas encore été vaincu (étape 47).</summary>
         EnemyNotDefeated = 10,
-        /// <summary>Projet de l'histoire pas encore révélé (étape 48) : il n'est pas affiché.</summary>
+        /// <summary>Projet de l'histoire pas encore révélé (étape 48), ou percée pas encore proposée (étape 107) : il n'est pas affiché.</summary>
         Hidden = 11
     }
 
@@ -169,7 +169,8 @@ namespace DoorToHeaven.Campaign
                 return -1;
             }
             ResearchProgress progress = FindProgress(state, project.Id);
-            int left = Math.Max(0, GetRequiredPoints(project) - (progress != null ? progress.points : 0));
+            int done = progress != null ? progress.points : CampaignInsights.IsInspired(state, project) ? GetRequiredPoints(project) / 2 : 0;
+            int left = Math.Max(0, GetRequiredPoints(project) - done);
             return (left + rate - 1) / rate;
         }
 
@@ -223,7 +224,7 @@ namespace DoorToHeaven.Campaign
             {
                 return ResearchCheck.Completed;
             }
-            if (state.storyChapter < project.RequiredChapters)
+            if (state.storyChapter < project.RequiredChapters || CampaignInsights.IsHidden(state, project))
             {
                 return ResearchCheck.Hidden;
             }
@@ -279,7 +280,7 @@ namespace DoorToHeaven.Campaign
                     CampaignArmory.AddStock(state, ArmoryCatalog.GetId(project.Sample), -1); // arme démontée pour l'étude
                 }
                 state.research ??= new List<ResearchProgress>();
-                state.research.Add(new ResearchProgress { id = project.Id });
+                state.research.Add(new ResearchProgress { id = project.Id, points = CampaignInsights.UseOnStart(state, project) }); // étape 107
             }
             SetActive(state, project.Branch, project.Id);
             return ResearchCheck.Ok;
@@ -319,6 +320,7 @@ namespace DoorToHeaven.Campaign
             SetActive(state, branch, string.Empty);
             RefreshBonuses(state, rules);
             finished?.Researched.Add(project);
+            CampaignInsights.OnCompleted(state, project, rules); // étape 107
         }
 
         // ------------------------------------------------------------------

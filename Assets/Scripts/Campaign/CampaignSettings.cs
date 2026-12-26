@@ -920,13 +920,22 @@ namespace DoorToHeaven.Campaign
 
         private TechnologyRules technologyRules;
 
+        [Header("Percées et inspirations du laboratoire (étape 107)")]
+        [Tooltip("Chances sur 100 qu'une recherche terminée ouvre une percée (petit projet provisoire). 0 : jamais.")]
+        [SerializeField, Range(0, 100)] private int breakthroughChance = 35;
+        [Tooltip("Chances sur 100 qu'elle inspire une autre recherche, alors deux fois moins longue. 0 : jamais.")]
+        [SerializeField, Range(0, 100)] private int inspirationChance = 40;
+        [Tooltip("Jours pour en profiter.")]
+        [SerializeField, Range(1, 60)] private int insightDays = 10;
+
         public ResearchData[] ResearchProjects => researchProjects;
 
         /// <summary>Règles de la recherche et de l'entraînement (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
         public TechnologyRules TechnologyRules => technologyRules ??= new TechnologyRules(researchProjects, FindRoom, GetClassId(researcherClass),
             researcherBonusPercent, maxResearchers, ProgressionRules, workshopRecipes, trainerClass != null ? GetClassId(trainerClass) : string.Empty)
         {
-            Alliances = alliances // étape 83 : leurs bonus permanents
+            Alliances = alliances, // étape 83 : leurs bonus permanents
+            Insights = new InsightRules { BreakthroughChance = breakthroughChance, InspirationChance = inspirationChance, Days = insightDays } // étape 107
         };
 
         /// <summary>Outils d'éditeur : projets de recherche et d'entraînement, classe qui aide le laboratoire.</summary>

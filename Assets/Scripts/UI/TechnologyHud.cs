@@ -211,17 +211,17 @@ namespace DoorToHeaven.UI
         // Affichage
         // ------------------------------------------------------------------
 
-        /// <summary>Projets de l'onglet : en cours, possibles, à débloquer, puis terminés (dans l'ordre des réglages à chaque fois).</summary>
+        /// <summary>Projets de l'onglet : en cours, percée et inspiration (étape 107), possibles, à débloquer, puis terminés (dans l'ordre des réglages à chaque fois).</summary>
         private void CollectShown()
         {
             shown.Clear();
             CampaignState state = CampaignSession.Current;
             TechnologyRules rules = settings.TechnologyRules;
-            for (int group = 0; group < 4; group++)
+            for (int group = 0; group < 5; group++)
             {
                 foreach (ResearchData project in rules.Projects)
                 {
-                    if (project.Branch == tab && GetGroup(CampaignResearch.Check(state, project, rules)) == group)
+                    if (project.Branch == tab && GetGroup(state, project, CampaignResearch.Check(state, project, rules)) == group)
                     {
                         shown.Add(project);
                     }
@@ -229,17 +229,21 @@ namespace DoorToHeaven.UI
             }
         }
 
-        private static int GetGroup(ResearchCheck check)
+        private static int GetGroup(CampaignState state, ResearchData project, ResearchCheck check)
         {
+            if (check != ResearchCheck.Hidden && CampaignInsights.FormatMark(state, project).Length > 0)
+            {
+                return 1;
+            }
             switch (check)
             {
                 case ResearchCheck.InProgress: return 0;
-                case ResearchCheck.Completed: return 3;
+                case ResearchCheck.Completed: return 4;
                 case ResearchCheck.Hidden: return -1; // projet de l'histoire, révélé plus tard (étape 48)
                 case ResearchCheck.MissingPrerequisite:
                 case ResearchCheck.RankTooLow:
-                case ResearchCheck.EnemyNotDefeated: return 2;
-                default: return 1;
+                case ResearchCheck.EnemyNotDefeated: return 3;
+                default: return 2;
             }
         }
 

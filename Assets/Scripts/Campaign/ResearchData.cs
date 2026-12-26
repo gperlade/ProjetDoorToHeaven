@@ -60,6 +60,9 @@ namespace DoorToHeaven.Campaign
         [SerializeField] private string displayName = "Recherche";
         [SerializeField, TextArea(2, 5)] private string description = string.Empty;
 
+        [Tooltip("Percée (étape 107) : proposée quelques jours après une autre recherche, puis perdue si elle n'est pas lancée.")]
+        [SerializeField] private bool breakthrough;
+
         [Header("Prix et durée")]
         [Tooltip("Prix en dollars, payé au lancement.")]
         [SerializeField, Min(0)] private long cost;
@@ -91,6 +94,7 @@ namespace DoorToHeaven.Campaign
         public string Id => name;
         public ResearchBranch Branch => branch;
         public string DisplayName => displayName;
+        public bool IsBreakthrough => breakthrough;
         public string Description => description;
         public long Cost => cost;
         public int Naquadah => naquadah;
@@ -123,6 +127,12 @@ namespace DoorToHeaven.Campaign
             requiredRank = Mathf.Clamp(rank, 0, 5);
             sample = studiedWeapon;
             prerequisites = required ?? Array.Empty<ResearchData>();
+        }
+
+        /// <summary>Outils d'éditeur et tests : ce projet est une percée.</summary>
+        public void SetBreakthrough(bool isBreakthrough)
+        {
+            breakthrough = isBreakthrough;
         }
 
         /// <summary>Outils d'éditeur et tests : ennemi à étudier.</summary>

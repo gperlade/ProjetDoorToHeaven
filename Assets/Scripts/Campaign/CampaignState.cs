@@ -335,6 +335,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Directive du mois (étape 98).</summary>
         public DirectiveState directives = new DirectiveState();
 
+        /// <summary>Percée et inspiration en cours (étape 107).</summary>
+        public InsightState insights = new InsightState();
+
         /// <summary>M.A.L.P. armé (étape 106).</summary>
         public VehicleState vehicle = new VehicleState();
 

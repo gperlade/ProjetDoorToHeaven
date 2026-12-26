@@ -2414,3 +2414,26 @@ L'équivalent des robots de XCOM (SHIV, SPARK) : le véhicule que la base envoie
 - **Apparence provisoire**, faite de blocs par le programme : six roues, un mât avec sa caméra, une tourelle.
 
 **Réglages** : `CampaignSettings.asset`, « M.A.L.P. armé » ; prix et durée dans `Recipe_Malp.asset`, points de vie dans `Class_Malp.asset`, arme dans `Weapon_Malp.asset`.
+
+## Percées et inspirations (étape 107, mis en place le 2026-12-26 ; à valider)
+
+Comme dans XCOM 2 : La Guerre des élus, une recherche terminée au laboratoire peut donner une idée.
+
+- **Percée** (35 % des cas) : une petite recherche inattendue, avec un bonus définitif. Elle est proposée **10 jours** ; si elle n'est pas lancée à temps, elle est perdue. Une fois lancée, elle reste, même mise de côté.
+- **Inspiration** (40 % des cas) : une autre recherche demandera **deux fois moins de temps**, si elle est lancée dans les 10 jours.
+- Jamais à la première recherche de la partie, jamais après une percée ou un programme d'entraînement. Une seule percée et une seule inspiration à la fois.
+- Une fenêtre l'annonce, la liste du laboratoire les met en haut, en bleu clair, et la liste À FAIRE rappelle la percée (en rouge les trois derniers jours).
+- Recharger une sauvegarde donne la même idée : le tirage dépend de la partie.
+
+| Percée | Après | Prix | Durée | Effet |
+|---|---|---|---|---|
+| Optiques de cristal | Étude du zat'nik'tel | 25 000 $ | 3 j | +3 de précision pour tous |
+| Balles de précision | Étude de la lance jaffa | 25 000 $ | 3 j | +5 % de critique pour tous |
+| Chargeurs allégés | Étude du trinium | 25 000 $, 4 trinium | 3 j | +1 tir par chargeur |
+| Pansements au tretonin | Médecine goa'uld | 20 000 $ | 3 j | un soldat à terre tient 1 tour de plus |
+| Sangles en trinium | Alliages de trinium | 35 000 $, 6 trinium | 4 j | +1 point de vie pour tous |
+| Tri des épaves | Étude du naquadah | 20 000 $, 2 naquadah | 3 j | +15 % de matériaux récupérés |
+| Triangulation stellaire | Dérive stellaire | 25 000 $ | 3 j | adresses trouvées 20 % plus vite |
+| Câbles supraconducteurs | Réacteur au naquadah | 30 000 $, 3 naquadah, 2 trinium | 4 j | +3 d'énergie par générateur |
+
+**Réglages** : `CampaignSettings.asset`, « Percées et inspirations du laboratoire ». Une percée est un fichier de recherche ordinaire (`Assets/Data/Research/Breakthrough_…`) dont la case `Breakthrough` est cochée.

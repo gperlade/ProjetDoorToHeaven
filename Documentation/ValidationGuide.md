@@ -87,6 +87,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **103** Guetteur sur un toit | Lookout Chance | 100 | mission dans un village ou un avant-poste à partir du niveau de menace 2 : un garde est debout sur un toit plat |
 | **105** Évacuation d'un village | Evacuation Chance ; First Distress Days | 100 ; 1 et 2 | après un ou deux jours, un appel à l'aide propose une mission ÉVACUATION |
 | **106** M.A.L.P. armé | Recipe_Malp.asset : Cost, Naquadah, Trinium, Days, Required Research | 0 ; 0 ; 0 ; 1 ; liste vide | il se construit en un jour dès qu'un atelier fonctionne |
+| **107** Percées et inspirations | Breakthrough Chance ; Inspiration Chance | 100 ; 0 | à la fin de la 2e recherche du laboratoire, une fenêtre PERCÉE SCIENTIFIQUE s'ouvre ; le projet est en haut de la liste |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 
@@ -137,6 +138,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | Lookout Chance | 50 |
 | Evacuation Chance ; First Distress Days | 50 ; 14 et 20 |
 | Recipe_Malp : Cost ; Naquadah ; Trinium ; Days ; Required Research | 60000 ; 4 ; 10 ; 6 ; Research_TriniumAlloys |
+| Breakthrough Chance ; Inspiration Chance | 35 ; 40 |
 
 ## Si quelque chose ne va pas
 

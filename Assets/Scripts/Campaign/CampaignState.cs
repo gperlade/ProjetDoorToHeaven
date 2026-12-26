@@ -421,6 +421,9 @@ namespace DoorToHeaven.Campaign
         public bool distressLost;
         public int giftNaquadah;
         public int giftTrinium;
+        /// <summary>Évacuation d'un village (étape 105) : habitants sauvés, sur combien.</summary>
+        public int villagersSaved;
+        public int villagersTotal;
 
         /// <summary>
         /// Étape 63 : soldats laissés à terre et emmenés par l'ennemi ; puis, au retour d'une mission partie en libérer un : ce soldat, vrai

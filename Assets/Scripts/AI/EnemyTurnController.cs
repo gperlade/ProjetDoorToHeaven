@@ -257,6 +257,14 @@ namespace DoorToHeaven.AI
                     yield break;
                 }
             }
+            if (raidObjective != null)
+            {
+                yield return PlayRaid(); // étape 105 : l'ennemi emmène les habitants du village
+                if (!IsEnemyPhase)
+                {
+                    yield break;
+                }
+            }
             if (patrols != null)
             {
                 yield return patrols.PlayPatrols();

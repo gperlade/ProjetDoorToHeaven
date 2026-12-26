@@ -38,7 +38,7 @@ namespace DoorToHeaven.Campaign
             }
             if (CampaignDistress.IsDistress(state, destination.Designation))
             {
-                return MissionType.Defense; // étape 49 : village allié attaqué
+                return state.distress.raid ? MissionType.Evacuation : MissionType.Defense; // étapes 49 et 105 : village allié attaqué
             }
             if (CampaignOperations.IsTarget(state, destination.Designation))
             {

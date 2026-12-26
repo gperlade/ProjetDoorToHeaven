@@ -29,6 +29,7 @@ namespace DoorToHeaven.Combat
                         : type == MissionType.Sabotage ? "Le générateur n'a pas été détruit à temps"
                         : type == MissionType.Capture ? "Le chef ennemi s'est échappé"
                         : type == MissionType.Defense ? "Le générateur du village a été détruit"
+                        : type == MissionType.Evacuation ? "Trop d'habitants du village ont été emmenés"
                         : type == MissionType.BaseDefense ? "Le générateur de la base a été détruit"
                         : "L'objectif est perdu";
                 case MissionEndReason.ObjectiveDone:
@@ -37,6 +38,7 @@ namespace DoorToHeaven.Combat
                         : type == MissionType.Sabotage ? "Le générateur est détruit et l'escouade est rentrée"
                         : type == MissionType.Capture ? "Le chef ennemi ne commandera plus, et l'escouade est rentrée"
                         : type == MissionType.Defense ? "Le bouclier du village est levé"
+                        : type == MissionType.Evacuation ? "Le village est évacué et l'escouade est rentrée"
                         : "L'objectif est atteint";
                 case MissionEndReason.ZoneSecured:
                     return type == MissionType.Recovery ? "Zone sécurisée : l'artefact est à nous"
@@ -44,6 +46,7 @@ namespace DoorToHeaven.Combat
                         : type == MissionType.Sabotage ? "Zone sécurisée : le générateur est hors service"
                         : type == MissionType.Capture ? "Zone sécurisée : le chef ennemi ne commandera plus"
                         : type == MissionType.Defense ? "Toutes les vagues ont été repoussées"
+                        : type == MissionType.Evacuation ? "La rafle est stoppée : le village est sauvé"
                         : type == MissionType.BaseDefense ? "L'attaque de la base est repoussée"
                         : "Tous les ennemis ont été éliminés";
                 default:

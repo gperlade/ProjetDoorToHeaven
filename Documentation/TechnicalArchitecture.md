@@ -1432,6 +1432,16 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **Options** : `autoNextSoldier`, `warnIdleSoldier`, `autoEndTurn` dans `GameOptions`, affichées par `OptionCatalog`.
 - **Tests** : `TurnFlowPlayModeTests`. Les autres tests de mission coupent le passage automatique pour choisir leurs soldats eux-mêmes.
 
+### Étape 105 : évacuation d'un village
+
+- **`MissionType.Evacuation`** (7), proposée par `CampaignDistress` (`DistressCall.raid`). `MissionTypeRules.IsVillageCall` regroupe défense et évacuation pour les règles communes (alliances, invasion, pas de cache ni de canon).
+- **`Objectives/EvacuationRules`** : nombres et rythme, logique pure. **`EvacuationObjective`** : habitants, sauvetage (`UnitMovement.CellReached`), explosions (`GrenadeThrower.Exploded`), réussite et échec, sauvegarde (`ObjectiveSnapshot.villagers`).
+- **`Objectives/Villager`** : un habitant occupe sa case (`IGridOccupant`) sans être un `Unit` : ni points de vie, ni tour de jeu, ni place dans l'équipe.
+- **`MapGenerator.PlaceVillagers`** : cases tirées avec leur propre suite, la carte ne change pas.
+- **`AI/EnemyTurnController.Raid`** : avant les patrouilles, l'ennemi le plus proche d'un habitant va le chercher. Il partage la marche vers un but avec l'assaut du générateur (`TryAdvanceAlong`).
+- **`UI/VillagerLabels`** : un repère par habitant.
+- **Tests** : `EvacuationTests` (EditMode), `EvacuationPlayModeTests` (mode Play).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

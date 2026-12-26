@@ -182,6 +182,8 @@ namespace DoorToHeaven.Campaign
         [SerializeField] private Vector2Int distressDays = new Vector2Int(25, 40);
         [Tooltip("Jours pour répondre.")]
         [SerializeField, Range(1, 15)] private int distressAnswerDays = 5;
+        [Tooltip("Chances sur 100 qu'un appel à l'aide soit une rafle : évacuer les villageois, au lieu de défendre leur générateur (étape 105).")]
+        [SerializeField, Range(0, 100)] private int evacuationChance = 50;
         [Tooltip("Village sauvé : confiance gagnée en plus de celle d'une victoire.")]
         [SerializeField, Min(0)] private int distressSavedConfidence = 3;
         [Tooltip("Village sauvé : naquadah (x) et trinium (y) offerts.")]
@@ -451,7 +453,7 @@ namespace DoorToHeaven.Campaign
             return !distressCalls ? null : new DistressRules
             {
                 FirstMinDays = firstDistressDays.x, FirstMaxDays = firstDistressDays.y, MinDays = distressDays.x, MaxDays = distressDays.y,
-                AnswerDays = distressAnswerDays, SavedConfidence = distressSavedConfidence, GiftNaquadah = distressGift.x,
+                AnswerDays = distressAnswerDays, EvacuationChance = evacuationChance, SavedConfidence = distressSavedConfidence, GiftNaquadah = distressGift.x,
                 GiftTrinium = distressGift.y, InvasionReduction = distressInvasionReduction, LostConfidence = distressLostConfidence,
                 InvasionAdvance = distressInvasionAdvance
             };

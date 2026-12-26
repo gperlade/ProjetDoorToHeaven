@@ -86,6 +86,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.HackedShotAnnounced += OnHackedShotAnnounced;
                 enemyTurn.StanceAnnounced += OnStanceAnnounced;
                 enemyTurn.ObjectiveStrikeAnnounced += OnObjectiveStrikeAnnounced;
+                enemyTurn.VillagerTakenAnnounced += OnVillagerTakenAnnounced;
             }
             if (enemySkills != null)
             {
@@ -136,6 +137,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.HackedShotAnnounced -= OnHackedShotAnnounced;
                 enemyTurn.StanceAnnounced -= OnStanceAnnounced;
                 enemyTurn.ObjectiveStrikeAnnounced -= OnObjectiveStrikeAnnounced;
+                enemyTurn.VillagerTakenAnnounced -= OnVillagerTakenAnnounced;
             }
             if (enemySkills != null)
             {
@@ -242,6 +244,11 @@ namespace DoorToHeaven.UI
                 Show(FormatObjectiveStrike(attacker.DisplayName, damage));
             }
         }
+
+        /// <summary>Rafle dans un village (étape 105) : « Guerrier jaffa A emmène un villageois ».</summary>
+        public static string FormatVillagerTaken(string enemyName) => $"{enemyName} emmène un villageois";
+
+        private void OnVillagerTakenAnnounced(Unit enemy) => Show(FormatVillagerTaken(enemy.DisplayName));
 
         /// <summary>Texte de l'annonce d'un rechargement : « Garde A recharge ».</summary>
         public static string FormatReload(string unitName)

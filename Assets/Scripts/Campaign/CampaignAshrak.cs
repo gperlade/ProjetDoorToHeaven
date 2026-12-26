@@ -100,7 +100,7 @@ namespace DoorToHeaven.Campaign
         public static bool CanCome(MissionPlan plan)
         {
             return plan != null && !plan.testMap && !plan.infested && !plan.IsInsideShip && (plan.siteGuards == null || plan.siteGuards.Length == 0)
-                && plan.type != MissionType.Defense && plan.type != MissionType.BaseDefense;
+                && !MissionTypeRules.IsVillageCall(plan.type) && plan.type != MissionType.BaseDefense;
         }
 
         public static int GetChance(CampaignState state, AshrakRules rules)

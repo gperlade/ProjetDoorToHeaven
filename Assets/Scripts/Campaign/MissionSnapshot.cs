@@ -225,6 +225,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Dégâts d'explosion reçus par le générateur à saboter (étape 76).</summary>
         public int blastDamage;
 
+        /// <summary>Ce que chaque villageois est devenu (étape 105, VillagerState), dans l'ordre de la carte.</summary>
+        public List<int> villagers = new List<int>();
+
         /// <summary>Générateur à défendre.</summary>
         public int health;
         public int repairsLeft;

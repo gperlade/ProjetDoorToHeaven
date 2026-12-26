@@ -410,7 +410,8 @@ namespace DoorToHeaven.Campaign
                     case MissionType.Sabotage: gains[(int)AllyFaction.Tokra] += rules.sabotage; break;
                     case MissionType.Capture: gains[(int)AllyFaction.Tokra] += report.leaderCaptured ? rules.leaderCaptured : rules.leaderKilled; break;
                     case MissionType.Rescue: gains[(int)AllyFaction.FreeJaffa] += rules.rescue; break;
-                    case MissionType.Defense: gains[(int)AllyFaction.FreeJaffa] += rules.villageSaved; break;
+                    case MissionType.Defense:
+                    case MissionType.Evacuation: gains[(int)AllyFaction.FreeJaffa] += rules.villageSaved; break;
                     case MissionType.Recovery: gains[(int)AllyFaction.Asgard] += rules.recovery; break;
                     case MissionType.BaseDefense: gains[(int)AllyFaction.Asgard] += rules.baseDefended; break;
                 }
@@ -421,7 +422,7 @@ namespace DoorToHeaven.Campaign
                 }
                 gains[(int)AllyFaction.Asgard] += Math.Min(superSoldiers, AllianceRules.MaxSuperSoldiers) * rules.superSoldier;
             }
-            else if (report.missionType == MissionType.Defense)
+            else if (MissionTypeRules.IsVillageCall(report.missionType))
             {
                 gains[(int)AllyFaction.FreeJaffa] += rules.villageLost;
             }

@@ -81,8 +81,9 @@ namespace DoorToHeaven.UI
             Watch("mission.iris", () => IsPlaying && map != null && map.Iris != null && map.Iris.IsUsable);
             Watch("mission.cache", () => IsPlaying && turns.TurnNumber > 1 && map != null && map.Caches != null && map.Caches.Remaining > 0);
             Watch("mission.defense", () => IsPlaying && Objective is DefenseObjective defense && !defense.IsBase);
+            Watch("mission.evacuation", () => IsPlaying && Objective is EvacuationObjective evacuation && evacuation.Remaining > 0);
             Watch("mission.leader", () => IsPlaying && turns.TurnNumber > 1 && Objective is LeaderObjective leader && leader.IsTimed);
-            Watch("mission.objective", () => IsPlaying && turns.TurnNumber > 1 && Objective != null && !(Objective is DefenseObjective) && !(Objective is LeaderObjective));
+            Watch("mission.objective", () => IsPlaying && turns.TurnNumber > 1 && Objective != null && !(Objective is DefenseObjective) && !(Objective is LeaderObjective) && !(Objective is EvacuationObjective));
             Watch("mission.condition", () => IsPlaying && MissionConditions.Current != MissionCondition.None);
             Watch("mission.device", () => IsPlaying && turns.TurnNumber > 1 && HasDevice(selection.SelectedUnit));
             Watch("mission.grenade", () => IsPlaying && visibleEnemies > 1 && turns.TurnNumber > 1 && !HasDevice(selection.SelectedUnit));

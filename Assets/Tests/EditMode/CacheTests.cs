@@ -44,7 +44,7 @@ namespace DoorToHeaven.Tests
         {
             foreach (MissionType type in Enum.GetValues(typeof(MissionType)))
             {
-                Assert.AreEqual(type != MissionType.Defense && type != MissionType.BaseDefense, CacheRules.HasCaches(settings, type), type.ToString());
+                Assert.AreEqual(!MissionTypeRules.IsVillageCall(type) && type != MissionType.BaseDefense, CacheRules.HasCaches(settings, type), type.ToString());
             }
             settings.enabled = false;
             Assert.IsFalse(CacheRules.HasCaches(settings, MissionType.Recovery));

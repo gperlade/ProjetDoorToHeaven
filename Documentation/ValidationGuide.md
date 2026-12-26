@@ -55,6 +55,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **83** | À la base, bouton ALLIANCES, puis une mission de campagne | bouton violet « +5 POINTS (TEST) » sous chaque peuple : l'annonce du palier. À 10 points chez les Tok'ra et les Jaffas libres, partir en mission : un guerrier jaffa en plus dans l'équipe, et des silhouettes grises à l'emplacement des gardes du site. À 18 points chez les Asgard : laisser un soldat à terre jusqu'au bout du compte à rebours |
 | **78** | La même, soldat dans un bâtiment | tourner la caméra : les murs de votre côté s'abaissent, les autres se relèvent |
 | **97** | N'importe laquelle sauf Défense, « Off Campaign Rings » coché | deux cercles dorés au sol, avec le mot ANNEAUX. Poster un soldat sur l'un, un second à côté de lui, touche 0 : les deux changent de plateforme, avec tout ennemi qui se trouve sur l'autre. Il faut ensuite deux tours avant de recommencer. Décocher ensuite |
+| **105** Évacuation d'un village | Répondre à un appel à l'aide de type rafle : passer à côté d'un villageois | il court vers la porte, le compte « Sauvés » augmente, aucun point dépensé |
 
 ## 3. Événements à faire venir plus vite
 
@@ -83,6 +84,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **100** Trouver une pièce d'arme | Module Officer Chance et Module Cache Chance | 100 et 100 | gagner une mission en prenant une cache ou en éliminant un officier : la pièce est dans le rapport, puis dans PRÉPARATION DE L'ÉQUIPE, ligne « Pièce d'arme » |
 | **102** L'ennemi vise un conteneur | EnemyBehavior_Guard.asset : Explosive Shot Chance | 100 | sur un site avec des fûts ou des conteneurs, laisser deux soldats à côté de l'un d'eux face à un ennemi en alerte : « … vise : fût de carburant » |
 | **103** Guetteur sur un toit | Lookout Chance | 100 | mission dans un village ou un avant-poste à partir du niveau de menace 2 : un garde est debout sur un toit plat |
+| **105** Évacuation d'un village | Evacuation Chance ; First Distress Days | 100 ; 1 et 2 | après un ou deux jours, un appel à l'aide propose une mission ÉVACUATION |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 
@@ -131,6 +133,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | Module Officer Chance / Module Cache Chance | 35 / 15 |
 | Explosive Shot Chance | 60 |
 | Lookout Chance | 50 |
+| Evacuation Chance ; First Distress Days | 50 ; 14 et 20 |
 
 ## Si quelque chose ne va pas
 

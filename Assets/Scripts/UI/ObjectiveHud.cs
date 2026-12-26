@@ -145,6 +145,10 @@ namespace DoorToHeaven.UI
             {
                 RingPadLabels.Create(objectiveMarker, map.Rings); // étape 97
             }
+            if (objective is EvacuationObjective evacuation && objectiveMarker != null)
+            {
+                VillagerLabels.Create(objectiveMarker, evacuation); // étape 105
+            }
             // Étape 101 : trajet proposé devant un ennemi en vigilance.
             var reactions = FindAnyObjectByType<ReactionFireController>();
             var moves = FindAnyObjectByType<UnitMoveController>();

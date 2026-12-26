@@ -59,6 +59,14 @@ namespace DoorToHeaven.Maps
                 settings.EnemyGroups.Clear();
                 settings.GroupBehaviors.Clear();
             }
+            else if (type == MissionType.Evacuation)
+            {
+                // Étape 105 : occupés par la rafle, ni patrouilles ni sentinelles (EnemyTurnController.Raid les envoie vers les habitants).
+                for (int i = 0; i < settings.GroupBehaviors.Count; i++)
+                {
+                    settings.GroupBehaviors[i] = EnemyGroupBehavior.Assault;
+                }
+            }
             return settings;
         }
 

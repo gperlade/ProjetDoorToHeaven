@@ -130,7 +130,7 @@ namespace DoorToHeaven.AI
 
         /// <summary>
         /// Case où se rendre ce tour-ci : la plus avancée, avec les points restants, sur le plus court chemin vers une case au contact
-        /// de l'objectif. La zone d'une ou deux actions est laissée dans reachableArea pour MoveEnemy.
+        /// de l'objectif.
         /// </summary>
         private bool TryChooseAssaultDestination(TacticalGrid grid, Unit enemy, UnitMovement movement, int actionPoints, out GridPosition destination)
         {
@@ -148,11 +148,15 @@ namespace DoorToHeaven.AI
                     contact = cells[i];
                 }
             }
-            if (nearest == int.MaxValue || !assaultArea.TryGetPath(contact, assaultPath))
-            {
-                return false;
-            }
+            return nearest < int.MaxValue && assaultArea.TryGetPath(contact, assaultPath) && TryAdvanceAlong(grid, enemy, movement, actionPoints, out destination);
+        }
 
+        /// <summary>
+        /// Case la plus avancée d'assaultPath accessible avec ces points. La zone d'une ou deux actions est laissée dans reachableArea pour MoveEnemy.
+        /// </summary>
+        private bool TryAdvanceAlong(TacticalGrid grid, Unit enemy, UnitMovement movement, int actionPoints, out GridPosition destination)
+        {
+            destination = default;
             int actions = Mathf.Clamp(actionPoints, 1, 2);
             pathfinder.ComputeReachableArea(grid, enemy.GridPosition, movement.MovementRange, actions, reachableArea);
             for (int i = assaultPath.Count - 1; i > 0; i--)

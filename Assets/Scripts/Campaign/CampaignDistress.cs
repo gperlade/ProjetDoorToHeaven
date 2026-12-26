@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DoorToHeaven.BaseManagement;
 using DoorToHeaven.Maps;
+using DoorToHeaven.Objectives;
 
 namespace DoorToHeaven.Campaign
 {
@@ -11,6 +12,8 @@ namespace DoorToHeaven.Campaign
     {
         public DiscoveredAddress address = new DiscoveredAddress();
         public int hoursLeft;
+        /// <summary>Rafle (étape 105) : évacuer les habitants, au lieu de défendre le générateur du bouclier.</summary>
+        public bool raid;
 
         /// <summary>JsonUtility recrée un objet vide à la place de null.</summary>
         public bool IsActive => hoursLeft > 0 && address != null && !string.IsNullOrEmpty(address.designation);
@@ -26,6 +29,8 @@ namespace DoorToHeaven.Campaign
         public int MaxDays = 40;
         /// <summary>Temps pour répondre, en jours.</summary>
         public int AnswerDays = 5;
+        /// <summary>Chances sur 100 que l'appel soit une rafle, à la place d'une défense (étape 105).</summary>
+        public int EvacuationChance;
         /// <summary>Monde sauvé : confiance en plus de celle d'une victoire, matériaux offerts, crans retirés à l'invasion.</summary>
         public int SavedConfidence = 3;
         public int GiftNaquadah = 8;
@@ -102,7 +107,11 @@ namespace DoorToHeaven.Campaign
             random ??= SharedRandom;
             DiscoveredAddress address = CampaignDiscovery.CreateAddress(state, discovery, random);
             address.description = $"{discovery.Environments[random.Next(discovery.Environments.Count)]}. {Detail}";
-            state.distress = new DistressCall { address = address, hoursLeft = Math.Max(1, rules.AnswerDays) * BaseConstruction.HoursPerDay };
+            state.distress = new DistressCall
+            {
+                address = address, hoursLeft = Math.Max(1, rules.AnswerDays) * BaseConstruction.HoursPerDay,
+                raid = rules.EvacuationChance > 0 && random.Next(100) < rules.EvacuationChance
+            };
             AddNews(state, StoryNewsType.DistressCall, address.designation);
         }
 
@@ -123,10 +132,12 @@ namespace DoorToHeaven.Campaign
                 Lose(state, story, random);
                 return;
             }
-            state.confidence = Math.Clamp(state.confidence + rules.SavedConfidence, 0, 100);
-            report.giftNaquadah = rules.GiftNaquadah;
+            bool raid = report.missionType == MissionType.Evacuation; // étape 105 : chaque habitant de plus compte
+            int confidence = rules.SavedConfidence + (raid ? EvacuationRules.GetExtraConfidence(report.villagersSaved) : 0);
+            state.confidence = Math.Clamp(state.confidence + confidence, 0, 100);
+            report.giftNaquadah = rules.GiftNaquadah + (raid ? EvacuationRules.GetExtraGift(report.villagersSaved) : 0);
             report.giftTrinium = rules.GiftTrinium;
-            state.naquadah += rules.GiftNaquadah;
+            state.naquadah += report.giftNaquadah;
             state.trinium += rules.GiftTrinium;
             EndCall(state, rules, random);
         }
@@ -187,6 +198,16 @@ namespace DoorToHeaven.Campaign
                     + $"Préparatifs de l'invasion : +{rules.InvasionAdvance}";
             }
             string time = IsDistress(state, news.detail) ? FormatTimeLeft(state) : $"{rules.AnswerDays} j";
+            if (IsDistress(state, news.detail) && state.distress.raid)
+            {
+                return $"Les Jaffas de Montu encerclent un village allié de {news.detail}. Ils emmènent ses habitants par les anneaux, un par un, pour en "
+                    + "faire des esclaves ou des hôtes.\n\n"
+                    + $"Envoyez une équipe : un soldat qui passe à côté d'un villageois l'envoie vers la porte. Il faut en sauver au moins {EvacuationRules.Needed} "
+                    + $"sur {EvacuationRules.VillagerCount}. L'ennemi vous attend : pas d'approche discrète.\n\n"
+                    + $"<b>Temps pour répondre : {time}</b> (bouton COMPOSER LA PORTE).\n\n"
+                    + $"Village évacué : confiance, {rules.GiftNaquadah} naquadah (plus pour chaque habitant de plus) et {rules.GiftTrinium} trinium, invasion retardée.\n"
+                    + "Village perdu ou appel sans réponse : confiance en baisse, invasion avancée.";
+            }
             return $"Un village allié de {news.detail} nous appelle. Les troupes de Montu se posent autour de lui, et le générateur de son bouclier "
                 + "n'est pas encore prêt.\n\n"
                 + "Envoyez une équipe pour protéger ce générateur jusqu'à ce que le bouclier se lève. Les ennemis arriveront en vagues, par des "
@@ -198,16 +219,17 @@ namespace DoorToHeaven.Campaign
         /// <summary>Ligne du rapport de mission : « Village sauvé : 8 naquadah et 4 trinium offerts » (vide hors défense).</summary>
         public static string FormatReport(MissionReport report)
         {
-            if (report == null || report.missionType != MissionType.Defense)
+            if (report == null || !MissionTypeRules.IsVillageCall(report.missionType))
             {
                 return string.Empty;
             }
+            string villagers = report.villagersTotal > 0 ? $"Villageois sauvés : {report.villagersSaved} sur {report.villagersTotal}. " : string.Empty;
             if (report.distressLost)
             {
-                return "Village perdu : la confiance baisse et les préparatifs de l'invasion avancent.";
+                return villagers + "Village perdu : la confiance baisse et les préparatifs de l'invasion avancent.";
             }
             string gift = CampaignMaterials.Format(report.giftNaquadah, report.giftTrinium);
-            return gift.Length > 0 ? "Village sauvé, offert par ses habitants : " + gift : string.Empty;
+            return gift.Length > 0 ? villagers + "Village sauvé, offert par ses habitants : " + gift : villagers.TrimEnd();
         }
     }
 }

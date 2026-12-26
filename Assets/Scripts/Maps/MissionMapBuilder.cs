@@ -303,6 +303,7 @@ namespace DoorToHeaven.Maps
             }
             PrepareAshrak();
             CreateLeaderObjective();
+            CreateEvacuation();
             CreateReserves(staging.transform, squadSize);
             PrepareGlider();
             PrepareConcealment();
@@ -357,7 +358,7 @@ namespace DoorToHeaven.Maps
         {
             EnemyAwareness awareness = enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>();
             MissionType type = Plan != null ? Plan.type : MissionType.Elimination;
-            if (awareness == null || type == MissionType.Defense || type == MissionType.BaseDefense)
+            if (awareness == null || MissionTypeRules.IsVillageCall(type) || type == MissionType.BaseDefense)
             {
                 return;
             }
@@ -822,6 +823,7 @@ namespace DoorToHeaven.Maps
             {
                 keepFree.Add(cell);
             }
+            keepFree.UnionWith(Layout.VillagerCells);
             var enemies = new List<GridPosition>();
             foreach (EnemyStart start in Layout.EnemyStarts)
             {
@@ -869,6 +871,41 @@ namespace DoorToHeaven.Maps
                 return;
             }
             Debug.LogError(LogPrefix + "Mission de capture sans chef sur la carte.", this);
+        }
+
+        /// <summary>Étape 105, évacuation d'un village : les habitants, et l'ennemi qui vient les prendre.</summary>
+        private void CreateEvacuation()
+        {
+            if (Plan.type != MissionType.Evacuation || UsesTestMap || mission == null)
+            {
+                return;
+            }
+            if (Layout.VillagerCells.Count == 0 || Layout.DeploymentCells.Count == 0)
+            {
+                Debug.LogError(LogPrefix + "Évacuation sans habitant sur la carte.", this);
+                return;
+            }
+            var evacuation = new GameObject("Objective_" + Plan.type).AddComponent<EvacuationObjective>();
+            Animator model = soldierPrefab != null ? soldierPrefab.GetComponentInChildren<Animator>(true) : null;
+            if (model != null && model.gameObject == soldierPrefab)
+            {
+                model = null; // le modèle n'est pas séparable du soldat
+            }
+            var villagers = new List<Villager>();
+            foreach (Vector2Int cell in Layout.VillagerCells)
+            {
+                villagers.Add(Villager.Create(evacuation.transform, villagers.Count, MapWorldBuilder.CellCenter(Layout, cell.x, cell.y),
+                    new GridPosition(cell.x, cell.y), model));
+            }
+            Vector2Int arrival = Layout.DeploymentCells[Layout.DeploymentCells.Count / 2];
+            evacuation.Setup(villagers, explosives, new GridPosition(arrival.x, arrival.y));
+            evacuation.Initialize(mission, turnManager, gridManager, extraction, villagers[0].Cell, 0);
+            Objective = evacuation;
+            EnemyAwareness awareness = enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>();
+            if (awareness != null && awareness.TryGetComponent(out EnemyTurnController enemyTurn))
+            {
+                enemyTurn.SetRaid(evacuation, Plan.threatLevel);
+            }
         }
 
         /// <summary>Distance de marche estimée depuis la zone d'arrivée : à vol d'oiseau, et un quart de détours.</summary>

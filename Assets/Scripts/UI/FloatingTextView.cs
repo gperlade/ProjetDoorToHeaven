@@ -105,6 +105,7 @@ namespace DoorToHeaven.UI
             UnitMorale.Shaken += OnShaken;
             CacheController.Taken += OnCacheTaken;
             CaptureInteraction.Captured += OnEnemyCaptured;
+            EvacuationObjective.VillagerLeft += OnVillagerLeft;
             CannonInteraction.HackAttempted += OnHackAttempted;
             if (shots != null)
             {
@@ -139,6 +140,7 @@ namespace DoorToHeaven.UI
             UnitMorale.Shaken -= OnShaken;
             CacheController.Taken -= OnCacheTaken;
             CaptureInteraction.Captured -= OnEnemyCaptured;
+            EvacuationObjective.VillagerLeft -= OnVillagerLeft;
             CannonInteraction.HackAttempted -= OnHackAttempted;
             if (shots != null)
             {
@@ -328,6 +330,9 @@ namespace DoorToHeaven.UI
         {
             Show(text, unit.transform.position, skillColor);
         }
+
+        /// <summary>Villageois sauvé ou perdu (étape 105).</summary>
+        private void OnVillagerLeft(bool saved, Vector3 position) => Show(saved ? "SAUVÉ" : "PERDU", position, saved ? skillColor : damageColor);
 
         /// <summary>« SECOUÉ » : il vient de voir tomber un camarade (étape 66).</summary>
         private void OnShaken(Unit unit)

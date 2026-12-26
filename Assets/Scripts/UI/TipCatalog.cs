@@ -84,6 +84,9 @@ namespace DoorToHeaven.UI
             Mission("mission.watched", "ENNEMI EN VIGILANCE",
                 "Le signe au-dessus de sa tête l'annonce : il tirera sur le premier soldat qui passe devant lui, une seule fois. "
                 + "Un losange rouge sur votre trajet marque la case où il tirerait. Contournez-le, ou envoyez d'abord un soldat en bonne santé."),
+            Mission("mission.evacuation", "VILLAGEOIS EN DANGER",
+                "Presque à chaque tour, un ennemi va prendre l'habitant le plus proche. Un soldat qui passe à côté d'un villageois le sauve, sans dépenser de "
+                + "point. Écartez-vous les uns des autres pour en atteindre plusieurs, et pas d'explosion à côté d'eux."),
             Mission("mission.skill", "COMPÉTENCES",
                 "Chaque classe a sa compétence ({Tactical/Skill}), utilisable de nouveau après quelques tours. Les promotions en ajoutent d'autres.\n"
                 + "{Tactical/UnitDetails} : fiche complète du soldat, ou de l'ennemi sous la souris."),

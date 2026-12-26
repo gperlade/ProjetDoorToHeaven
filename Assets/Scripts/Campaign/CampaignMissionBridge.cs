@@ -498,6 +498,11 @@ namespace DoorToHeaven.Campaign
                 CollectWreck(report);
             }
             CollectRescuedPrisoner(report);
+            if (FindAnyObjectByType<EvacuationObjective>() is EvacuationObjective evacuation)
+            {
+                report.villagersTotal = evacuation.Total; // étape 105
+                report.villagersSaved = evacuation.GetFinalSaved(report.victory && mission.IsZoneSecured);
+            }
             CollectCaches(report);
             CollectModule(report);
             CollectCapturedEnemies(report);

@@ -2377,3 +2377,21 @@ Trois habitudes de XCOM, chacune réglable dans **Options > JEU**.
 - **Fin de tour automatique** (désactivée) : le tour se termine seul quand plus personne ne peut agir.
 - **Le bouton FIN DE TOUR devient doré** quand plus personne ne peut agir.
 - **Tab** saute les soldats qui n'ont plus de point. S'ils sont tous épuisés, il les parcourt comme avant. Un clic sur un soldat ou sur sa vignette marche toujours.
+
+## Évacuation d'un village (étape 105, mis en place le 2026-12-26 ; à valider)
+
+La mission signature de XCOM (terreur, représailles), à la façon de Stargate : les Jaffas encerclent un village allié et emmènent ses habitants par les anneaux.
+
+- **Quand** : un **appel à l'aide** sur deux est maintenant une rafle, au lieu d'une défense du générateur. Même délai pour répondre (5 jours), et mêmes conséquences si personne ne répond.
+- **But** : sauver **5 villageois sur 12**. Quatre fuient déjà entre la porte et le village, les autres sont dans le village.
+- **Sauver un villageois** : passer à côté de lui suffit, même pendant un déplacement. Cela ne coûte rien. Il court alors vers la porte.
+- **La rafle** : à partir de la fin du tour 3, un ennemi va prendre l'habitant le plus proche. Aux niveaux de menace 1 à 4, l'ennemi souffle un tour sur trois. Les ennemis qui n'ont pas encore vu l'escouade y vont d'abord ; ceux qui se battent n'y vont que si un habitant est tout près. La caméra montre chaque enlèvement.
+- **Explosions** : une grenade ou un conteneur qui explose à côté d'un villageois le tue, quel que soit le camp.
+- **Pas d'approche discrète**, ni cache, ni canon, ni planeur, ni Ashrak dans cette mission.
+- **Réussie** à 5 villageois sauvés : on peut rentrer, ou continuer pour les autres. Tous les ennemis battus : les habitants restants sont sauvés aussi.
+- **Ratée** quand il n'en reste plus assez (8 perdus).
+- **Récompense** : celle d'une défense réussie (confiance, 8 naquadah, 4 trinium, invasion retardée, Jaffas libres), plus **1 naquadah par villageois au-delà de 5**, et **+2 de confiance** à partir de 10 sauvés.
+- **Difficulté mesurée** par le robot : 7 réussites sur 10 au niveau 1, 6 sur 10 au niveau 3, comme les autres missions.
+- **Apparence provisoire** : le modèle du soldat sans arme, d'une couleur unie. De vrais modèles de villageois viendront avec les graphismes.
+
+**Réglages** : `CampaignSettings.asset`, « Appels à l'aide » : `Evacuation Chance` (0 : jamais de rafle). Les nombres (12 habitants, 5 à sauver, premier tour) sont dans `EvacuationRules.cs`.

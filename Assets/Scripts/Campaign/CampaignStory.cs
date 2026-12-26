@@ -257,7 +257,7 @@ namespace DoorToHeaven.Campaign
             {
                 ReduceInvasion(state, rules, rules.SabotageReduction);
             }
-            else if (report.missionType == MissionType.Defense && rules.Distress != null)
+            else if (MissionTypeRules.IsVillageCall(report.missionType) && rules.Distress != null)
             {
                 ReduceInvasion(state, rules, rules.Distress.InvasionReduction); // étape 49 : un monde allié sauvé
             }

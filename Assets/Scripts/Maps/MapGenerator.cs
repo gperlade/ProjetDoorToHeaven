@@ -84,6 +84,7 @@ namespace DoorToHeaven.Maps
             generation.PlaceObjective();
             generation.PlaceDefenders();
             generation.PlaceCaches();
+            generation.PlaceVillagers();
 
             List<string> errors = generation.Layout.Validate();
             if (errors.Count > 0)
@@ -1647,6 +1648,77 @@ namespace DoorToHeaven.Maps
                         Layout.AddCacheSpot(cell, distances[cell.x, cell.y]);
                     }
                 }
+            }
+
+            /// <summary>
+            /// Évacuation (étape 105) : quelques habitants déjà en fuite entre la porte et le village, les autres dans le village, chacun à l'écart des
+            /// autres et des ennemis. Tirage à part : le reste de la carte ne change pas.
+            /// </summary>
+            public void PlaceVillagers()
+            {
+                if (settings.Mission != MissionType.Evacuation)
+                {
+                    return;
+                }
+                ComputeDistances();
+                var fleeing = new List<Vector2Int>();
+                var village = new List<Vector2Int>();
+                for (int z = 1; z < depth - 1; z++)
+                {
+                    for (int x = 1; x < width - 1; x++)
+                    {
+                        var cell = new Vector2Int(x, z);
+                        if (distances[x, z] <= 0 || Layout.GetRamp(x, z) != RampDirection.None || IsRampEnd(x, z) || Layout.IsDeploymentCell(x, z)
+                            || IsAtDoorOrLadder(x, z) || CountOpenSides(x, z) < 3 || IsNearEnemy(cell))
+                        {
+                            continue;
+                        }
+                        if (Layout.Site != SiteKind.None && Layout.SiteArea.Contains(cell))
+                        {
+                            village.Add(cell);
+                        }
+                        else if (distances[x, z] >= Objectives.EvacuationRules.FleeingMinDistance && distances[x, z] <= Objectives.EvacuationRules.FleeingMaxDistance)
+                        {
+                            fleeing.Add(cell);
+                        }
+                    }
+                }
+                var villagerRandom = new MapRandom(unchecked(seed * 97 + 389));
+                DrawVillagers(fleeing, Objectives.EvacuationRules.FleeingCount, villagerRandom);
+                DrawVillagers(village, Objectives.EvacuationRules.VillagerCount, villagerRandom);
+                DrawVillagers(fleeing, Objectives.EvacuationRules.VillagerCount, villagerRandom);
+            }
+
+            /// <summary>Tire des cases dans options jusqu'à ce que la carte ait count habitants en tout.</summary>
+            private void DrawVillagers(List<Vector2Int> options, int count, MapRandom villagerRandom)
+            {
+                while (options.Count > 0 && Layout.VillagerCells.Count < count)
+                {
+                    int index = villagerRandom.Next(0, options.Count);
+                    Vector2Int cell = options[index];
+                    options.RemoveAt(index);
+                    bool isFree = true;
+                    foreach (Vector2Int other in Layout.VillagerCells)
+                    {
+                        isFree &= Vector2Int.Distance(cell, other) >= Objectives.EvacuationRules.MinGap;
+                    }
+                    if (isFree)
+                    {
+                        Layout.AddVillagerCell(cell);
+                    }
+                }
+            }
+
+            private bool IsNearEnemy(Vector2Int cell)
+            {
+                foreach (EnemyStart start in Layout.EnemyStarts)
+                {
+                    if (Vector2Int.Distance(cell, new Vector2Int(start.X, start.Z)) < 4f)
+                    {
+                        return true;
+                    }
+                }
+                return false;
             }
 
             private bool CanHoldCache(Vector2Int cell)

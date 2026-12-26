@@ -75,6 +75,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **93** Conditions de mission | CampaignSettings : Condition Chance | 100 | à partir de la deuxième mission, chaque départ a une condition ; une sonde envoyée avant la donne dans la fenêtre de la porte |
 | **94** Canon de défense | CampaignSettings : Cannon Chance | 100 | à partir du niveau de menace 3, chaque mission ordinaire a un canon (deux à partir du niveau 6) |
 | **74** Pistes | Trail Chance / Trail Days | 100 / 0 et 0 | gagner sur G3X-219 (ni l'histoire, ni TEST) donne un indice |
+| **96** Séquelles | CampaignSettings : Trauma Downed Chance et Trauma Wounded Chance | 100 | un soldat blessé garde une séquelle, écrite dans le rapport. Sa fiche a un bouton SOIGNER LA SÉQUELLE (10 000 $, 6 jours dans un lit) ; ensuite il est « Endurci » |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 
@@ -118,6 +119,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | Awakening Days | 8 |
 | Condition Chance | 50 |
 | Cannon Chance | 35 |
+| Trauma Downed Chance / Trauma Wounded Chance | 35 / 12 |
 
 ## Si quelque chose ne va pas
 

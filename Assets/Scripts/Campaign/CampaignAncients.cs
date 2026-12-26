@@ -257,7 +257,7 @@ namespace DoorToHeaven.Campaign
         public static string FormatMark(SoldierRecord soldier)
         {
             return soldier != null && soldier.gene == AncientGeneStatus.Carrier && !IsAwakened(soldier)
-                ? $"<color={Heading}>gène des Anciens à éveiller</color>" : string.Empty;
+                ? $"<color={Heading}>gène à éveiller</color>" : string.Empty;
         }
 
         /// <summary>« Onde de force, niveau 2 sur 3 (niveau suivant dans 1 mission) », ou ce qui empêche d'avoir un pouvoir.</summary>

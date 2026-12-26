@@ -321,6 +321,11 @@ namespace DoorToHeaven.UI
                     AimBonuses.Add(new AimBonusSource(fatigueLabel, -penalty));
                 }
             }
+            string trauma = UnitTrauma.Format(unit); // étape 96
+            if (trauma.Length > 0)
+            {
+                Morale = string.IsNullOrEmpty(Morale) ? trauma : Morale + "\n" + trauma;
+            }
             IsOnOverwatch = unit.TryGetComponent(out UnitOverwatch overwatch) && overwatch.IsActive;
             if (unit.TryGetComponent(out UnitHunker hunker) && hunker.IsActive)
             {

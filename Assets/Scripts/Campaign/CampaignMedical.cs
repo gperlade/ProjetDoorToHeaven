@@ -15,9 +15,13 @@ namespace DoorToHeaven.Campaign
         public Func<RoomType, RoomData> FindRoom { get; }
         /// <summary>Fatigue des missions (étape 86) ; null : personne ne se fatigue.</summary>
         public FatigueRules Fatigue { get; }
+        /// <summary>Séquelles des missions (étape 96) ; null : personne n'en garde.</summary>
+        public TraumaRules Trauma { get; }
 
-        public MedicalRules(int hoursPerMissingHealth, int noBedSlowdown, Func<RoomType, RoomData> findRoom, FatigueRules fatigue = null)
+        public MedicalRules(int hoursPerMissingHealth, int noBedSlowdown, Func<RoomType, RoomData> findRoom, FatigueRules fatigue = null,
+            TraumaRules trauma = null)
         {
+            Trauma = trauma;
             Fatigue = fatigue;
             HoursPerMissingHealth = Math.Max(1, hoursPerMissingHealth);
             NoBedSlowdown = Math.Max(1, noBedSlowdown);
@@ -131,6 +135,7 @@ namespace DoorToHeaven.Campaign
                     {
                         soldier.woundPoints = 0;
                         soldier.awakening = false; // étape 91
+                        CampaignTrauma.OnHealed(soldier); // étape 96
                         soldier.status = SoldierStatus.Active;
                         healed?.Add(soldier);
                     }
@@ -159,7 +164,7 @@ namespace DoorToHeaven.Campaign
         public static string FormatWound(SoldierRecord soldier, bool hasBed, MedicalRules rules)
         {
             rules ??= MedicalRules.Default;
-            string text = $"{(soldier != null && soldier.awakening ? "éveil du gène" : "blessé")} — {FormatDuration(GetRemainingHours(soldier, hasBed, rules))}";
+            string text = $"{(soldier == null ? "blessé" : soldier.awakening ? "éveil du gène" : soldier.treating ? "soigne sa séquelle" : "blessé")} — {FormatDuration(GetRemainingHours(soldier, hasBed, rules))}";
             return hasBed ? text : $"{text} (sans lit : soins {rules.NoBedSlowdown} fois plus lents)";
         }
 

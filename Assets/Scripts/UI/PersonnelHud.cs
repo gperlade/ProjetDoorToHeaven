@@ -423,9 +423,9 @@ namespace DoorToHeaven.UI
                 bool promotion = soldier.IsInService && CampaignProgression.GetPendingChoices(soldier) > 0;
                 string tired = soldier.IsAvailable ? CampaignFatigue.Format(soldier, medical.Fatigue) : string.Empty; // étape 86
                 string gene = CampaignAncients.FormatMark(soldier); // étape 91
+                string trauma = CampaignTrauma.FormatMark(soldier); // étape 96
                 string text = CampaignRecruitment.FormatSoldier(soldier, GetClassName, wound, CampaignProgression.GetRankAbbreviation(soldier, progression))
-                    + (tired.Length > 0 ? " — " + tired : string.Empty)
-                    + (gene.Length > 0 ? " — " + gene : string.Empty)
+                    + JoinMarks(tired, gene, trauma)
                     + "\n" + FormatProgressLine(soldier, progression);
                 UiList.AddRow(soldierLines, soldierTemplate, soldiersContent, text,
                     () => RequestRename(id), () => RequestDismiss(id), promotion ? () => OpenPromotion(id) : null,
@@ -496,10 +496,17 @@ namespace DoorToHeaven.UI
         }
 
         /// <summary>
-        /// Deuxième ligne d'un soldat : « Sergent — XP 75 / 120 — 4 ennemis éliminés — Compétences : … »,
-        /// et « PROMOTION À CHOISIR » si une compétence attend d'être choisie.
+        /// Deuxième ligne d'un soldat : « Sergent — XP 75 / 120 — 4 ennemis éliminés — Compétences : … ».
+        /// Une compétence à choisir n'y est pas répétée : le bouton PROMOTION de la ligne le dit déjà.
         /// </summary>
-        private static string FormatProgressLine(SoldierRecord soldier, ProgressionRules progression)
+                /// <summary>Ligne des états d'un soldat (fatigue, gène, séquelle), sous son nom ; vide s'il n'en a aucun.</summary>
+        private static string JoinMarks(params string[] marks)
+        {
+            string line = string.Join(" — ", System.Array.FindAll(marks, mark => mark.Length > 0));
+            return line.Length > 0 ? $"\n<size=18>{line}</size>" : string.Empty;
+        }
+
+private static string FormatProgressLine(SoldierRecord soldier, ProgressionRules progression)
         {
             string line = $"<size=18>{CampaignProgression.FormatProgress(soldier, progression)} — {MissionReportText.FormatKills(soldier.kills)}";
             string specialization = CampaignProgression.GetSpecializationName(soldier, progression);
@@ -513,10 +520,6 @@ namespace DoorToHeaven.UI
             if (skills.Length > 0)
             {
                 line += " — " + skills;
-            }
-            if (CampaignProgression.GetPendingChoices(soldier) > 0)
-            {
-                line += $" — <b><color={HeadingColor}>PROMOTION À CHOISIR</color></b>";
             }
             return line + "</size>";
         }

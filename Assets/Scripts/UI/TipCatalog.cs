@@ -162,6 +162,9 @@ namespace DoorToHeaven.UI
             Base("base.alliances", "LES ALLIANCES",
                 "Les Tok'ra, les Jaffas libres et les Asgard jugent nos actes. Chaque type de mission réussie plaît à l'un d'eux.\n\n"
                 + "À 4, 10 et 18 points, un peuple nous apporte une aide qui dure toute la campagne."),
+            Base("base.trauma", "SÉQUELLE",
+                "Un soldat revenu gravement blessé peut garder une séquelle : un petit malus, écrit sur sa fiche, avec lequel il peut toujours partir.\n\n"
+                + "Le bouton SOIGNER de sa fiche l'envoie à l'infirmerie. Il en revient endurci : il n'en aura plus."),
             Base("base.agenda", "LA LISTE À FAIRE",
                 "À droite, la base rappelle ce qui attend votre décision : promotion, laboratoire à l'arrêt, recrue à engager…\n\n"
                 + "Un clic ouvre la bonne fenêtre. En rouge : une adresse qui disparaît dans moins de trois jours."),

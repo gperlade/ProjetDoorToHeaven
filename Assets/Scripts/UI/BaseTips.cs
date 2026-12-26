@@ -84,6 +84,7 @@ namespace DoorToHeaven.UI
             Watch("base.wounded", () => IsAtRest && HasSoldier(soldier => soldier.status == SoldierStatus.Wounded));
             Watch("base.fatigue", () => IsAtRest && HasSoldier(soldier =>
                 CampaignFatigue.GetLevel(soldier, settings.MedicalRules.Fatigue) != Units.FatigueLevel.Rested));
+            Watch("base.trauma", () => IsAtRest && HasSoldier(soldier => soldier.trauma != Units.SoldierTrauma.None));
             Watch("base.captured", () => IsAtRest && HasSoldier(soldier => soldier.status == SoldierStatus.Captured));
             Watch("base.operation", () => IsAtRest && State.operation != null && State.operation.IsPrepared);
             Watch("base.bond", () => IsAtRest && CampaignBonds.HasPairs(State));

@@ -155,7 +155,7 @@ namespace DoorToHeaven.Combat
             EnemyTypeData fallenType = UnitEnemyType.GetData(fallen);
             int chance = MoraleRules.GetChance(settings, Unit.Team, TryGetComponent(out UnitRank rank) ? rank.Rank : 0,
                 fallenType != null && fallenType.AuraAimBonus > 0, isPartner || UnitStun.IsImmune(Unit));
-            return chance <= 0 ? 0 : Mathf.Min(100, chance + UnitFatigue.GetShakenBonus(this)); // étape 86
+            return chance <= 0 ? 0 : Mathf.Clamp(chance + UnitFatigue.GetShakenBonus(this) + UnitTrauma.GetShakenBonus(this), 0, 100); // étapes 86 et 96
         }
 
         // Tour du joueur : les points d'action sont remplis par le même événement, on retire donc le point perdu à la fin de l'image.

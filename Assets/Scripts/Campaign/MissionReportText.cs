@@ -148,6 +148,10 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append(fatigue).Append('\n');
             }
+            if (!string.IsNullOrEmpty(report.traumaNews)) // étape 96
+            {
+                builder.Append(report.traumaNews).Append('\n');
+            }
             builder.Append('\n').Append(FormatConfidence(report));
             string story = StoryText.FormatReport(report); // étape 48
             if (story.Length > 0)

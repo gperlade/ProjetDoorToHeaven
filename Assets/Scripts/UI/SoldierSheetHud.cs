@@ -152,6 +152,7 @@ namespace DoorToHeaven.UI
 
             SetText(titleLabel, "FICHE — " + CampaignProgression.FormatRankedName(soldier, rules).ToUpperInvariant());
             SetText(infoLabel, FormatInfo(soldier));
+            RefreshTreatment(soldier); // étape 96
             if (!RefreshAncients(soldier)) // étape 91
             {
                 BuildTree(soldier, tree, rules);
@@ -187,6 +188,11 @@ namespace DoorToHeaven.UI
             text.Append("État : ").Append(FormatStatus(soldier)).Append('\n');
             text.Append(CampaignRecruitment.FormatMissions(soldier.missions)).Append(" — ").Append(MissionReportText.FormatKills(soldier.kills)).Append('\n');
             text.Append(CampaignProgression.FormatProgress(soldier, rules)).Append('\n');
+            string trauma = CampaignTrauma.FormatSheet(soldier); // étape 96
+            if (trauma.Length > 0)
+            {
+                text.Append(trauma).Append('\n');
+            }
             string bond = CampaignBonds.FormatSheet(CampaignSession.Current, soldier.id, settings.StoryRules?.Bonds); // étape 64
             if (bond.Length > 0)
             {

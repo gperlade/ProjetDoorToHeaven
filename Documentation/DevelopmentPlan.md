@@ -173,6 +173,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 93 | Météo et conditions de mission : neuf conditions tirées au départ, annoncées par la sonde | Fait, à valider |
 | 94 | Canon de défense goa'uld : tourelle fixe, à saboter au contact ou à pirater par le Scientifique | Fait, à valider |
 | 95 | Liste « À FAIRE » de la base : ce qui attend une décision, un clic ouvre la bonne fenêtre | Fait, à valider |
+| 96 | Séquelles des soldats : un petit malus après une grave blessure, soigné à l'infirmerie, puis un soldat endurci | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -329,3 +330,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Étape 93 : une mission sur deux environ a une condition (pluie, brouillard, tempête de sable, blizzard, faible gravité, éruption solaire, dépôt de munitions, convoi, garnison renforcée), la même pour les deux camps. 788 tests EditMode et 116 tests PlayMode réussis ; robot : 2 campagnes gagnées sur 4, comme avant |
 | 2026-12-26 | Étape 94 : canon de défense goa'uld et piratage. 794 tests EditMode et 124 tests en mode Play réussis ; robot sur 24 missions de menace 4 et 6 : 7 victoires sans canon, 6 avec (écart trop petit pour conclure, pas de hausse nette de la difficulté) |
 | 2026-12-26 | Étape 95 : liste « À FAIRE » de la base. 800 tests EditMode et 125 tests en mode Play réussis |
+| 2026-12-26 | Étape 96 : quatre séquelles possibles, une au plus par mission ; soin de 6 jours, puis le soldat est endurci (806 tests EditMode, 127 en mode Play ; robot : 3 campagnes gagnées sur 4) |

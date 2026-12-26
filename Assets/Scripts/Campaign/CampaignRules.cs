@@ -313,6 +313,7 @@ namespace DoorToHeaven.Campaign
                 report.discoveredAddresses.Add(address.designation);
             }
 
+            CampaignTrauma.ApplyMission(state, report, medical); // étape 96, avant la fatigue de cette mission
             CampaignFatigue.ApplyMission(state, report, medical?.Fatigue); // étape 86 : le repos commence au retour
 
             // Blessures et ennemis éliminés (étape 33) : les soins commencent au retour.

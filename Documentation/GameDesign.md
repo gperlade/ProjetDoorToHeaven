@@ -2243,3 +2243,23 @@ La base a maintenant beaucoup de fenêtres. À droite de l'écran, une liste rap
 - **Ensuite** : promotions à choisir, moins de quatre soldats prêts (si une recrue peut être payée et logée), porteurs du gène à éveiller, laboratoire sans recherche, aucun programme d'entraînement, atelier à l'arrêt, aucune expédition en cours.
 - Une salle à l'arrêt n'est signalée que si elle a **vraiment** quelque chose à faire : assez d'argent, de matériaux et de grade.
 - Huit lignes au plus. La liste laisse sa place à la fiche d'une salle sélectionnée, et se cache quand la base est attaquée.
+
+## Séquelles des soldats (étape 96, mises en place le 2026-12-26 ; à valider)
+
+Comme les traits négatifs de XCOM 2 : une mission qui tourne mal peut marquer un soldat. La séquelle est un **petit malus connu**, avec lequel on peut jouer, et qui se soigne.
+
+- **Qui** : un soldat revenu **à terre** (35 %), qui a perdu **au moins la moitié** de ses points de vie (12 %), ou **libéré** de l'ennemi (50 %) ; 10 % de plus s'il est parti épuisé. **Une au plus par mission** pour toute l'équipe, et une seule par soldat.
+- **Lesquelles** (au hasard) :
+
+| Séquelle | Effet |
+| --- | --- |
+| Vieille blessure | 1 case de moins par déplacement |
+| Main qui tremble | précision −10 au-delà de 10 cases |
+| Nerfs à vif | 25 % de chances en plus d'être secoué |
+| Peur du noir | précision −10 la nuit |
+
+- **Soigner** : fiche du soldat, bouton SOIGNER LA SÉQUELLE : 10 000 $ et 6 jours dans un lit d'infirmerie (12 sans lit).
+- **Endurci** : un soldat soigné n'aura **plus jamais** de séquelle, et il a 10 % de chances en moins d'être secoué. L'épreuve finit par servir.
+- La séquelle est écrite dans le rapport de mission, la liste du personnel, la préparation de l'équipe, la fiche, la fenêtre de visée et la fenêtre F1. La liste « À FAIRE » la rappelle.
+
+**Réglages** : `CampaignSettings`, « Séquelles (étape 96) ». Tout à 0 : jamais de séquelle.

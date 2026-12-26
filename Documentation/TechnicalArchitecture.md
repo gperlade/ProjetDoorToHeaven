@@ -1365,6 +1365,14 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`UI/AgendaHud`** : créé au lancement par `BaseScreenView` (pas de scène à reconstruire), rafraîchi avec le reste de l'écran. Il ne connaît pas les fenêtres : `BaseScreenView.OpenAgendaItem` ouvre la bonne. Pour ajouter une ligne : une méthode dans `CampaignAgenda`, et au besoin une valeur d'`AgendaTarget`.
 - **Tests** : `AgendaTests` (EditMode), `AgendaPlayModeTests` (mode Play).
 
+### Étape 96 : séquelles
+
+- **`Campaign/CampaignTrauma`** (logique pure) : `GetChance`, `ApplyMission` (appelé par `CampaignRules.ApplyMissionResult`, juste avant la fatigue de la mission), `Check` / `TryTreat`, `OnHealed` (appelé par `CampaignMedical.Progress` à la sortie de l'infirmerie). Réglages `TraumaRules`, rangés dans `MedicalRules.Trauma`.
+- **`Units/UnitTrauma`** : `SoldierTrauma` (numéros sauvegardés), `TraumaEffects` (noms, effets et valeurs, au même endroit pour la base et le combat) et le composant posé par `CampaignMissionBridge`. Lu par `ShotPrediction` (visée), `UnitMovement.MovementRange` et `UnitMorale`.
+- **Sauvegarde** : `SoldierRecord.trauma`, `treating`, `hardened`. Une ancienne sauvegarde n'en a aucune : rien à convertir. En mission, le composant est reposé d'après la campagne, il n'y a rien dans `MissionSnapshot`.
+- **Fiche** : `SoldierSheetHud.Treatment` crée le bouton à la première ouverture.
+- **Tests** : `TraumaTests` (EditMode), `TraumaPlayModeTests` (mode Play).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

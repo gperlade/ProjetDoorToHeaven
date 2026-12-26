@@ -116,6 +116,11 @@ namespace DoorToHeaven.Combat
             {
                 extraModifiers.Add(new HitModifier(MissionConditionRules.GetName(MissionConditions.Current), -storm));
             }
+            int trauma = UnitTrauma.GetAimPenalty(shooter, distance, out string traumaLabel); // étape 96
+            if (trauma > 0)
+            {
+                extraModifiers.Add(new HitModifier(traumaLabel, -trauma));
+            }
             HitChance = HitChanceCalculator.Calculate(shooterCombat.Aim, TargetCover, heightAboveTarget, modifiers, reactionPenalty,
                 hunkerBonus, weaponAimModifier, weapon != null ? weapon.DisplayName : null, closeRangeBonus, UnitSuppression.GetPenalty(shooter),
                 extraModifiers);

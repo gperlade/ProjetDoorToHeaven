@@ -128,6 +128,19 @@ namespace DoorToHeaven.Campaign
         [SerializeField, Range(0, 100)] private int fatigueTiredShaken = 10;
         [SerializeField, Range(0, 100)] private int fatigueExhaustedShaken = 25;
 
+        [Header("Séquelles (étape 96) : un soldat gravement blessé peut en garder une, soignée à l'infirmerie")]
+        [Tooltip("Chances sur 100 pour un soldat revenu à terre (tout à 0 : jamais de séquelle).")]
+        [SerializeField, Range(0, 100)] private int traumaDownedChance = 35;
+        [Tooltip("Chances sur 100 pour un soldat qui a perdu au moins la moitié de ses points de vie.")]
+        [SerializeField, Range(0, 100)] private int traumaWoundedChance = 12;
+        [Tooltip("Chances en plus pour un soldat épuisé.")]
+        [SerializeField, Range(0, 100)] private int traumaExhaustedChance = 10;
+        [Tooltip("Chances sur 100 pour un soldat libéré de l'ennemi.")]
+        [SerializeField, Range(0, 100)] private int traumaCaptiveChance = 50;
+        [Tooltip("Prix des soins, et jours dans un lit d'infirmerie.")]
+        [SerializeField, Min(0)] private int traumaTreatmentCost = 10000;
+        [SerializeField, Range(1, 30)] private int traumaTreatmentDays = 6;
+
         [Header("Progression (étape 34)")]
         [Tooltip("Expérience, seuils et noms des grades. Les améliorations et les compétences de chaque grade sont dans la fiche de chaque classe.")]
         [SerializeField] private ProgressionSettings progression;
@@ -922,7 +935,12 @@ namespace DoorToHeaven.Campaign
         /// <summary>Règles des soins (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
         public MedicalRules MedicalRules => medicalRules ??= new MedicalRules(hoursPerMissingHealth, noBedSlowdown, FindRoom,
             new FatigueRules(fatigueMissionDays, fatigueLossDays, fatigueTiredDays, fatigueExhaustedDays, fatigueTiredAim, fatigueExhaustedAim,
-                fatigueTiredShaken, fatigueExhaustedShaken));
+                fatigueTiredShaken, fatigueExhaustedShaken),
+            new TraumaRules
+            {
+                DownedChance = traumaDownedChance, WoundedChance = traumaWoundedChance, ExhaustedChance = traumaExhaustedChance,
+                CaptiveChance = traumaCaptiveChance, TreatmentCost = traumaTreatmentCost, TreatmentDays = traumaTreatmentDays
+            });
 
         private ArmoryRules armoryRules;
 

@@ -110,6 +110,11 @@ namespace DoorToHeaven.Campaign
                 ApplySkills(units[i], record);
                 ApplyRank(units[i], record);
                 ApplyFatigue(units[i], record);
+                if (record.trauma != SoldierTrauma.None || record.hardened) // étape 96
+                {
+                    UnitTrauma trauma = units[i].TryGetComponent(out UnitTrauma existing) ? existing : units[i].gameObject.AddComponent<UnitTrauma>();
+                    trauma.Configure(record.trauma, record.hardened, CampaignSession.Current.missionPlan?.timeOfDay == TimeOfDay.Night);
+                }
                 soldierIds[units[i]] = record.id;
                 sentIds.Add(record.id);
             }

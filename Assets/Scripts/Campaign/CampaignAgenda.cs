@@ -96,7 +96,7 @@ namespace DoorToHeaven.Campaign
 
         private static void AddSoldiers(CampaignState state, CampaignSettings settings, List<AgendaItem> result)
         {
-            int promotions = 0, ready = 0, carriers = 0;
+            int promotions = 0, ready = 0, carriers = 0, traumas = 0;
             StoryRules story = settings.StoryRules;
             foreach (SoldierRecord soldier in state.soldiers)
             {
@@ -106,6 +106,7 @@ namespace DoorToHeaven.Campaign
                 }
                 promotions += CampaignProgression.GetPendingChoices(soldier) > 0 ? 1 : 0;
                 ready += soldier.status == SoldierStatus.Active ? 1 : 0;
+                traumas += CampaignTrauma.Check(state, soldier, settings.MedicalRules.Trauma) == TreatmentCheck.Ok ? 1 : 0;
                 carriers += CanAwaken(state, soldier, story?.Ancients) ? 1 : 0;
             }
             if (promotions > 0)
@@ -116,6 +117,10 @@ namespace DoorToHeaven.Campaign
             {
                 result.Add(new AgendaItem(AgendaTarget.Personnel, ready == 0 ? "Aucun soldat prêt : recruter"
                     : ready == 1 ? "1 seul soldat prêt : recruter" : $"{ready} soldats prêts : recruter"));
+            }
+            if (traumas > 0)
+            {
+                result.Add(new AgendaItem(AgendaTarget.Personnel, traumas == 1 ? "1 séquelle à soigner" : $"{traumas} séquelles à soigner"));
             }
             if (carriers > 0)
             {

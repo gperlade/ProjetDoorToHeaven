@@ -68,6 +68,10 @@ namespace DoorToHeaven.Campaign
         public int ancientMissions;
         /// <summary>À l'infirmerie pour l'éveil de son pouvoir, et non pour une blessure.</summary>
         public bool awakening;
+        /// <summary>Séquelle (étape 96), vrai pendant qu'il la soigne à l'infirmerie, et vrai pour toujours une fois qu'il l'a surmontée.</summary>
+        public Units.SoldierTrauma trauma;
+        public bool treating;
+        public bool hardened;
 
         /// <summary>« Ren « Faucon » Nakamura », ou le nom seul sans surnom.</summary>
         public string FullName => SoldierNicknames.Format(name, nickname);
@@ -436,6 +440,8 @@ namespace DoorToHeaven.Campaign
         public int ashrakConfidence;
         /// <summary>Pouvoirs des Anciens qui ont gagné un niveau (étape 91), un par ligne.</summary>
         public string ancientNews = string.Empty;
+        /// <summary>Séquelle gardée par un soldat (étape 96 ; vide : aucune).</summary>
+        public string traumaNews = string.Empty;
         /// <summary>Mission de capture (étape 81) : le chef est ramené vivant.</summary>
         public bool leaderCaptured;
         /// <summary>Piste commencée, avancée ou terminée par cette mission (étape 74 ; vide : aucune).</summary>

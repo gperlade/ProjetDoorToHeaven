@@ -1277,6 +1277,13 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`Campaign/CampaignReplicators`** : `ReplicatorThreat` (dans `CampaignState.replicators`), `ReplicatorRules`, puis `Progress` (temps qui passe) et `ApplyMission` (retour de mission). Nouvelles : `ReplicatorsFound = 22`, `ReplicatorsSpread = 23`.
 - **Tests** : `ReplicatorTests` (EditMode), `ReplicatorPlayModeTests` (PlayMode).
 
+### Étape 86 : fatigue des soldats
+
+- **`SoldierRecord.fatigueHours`** : une seule valeur enregistrée, les heures de repos à prendre. Absente d'une ancienne sauvegarde, elle vaut 0.
+- **`Campaign/CampaignFatigue`** (logique pure) : `Progress` (temps qui passe, appelé par `CampaignRules.AdvanceHours`), `ApplyMission` (retour de mission), `GetLevel` et les textes. `FatigueRules` est rangé dans `MedicalRules.Fatigue` : sans lui (anciens appels, tests), personne ne se fatigue.
+- **`Units/UnitFatigue`** : composant posé en mission par `CampaignMissionBridge.ApplyFatigue`. Il ne change pas pendant le combat, il n'y a donc rien à ajouter à la sauvegarde de mission. `ShotPrediction` ajoute le malus à la liste affichée, `UnitMorale.GetChance` ajoute le risque d'être secoué.
+- **Tests** : `FatigueTests` (EditMode), `FatiguePlayModeTests` (PlayMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

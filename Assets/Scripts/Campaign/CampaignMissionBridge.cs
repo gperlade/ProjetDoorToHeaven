@@ -109,6 +109,7 @@ namespace DoorToHeaven.Campaign
                 ApplyEquipment(units[i], record);
                 ApplySkills(units[i], record);
                 ApplyRank(units[i], record);
+                ApplyFatigue(units[i], record);
                 soldierIds[units[i]] = record.id;
                 sentIds.Add(record.id);
             }
@@ -235,6 +236,19 @@ namespace DoorToHeaven.Campaign
             RankTitle title = CampaignProgression.GetRankTitle(record, record.rank, rules);
             UnitRank rank = unit.TryGetComponent(out UnitRank existing) ? existing : unit.gameObject.AddComponent<UnitRank>();
             rank.Configure(record.rank, CampaignProgression.UsesJaffaRanks(record, rules), title.name, title.abbreviation);
+        }
+
+        /// <summary>Fatigue des missions enchaînées (étape 86) : rien pour un soldat reposé.</summary>
+        private void ApplyFatigue(Unit unit, SoldierRecord record)
+        {
+            FatigueRules rules = settings.MedicalRules.Fatigue;
+            FatigueLevel level = CampaignFatigue.GetLevel(record, rules);
+            if (level == FatigueLevel.Rested)
+            {
+                return;
+            }
+            UnitFatigue fatigue = unit.TryGetComponent(out UnitFatigue existing) ? existing : unit.gameObject.AddComponent<UnitFatigue>();
+            fatigue.Configure(level, rules.GetAimPenalty(level), rules.GetShakenBonus(level), level == FatigueLevel.Exhausted ? "Épuisé" : "Fatigué");
         }
 
         private void OnEnable()

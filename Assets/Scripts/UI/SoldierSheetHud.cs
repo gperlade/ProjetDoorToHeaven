@@ -249,7 +249,8 @@ namespace DoorToHeaven.UI
                 case SoldierStatus.Captured:
                     return "aux mains de l'ennemi";
                 default:
-                    return "disponible";
+                    string tired = CampaignFatigue.Format(soldier, settings.MedicalRules.Fatigue); // étape 86
+                    return tired.Length > 0 ? "disponible — " + tired : "disponible";
             }
         }
 

@@ -2076,3 +2076,19 @@ Une troisième force, ennemie de tout le monde : des araignées faites de petits
 **Difficulté mesurée** (joueur automatique, 20 parties par ligne) : 10 victoires sur 20 à la menace 3 et 13 sur 20 à la menace 5, contre 11 et 4 sur 20 pour une mission ordinaire. À la menace 6 : 7 sur 20.
 
 **Limites** : le corps est provisoire (des blocs assemblés par le code, en attendant de vrais modèles). Les Réplicateurs n'attaquent pas encore la base et n'affrontent pas les Goa'uld sur une même carte.
+
+## Fatigue des soldats (étape 86, mis en place le 2026-12-26 ; à valider)
+
+Comme la « volonté » de XCOM 2 : une équipe ne peut pas partir tous les jours sans en payer le prix.
+
+- Chaque mission donne à ceux qui y vont **7 jours de repos à prendre**, et 3 de plus si un camarade n'est pas revenu. Chaque jour passé à la base en retire un.
+- Au-delà de **8 jours** de repos à prendre, un soldat est **fatigué** : précision −5, et il est plus facilement secoué quand un camarade tombe (+10 %).
+- Au-delà de **16 jours**, il est **épuisé** : précision −10, et +25 % de risque d'être secoué.
+- **Il peut toujours partir** : le jeu n'interdit rien, il prévient. Une seule mission ne fatigue personne ; c'est l'enchaînement qui coûte.
+- On ne se repose pas en expédition ni chez l'ennemi. Un blessé se repose pendant ses soins. Un soldat libéré de captivité rentre épuisé.
+
+**Où le voir** : préparation de l'équipe (sur chaque emplacement et dans la liste), fenêtre PERSONNEL, fiche du soldat, rapport de mission, fenêtre de visée et fiche du personnage en combat. Un conseil l'explique la première fois.
+
+**Pourquoi** : les remplaçants servent enfin à quelque chose, et une deuxième équipe se forme naturellement.
+
+**Réglages** : fichier CampaignSettings, partie « Fatigue (étape 86) ». « Fatigue Mission Days » à 0 supprime toute fatigue.

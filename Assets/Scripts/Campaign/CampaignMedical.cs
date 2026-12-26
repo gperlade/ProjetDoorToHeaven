@@ -13,9 +13,12 @@ namespace DoorToHeaven.Campaign
         public int NoBedSlowdown { get; }
         /// <summary>Fiche d'une salle (lits de l'infirmerie) ; null : aucun lit.</summary>
         public Func<RoomType, RoomData> FindRoom { get; }
+        /// <summary>Fatigue des missions (étape 86) ; null : personne ne se fatigue.</summary>
+        public FatigueRules Fatigue { get; }
 
-        public MedicalRules(int hoursPerMissingHealth, int noBedSlowdown, Func<RoomType, RoomData> findRoom)
+        public MedicalRules(int hoursPerMissingHealth, int noBedSlowdown, Func<RoomType, RoomData> findRoom, FatigueRules fatigue = null)
         {
+            Fatigue = fatigue;
             HoursPerMissingHealth = Math.Max(1, hoursPerMissingHealth);
             NoBedSlowdown = Math.Max(1, noBedSlowdown);
             FindRoom = findRoom;

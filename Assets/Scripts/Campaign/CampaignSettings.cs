@@ -111,6 +111,22 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Les blessés sans lit d'infirmerie guérissent ce nombre de fois plus lentement.")]
         [SerializeField, Range(1, 5)] private int noBedSlowdown = 2;
 
+        [Header("Fatigue (étape 86)")]
+        [Tooltip("Jours de repos à prendre après chaque mission (0 : pas de fatigue).")]
+        [SerializeField, Range(0, 30)] private int fatigueMissionDays = 7;
+        [Tooltip("Jours de repos en plus pour toute l'équipe quand un camarade n'est pas revenu.")]
+        [SerializeField, Range(0, 30)] private int fatigueLossDays = 3;
+        [Tooltip("Au-delà de ce nombre de jours de repos à prendre, un soldat est fatigué.")]
+        [SerializeField, Range(1, 30)] private int fatigueTiredDays = 8;
+        [Tooltip("Au-delà de ce nombre de jours de repos à prendre, un soldat est épuisé.")]
+        [SerializeField, Range(1, 60)] private int fatigueExhaustedDays = 16;
+        [Tooltip("Points de précision perdus par un soldat fatigué, puis épuisé.")]
+        [SerializeField, Range(0, 30)] private int fatigueTiredAim = 5;
+        [SerializeField, Range(0, 30)] private int fatigueExhaustedAim = 10;
+        [Tooltip("Chance en plus, en %, d'être secoué quand un camarade tombe : soldat fatigué, puis épuisé.")]
+        [SerializeField, Range(0, 100)] private int fatigueTiredShaken = 10;
+        [SerializeField, Range(0, 100)] private int fatigueExhaustedShaken = 25;
+
         [Header("Progression (étape 34)")]
         [Tooltip("Expérience, seuils et noms des grades. Les améliorations et les compétences de chaque grade sont dans la fiche de chaque classe.")]
         [SerializeField] private ProgressionSettings progression;
@@ -820,7 +836,9 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>Règles des soins (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
-        public MedicalRules MedicalRules => medicalRules ??= new MedicalRules(hoursPerMissingHealth, noBedSlowdown, FindRoom);
+        public MedicalRules MedicalRules => medicalRules ??= new MedicalRules(hoursPerMissingHealth, noBedSlowdown, FindRoom,
+            new FatigueRules(fatigueMissionDays, fatigueLossDays, fatigueTiredDays, fatigueExhaustedDays, fatigueTiredAim, fatigueExhaustedAim,
+                fatigueTiredShaken, fatigueExhaustedShaken));
 
         private ArmoryRules armoryRules;
 

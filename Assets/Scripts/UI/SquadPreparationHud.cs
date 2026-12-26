@@ -342,8 +342,9 @@ namespace DoorToHeaven.UI
                     continue;
                 }
                 SoldierRecord soldier = state.squadSlots[i] != 0 ? state.FindSoldier(state.squadSlots[i]) : null;
+                string tired = CampaignFatigue.FormatPenalty(soldier, settings.MedicalRules.Fatigue); // étape 86
                 string text = soldier != null
-                    ? $"<b>{i + 1}. {CampaignProgression.WithRank(CampaignProgression.GetRankAbbreviation(soldier, settings.ProgressionRules), CampaignRecruitment.FormatName(soldier.FullName, soldier.nationality, soldier.formerGod))}</b>\n{GetClassName(soldier.classId)}\n{CampaignArmory.FormatEquipment(soldier, rules)}"
+                    ? $"<b>{i + 1}. {CampaignProgression.WithRank(CampaignProgression.GetRankAbbreviation(soldier, settings.ProgressionRules), CampaignRecruitment.FormatName(soldier.FullName, soldier.nationality, soldier.formerGod))}</b>\n{GetClassName(soldier.classId)}{(tired.Length > 0 ? " — " + tired : string.Empty)}\n{CampaignArmory.FormatEquipment(soldier, rules)}"
                     : $"<b>{i + 1}. Emplacement libre</b>\n<color={MutedColor}>Choisissez un soldat dans la liste.</color>";
                 if (i < slotLabels.Length)
                 {
@@ -370,6 +371,11 @@ namespace DoorToHeaven.UI
                 if (partner != null)
                 {
                     line += $" — <color={BondColor}>binôme de {partner.ShortName}</color>";
+                }
+                string tired = CampaignFatigue.Format(soldier, settings.MedicalRules.Fatigue); // étape 86
+                if (tired.Length > 0 && soldier.IsAvailable)
+                {
+                    line += " — " + tired;
                 }
                 int slot = CampaignArmory.FindSlot(state, soldier.id);
                 if (!soldier.IsAvailable)

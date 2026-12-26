@@ -60,6 +60,8 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **64** Binômes | Bond Levels, points du premier niveau | 1 | deux soldats partis ensemble forment un binôme |
 | **65** Décisions | Decision First Day / Decision Delay Days | 0 et 1 / 1 et 1 | une situation presque chaque jour |
 | **67** Opération ennemie | Operation First Day | 1 et 1 | une opération annoncée, à empêcher par un sabotage |
+| **85** Réplicateurs | First Replicator Days | 1 et 1 | les Asgard signalent un monde envahi (étiquette RÉPLICATEURS dans la fenêtre de la porte) |
+| **86** Fatigue | Fatigue Tired Days | 1 | après une mission, l'équipe est fatiguée : la préparation de l'équipe et la visée l'indiquent |
 | **74** Pistes | Trail Chance / Trail Days | 100 / 0 et 0 | gagner sur G3X-219 (ni l'histoire, ni TEST) donne un indice |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
@@ -95,6 +97,8 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | Trail Chance | 40 |
 | Trail Days | 8 et 12 |
 | Glider : Chance, Min Level | 30 et 3 |
+| First Replicator Days | 48 et 58 |
+| Fatigue Tired Days | 8 |
 
 ## Si quelque chose ne va pas
 

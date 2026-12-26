@@ -295,6 +295,16 @@ namespace DoorToHeaven.UI
 
             Bond = UnitBond.Format(unit);
             Morale = UnitMorale.Format(unit);
+            string fatigue = UnitFatigue.Format(unit); // étape 86
+            if (fatigue.Length > 0)
+            {
+                Morale = string.IsNullOrEmpty(Morale) ? fatigue : Morale + "\n" + fatigue;
+                int penalty = UnitFatigue.GetAimPenalty(unit, out string fatigueLabel);
+                if (HasAim && penalty != 0)
+                {
+                    AimBonuses.Add(new AimBonusSource(fatigueLabel, -penalty));
+                }
+            }
             IsOnOverwatch = unit.TryGetComponent(out UnitOverwatch overwatch) && overwatch.IsActive;
             if (unit.TryGetComponent(out UnitHunker hunker) && hunker.IsActive)
             {

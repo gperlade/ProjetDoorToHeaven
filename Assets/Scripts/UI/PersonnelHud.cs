@@ -421,7 +421,9 @@ namespace DoorToHeaven.UI
                     ? CampaignMedical.FormatWound(soldier, CampaignMedical.HasBed(state, soldier, infirmaryBeds), medical)
                     : null;
                 bool promotion = soldier.IsInService && CampaignProgression.GetPendingChoices(soldier) > 0;
+                string tired = soldier.IsAvailable ? CampaignFatigue.Format(soldier, medical.Fatigue) : string.Empty; // étape 86
                 string text = CampaignRecruitment.FormatSoldier(soldier, GetClassName, wound, CampaignProgression.GetRankAbbreviation(soldier, progression))
+                    + (tired.Length > 0 ? " — " + tired : string.Empty)
                     + "\n" + FormatProgressLine(soldier, progression);
                 UiList.AddRow(soldierLines, soldierTemplate, soldiersContent, text,
                     () => RequestRename(id), () => RequestDismiss(id), promotion ? () => OpenPromotion(id) : null,

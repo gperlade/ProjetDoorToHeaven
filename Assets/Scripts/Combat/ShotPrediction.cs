@@ -149,6 +149,11 @@ namespace DoorToHeaven.Combat
             {
                 extraModifiers.Add(new HitModifier(UnitMorale.Label, -shaken));
             }
+            int tired = UnitFatigue.GetAimPenalty(shooter, out string tiredLabel); // étape 86
+            if (tired != 0)
+            {
+                extraModifiers.Add(new HitModifier(tiredLabel, -tired));
+            }
             if (SquadConcealment.IsAmbush(shooter, target)) // étape 79
             {
                 extraModifiers.Add(new HitModifier(ConcealmentRules.AmbushLabel, SquadConcealment.Active.AmbushAim));

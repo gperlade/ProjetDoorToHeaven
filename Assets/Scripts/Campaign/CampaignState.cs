@@ -52,6 +52,8 @@ namespace DoorToHeaven.Campaign
         public string sidearmId = string.Empty;
         /// <summary>Soins restants d'un blessé (étape 33), en « points » : un lit d'infirmerie en retire 2 par heure, sinon 1.</summary>
         public int woundPoints;
+        /// <summary>Heures de repos à prendre (étape 86) : chaque mission en ajoute, chaque heure à la base en retire une. Voir CampaignFatigue.</summary>
+        public int fatigueHours;
         /// <summary>Ennemis éliminés depuis son arrivée à la base (étape 33).</summary>
         public int kills;
         /// <summary>Expérience totale (étape 34).</summary>

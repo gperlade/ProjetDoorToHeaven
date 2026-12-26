@@ -143,6 +143,11 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append("• ").Append(FormatSoldier(state, report, id, rules, beds, progression)).Append('\n');
             }
+            string fatigue = CampaignFatigue.FormatReport(state, report.sentSoldierIds, rules.Fatigue); // étape 86
+            if (fatigue.Length > 0)
+            {
+                builder.Append(fatigue).Append('\n');
+            }
             builder.Append('\n').Append(FormatConfidence(report));
             string story = StoryText.FormatReport(report); // étape 48
             if (story.Length > 0)

@@ -125,6 +125,7 @@ namespace DoorToHeaven.Campaign
                 CampaignResearch.TrainRecruit(state, state.soldiers[i], technology?.Progression); // instruction des recrues
             }
             CampaignMedical.Progress(state, hours, medical, healed);
+            CampaignFatigue.Progress(state, hours, medical?.Fatigue); // étape 86
             int totalHours = state.hour + hours;
             state.day += totalHours / BaseConstruction.HoursPerDay;
             state.hour = totalHours % BaseConstruction.HoursPerDay;
@@ -167,7 +168,7 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>
         /// Équipe par défaut : les premiers soldats disponibles (ni morts, ni blessés) de la liste, au plus maxCount
-        /// (le nombre de positions de départ de la carte). Le choix par le joueur viendra plus tard.
+        /// (le nombre de positions de départ de la carte).
         /// </summary>
         public static List<int> ChooseMissionSquad(CampaignState state, int maxCount)
         {
@@ -305,6 +306,8 @@ namespace DoorToHeaven.Campaign
             {
                 report.discoveredAddresses.Add(address.designation);
             }
+
+            CampaignFatigue.ApplyMission(state, report, medical?.Fatigue); // étape 86 : le repos commence au retour
 
             // Blessures et ennemis éliminés (étape 33) : les soins commencent au retour.
             foreach (int id in report.sentSoldierIds)

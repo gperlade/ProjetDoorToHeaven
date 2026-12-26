@@ -12,8 +12,16 @@ namespace DoorToHeaven.Combat
     /// </summary>
     public static class TargetFinder
     {
-        /// <summary>Vrai si le personnage est encore en jeu : actif, placé sur la grille, ni éliminé, ni mort, ni prisonnier.</summary>
+        /// <summary>
+        /// Vrai si le personnage est encore en jeu : actif, placé sur la grille, ni éliminé, ni mort, ni prisonnier, ni sous l'emprise du Nish'ta.
+        /// </summary>
         public static bool IsInPlay(Unit unit)
+        {
+            return !(unit != null && unit.IsControlled) && IsExposed(unit);
+        }
+
+        /// <summary>Vrai si une explosion blesse ce personnage : tous ceux en jeu, et un soldat sous l'emprise du Nish'ta (étape 119).</summary>
+        public static bool IsExposed(Unit unit)
         {
             if (unit == null || !unit.isActiveAndEnabled || !unit.IsPlacedOnGrid || unit.IsEliminated || unit.IsCaptive)
             {

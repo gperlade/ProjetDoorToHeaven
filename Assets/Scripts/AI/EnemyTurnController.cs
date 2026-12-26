@@ -159,6 +159,10 @@ namespace DoorToHeaven.AI
             glider = GetComponent<GliderController>(); // étape 68 (facultatif)
             reinforcements = GetComponent<ReinforcementController>(); // facultatif : sans lui, pas de renforts par les anneaux
             enemySkills = GetComponent<EnemySkillController>(); // facultatif : sans lui, pas de compétence
+            if (enemySkills != null)
+            {
+                enemySkills.SetRandomSource(random);
+            }
             if (behavior == null)
             {
                 Debug.LogWarning(LogPrefix + "Aucun fichier de réglages (EnemyBehaviorData) : valeurs par défaut.", this);
@@ -239,6 +243,11 @@ namespace DoorToHeaven.AI
         private IEnumerator RunEnemyPhase()
         {
             yield return PlayHackedCannons(); // étape 94 : avant tout le monde
+            if (!IsEnemyPhase)
+            {
+                yield break;
+            }
+            yield return PlayControlledSoldiers(); // étape 119 : soldats sous l'emprise du Nish'ta
             if (!IsEnemyPhase)
             {
                 yield break;

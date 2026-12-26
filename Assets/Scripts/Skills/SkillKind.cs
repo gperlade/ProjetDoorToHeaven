@@ -35,6 +35,8 @@ namespace DoorToHeaven.Skills
         /// <summary>Pouvoir des Anciens : bouclier d'énergie (puissance) sur soi ou sur un allié en vue à portée.</summary>
         AncientShield,
         /// <summary>Pouvoir des Anciens : soigne à distance (puissance), et relève un soldat à terre.</summary>
-        AncientHealing
+        AncientHealing,
+        /// <summary>Prêtre goa'uld (étape 119) : un soldat humain en vue, à portée, joue pour l'ennemi pendant quelques tours (NishtaRules).</summary>
+        Nishta
     }
 }

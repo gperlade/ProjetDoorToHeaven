@@ -112,7 +112,8 @@ namespace DoorToHeaven.Units
         /// <summary>Un soldat éliminé (ou désactivé) ne peut plus être sélectionné.</summary>
         private static bool IsSelectable(Unit unit)
         {
-            return unit != null && unit.isActiveAndEnabled && !unit.IsEliminated && !unit.IsDowned && !unit.IsCaptive && !unit.IsEvacuated;
+            return unit != null && unit.isActiveAndEnabled && !unit.IsEliminated && !unit.IsDowned && !unit.IsCaptive
+                && !unit.IsControlled && !unit.IsEvacuated;
         }
 
         private void Awake()
@@ -144,6 +145,7 @@ namespace DoorToHeaven.Units
             {
                 unit.Eliminated += OnUnitEliminated;
                 unit.DownedChanged += OnUnitDownedChanged;
+                unit.CaptivityChanged += OnUnitCaptivityChanged;
                 unit.Evacuated += OnUnitEliminated; // parti par la porte : la sélection passe au suivant
             }
         }
@@ -156,6 +158,7 @@ namespace DoorToHeaven.Units
                 {
                     unit.Eliminated -= OnUnitEliminated;
                     unit.DownedChanged -= OnUnitDownedChanged;
+                    unit.CaptivityChanged -= OnUnitCaptivityChanged;
                     unit.Evacuated -= OnUnitEliminated;
                 }
             }
@@ -174,6 +177,15 @@ namespace DoorToHeaven.Units
         private void OnUnitDownedChanged(Unit unit)
         {
             if (unit.IsDowned && unit == SelectedUnit)
+            {
+                SelectNext();
+            }
+        }
+
+        /// <summary>Un soldat pris par le Nish'ta (étape 119) n'obéit plus : la sélection passe au suivant.</summary>
+        private void OnUnitCaptivityChanged(Unit unit)
+        {
+            if (unit.IsControlled && unit == SelectedUnit)
             {
                 SelectNext();
             }

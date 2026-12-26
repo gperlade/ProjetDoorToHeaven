@@ -144,6 +144,7 @@ namespace DoorToHeaven.UI
             if (objectiveMarker != null)
             {
                 VeilView.Create(objectiveMarker); // étape 118
+                NishtaView.Create(objectiveMarker); // étape 119
             }
             if (map != null && map.Rings != null && objectiveMarker != null)
             {

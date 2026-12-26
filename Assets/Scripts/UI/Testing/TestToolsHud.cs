@@ -178,6 +178,7 @@ namespace DoorToHeaven.UI.Testing
             AddToggle(window, model, "Planeur de la mort", () => Current.Glider, () => Mission.Glider = !Mission.Glider);
             AddToggle(window, model, "Ashrak", () => Current.Ashrak, () => Mission.Ashrak = !Mission.Ashrak);
             AddToggle(window, model, "Goa'uld infiltré (évacuation)", () => Current.Infiltrator, () => Mission.Infiltrator = !Mission.Infiltrator);
+            AddToggle(window, model, "Prêtre goa'uld (Nish'ta)", () => Current.Priest, () => Mission.Priest = !Mission.Priest);
         }
 
         /// <summary>Choix en cours, sans en créer (pour les textes).</summary>

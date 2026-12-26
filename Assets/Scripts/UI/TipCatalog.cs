@@ -113,6 +113,9 @@ namespace DoorToHeaven.UI
             Mission("mission.ashrak", "UN ASHRAK INVISIBLE",
                 "On ne le devine qu'à 4 cases ou moins. Restez groupés, et gardez des soldats en vigilance ({Tactical/Overwatch}). Dès qu'il frappe, il "
                 + "apparaît : tirez, car touché, il ne disparaît pas au tour suivant."),
+            Mission("mission.nishta", "NISH'TA",
+                "Un prêtre goa'uld a pris le contrôle d'un de vos soldats, qui va tirer sur les vôtres. Allez le secouer ({Tactical/Interact}), touchez-le au "
+                + "zat, ou abattez le prêtre. Il sera ensuite immunisé. Un Jaffa y est insensible."),
             Mission("mission.cannon", "CANON DE DÉFENSE",
                 "Fixé au sol, il tire une fois par tour, puis surveille. Le Scientifique peut le pirater à 8 cases ({Tactical/Interact}), ou à coup sûr au "
                 + "contact : il tire alors pour vous. Un autre soldat, au contact, peut le mettre hors service."),

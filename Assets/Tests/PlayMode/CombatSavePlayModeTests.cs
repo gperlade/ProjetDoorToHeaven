@@ -183,6 +183,38 @@ namespace DoorToHeaven.Tests
             Assert.IsFalse(MissionSnapshot.HasCombat(CampaignSession.Current.missionSnapshot), "RECOMMENCER LA MISSION repart du départ.");
         }
 
+        /// <summary>Nish'ta (étape 119) : le soldat contrôlé l'est toujours après un chargement, et un soldat déjà libéré reste immunisé.</summary>
+        [UnityTest]
+        public IEnumerator AControlledSoldier_IsStillControlled_AfterALoad()
+        {
+            CampaignState state = BeginCampaign(MissionType.Recovery, Seed);
+            state.soldiers.Add(new SoldierRecord { id = 3, name = "Essai Trois", classId = "Class_Soldat" });
+            state.missionSquad.Add(3);
+            yield return OpenCampaignMission(true);
+            CampaignSaveSystem saves = CampaignSaveSystem.CreateDefault();
+            List<Unit> squad = SquadUnits();
+            string priestName = Enemies()[0].name, takenName = squad[1].name, freedName = squad[2].name;
+            UnitNishta.Take(squad[2], Enemies()[0], 2).Release();
+            UnitNishta.Take(squad[1], Enemies()[0], 2);
+            yield return null;
+            SaveHeader header = CampaignSession.QuickSave(saves);
+            Assert.IsNotNull(header);
+            Assert.IsTrue(CampaignSession.Load(saves, header.id));
+            yield return OpenCampaignMission(false);
+            yield return null;
+
+            Unit taken = Find(takenName);
+            Assert.IsTrue(taken.IsControlled);
+            Assert.AreEqual(2, taken.GetComponent<UnitNishta>().TurnsLeft);
+            Assert.AreSame(Find(priestName), taken.GetComponent<UnitNishta>().Priest);
+            Assert.AreEqual(1, Object.FindAnyObjectByType<NishtaView>().ShownCount);
+            Assert.IsFalse(Find(freedName).IsControlled);
+            Assert.IsTrue(UnitNishta.IsImmune(Find(freedName)));
+            Assert.AreEqual(1, Find(freedName).GetComponent<UnitActionPoints>().Current);
+            Find(priestName).GetComponent<Health>().TakeDamage(50, Find(freedName));
+            Assert.IsFalse(taken.IsControlled, "la mort du prêtre le libère toujours");
+        }
+
         [UnityTest]
         public IEnumerator Combat_CannotBeSavedDuringAnAction()
         {

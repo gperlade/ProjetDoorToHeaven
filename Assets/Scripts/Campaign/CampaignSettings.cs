@@ -576,6 +576,12 @@ namespace DoorToHeaven.Campaign
 
         public int InfiltratorChance => infiltratorChance;
 
+        [Header("Prêtre goa'uld (étape 119) : son Nish'ta retourne un soldat contre les siens")]
+        [Tooltip("Chances sur 100 qu'un prêtre remplace un garde, à partir du niveau de menace 4 (25 de plus à partir du niveau 6). 0 : jamais.")]
+        [SerializeField, Range(0, 100)] private int priestChance = 35;
+
+        public int PriestChance => priestChance;
+
         [Header("Gène des Anciens (étape 91) : quelques soldats ont un pouvoir à éveiller")]
         [Tooltip("Pouvoirs proposés à un porteur (Assets/Data/Skills/Skill_Ancient…). Vide : personne ne porte le gène.")]
         [SerializeField] private SkillData[] ancientPowers = Array.Empty<SkillData>();

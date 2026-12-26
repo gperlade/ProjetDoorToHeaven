@@ -114,6 +114,7 @@ namespace DoorToHeaven.UI
             CannonInteraction.HackAttempted += OnHackAttempted;
             TacticalFeats.Earned += OnFeatEarned;
             UnitVeil.Switched += OnVeilSwitched;
+            UnitNishta.Switched += OnNishtaSwitched;
             if (shots != null)
             {
                 shots.ShotResolved += OnShotResolved;
@@ -153,6 +154,7 @@ namespace DoorToHeaven.UI
             CannonInteraction.HackAttempted -= OnHackAttempted;
             TacticalFeats.Earned -= OnFeatEarned;
             UnitVeil.Switched -= OnVeilSwitched;
+            UnitNishta.Switched -= OnNishtaSwitched;
             if (shots != null)
             {
                 shots.ShotResolved -= OnShotResolved;
@@ -281,7 +283,7 @@ namespace DoorToHeaven.UI
             string text = FormatEnemySkillEffect(skill, effect);
             if (target != null && text.Length > 0)
             {
-                Show(text, target.transform.position, damageColor);
+                Show(text, target.transform.position, skill.Kind == SkillKind.Nishta ? skillColor : damageColor);
             }
         }
 
@@ -297,6 +299,7 @@ namespace DoorToHeaven.UI
                 case SkillKind.Mark: return "DÉSIGNÉ";
                 case SkillKind.Suppression: return "SUPPRESSION";
                 case SkillKind.Shockwave: return "SONNÉ " + FormatDamageText(effect, skill.Power);
+                case SkillKind.Nishta: return effect > 0 ? string.Empty : "IL RÉSISTE"; // réussi : OnNishtaSwitched
                 default: return string.Empty;
             }
         }
@@ -356,6 +359,12 @@ namespace DoorToHeaven.UI
 
         /// <summary>Voile d'un Ashrak (étape 118) : allumé, ou éteint.</summary>
         private void OnVeilSwitched(UnitVeil veil, bool on) => Show(on ? "VOILÉ" : "VOILE ÉTEINT", veil.transform.position, on ? absorbedColor : missColor);
+
+        /// <summary>Nish'ta (étape 119) : le soldat change de camp, ou revient à lui.</summary>
+        private void OnNishtaSwitched(UnitNishta state, bool on)
+        {
+            Show(on ? "SOUS CONTRÔLE" : "LIBÉRÉ", state.transform.position, on ? NishtaView.LabelColor : skillColor);
+        }
 
         private static readonly Color FeatColor = new Color(1f, 0.8f, 0.35f);
 

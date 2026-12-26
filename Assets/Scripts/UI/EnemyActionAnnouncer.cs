@@ -87,6 +87,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.DecoyShotAnnounced += OnDecoyShotAnnounced;
                 enemyTurn.ExplosiveShotAnnounced += OnExplosiveShotAnnounced;
                 enemyTurn.HackedShotAnnounced += OnHackedShotAnnounced;
+                enemyTurn.ControlledShotAnnounced += OnControlledShotAnnounced;
                 enemyTurn.StanceAnnounced += OnStanceAnnounced;
                 enemyTurn.ObjectiveStrikeAnnounced += OnObjectiveStrikeAnnounced;
                 enemyTurn.VillagerTakenAnnounced += OnVillagerTakenAnnounced;
@@ -140,6 +141,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.DecoyShotAnnounced -= OnDecoyShotAnnounced;
                 enemyTurn.ExplosiveShotAnnounced -= OnExplosiveShotAnnounced;
                 enemyTurn.HackedShotAnnounced -= OnHackedShotAnnounced;
+                enemyTurn.ControlledShotAnnounced -= OnControlledShotAnnounced;
                 enemyTurn.StanceAnnounced -= OnStanceAnnounced;
                 enemyTurn.ObjectiveStrikeAnnounced -= OnObjectiveStrikeAnnounced;
                 enemyTurn.VillagerTakenAnnounced -= OnVillagerTakenAnnounced;
@@ -225,6 +227,17 @@ namespace DoorToHeaven.UI
 
         private void OnHackedShotAnnounced(Unit cannon, Unit target, int hitChance) => Show(FormatHackedShot(target.DisplayName, hitChance));
 
+        /// <summary>Texte du tir d'un soldat contrôlé (étape 119) : « Bravo, sous Nish'ta, tire sur Alpha (65 %) ».</summary>
+        public static string FormatControlledShot(string soldierName, string targetName, int hitChance)
+        {
+            return $"{soldierName}, sous Nish'ta, tire sur {targetName} ({hitChance} %)";
+        }
+
+        private void OnControlledShotAnnounced(Unit soldier, Unit target, int hitChance)
+        {
+            Show(FormatControlledShot(soldier.DisplayName, target.DisplayName, hitChance));
+        }
+
         /// <summary>Texte de l'entrée en chasse de l'Ashrak (étape 89) : « UN ASHRAK EST ICI, INVISIBLE — il vient pour Bravo ».</summary>
         public static string FormatHunter(string preyName)
         {
@@ -307,7 +320,8 @@ namespace DoorToHeaven.UI
         {
             if (user != null && skill != null)
             {
-                Show(FormatSkill(user.DisplayName, target != null ? target.DisplayName : string.Empty, skill.DisplayName));
+                string chance = skill.Kind == SkillKind.Nishta && target != null ? $" ({NishtaRules.GetChance(target)} %)" : string.Empty; // étape 119
+                Show(FormatSkill(user.DisplayName, target != null ? target.DisplayName : string.Empty, skill.DisplayName) + chance);
             }
         }
 

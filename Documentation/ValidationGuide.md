@@ -46,6 +46,7 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **115** Sarcophage | Blesser un soldat, puis Sarcophage chargé | fiche du blessé |
 | **116** Fiches d'ennemis | Toutes les fiches d'ennemis | JOURNAL, onglet ENNEMIS |
 | **118** Voile de l'Ashrak | Objets : 3 de chaque | l'équiper à la place d'une grenade, touche 5 en mission |
+| **119** Prêtre goa'uld | Prêtre goa'uld (Nish'ta) | se laisser voir par le garde violet |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -100,6 +101,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **112** Goa'uld parmi les villageois | évacuation au niveau de menace 3 ou plus : approcher les villageois, puis refaire avec un Jaffa ou une balise | l'un d'eux peut se démasquer et attaquer ; le Jaffa ou la balise l'affiche en rouge « SYMBIOTE ! » avant |
 | **114** Faits d'armes | éliminer un ennemi de flanc, en embuscade, d'en haut, en réaction ou au contact | texte doré « PRISE DE FLANC +1 » ; le même ne revient pas dans la mission ; le rapport en fait la liste |
 | **118** Voile de l'Ashrak | vaincre un Ashrak et sécuriser la zone, ou le capturer (pour le voir vite : fenêtre ESSAIS, « Objets : 3 de chaque ») ; l'équiper à la place d'une grenade, puis touche 5 en mission | silhouette bleutée, « VOILÉ · 2 tours » ; les ennemis à plus de 4 cases ne le voient plus ; son premier tir affiche « Embuscade », puis le voile s'éteint |
+| **119** Prêtre goa'uld | mission de menace 4 ou plus (pour le voir vite : fenêtre ESSAIS, « Prêtre goa'uld (Nish'ta) ») ; se laisser voir par le garde violet | « Nish'ta sur Bravo (80 %) » ; le soldat n'est plus sélectionnable, étiquette « SOUS NISH'TA » ; il tire sur les siens au tour ennemi suivant ; touche 0 à côté de lui pour le libérer |
 
 ## 3. Événements à faire venir plus vite
 
@@ -191,6 +193,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | Staff Report Confidence | 70 |
 | Infiltrator Chance | 65 |
 | Sarcophagus Lord Chance ; Ship Chance ; Recharge Days ; Addiction Chance | 25 ; 60 ; 10 ; 40 |
+| Priest Chance | 35 |
 
 ## Si quelque chose ne va pas
 

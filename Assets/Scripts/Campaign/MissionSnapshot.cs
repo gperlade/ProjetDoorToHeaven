@@ -147,6 +147,10 @@ namespace DoorToHeaven.Campaign
         public bool cloakJammed;
         /// <summary>Voile allumé par ce soldat (étape 118) : dernier tour où il fonctionne (0 : éteint).</summary>
         public int veilLastTurn;
+        /// <summary>Nish'ta (étape 119) : dernier tour où ce soldat joue pour l'ennemi (0 : libre), le prêtre qui le contrôle, et soldat déjà libéré.</summary>
+        public int nishtaLastTurn;
+        public string nishtaPriest = string.Empty;
+        public bool nishtaRecovered;
         public List<BuffSnapshot> buffs = new List<BuffSnapshot>();
 
         // Compétences

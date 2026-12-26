@@ -15,7 +15,8 @@ namespace DoorToHeaven.AI
     /// action s'il vaut mieux utiliser une compétence que tirer (TryChoose), puis la fait jouer (Play).
     /// - Désignation (officier) : les tirs contre un soldat ont un bonus jusqu'à la fin du tour ennemi ;
     /// - Tir de suppression (garde d'élite) : un soldat bien protégé ne peut plus bouger et vise mal à son prochain tour ;
-    /// - Onde de choc (Goa'uld) : dégâts et étourdissement à tous les soldats proches et en vue, couvertures ignorées.
+    /// - Onde de choc (Goa'uld) : dégâts et étourdissement à tous les soldats proches et en vue, couvertures ignorées ;
+    /// - Nish'ta (prêtre goa'uld, étape 119) : un soldat humain joue pour l'ennemi pendant quelques tours (NishtaRules, UnitNishta).
     /// Les conditions sont dans EnemySkillRules, les valeurs dans les fichiers SkillData du type d'ennemi.
     /// </summary>
     [DisallowMultipleComponent]
@@ -30,14 +31,21 @@ namespace DoorToHeaven.AI
 
         private EnemyAwareness awareness;
         private readonly List<Unit> victims = new List<Unit>();
+        private IRandomSource random;
 
         /// <summary>Prévient qu'un ennemi va utiliser une compétence (lui, sa cible ou null, la compétence), juste avant l'effet.</summary>
         public event Action<Unit, Unit, SkillData> SkillAnnounced;
 
-        /// <summary>Prévient de l'effet sur chaque soldat touché (ennemi, soldat, compétence, dégâts ou malus).</summary>
+        /// <summary>Prévient de l'effet sur chaque soldat touché (ennemi, soldat, compétence, dégâts ou malus ; Nish'ta : 0 s'il a résisté).</summary>
         public event Action<Unit, Unit, SkillData, int> SkillUsed;
 
         private int CurrentTurn => turnManager != null ? turnManager.TurnNumber : 1;
+
+        /// <summary>Hasard partagé avec le tour ennemi : une mission reprise donne le même résultat.</summary>
+        internal void SetRandomSource(IRandomSource source)
+        {
+            random = source;
+        }
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(TurnManager turns, LayerMask sightBlockers)
@@ -65,6 +73,14 @@ namespace DoorToHeaven.AI
         {
             target = null;
             int bestHitChance = bestShot != null ? bestShot.HitChance : 0;
+            if (EnemySkills.TryGetReady(enemy, SkillKind.Nishta, CurrentTurn, actionPoints, out skill))
+            {
+                target = FindNishtaVictim(grid, enemy, skill.RangeInCells); // avant de tirer comme avant de se couvrir : c'est pour cela qu'il est là
+                if (target != null)
+                {
+                    return true;
+                }
+            }
             if (EnemySkills.TryGetReady(enemy, SkillKind.Shockwave, CurrentTurn, actionPoints, out skill))
             {
                 CollectShockwaveVictims(grid, enemy, skill.RangeInCells, victims);
@@ -140,6 +156,10 @@ namespace DoorToHeaven.AI
                     ApplyShockwave(grid, enemy, skill);
                     break;
 
+                case SkillKind.Nishta:
+                    ApplyNishta(enemy, skill, target);
+                    break;
+
                 default:
                     Debug.LogWarning(LogPrefix + $"Compétence {skill.Kind} non prévue pour un ennemi.", enemy);
                     break;
@@ -161,6 +181,30 @@ namespace DoorToHeaven.AI
                     + $"−{skill.SecondaryPower} pour toucher à son prochain tour.", enemy);
                 SkillUsed?.Invoke(enemy, victim, skill, hit.HealthDamage);
             }
+        }
+
+        /// <summary>Soldat que ce prêtre peut prendre d'où il est (null : aucun).</summary>
+        private Unit FindNishtaVictim(TacticalGrid grid, Unit enemy, float rangeInCells)
+        {
+            return awareness == null || grid == null ? null : NishtaRules.ChooseVictim(awareness.Soldiers,
+                soldier => TargetFinder.CanSee(grid, enemy, soldier, rangeInCells, sightBlockingLayers));
+        }
+
+        private void ApplyNishta(Unit enemy, SkillData skill, Unit target)
+        {
+            if (!NishtaRules.CanAffect(target))
+            {
+                return;
+            }
+            random ??= new CombatRandomSource();
+            int chance = NishtaRules.GetChance(target);
+            bool succumbs = random.Range(0, 100) < chance;
+            Debug.Log(LogPrefix + $"{enemy.DisplayName} : {skill.DisplayName} sur {target.DisplayName} ({chance} %) : {(succumbs ? "il succombe" : "il résiste")}.", enemy);
+            if (succumbs)
+            {
+                UnitNishta.Take(target, enemy, skill.DurationTurns);
+            }
+            SkillUsed?.Invoke(enemy, target, skill, succumbs ? 1 : 0);
         }
 
         /// <summary>Soldats en jeu à rangeInCells cases ou moins (diagonales comprises) et en vue de l'ennemi.</summary>

@@ -71,6 +71,12 @@ namespace DoorToHeaven.Units
         /// </summary>
         public bool IsCaptive { get; private set; }
 
+        /// <summary>
+        /// Soldat sous l'emprise du Nish'ta (étape 119, UnitNishta) : sur sa case et vivant, mais il n'est plus dans aucun camp tant qu'il
+        /// n'est pas revenu à lui (ni sélectionnable, ni visé).
+        /// </summary>
+        public bool IsControlled { get; private set; }
+
         /// <summary>Prisonnier de cette mission, libéré ou non : l'ennemi veut le reprendre vivant et vise d'abord les autres (étape 76).</summary>
         public bool IsWantedAlive { get; private set; }
 
@@ -95,7 +101,7 @@ namespace DoorToHeaven.Units
         /// <summary>Prévient que le personnage vient de passer la porte des étoiles.</summary>
         public event Action<Unit> Evacuated;
 
-        /// <summary>Prévient que le prisonnier vient d'être libéré.</summary>
+        /// <summary>Prévient que le prisonnier vient d'être libéré, ou qu'un soldat passe sous contrôle ou revient à lui (étape 119).</summary>
         public event Action<Unit> CaptivityChanged;
 
         /// <summary>Prévient que le personnage vient d'être éliminé (ex. la sélection passe au soldat suivant).</summary>
@@ -390,6 +396,16 @@ namespace DoorToHeaven.Units
             CaptivityChanged?.Invoke(this);
         }
 
+        /// <summary>Soldat pris ou relâché par le Nish'ta (étape 119, appelé par UnitNishta).</summary>
+        internal void SetControlled(bool controlled)
+        {
+            if (IsControlled != controlled)
+            {
+                IsControlled = controlled;
+                CaptivityChanged?.Invoke(this);
+            }
+        }
+
         /// <summary>Prisonnier emmené par l'ennemi : il disparaît de la carte, toujours prisonnier.</summary>
         public void RemoveCaptive()
         {
@@ -407,7 +423,7 @@ namespace DoorToHeaven.Units
         /// </summary>
         public bool Evacuate()
         {
-            if (IsEvacuated || IsEliminated || IsDowned || IsCaptive)
+            if (IsEvacuated || IsEliminated || IsDowned || IsCaptive || IsControlled)
             {
                 return false;
             }

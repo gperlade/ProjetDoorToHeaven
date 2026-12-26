@@ -18,6 +18,7 @@ namespace DoorToHeaven.Campaign.Testing
     {
         /// <summary>Niveau de menace qui permet toutes les options (canon, infiltré, planeur).</summary>
         private const int FullOptionsThreat = 3;
+        private const int PriestThreat = PriestRules.MinLevel;
         private const int SeedTries = 400;
 
         public MissionType? Type;
@@ -26,7 +27,7 @@ namespace DoorToHeaven.Campaign.Testing
         public TestSetting Setting;
         public TimeOfDay? Time;
         public MissionCondition? Condition;
-        public bool Cannon, Rings, Lookout, Glider, Ashrak, Infiltrator;
+        public bool Cannon, Rings, Lookout, Glider, Ashrak, Infiltrator, Priest;
 
         /// <summary>Choix en attente du prochain départ (null : aucun).</summary>
         public static TestMission Next;
@@ -74,6 +75,10 @@ namespace DoorToHeaven.Campaign.Testing
             {
                 plan.threatLevel = Math.Max(plan.threatLevel, FullOptionsThreat);
             }
+            if (Priest)
+            {
+                plan.threatLevel = Math.Max(plan.threatLevel, PriestThreat);
+            }
             MissionPlan fresh = MissionPlanner.CreatePlanFromDescription(GetDescription(destination.Description), false, seed, Type ?? old.type);
             if (Glider)
             {
@@ -100,6 +105,7 @@ namespace DoorToHeaven.Campaign.Testing
             plan.rings = RingPadRules.Draw(plan, Rings ? 100 : settings.RingChance);
             plan.lookout = LookoutRules.Draw(plan, Lookout ? 100 : settings.LookoutChance);
             plan.infiltrators = InfiltrationRules.Draw(plan, Infiltrator ? 100 : settings.InfiltratorChance);
+            plan.priest = PriestRules.Draw(plan, Priest ? 100 : settings.PriestChance);
             plan.ashrak = CampaignAshrak.CanCome(plan) && (Ashrak || old.ashrak);
             plan.ashrakTargetId = plan.ashrak ? CampaignAshrak.ChooseTarget(state, squad) : 0;
             return plan;
@@ -180,6 +186,7 @@ namespace DoorToHeaven.Campaign.Testing
             if (Glider) parts.Add("planeur");
             if (Ashrak) parts.Add("Ashrak");
             if (Infiltrator) parts.Add("infiltré");
+            if (Priest) parts.Add("prêtre");
             return string.Join(", ", parts);
         }
     }

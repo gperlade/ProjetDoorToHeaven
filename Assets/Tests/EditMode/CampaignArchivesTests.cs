@@ -34,7 +34,7 @@ namespace DoorToHeaven.Tests
             List<EnemyTypeData> types = Forces.GetAllTypes();
             CollectionAssert.AllItemsAreUnique(types);
             CollectionAssert.AllItemsAreNotNull(types);
-            foreach (string key in new[] { "jaffa", "officier", "zat", "unas", "goauld", "kull", "elite", "ashrak", "canon", "infiltre", "replicateur", "mere" })
+            foreach (string key in new[] { "jaffa", "officier", "zat", "unas", "goauld", "kull", "elite", "ashrak", "canon", "infiltre", "pretre", "replicateur", "mere" })
             {
                 Assert.IsNotNull(Forces.Find(key), key);
                 Assert.IsTrue(types.Contains(Forces.Find(key)), key);

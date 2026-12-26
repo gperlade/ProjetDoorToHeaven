@@ -1552,6 +1552,17 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`UI/VeilView`** : silhouette et étiquette, provisoires.
 - **Tests** : `VeilTests` (EditMode), `VeilPlayModeTests` (PlayMode).
 
+### Étape 119 : prêtre goa'uld et Nish'ta
+
+- **Présence** : `Maps/PriestRules` (tirage à part, `MissionPlan.priest`), appelé après `CannonRules` par la carte et par la sonde. Il remplace un membre d'un groupe : `EnemyForceData.FindSpecial("pretre")`.
+- **La compétence** : `SkillKind.Nishta` (15), choisie dans `EnemySkillController.TryChoose` avant les autres. Règles pures dans `Combat/NishtaRules` (qui, quelle chance). Le hasard est celui du tour ennemi, enregistré avec la mission.
+- **L'état** : `Combat/UnitNishta`, ajouté au soldat la première fois, et `Unit.IsControlled`. `TargetFinder.IsInPlay` est faux pour un soldat contrôlé : tout le code l'ignore sans autre changement (sélection, visée, vue de l'escouade, compétences). `TargetFinder.IsExposed` reste vrai : les explosions le blessent. `MissionController` le compte toujours sur le terrain.
+- **Son tour** : `AI/EnemyTurnController.Puppets`, au début du tour ennemi, après les canons piratés.
+- **Le libérer** : `Objectives/NishtaInteraction` (touche 0), inscrite dans toutes les missions.
+- **Affichage** : `UI/NishtaView` (étiquette), vignette « NISH'TA », annonces, fiche F1, conseil `mission.nishta`.
+- **Sauvegarde** : `UnitSnapshot.nishtaLastTurn`, `nishtaPriest`, `nishtaRecovered`.
+- **Tests** : `NishtaTests` (EditMode), `NishtaPlayModeTests` et `CombatSavePlayModeTests` (PlayMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

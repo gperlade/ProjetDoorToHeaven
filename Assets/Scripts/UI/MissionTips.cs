@@ -59,6 +59,7 @@ namespace DoorToHeaven.UI
             // Les plus urgents d'abord : une seule fenêtre à la fois.
             Watch("mission.deploy", () => turns.IsDeployment);
             Watch("mission.glider", () => IsPlaying && glider != null && glider.IsIncoming);
+            Watch("mission.nishta", () => IsPlaying && HasControlledSoldier()); // étape 119
             Watch("mission.downed", () => IsPlaying && HasDownedSoldier());
             Watch("mission.capture", () => IsPlaying && HasStunnedEnemy());
             Watch("mission.morale", () => IsPlaying && (HasShaken(awareness.Soldiers) || HasShaken(awareness.Enemies)));
@@ -163,6 +164,19 @@ namespace DoorToHeaven.UI
         private static bool HasVeil(Unit unit)
         {
             return unit != null && unit.TryGetComponent(out UnitGrenades grenades) && grenades.HasGrenade && grenades.Data.IsWorn;
+        }
+
+        /// <summary>Un soldat est sous l'emprise du Nish'ta (étape 119).</summary>
+        private bool HasControlledSoldier()
+        {
+            foreach (Unit soldier in awareness.Soldiers)
+            {
+                if (soldier != null && soldier.IsControlled)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>Un ennemi en vue est assommé : il peut être capturé (étape 80).</summary>

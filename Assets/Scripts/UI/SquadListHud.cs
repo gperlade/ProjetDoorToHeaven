@@ -23,6 +23,8 @@ namespace DoorToHeaven.UI
         /// <summary>Mentions des vignettes (étape 40d) : prisonnier à libérer, soldat rentré par la porte.</summary>
         public const string CaptiveText = "PRISONNIER";
         public const string EvacuatedText = "RENTRÉ";
+        /// <summary>Soldat sous l'emprise d'un prêtre goa'uld (étape 119).</summary>
+        public const string ControlledText = "NISH'TA";
 
         private readonly List<SquadListTile> tiles = new List<SquadListTile>();
         private readonly List<Unit> tileUnits = new List<Unit>();
@@ -93,9 +95,9 @@ namespace DoorToHeaven.UI
                 }
                 tiles.Add(tile);
                 tileUnits.Add(unit);
-                if (unit.IsCaptive)
+                if (unit.IsCaptive || unit.IsControlled)
                 {
-                    tile.SetStatus(CaptiveText);
+                    tile.SetStatus(unit.IsCaptive ? CaptiveText : ControlledText);
                 }
             }
 
@@ -167,17 +169,17 @@ namespace DoorToHeaven.UI
             }
         }
 
-        /// <summary>Prisonnier libéré, ou soldat rentré par la porte (étape 40d).</summary>
+        /// <summary>Prisonnier libéré, soldat rentré par la porte (étape 40d), pris ou relâché par le Nish'ta (étape 119).</summary>
         private void OnPresenceChanged(Unit unit)
         {
             int index = tileUnits.IndexOf(unit);
-            if (index < 0)
+            if (index < 0 || unit.IsDowned || unit.IsEliminated)
             {
-                return;
+                return; // à terre : OnDownedChanged s'en occupe
             }
-            if (unit.IsEvacuated || unit.IsCaptive)
+            if (unit.IsEvacuated || unit.IsCaptive || unit.IsControlled)
             {
-                tiles[index].SetStatus(unit.IsEvacuated ? EvacuatedText : CaptiveText);
+                tiles[index].SetStatus(unit.IsEvacuated ? EvacuatedText : unit.IsCaptive ? CaptiveText : ControlledText);
                 tiles[index].SetSelected(false);
             }
             else

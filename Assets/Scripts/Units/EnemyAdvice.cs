@@ -22,6 +22,8 @@ namespace DoorToHeaven.Units
                 + "disparaître au tour suivant.",
             ["canon"] = "Restez hors de sa portée, ou venez à côté pour le saboter. Piraté par un Scientifique, il tire pour vous.",
             ["infiltre"] = "Un soldat jaffa ou une balise le sent parmi les villageois. Démasqué, abattez-le vite et de loin : il guérit à chaque tour.",
+            ["pretre"] = "Abattez-le en premier : sa mort libère le soldat qu'il contrôle. Secouer ce soldat ou lui tirer dessus au zat le libère aussi. "
+                + "Un Jaffa y est insensible.",
             ["replicateur"] = "Prenez des armes à balles. Chaque tir qui en détruit un rend le point d'action : commencez par eux, rechargez à temps.",
             ["mere"] = "Tant qu'elle est debout, l'essaim grandit. Foncez sur elle avant de nettoyer le reste : balles et grenades, pas d'armes à énergie."
         };

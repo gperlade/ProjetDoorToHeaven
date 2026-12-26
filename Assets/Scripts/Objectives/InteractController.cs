@@ -105,6 +105,7 @@ namespace DoorToHeaven.Objectives
             modeState = GetComponent<TacticalModeState>();
             Register(new DoorInteraction()); // étape 50 : toutes les missions, ce n'est pas un objet de la carte
             Register(new CaptureInteraction(FindAnyObjectByType<MissionController>())); // étape 80 : ennemi assommé à côté
+            Register(new NishtaInteraction(selection.Units, LayerMask.GetMask("Ground", "Obstacle"))); // étape 119 : camarade sous contrôle
             if (turnManager == null)
             {
                 turnManager = FindAnyObjectByType<TurnManager>();

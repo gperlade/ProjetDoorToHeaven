@@ -113,6 +113,12 @@ namespace DoorToHeaven.Tests
 
             TestMission.Next = new TestMission { Type = MissionType.Evacuation, Infiltrator = true };
             Assert.Greater(TestMission.Apply(state, settings, ordinary, null, plan).infiltrators, 0, "la menace monte au niveau qu'il faut");
+
+            TestMission.Next = new TestMission { Priest = true, Type = MissionType.Sabotage };
+            Assert.AreEqual("sabotage, prêtre", TestMission.Next.Format());
+            MissionPlan nishta = TestMission.Apply(state, settings, ordinary, null, plan);
+            Assert.IsTrue(nishta.priest);
+            Assert.GreaterOrEqual(nishta.threatLevel, PriestRules.MinLevel);
         }
 
         [Test]

@@ -114,7 +114,7 @@ namespace DoorToHeaven.Combat
             for (int i = 0; i < units.Count; i++)
             {
                 Unit unit = units[i];
-                if (TargetFinder.IsInPlay(unit) && GrenadeRules.IsInBlast(center, radius, unit.GridPosition))
+                if (TargetFinder.IsExposed(unit) && GrenadeRules.IsInBlast(center, radius, unit.GridPosition))
                 {
                     results.Add(unit);
                 }

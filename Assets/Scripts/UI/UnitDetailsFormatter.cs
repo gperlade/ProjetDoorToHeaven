@@ -250,6 +250,11 @@ namespace DoorToHeaven.UI
                 text.Append("Voilé : invisible à plus de ").Append(UnitVeil.RevealRadius).Append(" cases, ").Append(FieldDeviceRules.FormatTurns(sheet.VeilTurns))
                     .Append(" ; attaquer ou être blessé l'éteint\n");
             }
+            if (sheet.NishtaTurns > 0)
+            {
+                text.Append("Sous Nish'ta : tire sur ses camarades encore ").Append(FieldDeviceRules.FormatTurns(sheet.NishtaTurns))
+                    .Append(" ; le secouer, le toucher au zat ou abattre le prêtre le libère\n");
+            }
             if (sheet.IsStunned)
             {
                 text.Append("Assommé : perd son prochain tour ; un second tir de zat'nik'tel le neutralise\n");

@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d463ad3df49bed1458d6cc9a4bfa7bf3, type: 3}
+  m_Name: EnemyType_Pretre
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.EnemyTypeData
+  key: pretre
+  displayName: "Pr\xEAtre goa'uld"
+  description: "Serviteur fanatique d'un faux dieu. Son Nish'ta, un gaz qui soumet la volont\xE9, retourne un soldat contre les siens."
+  tint: {r: 0.6, g: 0.36, b: 0.8, a: 1}
+  modelScale: 1
+  maxHealth: 6
+  aim: 55
+  weapon: {fileID: 11400000, guid: 85be41be7b3cf3a448d50d5382aca707, type: 2}
+  armor: {fileID: 0}
+  carriesGrenade: 0
+  movementRange: 7
+  meleeName: 
+  meleeMinDamage: 0
+  meleeMaxDamage: 0
+  seeksCover: 1
+  immuneToStun: 0
+  auraAimBonus: 0
+  auraRadius: 6
+  energyShield: 0
+  skills:
+  - {fileID: 11400000, guid: 2310d2e8e6dfd4a99fee7f1655f746b5, type: 2}
+  recoveredWeapon: {fileID: 11400000, guid: 85be41be7b3cf3a448d50d5382aca707, type: 2}
+  naquadah: 3
+  trinium: 0

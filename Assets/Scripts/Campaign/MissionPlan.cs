@@ -76,6 +76,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Goa'uld cachés parmi les villageois à évacuer (étape 112, InfiltrationRules).</summary>
         public int infiltrators;
 
+        /// <summary>Un prêtre goa'uld remplace un garde (étape 119, PriestRules).</summary>
+        public bool priest;
+
         /// <summary>Options avancées de la campagne (étape 113), lues en combat par MissionConditions.</summary>
         public CampaignOption options;
 
@@ -148,6 +151,7 @@ namespace DoorToHeaven.Campaign
                 plan.rings = RingPadRules.Draw(plan, settings.RingChance); // étape 97
                 plan.lookout = LookoutRules.Draw(plan, settings.LookoutChance); // étape 103
                 plan.infiltrators = Objectives.InfiltrationRules.Draw(plan, settings.InfiltratorChance); // étape 112
+                plan.priest = PriestRules.Draw(plan, settings.PriestChance); // étape 119
             }
             return plan;
         }

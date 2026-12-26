@@ -126,6 +126,8 @@ namespace DoorToHeaven.UI
         public int ShieldMax;
         /// <summary>Tours de voile restants (étape 118), 0 s'il n'est pas voilé.</summary>
         public int VeilTurns;
+        /// <summary>Tours pendant lesquels ce soldat va encore jouer pour l'ennemi (étape 119).</summary>
+        public int NishtaTurns;
 
         /// <summary>Visée finale : la visée de base et les bonus permanents (pas ceux qui dépendent d'une situation).</summary>
         public int FinalAim
@@ -182,7 +184,7 @@ namespace DoorToHeaven.UI
             EnemyTypeName = null;
             EnemyTraits = EnemyDescription = EnemyAdvice = string.Empty;
             IsStunned = false;
-            ShieldPoints = ShieldMax = VeilTurns = 0;
+            ShieldPoints = ShieldMax = VeilTurns = NishtaTurns = 0;
         }
 
         /// <summary>
@@ -369,6 +371,7 @@ namespace DoorToHeaven.UI
             }
             IsStunned = UnitStun.IsStunned(unit);
             VeilTurns = unit.TryGetComponent(out UnitVeil veil) ? veil.TurnsLeft : 0;
+            NishtaTurns = unit.TryGetComponent(out UnitNishta nishta) ? nishta.TurnsLeft : 0;
             if (unit.TryGetComponent(out UnitEnergyShield shield) && shield.Max > 0)
             {
                 ShieldPoints = shield.Current;

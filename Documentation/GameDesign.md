@@ -2571,3 +2571,16 @@ Comme l'arme d'un Élu dans XCOM 2, vaincre un Ashrak rapporte son objet le plus
 - Un soldat voilé peut se déplacer, ouvrir une porte, soigner un camarade ou s'occuper de l'objectif sans perdre son voile.
 
 Le modèle du soldat devient une silhouette bleutée (provisoire), avec l'étiquette « VOILÉ · 2 tours ».
+
+## Le prêtre goa'uld et son Nish'ta (étape 119, mis en place le 2026-12-26 ; à valider)
+
+L'équivalent du contrôle mental de XCOM, avec un gaz bien connu de la série. Le **prêtre goa'uld** remplace un garde ordinaire dans certaines missions : à partir du niveau de menace 4 (35 missions sur 100), plus souvent à partir du niveau 6 (60 sur 100). Il n'y en a jamais plus d'un, et jamais dans une défense, une évacuation, un monde de Réplicateurs ou une mission de l'histoire. Il a 6 points de vie, pas d'armure, et un zat'nik'tel.
+
+- Son **Nish'ta** prend le contrôle du soldat humain le plus gradé qu'il voit à 10 cases ou moins. Chance : 80 %, moins 5 par grade. Deux essais par mission, un seul soldat à la fois.
+- Le soldat contrôlé n'obéit plus. Il **tire une fois par tour ennemi** sur ses camarades, pendant 2 tours. Le joueur a toujours un tour pour réagir avant le premier tir.
+- Pour le **libérer** : le secouer (touche 0, à côté de lui, 1 point d'action), le toucher au **zat** jusqu'à 8 cases (touche 0, sans le blesser, comme dans la série), ou abattre ou capturer le prêtre. Libéré pendant le tour du joueur, il lui reste une action.
+- Un soldat libéré est **immunisé** pour le reste de la mission. Un **Jaffa** l'est toujours, grâce à son symbiote ; le M.A.L.P. aussi.
+- Le prêtre ne prend personne s'il ne reste que deux soldats debout. Si tous les autres tombent, le soldat contrôlé revient à lui.
+- Les ennemis ne tirent pas sur lui, et l'escouade ne peut pas le viser ; une explosion le blesse.
+
+Réglage : `Priest Chance` dans CampaignSettings (0 : jamais). La fiche du prêtre et celle du Nish'ta sont dans `Assets/Data`. Son corps est celui d'un garde teinté en violet (provisoire).

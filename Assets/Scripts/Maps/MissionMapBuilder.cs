@@ -71,6 +71,8 @@ namespace DoorToHeaven.Maps
         [SerializeField] private bool offCampaignLookout;
         [Tooltip("Hors campagne : Goa'uld cachés parmi les villageois d'une évacuation (étape 112).")]
         [SerializeField, Range(0, 2)] private int offCampaignInfiltrators = 1;
+        [Tooltip("Hors campagne : un prêtre goa'uld et son Nish'ta remplacent un garde (étape 119).")]
+        [SerializeField] private bool offCampaignPriest;
 
         [Header("Décor commun")]
         [SerializeField] private GameObject stargatePrefab;
@@ -545,6 +547,7 @@ namespace DoorToHeaven.Maps
                         MissionMapRules.ApplyStory(settings, Plan.ImposedSite, Plan.siteGuards);
                         MissionConditionRules.Apply(settings, Plan, enemyForces != null ? enemyForces.CreateTable() : null); // étape 93
                         CannonRules.Apply(settings, Plan); // étape 94
+                        PriestRules.Apply(settings, Plan); // étape 119
                         if (Plan.infested)
                         {
                             InfestationRules.Apply(settings, seed, Plan.threatLevel, Plan.swarm); // étape 85
@@ -582,6 +585,7 @@ namespace DoorToHeaven.Maps
             Plan.condition = MissionCondition.None;
             Plan.rings = false;
             Plan.lookout = false;
+            Plan.priest = false;
             Environment = FindEnvironment(MissionPlanner.DefaultEnvironment);
             return MapLayout.Parse(testMap.text, testMap.name);
         }
@@ -616,6 +620,7 @@ namespace DoorToHeaven.Maps
             offCampaignPlan.rings = offCampaignRings && RingPadRules.IsPossible(offCampaignPlan);
             offCampaignPlan.lookout = offCampaignLookout && CannonRules.IsPossible(offCampaignPlan);
             offCampaignPlan.infiltrators = InfiltrationRules.IsPossible(offCampaignPlan) ? offCampaignInfiltrators : 0;
+            offCampaignPlan.priest = offCampaignPriest && PriestRules.IsPossible(offCampaignPlan);
             offCampaignPlan.securityPost = type == MissionType.BaseDefense; // étape 72 : l'iris peut être essayé sans campagne
             return offCampaignPlan;
         }

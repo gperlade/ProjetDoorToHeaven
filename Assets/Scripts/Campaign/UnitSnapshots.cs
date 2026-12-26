@@ -134,6 +134,12 @@ namespace DoorToHeaven.Campaign
                 saved.cloakJammed = cloak.IsJammed;
             }
             saved.veilLastTurn = unit.TryGetComponent(out UnitVeil veil) ? veil.LastTurn : 0;
+            if (unit.TryGetComponent(out UnitNishta nishta))
+            {
+                saved.nishtaLastTurn = nishta.LastTurn;
+                saved.nishtaPriest = NameOf(nishta.Priest);
+                saved.nishtaRecovered = nishta.HasRecovered;
+            }
         }
 
         /// <summary>
@@ -278,6 +284,7 @@ namespace DoorToHeaven.Campaign
                 UnitBuffs.GetOrAdd(unit).RestoreState(saved.buffs);
             }
             UnitVeil.Restore(unit, saved.veilLastTurn);
+            UnitNishta.Restore(unit, saved.nishtaLastTurn, findUnit(saved.nishtaPriest), saved.nishtaRecovered);
             if (unit.TryGetComponent(out UnitActionPoints points))
             {
                 points.RestoreState(saved.actionPoints);

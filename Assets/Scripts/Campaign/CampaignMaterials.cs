@@ -30,6 +30,8 @@ namespace DoorToHeaven.Campaign
             {
                 return;
             }
+            state.naquadah += Math.Max(0, report.cacheNaquadah); // étape 71 : ce que l'escouade a dans ses sacs, même après un repli
+            state.trinium += Math.Max(0, report.cacheTrinium);
             if (!report.victory)
             {
                 report.naquadah = 0;

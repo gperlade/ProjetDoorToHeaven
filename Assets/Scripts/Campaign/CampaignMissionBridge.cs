@@ -333,6 +333,16 @@ namespace DoorToHeaven.Campaign
             SceneManager.LoadScene(settings.BaseScene);
         }
 
+        /// <summary>Étape 71 : caches prises, sauf si personne n'est rentré ; toutes celles qui restent si la zone est sécurisée.</summary>
+        private void CollectCaches(MissionReport report)
+        {
+            var caches = FindAnyObjectByType<CacheController>();
+            if (caches != null && report.endReason != MissionEndReason.SquadLost)
+            {
+                (report.cacheNaquadah, report.cacheTrinium) = caches.GetHaul(report.victory && mission.IsZoneSecured);
+            }
+        }
+
         private void OnMissionEnded(MissionOutcome outcome)
         {
             if (!IsCampaignMission)
@@ -355,6 +365,7 @@ namespace DoorToHeaven.Campaign
                 CollectRecoveredItems(report); // rentrés par la porte sous le feu : personne n'a rien ramassé
             }
             CollectRescuedPrisoner(report);
+            CollectCaches(report);
             Dictionary<Unit, int> kills = CountKills();
             foreach (KeyValuePair<Unit, int> pair in soldierIds)
             {

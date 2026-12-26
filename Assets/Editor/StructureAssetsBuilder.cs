@@ -4,6 +4,7 @@ using System.IO;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Maps;
+using DoorToHeaven.Objectives;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -44,6 +45,7 @@ namespace DoorToHeaven.EditorTools
             {
                 AddBasePillar(kit, obstacleLayer);
                 AddExplosives(kit, obstacleLayer);
+                AddCacheChest(kit);
                 return kit; // fichier existant : ses réglages (peut-être modifiés à la main) sont gardés
             }
 
@@ -70,6 +72,7 @@ namespace DoorToHeaven.EditorTools
             AssetDatabase.CreateAsset(kit, KitPath);
             AddBasePillar(kit, obstacleLayer);
             AddExplosives(kit, obstacleLayer);
+            AddCacheChest(kit);
             AssetDatabase.SaveAssets();
             Debug.Log(LogPrefix + "Kit de construction créé : " + KitPath);
             return kit;
@@ -105,6 +108,41 @@ namespace DoorToHeaven.EditorTools
             EditorUtility.SetDirty(kit);
             AssetDatabase.SaveAssets();
             Debug.Log(LogPrefix + "Conteneur de naquadah ajouté au kit.");
+        }
+
+        /// <summary>
+        /// Étape 71 : coffre des caches ennemies, sans boîte de collision (il ne gêne ni les déplacements ni les tirs), avec un losange
+        /// lumineux qui tourne au-dessus pour le voir de loin.
+        /// </summary>
+        private static void AddCacheChest(StructureKitData kit)
+        {
+            if (kit.CacheChest != null)
+            {
+                return;
+            }
+            const string path = PrefabsFolder + "/CacheChest.prefab";
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab == null)
+            {
+                Palette p = CreatePalette();
+                Material light = Unlit("M_CacheLight", new Color(3f, 1.2f, 0.25f));
+                var root = new GameObject("CacheChest");
+                AddCube(root.transform, "Body", new Vector3(0f, 0.17f, 0f), new Vector3(0.62f, 0.3f, 0.4f), p.GoauldMetal);
+                AddCube(root.transform, "Lid", new Vector3(0f, 0.36f, 0f), new Vector3(0.66f, 0.08f, 0.44f), p.Gold);
+                AddCube(root.transform, "BandLeft", new Vector3(-0.2f, 0.2f, 0f), new Vector3(0.06f, 0.34f, 0.43f), p.Gold);
+                AddCube(root.transform, "BandRight", new Vector3(0.2f, 0.2f, 0f), new Vector3(0.06f, 0.34f, 0.43f), p.Gold);
+                GameObject slit = AddCube(root.transform, "Slit", new Vector3(0f, 0.2f, 0f), new Vector3(0.24f, 0.08f, 0.44f), light);
+                Transform beacon = Group(root.transform, "Beacon", new Vector3(0f, 1.35f, 0f), 0f);
+                GameObject gem = AddCube(beacon, "Gem", Vector3.zero, new Vector3(0.2f, 0.2f, 0.2f), light);
+                gem.transform.localRotation = Quaternion.Euler(45f, 0f, 35.26f); // un cube posé sur sa pointe
+                root.AddComponent<MissionCache>().Configure(beacon, new Renderer[] { slit.GetComponent<Renderer>(), gem.GetComponent<Renderer>() });
+                prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+                Object.DestroyImmediate(root);
+            }
+            kit.ConfigureCacheChest(prefab);
+            EditorUtility.SetDirty(kit);
+            AssetDatabase.SaveAssets();
+            Debug.Log(LogPrefix + "Coffre des caches ennemies ajouté au kit.");
         }
 
         /// <summary>Ajoute ExplosiveCover à un prefab qui n'en a pas ; des réglages déjà faits à la main sont gardés.</summary>

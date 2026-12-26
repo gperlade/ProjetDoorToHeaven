@@ -147,6 +147,8 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 67 | Opérations ennemies : ce que l'ennemi prépare, et la mission qui l'empêche | Fait, à valider |
 | 68 | Planeur de la mort : une zone rouge à quitter avant le tour ennemi suivant | Fait, à valider |
 | 69 | Couvertures explosives : fûts de carburant et conteneurs de naquadah, réactions en chaîne | Fait, à valider |
+| 70 | Équilibrage : sauvetages, sabotages, défenses, rythme de l'invasion et des opérations | Fait, à valider |
+| 71 | Caches ennemies : deux coffres de matériaux à prendre avant leur évacuation | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -275,3 +277,5 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Opérations ennemies, étape 67 : huit opérations (ennemis plus résistants, financement réduit, invasion accélérée, comptoir fermé…), découvertes 8 jours à l'avance, empêchées par une mission de sabotage, sinon un mois d'effets ; 634 tests automatiques et 66 tests en mode Play |
 | 2026-12-26 | Planeur de la mort, étape 68 : à partir du niveau de menace 3, dans environ 30 % des missions, il marque une bande de 12 × 3 cases puis la mitraille au tour suivant ; les bâtiments protègent, les couvertures sont détruites ; 640 tests automatiques et 67 tests en mode Play |
 | 2026-12-26 | Couvertures explosives, étape 69 : fûts de carburant et conteneurs de naquadah sautent quand une explosion les touche, ou une fois sur deux quand un tir raté finit dedans ; réactions en chaîne, bouclier orange et aperçu pour prévenir ; 642 tests automatiques et 68 tests en mode Play |
+| 2026-12-26 | Équilibrage, étape 70 : après des campagnes jouées par un robot, 2 tours de plus pour les sauvetages et sabotages, une vague de plus dans les défenses, invasion et opérations un peu plus lentes ; 642 tests automatiques et 68 tests en mode Play |
+| 2026-12-26 | Caches ennemies, étape 71 : dans les missions où l'escouade avance, un coffre de naquadah et un de trinium, évacués par l'ennemi après 6 à 12 tours ; matériaux gardés même après un repli ; 653 tests automatiques et 71 tests en mode Play |

@@ -188,6 +188,11 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append("\nMatériaux récupérés : ").Append(materials);
             }
+            string caches = Objectives.CacheRules.FormatReport(report); // étape 71
+            if (caches.Length > 0)
+            {
+                builder.Append('\n').Append(caches);
+            }
             string recovered = FormatRecovered(report);
             if (recovered.Length > 0)
             {

@@ -272,6 +272,7 @@ namespace DoorToHeaven.Maps
                 }
             }
             CreateObjective(gate, staging.transform); // après PrepareSquad : le prisonnier n'est pas un soldat envoyé
+            CreateCaches();
             CreateGuards(staging.transform); // les gardes non plus
             foreach (GameObject enemy in CreateEnemies(staging.transform))
             {
@@ -285,6 +286,31 @@ namespace DoorToHeaven.Maps
             Debug.Log(LogPrefix + (UsesTestMap ? $"Carte de test « {(testMap != null ? testMap.name : "?")} »"
                 : $"Carte générée (graine {Seed}, {MissionTypeRules.GetName(Plan.type)}, {DescribeEnvironment()}, site : {SiteKindNames.Get(Layout.Site)}, menace {EnemyForceRules.ClampLevel(Plan.threatLevel)})")
                 + $" : {Layout.Width} × {Layout.Depth} cases, {soldiers.Count} soldats, {Layout.EnemyStarts.Count} ennemis.", this);
+        }
+
+        /// <summary>Caches ennemies de la mission (étape 71) ; null s'il n'y en a pas.</summary>
+        public CacheController Caches { get; private set; }
+
+        /// <summary>Étape 71 : coffres de matériaux à prendre avant leur évacuation.</summary>
+        private void CreateCaches()
+        {
+            CacheSettings settings = enemyForces != null ? enemyForces.Caches : new CacheSettings();
+            GameObject chest = structureKit != null ? structureKit.CacheChest : null;
+            if (UsesTestMap || interactions == null || chest == null || Layout.CacheSpots.Count == 0 || !CacheRules.HasCaches(settings, Plan.type))
+            {
+                return;
+            }
+            Caches = new GameObject("Caches").AddComponent<CacheController>();
+            Caches.Initialize(turnManager, gridManager);
+            for (int i = 0; i < Layout.CacheSpots.Count; i++)
+            {
+                (Vector2Int cell, int distance) = Layout.CacheSpots[i];
+                GameObject instance = Instantiate(chest, MapWorldBuilder.CellCenter(Layout, cell.x, cell.y), Quaternion.Euler(0f, 35f + 90f * i, 0f), Caches.transform);
+                instance.name = "Cache_" + (i + 1);
+                var cache = instance.GetComponent<MissionCache>();
+                Caches.Add(cache, new GridPosition(cell.x, cell.y), CacheRules.GetTurnLimit(settings, distance), CacheRules.GetContent(settings, i, Plan.threatLevel));
+                interactions.Register(cache);
+            }
         }
 
         /// <summary>Étape 68 : planeur de la mort, dans certaines missions selon la graine et le niveau de menace.</summary>

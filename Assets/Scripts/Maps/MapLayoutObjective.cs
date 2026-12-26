@@ -53,6 +53,16 @@ namespace DoorToHeaven.Maps
             guardStarts.Add(cell);
         }
 
+        /// <summary>Caches ennemies (étape 71) : cases et distances de marche depuis l'arrivée. Elles ne gênent pas les déplacements.</summary>
+        public IReadOnlyList<(Vector2Int cell, int distance)> CacheSpots => cacheSpots;
+
+        private readonly List<(Vector2Int cell, int distance)> cacheSpots = new List<(Vector2Int cell, int distance)>();
+
+        public void AddCacheSpot(Vector2Int cell, int walkingDistance)
+        {
+            cacheSpots.Add((cell, walkingDistance));
+        }
+
         public static bool IsObjectiveSymbol(char symbol)
         {
             return symbol == ArtifactSymbol || symbol == DeviceSymbol || symbol == CaptiveSymbol;

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DoorToHeaven.AI;
 using DoorToHeaven.Combat;
+using DoorToHeaven.Objectives;
 using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
 using DoorToHeaven.Vision;
@@ -102,6 +103,7 @@ namespace DoorToHeaven.UI
         {
             UnitBond.PartnerFell += OnPartnerFell;
             UnitMorale.Shaken += OnShaken;
+            CacheController.Taken += OnCacheTaken;
             if (shots != null)
             {
                 shots.ShotResolved += OnShotResolved;
@@ -132,6 +134,7 @@ namespace DoorToHeaven.UI
         {
             UnitBond.PartnerFell -= OnPartnerFell;
             UnitMorale.Shaken -= OnShaken;
+            CacheController.Taken -= OnCacheTaken;
             if (shots != null)
             {
                 shots.ShotResolved -= OnShotResolved;
@@ -214,6 +217,11 @@ namespace DoorToHeaven.UI
                     Show(FormatDamageText(healthDamage, explosion.Damage), victim.transform.position, healthDamage > 0 ? damageColor : absorbedColor);
                 }
             }
+        }
+
+        private void OnCacheTaken(MissionCache cache, Unit unit)
+        {
+            Show(CacheRules.FormatTaken(cache.Naquadah, cache.Trinium), unit.transform.position, skillColor); // étape 71
         }
 
         /// <summary>Effet d'une compétence au-dessus de la cible : « +3 PV », « +1 PA », « SUPPRESSION ».</summary>

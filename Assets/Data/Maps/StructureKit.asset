@@ -77,3 +77,4 @@ MonoBehaviour:
   basePillar: {fileID: 4208781116875214549, guid: 08bb53d3258e39343bab9538d18e2e46, type: 3}
   naquadahContainer: {fileID: 881139543311988187, guid: 9a14726e58ea5f941949c0d8390bbd13, type: 3}
   containerShare: 0.35
+  cacheChest: {fileID: 6650375333522317302, guid: 05d4567f386f4fe478cecbc83168ff20, type: 3}

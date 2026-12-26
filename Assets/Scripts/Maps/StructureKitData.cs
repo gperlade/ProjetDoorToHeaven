@@ -61,6 +61,17 @@ namespace DoorToHeaven.Maps
         [Tooltip("Part des caisses goa'uld remplacées par un conteneur de naquadah.")]
         [SerializeField, Range(0f, 1f)] private float containerShare = 0.35f;
 
+        [Tooltip("Coffre des caches ennemies (étape 71).")]
+        [SerializeField] private GameObject cacheChest;
+
+        public GameObject CacheChest => cacheChest;
+
+        /// <summary>Coffre des caches (outil d'éditeur, étape 71), ajouté à un kit déjà créé.</summary>
+        public void ConfigureCacheChest(GameObject chest)
+        {
+            cacheChest = chest;
+        }
+
         public TerrainLayer PathLayer => pathLayer;
         public Material PathTop => pathTop;
         public Material Ladder => ladder;

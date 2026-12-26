@@ -75,6 +75,7 @@ namespace DoorToHeaven.Maps
             generation.PlaceEnemies();
             generation.PlaceObjective();
             generation.PlaceDefenders();
+            generation.PlaceCaches();
 
             List<string> errors = generation.Layout.Validate();
             if (errors.Count > 0)
@@ -1483,6 +1484,53 @@ namespace DoorToHeaven.Maps
                     Layout.SetObject(cell.x, cell.y, previous);
                 }
                 throw new InvalidOperationException($"Aucune case possible pour l'objectif de la mission (graine {seed}).");
+            }
+
+            /// <summary>
+            /// Caches ennemies (étape 71) : une assez près de l'arrivée, une plus loin, dehors et loin de l'objectif. Tirage à part : le
+            /// reste de la carte ne change pas. Sans case possible à la bonne distance, la cache n'existe pas.
+            /// </summary>
+            public void PlaceCaches()
+            {
+                ComputeDistances();
+                var cacheRandom = new MapRandom(unchecked(seed * 73 + 911));
+                var options = new List<Vector2Int>();
+                foreach (Vector2Int range in Objectives.CacheRules.Distances)
+                {
+                    options.Clear();
+                    for (int z = 1; z < depth - 1; z++)
+                    {
+                        for (int x = 1; x < width - 1; x++)
+                        {
+                            if (distances[x, z] >= range.x && distances[x, z] <= range.y && CanHoldCache(new Vector2Int(x, z)))
+                            {
+                                options.Add(new Vector2Int(x, z));
+                            }
+                        }
+                    }
+                    if (options.Count > 0)
+                    {
+                        Vector2Int cell = options[cacheRandom.Next(0, options.Count)];
+                        Layout.AddCacheSpot(cell, distances[cell.x, cell.y]);
+                    }
+                }
+            }
+
+            private bool CanHoldCache(Vector2Int cell)
+            {
+                if (Layout.GetRamp(cell.x, cell.y) != RampDirection.None || Layout.IsUnderRoof(cell.x, cell.y) || enemyCells[cell.x, cell.y]
+                    || (Layout.HasObjective && Vector2Int.Distance(cell, Layout.ObjectiveCell) < Objectives.CacheRules.MinObjectiveGap))
+                {
+                    return false;
+                }
+                foreach ((Vector2Int other, int _) in Layout.CacheSpots)
+                {
+                    if (Vector2Int.Distance(cell, other) < Objectives.CacheRules.MinGap)
+                    {
+                        return false;
+                    }
+                }
+                return true;
             }
 
             /// <summary>

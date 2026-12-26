@@ -1146,7 +1146,7 @@ Décidé par le développeur pendant sa session autonome. Jusqu'ici, la campagne
 
 **L'invasion**
 
-- Jauge de 12 crans, visible dès le départ. Elle gagne 1 cran tous les 8 jours : elle est pleine en trois mois environ si le joueur ne fait rien.
+- Jauge de 12 crans, visible dès le départ. Elle gagne 1 cran tous les 9 jours (8 avant l'étape 70) : elle est pleine en trois mois et demi environ si le joueur ne fait rien.
 - Une mission de **sabotage** réussie, même ordinaire, retire 1 cran. Les chapitres 3, 4 et 6 en retirent davantage.
 - Jauge pleine : la flotte part dans **20 jours**. Le bandeau passe au rouge et un message prévient. Retirer un cran, même à ce moment-là, arrête le compte à rebours.
 - Compte à rebours écoulé : la Terre est envahie, la campagne est perdue.
@@ -1418,7 +1418,7 @@ Choix du Game Director (2026-12-24) :
 
 **Sabotage** : le générateur est une couverture totale. La charge explose à la fin du tour suivant : 6 dégâts, 3 cases autour, pour tout le monde.
 
-**Limite de tours** : 4 tours, plus 1 par tranche de 6 cases entre l'arrivée et l'objectif ; de 8 à 14 tours. Une fois la limite passée, le prisonnier est emmené ou le générateur évacué : l'objectif est perdu, il ne reste qu'à rentrer.
+**Limite de tours** : 6 tours, plus 1 par tranche de 6 cases entre l'arrivée et l'objectif ; de 8 à 16 tours (2 tours de plus depuis l'étape 70). Une fois la limite passée, le prisonnier est emmené ou le générateur évacué : l'objectif est perdu, il ne reste qu'à rentrer.
 
 **Fin de mission**
 - **Victoire** : tous les soldats encore debout sont rentrés avec l'objectif, ou tous les ennemis sont éliminés (l'objectif est alors acquis, sauf s'il était déjà perdu).
@@ -1451,9 +1451,9 @@ Demandé le 2026-12-24 (« à inscrire pour plus tard »). Règles choisies par 
 
 | Niveau de menace | Vagues | Bouclier prêt à la fin du tour |
 |---|---|---|
-| 1 et 2 | 2 | 8 |
-| 3 à 5 | 3 | 11 |
-| 6 à 8 | 4 | 11 |
+| 1 et 2 | 3 | 11 |
+| 3 à 5 | 4, sans répit entre elles | 11 |
+| 6 à 8 | 5, sans répit entre elles | 13 |
 
 - Dans chaque vague, **un ennemi sur deux** ne s'occupe que du générateur : il court vers lui et le frappe. Les autres se battent contre l'escouade.
 - Le générateur a 12 PV + le niveau de menace. Un soldat à côté de lui peut le **réparer** (touche 0, 1 point, +4 PV), 3 fois dans la mission.
@@ -1532,7 +1532,7 @@ Comme dans XCOM 2, quatre difficultés au choix dans la fenêtre NOUVELLE CAMPAG
 | Budget de départ | 1 200 000 $ | 1 000 000 $ | 900 000 $ | 800 000 $ |
 | Financement mensuel | +15 % | normal | −10 % | −15 % |
 | Un niveau de menace tous les | 59 jours, 7 victoires | 45 jours, 5 victoires | 36 jours, 4 victoires | 29 jours, 3 victoires |
-| Un cran d'invasion tous les | 10 jours | 8 jours | 7 jours | 6 jours |
+| Un cran d'invasion tous les | 11 jours | 9 jours | 8 jours | 7 jours |
 | Visée des ennemis | −10 | normale | +5 | +10 |
 | Points de vie des ennemis | −1 | normaux | normaux | +1 |
 | Renfort du commandement | jusqu'à 5 soldats | 4 | 3 | aucun |
@@ -1580,7 +1580,7 @@ Le robot de test a joué des campagnes entières, jusqu'à la fin. Il joue moins
 
 Le jeu a maintenant beaucoup de règles. Comme dans XCOM, il explique chaque situation **la première fois qu'elle se présente**, puis n'en parle plus.
 
-- **En mission** : une petite carte à droite, sous l'objectif. Elle ne bloque pas le combat. 18 conseils : déploiement, déplacements, couvertures, effet de surprise, tir, grenades, vigilance, compétences, chargeur vide, objectif, défense, renforts, planeur, danger d'explosion, soldat à terre, moral, retour par la porte, repli.
+- **En mission** : une petite carte à droite, sous l'objectif. Elle ne bloque pas le combat. 19 conseils : déploiement, déplacements, couvertures, effet de surprise, tir, grenades, vigilance, compétences, chargeur vide, objectif, caches ennemies, défense, renforts, planeur, danger d'explosion, soldat à terre, moral, retour par la porte, repli.
 - **À la base** : une fenêtre au centre, qui arrête le temps pendant la lecture. 17 conseils : accueil, chaque fenêtre à sa première ouverture (construire, personnel, porte, équipe, recherche, atelier, comptoir, expéditions), puis premier blessé, première promotion, premier soldat capturé, première opération ennemie, premier binôme, budget négatif, invasion à moitié prête, sauvegarde.
 - **COMPRIS** ferme le conseil, qui ne revient plus, même dans une autre campagne. **NE PLUS EN MONTRER** les coupe tous. Au moins 3 secondes séparent deux conseils ; les plus urgents passent d'abord.
 - **OPTIONS, onglet JEU** : « Conseils » Oui / Non. **Onglet AIDE** : tous les conseils à relire à tout moment, depuis le menu principal ou le menu pause ; **LES REVOIR EN JEU** les fait réapparaître.
@@ -1691,7 +1691,7 @@ Dans XCOM, voir tomber un camarade peut faire paniquer un soldat. Ici, la règle
 
 L'ennemi n'attend pas : comme les événements sombres de XCOM 2, Montu prépare des **opérations** qui changent les règles pendant un mois. Nos informateurs les découvrent à temps ; au joueur de décider laquelle mérite une mission.
 
-- **Rythme** : la première est découverte entre les jours 20 et 26. Ensuite, 12 à 20 jours passent entre la fin d'une opération et la suivante. Une seule à la fois, et jamais deux fois la même avant de les avoir toutes vues.
+- **Rythme** : la première est découverte entre les jours 26 et 32. Ensuite, 16 à 26 jours passent entre la fin d'une opération et la suivante. Une seule à la fois, et jamais deux fois la même avant de les avoir toutes vues.
 - **L'empêcher** : la nouvelle donne l'adresse du relais qui la dirige. Une mission de **sabotage** réussie là-bas, dans les **8 jours**, l'annule (confiance +2, et l'invasion recule d'un cran comme après tout sabotage). Mission ratée : on peut réessayer jusqu'à la date prévue.
 - **Sinon** : ses effets durent **31 jours**.
 
@@ -1747,3 +1747,42 @@ Comme les voitures de XCOM, certaines couvertures protègent… jusqu'à ce qu'e
 - Les ennemis ne s'en méfient pas : c'est une occasion pour le joueur.
 - On ne peut pas viser un conteneur directement (à décider : ajouter ou non ce tir).
 - Réglages : prefabs `FuelDrum` et `Container_Naquadah` (dossier `Assets/Prefabs/Structures`), composant « Explosive Cover ». Part de conteneurs : `StructureKit.asset`, « Container Share ».
+
+## Équilibrage (étape 70, mis en place le 2026-12-26 ; à valider)
+
+Un robot (hors du projet) joue des missions et des campagnes entières ; ses résultats montrent ce qui est trop facile ou trop dur. Il joue moins bien qu'un humain : seules les différences entre les types de missions comptent.
+
+| Constat | Réglage changé |
+|---|---|
+| Sauvetages et sabotages perdus surtout faute de temps | **2 tours de plus** (de 8 à 16) |
+| Défenses de village toujours gagnées | **une vague de plus**, sans répit entre elles à partir du niveau de menace 3 |
+| Invasion plus rapide que les progrès de l'escouade | un cran tous les **9 jours** au lieu de 8 |
+| Opérations ennemies trop rapprochées | première entre les jours 26 et 32, puis 16 à 26 jours d'attente |
+
+**Résultats du robot après ces réglages** (difficulté Vétéran, quatre campagnes, 109 missions, 62 % gagnées) :
+
+| Mission | Gagnées |
+|---|---|
+| Défense de village | 11 sur 12 |
+| Élimination | 19 sur 22 |
+| Attaque de la base | 4 sur 5 |
+| Récupération | 8 sur 15 |
+| Sauvetage | 12 sur 25 |
+| Sabotage | 14 sur 30 |
+
+- Une campagne gagnée au jour 103, trois perdues (jours 146, 180 et 223). Comme dans XCOM, de mauvais débuts se rattrapent difficilement.
+- 7 missions n'ont pas été terminées par le robot en 45 tours ; elles comptent comme perdues.
+- Un défaut du robot, corrigé depuis, avait faussé les mesures des étapes précédentes : il abandonnait des missions déjà gagnées. Les réglages plus faciles faits alors (étapes 50 et 57) sont gardés.
+
+## Caches ennemies (étape 71, mis en place le 2026-12-26 ; à valider)
+
+Comme le « Meld » de XCOM, deux coffres de matériaux récompensent l'escouade qui prend des risques. Ils sont **facultatifs**.
+
+- **Où** : dehors, loin de l'objectif. Le premier à 12-22 cases de marche de l'arrivée, le second à 24-44 cases. Un losange lumineux tourne au-dessus, et un repère à l'écran donne son contenu et les tours restants : orange pour le naquadah, bleu pour le trinium.
+- **Contenu** : 4 naquadah dans le premier, 4 trinium dans le second, plus 1 tous les 2 niveaux de menace.
+- **Prendre un coffre** : un soldat placé à côté, 1 point d'action (touche 0).
+- **Temps limité** : l'ennemi les évacue après 6 à 12 tours selon la distance. Le nombre de tours restants est affiché sous l'objectif.
+- **Retour** : les matériaux rentrent avec l'escouade, même après un repli ou un objectif raté. Ils sont perdus si personne ne rentre. Si la zone est sécurisée avant l'évacuation, les coffres restants sont ramassés aussi.
+- **Pas de coffre** dans les défenses de village, les attaques de la base et la mission TEST.
+- Un coffre ne bloque ni les déplacements ni les tirs, et ne sert pas de couverture.
+- Réglages : `Assets/Data/Enemies/EnemyForces.asset`, rubrique « Caches ennemies ».

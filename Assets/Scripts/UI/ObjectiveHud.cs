@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using DoorToHeaven.AI;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
@@ -40,6 +41,14 @@ namespace DoorToHeaven.UI
         private MissionObjective objective;
         private ReinforcementController reinforcements;
         private GliderController glider;
+        private CacheController caches; // étape 71
+        private readonly List<Text> cacheMarkers = new List<Text>();
+        private readonly List<string> cacheTexts = new List<string>();
+
+        private const int CacheMarkerSize = 17;
+        private static readonly Color NaquadahMarkerColor = new Color(1f, 0.62f, 0.25f);
+        private static readonly Color TriniumMarkerColor = new Color(0.55f, 0.85f, 1f);
+
         private Camera mainCamera;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
@@ -98,6 +107,12 @@ namespace DoorToHeaven.UI
             {
                 glider.Announced += OnGliderAnnounced;
             }
+            caches = map != null ? map.Caches : null;
+            if (caches != null)
+            {
+                caches.Changed += Refresh;
+                CreateCacheMarkers();
+            }
             if (objective != null)
             {
                 objective.Changed += Refresh;
@@ -119,6 +134,10 @@ namespace DoorToHeaven.UI
             {
                 glider.Announced -= OnGliderAnnounced;
             }
+            if (caches != null)
+            {
+                caches.Changed -= Refresh;
+            }
             if (objective != null)
             {
                 objective.Changed -= Refresh;
@@ -130,6 +149,25 @@ namespace DoorToHeaven.UI
             if (turnManager != null)
             {
                 turnManager.PhaseChanged -= OnPhaseChanged;
+            }
+        }
+
+        /// <summary>Étape 71 : un repère par coffre, copie plus petite de celui de l'objectif.</summary>
+        private void CreateCacheMarkers()
+        {
+            foreach (MissionCache cache in caches.Caches)
+            {
+                if (objectiveMarker == null)
+                {
+                    return;
+                }
+                Text marker = Instantiate(objectiveMarker, objectiveMarker.transform.parent);
+                marker.name = "CacheMarker_" + (cacheMarkers.Count + 1);
+                marker.transform.SetSiblingIndex(objectiveMarker.transform.GetSiblingIndex()); // sous les panneaux, comme l'original
+                marker.fontSize = CacheMarkerSize;
+                marker.color = cache.Naquadah > 0 ? NaquadahMarkerColor : TriniumMarkerColor;
+                cacheMarkers.Add(marker);
+                cacheTexts.Add(string.Empty);
             }
         }
 
@@ -157,7 +195,12 @@ namespace DoorToHeaven.UI
                 warning = "\n" + DefenseRules.FormatWaves(reinforcements.WavesLeft) + warning; // étape 49
             }
             warning += glider != null && glider.IsIncoming ? "\n" + GliderText : string.Empty;
-            bodyLabel.text = text + warning + (turns.Length > 0 ? "\n" + turns : string.Empty) + (gate.Length > 0 ? "\n" + gate : string.Empty);
+            for (int i = 0; i < cacheTexts.Count; i++)
+            {
+                cacheTexts[i] = caches.Caches[i].GetMarkerText(turnManager != null ? turnManager.TurnNumber : 1);
+            }
+            string cacheText = caches != null ? CacheRules.FormatHud(caches.Remaining, caches.NextTurnsLeft) : string.Empty;
+            bodyLabel.text = text + warning + (turns.Length > 0 ? "\n" + turns : string.Empty) + (cacheText.Length > 0 ? "\n" + cacheText : string.Empty) + (gate.Length > 0 ? "\n" + gate : string.Empty);
         }
 
         private void LateUpdate()
@@ -169,6 +212,11 @@ namespace DoorToHeaven.UI
             bool playing = mission == null || mission.Outcome == MissionOutcome.InProgress;
             string objectiveText = playing && objective != null ? objective.MarkerText : string.Empty;
             Place(objectiveMarker, objectiveText, objective != null ? objective.MarkerPosition : Vector3.zero);
+
+            for (int i = 0; i < cacheMarkers.Count; i++)
+            {
+                Place(cacheMarkers[i], playing ? cacheTexts[i] : string.Empty, caches.Caches[i].MarkerPosition);
+            }
 
             // La sortie n'est signalée que lorsqu'il est temps de rentrer, ou une fois la porte ouverte.
             bool showExit = playing && extraction != null && extraction.HasGate

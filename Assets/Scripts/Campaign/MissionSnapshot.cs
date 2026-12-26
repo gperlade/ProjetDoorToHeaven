@@ -46,6 +46,7 @@ namespace DoorToHeaven.Campaign
         public ObjectiveSnapshot objective = new ObjectiveSnapshot();
         public ReinforcementSnapshot reinforcements = new ReinforcementSnapshot();
         public GliderSnapshot glider = new GliderSnapshot();
+        public List<CacheSnapshot> caches = new List<CacheSnapshot>();
 
         /// <summary>Décor détruit et portes ouvertes, repérés par leur position (en centimètres).</summary>
         public List<Vector3Int> destroyedCovers = new List<Vector3Int>();
@@ -209,6 +210,14 @@ namespace DoorToHeaven.Campaign
         public int health;
         public int repairsLeft;
         public bool shieldUp;
+    }
+
+    /// <summary>Une cache ennemie (CacheController, étape 71), dans l'ordre de la carte.</summary>
+    [Serializable]
+    public sealed class CacheSnapshot
+    {
+        public bool taken;
+        public bool lost;
     }
 
     /// <summary>Planeur de la mort (GliderController, étape 68). random à 0 : non enregistré.</summary>

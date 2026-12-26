@@ -1,6 +1,7 @@
 using DoorToHeaven.AI;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
+using DoorToHeaven.Objectives;
 using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
 using UnityEngine;
@@ -93,6 +94,7 @@ namespace DoorToHeaven.UI
             {
                 glider.Announced += OnGliderAnnounced;
             }
+            CacheController.Evacuated += OnCacheEvacuated;
             if (reactionFire != null)
             {
                 reactionFire.ReactionShotAnnounced += OnReactionShotAnnounced;
@@ -133,6 +135,7 @@ namespace DoorToHeaven.UI
             {
                 glider.Announced -= OnGliderAnnounced;
             }
+            CacheController.Evacuated -= OnCacheEvacuated;
             if (reactionFire != null)
             {
                 reactionFire.ReactionShotAnnounced -= OnReactionShotAnnounced;
@@ -288,6 +291,11 @@ namespace DoorToHeaven.UI
         /// <summary>Planeur de la mort (étape 68) : bande marquée, puis passage.</summary>
         public const string GliderWarningText = "PLANEUR DE LA MORT : il mitraillera la zone rouge au prochain tour";
         public const string GliderStrikeText = "Le planeur ouvre le feu";
+
+        /// <summary>Cache ennemie évacuée (étape 71).</summary>
+        public const string CacheLostText = "L'ennemi évacue une de ses caches";
+
+        private void OnCacheEvacuated(MissionCache cache) => Show(CacheLostText);
 
         private void OnGliderAnnounced(bool isWarning) => Show(isWarning ? GliderWarningText : GliderStrikeText);
 

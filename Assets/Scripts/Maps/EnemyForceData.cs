@@ -36,6 +36,11 @@ namespace DoorToHeaven.Maps
 
         public DoorToHeaven.AI.GliderSettings Glider => glider;
 
+        [Header("Caches ennemies (étape 71)")]
+        [SerializeField] private DoorToHeaven.Objectives.CacheSettings caches = new DoorToHeaven.Objectives.CacheSettings();
+
+        public DoorToHeaven.Objectives.CacheSettings Caches => caches;
+
         public IReadOnlyList<Group> Groups => groups;
 
         /// <summary>Réglages appliqués par les outils d'éditeur.</summary>

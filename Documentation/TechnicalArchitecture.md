@@ -1095,6 +1095,18 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Le tirage utilise le hasard du combat, enregistré avec la mission : recharger redonne le même résultat. Un conteneur détruit est enregistré comme toute couverture détruite, et ne réexplose pas au chargement.
 - `StructureKitData.GetProp(symbole, site, x, z, graine)` remplace une partie des caisses goa'uld : le plan des cartes n'a pas changé.
 
+### Étape 71 : caches ennemies
+
+| Fichier | Rôle |
+|---|---|
+| `Objectives/CacheRules.cs` | Règles pures (missions concernées, délais, contenu, textes) et réglages `CacheSettings`, gardés dans `EnemyForces.asset` |
+| `Objectives/MissionCache.cs` | Un coffre : action « PRENDRE… » proposée par `InteractController`, losange qui tourne |
+| `Objectives/CacheController.cs` | Compte des coffres : prise, évacuation au début du tour ennemi, matériaux rapportés, sauvegarde |
+
+- `MapGenerator.PlaceCaches` choisit les cases en tout dernier, avec un tirage à part : les cartes existantes ne changent pas.
+- Le prefab `CacheChest` n'a pas de boîte de collision : le scan de la grille ne le voit pas.
+- `MissionReport.cacheNaquadah` et `cacheTrinium` sont séparés de la récolte de fin de mission, que `CampaignMaterials.Collect` annule après une défaite.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

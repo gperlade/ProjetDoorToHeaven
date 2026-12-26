@@ -360,6 +360,10 @@ namespace DoorToHeaven.Campaign
         public int naquadah;
         public int trinium;
 
+        /// <summary>Caches ennemies rapportées (étape 71), même après une mission ratée.</summary>
+        public int cacheNaquadah;
+        public int cacheTrinium;
+
         /// <summary>Ennemis éliminés par type, si la zone est sécurisée (étape 47).</summary>
         public List<DefeatedEnemy> defeatedEnemies = new List<DefeatedEnemy>();
 

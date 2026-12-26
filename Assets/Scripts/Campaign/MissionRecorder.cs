@@ -278,6 +278,10 @@ namespace DoorToHeaven.Campaign
             awareness?.Capture(saved.groups);
             patrols?.Capture(saved.patrols);
             map?.Objective?.Capture(saved.objective);
+            if (map != null && map.Caches != null)
+            {
+                map.Caches.Capture(saved.caches);
+            }
             if (reinforcements != null)
             {
                 saved.reinforcements = reinforcements.Capture();
@@ -369,6 +373,10 @@ namespace DoorToHeaven.Campaign
             awareness?.RestoreState(saved.groups, FindUnit);
             patrols?.RestoreState(saved.patrols);
             map?.Objective?.RestoreState(saved.objective, FindUnit);
+            if (map != null && map.Caches != null)
+            {
+                map.Caches.RestoreState(saved.caches);
+            }
             if (saved.gateOpen && extraction != null)
             {
                 extraction.RestoreOpenGate();

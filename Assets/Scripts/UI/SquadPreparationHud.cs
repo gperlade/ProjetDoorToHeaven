@@ -229,6 +229,7 @@ namespace DoorToHeaven.UI
             CampaignAlliances.PreparePlan(state, settings.StoryRules, plan); // étape 83 : une sonde a pu partir avant que nos alliés soient prêts
             CampaignVehicles.PreparePlan(state, plan); // étape 106
             CampaignAshrak.PreparePlan(state, settings.StoryRules, squad, plan); // étape 89 : décidé au départ, une sonde ne le voit pas
+            plan = Campaign.Testing.TestMission.Apply(state, settings, destination, squad, plan); // OUTIL DE TEST (étape 117)
             CampaignSession.BeginMission(squad, designation, scene, plan);
             if (!CampaignSession.Checkpoint(SaveTrigger.MissionStart, settings, designation))
             {

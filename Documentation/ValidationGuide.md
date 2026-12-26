@@ -8,8 +8,45 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 
 - **Pour jouer une vraie partie** : ouvrir `Assets/Scenes/MainMenu/MainMenu.unity`, puis Lecture. Une partie lancée depuis la scène `Base` n'est pas sauvegardée.
 - **Pour jouer une seule mission sans campagne** : ouvrir `Assets/Scenes/CombatTest/CombatTest.unity`, sélectionner l'objet qui porte le composant `MissionMapBuilder`, choisir « Off Campaign Mission » dans l'Inspector, puis Lecture.
-- **Pour faire arriver un événement plus tôt** : sélectionner `Assets/Data/Campaign/CampaignSettings.asset` et changer la valeur indiquée ci-dessous. Il faut ensuite commencer une **nouvelle** campagne.
+- **Pour faire arriver un événement plus tôt** : la fenêtre ESSAIS ci-dessous. Sinon, sélectionner `Assets/Data/Campaign/CampaignSettings.asset` et changer la valeur indiquée ci-dessous. Il faut ensuite commencer une **nouvelle** campagne.
 - **Après l'essai, remettre la valeur d'origine.** Elles sont toutes dans le tableau en bas de page.
+
+## Le plus rapide : la fenêtre ESSAIS (étape 117)
+
+Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton violet **ESSAIS (TEST)**, en bas à gauche de la base, remplace presque tous les réglages à changer à la main.
+
+- **Colonne PROCHAINE MISSION** : chaque clic passe au choix suivant. Ensuite, OUVRIR LA PORTE, choisir une adresse ordinaire, et partir. Les choix servent une seule fois. Une option impossible pour ce type de mission est ignorée.
+- **Les autres colonnes** agissent tout de suite.
+- **En mission, menu pause (Échap)** : quatre boutons violets pour gagner, perdre, ne laisser qu'un ennemi, ou remettre l'équipe à neuf.
+
+| Étape | Boutons | À regarder ensuite |
+|---|---|---|
+| **49** Défense d'un village | Village à défendre | la nouvelle, puis l'adresse en haut de la fenêtre de la porte |
+| **105** Évacuation | Village à évacuer | passer à côté des villageois |
+| **112** Infiltré | Type : Évacuation + Goa'uld infiltré | l'un des villageois se démasque |
+| **84** Ha'tak | Ha'tak en orbite | l'intérieur du vaisseau |
+| **85** Réplicateurs | Monde des Réplicateurs | l'essaim et la Mère |
+| **89** Ashrak | Ashrak, ou Ashrak à nos trousses | l'assassin invisible, après le premier coup de feu |
+| **56**, **72** Attaque de la base | Attaque de la base | le choix des défenseurs |
+| **93** Conditions | Condition | une ligne bleue sous l'objectif |
+| **94**, **97**, **99**, **103** | Canon, Anneaux, Planeur, Guetteur | tous à la fois dans une mission d'élimination |
+| **58** Comptoir | Ouvrir le comptoir | bouton COMPTOIR |
+| **63** Soldat capturé | Faire capturer un soldat | son adresse dans la fenêtre de la porte |
+| **64** Binôme | Former un binôme | fiche des deux soldats |
+| **65**, **67**, **74**, **107** | Décision, Opération ennemie, Piste, Percée | la nouvelle qui s'ouvre |
+| **80** Interrogatoire | construire un poste de sécurité, puis Un prisonnier à interroger | ce qu'il révèle |
+| **86** Fatigue | Épuiser l'équipe | préparation de l'équipe, bouton RELEVER LES FATIGUÉS |
+| **88** Répit | en mission : PERDRE (TEST) | le rapport de mission |
+| **90**, **100** Objets et pièces d'armes | Objets : 3 de chaque | préparation de l'équipe |
+| **91** Gène des Anciens | Toutes les recherches, puis Tous porteurs du gène | fiche d'un soldat, puis le pouvoir en mission (touche F) |
+| **96** Séquelles | Donner une séquelle | fiche du soldat |
+| **106** M.A.L.P. | M.A.L.P. armé, avec une place libre dans l'équipe | il part avec l'équipe |
+| **108** Spécialiste | +1 spécialiste civil | fiche d'une salle |
+| **114** Tactique | Un grade de plus pour tous, +10 points de tactique | fiche d'un soldat, cases vertes (centre d'entraînement construit) |
+| **115** Sarcophage | Blesser un soldat, puis Sarcophage chargé | fiche du blessé |
+| **116** Fiches d'ennemis | Toutes les fiches d'ennemis | JOURNAL, onglet ENNEMIS |
+
+Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
 ## 1. Une campagne normale, sans rien régler (environ une heure)
 

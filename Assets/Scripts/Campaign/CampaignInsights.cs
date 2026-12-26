@@ -110,7 +110,7 @@ namespace DoorToHeaven.Campaign
             }
         }
 
-        private static bool TryOffer(CampaignState state, TechnologyRules rules, Random random, bool breakthrough)
+        internal static bool TryOffer(CampaignState state, TechnologyRules rules, Random random, bool breakthrough)
         {
             InsightState insights = Ensure(state);
             if ((breakthrough ? insights.breakthroughHours : insights.inspiredHours) > 0)

@@ -229,6 +229,7 @@ namespace DoorToHeaven.UI
                 }
             }
             agenda = AgendaHud.Create(settings, expedition != null ? expedition.OpenButton : null, OpenAgendaItem); // étape 95
+            Testing.TestToolsHud.Create(settings, clock, expedition != null ? expedition.OpenButton : null, () => gate?.Open(null)); // OUTIL DE TEST (étape 117)
             RuntimeUi.MakeWindowsOpaque(); // étape 116
             Refresh();
         }

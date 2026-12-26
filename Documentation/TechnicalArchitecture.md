@@ -1535,6 +1535,14 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`RuntimeUi.MakeWindowsOpaque`** : appelé par `BaseScreenView` au démarrage.
 - **Tests** : `CampaignArchivesTests` (EditMode), `ArchivesPlayModeTests` (PlayMode).
 
+### Étape 117 : outils d'essai (provisoires)
+
+- **`Campaign/Testing/TestMission`** : choix de la prochaine mission, appliqués au plan dans `SquadPreparationHud.Launch`. Ni sauvegardés, ni gardés d'une mission à l'autre.
+- **`Campaign/Testing/CampaignTestTools`** : liste des actions (libellé, effet, heures à passer).
+- **`UI/Testing/TestToolsHud`** et **`MissionTestHud`** : la fenêtre de la base, et les boutons du menu pause.
+- **`BaseClock.Skip`** : passe des heures tout de suite, avec les mêmes annonces que l'horloge.
+- **Pour les retirer** : supprimer les dossiers `Testing` et leurs tests (`TestToolsTests`, `TestToolsPlayModeTests`), puis les lignes marquées « OUTIL DE TEST (étape 117) » dans `BaseScreenView`, `SquadPreparationHud`, `PauseMenuHud` et `BaseClock`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

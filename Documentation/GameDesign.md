@@ -2550,3 +2550,11 @@ Le JOURNAL de la base a maintenant trois onglets.
 Le bouton du bandeau montre les fiches pas encore lues : « JOURNAL (2) ». Le conseil est aussi écrit dans la fenêtre F1 en mission, même contre un ennemi jamais vaincu.
 
 Les grandes fenêtres de la base sont devenues tout à fait opaques : on ne lit plus les textes de derrière à travers.
+
+## Outils d'essai (étape 117, mis en place le 2026-12-26 ; provisoires)
+
+Bouton violet **ESSAIS (TEST)** à la base. La fenêtre a quatre colonnes : la prochaine mission sur mesure (type, menace, décor, moment, condition, canon, anneaux, guetteur, planeur, Ashrak, infiltré), les ressources, les soldats et les événements. En mission, le menu pause a quatre boutons d'essai : gagner, perdre, ne laisser qu'un ennemi, remettre l'équipe à neuf.
+
+Les actions passent par les règles du jeu : ce qu'on voit est ce qui arriverait en vraie partie. Les missions de l'histoire et les appels à l'aide ne sont jamais changés.
+
+**À retirer à la fin du développement**, avec les autres boutons « (TEST) ».

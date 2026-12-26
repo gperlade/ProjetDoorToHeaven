@@ -122,7 +122,36 @@ namespace DoorToHeaven.BaseManagement
                 return;
             }
             pendingHours -= hours;
+            Advance(state, hours);
+        }
 
+        /// <summary>
+        /// OUTIL DE TEST (étape 117) : passe ces heures tout de suite, ou moins si quelque chose doit être lu ou si la base est attaquée. Avec 0,
+        /// montre seulement ce qui vient de changer.
+        /// </summary>
+        public void Skip(int hours)
+        {
+            CampaignState state = CampaignSession.Current;
+            if (state == null)
+            {
+                return;
+            }
+            while (hours > 0 && !IsBlocked(state) && !CampaignBaseAttack.IsUnderAttack(state))
+            {
+                hours -= Advance(state, hours);
+            }
+            CampaignSession.MarkDirty();
+            TimeAdvanced?.Invoke();
+            if (IsBlocked(state))
+            {
+                Pause();
+                NewsReady?.Invoke();
+            }
+        }
+
+        /// <summary>Fait passer ces heures et prévient les autres écrans. Retourne les heures passées : on s'arrête au premier événement.</summary>
+        private int Advance(CampaignState state, int hours)
+        {
             // Heure par heure : on s'arrête à la première heure où un chantier se termine, une recrue arrive, un soldat guérit,
             // une adresse est trouvée ou un bilan tombe.
             completedBuffer.Clear();
@@ -135,8 +164,9 @@ namespace DoorToHeaven.BaseManagement
             DiscoveryRules discovery = settings != null ? settings.DiscoveryRules : null;
             TechnologyRules technology = settings != null ? settings.TechnologyRules : null;
             StoryRules story = settings != null ? settings.StoryRules : null;
-            for (int i = 0; i < hours && completedBuffer.Count == 0 && arrivedBuffer.Count == 0 && healedBuffer.Count == 0
-                && discoveredBuffer.Count == 0 && technologyBuffer.IsEmpty && !IsBlocked(state); i++)
+            int passed = 0;
+            for (; passed < hours && completedBuffer.Count == 0 && arrivedBuffer.Count == 0 && healedBuffer.Count == 0
+                && discoveredBuffer.Count == 0 && technologyBuffer.IsEmpty && !IsBlocked(state); passed++)
             {
                 CampaignRules.AdvanceHours(state, 1, completedBuffer, funding, arrivedBuffer, medical, healedBuffer, discovery, discoveredBuffer,
                     technology, technologyBuffer, story);
@@ -173,7 +203,7 @@ namespace DoorToHeaven.BaseManagement
 
             if (completedBuffer.Count == 0 && arrivedBuffer.Count == 0 && technologyBuffer.IsEmpty)
             {
-                return;
+                return passed;
             }
             if (GameOptionsStore.Current.pauseOnProjectDone)
             {
@@ -192,6 +222,7 @@ namespace DoorToHeaven.BaseManagement
             {
                 TechnologyCompleted?.Invoke(technologyBuffer);
             }
+            return passed;
         }
 
         private void OnApplicationQuit()

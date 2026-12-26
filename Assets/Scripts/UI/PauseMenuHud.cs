@@ -109,6 +109,14 @@ namespace DoorToHeaven.UI
             SetText(toastLabel, string.Empty);
         }
 
+        private void Start()
+        {
+            if (missionContext)
+            {
+                Testing.MissionTestHud.Create(panel, resumeButton, Close); // OUTIL DE TEST (étape 117)
+            }
+        }
+
         private void OnEnable()
         {
             openButton?.onClick.AddListener(Open);

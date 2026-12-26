@@ -28,6 +28,8 @@ namespace DoorToHeaven.Campaign
         public string TrainerClassId { get; }
         /// <summary>Règles des grades (recrues déjà instruites, noms des grades demandés).</summary>
         public ProgressionRules Progression { get; }
+        /// <summary>Alliances (étape 83) : leurs bonus permanents s'ajoutent à ceux des projets (null : aucune).</summary>
+        public AllianceRules Alliances { get; set; }
 
         public TechnologyRules(IReadOnlyList<ResearchData> projects, Func<RoomType, RoomData> findRoom, string researcherClassId = "",
             int researcherBonusPercent = 10, int maxResearchers = 5, ProgressionRules progression = null,

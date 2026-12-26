@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DoorToHeaven.AI;
 using DoorToHeaven.Campaign;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Combat;
@@ -42,6 +43,15 @@ namespace DoorToHeaven.UI
 
         /// <summary>La sonde a montré ce nombre d'ennemis (étape 51).</summary>
         public event System.Action<int> EnemiesScouted;
+
+        /// <summary>Gardes du site signalés par les Tok'ra (étape 83), au début de la mission.</summary>
+        public int ReportedCount { get; private set; }
+
+        /// <summary>Les Tok'ra ont signalé ce nombre de gardes (étape 83).</summary>
+        public event System.Action<int> GuardsReported;
+
+        /// <summary>Groupe qui garde le site de la mission.</summary>
+        private const int SiteGroup = 1;
 
         /// <summary>Nombre de silhouettes affichées (pour les tests et le débogage).</summary>
         public int ActiveGhostCount
@@ -237,7 +247,10 @@ namespace DoorToHeaven.UI
             }
         }
 
-        /// <summary>Une fois, au début : une silhouette pour chaque ennemi vu dehors par la sonde. À l'intérieur d'un bâtiment, elle n'a rien vu.</summary>
+        /// <summary>
+        /// Une fois, au début : une silhouette pour chaque ennemi vu dehors par la sonde (à l'intérieur d'un bâtiment, elle n'a rien vu),
+        /// et pour chaque garde du site signalé par les Tok'ra, même à l'intérieur (étape 83).
+        /// </summary>
         private void ShowScoutedEnemies()
         {
             if (probeRead)
@@ -245,25 +258,34 @@ namespace DoorToHeaven.UI
                 return;
             }
             probeRead = true;
-            if (map == null || map.Plan == null || !map.Plan.probed || map.Layout == null || ghostTemplate == null)
+            if (map == null || map.Plan == null || !(map.Plan.probed || map.Plan.guardsReported) || map.Layout == null || ghostTemplate == null)
             {
                 return;
             }
             for (int i = 0; i < guards.Count; i++)
             {
                 UnitVisibility visibility = guards[i].Visibility;
-                if (visibility == null || !TargetFinder.IsInPlay(visibility.Unit) || !visibility.Unit.IsPlacedOnGrid
-                    || map.Layout.IsUnderRoof(visibility.Unit.GridPosition.X, visibility.Unit.GridPosition.Z))
+                if (visibility == null || !TargetFinder.IsInPlay(visibility.Unit) || !visibility.Unit.IsPlacedOnGrid)
                 {
                     continue;
                 }
-                ScoutedCount++;
-                if (!visibility.IsVisible)
+                bool scouted = map.Plan.probed && !map.Layout.IsUnderRoof(visibility.Unit.GridPosition.X, visibility.Unit.GridPosition.Z);
+                bool reported = map.Plan.guardsReported && visibility.TryGetComponent(out EnemyGroupMember member) && member.GroupId == SiteGroup;
+                ScoutedCount += scouted ? 1 : 0;
+                ReportedCount += reported ? 1 : 0;
+                if ((scouted || reported) && !visibility.IsVisible)
                 {
                     ShowGhost(guards[i]);
                 }
             }
-            EnemiesScouted?.Invoke(ScoutedCount);
+            if (map.Plan.probed)
+            {
+                EnemiesScouted?.Invoke(ScoutedCount);
+            }
+            if (ReportedCount > 0)
+            {
+                GuardsReported?.Invoke(ReportedCount);
+            }
         }
 
         private void OnGuardEliminated(Unit unit)

@@ -276,6 +276,8 @@ namespace DoorToHeaven.Maps
             CreateObjective(gate, staging.transform); // après PrepareSquad : le prisonnier n'est pas un soldat envoyé
             CreateCaches();
             CreateGuards(staging.transform); // les gardes non plus
+            CreateAlly(staging.transform, soldiers.Count);
+            PrepareEmergencyBeam();
             foreach (GameObject enemy in CreateEnemies(staging.transform))
             {
                 enemy.SetActive(true);
@@ -790,6 +792,81 @@ namespace DoorToHeaven.Maps
                 }
                 guards.Add(unit);
                 guard.SetActive(true);
+            }
+        }
+
+        /// <summary>Guerrier des Jaffas libres qui accompagne l'équipe (étape 83) ; null s'il n'y en a pas.</summary>
+        public Unit Ally { get; private set; }
+
+        /// <summary>
+        /// Étape 83 : le guerrier allié, joué par le joueur à la fin de l'escouade. Il n'est pas dans l'effectif de la base. Son expérience
+        /// suit le niveau de menace : il a déjà connu des combats comme ceux-là.
+        /// </summary>
+        private void CreateAlly(Transform staging, int squadSize)
+        {
+            SoldierClassData jaffa = Array.Find(defaultClasses, soldierClass => soldierClass != null && soldierClass.Origin == SoldierOrigin.Jaffa);
+            if (string.IsNullOrEmpty(Plan.allyName) || UsesTestMap || jaffa == null || soldierPrefab == null || squadRoot == null
+                || !TryFindFreeStart(squadSize, out Vector2Int cell))
+            {
+                return;
+            }
+            GameObject ally = Spawn(soldierPrefab, staging, squadRoot, "Ally", cell.x, cell.y);
+            Ally = ally.GetComponent<Unit>();
+            Ally.Configure(Plan.allyName, captiveColor, gridManager);
+            var unitClass = ally.GetComponent<UnitClass>();
+            unitClass.Configure(jaffa);
+            ally.GetComponent<Combatant>().Configure(jaffa.Weapon, soldierAim);
+            EnemyTypeEntry zatGuard = FindEnemyType("zat");
+            WeaponData zat = zatGuard != null ? zatGuard.type.RecoveredWeapon : null;
+            unitClass.SetEquipment(jaffa.Weapon, jaffa.Armor, zat != null ? zat : jaffa.Sidearm);
+            int health = 0;
+            int aim = 0;
+            for (int i = 0; i < Mathf.Min(EnemyForceRules.ClampLevel(Plan.threatLevel), jaffa.Promotions.Length); i++)
+            {
+                health += jaffa.Promotions[i].healthBonus;
+                aim += jaffa.Promotions[i].aimBonus;
+            }
+            unitClass.SetRankBonus(health, aim);
+            if (ally.TryGetComponent(out UnitGrenades grenades))
+            {
+                grenades.SetLoadout(null);
+            }
+            ally.SetActive(true);
+        }
+
+        /// <summary>Case libre de la zone de départ, la plus proche de la première position de l'escouade.</summary>
+        private bool TryFindFreeStart(int squadSize, out Vector2Int cell)
+        {
+            cell = default;
+            if (Layout.SoldierStarts.Count == 0)
+            {
+                return false;
+            }
+            var center = new Vector2(Layout.SoldierStarts[0].X, Layout.SoldierStarts[0].Z);
+            float best = float.MaxValue;
+            foreach (Vector2Int candidate in Layout.StartCells)
+            {
+                bool taken = false;
+                for (int i = 0; i < Mathf.Min(squadSize, Layout.SoldierStarts.Count); i++)
+                {
+                    taken |= Layout.SoldierStarts[i].X == candidate.x && Layout.SoldierStarts[i].Z == candidate.y;
+                }
+                float distance = (candidate - center).sqrMagnitude;
+                if (!taken && distance < best)
+                {
+                    best = distance;
+                    cell = candidate;
+                }
+            }
+            return best < float.MaxValue;
+        }
+
+        /// <summary>Étape 83 : les Asgard ramènent un soldat qui allait mourir, une fois dans la mission.</summary>
+        private void PrepareEmergencyBeam()
+        {
+            if (Plan.emergencyBeam && mission != null)
+            {
+                GetOrAdd<EmergencyBeam>(mission.gameObject).Exclude(guards);
             }
         }
 

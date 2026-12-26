@@ -194,15 +194,18 @@ namespace DoorToHeaven.Campaign
             trail.nextDay = state.day + Math.Max(0, story.Trails.DelayDays);
             if (data != null)
             {
-                string changes = CampaignDecisions.Apply(state, data.Reward, story, story.Trails.Rewards, random);
-                AddNews(state, StoryNewsType.TrailEnd, $"{title}\n{data.Ending}\n\n{changes}", 0);
+                // La fin de la piste d'abord : la récompense peut faire franchir un palier d'alliance, annoncé ensuite (étape 83).
+                StoryNews ending = AddNews(state, StoryNewsType.TrailEnd, string.Empty, 0);
+                ending.detail = $"{title}\n{data.Ending}\n\n{CampaignDecisions.Apply(state, data.Reward, story, story.Trails.Rewards, random)}";
             }
         }
 
-        private static void AddNews(CampaignState state, StoryNewsType type, string detail, int step)
+        private static StoryNews AddNews(CampaignState state, StoryNewsType type, string detail, int step)
         {
             state.storyNews ??= new List<StoryNews>();
-            state.storyNews.Add(new StoryNews { type = type, detail = detail, chapter = step });
+            var news = new StoryNews { type = type, detail = detail, chapter = step };
+            state.storyNews.Add(news);
+            return news;
         }
 
         // ------------------------------------------------------------------

@@ -144,6 +144,9 @@ namespace DoorToHeaven.UI
             Base("base.expedition", "LES EXPÉDITIONS",
                 "Deux soldats partent quelques jours, sans combat, et rapportent toujours quelque chose.\n\n"
                 + "Un soldat de la classe adaptée divise le risque d'embuscade par deux."),
+            Base("base.alliances", "LES ALLIANCES",
+                "Les Tok'ra, les Jaffas libres et les Asgard jugent nos actes. Chaque type de mission réussie plaît à l'un d'eux.\n\n"
+                + "À 4, 10 et 18 points, un peuple nous apporte une aide qui dure toute la campagne."),
             Base("base.wounded", "SOLDAT BLESSÉ",
                 "Un blessé ne peut pas partir en mission. Il guérit deux fois plus vite dans un lit de l'infirmerie, et chaque infirmerie n'a que quelques lits.\n\n"
                 + "Le temps doit passer pour qu'il se remette."),

@@ -172,6 +172,10 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append('\n').Append(report.prisonerNews); // étape 80
             }
+            if (!string.IsNullOrEmpty(report.allianceNews))
+            {
+                builder.Append('\n').Append(report.allianceNews); // étape 83
+            }
             if (!string.IsNullOrEmpty(report.trailNews))
             {
                 builder.Append('\n').Append(report.trailNews); // étape 74

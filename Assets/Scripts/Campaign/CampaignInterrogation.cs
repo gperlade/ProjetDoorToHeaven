@@ -146,6 +146,7 @@ namespace DoorToHeaven.Campaign
             }
             state.enemyPrisoners ??= new List<EnemyPrisoner>();
             int cells = CountCells(state, rules, technology);
+            int faster = Math.Min(90, CampaignAlliances.GetAbility(state, story.Alliances, AllianceAbility.FastInterrogation)); // étape 83 : un Tok'ra aide
             var held = new List<string>();
             var transferred = new List<string>();
             foreach (EnemyPrisoner prisoner in report.capturedEnemies)
@@ -153,7 +154,7 @@ namespace DoorToHeaven.Campaign
                 InterrogationProfile profile = rules.Find(prisoner.typeKey);
                 if (profile != null && state.enemyPrisoners.Count < cells)
                 {
-                    prisoner.hoursLeft = Math.Max(1, profile.days) * BaseConstruction.HoursPerDay;
+                    prisoner.hoursLeft = Math.Max(1, profile.days) * BaseConstruction.HoursPerDay * (100 - faster) / 100;
                     state.enemyPrisoners.Add(prisoner);
                     held.Add(prisoner.typeName);
                     continue;
@@ -210,7 +211,28 @@ namespace DoorToHeaven.Campaign
             }
             string changes = CampaignDecisions.Apply(state, outcome.effects, story, rules.Rewards, random);
             state.storyNews ??= new List<StoryNews>();
-            state.storyNews.Add(new StoryNews { type = StoryNewsType.Interrogation, detail = $"{prisoner.typeName}\n{outcome.text}\n\n{changes}" });
+            var news = new StoryNews { type = StoryNewsType.Interrogation };
+            state.storyNews.Add(news); // avant les alliances : un palier atteint est annoncé après
+            string allies = AddAlliancePoints(state, outcome, story, random);
+            news.detail = $"{prisoner.typeName}\n{outcome.text}\n\n{changes}" + (allies.Length > 0 ? "\n" + allies : string.Empty);
+        }
+
+        /// <summary>Étape 83 : les Tok'ra apprécient nos renseignements, les Jaffas libres un guerrier qui change de camp.</summary>
+        private static string AddAlliancePoints(CampaignState state, InterrogationOutcome outcome, StoryRules story, Random random)
+        {
+            AllianceRules rules = story.Alliances;
+            if (rules == null || rules.interrogation <= 0)
+            {
+                return string.Empty;
+            }
+            CampaignAlliances.AddPoints(state, AllyFaction.Tokra, rules.interrogation, story, random);
+            string text = "Alliances : " + CampaignAlliances.FormatChange(AllyFaction.Tokra, rules.interrogation);
+            if (outcome.effects.volunteers > 0 && rules.prisonerJoined > 0)
+            {
+                CampaignAlliances.AddPoints(state, AllyFaction.FreeJaffa, rules.prisonerJoined, story, random);
+                text += ", " + CampaignAlliances.FormatChange(AllyFaction.FreeJaffa, rules.prisonerJoined);
+            }
+            return text;
         }
 
         internal static InterrogationOutcome Draw(InterrogationProfile profile, Random random)

@@ -302,6 +302,30 @@ namespace DoorToHeaven.Units
             downed.Evacuated?.Invoke(downed);
         }
 
+        /// <summary>Ramené à la base par le rayon des Asgard (étape 83), sans passer par la porte.</summary>
+        public bool IsBeamedHome { get; private set; }
+
+        /// <summary>Rayon des Asgard : ce soldat à terre, au sol ou porté, quitte la carte vivant. Retourne false s'il n'est pas à terre.</summary>
+        public bool BeamHome()
+        {
+            if (!IsDowned || IsEliminated || IsEvacuated)
+            {
+                return false;
+            }
+            IsBeamedHome = true;
+            IsEvacuated = true;
+            Unit carrier = Carrier;
+            if (carrier != null)
+            {
+                carrier.Unlink();
+                carrier.NotifyCarryChanged(this);
+            }
+            LeaveGrid();
+            gameObject.SetActive(false);
+            Evacuated?.Invoke(this);
+            return true;
+        }
+
         /// <summary>Prisonnier (avant son démarrage) ou libre.</summary>
         public void SetCaptive(bool captive)
         {
@@ -407,8 +431,9 @@ namespace DoorToHeaven.Units
         }
 
         /// <summary>Déjà rentré par la porte au moment de la sauvegarde.</summary>
-        internal void RestoreEvacuated()
+        internal void RestoreEvacuated(bool beamedHome = false)
         {
+            IsBeamedHome = beamedHome;
             IsEvacuated = true;
             gameObject.SetActive(false);
             Evacuated?.Invoke(this);

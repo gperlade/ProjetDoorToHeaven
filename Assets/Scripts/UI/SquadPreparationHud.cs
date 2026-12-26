@@ -226,6 +226,7 @@ namespace DoorToHeaven.UI
             string scene = settings.GetMissionScene(destination);
             // La mission vue par la sonde (étape 51), ou une nouvelle carte (étape 40).
             MissionPlan plan = CampaignProbe.TakePlan(state, designation) ?? MissionPlanner.CreateCampaignPlan(state, settings, destination);
+            CampaignAlliances.PreparePlan(state, settings.StoryRules, plan); // étape 83 : une sonde a pu partir avant que nos alliés soient prêts
             CampaignSession.BeginMission(squad, designation, scene, plan);
             if (!CampaignSession.Checkpoint(SaveTrigger.MissionStart, settings, designation))
             {
@@ -294,7 +295,9 @@ namespace DoorToHeaven.UI
             ProbeData probe = destination != null ? CampaignProbe.Get(state, destination.Designation) : null;
             string scouted = probe != null
                 ? $"\n<color={HighlightColor}>Sonde : {CampaignProbe.FormatEnemies(probe, settings.ProbeRules, out _, out _)}</color>" : string.Empty; // étape 51
-            SetText(infoLabel, $"{target}Budget : {CampaignRules.FormatBudget(state.budget)}     Équipe : {squad.Count} / {state.squadSlots.Count}{scouted}"
+            string ally = CampaignAlliances.IsWarriorReady(state, settings.StoryRules.Alliances) && !CampaignBaseAttack.IsUnderAttack(state)
+                ? $" <color={HighlightColor}>+ un guerrier des Jaffas libres</color>" : string.Empty; // étape 83
+            SetText(infoLabel, $"{target}Budget : {CampaignRules.FormatBudget(state.budget)}     Équipe : {squad.Count} / {state.squadSlots.Count}{ally}{scouted}"
                 + (armoryActive ? string.Empty : $"\n<color={ErrorColor}>Armurerie absente ou désactivée : équipement et achats impossibles.</color>")
                 + (gate ? string.Empty : $"\n<color={ErrorColor}>Salle de la porte désactivée : départ impossible.</color>"));
             if (launchButton != null)

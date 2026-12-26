@@ -117,7 +117,7 @@ namespace DoorToHeaven.UI
             Show();
         }
 
-        private void Show()
+        internal void Show()
         {
             CampaignState state = CampaignSession.Current;
             if (state == null || settings == null || state.missionReportPending)

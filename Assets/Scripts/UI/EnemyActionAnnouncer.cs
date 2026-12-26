@@ -96,6 +96,7 @@ namespace DoorToHeaven.UI
             }
             CacheController.Evacuated += OnCacheEvacuated;
             IrisConsole.Closed += OnIrisClosed;
+            EmergencyBeam.Used += OnBeamUsed;
             if (reactionFire != null)
             {
                 reactionFire.ReactionShotAnnounced += OnReactionShotAnnounced;
@@ -138,6 +139,7 @@ namespace DoorToHeaven.UI
             }
             CacheController.Evacuated -= OnCacheEvacuated;
             IrisConsole.Closed -= OnIrisClosed;
+            EmergencyBeam.Used -= OnBeamUsed;
             if (reactionFire != null)
             {
                 reactionFire.ReactionShotAnnounced -= OnReactionShotAnnounced;
@@ -298,6 +300,11 @@ namespace DoorToHeaven.UI
         public const string IrisText = "L'iris se ferme : la vague ennemie s'écrase dessus";
 
         private void OnIrisClosed(IrisConsole console) => Show(IrisText);
+
+        /// <summary>Rayon des Asgard (étape 83) : « Bravo est ramené à l'infirmerie par les Asgard ».</summary>
+        public static string FormatBeam(string soldierName) => $"{soldierName} est ramené à l'infirmerie par les Asgard";
+
+        private void OnBeamUsed(Unit unit) => Show(FormatBeam(unit.DisplayName));
 
         /// <summary>Cache ennemie évacuée (étape 71).</summary>
         public const string CacheLostText = "L'ennemi évacue une de ses caches";

@@ -33,14 +33,8 @@ namespace DoorToHeaven.UI
         /// <summary>Crée le bouton, copie d'un bouton existant (même police, mêmes couleurs de survol), sur la largeur du panneau.</summary>
         public static SidearmHud Create(RectTransform unitPanel, Button model, UnitSelectionController unitSelection)
         {
-            Button copy = Instantiate(model, unitPanel.parent);
-            copy.name = "SidearmButton";
+            Button copy = RuntimeUi.CloneButton(model, unitPanel.parent, "SidearmButton", string.Empty);
             copy.transform.SetSiblingIndex(unitPanel.GetSiblingIndex() + 1);
-            copy.onClick = new Button.ButtonClickedEvent();
-            foreach (KeyLabel key in copy.GetComponentsInChildren<KeyLabel>(true))
-            {
-                DestroyImmediate(key); // sinon il remettrait le texte du bouton copié
-            }
             var rect = (RectTransform)copy.transform;
             rect.anchorMin = unitPanel.anchorMin;
             rect.anchorMax = unitPanel.anchorMax;

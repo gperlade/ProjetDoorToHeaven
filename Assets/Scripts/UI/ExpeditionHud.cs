@@ -57,6 +57,9 @@ namespace DoorToHeaven.UI
 
         public bool IsOpen => panel != null && panel.activeSelf;
 
+        /// <summary>Bouton EXPÉDITIONS, le dernier de la rangée construite dans la scène : modèle du bouton ALLIANCES (étape 83).</summary>
+        internal Button OpenButton => openButton;
+
         /// <summary>Réglages appliqués par les outils d'éditeur : fenêtre.</summary>
         public void Configure(CampaignSettings campaignSettings, BaseClock baseClock, Button open, GameObject panelRoot, Button close, Text info)
         {

@@ -34,13 +34,13 @@ namespace DoorToHeaven.EditorTools
                     + "perdu. Ils demandent l'asile. Le gouvernement, lui, demande où nous comptons les loger.",
                     new DecisionOption
                     {
-                        label = "LES ACCUEILLIR", costBudget = 50000, success = new DecisionEffects { confidence = 5, volunteers = 1 },
+                        label = "LES ACCUEILLIR", costBudget = 50000, success = new DecisionEffects { confidence = 5, volunteers = 1, freeJaffa = 1 },
                         successText = "Un hangar est aménagé en deux jours. Les images d'enfants qui découvrent la neige font le tour des ministères. "
                             + "L'un des villageois demande à se battre à nos côtés."
                     },
                     new DecisionOption
                     {
-                        label = "LES RENVOYER", success = new DecisionEffects { confidence = -4 },
+                        label = "LES RENVOYER", success = new DecisionEffects { confidence = -4, freeJaffa = -1 },
                         successText = "Ils repartent vers un monde voisin, sans un mot. Personne, dans la salle de la porte, n'ose croiser votre regard."
                     }),
                 Create("Decision_Deserter", "Un déserteur jaffa", 5,
@@ -49,14 +49,14 @@ namespace DoorToHeaven.EditorTools
                     new DecisionOption
                     {
                         label = "LUI FAIRE CONFIANCE", riskPercent = 25,
-                        success = new DecisionEffects { volunteers = 1, volunteerClassId = "Class_Jaffa" },
+                        success = new DecisionEffects { volunteers = 1, volunteerClassId = "Class_Jaffa", freeJaffa = 2 },
                         successText = "Il a donné sa lance au premier soldat qui lui a tendu la main. Il rejoindra nos rangs.",
                         failure = new DecisionEffects { invasion = 1 },
                         failureText = "Il a disparu pendant la nuit, avec des plans de la base. C'était un espion."
                     },
                     new DecisionOption
                     {
-                        label = "REFUSER", success = new DecisionEffects { confidence = 1 },
+                        label = "REFUSER", success = new DecisionEffects { confidence = 1, freeJaffa = -1 },
                         successText = "Il hoche la tête et repasse la porte. Le gouvernement apprécie votre prudence."
                     }),
                 Create("Decision_Prisoner", "Un Goa'uld dans une cage", 15,
@@ -71,7 +71,7 @@ namespace DoorToHeaven.EditorTools
                     },
                     new DecisionOption
                     {
-                        label = "LE LIVRER AUX TOK'RA", success = new DecisionEffects { confidence = 2, naquadah = 6 },
+                        label = "LE LIVRER AUX TOK'RA", success = new DecisionEffects { confidence = 2, naquadah = 6, tokra = 3 },
                         successText = "L'hôte est libre après des siècles de silence. Les Tok'ra n'oublient pas leurs dettes : une caisse nous attendait devant la porte."
                     }),
                 Create("Decision_Smuggler", "Le contrebandier", 10,
@@ -123,7 +123,7 @@ namespace DoorToHeaven.EditorTools
                     + "la pharmacie. Le chef du village n'a rien promis en échange.",
                     new DecisionOption
                     {
-                        label = "ENVOYER DES MÉDECINS", costBudget = 30000, success = new DecisionEffects { confidence = 3, naquadah = 8 },
+                        label = "ENVOYER DES MÉDECINS", costBudget = 30000, success = new DecisionEffects { confidence = 3, naquadah = 8, asgard = 1 },
                         successText = "La fièvre recule. Le village tient à payer : une mine abandonnée contenait encore du naquadah."
                     },
                     new DecisionOption
@@ -150,12 +150,12 @@ namespace DoorToHeaven.EditorTools
                     + "Pour notre laboratoire, c'est un mois de travail.",
                     new DecisionOption
                     {
-                        label = "PRENDRE LE MÉTAL", success = new DecisionEffects { naquadah = 16, confidence = -5 },
+                        label = "PRENDRE LE MÉTAL", success = new DecisionEffects { naquadah = 16, confidence = -5, asgard = -2 },
                         successText = "Les caisses sont pleines. Les villageois ont regardé en silence. La nouvelle s'est répandue de monde en monde."
                     },
                     new DecisionOption
                     {
-                        label = "RESPECTER LE LIEU", success = new DecisionEffects { confidence = 3 },
+                        label = "RESPECTER LE LIEU", success = new DecisionEffects { confidence = 3, asgard = 2 },
                         successText = "Le prêtre a posé la main sur votre rapport comme sur un livre saint. Nos alliés sauront qu'on peut nous faire confiance."
                     }),
                 Create("Decision_Reactor", "L'expérience", 25,
@@ -177,12 +177,12 @@ namespace DoorToHeaven.EditorTools
                     + "Personne ne le saura, promet-il. Personne ne promet mieux qu'un Goa'uld.",
                     new DecisionOption
                     {
-                        label = "ACCEPTER LA TRÊVE", success = new DecisionEffects { invasion = -2, confidence = -8 },
+                        label = "ACCEPTER LA TRÊVE", success = new DecisionEffects { invasion = -2, confidence = -8, tokra = -2, freeJaffa = -2 },
                         successText = "Les convois de Montu brûlent. Trois mondes aussi. Le secret n'a pas tenu une semaine."
                     },
                     new DecisionOption
                     {
-                        label = "REFUSER", success = new DecisionEffects { confidence = 3 },
+                        label = "REFUSER", success = new DecisionEffects { confidence = 3, tokra = 1, freeJaffa = 1 },
                         successText = "« On ne marchande pas avec eux. » La phrase a fait le tour de la base."
                     }),
                 Create("Decision_BlackBudget", "Le budget noir", 20,
@@ -203,7 +203,7 @@ namespace DoorToHeaven.EditorTools
                     + "Il faudra payer le voyage, la nourriture et les pansements.",
                     new DecisionOption
                     {
-                        label = "RELEVER LE DÉFI", costBudget = 25000, success = new DecisionEffects { experience = 10 },
+                        label = "RELEVER LE DÉFI", costBudget = 25000, success = new DecisionEffects { experience = 10, freeJaffa = 2 },
                         successText = "Personne n'a gagné un seul combat le premier jour. Le dernier soir, les Jaffas ont partagé leur feu."
                     },
                     new DecisionOption
@@ -224,6 +224,35 @@ namespace DoorToHeaven.EditorTools
                     {
                         label = "ATTENDRE", success = new DecisionEffects { confidence = -4 },
                         successText = "Ils sont rentrés seuls, douze jours plus tard, à bout de forces. Ils n'ont pas compris pourquoi personne n'était venu."
+                    }),
+                Create("Decision_Observer", "L'observateur", 10,
+                    "Depuis trois nuits, une silhouette grise apparaît dans un couloir de la base, regarde nos soldats dormir, et disparaît. C'est "
+                    + "un Asgard. Cette fois, il a parlé : son vaisseau manque de trinium, et il n'aime pas demander.",
+                    new DecisionOption
+                    {
+                        label = "LUI EN DONNER", costTrinium = 8, success = new DecisionEffects { asgard = 3 },
+                        successText = "Le métal a disparu dans un éclair blanc. À sa place, sur le sol, un caillou parfaitement rond. Personne ne sait ce que c'est. "
+                            + "C'était sans doute un merci."
+                    },
+                    new DecisionOption
+                    {
+                        label = "REFUSER", success = new DecisionEffects { confidence = 1, asgard = -1 },
+                        successText = "« Votre espèce est très jeune », a-t-il dit. On ne l'a plus revu dans les couloirs. Le gouvernement, lui, dort mieux."
+                    }),
+                Create("Decision_Agent", "L'agent en fuite", 14,
+                    "Un espion des Tok'ra a passé notre porte, blessé et poursuivi. Il demande une chambre et du silence pendant deux semaines. Si "
+                    + "l'ennemi apprend qu'il est ici, il avancera ses plans.",
+                    new DecisionOption
+                    {
+                        label = "LE CACHER", riskPercent = 20, success = new DecisionEffects { addresses = 1, tokra = 3 },
+                        successText = "Il est reparti un matin, guéri, sans dire au revoir. Sur son lit, plié en quatre, l'adresse d'un monde.",
+                        failure = new DecisionEffects { invasion = 1, tokra = 2 },
+                        failureText = "Il est reparti vivant, mais l'ennemi a compris où il se cachait. Ses chantiers tournent maintenant la nuit."
+                    },
+                    new DecisionOption
+                    {
+                        label = "LE SOIGNER, PAS PLUS", success = new DecisionEffects { tokra = 1 },
+                        successText = "Deux jours d'infirmerie, puis la porte. Il a compris. Il n'a pas souri."
                     })
             };
             settings.SetDecisions(decisions.ToArray());

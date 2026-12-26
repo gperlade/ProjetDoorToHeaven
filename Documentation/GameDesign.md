@@ -1998,3 +1998,34 @@ Comme dans XCOM, chaque soldat porte une arme de poing en plus de son arme princ
 - Un prisonnier libéré en mission n'a que l'arme qu'on lui apporte.
 - **Difficulté mesurée** par le joueur automatique sur 40 missions : 22 victoires, contre 20 avant ; l'écart n'est pas significatif.
 - Réglage : champ « Sidearm » de chaque classe (`Assets/Data/Classes/`).
+
+## Alliances (étape 83, mis en place le 2026-12-26 ; à valider)
+
+Trois peuples de Stargate observent nos missions : les **Tok'ra**, les **Jaffas libres** et les **Asgard**. Rien ne s'achète : c'est la façon de jouer qui les rapproche de nous. Le bouton ALLIANCES, à droite d'EXPÉDITIONS, montre où nous en sommes.
+
+**Ce qui plaît à chacun**
+
+| Peuple | Points |
+|---|---|
+| Tok'ra | sabotage réussi +2 ; chef capturé +3, éliminé +1 ; prisonnier interrogé +1 |
+| Jaffas libres | sauvetage +2 ; village défendu +3, perdu −2 ; prisonnier rallié +1 ; leur guerrier est mort −2 |
+| Asgard | artefact rapporté +2 ; super-soldat détruit +1 (deux au plus par mission) ; base défendue +2 |
+
+- Certaines décisions et la fin de certaines pistes donnent ou retirent aussi des points. Les points sont écrits dans le texte du choix.
+- Deux nouvelles décisions : « L'observateur » (Asgard) et « L'agent en fuite » (Tok'ra).
+
+**Paliers** (à 4, 10 et 18 points)
+
+| | Palier 1 | Palier 2 | Palier 3 |
+|---|---|---|---|
+| Tok'ra | Interrogatoires deux fois plus courts, une adresse | Les gardes du site sont signalés au début de chaque mission | Invasion −1 cran tous les 30 jours |
+| Jaffas libres | Un guerrier jaffa rejoint la base | Un guerrier accompagne l'équipe, puis se repose 12 jours | +20 % d'expérience, et 6 jours de repos au lieu de 12 |
+| Asgard | Soins 25 % plus rapides | Adresses 25 % plus vite, matériaux +25 % | Une fois par mission, un soldat à terre qui va mourir est ramené à l'infirmerie |
+
+- Un palier atteint reste acquis, même si des points sont perdus ensuite. Il est annoncé par une nouvelle.
+- **Le guerrier allié** s'ajoute à l'équipe et se joue comme un soldat (lance jaffa, zat'nik'tel). Sa vie et sa précision suivent le niveau de menace. Il ne fait pas partie de l'effectif : pas de lit, pas de solde, pas d'expérience. S'il meurt, les Jaffas libres nous en veulent.
+- **Le rayon des Asgard** agit au moment où le compte à rebours d'un soldat à terre se termine. Le soldat rentre gravement blessé.
+- Les gardes signalés sont montrés par des silhouettes grises, même à l'intérieur d'un bâtiment. Ils peuvent bouger ensuite.
+- Dans la défense de la base, seul le rayon des Asgard agit : ni guerrier, ni gardes signalés.
+- **Outil de test provisoire**, à retirer à la fin : le bouton violet « +5 POINTS (TEST) » sous chaque peuple.
+- Réglages : `Assets/Data/Campaign/CampaignSettings.asset`, partie « Alliances ».

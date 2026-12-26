@@ -102,11 +102,5 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual(MissionOutcome.InProgress, mission.Outcome);
             yield return null;
         }
-
-        private static void Down(Unit unit)
-        {
-            Health health = unit.GetComponent<Health>();
-            health.TakeDamage(health.Current);
-        }
     }
 }

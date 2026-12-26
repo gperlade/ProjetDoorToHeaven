@@ -16,6 +16,10 @@ namespace DoorToHeaven.Campaign
         public int trinium;
         [Tooltip("Crans des préparatifs de l'invasion : négatif, l'ennemi est retardé ; positif, il avance.")]
         [Range(-4, 4)] public int invasion;
+        [Tooltip("Points d'alliance (étape 83) gagnés ou perdus auprès de chaque peuple.")]
+        [Range(-5, 5)] public int tokra;
+        [Range(-5, 5)] public int freeJaffa;
+        [Range(-5, 5)] public int asgard;
         [Tooltip("Volontaires qui rejoignent la base (avec le délai d'arrivée d'une recrue).")]
         [Range(0, 3)] public int volunteers;
         [Tooltip("Classe des volontaires (nom du fichier, « Class_Jaffa ») ; vide : au hasard.")]

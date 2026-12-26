@@ -304,6 +304,17 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("Alliances (étape 83) : Tok'ra, Jaffas libres, Asgard")]
+        [SerializeField] private AllianceRules alliances = new AllianceRules();
+
+        /// <summary>Alliances, avec de quoi donner les cadeaux des paliers.</summary>
+        private AllianceRules GetAllianceRules()
+        {
+            alliances ??= new AllianceRules();
+            alliances.Rewards = CreateEffectRules();
+            return alliances;
+        }
+
         [Header("Opérations ennemies (étape 67) : ce que l'ennemi prépare, et qu'une mission peut empêcher")]
         [Tooltip("Décoché : aucune opération.")]
         [SerializeField] private bool enemyOperationsEnabled = true;
@@ -653,7 +664,7 @@ namespace DoorToHeaven.Campaign
                     invasionSegments, invasionCountdownDays, sabotageInvasionReduction, storyEpilogue, CreateDistressRules(),
                     CreateSupportRules(supportSoldiers + difficulty.supportSoldiers), CreateBaseAttackRules(), CreateTradeRules(),
                     CreateExpeditionRules(), CreateCaptivityRules(), CreateBondRules(), CreateDecisionRules(),
-                    CreateOperationRules(), CreateTrailRules(), CreateInterrogationRules());
+                    CreateOperationRules(), CreateTrailRules(), CreateInterrogationRules(), GetAllianceRules());
             }
         }
 
@@ -674,7 +685,10 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Règles de la recherche et de l'entraînement (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
         public TechnologyRules TechnologyRules => technologyRules ??= new TechnologyRules(researchProjects, FindRoom, GetClassId(researcherClass),
-            researcherBonusPercent, maxResearchers, ProgressionRules, workshopRecipes, trainerClass != null ? GetClassId(trainerClass) : string.Empty);
+            researcherBonusPercent, maxResearchers, ProgressionRules, workshopRecipes, trainerClass != null ? GetClassId(trainerClass) : string.Empty)
+        {
+            Alliances = alliances // étape 83 : leurs bonus permanents
+        };
 
         /// <summary>Outils d'éditeur : projets de recherche et d'entraînement, classe qui aide le laboratoire.</summary>
         public void SetResearch(ResearchData[] projects, SoldierClassData helperClass)

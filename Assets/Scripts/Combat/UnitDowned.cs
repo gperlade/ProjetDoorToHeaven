@@ -163,6 +163,13 @@ namespace DoorToHeaven.Combat
                 // Fin du tour du joueur : un tour de moins.
                 if (timer.Tick())
                 {
+                    var beam = FindAnyObjectByType<EmergencyBeam>(); // étape 83
+                    if (beam != null && beam.TryUse(unit))
+                    {
+                        timer.Stop();
+                        Changed?.Invoke(this);
+                        return;
+                    }
                     Debug.Log(LogPrefix + $"{unit.DisplayName} n'a pas été secouru à temps.", this);
                     Die();
                 }

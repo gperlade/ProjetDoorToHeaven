@@ -216,6 +216,7 @@ namespace DoorToHeaven.UI
         {
             launchLabel = launchButton != null ? launchButton.GetComponentInChildren<Text>(true) : null;
             launchText = launchLabel != null ? launchLabel.text : string.Empty;
+            AllianceHud.Create(settings, clock, expedition != null ? expedition.OpenButton : null); // étape 83
             Refresh();
         }
 

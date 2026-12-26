@@ -194,6 +194,13 @@ namespace DoorToHeaven.Tests
             return enemies;
         }
 
+        /// <summary>Met ce soldat à terre.</summary>
+        protected static void Down(Unit unit)
+        {
+            Health health = unit.GetComponent<Health>();
+            health.TakeDamage(health.Current);
+        }
+
         protected static Unit LastEnemy()
         {
             List<Unit> enemies = Enemies();

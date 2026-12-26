@@ -160,6 +160,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 80 | Capturer un ennemi assommé (touche 0) et l'interroger dans les cellules du poste de sécurité | Fait, à valider |
 | 81 | Mission de capture d'un chef ennemi | Fait, à valider |
 | 82 | Seconde arme (arme de poing, zat'nik'tel) | Fait, à valider |
+| 83 | Alliances (Tok'ra, Jaffas libres, Asgard) | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -188,6 +189,7 @@ Elles ne seront pas commencées sans validation du Game Director :
 - Modèles 3D réalistes (demandé le 2026-12-24 après le pilote de l'étape 39) : le guerrier jaffa construit par script est trop stylisé ; trouver une méthode plus réaliste (base humaine réaliste à habiller, modèles gratuits, outil de génération…) à choisir avec le Game Director, puis faire les 5 autres ennemis (officier jaffa, garde au zat, Unas, Goa'uld, super-soldat), les 4 soldats (un modèle par classe), l'animation de corps à corps et celles des Unas ; une arme tenue en main est une piste. Le branchement dans Unity (champ Modèle des types, prefab par type, réglage des métaux, photos de contrôle) est prêt et resservira.
 - Types d'ennemis, suite (étape 38 faite le 2026-12-24 ; tirage selon la difficulté fait à l'étape 40e, compétences à l'étape 42) : équilibrage après les essais.
 - Campagne : gestion des soldats (noms, choix de ceux qui partent en mission).
+- Retirer l'outil de test « +5 POINTS (TEST) » de la fenêtre ALLIANCES (étape 83).
 - Retirer l'outil de test « +10 XP (TEST) » de la fiche du soldat (ajouté le 2026-12-24 pour essayer les promotions) quand les arbres seront validés.
 - Arbres des compétences, suite (étape 37 faite le 2026-12-23) : revoir les noms et les valeurs avec le Game Director après les essais ; icônes des compétences et des bonus en cours sur les personnages ; éventuellement une confirmation avant CHOISIR.
 - Gestion de la base.
@@ -302,3 +304,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Capture et interrogatoire, étape 80 (comme XCOM) : un ennemi assommé se capture pour 1 point d'action, le poste de sécurité a deux cellules, chaque type d'ennemi apporte des renseignements, des matériaux ou un volontaire ; 692 tests automatiques et 85 tests en mode Play |
 | 2026-12-26 | Étape 81 : nouveau type de mission, capturer un chef ennemi avant son départ par les anneaux (assommé, ou à 2 PV ou moins), ou l'éliminer pour la moitié de la prime |
 | 2026-12-26 | Étape 82 : chaque soldat porte une seconde arme (arme de poing, ou zat'nik'tel de l'atelier), prise en main gratuitement avec la touche X ; un seul chargeur par mission |
+| 2026-12-26 | Étape 83 : trois peuples nous aident selon nos actes (paliers, guerrier allié, gardes signalés, rayon des Asgard), fenêtre ALLIANCES |

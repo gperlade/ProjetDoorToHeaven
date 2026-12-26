@@ -349,6 +349,21 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        /// <summary>Étape 83 : ce que le guerrier allié est devenu, et le soldat ramené par les Asgard.</summary>
+        private void CollectAllies(MissionReport report)
+        {
+            var map = FindAnyObjectByType<MissionMapBuilder>();
+            if (map != null && map.Ally != null)
+            {
+                report.allyName = map.Ally.DisplayName;
+                report.allyLost = map.Ally.IsEliminated;
+            }
+            foreach (Unit unit in FindObjectsByType<Unit>(FindObjectsInactive.Include))
+            {
+                report.beamedName = unit.IsBeamedHome ? unit.DisplayName : report.beamedName;
+            }
+        }
+
         /// <summary>Retour à la base (bouton de l'écran de fin de mission).</summary>
         public void ReturnToBase()
         {
@@ -393,6 +408,7 @@ namespace DoorToHeaven.Campaign
             CollectRescuedPrisoner(report);
             CollectCaches(report);
             CollectCapturedEnemies(report);
+            CollectAllies(report);
             Dictionary<Unit, int> kills = CountKills();
             foreach (KeyValuePair<Unit, int> pair in soldierIds)
             {

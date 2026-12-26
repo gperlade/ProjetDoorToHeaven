@@ -24,6 +24,7 @@ namespace DoorToHeaven.UI
         private TradeHud trade;
         private ExpeditionHud expedition;
         private StoryHud story;
+        private AllianceHud alliances; // créée au lancement : cherchée la première fois qu'elle sert
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void ConfigureBase(CampaignSettings campaignSettings, BaseConstructionController constructionController, GameObject buildListPanel)
@@ -37,7 +38,9 @@ namespace DoorToHeaven.UI
 
         /// <summary>Vrai si aucune fenêtre n'est ouverte : les conseils généraux attendent ce moment.</summary>
         private bool IsAtRest => !gate.IsOpen && !squad.IsOpen && !personnel.IsOpen && !sheet.IsOpen && !technology.IsOpen && !workshop.IsOpen
-            && !trade.IsOpen && !expedition.IsOpen && !story.IsOpen && !IsBuilding;
+            && !trade.IsOpen && !expedition.IsOpen && !story.IsOpen && !IsAllianceOpen && !IsBuilding;
+
+        private bool IsAllianceOpen => (alliances != null || TryGetComponent(out alliances)) && alliances.IsOpen;
 
         private bool IsBuilding => (buildList != null && buildList.activeSelf)
             || (construction != null && construction.Mode != BaseConstructionController.PlacementMode.None);
@@ -71,6 +74,7 @@ namespace DoorToHeaven.UI
             Watch("base.workshop", () => workshop.IsOpen);
             Watch("base.trade", () => trade.IsOpen);
             Watch("base.expedition", () => expedition.IsOpen);
+            Watch("base.alliances", () => IsAllianceOpen);
             Watch("base.build", () => IsBuilding);
             // Sinon, l'état de la campagne.
             Watch("base.welcome", () => IsAtRest);

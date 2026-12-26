@@ -101,7 +101,7 @@ namespace DoorToHeaven.Combat
                 }
                 if (unit.IsEvacuated)
                 {
-                    status.Evacuated++;
+                    status.Evacuated += unit.IsBeamedHome ? 0 : 1; // étape 83 : il n'a pas ouvert la voie du retour aux autres
                 }
                 else if (!unit.IsCaptive && IsStanding(unit))
                 {

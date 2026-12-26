@@ -96,6 +96,8 @@ namespace DoorToHeaven.Campaign
         public bool downed;
         public bool captive;
         public bool evacuated;
+        /// <summary>Ramené par le rayon des Asgard (étape 83), et non par la porte.</summary>
+        public bool beamedHome;
         public bool inReserve;
         public bool incoming;
         public bool arrivalCancelled;

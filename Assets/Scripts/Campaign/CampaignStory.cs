@@ -42,7 +42,9 @@ namespace DoorToHeaven.Campaign
         TrailStep = 17,
         TrailEnd = 18,
         /// <summary>Un prisonnier a parlé (étape 80 ; detail : son type, puis le texte et ce qui a changé).</summary>
-        Interrogation = 19
+        Interrogation = 19,
+        /// <summary>Un palier d'alliance est atteint, ou un allié nous aide (étape 83 ; detail : titre, puis texte).</summary>
+        Alliance = 20
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -73,8 +75,9 @@ namespace DoorToHeaven.Campaign
             BaseAttackRules baseAttack = null, TradeRules trade = null, ExpeditionRules expedition = null,
             CaptivityRules captivity = null, BondRules bonds = null,
             DecisionRules decisions = null, OperationRules operations = null, TrailRules trails = null,
-            InterrogationRules interrogation = null)
+            InterrogationRules interrogation = null, AllianceRules alliances = null)
         {
+            Alliances = alliances;
             Interrogation = interrogation;
             Trails = trails;
             Operations = operations;
@@ -125,6 +128,8 @@ namespace DoorToHeaven.Campaign
         public OperationRules Operations { get; }
         /// <summary>Interrogatoire des ennemis capturés (étape 80 ; null : aucun).</summary>
         public InterrogationRules Interrogation { get; }
+        /// <summary>Alliances (étape 83 ; null : aucune).</summary>
+        public AllianceRules Alliances { get; }
         /// <summary>Pistes (étape 74 ; null : aucune).</summary>
         public TrailRules Trails { get; }
         /// <summary>Attaques de la base (étape 56 ; null : aucune).</summary>

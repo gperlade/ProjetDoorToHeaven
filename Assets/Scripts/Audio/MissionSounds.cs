@@ -128,6 +128,7 @@ namespace DoorToHeaven.Audio
                 if (on) reinforcements.Announced += OnReinforcements; else reinforcements.Announced -= OnReinforcements;
             }
             if (on) Objectives.IrisConsole.Closed += OnIrisClosed; else Objectives.IrisConsole.Closed -= OnIrisClosed;
+            if (on) EmergencyBeam.Used += OnBeamUsed; else EmergencyBeam.Used -= OnBeamUsed;
             if (turns != null)
             {
                 if (on) turns.PhaseChanged += OnPhaseChanged; else turns.PhaseChanged -= OnPhaseChanged;
@@ -270,6 +271,8 @@ namespace DoorToHeaven.Audio
             SoundPlayer.Play(SoundId.CoverDestroyed); // étape 72 : le choc sourd contre le métal
             SoundPlayer.Play(SoundId.DoorOpen);
         }
+
+        private static void OnBeamUsed(Unit unit) => SoundPlayer.PlayAt(SoundId.TransportRings, unit.transform.position); // étape 83
 
         private static void OnGliderShot(Vector3 position) => SoundPlayer.PlayAt(SoundId.StaffShot, position);
 

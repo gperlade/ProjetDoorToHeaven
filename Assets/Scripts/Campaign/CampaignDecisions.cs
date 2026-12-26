@@ -213,6 +213,14 @@ namespace DoorToHeaven.Campaign
                 }
                 SoldierNicknames.GiveEarned(state, random);
             }
+            string allies = story?.Alliances != null ? FormatAlliances(effects) : string.Empty; // étape 83
+            if (allies.Length > 0)
+            {
+                lines.Add("Alliances : " + allies);
+                CampaignAlliances.AddPoints(state, AllyFaction.Tokra, effects.tokra, story, random);
+                CampaignAlliances.AddPoints(state, AllyFaction.FreeJaffa, effects.freeJaffa, story, random);
+                CampaignAlliances.AddPoints(state, AllyFaction.Asgard, effects.asgard, story, random);
+            }
             return string.Join("\n", lines);
         }
 
@@ -300,6 +308,11 @@ namespace DoorToHeaven.Campaign
             {
                 parts.Add($"+{effects.experience} XP pour chaque soldat disponible");
             }
+            string allies = FormatAlliances(effects);
+            if (allies.Length > 0)
+            {
+                parts.Add(allies);
+            }
             return parts.Count > 0 ? string.Join(", ", parts) : "rien ne change";
         }
 
@@ -309,6 +322,21 @@ namespace DoorToHeaven.Campaign
             {
                 parts.Add($"{count} {(count > 1 ? plural : singular)}");
             }
+        }
+
+        /// <summary>« Tok'ra +3, Asgard −1 » (étape 83) ; vide si aucune alliance ne change.</summary>
+        private static string FormatAlliances(DecisionEffects effects)
+        {
+            var parts = new List<string>();
+            foreach ((AllyFaction faction, int amount) in new[]
+                { (AllyFaction.Tokra, effects.tokra), (AllyFaction.FreeJaffa, effects.freeJaffa), (AllyFaction.Asgard, effects.asgard) })
+            {
+                if (amount != 0)
+                {
+                    parts.Add(CampaignAlliances.FormatChange(faction, amount));
+                }
+            }
+            return string.Join(", ", parts);
         }
 
         /// <summary>Argent, confiance, matériaux et invasion : « Confiance +6, naquadah −4 ».</summary>

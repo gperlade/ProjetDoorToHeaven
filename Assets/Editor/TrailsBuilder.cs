@@ -50,7 +50,7 @@ namespace DoorToHeaven.EditorTools
                     Step(MissionType.Elimination, "Forêt dense. Un laboratoire caché sous les arbres.",
                         "Le hangar était vide, mais ses registres ne l'étaient pas. L'équipe avait déménagé ses prototypes sur un monde plus discret. "
                         + "Pas assez discret : l'ennemi le fouille déjà.", 1)),
-                Create("Trail_Masters", "Le monastère des maîtres d'armes", 0, new DecisionEffects { experience = 30, confidence = 2 },
+                Create("Trail_Masters", "Le monastère des maîtres d'armes", 0, new DecisionEffects { experience = 30, confidence = 2, freeJaffa = 2 },
                     "Le plus âgé des maîtres a regardé nos soldats manger, puis marcher, puis tirer. Il n'a dit qu'un mot : « Demain. » "
                     + "Ils sont revenus dix jours plus tard, couverts de bleus, et bien meilleurs.",
                     Step(MissionType.Rescue, "Plaine herbeuse. Une prison ennemie au milieu des champs.",
@@ -58,7 +58,7 @@ namespace DoorToHeaven.EditorTools
                         + "le chemin. Reste à le faire sortir."),
                     Step(MissionType.Elimination, "Toundra glacée. Le monastère, encerclé par la neige et par l'ennemi.",
                         "Le monastère existe. Ses portes sont fermées depuis un mois : une garnison ennemie attend en bas que la faim fasse le travail.", 1)),
-                Create("Trail_Fleet", "Les plans de la flotte", 20, new DecisionEffects { invasion = -3, confidence = 4 },
+                Create("Trail_Fleet", "Les plans de la flotte", 20, new DecisionEffects { invasion = -3, confidence = 4, tokra = 3 },
                     "Trois cales vides, des coques ouvertes en deux, et un silence que l'ennemi mettra des semaines à expliquer. "
                     + "Le gouvernement a demandé à voir les photos deux fois.",
                     Step(MissionType.Recovery, "Marais brumeux. L'épave d'un vaisseau ravitailleur.",
@@ -71,7 +71,7 @@ namespace DoorToHeaven.EditorTools
                         "Le dernier registre donne un chantier dont nos informateurs ignoraient tout. C'est là que l'ennemi assemble ses plus "
                         + "gros vaisseaux.", 1)),
                 Create("Trail_Exiles", "Le peuple sans porte", 8,
-                    new DecisionEffects { volunteers = 2, volunteerClassId = "Class_Jaffa", confidence = 3 },
+                    new DecisionEffects { volunteers = 2, volunteerClassId = "Class_Jaffa", confidence = 3, freeJaffa = 3 },
                     "Ils vivaient dans des grottes depuis trois générations, persuadés que la porte était maudite. Deux de leurs guerriers ont voulu "
                     + "la passer les premiers. Ils ont demandé s'ils pouvaient rester.",
                     Step(MissionType.Recovery, "Jungle humide. Un poste d'écoute goa'uld abandonné.",
@@ -80,7 +80,7 @@ namespace DoorToHeaven.EditorTools
                     Step(MissionType.Rescue, "Canyon rocheux. Des grottes habitées, et une patrouille à l'entrée.",
                         "L'appel vient d'un clan oublié, réfugié dans des grottes. L'ennemi vient de capturer leur messager. "
                         + "Sans lui, ils n'ouvriront à personne.", 1)),
-                Create("Trail_Atlas", "L'atlas de pierre", 0, new DecisionEffects { addresses = 3, naquadah = 6, budget = 60000 },
+                Create("Trail_Atlas", "L'atlas de pierre", 0, new DecisionEffects { addresses = 3, naquadah = 6, budget = 60000, asgard = 3 },
                     "La salle est une sphère, et ses murs sont un ciel. Des milliers de points gravés, presque tous illisibles. "
                     + "Trois brillaient encore.",
                     Step(MissionType.Recovery, "Littoral battu par les vents. Des colonnes gravées, face à la mer.",

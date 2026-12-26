@@ -171,6 +171,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9a95b21b0761e6147b6898d3ea325f7a, type: 2}
   - {fileID: 11400000, guid: 8d230b02f9b5b7141b1d2e0a1d9cbd4f, type: 2}
   - {fileID: 11400000, guid: 72b31c20ab137f44caa6b23f24214b6e, type: 2}
+  - {fileID: 11400000, guid: 2956896fd07d413ead1d434818655a37, type: 2}
+  - {fileID: 11400000, guid: 5beacbec4b8591346a3680186a2cd75c, type: 2}
   decisionFirstDay: {x: 8, y: 12}
   decisionDelayDays: {x: 12, y: 20}
   decisionWound: 3

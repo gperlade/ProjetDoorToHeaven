@@ -27,6 +27,9 @@ MonoBehaviour:
       naquadah: 0
       trinium: 0
       invasion: 0
+      tokra: 0
+      freeJaffa: 2
+      asgard: 0
       volunteers: 0
       volunteerClassId: 
       addresses: 0

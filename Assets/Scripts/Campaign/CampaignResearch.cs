@@ -324,7 +324,7 @@ namespace DoorToHeaven.Campaign
         // Effets
         // ------------------------------------------------------------------
 
-        /// <summary>Recalcule les bonus de campagne d'après les projets terminés (fin d'un projet, chargement d'une partie).</summary>
+        /// <summary>Recalcule les bonus de campagne d'après les projets terminés et les alliances (fin d'un projet, chargement d'une partie).</summary>
         public static void RefreshBonuses(CampaignState state, TechnologyRules rules)
         {
             if (state == null || rules == null)
@@ -340,20 +340,27 @@ namespace DoorToHeaven.Campaign
                 }
                 foreach (ResearchEffect effect in project.Effects)
                 {
-                    switch (effect.type)
-                    {
-                        case ResearchEffectType.SquadSize: bonuses.squadSize += effect.value; break;
-                        case ResearchEffectType.HealingSpeed: bonuses.healingSpeed += effect.value; break;
-                        case ResearchEffectType.DiscoverySpeed: bonuses.discoverySpeed += effect.value; break;
-                        case ResearchEffectType.Experience: bonuses.experience += effect.value; break;
-                        case ResearchEffectType.RecruitRank: bonuses.recruitRank += effect.value; break;
-                        case ResearchEffectType.RecoveredMaterials: bonuses.recoveredMaterials += effect.value; break;
-                        case ResearchEffectType.GeneratorEnergy: bonuses.generatorEnergy += effect.value; break;
-                    }
+                    AddEffect(bonuses, effect);
                 }
             }
+            CampaignAlliances.AddBonuses(state, rules.Alliances, bonuses); // étape 83
             state.bonuses = bonuses;
             RefreshGenerators(state);
+        }
+
+        /// <summary>Ajoute un effet permanent aux bonus de la campagne (les effets donnés aux soldats en mission n'y sont pas).</summary>
+        internal static void AddEffect(CampaignBonuses bonuses, ResearchEffect effect)
+        {
+            switch (effect.type)
+            {
+                case ResearchEffectType.SquadSize: bonuses.squadSize += effect.value; break;
+                case ResearchEffectType.HealingSpeed: bonuses.healingSpeed += effect.value; break;
+                case ResearchEffectType.DiscoverySpeed: bonuses.discoverySpeed += effect.value; break;
+                case ResearchEffectType.Experience: bonuses.experience += effect.value; break;
+                case ResearchEffectType.RecruitRank: bonuses.recruitRank += effect.value; break;
+                case ResearchEffectType.RecoveredMaterials: bonuses.recoveredMaterials += effect.value; break;
+                case ResearchEffectType.GeneratorEnergy: bonuses.generatorEnergy += effect.value; break;
+            }
         }
 
         /// <summary>Donne à chaque générateur l'énergie en plus de la recherche (aussi à ceux qui viennent d'être construits).</summary>

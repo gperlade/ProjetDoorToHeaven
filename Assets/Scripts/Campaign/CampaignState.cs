@@ -304,7 +304,10 @@ namespace DoorToHeaven.Campaign
         /// <summary>Vrai quand la campagne est terminée, gagnée ou perdue.</summary>
         public bool IsCampaignOver => campaignLost || campaignWon;
 
-        /// <summary>Bonus des projets terminés (recalculés par CampaignResearch.RefreshBonuses).</summary>
+        /// <summary>Points et paliers des alliances (étape 83).</summary>
+        public AllianceState alliances = new AllianceState();
+
+        /// <summary>Bonus des projets terminés et des alliances (recalculés par CampaignResearch.RefreshBonuses).</summary>
         public CampaignBonuses bonuses = new CampaignBonuses();
 
         /// <summary>Date du jour dans la campagne.</summary>
@@ -396,6 +399,12 @@ namespace DoorToHeaven.Campaign
         /// <summary>Ennemis capturés et ramenés (étape 80), et ce qu'ils sont devenus au retour (ligne du rapport, vide : aucun).</summary>
         public List<EnemyPrisoner> capturedEnemies = new List<EnemyPrisoner>();
         public string prisonerNews = string.Empty;
+        /// <summary>Étape 83 : guerrier des Jaffas libres venu avec l'équipe (vide : aucun), vrai s'il n'en est pas revenu, et points d'alliance.</summary>
+        public string allyName = string.Empty;
+        public bool allyLost;
+        /// <summary>Soldat ramené par le rayon des Asgard (vide : aucun).</summary>
+        public string beamedName = string.Empty;
+        public string allianceNews = string.Empty;
         /// <summary>Mission de capture (étape 81) : le chef est ramené vivant.</summary>
         public bool leaderCaptured;
         /// <summary>Piste commencée, avancée ou terminée par cette mission (étape 74 ; vide : aucune).</summary>

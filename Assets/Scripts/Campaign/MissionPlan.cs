@@ -42,6 +42,14 @@ namespace DoorToHeaven.Campaign
         /// <summary>Un poste de sécurité fonctionne dans la base attaquée (étape 72) : quatre gardes au lieu de deux, et l'iris peut être fermé.</summary>
         public bool securityPost;
 
+        // Étape 83 : aides de nos alliés (CampaignAlliances.PreparePlan).
+        /// <summary>Les Tok'ra ont signalé les gardes du site : leur position est connue au début de la mission.</summary>
+        public bool guardsReported;
+        /// <summary>Guerrier des Jaffas libres qui accompagne l'équipe (vide : aucun).</summary>
+        public string allyName = string.Empty;
+        /// <summary>Un soldat à terre qui va mourir est ramené à la base, une fois (Asgard).</summary>
+        public bool emergencyBeam;
+
         // Étape 52 : effets de la difficulté de la campagne sur les ennemis (0 : aucun).
         public int enemyAimBonus;
         public int enemyHealthBonus;
@@ -91,6 +99,7 @@ namespace DoorToHeaven.Campaign
             CampaignCaptivity.PreparePlan(state, destination, plan); // étape 63
             CampaignTrails.PreparePlan(state, destination, plan); // étape 74
             CampaignStory.PreparePlan(state, settings != null ? settings.StoryRules : null, destination, plan);
+            CampaignAlliances.PreparePlan(state, settings != null ? settings.StoryRules : null, plan); // étape 83
             return plan;
         }
 

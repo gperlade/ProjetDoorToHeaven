@@ -27,6 +27,7 @@ namespace DoorToHeaven.Campaign
                 downed = unit.IsDowned,
                 captive = unit.IsCaptive,
                 evacuated = unit.IsEvacuated,
+                beamedHome = unit.IsBeamedHome,
                 inReserve = unit.IsInReserve,
                 incoming = unit.IsIncoming,
                 arrivalCancelled = unit.IsArrivalCancelled,
@@ -146,7 +147,7 @@ namespace DoorToHeaven.Campaign
                 if (saved.evacuated)
                 {
                     unit.SetDowned(saved.downed); // rentré sur les épaules d'un camarade : toujours à terre
-                    unit.RestoreEvacuated();
+                    unit.RestoreEvacuated(saved.beamedHome);
                 }
                 else
                 {

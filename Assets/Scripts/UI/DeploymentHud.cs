@@ -71,6 +71,7 @@ namespace DoorToHeaven.UI
             if (ghosts != null)
             {
                 ghosts.EnemiesScouted += OnEnemiesScouted;
+                ghosts.GuardsReported += OnGuardsReported;
             }
             if (startButton != null)
             {
@@ -85,6 +86,7 @@ namespace DoorToHeaven.UI
             if (ghosts != null)
             {
                 ghosts.EnemiesScouted -= OnEnemiesScouted;
+                ghosts.GuardsReported -= OnGuardsReported;
             }
             if (startButton != null)
             {
@@ -95,13 +97,25 @@ namespace DoorToHeaven.UI
         /// <summary>Étape 51 : le panneau d'aide s'agrandit pour dire ce que la sonde a vu.</summary>
         private void OnEnemiesScouted(int count)
         {
+            AddHelpLine(count > 0
+                ? $"Sonde : {count} ennemi{(count > 1 ? "s" : string.Empty)} dehors (silhouettes grises). Ils ont pu bouger."
+                : "Sonde : aucun ennemi dehors. Ils sont dans les bâtiments.");
+        }
+
+        /// <summary>Étape 83 : ce que les agents tok'ra ont signalé.</summary>
+        private void OnGuardsReported(int count)
+        {
+            AddHelpLine(count > 1 ? $"Tok'ra : {count} gardes signalés sur le site (silhouettes grises)."
+                : "Tok'ra : un garde signalé sur le site (silhouette grise).");
+        }
+
+        private void AddHelpLine(string text)
+        {
             if (helpLabel == null || helpPanel == null)
             {
                 return;
             }
-            helpLabel.text += count > 0
-                ? $"\n<color=#E0B45A>Sonde : {count} ennemi{(count > 1 ? "s" : string.Empty)} dehors (silhouettes grises). Ils ont pu bouger.</color>"
-                : "\n<color=#E0B45A>Sonde : aucun ennemi dehors. Ils sont dans les bâtiments.</color>";
+            helpLabel.text += $"\n<color=#E0B45A>{text}</color>";
             var rect = (RectTransform)helpPanel.transform;
             rect.sizeDelta += new Vector2(0f, ProbeLineHeight);
         }

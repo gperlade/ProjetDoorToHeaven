@@ -1235,6 +1235,22 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Sauvegarde en mission : `UnitSnapshot.sidearmInHand` et `stowedAmmo`.
 - Tests : `SidearmTests` (EditMode), `SidearmPlayModeTests` (PlayMode).
 
+### Étape 83 : alliances
+
+| Script | Rôle |
+|---|---|
+| `Campaign/CampaignAlliances.cs` | Règles, points, paliers, aides et textes (logique pure) ; état dans `CampaignState.alliances` |
+| `UI/AllianceHud.cs` | Fenêtre ALLIANCES et son bouton, créés au lancement par `BaseScreenView` |
+| `UI/RuntimeUi.cs` | Boutons, panneaux et textes créés pendant le jeu, sans reconstruire la scène |
+| `Combat/EmergencyBeam.cs` | Rayon des Asgard, ajouté à la mission si `MissionPlan.emergencyBeam` ; appelé par `UnitDowned` |
+
+- `AllianceRules` est le même objet dans `StoryRules.Alliances` et `TechnologyRules.Alliances` : les bonus permanents passent par `CampaignResearch.AddEffect`, comme ceux de la recherche.
+- `CampaignAlliances.PreparePlan` écrit les aides dans le plan de la mission (`guardsReported`, `allyName`, `emergencyBeam`). Il est rappelé au départ, car le plan d'une sonde peut dater de plusieurs jours.
+- Guerrier : `MissionMapBuilder.CreateAlly`, objet « Ally » de l'escouade. `CampaignMissionBridge.CollectAllies` écrit son sort dans le rapport.
+- Points donnés par une décision, une piste ou un interrogatoire : `DecisionEffects.tokra`, `freeJaffa`, `asgard`.
+- Un soldat ramené par le rayon a `Unit.IsBeamedHome` : il ne compte pas comme rentré par la porte (`MissionStatus.Evacuated`). Sauvegardé dans `UnitSnapshot.beamedHome`.
+- Tests : `AllianceTests` (EditMode), `AlliancePlayModeTests` (PlayMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -108,19 +108,33 @@ namespace DoorToHeaven.Campaign
         /// <summary>Scientifiques disponibles à la base (ni blessés, ni morts), au plus MaxResearchers.</summary>
         public static int CountResearchers(CampaignState state, TechnologyRules rules)
         {
-            if (state?.soldiers == null || rules == null || rules.ResearcherClassId.Length == 0)
+            return rules == null ? 0 : CountHelpers(state, rules.MaxResearchers, rules.ResearcherClassId);
+        }
+
+        /// <summary>Soldats de ces classes en état de partir (ni blessés, ni en expédition), au plus max : ils aident une salle (étape 75).</summary>
+        public static int CountHelpers(CampaignState state, int max, params string[] classIds)
+        {
+            if (state?.soldiers == null || classIds == null)
             {
                 return 0;
             }
             int count = 0;
             foreach (SoldierRecord soldier in state.soldiers)
             {
-                if (soldier.IsAvailable && soldier.classId == rules.ResearcherClassId)
+                if (soldier.IsAvailable && !string.IsNullOrEmpty(soldier.classId) && Array.IndexOf(classIds, soldier.classId) >= 0)
                 {
                     count++;
                 }
             }
-            return Math.Min(count, rules.MaxResearchers);
+            return Math.Min(count, max);
+        }
+
+        /// <summary>Aide des soldats de la base à cette salle, en % de vitesse : Scientifiques au laboratoire, Jaffas à l'entraînement (étape 75).</summary>
+        public static int GetHelpPercent(CampaignState state, ResearchBranch branch, TechnologyRules rules)
+        {
+            int helpers = branch == ResearchBranch.Laboratory ? CountResearchers(state, rules)
+                : rules != null ? CountHelpers(state, rules.MaxResearchers, rules.TrainerClassId) : 0;
+            return helpers * (rules != null ? rules.ResearcherBonusPercent : 0);
         }
 
         /// <summary>Salles actives de cette branche (une salle désactivée faute d'énergie ne travaille plus).</summary>
@@ -142,8 +156,7 @@ namespace DoorToHeaven.Campaign
             {
                 return 0;
             }
-            int bonus = branch == ResearchBranch.Laboratory ? CountResearchers(state, rules) * rules.ResearcherBonusPercent : 0;
-            return rooms * PointsPerHour * (100 + bonus) / 100;
+            return rooms * PointsPerHour * (100 + GetHelpPercent(state, branch, rules)) / 100;
         }
 
         /// <summary>Heures restantes au rythme actuel (−1 : arrêté, aucune salle active).</summary>

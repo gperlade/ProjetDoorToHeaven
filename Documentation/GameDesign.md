@@ -736,9 +736,9 @@ Comme dans la série, une sonde peut passer la porte avant l'équipe. Comme la �
 - Les adresses découvertes **restent disponibles** et s'ajoutent à la liste de la fenêtre de la porte, après les 3 destinations de départ.
 - Découverte à la base : le **temps se met en pause** avec le message « Nouvelle adresse : G4K-731 — À choisir dans la fenêtre de la porte ». Cette pause se désactive dans le menu des options. Découverte pendant une mission : le rapport de mission l'annonce.
 - Affichage : la liste CHANTIERS montre « Recherche d'adresse — 4 j 6 h » (« (2 super-ordinateurs) » s'il y en a plusieurs, « arrêtée » sans super-ordinateur actif). La fiche d'un super-ordinateur indique la prochaine adresse, le nombre de super-ordinateurs actifs et le nombre d'adresses découvertes. Au-dessus de la salle, le nom passe sur deux lignes (« SUPER- / ORDINATEUR »).
-- Les soldats n'influencent pas la recherche pour l'instant (des Scientifiques affectés au calcul, par exemple, pourront venir plus tard).
+- Chaque **Scientifique** et chaque **Archéologue** en état de partir accélère le calcul de 10 % (étape 75).
 - Valeurs proposées, modifiables : fiche `Assets/Data/Rooms/Room_Supercomputer.asset` (prix 160 000 $, 5 jours, énergie −2, entretien 15 000 $ par mois) ; `CampaignSettings.asset`, section « Découverte des adresses » (240 heures de calcul par adresse, pause à la découverte, listes d'environnements et de détails ; vides = listes proposées par le jeu). Le générateur produit maintenant +14 au lieu de +12, pour que la base de départ garde 1 point d'énergie libre.
-- Plus tard (demandé le 2026-12-23) : des **adresses fixes** nécessaires à l'histoire, et des adresses données en **récompense de certaines missions**, comme un chemin de quête.
+- Demandé le 2026-12-23, fait depuis : des **adresses fixes** nécessaires à l'histoire (étape 48), et des adresses données en **récompense de certaines missions**, comme un chemin de quête (étape 74).
 
 ### Retour de mission, blessures et soldats à terre (validé le 2026-12-23)
 
@@ -988,7 +988,7 @@ Tout a été décidé par le développeur pendant sa session autonome, sur le mo
 - Deux nouvelles salles de 1 × 1 à construire : le **laboratoire** (énergie −3) et le **centre d'entraînement** (énergie −1). Au départ, il reste 1 point d'énergie : le centre tient tout de suite, le laboratoire demande d'abord un second **générateur**.
 - Bouton **RECHERCHE** en bas de l'écran de la base, ou **OUVRIR** dans la fiche de la salle : fenêtre RECHERCHE ET ENTRAÎNEMENT, un onglet par salle, le temps en pause.
 - **Un seul projet à la fois** par salle (un au laboratoire, un au centre). Il est payé au lancement. On peut en changer : le travail déjà fait est gardé et le projet n'est pas payé une seconde fois.
-- Deux salles du même type travaillent deux fois plus vite. Au laboratoire, chaque **Scientifique** en état de partir (pas blessé) ajoute 10 % de vitesse (5 au plus).
+- Deux salles du même type travaillent deux fois plus vite. Au laboratoire, chaque **Scientifique** en état de partir (pas blessé) ajoute 10 % de vitesse (5 au plus). Au centre d'entraînement, ce sont les **Jaffas** (étape 75).
 - Une salle désactivée faute d'énergie ne travaille plus ; rien n'est perdu. Ce sont les deux premières désactivées (centre d'entraînement, puis laboratoire).
 - À la fin d'un projet, le temps se met en pause avec un message (réglable avec les pauses des chantiers). Un projet terminé pendant une mission est annoncé dans le rapport.
 
@@ -1839,3 +1839,20 @@ Demandé le 2026-12-23 (« des adresses données en récompense de certaines mis
 
 - Réglages : `Assets/Data/Campaign/CampaignSettings.asset`, rubrique « Pistes » ; une piste par fichier dans `Assets/Data/Trails`, modifiable dans l'Inspector.
 - Essai rapide : mettre « Trail Chance » à 100 et « Trail Days » à 0 et 0, puis réussir une mission sur G3X-219 (pas la mission de l'histoire, ni TEST).
+
+## Chacun son poste (étape 75, mis en place le 2026-12-26 ; à valider)
+
+Piste notée le 2026-12-23 (« des Scientifiques affectés aux super-ordinateurs pourraient accélérer le calcul »). Le laboratoire avait déjà cette règle ; elle s'étend à deux autres salles.
+
+| Salle | Qui aide | Effet |
+|---|---|---|
+| Laboratoire (depuis l'étape 46) | Scientifiques | +10 % de vitesse chacun |
+| Super-ordinateurs | Scientifiques et Archéologues | +10 % de vitesse chacun |
+| Centre d'entraînement | Jaffas | +10 % de vitesse chacun |
+
+- **Rien à régler** : les soldats de la base aident tout seuls. Un blessé, un prisonnier ou un soldat en expédition n'aide pas.
+- 5 soldats comptés au plus par type de salle. Un même Scientifique aide le laboratoire et les super-ordinateurs.
+- Avec l'équipe de départ (2 Scientifiques, 1 Archéologue, 1 Jaffa) : une adresse tous les 7 à 8 jours au lieu de 10, et un entraînement 10 % plus rapide.
+- La fiche du super-ordinateur et celle des projets montrent ce bonus.
+- Choix du développeur : pas d'affectation à la main, pour ne pas ajouter une corvée à chaque départ en mission. À changer si vous préférez choisir vous-même.
+- Réglages : `CampaignSettings.asset`, rubrique « Recherche et entraînement ».

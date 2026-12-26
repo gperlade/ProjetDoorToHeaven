@@ -1144,6 +1144,11 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - L'état garde une copie du type de mission et de la menace de l'étape en cours : modifier un fichier pendant une campagne ne change que les étapes suivantes. Si le fichier disparaît, la piste se ferme sans erreur.
 - `CampaignTrails.ApplyMission` est appelé en dernier au retour de mission : le rapport dit alors si elle appartenait à l'histoire, à une opération ou à un prisonnier.
 
+### Étape 75 : chacun son poste
+
+- `CampaignResearch.CountHelpers` compte les soldats disponibles de certaines classes ; `GetHelpPercent` donne le bonus d'une salle (une version pour les recherches, une dans `CampaignDiscovery` pour les super-ordinateurs).
+- Classes réglées dans `CampaignSettings` (`addressHelperClasses`, `trainerClass`) ; le pourcentage et le maximum sont ceux du laboratoire.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

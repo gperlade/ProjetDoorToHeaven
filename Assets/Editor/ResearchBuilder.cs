@@ -53,6 +53,10 @@ namespace DoorToHeaven.EditorTools
                 EditorUtility.SetDirty(settings);
                 Debug.Log(LogPrefix + $"{known.Count - before} projet(s) ajouté(s) aux réglages de campagne.");
             }
+            // Étape 75 : les Scientifiques et les Archéologues aident les super-ordinateurs, les Jaffas l'entraînement.
+            SoldierClassData FindClass(string file) => Array.Find(classes, candidate => candidate != null && candidate.name == file);
+            settings.EnsureHelpers(new[] { FindClass("Class_Scientifique"), FindClass("Class_Archeologue") }, FindClass("Class_Jaffa"));
+            EditorUtility.SetDirty(settings);
             AssetDatabase.SaveAssets();
         }
 

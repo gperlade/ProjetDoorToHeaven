@@ -173,10 +173,11 @@ namespace DoorToHeaven.Campaign
             builder.Append("\n\n<b>Durée</b>\n");
             int remaining = CampaignResearch.GetRemainingHours(state, project, rules);
             builder.Append(remaining < 0 ? $"{project.Days} jours" : BaseConstruction.FormatDuration(Math.Max(1, remaining)));
-            int researchers = CampaignResearch.CountResearchers(state, rules);
-            if (project.Branch == ResearchBranch.Laboratory && researchers > 0 && remaining >= 0)
+            int help = CampaignResearch.GetHelpPercent(state, project.Branch, rules);
+            if (help > 0 && remaining >= 0)
             {
-                builder.Append($" (Scientifiques disponibles : +{researchers * rules.ResearcherBonusPercent} % de vitesse)");
+                string helpers = project.Branch == ResearchBranch.Laboratory ? "Scientifiques" : "Jaffas";
+                builder.Append($" ({helpers} disponibles : +{help} % de vitesse)");
             }
 
             string conditions = paid ? string.Empty : FormatConditions(state, project, rules);

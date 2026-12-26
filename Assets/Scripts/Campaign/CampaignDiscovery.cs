@@ -35,6 +35,10 @@ namespace DoorToHeaven.Campaign
         public IReadOnlyList<string> Details { get; }
         /// <summary>Destinations fixes (fichiers de données) : une adresse découverte ne reprend pas leur désignation ni leur adresse.</summary>
         public IReadOnlyList<IGateDestination> FixedDestinations { get; }
+        /// <summary>Classes dont les soldats disponibles accélèrent le calcul (étape 75 ; vide : aucune), effet de chacun en %, et nombre compté au plus.</summary>
+        public string[] HelperClassIds = Array.Empty<string>();
+        public int HelperBonusPercent = 10;
+        public int MaxHelpers = 5;
 
         public DiscoveryRules(int hoursPerAddress, Func<RoomType, RoomData> findRoom, IReadOnlyList<string> environments = null,
             IReadOnlyList<string> details = null, IReadOnlyList<IGateDestination> fixedDestinations = null)
@@ -178,10 +182,20 @@ namespace DoorToHeaven.Campaign
             }
         }
 
-        /// <summary>Heures de calcul par adresse, réduites par la recherche (étape 46 : +50 % de vitesse, 240 heures deviennent 160).</summary>
+        /// <summary>Aide des soldats de la base aux super-ordinateurs (étape 75), en % de vitesse.</summary>
+        public static int GetHelpPercent(CampaignState state, DiscoveryRules rules)
+        {
+            return rules == null ? 0 : CampaignResearch.CountHelpers(state, rules.MaxHelpers, rules.HelperClassIds) * rules.HelperBonusPercent;
+        }
+
+        /// <summary>
+        /// Heures de calcul par adresse, réduites par la recherche (étape 46 : +50 % de vitesse, 240 heures deviennent 160) et par les
+        /// soldats qui aident (étape 75).
+        /// </summary>
         public static int GetHoursPerAddress(CampaignState state, DiscoveryRules rules)
         {
-            int speed = 100 + (state?.bonuses != null ? Math.Max(0, state.bonuses.discoverySpeed) : 0) - CampaignOperations.GetEffects(state).discoveryLoss; // étape 67
+            int speed = 100 + (state?.bonuses != null ? Math.Max(0, state.bonuses.discoverySpeed) : 0) + GetHelpPercent(state, rules)
+                - CampaignOperations.GetEffects(state).discoveryLoss; // étape 67
             return Math.Max(1, rules.HoursPerAddress * 100 / Math.Max(10, speed));
         }
 
@@ -359,6 +373,11 @@ namespace DoorToHeaven.Campaign
                 ? $"Prochaine adresse : dans {CampaignMedical.FormatDuration(GetRemainingHours(state, rules))}"
                 : "Prochaine adresse : calcul arrêté");
             builder.Append($"\nSuper-ordinateurs actifs : {active}");
+            int help = GetHelpPercent(state, rules);
+            if (active > 0 && help > 0)
+            {
+                builder.Append($"\nScientifiques et archéologues : +{help} % de vitesse"); // étape 75
+            }
             int found = state.discoveredAddresses != null ? state.discoveredAddresses.Count : 0;
             builder.Append($"\nAdresses découvertes : {found}");
             return builder.ToString();

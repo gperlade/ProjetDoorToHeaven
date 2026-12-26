@@ -6,7 +6,7 @@ namespace DoorToHeaven.Campaign
 {
     /// <summary>
     /// Réglages de la recherche et de l'entraînement (étape 46), créés par CampaignSettings.TechnologyRules :
-    /// projets connus, fiches des salles, et aide des Scientifiques de la base au laboratoire.
+    /// projets connus, fiches des salles, et aide des soldats de la base (Scientifiques au laboratoire, Jaffas à l'entraînement).
     /// </summary>
     public sealed class TechnologyRules
     {
@@ -24,13 +24,16 @@ namespace DoorToHeaven.Campaign
         /// <summary>Vitesse du laboratoire en plus par Scientifique disponible, en %, et nombre de Scientifiques comptés au plus.</summary>
         public int ResearcherBonusPercent { get; }
         public int MaxResearchers { get; }
+        /// <summary>Classe qui aide de la même façon le centre d'entraînement (étape 75 ; vide : aucune).</summary>
+        public string TrainerClassId { get; }
         /// <summary>Règles des grades (recrues déjà instruites, noms des grades demandés).</summary>
         public ProgressionRules Progression { get; }
 
         public TechnologyRules(IReadOnlyList<ResearchData> projects, Func<RoomType, RoomData> findRoom, string researcherClassId = "",
             int researcherBonusPercent = 10, int maxResearchers = 5, ProgressionRules progression = null,
-            IReadOnlyList<WorkshopRecipe> recipes = null)
+            IReadOnlyList<WorkshopRecipe> recipes = null, string trainerClassId = "")
         {
+            TrainerClassId = trainerClassId ?? string.Empty;
             var known = new List<ResearchData>();
             if (projects != null)
             {

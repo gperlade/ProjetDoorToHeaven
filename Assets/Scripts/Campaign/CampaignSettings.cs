@@ -124,6 +124,10 @@ namespace DoorToHeaven.Campaign
         [SerializeField, Range(0, 50)] private int researcherBonusPercent = 10;
         [Tooltip("Nombre de Scientifiques comptés au plus.")]
         [SerializeField, Range(0, 20)] private int maxResearchers = 5;
+        [Tooltip("Même aide pour les super-ordinateurs : classes des soldats qui déchiffrent les adresses (étape 75).")]
+        [SerializeField] private SoldierClassData[] addressHelperClasses = Array.Empty<SoldierClassData>();
+        [Tooltip("Même aide pour le centre d'entraînement : classe des instructeurs (étape 75).")]
+        [SerializeField] private SoldierClassData trainerClass;
 
         [Header("Histoire (étape 48)")]
         [Tooltip("Chapitres de l'histoire, dans l'ordre (Assets/Data/Story). Le dernier gagne la campagne. Liste vide : campagne sans fin.")]
@@ -650,7 +654,7 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Règles de la recherche et de l'entraînement (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
         public TechnologyRules TechnologyRules => technologyRules ??= new TechnologyRules(researchProjects, FindRoom, GetClassId(researcherClass),
-            researcherBonusPercent, maxResearchers, ProgressionRules, workshopRecipes);
+            researcherBonusPercent, maxResearchers, ProgressionRules, workshopRecipes, trainerClass != null ? GetClassId(trainerClass) : string.Empty);
 
         /// <summary>Outils d'éditeur : projets de recherche et d'entraînement, classe qui aide le laboratoire.</summary>
         public void SetResearch(ResearchData[] projects, SoldierClassData helperClass)
@@ -658,6 +662,19 @@ namespace DoorToHeaven.Campaign
             researchProjects = projects ?? Array.Empty<ResearchData>();
             researcherClass = helperClass;
             technologyRules = null;
+        }
+
+        /// <summary>Outils d'éditeur : soldats qui aident les super-ordinateurs et le centre d'entraînement (étape 75), si rien n'est réglé.</summary>
+        public void EnsureHelpers(SoldierClassData[] addressHelpers, SoldierClassData trainer)
+        {
+            if (addressHelperClasses != null && addressHelperClasses.Length > 0)
+            {
+                return;
+            }
+            addressHelperClasses = addressHelpers ?? Array.Empty<SoldierClassData>();
+            trainerClass = trainer;
+            technologyRules = null;
+            discoveryRules = null;
         }
 
         /// <summary>Taille de l'équipe d'une campagne : celle des réglages, plus les programmes d'entraînement terminés (étape 46).</summary>
@@ -668,7 +685,11 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Règles de la découverte des adresses (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
         public DiscoveryRules DiscoveryRules => discoveryRules ??= new DiscoveryRules(hoursPerAddress, FindRoom, discoveryEnvironments,
-            discoveryDetails, GetKnownDestinations());
+            discoveryDetails, GetKnownDestinations())
+        {
+            HelperClassIds = addressHelperClasses == null ? Array.Empty<string>() : Array.ConvertAll(addressHelperClasses, GetClassId),
+            HelperBonusPercent = researcherBonusPercent, MaxHelpers = maxResearchers
+        };
 
         /// <summary>Destinations fixes et adresses de l'histoire : une adresse découverte n'en reprend aucune.</summary>
         private List<IGateDestination> GetKnownDestinations()

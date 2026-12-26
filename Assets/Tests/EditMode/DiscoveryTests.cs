@@ -84,6 +84,33 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
+        public void HealthyHelpers_SpeedUpTheComputers()
+        {
+            CampaignState state = CampaignRules.CreateNew(1000000, 2027, 1, 1,
+                new List<(string, string)> { ("Alpha", "Scientist"), ("Bravo", "Archaeologist"), ("Charlie", "Soldier") });
+            DiscoveryRules rules = Rules();
+            Assert.AreEqual(240, CampaignDiscovery.GetHoursPerAddress(state, rules), "sans réglage, personne n'aide");
+            rules.HelperClassIds = new[] { "Scientist", "Archaeologist" };
+            rules.HelperBonusPercent = 10;
+            Assert.AreEqual(20, CampaignDiscovery.GetHelpPercent(state, rules));
+            Assert.AreEqual(200, CampaignDiscovery.GetHoursPerAddress(state, rules));
+            StringAssert.Contains("+20 %", CampaignDiscovery.FormatRoomStatus(state, rules));
+            state.soldiers[1].status = SoldierStatus.Away;
+            Assert.AreEqual(10, CampaignDiscovery.GetHelpPercent(state, rules), "en expédition, il n'aide plus");
+            rules.MaxHelpers = 0;
+            Assert.AreEqual(240, CampaignDiscovery.GetHoursPerAddress(state, rules));
+            StringAssert.DoesNotContain("vitesse", CampaignDiscovery.FormatRoomStatus(state, rules));
+        }
+
+        [Test]
+        public void ProjectSettings_GiveEachClassItsRoom()
+        {
+            var settings = UnityEditor.AssetDatabase.LoadAssetAtPath<CampaignSettings>("Assets/Data/Campaign/CampaignSettings.asset");
+            CollectionAssert.AreEquivalent(new[] { "Class_Scientifique", "Class_Archeologue" }, settings.DiscoveryRules.HelperClassIds);
+            Assert.AreEqual("Class_Jaffa", settings.TechnologyRules.TrainerClassId);
+        }
+
+        [Test]
         public void MoreComputers_FasterAndRemainingTime()
         {
             CampaignState state = NewState();

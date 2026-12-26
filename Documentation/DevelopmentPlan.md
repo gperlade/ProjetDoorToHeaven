@@ -152,6 +152,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 72 | Poste de sécurité : gardes en plus, date de l'attaque de la base, iris à fermer une fois | Fait, à valider |
 | 73 | Feuillages qui s'effacent devant les soldats, les ennemis repérés et la case sous la souris | Fait, à valider |
 | 74 | Pistes : des indices trouvés en mission mènent à des adresses qui se suivent, avec une récompense au bout | Fait, à valider |
+| 75 | Chacun son poste : Scientifiques et Archéologues aux super-ordinateurs, Jaffas à l'entraînement | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -166,7 +167,7 @@ Elles ne seront pas commencées sans validation du Game Director :
 
 - Adresses de l'histoire (demandé le 2026-12-23) : faites à l'étape 48. Adresses données en récompense de missions, comme un chemin de quête : faites à l'étape 74 (pistes). Les super-ordinateurs (étape 35) trouvent déjà des adresses au hasard. Les transmissions du commandement ne sont pas retenues.
 - Atelier (étape 47 faite le 2026-12-25) : équilibrage des prix et des durées après les essais ; modèles 3D propres pour les nouvelles armes (elles reprennent ceux des armes existantes).
-- Recherche d'adresses et soldats (piste, 2026-12-23) : des Scientifiques affectés aux super-ordinateurs pourraient accélérer le calcul.
+- Recherche d'adresses et soldats (piste, 2026-12-23) : faite à l'étape 75, sans affectation à la main (à décider).
 - Animation de composition de la porte (demandé le 2026-12-23) : faite à l'étape 53 (symboles, chevrons, vortex ; sons à l'étape 54). Reste, éventuellement : une petite cinématique.
 - Menu des options, suite (fait à l'étape 44, volumes séparés à l'étape 54) : changer les touches, qualité graphique.
 - Sons, suite (étape 54) : musique, voix, bruits propres à chaque salle de la base ; niveaux à ajuster à l'écoute.
@@ -285,3 +286,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Poste de sécurité et iris, étape 72 : nouvelle salle (120 000 $) qui donne la date exacte de l'attaque de la base, deux gardes de plus et la commande de l'iris, à fermer une fois sur une vague annoncée ; 656 tests automatiques et 73 tests en mode Play |
 | 2026-12-26 | Feuillages, étape 73 : les arbres qui cachent un soldat, un ennemi repéré ou la case sous la souris s'effacent, il reste le tronc et l'ombre ; 661 tests automatiques et 75 tests en mode Play |
 | 2026-12-26 | Pistes, étape 74 : une mission réussie peut donner un indice, qui ouvre une suite de 2 ou 3 adresses et une grosse récompense ; six pistes, un fichier chacune ; 667 tests automatiques et 76 tests en mode Play |
+| 2026-12-26 | Chacun son poste, étape 75 : les Scientifiques et les Archéologues disponibles accélèrent les super-ordinateurs, les Jaffas l'entraînement (+10 % chacun) ; 669 tests automatiques et 76 tests en mode Play |

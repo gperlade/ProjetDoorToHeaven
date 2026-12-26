@@ -157,6 +157,12 @@ namespace DoorToHeaven.Tests
             state.soldiers[1].status = SoldierStatus.Wounded;
             Assert.AreEqual(110, CampaignResearch.GetRate(state, ResearchBranch.Laboratory, rules), "Un blessé n'aide pas.");
             Assert.AreEqual(100, CampaignResearch.GetRate(state, ResearchBranch.Training, rules), "Les Scientifiques n'aident pas l'entraînement.");
+            var trainers = new TechnologyRules(rules.Projects, type => catalog[type], "Scientist", 10, 5, trainerClassId: "Jaffa");
+            Assert.AreEqual(100, CampaignResearch.GetRate(state, ResearchBranch.Training, trainers));
+            state.soldiers[0].classId = "Jaffa";
+            Assert.AreEqual(110, CampaignResearch.GetRate(state, ResearchBranch.Training, trainers), "Les Jaffas, oui (étape 75).");
+            Assert.AreEqual(100, CampaignResearch.GetRate(state, ResearchBranch.Laboratory, trainers));
+            state.soldiers[0].classId = "Scientist";
             state.facility.rooms.Add(new BaseRoomRecord(RoomType.Laboratory, 0, 0, 1));
             Assert.AreEqual(220, CampaignResearch.GetRate(state, ResearchBranch.Laboratory, rules));
 

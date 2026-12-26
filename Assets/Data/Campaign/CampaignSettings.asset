@@ -103,6 +103,10 @@ MonoBehaviour:
   researcherClass: {fileID: 11400000, guid: 860ea5c8f6be59a49a6cadc3b585f56d, type: 2}
   researcherBonusPercent: 10
   maxResearchers: 5
+  addressHelperClasses:
+  - {fileID: 11400000, guid: 860ea5c8f6be59a49a6cadc3b585f56d, type: 2}
+  - {fileID: 11400000, guid: dcf1ca1b65440d84bb9d781d44b1cdae, type: 2}
+  trainerClass: {fileID: 11400000, guid: 65067aeafe279344f8beaa393afca30c, type: 2}
   storyChapters:
   - {fileID: 11400000, guid: 811d092d98dd11745ace8920c1b97b3d, type: 2}
   - {fileID: 11400000, guid: 80f8068ff9fb20f43acc15d67439f85f, type: 2}

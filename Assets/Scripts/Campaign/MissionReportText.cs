@@ -120,7 +120,8 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>Texte complet de la fenêtre (vide si le rapport est absent).</summary>
-        public static string FormatBody(CampaignState state, MissionReport report, MedicalRules rules, ProgressionRules progression = null)
+        public static string FormatBody(CampaignState state, MissionReport report, MedicalRules rules, ProgressionRules progression = null,
+            BondRules bondRules = null)
         {
             if (report == null || !report.IsValid)
             {
@@ -161,6 +162,11 @@ namespace DoorToHeaven.Campaign
             if (report.capturedSoldierIds.Count > 0)
             {
                 builder.Append("\nNos informateurs cherchent la trace ").Append(report.capturedSoldierIds.Count > 1 ? "des prisonniers." : "du prisonnier.");
+            }
+            string bonds = CampaignBonds.FormatNews(state, report.bondNews, bondRules); // étape 64
+            if (bonds.Length > 0)
+            {
+                builder.Append('\n').Append(bonds);
             }
             string baseAttack = CampaignBaseAttack.FormatReport(report); // étape 56
             if (baseAttack.Length > 0)

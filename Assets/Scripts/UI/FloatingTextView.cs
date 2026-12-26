@@ -98,6 +98,7 @@ namespace DoorToHeaven.UI
 
         private void OnEnable()
         {
+            UnitBond.PartnerFell += OnPartnerFell;
             if (shots != null)
             {
                 shots.ShotResolved += OnShotResolved;
@@ -126,6 +127,7 @@ namespace DoorToHeaven.UI
 
         private void OnDisable()
         {
+            UnitBond.PartnerFell -= OnPartnerFell;
             if (shots != null)
             {
                 shots.ShotResolved -= OnShotResolved;
@@ -278,6 +280,12 @@ namespace DoorToHeaven.UI
                     return string.IsNullOrEmpty(skill.DisplayName) ? string.Empty : skill.DisplayName.ToUpperInvariant();
                 default: return string.Empty;
             }
+        }
+
+        /// <summary>« Pour Boussole ! » : son binôme vient de tomber (étape 64).</summary>
+        private void OnPartnerFell(Unit unit, string text)
+        {
+            Show(text, unit.transform.position, skillColor);
         }
 
         private void Show(string text, Vector3 worldPosition, Color color)

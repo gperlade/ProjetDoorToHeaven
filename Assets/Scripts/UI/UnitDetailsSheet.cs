@@ -63,6 +63,9 @@ namespace DoorToHeaven.UI
         public int BaseAim;
         public readonly List<AimBonusSource> AimBonuses = new List<AimBonusSource>();
 
+        /// <summary>Binôme (étape 64) : partenaire et effet ; vide sans binôme dans la mission.</summary>
+        public string Bond = string.Empty;
+
         public int MovementRange;
         public float VisionRange;
         /// <summary>Vrai si la vue est réduite par la nuit (étape 40c).</summary>
@@ -132,6 +135,7 @@ namespace DoorToHeaven.UI
             Grenades = -1;
             Grenade = null;
             AimBonuses.Clear();
+            Bond = string.Empty;
             VisionRange = 0f;
             VisionReducedByNight = false;
             Weapon = null;
@@ -273,6 +277,7 @@ namespace DoorToHeaven.UI
                 buffs.GetActive(Buffs);
             }
 
+            Bond = UnitBond.Format(unit);
             IsOnOverwatch = unit.TryGetComponent(out UnitOverwatch overwatch) && overwatch.IsActive;
             if (unit.TryGetComponent(out UnitHunker hunker) && hunker.IsActive)
             {

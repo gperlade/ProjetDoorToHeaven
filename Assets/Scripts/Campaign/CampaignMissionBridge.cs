@@ -112,7 +112,39 @@ namespace DoorToHeaven.Campaign
                 soldierIds[units[i]] = record.id;
                 sentIds.Add(record.id);
             }
+            foreach (KeyValuePair<Unit, int> pair in soldierIds)
+            {
+                ApplyBond(pair.Key, pair.Value);
+            }
             Debug.Log(LogPrefix + $"Mission de campagne : {sentIds.Count} soldats envoyés.", this);
+        }
+
+        /// <summary>Binôme (étape 64) : relie ce soldat à son partenaire, s'il est dans la même mission. Un seul sens.</summary>
+        private void ApplyBond(Unit unit, int soldierId, Unit knownPartner = null)
+        {
+            BondRules rules = settings.StoryRules?.Bonds;
+            SoldierBond bond = rules != null ? CampaignBonds.FindPair(CampaignSession.Current, soldierId) : null;
+            BondLevel level = bond != null ? rules.Find(rules.GetLevel(bond.points)) : null;
+            Unit partner = level != null ? knownPartner != null ? knownPartner : FindUnit(bond.GetOther(soldierId)) : null;
+            if (partner == null)
+            {
+                return;
+            }
+            UnitBond link = unit.TryGetComponent(out UnitBond existing) ? existing : unit.gameObject.AddComponent<UnitBond>();
+            link.Configure(partner, level.name, level.aim, level.defense, rules.Radius, rules.FallenAim, rules.FallenTurns);
+        }
+
+        /// <summary>Personnage joué par ce soldat ; null s'il n'est pas dans l'équipe.</summary>
+        private Unit FindUnit(int soldierId)
+        {
+            foreach (KeyValuePair<Unit, int> pair in soldierIds)
+            {
+                if (pair.Value == soldierId)
+                {
+                    return pair.Key;
+                }
+            }
+            return null;
         }
 
         /// <summary>
@@ -127,6 +159,14 @@ namespace DoorToHeaven.Campaign
             }
             ApplySkills(unit, record);
             ApplyRank(unit, record);
+            SoldierRecord partner = CampaignBonds.FindPartner(CampaignSession.Current, record.id);
+            Unit partnerUnit = partner != null ? FindUnit(partner.id) : null;
+            if (partnerUnit != null)
+            {
+                // Son binôme est venu le chercher : le lien agit dès qu'il est libre (étape 64).
+                ApplyBond(unit, record.id);
+                ApplyBond(partnerUnit, partner.id, unit);
+            }
         }
 
         /// <summary>

@@ -60,8 +60,9 @@ namespace DoorToHeaven.Campaign
         public StoryRules(IReadOnlyList<StoryChapterData> chapters, int daysPerSegment, int segmentCount, int countdownDays,
             int sabotageReduction, string epilogue = "", DistressRules distress = null, SupportRules support = null,
             BaseAttackRules baseAttack = null, TradeRules trade = null, ExpeditionRules expedition = null,
-            CaptivityRules captivity = null)
+            CaptivityRules captivity = null, BondRules bonds = null)
         {
+            Bonds = bonds;
             Captivity = captivity;
             Expedition = expedition;
             Trade = trade;
@@ -99,6 +100,8 @@ namespace DoorToHeaven.Campaign
         public SupportRules Support { get; }
         /// <summary>Soldats capturés (étape 63 ; null : un soldat laissé derrière est mort).</summary>
         public CaptivityRules Captivity { get; }
+        /// <summary>Binômes (étape 64 ; null : aucun).</summary>
+        public BondRules Bonds { get; }
         /// <summary>Attaques de la base (étape 56 ; null : aucune).</summary>
         public BaseAttackRules BaseAttack { get; }
         /// <summary>Comptoir d'échange (étape 58 ; null : aucun).</summary>

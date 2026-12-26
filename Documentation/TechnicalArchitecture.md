@@ -1023,6 +1023,18 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Même modèle que les autres événements de campagne : un objet de réglages créé par `CampaignSettings`, porté par `StoryRules.Captivity` (`null` = règle coupée).
 - `MissionReport.capturedSoldierIds` contient d'abord tous les soldats laissés à terre ; `ChooseCaptives` garde les plus expérimentés et déplace les autres dans `deadSoldierIds`.
 
+### Étape 64 : binômes
+
+| Fichier | Rôle |
+|---|---|
+| `Campaign/CampaignBonds.cs` | Points de cohésion, formation et niveaux (`AddShared`), partenaire (`FindPartner`), textes ; réglages `BondRules` et `BondLevel` |
+| `Skills/UnitBond.cs` | En mission, sur les deux soldats : effet actif quand ils sont proches, bonus quand l'un tombe |
+| `Combat/ShotPrediction.cs` | Ajoute « Binôme » et « Binôme de la cible » aux modificateurs du tir |
+
+- `CampaignState.bonds` garde une ligne par paire de soldats partis ensemble ; `paired` marque les vrais binômes.
+- La campagne pose `UnitBond` (`CampaignMissionBridge.ApplyBond`), dans les deux sens. Hors campagne, personne n'en a.
+- Rien à ajouter dans `MissionSnapshot` : le lien est recalculé d'après la partie, et le bonus « Pour … » est un `UnitBuffs`, déjà enregistré.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

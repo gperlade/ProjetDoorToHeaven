@@ -1581,7 +1581,7 @@ Le robot de test a joué des campagnes entières, jusqu'à la fin. Il joue moins
 Le jeu a maintenant beaucoup de règles. Comme dans XCOM, il explique chaque situation **la première fois qu'elle se présente**, puis n'en parle plus.
 
 - **En mission** : une petite carte à droite, sous l'objectif. Elle ne bloque pas le combat. 15 conseils : déploiement, déplacements, couvertures, effet de surprise, tir, grenades, vigilance, compétences, chargeur vide, objectif, défense, renforts, soldat à terre, retour par la porte, repli.
-- **À la base** : une fenêtre au centre, qui arrête le temps pendant la lecture. 15 conseils : accueil, chaque fenêtre à sa première ouverture (construire, personnel, porte, équipe, recherche, atelier, comptoir, expéditions), puis premier blessé, première promotion, premier soldat capturé, budget négatif, invasion à moitié prête, sauvegarde.
+- **À la base** : une fenêtre au centre, qui arrête le temps pendant la lecture. 16 conseils : accueil, chaque fenêtre à sa première ouverture (construire, personnel, porte, équipe, recherche, atelier, comptoir, expéditions), puis premier blessé, première promotion, premier soldat capturé, premier binôme, budget négatif, invasion à moitié prête, sauvegarde.
 - **COMPRIS** ferme le conseil, qui ne revient plus, même dans une autre campagne. **NE PLUS EN MONTRER** les coupe tous. Au moins 3 secondes séparent deux conseils ; les plus urgents passent d'abord.
 - **OPTIONS, onglet JEU** : « Conseils » Oui / Non. **Onglet AIDE** : tous les conseils à relire à tout moment, depuis le menu principal ou le menu pause ; **LES REVOIR EN JEU** les fait réapparaître.
 - Les touches citées sont lues dans les vraies commandes du jeu.
@@ -1620,3 +1620,22 @@ Dans Stargate, on n'abandonne personne. Dans XCOM 2, un soldat laissé sur place
 - **Réussite** : il revient à la base avec 3 points de vie à soigner.
 - **Échec ou délai dépassé** : l'ennemi l'emmène ailleurs, et les recherches recommencent. La seconde fois, il est **perdu pour toujours** : confiance −3 et mention « disparu aux mains de l'ennemi » au mémorial. S'il est tué pendant l'opération, il est mort.
 - Réglages : `CampaignSettings`, rubrique « Soldats capturés » ; la case « Captivity » décochée rend l'ancienne règle (laissé derrière = mort). Essai rapide : « Captive Trace Days » à 1 et 1.
+
+## Binômes (étape 64, mis en place le 2026-12-26 ; à valider)
+
+Les équipes SG sont soudées, et XCOM 2 a ses liens entre soldats. Ici, deux soldats qui partent souvent ensemble finissent par former un **binôme**.
+
+- **Cohésion** : chaque paire de soldats gagne 1 point par mission faite ensemble, 1 de plus si elle est gagnée, et 2 par expédition à deux.
+- **Binôme** : à 4 points, le lien se forme tout seul et le rapport l'annonce. Un soldat n'a **qu'un seul binôme**, avec celui qu'il connaît le mieux.
+- **Niveaux** : l'effet agit quand les deux sont à 6 cases ou moins l'un de l'autre.
+
+| Niveau | Points | Visée | Défense |
+|---|---|---|---|
+| Coéquipiers | 4 | +5 | — |
+| Compagnons d'armes | 12 | +5 | +5 |
+| Inséparables | 24 | +10 | +10 |
+
+- **Quand l'un tombe** : l'autre a +10 en visée pendant 2 tours (« Pour Boussole ! »), à n'importe quelle distance.
+- **Fin du lien** : à la mort ou au renvoi de l'un des deux ; l'autre peut alors former un nouveau binôme. Un prisonnier garde le sien : son binôme peut venir le chercher, et le lien agit dès sa libération.
+- **Où le voir** : FICHE du soldat (partenaire, points, effet), liste de la PRÉPARATION DE L'ÉQUIPE, mention **BINÔME** à côté du nom en combat quand le lien agit, détail du tir et fenêtre F1.
+- Réglages : `CampaignSettings`, rubrique « Binômes ». Essai rapide : premier niveau à 1 point.

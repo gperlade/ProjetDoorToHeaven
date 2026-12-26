@@ -69,6 +69,8 @@ namespace DoorToHeaven.UI
         private IGateDestination destination;
 
         /// <summary>Prévient que l'équipe, l'équipement ou le budget ont changé.</summary>
+        private const string BondColor = "#8CFF8C";
+
         public event Action Changed;
 
         public bool IsOpen => panel != null && panel.activeSelf;
@@ -361,6 +363,11 @@ namespace DoorToHeaven.UI
                     continue;
                 }
                 string line = $"{CampaignProgression.WithRank(CampaignProgression.GetRankAbbreviation(soldier, settings.ProgressionRules), CampaignRecruitment.FormatName(soldier.FullName, soldier.nationality, soldier.formerGod))} — {GetClassName(soldier.classId)}";
+                SoldierRecord partner = settings.StoryRules?.Bonds != null ? CampaignBonds.FindPartner(state, soldier.id) : null; // étape 64
+                if (partner != null)
+                {
+                    line += $" — <color={BondColor}>binôme de {partner.ShortName}</color>";
+                }
                 int slot = CampaignArmory.FindSlot(state, soldier.id);
                 if (!soldier.IsAvailable)
                 {

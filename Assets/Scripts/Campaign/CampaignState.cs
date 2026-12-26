@@ -62,6 +62,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>« Ren « Faucon » Nakamura », ou le nom seul sans surnom.</summary>
         public string FullName => SoldierNicknames.Format(name, nickname);
 
+        /// <summary>Surnom, ou nom sans surnom : comme en combat.</summary>
+        public string ShortName => string.IsNullOrEmpty(nickname) ? name : nickname;
+
         public bool IsAlive => status != SoldierStatus.Dead;
 
         /// <summary>Compte à la base : ni mort, ni prisonnier de l'ennemi (étape 63).</summary>
@@ -257,6 +260,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Soldats aux mains de l'ennemi (étape 63).</summary>
         public List<CapturedSoldier> captives = new List<CapturedSoldier>();
 
+        /// <summary>Cohésion entre soldats et binômes (étape 64).</summary>
+        public List<SoldierBond> bonds = new List<SoldierBond>();
+
         /// <summary>Heures avant le prochain appel à l'aide (0 : pas encore tiré).</summary>
         public int distressDelay;
 
@@ -328,6 +334,8 @@ namespace DoorToHeaven.Campaign
         public int turns;
         public List<int> sentSoldierIds = new List<int>();
         public List<int> deadSoldierIds = new List<int>();
+        /// <summary>Binômes formés ou renforcés pendant la mission (étape 64).</summary>
+        public List<BondNews> bondNews = new List<BondNews>();
         /// <summary>Soldats qui ont lancé au moins une grenade : leur objet est consommé.</summary>
         public List<int> grenadeUserIds = new List<int>();
         /// <summary>Désignation de la planète visitée (étape 32 ; vide pour les missions plus anciennes).</summary>

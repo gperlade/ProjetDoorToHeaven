@@ -383,6 +383,13 @@ namespace DoorToHeaven.Campaign
                 }
             }
 
+            // Quelques jours à deux, loin de la base : ils se connaissent mieux (étape 64).
+            List<BondNews> bonds = CampaignBonds.AddShared(state, expedition.team, story?.Bonds != null ? story.Bonds.ExpeditionPoints : 0, story?.Bonds);
+            if (bonds.Count > 0)
+            {
+                report.Append("\n<color=#8CFF8C>").Append(CampaignBonds.FormatNews(state, bonds, story?.Bonds)).Append("</color>");
+            }
+
             if (team.Count > 0 && random.Next(100) < expedition.risk)
             {
                 SoldierRecord wounded = team[random.Next(team.Count)];

@@ -1,5 +1,6 @@
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
+using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -27,6 +28,7 @@ namespace DoorToHeaven.UI
         private const string SuppressedMention = "   <size=24><color=#FF8060>SUPPRESSION</color></size>";
         private const string OverwatchMention = "   <size=24><color=#7CFFA0>VIGILANCE</color></size>";
         private const string HunkerMention = "   <size=24><color=#8FC8FF>À L'ABRI</color></size>";
+        private const string BondMention = "   <size=24><color=#8CFF8C>BINÔME</color></size>";
         private const string EmptyMagazineWarning = "   <size=22><color=#FF7A5C>VIDE — rechargez ({Tactical/Reload})</color></size>";
         private const string ClassSeparator = " — ";
         public const string InfiniteAmmoText = "Munitions : ∞";
@@ -53,6 +55,8 @@ namespace DoorToHeaven.UI
         private Unit watchedUnit;
         private UnitHunker watchedHunker;
         private UnitAmmo watchedAmmo;
+        private UnitBond watchedBond;
+        private bool bondShown;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(TurnManager turns, UnitSelectionController unitSelection,
@@ -136,6 +140,12 @@ namespace DoorToHeaven.UI
                 turnManager.EndTurn();
             }
 
+            // Binôme (étape 64) : la mention suit les déplacements des deux soldats.
+            if (watchedBond != null && watchedBond.IsActive != bondShown)
+            {
+                RefreshUnitName(selection.SelectedUnit);
+            }
+
             // Simple lecture d'un booléen : le bouton n'est modifié que si son état doit changer.
             bool canEndTurn = turnManager.CanEndTurn && (modeState == null || modeState.Current == TacticalMode.Move);
             if (endTurnButton != null && endTurnButton.interactable != canEndTurn)
@@ -178,6 +188,7 @@ namespace DoorToHeaven.UI
             WatchSuppression(unit != null ? unit.GetComponent<UnitSuppression>() : null);
             WatchCarry(unit);
             WatchAmmo(unit != null ? unit.GetComponent<UnitAmmo>() : null);
+            watchedBond = unit != null ? unit.GetComponent<UnitBond>() : null;
 
             if (unitNameLabel != null)
             {
@@ -364,6 +375,11 @@ namespace DoorToHeaven.UI
             if (unit != null && unit.IsCarrying)
             {
                 unitName += CarryingMention;
+            }
+            bondShown = watchedBond != null && watchedBond.IsActive;
+            if (bondShown)
+            {
+                unitName += BondMention;
             }
             unitNameLabel.text = unitName;
         }

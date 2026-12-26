@@ -193,6 +193,26 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("Binômes (étape 64) : deux soldats qui partent souvent ensemble combattent mieux côte à côte")]
+        [Tooltip("Décoché : aucun binôme.")]
+        [SerializeField] private bool bonds = true;
+        [Tooltip("Distance pour que le lien agisse, en cases.")]
+        [SerializeField, Range(1, 20)] private int bondRadius = 6;
+        [Tooltip("Points de cohésion : par mission ensemble (x), en plus si elle est gagnée (y), par expédition ensemble (z).")]
+        [SerializeField] private Vector3Int bondPoints = new Vector3Int(1, 1, 2);
+        [Tooltip("Quand l'un tombe : visée en plus pour l'autre (x), pendant ce nombre de tours (y).")]
+        [SerializeField] private Vector2Int bondFallen = new Vector2Int(10, 2);
+        [SerializeField] private BondLevel[] bondLevels = BondRules.CreateDefaultLevels();
+
+        private BondRules CreateBondRules()
+        {
+            return !bonds || bondLevels == null || bondLevels.Length == 0 ? null : new BondRules
+            {
+                Radius = bondRadius, MissionPoints = bondPoints.x, VictoryPoints = bondPoints.y, ExpeditionPoints = bondPoints.z,
+                FallenAim = bondFallen.x, FallenTurns = bondFallen.y, Levels = bondLevels
+            };
+        }
+
         [Header("Attaque de la base (étape 56) : l'ennemi arrive par notre porte des étoiles")]
         [Tooltip("La base peut être attaquée.")]
         [SerializeField] private bool baseAttacks = true;
@@ -515,7 +535,7 @@ namespace DoorToHeaven.Campaign
                 return storyRules ??= new StoryRules(storyChapters, DifficultyLevel.Scale(invasionDaysPerSegment, difficulty.invasionTimePercent),
                     invasionSegments, invasionCountdownDays, sabotageInvasionReduction, storyEpilogue, CreateDistressRules(),
                     CreateSupportRules(supportSoldiers + difficulty.supportSoldiers), CreateBaseAttackRules(), CreateTradeRules(),
-                    CreateExpeditionRules(), CreateCaptivityRules());
+                    CreateExpeditionRules(), CreateCaptivityRules(), CreateBondRules());
             }
         }
 

@@ -240,6 +240,10 @@ namespace DoorToHeaven.UI
                 text.Append("Sous suppression : ").Append(FormatSigned(-sheet.SuppressionAimPenalty))
                     .Append(" en visée, ne peut pas se déplacer\n");
             }
+            if (!string.IsNullOrEmpty(sheet.Bond))
+            {
+                text.Append(sheet.Bond).Append('\n');
+            }
             foreach (ActiveBuff buff in sheet.Buffs)
             {
                 text.Append(FormatBuff(buff)).Append('\n');

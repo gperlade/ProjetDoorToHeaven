@@ -134,6 +134,11 @@ namespace DoorToHeaven.Combat
             {
                 extraModifiers.Add(new HitModifier(auraLabel, aura));
             }
+            int bondAim = UnitBond.GetAimBonus(shooter, out string bondLabel); // étape 64
+            if (bondAim != 0)
+            {
+                extraModifiers.Add(new HitModifier(bondLabel, bondAim));
+            }
             if (shooter != null && shooter.TryGetComponent(out UnitBuffs shooterBuffs))
             {
                 shooterBuffs.GetActive(buffScratch);
@@ -149,6 +154,11 @@ namespace DoorToHeaven.Combat
             if (defense != 0)
             {
                 extraModifiers.Add(new HitModifier(DefenseLabel, -defense));
+            }
+            int bondDefense = UnitBond.GetDefense(target, out bondLabel);
+            if (bondDefense != 0)
+            {
+                extraModifiers.Add(new HitModifier(bondLabel + " de la cible", -bondDefense));
             }
             if (target != null && target.TryGetComponent(out UnitBuffs targetBuffs))
             {

@@ -53,6 +53,7 @@ namespace DoorToHeaven.Tests
             yield return null;
             Assert.Less(Vector3.Distance(wounded.transform.position, carrier.transform.position), 2f);
             int turnsLeft = downed.TurnsLeft;
+            Enemies()[0].GetComponent<UnitStun>().TryStun(); // l'ennemi gardé, pris au hasard, ne doit pas abattre le porteur
             yield return EndTurn();
             Assert.AreEqual(turnsLeft - 1, downed.TurnsLeft);
             selection.Select(carrier);

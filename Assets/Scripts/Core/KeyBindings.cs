@@ -91,7 +91,7 @@ namespace DoorToHeaven.Core
             Key("Corps à corps", null, "Tactical/Melee"),
             Key("Interagir", null, "Tactical/Interact"),
             Fixed("Menu pause, annuler", "Tactical/Cancel"),
-            new KeyCommand("Montrer les intérieurs", false, null, "Alt gauche"),
+            new KeyCommand("Garder toits et feuillages affichés", false, null, "Alt gauche"),
             new KeyCommand("Sauvegarde, chargement rapides", false, null, "F5, F9")
         };
 

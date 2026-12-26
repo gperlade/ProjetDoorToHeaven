@@ -251,8 +251,9 @@ namespace DoorToHeaven.Maps
             MapWorldBuilder.PaintPaths(terrain, Layout, Environment, structureKit);
             MapWorldBuilder.BuildRelief(Layout, Environment, groundLayer, structureKit);
             MapWorldBuilder.BuildLiquids(Layout, Environment, liquidLayer > 0 ? liquidLayer : Mathf.Max(0, LayerMask.NameToLayer("Water")));
-            MapWorldBuilder.PlaceObstacles(Layout, Environment, Seed);
+            Transform vegetation = MapWorldBuilder.PlaceObstacles(Layout, Environment, Seed);
             BuildStructures();
+            WatchCanopies(vegetation);
             GameObject gate = MapWorldBuilder.PlaceGate(Layout, stargatePrefab, dialDevicePrefab);
             ConfigureSceneForMap();
             ApplyConditions();
@@ -374,6 +375,16 @@ namespace DoorToHeaven.Maps
             {
                 awareness.SetVisionFactor(visionFactor);
             }
+        }
+
+        /// <summary>Feuillages (étape 73) : le contrôleur qui efface ceux qui cachent un personnage ou la case sous la souris.</summary>
+        private void WatchCanopies(Transform vegetation)
+        {
+            int obstacle = obstacleLayer != 0 ? obstacleLayer : Mathf.Max(0, LayerMask.NameToLayer("Obstacle"));
+            Camera sceneCamera = cameraRig != null ? cameraRig.GetComponentInChildren<Camera>() : null;
+            UnitSelectionController squad = squadRoot != null ? squadRoot.GetComponent<UnitSelectionController>() : null;
+            gameObject.AddComponent<CanopyVisibilityController>()
+                .Configure(sceneCamera, (1 << groundLayer) | (1 << obstacle), squad, enemiesRoot, vegetation);
         }
 
         /// <summary>

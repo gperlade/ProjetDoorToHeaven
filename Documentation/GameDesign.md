@@ -1759,19 +1759,19 @@ Un robot (hors du projet) joue des missions et des campagnes entières ; ses ré
 | Invasion plus rapide que les progrès de l'escouade | un cran tous les **9 jours** au lieu de 8 |
 | Opérations ennemies trop rapprochées | première entre les jours 26 et 32, puis 16 à 26 jours d'attente |
 
-**Résultats du robot après ces réglages** (difficulté Vétéran, quatre campagnes, 109 missions, 62 % gagnées) :
+**Résultats du robot après ces réglages** (difficulté Vétéran, huit campagnes, 192 missions, 61 % gagnées ; quatre campagnes avec les caches de l'étape 71, puis quatre avec le poste de sécurité de l'étape 72) :
 
 | Mission | Gagnées |
 |---|---|
-| Défense de village | 11 sur 12 |
-| Élimination | 19 sur 22 |
-| Attaque de la base | 4 sur 5 |
-| Récupération | 8 sur 15 |
-| Sauvetage | 12 sur 25 |
-| Sabotage | 14 sur 30 |
+| Défense de village | 22 sur 25 |
+| Élimination | 24 sur 29 |
+| Attaque de la base | 9 sur 12 |
+| Récupération | 14 sur 25 |
+| Sauvetage | 20 sur 45 |
+| Sabotage | 29 sur 56 |
 
-- Une campagne gagnée au jour 103, trois perdues (jours 146, 180 et 223). Comme dans XCOM, de mauvais débuts se rattrapent difficilement.
-- 7 missions n'ont pas été terminées par le robot en 45 tours ; elles comptent comme perdues.
+- Une campagne gagnée au jour 103, sept perdues entre les jours 126 et 223 : quatre par l'invasion, trois par la perte de la base. Comme dans XCOM, de mauvais débuts se rattrapent difficilement.
+- Dans les quatre premières campagnes, 7 missions n'ont pas été terminées par le robot en 45 tours ; elles comptent comme perdues. C'était un défaut du robot, corrigé pour les quatre suivantes.
 - Un défaut du robot, corrigé depuis, avait faussé les mesures des étapes précédentes : il abandonnait des missions déjà gagnées. Les réglages plus faciles faits alors (étapes 50 et 57) sont gardés.
 
 ## Caches ennemies (étape 71, mis en place le 2026-12-26 ; à valider)
@@ -1804,3 +1804,14 @@ Dans Stargate, l'iris protège la porte de la Terre. Une nouvelle salle permet d
 - Sans énergie, la salle ne donne ni gardes ni iris.
 - Une seule salle suffit : en construire deux ne change rien.
 - Essai rapide sans campagne : scène `CombatTest`, objet qui porte `MissionMapBuilder`, « Off Campaign Mission » sur **Défense de la base** ; le poste de sécurité y est toujours présent.
+
+## Feuillages qui s'effacent (étape 73, mis en place le 2026-12-26 ; à valider)
+
+En forêt et dans la neige, les arbres cachaient souvent les soldats et les cases. Un feuillage disparaît maintenant quand il gêne.
+
+- **Ce qui l'efface** : un soldat de l'escouade, un ennemi repéré ou la case sous la souris, quand le feuillage se trouve entre la caméra et lui.
+- **Ce qui reste** : le tronc et l'ombre. On voit donc toujours où est la couverture.
+- **Un ennemi que l'escouade ne voit pas n'efface rien**, pour ne pas trahir sa position.
+- Maintenir **Alt gauche** garde tous les feuillages affichés, comme les toits.
+- C'est seulement de l'affichage : les lignes de vue, les couvertures et les tirs ne changent pas.
+- Les cactus et les rochers restent affichés : ils sont trop étroits ou trop bas pour cacher un personnage.

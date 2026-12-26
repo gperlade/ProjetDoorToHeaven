@@ -1121,6 +1121,17 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `MissionController.Reevaluate` vérifie la fin de mission après un événement qui n'élimine personne.
 - `ObjectiveHud.FitPanel` allonge le panneau d'objectif quand plusieurs avertissements s'ajoutent.
 
+### Étape 73 : feuillages qui s'effacent
+
+| Fichier | Rôle |
+|---|---|
+| `Maps/CanopyRules.cs` | Calcul sans scène : le segment caméra → personnage traverse-t-il le feuillage (un ellipsoïde) ? |
+| `Maps/CanopyVisibilityController.cs` | Vingt fois par seconde, efface les feuillages gênants (`ShadowCastingMode.ShadowsOnly`, comme `RoofSection`) |
+
+- Le feuillage d'un arbre est tout ce qui est affiché sans collider ; le tronc et les rochers en ont un. Un nouveau modèle d'arbre fonctionne donc sans réglage, s'il respecte cette règle.
+- Il s'efface à 1,1 fois sa taille et revient à 1,3 fois : il ne clignote pas quand la caméra bouge à peine.
+- `MissionMapBuilder.WatchCanopies` ajoute le contrôleur, sur toutes les cartes.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

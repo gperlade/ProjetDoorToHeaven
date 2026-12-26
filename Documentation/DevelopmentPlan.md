@@ -150,6 +150,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 70 | Équilibrage : sauvetages, sabotages, défenses, rythme de l'invasion et des opérations | Fait, à valider |
 | 71 | Caches ennemies : deux coffres de matériaux à prendre avant leur évacuation | Fait, à valider |
 | 72 | Poste de sécurité : gardes en plus, date de l'attaque de la base, iris à fermer une fois | Fait, à valider |
+| 73 | Feuillages qui s'effacent devant les soldats, les ennemis repérés et la case sous la souris | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -281,3 +282,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Équilibrage, étape 70 : après des campagnes jouées par un robot, 2 tours de plus pour les sauvetages et sabotages, une vague de plus dans les défenses, invasion et opérations un peu plus lentes ; 642 tests automatiques et 68 tests en mode Play |
 | 2026-12-26 | Caches ennemies, étape 71 : dans les missions où l'escouade avance, un coffre de naquadah et un de trinium, évacués par l'ennemi après 6 à 12 tours ; matériaux gardés même après un repli ; 653 tests automatiques et 71 tests en mode Play |
 | 2026-12-26 | Poste de sécurité et iris, étape 72 : nouvelle salle (120 000 $) qui donne la date exacte de l'attaque de la base, deux gardes de plus et la commande de l'iris, à fermer une fois sur une vague annoncée ; 656 tests automatiques et 73 tests en mode Play |
+| 2026-12-26 | Feuillages, étape 73 : les arbres qui cachent un soldat, un ennemi repéré ou la case sous la souris s'effacent, il reste le tronc et l'ombre ; 661 tests automatiques et 75 tests en mode Play |

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Destination_G8Z-711
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.GateDestination
   designation: G8Z-711
-  description: Plateau volcanique. La forteresse de Montu.
+  description: "Vaisseau goa'uld en orbite. Le vaisseau amiral de Montu."
   address: 1c0000000300000011000000240000000800000019000000i
   sceneName: 
   testMap: 0

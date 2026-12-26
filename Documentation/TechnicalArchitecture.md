@@ -1251,6 +1251,21 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Un soldat ramené par le rayon a `Unit.IsBeamedHome` : il ne compte pas comme rentré par la porte (`MissionStatus.Evacuated`). Sauvegardé dans `UnitSnapshot.beamedHome`.
 - Tests : `AllianceTests` (EditMode), `AlliancePlayModeTests` (PlayMode).
 
+### Étape 84 : abordage d'un ha'tak
+
+| Script | Rôle |
+|---|---|
+| `Maps/ShipPlanner.cs` | Plan du vaisseau : salles, trois ponts centraux, portes tirées d'après la graine, objets |
+| `Maps/InteriorDraft.cs` | Dessin d'un intérieur (salles, murs, passages, objets sans rien couper), partagé par `ShipPlanner` et `BaseMapPlanner` |
+| `Campaign/CampaignShips.cs` | Arrivée et départ du vaisseau, récompense, textes (logique pure) ; état dans `CampaignState.ship` |
+
+- La description de l'adresse choisit la carte, comme pour les planètes : une première phrase avec « vaisseau » donne l'environnement `ship` (`EnvironmentResolver`), donc `MissionPlan.IsInsideShip` et le site `SiteKind.GoauldShip`.
+- `MapGenerator.Generate` remplace alors le relief, le site et les arbres par `BuildShip`. L'arrivée, les ennemis, l'objectif et les caches gardent le code des autres cartes.
+- `MissionMapRules.ApplyStory` donne la taille du vaisseau (43 × 48) et rapproche les groupes d'ennemis (14 cases au lieu de 24).
+- **Sans reconstruire la scène** : `Environment_Ship.asset` n'est pas dans la liste de la scène de mission. Il est trouvé par `Environment_Base.asset` (« Linked Environments »).
+- La base et le vaisseau ont maintenant l'ambiance sonore de l'intérieur et des pas sur un sol dur (avant : les oiseaux de la forêt).
+- Tests : `ShipTests` (EditMode, 120 vaisseaux vérifiés), `ShipPlayModeTests` (PlayMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -19,6 +19,7 @@ namespace DoorToHeaven.EditorTools
         private const string DesertPath = MapsDataFolder + "/Environment_Desert.asset";
         private const string SnowPath = MapsDataFolder + "/Environment_Snow.asset";
         private const string BasePath = MapsDataFolder + "/Environment_Base.asset";
+        private const string ShipPath = MapsDataFolder + "/Environment_Ship.asset";
         private const string ArtFolder = "Assets/Art/Environments";
         private const string DesertArtFolder = ArtFolder + "/Desert";
         private const string SnowArtFolder = ArtFolder + "/Snow";
@@ -63,6 +64,7 @@ namespace DoorToHeaven.EditorTools
             MapEnvironmentData desert = GetOrCreateDesert(kit, obstacleLayer, rampMesh, terrainMaterial, lava);
             MapEnvironmentData snow = GetOrCreateSnow(kit, obstacleLayer, rampMesh, terrainMaterial, lava);
             MapEnvironmentData insideBase = GetOrCreateBase(rampMesh, terrainMaterial);
+            LinkShip(insideBase);
             AssetDatabase.SaveAssets();
             return new Result { Environments = new[] { forest, desert, snow, insideBase }, Sky = sky };
         }
@@ -251,6 +253,32 @@ namespace DoorToHeaven.EditorTools
             AssetDatabase.CreateAsset(environment, BasePath);
             Debug.Log(LogPrefix + "Environnement créé : " + BasePath);
             return environment;
+        }
+
+        /// <summary>
+        /// L'intérieur d'un vaisseau goa'uld (étape 84) : mêmes abords sombres que la base, murs du temple, lumière chaude. Il est trouvé par
+        /// l'environnement de la base : la scène de mission n'a pas besoin d'être reconstruite.
+        /// </summary>
+        private static void LinkShip(MapEnvironmentData insideBase)
+        {
+            var ship = AssetDatabase.LoadAssetAtPath<MapEnvironmentData>(ShipPath);
+            if (ship == null)
+            {
+                ship = ScriptableObject.CreateInstance<MapEnvironmentData>();
+                ship.Configure(EnvironmentChoice.Ship, "Vaisseau goa'uld", insideBase.GroundLayer, insideBase.TerrainMaterial, insideBase.CliffMaterial,
+                    insideBase.TopMaterial, insideBase.RampMaterial, insideBase.RampMesh, null, null);
+                ship.ConfigureGeneration(0f, 0f, 0, 10f, 0f, 0f, 10f, 0f);
+                MapLightingPreset lighting = MapLightingPreset.CreateDefault(EnvironmentChoice.Ship, TimeOfDay.Day);
+                ship.ConfigureLighting(lighting, lighting, lighting);
+                ship.ConfigureSites(null, 0f, 0f, 0f, null, null, null);
+                AssetDatabase.CreateAsset(ship, ShipPath);
+                Debug.Log(LogPrefix + "Environnement créé : " + ShipPath);
+            }
+            if (insideBase.LinkedEnvironments.Count == 0)
+            {
+                insideBase.ConfigureLinks(ship);
+                EditorUtility.SetDirty(insideBase);
+            }
         }
 
         private static StructureKitData.StyleMaterials Style(StructureKitData kit, StructureStyle style)

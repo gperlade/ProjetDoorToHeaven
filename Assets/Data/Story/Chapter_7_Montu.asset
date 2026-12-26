@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: Chapter_7_Montu
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.StoryChapterData
   title: Le dieu de la guerre
-  briefing: "Sa flotte br\xFBle, ses alli\xE9s l'abandonnent. Montu s'est repli\xE9 dans sa forteresse, sur G8Z-711, avec ses derniers fid\xE8les. S'il en sort, il recommencera.\n\nC'est l'occasion d'en finir. Son bouclier personnel arr\xEAte les tirs tant qu'il a de l'\xE9nergie, mais pas une lame ni un coup de crosse. Ses super-soldats ne reculeront pas. Choisissez vos meilleurs soldats, commandant : il n'y aura pas de deuxi\xE8me chance pour la Terre."
-  goal: vaincre Montu et sa garde dans sa forteresse de G8Z-711.
+  briefing: "Sa flotte br\xFBle, ses alli\xE9s l'abandonnent. Montu s'est repli\xE9 \xE0 bord de son vaisseau amiral, en orbite de G8Z-711, avec ses derniers fid\xE8les. S'il s'enfuit, il recommencera.\n\nLe cristal contenait un dernier secret : l'adresse de la porte qui se trouve \xE0 bord. C'est l'occasion d'en finir. Il attend dans la salle du tr\xF4ne. Son bouclier personnel arr\xEAte les tirs tant qu'il a de l'\xE9nergie, mais pas une lame ni un coup de crosse. Ses super-soldats ne reculeront pas. Choisissez vos meilleurs soldats, commandant : il n'y aura pas de deuxi\xE8me chance pour la Terre."
+  goal: "vaincre Montu et sa garde \xE0 bord de son vaisseau, en orbite de G8Z-711."
   destination: {fileID: 11400000, guid: f9207f321a73b3b43a03913dc4c0c1ff, type: 2}
   minThreatLevel: 8
   siteGuards:
   - montu
   - kull
   - elite
-  site: 3
+  site: 7
   captiveClassId: 
   research: {fileID: 0}
   invasionReduction: 12

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace DoorToHeaven.Maps
@@ -79,6 +80,18 @@ namespace DoorToHeaven.Maps
         [SerializeField] private TerrainLayer pathLayer;
         [Tooltip("Dessus des blocs de relief traversés par un chemin (vide : celui du kit).")]
         [SerializeField] private Material pathTop;
+
+        [Header("Autres environnements")]
+        [Tooltip("Environnements trouvés grâce à celui-ci : la scène de mission n'a pas besoin de les connaître (étape 84 : le vaisseau).")]
+        [SerializeField] private MapEnvironmentData[] linkedEnvironments = new MapEnvironmentData[0];
+
+        public IReadOnlyList<MapEnvironmentData> LinkedEnvironments => linkedEnvironments ?? (linkedEnvironments = new MapEnvironmentData[0]);
+
+        /// <summary>Environnements trouvés grâce à celui-ci (outils d'éditeur, étape 84).</summary>
+        public void ConfigureLinks(params MapEnvironmentData[] environments)
+        {
+            linkedEnvironments = environments ?? new MapEnvironmentData[0];
+        }
 
         public string Id => id;
         public string DisplayName => displayName;

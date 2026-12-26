@@ -346,7 +346,7 @@ namespace DoorToHeaven.Maps
         private void PrepareGlider()
         {
             EnemyAwareness awareness = enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>();
-            if (UsesTestMap || awareness == null || !awareness.TryGetComponent(out GliderController glider))
+            if (UsesTestMap || Plan.IsInsideShip || awareness == null || !awareness.TryGetComponent(out GliderController glider))
             {
                 return;
             }
@@ -481,7 +481,7 @@ namespace DoorToHeaven.Maps
                         MapGenerationSettings settings = MissionMapRules.CreateSettings(Environment.CreateGenerationSettings(), Plan.type, seed,
                             Mathf.Max(1, squadSize), Plan.threatLevel, enemyForces != null ? enemyForces.CreateTable() : null);
                         MissionMapRules.ApplyVariant(settings, Plan.terrain, Plan.liquid);
-                        MissionMapRules.ApplyStory(settings, Plan.site, Plan.siteGuards);
+                        MissionMapRules.ApplyStory(settings, Plan.ImposedSite, Plan.siteGuards);
                         if (SiteOverrideForTests.HasValue)
                         {
                             settings.Site = SiteOverrideForTests.Value;
@@ -554,6 +554,14 @@ namespace DoorToHeaven.Maps
                 if (environment.Id == id)
                 {
                     return environment;
+                }
+                // Étape 84 : un environnement ajouté depuis (le vaisseau) est trouvé par un autre, sans reconstruire la scène.
+                foreach (MapEnvironmentData linked in environment.LinkedEnvironments)
+                {
+                    if (linked != null && linked.Id == id)
+                    {
+                        return linked;
+                    }
                 }
             }
             if (first != null && !string.IsNullOrEmpty(id) && first.Id != id)

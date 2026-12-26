@@ -254,6 +254,10 @@ namespace DoorToHeaven.UI
                 {
                     text += $"\n<size=16><color={HighlightColor}>PISTE</color></size>"; // étape 74
                 }
+                else if (CampaignShips.IsShip(state, destination.Designation))
+                {
+                    text += $"\n<size=16><color={HighlightColor}>HA'TAK EN ORBITE</color></size>"; // étape 84
+                }
                 UiList.AddRow(destinationLines, destinationTemplate, destinationsContent, text, selected ? null : () => Select(index), null);
             }
 
@@ -307,6 +311,10 @@ namespace DoorToHeaven.UI
                 else if (CampaignTrails.IsTarget(state, chosen.Designation))
                 {
                     message = $"<color={HighlightColor}>{CampaignTrails.FormatDestination(state, chosen.Designation, settings.StoryRules)}</color>\n" + message;
+                }
+                else if (CampaignShips.IsShip(state, chosen.Designation))
+                {
+                    message = $"<color={HighlightColor}><b>HA'TAK À ABORDER</b> — il repart dans {CampaignShips.FormatTimeLeft(state)}</color>\n" + message;
                 }
             }
             SetText(messageLabel, message);

@@ -154,6 +154,11 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append('\n').Append(distress);
             }
+            string ship = CampaignShips.FormatReport(report); // étape 84
+            if (ship.Length > 0)
+            {
+                builder.Append('\n').Append(ship);
+            }
             string captive = CampaignCaptivity.FormatReport(state, report); // étape 63
             if (captive.Length > 0)
             {

@@ -22,6 +22,8 @@ namespace DoorToHeaven.Maps
         public const string Snow = "snow";
         /// <summary>L'intérieur de la base (étape 56) : jamais choisi par une description, seulement par la mission de défense de la base.</summary>
         public const string Base = "base";
+        /// <summary>L'intérieur d'un vaisseau goa'uld (étape 84) : « Vaisseau goa'uld en orbite. »</summary>
+        public const string Ship = "ship";
 
         /// <summary>Identifiant de l'environnement (« forest », « desert », « snow »), voir MapEnvironmentData.</summary>
         public string EnvironmentId { get; }
@@ -46,11 +48,12 @@ namespace DoorToHeaven.Maps
     /// Choix de l'environnement d'après la description de l'adresse (étape 40c, logique pure) : seuls les mots de la première phrase
     /// (« Désert de sable rouge. », « Forêt dense ; ») comptent, le détail qui suit n'est pas lu.
     /// Trois environnements : la forêt (forêt tempérée, jungle, marais, plaine, littoral, et toute description inconnue),
-    /// le désert (désert, canyon, savane, plateau volcanique) et la neige (toundra glacée).
+    /// le désert (désert, canyon, savane, plateau volcanique) et la neige (toundra glacée). Étape 84 : « Vaisseau… » mène à bord d'un ha'tak.
     /// Des mots ajoutent une particularité : canyon, jungle, plaine ou savane, marais, littoral, volcan, brume.
     /// </summary>
     public static class EnvironmentResolver
     {
+        private static readonly string[] ShipWords = { "vaisseau", "ha'tak" };
         private static readonly string[] DesertWords = { "desert", "canyon", "savane", "volcan", "dune" };
         private static readonly string[] SnowWords = { "toundra", "glac", "neige", "enneig", "banquise", "polaire" };
         private static readonly string[] CanyonWords = { "canyon", "gorge" };
@@ -70,6 +73,10 @@ namespace DoorToHeaven.Maps
                 return EnvironmentChoice.Default;
             }
 
+            if (ContainsAny(words, ShipWords))
+            {
+                return new EnvironmentChoice(EnvironmentChoice.Ship, TerrainVariant.Standard, LiquidKind.None, false); // étape 84 : ni relief ni météo
+            }
             string environment = ContainsAny(words, DesertWords) ? EnvironmentChoice.Desert
                 : ContainsAny(words, SnowWords) ? EnvironmentChoice.Snow
                 : EnvironmentChoice.Forest;
@@ -91,7 +98,8 @@ namespace DoorToHeaven.Maps
         public static string Describe(string description)
         {
             EnvironmentChoice choice = Resolve(description);
-            string name = choice.EnvironmentId == EnvironmentChoice.Desert ? "Désert"
+            string name = choice.EnvironmentId == EnvironmentChoice.Ship ? "Intérieur d'un vaisseau goa'uld"
+                : choice.EnvironmentId == EnvironmentChoice.Desert ? "Désert"
                 : choice.EnvironmentId == EnvironmentChoice.Snow ? "Neige" : "Forêt";
             string variant = DescribeVariant(choice.Terrain, choice.Liquid, choice.Misty);
             return variant.Length > 0 ? $"{name} ({variant})" : name;

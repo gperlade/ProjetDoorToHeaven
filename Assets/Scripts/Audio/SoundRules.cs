@@ -110,6 +110,8 @@ namespace DoorToHeaven.Audio
             }
             switch (plan.environmentId)
             {
+                case EnvironmentChoice.Base:
+                case EnvironmentChoice.Ship: return SoundId.FootstepStone; // sols durs (étape 84)
                 case EnvironmentChoice.Snow: return SoundId.FootstepSnow;
                 case EnvironmentChoice.Desert: return plan.terrain == TerrainVariant.Canyon ? SoundId.FootstepStone : SoundId.FootstepSand;
                 default: return SoundId.FootstepEarth;
@@ -126,6 +128,10 @@ namespace DoorToHeaven.Audio
             if (plan.liquid == LiquidKind.Lava)
             {
                 return SoundId.AmbienceVolcano;
+            }
+            if (plan.environmentId == EnvironmentChoice.Base || plan.environmentId == EnvironmentChoice.Ship)
+            {
+                return SoundId.AmbienceBase; // ventilation et machines : pas d'oiseaux sous terre ni dans l'espace (étape 84)
             }
             if (plan.environmentId == EnvironmentChoice.Snow)
             {

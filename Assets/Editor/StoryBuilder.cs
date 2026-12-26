@@ -22,7 +22,7 @@ namespace DoorToHeaven.EditorTools
         private const string DestinationsFolder = "Assets/Data/Destinations";
         private const string ResearchFolder = "Assets/Data/Research";
 
-        private const string Epilogue = "Montu est mort au milieu de sa forteresse, et ses fidèles ont vu qu'un dieu pouvait saigner. "
+        private const string Epilogue = "Montu est mort à bord de son vaisseau amiral, et ses fidèles ont vu qu'un dieu pouvait saigner. "
             + "Privée de maître, sa flotte s'est dispersée. Des guerriers jaffas déposent leurs lances devant notre porte et demandent asile.\n\n"
             + "La Terre ne saura jamais ce qui a failli lui arriver. Mais ici, sous la montagne, on sait qui l'a sauvée.";
 
@@ -89,14 +89,15 @@ namespace DoorToHeaven.EditorTools
                     Destination("G9V-302", "Toundra glacée. Le chantier où Montu assemble sa flotte.", new[] { 22, 14, 39, 6, 31, 19 }, MissionType.Sabotage),
                     6, SiteKind.JaffaCamp, string.Empty, "officier", "kull", "elite"),
                 Mission("Chapter_7_Montu", "Le dieu de la guerre",
-                    "Sa flotte brûle, ses alliés l'abandonnent. Montu s'est replié dans sa forteresse, sur G8Z-711, avec ses derniers fidèles. "
-                    + "S'il en sort, il recommencera.\n\n"
-                    + "C'est l'occasion d'en finir. Son bouclier personnel arrête les tirs tant qu'il a de l'énergie, mais pas une lame ni un "
+                    "Sa flotte brûle, ses alliés l'abandonnent. Montu s'est replié à bord de son vaisseau amiral, en orbite de G8Z-711, avec ses "
+                    + "derniers fidèles. S'il s'enfuit, il recommencera.\n\n"
+                    + "Le cristal contenait un dernier secret : l'adresse de la porte qui se trouve à bord. "
+                    + "C'est l'occasion d'en finir. Il attend dans la salle du trône. Son bouclier personnel arrête les tirs tant qu'il a de l'énergie, mais pas une lame ni un "
                     + "coup de crosse. Ses super-soldats ne reculeront pas. Choisissez vos meilleurs soldats, commandant : "
                     + "il n'y aura pas de deuxième chance pour la Terre.",
-                    "vaincre Montu et sa garde dans sa forteresse de G8Z-711.", 12,
-                    Destination("G8Z-711", "Plateau volcanique. La forteresse de Montu.", new[] { 28, 3, 17, 36, 8, 25 }, MissionType.Elimination),
-                    8, SiteKind.Temple, string.Empty, "montu", "kull", "elite")
+                    "vaincre Montu et sa garde à bord de son vaisseau, en orbite de G8Z-711.", 12,
+                    Destination("G8Z-711", "Vaisseau goa'uld en orbite. Le vaisseau amiral de Montu.", new[] { 28, 3, 17, 36, 8, 25 }, MissionType.Elimination),
+                    8, SiteKind.GoauldShip, string.Empty, "montu", "kull", "elite")
             };
             settings.SetStory(chapters.ToArray(), Epilogue);
             EditorUtility.SetDirty(settings);

@@ -118,6 +118,13 @@ namespace DoorToHeaven.Maps
             {
                 settings.Site = site;
             }
+            if (site == SiteKind.GoauldShip)
+            {
+                // Étape 84 : la taille du vaisseau ; les murs cachent l'escouade, les ennemis peuvent être plus près que dehors.
+                settings.Width = ShipPlanner.Width;
+                settings.Depth = ShipPlanner.Depth;
+                settings.MinEnemyDistance = ShipPlanner.MinEnemyDistance;
+            }
             if (siteGuards != null && siteGuards.Length > 0 && settings.EnemyGroups.Count > 0)
             {
                 settings.EnemyGroups[0] = (string[])siteGuards.Clone();

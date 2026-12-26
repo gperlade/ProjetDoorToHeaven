@@ -71,10 +71,11 @@ namespace DoorToHeaven.Tests
             state.missionDestination = "G8Z-711";
             // En campagne, la carte vient de la partie (CampaignStory.PreparePlan la complète au départ).
             state.missionPlan.threatLevel = 8;
-            state.missionPlan.site = SiteKind.Temple;
+            state.missionPlan.environmentId = EnvironmentChoice.Ship; // étape 84 : à bord de son vaisseau amiral
+            state.missionPlan.site = SiteKind.GoauldShip;
             state.missionPlan.siteGuards = new[] { "montu", "kull", "elite" };
             yield return StartMission(MissionType.Elimination, 4290);
-            Assert.AreEqual(SiteKind.Temple, builder.Layout.Site);
+            Assert.AreEqual(SiteKind.GoauldShip, builder.Layout.Site);
             Unit montu = Enemies().Find(enemy => enemy.DisplayName == "Montu");
             Assert.IsNotNull(montu, "Montu, sans lettre");
             Assert.IsTrue(UnitEnergyShield.IsUp(montu));

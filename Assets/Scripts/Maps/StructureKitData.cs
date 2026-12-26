@@ -115,7 +115,8 @@ namespace DoorToHeaven.Maps
         private static bool IsMilitary(SiteKind site) => site == SiteKind.EarthOutpost || site == SiteKind.StargateBase;
 
         /// <summary>Sites tenus par les Goa'uld : caisses et conteneurs de naquadah.</summary>
-        private static bool IsGoauld(SiteKind site) => site == SiteKind.JaffaCamp || site == SiteKind.Temple || site == SiteKind.RuinedTemple;
+        private static bool IsGoauld(SiteKind site) => site == SiteKind.JaffaCamp || site == SiteKind.Temple || site == SiteKind.RuinedTemple
+            || site == SiteKind.GoauldShip;
 
         /// <summary>Objet de décor d'une case : comme GetProp, avec des conteneurs de naquadah parmi les caisses goa'uld (toujours les mêmes pour une carte).</summary>
         public GameObject GetProp(char symbol, SiteKind site, int x, int z, int seed)
@@ -136,10 +137,12 @@ namespace DoorToHeaven.Maps
                     if (IsMilitary(site)) return militaryCrate;
                     if (IsGoauld(site)) return goauldCrate;
                     return woodenCrate;
-                case MapLayout.BarrelSymbol: return IsMilitary(site) && fuelDrum != null ? fuelDrum : barrel;
+                case MapLayout.BarrelSymbol:
+                    if (site == SiteKind.GoauldShip) return goauldCrate; // pas de tonneau en bois à bord (étape 84)
+                    return IsMilitary(site) && fuelDrum != null ? fuelDrum : barrel;
                 case MapLayout.ColumnSymbol:
                     if (site == SiteKind.StargateBase && basePillar != null) return basePillar;
-                    return site == SiteKind.Temple ? templeColumn : column;
+                    return site == SiteKind.Temple || site == SiteKind.GoauldShip ? templeColumn : column;
                 case MapLayout.StatueSymbol: return statue;
                 case MapLayout.BrazierSymbol: return brazier;
                 case MapLayout.FirePitSymbol: return firePit != null ? firePit : brazier;

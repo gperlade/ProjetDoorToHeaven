@@ -57,6 +57,12 @@ namespace DoorToHeaven.Campaign
         /// <summary>Faux pour une mission commencée avant l'étape 40 (sauvegarde ancienne) : elle se joue sur la carte de test.</summary>
         public bool IsSet => testMap || seed != 0;
 
+        /// <summary>La mission se passe à bord d'un vaisseau goa'uld (étape 84) : ni planeur, ni nuit, un plan de salles.</summary>
+        public bool IsInsideShip => environmentId == EnvironmentChoice.Ship;
+
+        /// <summary>Site imposé à la carte : le vaisseau, sinon celui de l'histoire (None : tiré d'après la graine).</summary>
+        public SiteKind ImposedSite => IsInsideShip ? SiteKind.GoauldShip : site;
+
         public MissionPlan Clone() => (MissionPlan)MemberwiseClone();
     }
 
@@ -120,7 +126,7 @@ namespace DoorToHeaven.Campaign
                 terrain = choice.Terrain,
                 liquid = choice.Liquid,
                 misty = choice.Misty,
-                timeOfDay = testMap || insideBase ? TimeOfDay.Day : TimeOfDayRules.Draw(planSeed)
+                timeOfDay = testMap || insideBase || choice.EnvironmentId == EnvironmentChoice.Ship ? TimeOfDay.Day : TimeOfDayRules.Draw(planSeed)
             };
         }
 

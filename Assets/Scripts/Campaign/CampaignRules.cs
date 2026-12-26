@@ -138,6 +138,7 @@ namespace DoorToHeaven.Campaign
             CampaignCaptivity.Progress(state, hours, story, discovery); // étape 63
             CampaignOperations.Progress(state, hours, story, discovery); // étape 67
             CampaignInterrogation.Progress(state, hours, story, technology); // étape 80
+            CampaignShips.Progress(state, hours, story, discovery); // étape 84
             CampaignAlliances.Progress(state, hours, story); // étape 83
             CampaignSupport.Progress(state, hours, story); // étape 50
             CampaignBaseAttack.Progress(state, hours, story); // étape 56
@@ -273,6 +274,7 @@ namespace DoorToHeaven.Campaign
             CampaignDistress.ApplyMission(state, report, story); // étape 49 : le monde allié est sauvé ou perdu
             CampaignCaptivity.ApplyMission(state, report, story, medical); // étape 63 : le prisonnier est libre, mort ou emmené ailleurs
             CampaignOperations.ApplyMission(state, report, story); // étape 67 : l'opération n'aura pas lieu
+            CampaignShips.ApplyMission(state, report, story); // étape 84 : les soutes du vaisseau
             CampaignInterrogation.ApplyMission(state, report, story, technology); // étape 80 : les ennemis capturés vont en cellule
             CampaignBaseAttack.ApplyMission(state, report, story); // étape 56 : la base est sauvée ou perdue
             CampaignAlliances.ApplyMission(state, report, story); // étape 83 : ce que nos alliés en pensent

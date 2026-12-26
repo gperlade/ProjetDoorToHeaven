@@ -16,6 +16,7 @@ namespace DoorToHeaven.Maps
     /// 6. les groupes d'ennemis, loin de la zone d'arrivée (plus loin que la vue des soldats) et éloignés entre eux,
     ///    de préférence près d'une couverture.
     /// 7. l'objectif de la mission dans le site (étape 40d : artefact, prisonnier ou générateur ; rien pour une élimination).
+    /// Étape 84 : à bord d'un vaisseau goa'uld, les étapes 1 à 5 sont remplacées par le plan des salles (ShipPlanner).
     /// La même graine et les mêmes réglages donnent toujours la même carte. Aucune dépendance à la scène : testable seul.
     /// </summary>
     public static class MapGenerator
@@ -61,16 +62,23 @@ namespace DoorToHeaven.Maps
             }
 
             var generation = new Generation(settings, seed);
-            generation.PlaceGate();
-            generation.ChooseSite();
-            generation.BuildRelief();
-            generation.PlaceRamps();
-            generation.EnsureEverythingReachable();
-            generation.BuildSite();
-            generation.PlaceLiquids();
-            generation.PlaceObstacles();
-            generation.OpenClosedPassages();
-            generation.OpenWalledPockets();
+            if (settings.Site == SiteKind.GoauldShip)
+            {
+                generation.BuildShip(); // étape 84 : un intérieur, ni relief ni végétation
+            }
+            else
+            {
+                generation.PlaceGate();
+                generation.ChooseSite();
+                generation.BuildRelief();
+                generation.PlaceRamps();
+                generation.EnsureEverythingReachable();
+                generation.BuildSite();
+                generation.PlaceLiquids();
+                generation.PlaceObstacles();
+                generation.OpenClosedPassages();
+                generation.OpenWalledPockets();
+            }
             generation.PlaceArrival();
             generation.PlaceEnemies();
             generation.PlaceObjective();
@@ -154,7 +162,12 @@ namespace DoorToHeaven.Maps
                     default: gateX = width - 1 - GateEdgeMargin; gateZ = across; break;
                 }
                 Layout.SetGate(gateX, gateZ, facing);
+                ReserveGateArea();
+            }
 
+            /// <summary>Zone plate et zone libre autour de la porte, DHD, cases de la zone d'arrivée.</summary>
+            private void ReserveGateArea()
+            {
                 for (int a = -GateEdgeMargin; a <= FlatLastRow; a++)
                 {
                     for (int b = -FlatHalfWidth; b <= FlatHalfWidth; b++)
@@ -203,6 +216,30 @@ namespace DoorToHeaven.Maps
                 if (Layout.IsInside(cell.x, cell.z))
                 {
                     mask[cell.x, cell.z] = true;
+                }
+            }
+
+            /// <summary>
+            /// Étape 84 : l'intérieur d'un vaisseau goa'uld (ShipPlanner) à la place de tout ce qui se trouve sur une planète. La salle du trône
+            /// est le site : ses gardes et l'objectif y sont placés, les autres groupes restent dehors.
+            /// </summary>
+            public void BuildShip()
+            {
+                (fx, fz) = (0, 1);
+                (rx, rz) = (1, 0);
+                (gateX, gateZ) = (ShipPlanner.GateCell.x, ShipPlanner.GateCell.y);
+                Layout.SetGate(gateX, gateZ, CardinalDirection.North);
+                ReserveGateArea();
+                var planner = new ShipPlanner(Layout, random);
+                planner.BuildRooms();
+                planner.Furnish(zone[0], cell => keepClear[cell.x, cell.y]);
+                // Les groupes dispersés n'attendent ni dans la salle du trône (elle a ses gardes), ni autour de la soute d'arrivée.
+                foreach (UnityEngine.RectInt area in new[] { Layout.SiteArea, ShipPlanner.LowerDeck })
+                {
+                    foreach (Vector2Int cell in area.allPositionsWithin)
+                    {
+                        keepClear[cell.x, cell.y] = true;
+                    }
                 }
             }
 

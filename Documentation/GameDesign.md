@@ -2029,3 +2029,25 @@ Trois peuples de Stargate observent nos missions : les **Tok'ra**, les **Jaffas 
 - Dans la défense de la base, seul le rayon des Asgard agit : ni guerrier, ni gardes signalés.
 - **Outil de test provisoire**, à retirer à la fin : le bouton violet « +5 POINTS (TEST) » sous chaque peuple.
 - Réglages : `Assets/Data/Campaign/CampaignSettings.asset`, partie « Alliances ».
+
+## Abordage d'un ha'tak (étape 84, mis en place le 2026-12-26 ; à valider)
+
+Comme les ovnis posés de XCOM, un vaisseau de la flotte de Montu s'arrête de temps en temps au-dessus d'une planète. Il transporte une porte des étoiles : une équipe peut arriver directement à bord.
+
+**À la base**
+
+- Le premier vaisseau est repéré entre le jour 30 et le jour 38, puis un autre tous les 28 à 42 jours. Une nouvelle l'annonce, et le panneau CHANTIERS compte le temps qui reste.
+- Il reste 8 jours. L'adresse est marquée HA'TAK EN ORBITE dans la fenêtre de la porte.
+- Mission réussie : 12 naquadah et 12 trinium pris à bord, en plus du butin ordinaire, et invasion −1 cran.
+- C'est une occasion, pas une urgence : s'il repart, la base ne perd rien.
+
+**À bord**
+
+- La carte est un intérieur : la soute de la porte, deux coursives, un pont central, la salle du trône. Le pont central a trois formes (nef à colonnes, hangar, deux coursives). Des portes et des caisses changent à chaque mission.
+- Tous les types de mission ordinaires y sont possibles. L'objectif et ses gardes sont dans la salle du trône ; aucun ennemi n'attend sur le pont d'arrivée.
+- Les portes fermées et les murs cachent l'escouade : on avance salle par salle. Les renforts arrivent par les anneaux du vaisseau.
+- Pas de nuit, pas de météo, pas de planeur. Les caisses sont goa'uld, et certaines explosent.
+
+**Dernier chapitre** : Montu ne se cache plus dans une forteresse. Le combat final a lieu à bord de son vaisseau amiral, comme le vaisseau-temple de XCOM. Pour revenir en arrière : `Destination_G8Z-711.asset` (description) et `Chapter_7_Montu.asset` (texte, site).
+
+**Réglages** : `Assets/Data/Campaign/CampaignSettings.asset`, partie « Vaisseaux goa'uld à aborder ».

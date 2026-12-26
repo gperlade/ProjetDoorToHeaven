@@ -144,7 +144,7 @@ namespace DoorToHeaven.Campaign
         {
             // Mêmes tirages que la scène de mission : ils ne dépendent que de la graine et du niveau de menace, pas de l'équipe envoyée.
             MapGenerationSettings settings = MissionMapRules.CreateSettings(null, plan.type, plan.seed, 1, plan.threatLevel, forces);
-            MissionMapRules.ApplyStory(settings, plan.site, plan.siteGuards);
+            MissionMapRules.ApplyStory(settings, plan.ImposedSite, plan.siteGuards);
             width = settings.Width;
             depth = settings.Depth;
             var enemies = new List<string>();

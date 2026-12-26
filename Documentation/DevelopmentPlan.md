@@ -161,6 +161,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 81 | Mission de capture d'un chef ennemi | Fait, à valider |
 | 82 | Seconde arme (arme de poing, zat'nik'tel) | Fait, à valider |
 | 83 | Alliances (Tok'ra, Jaffas libres, Asgard) | Fait, à valider |
+| 84 | Abordage d'un ha'tak, combat final à bord du vaisseau amiral | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -305,3 +306,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Étape 81 : nouveau type de mission, capturer un chef ennemi avant son départ par les anneaux (assommé, ou à 2 PV ou moins), ou l'éliminer pour la moitié de la prime |
 | 2026-12-26 | Étape 82 : chaque soldat porte une seconde arme (arme de poing, ou zat'nik'tel de l'atelier), prise en main gratuitement avec la touche X ; un seul chargeur par mission |
 | 2026-12-26 | Étape 83 : trois peuples nous aident selon nos actes (paliers, guerrier allié, gardes signalés, rayon des Asgard), fenêtre ALLIANCES |
+| 2026-12-26 | Étape 84 : abordage d'un ha'tak (carte intérieure, occasion de quelques jours), combat final contre Montu à bord de son vaisseau amiral |

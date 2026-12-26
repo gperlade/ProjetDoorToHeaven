@@ -44,7 +44,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Un prisonnier a parlé (étape 80 ; detail : son type, puis le texte et ce qui a changé).</summary>
         Interrogation = 19,
         /// <summary>Un palier d'alliance est atteint, ou un allié nous aide (étape 83 ; detail : titre, puis texte).</summary>
-        Alliance = 20
+        Alliance = 20,
+        /// <summary>Un vaisseau goa'uld peut être abordé (étape 84 ; detail : son adresse).</summary>
+        ShipSighted = 21
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -75,8 +77,9 @@ namespace DoorToHeaven.Campaign
             BaseAttackRules baseAttack = null, TradeRules trade = null, ExpeditionRules expedition = null,
             CaptivityRules captivity = null, BondRules bonds = null,
             DecisionRules decisions = null, OperationRules operations = null, TrailRules trails = null,
-            InterrogationRules interrogation = null, AllianceRules alliances = null)
+            InterrogationRules interrogation = null, AllianceRules alliances = null, ShipRules ships = null)
         {
+            Ships = ships;
             Alliances = alliances;
             Interrogation = interrogation;
             Trails = trails;
@@ -130,6 +133,8 @@ namespace DoorToHeaven.Campaign
         public InterrogationRules Interrogation { get; }
         /// <summary>Alliances (étape 83 ; null : aucune).</summary>
         public AllianceRules Alliances { get; }
+        /// <summary>Vaisseaux goa'uld à aborder (étape 84 ; null : aucun).</summary>
+        public ShipRules Ships { get; }
         /// <summary>Pistes (étape 74 ; null : aucune).</summary>
         public TrailRules Trails { get; }
         /// <summary>Attaques de la base (étape 56 ; null : aucune).</summary>
@@ -236,6 +241,10 @@ namespace DoorToHeaven.Campaign
             else if (report.missionType == MissionType.BaseDefense && rules.BaseAttack != null)
             {
                 ReduceInvasion(state, rules, rules.BaseAttack.InvasionReduction); // étape 56 : ses troupes d'assaut sont perdues
+            }
+            if (report.shipTaken && rules.Ships != null)
+            {
+                ReduceInvasion(state, rules, rules.Ships.InvasionReduction); // étape 84 : un vaisseau de moins dans sa flotte
             }
             report.invasionReduced = Math.Max(0, before - GetSegments(state, rules));
             report.fleetDelayed = fleetReady && state.invasionCountdown == 0 && !state.campaignWon;

@@ -78,6 +78,11 @@ namespace DoorToHeaven.Maps
                     return Create(new Color(0.93f, 0.96f, 1f), 1.25f, 72f, 0.65f, new Color(0.42f, 0.45f, 0.50f), new Color(0.34f, 0.35f, 0.38f),
                         new Color(0.17f, 0.17f, 0.18f), 0.35f, new Color(0.03f, 0.035f, 0.045f), 0f,
                         new Color(0.05f, 0.06f, 0.08f), new Color(0.03f, 0.03f, 0.035f), 0.05f, 0.2f);
+                case EnvironmentChoice.Ship:
+                    // Étape 84 : lumière chaude des braseros et des cristaux sur les murs dorés, le vide autour.
+                    return Create(new Color(1f, 0.86f, 0.62f), 1.35f, 68f, 0.7f, new Color(0.46f, 0.38f, 0.28f), new Color(0.38f, 0.30f, 0.22f),
+                        new Color(0.18f, 0.14f, 0.10f), 0.35f, new Color(0.02f, 0.02f, 0.03f), 0f,
+                        new Color(0.04f, 0.04f, 0.07f), new Color(0.02f, 0.02f, 0.03f), 0.04f, 0.2f);
                 case EnvironmentChoice.Desert:
                     if (night)
                     {

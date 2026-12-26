@@ -56,6 +56,10 @@ namespace DoorToHeaven.Campaign
             {
                 return CampaignInterrogation.FormatNewsTitle(); // étape 80
             }
+            if (CampaignShips.IsNews(news))
+            {
+                return CampaignShips.FormatNewsTitle(); // étape 84
+            }
             if (CampaignAlliances.IsNews(news))
             {
                 return CampaignAlliances.FormatNewsTitle(news); // étape 83
@@ -109,6 +113,10 @@ namespace DoorToHeaven.Campaign
             if (CampaignInterrogation.IsNews(news))
             {
                 return CampaignInterrogation.FormatNewsBody(news);
+            }
+            if (CampaignShips.IsNews(news))
+            {
+                return CampaignShips.FormatNewsBody(news, state, rules);
             }
             if (CampaignAlliances.IsNews(news))
             {

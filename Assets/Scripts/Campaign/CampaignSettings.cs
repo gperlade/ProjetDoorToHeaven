@@ -390,6 +390,29 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("Vaisseaux goa'uld à aborder (étape 84)")]
+        [Tooltip("De temps en temps, un ha'tak s'arrête quelques jours et peut être abordé par sa porte.")]
+        [SerializeField] private bool shipBoarding = true;
+        [Tooltip("Premier vaisseau : entre X et Y jours après le début de la campagne.")]
+        [SerializeField] private Vector2Int firstShipDays = new Vector2Int(30, 38);
+        [Tooltip("Vaisseaux suivants : entre X et Y jours après le départ du précédent.")]
+        [SerializeField] private Vector2Int shipDays = new Vector2Int(28, 42);
+        [Tooltip("Jours pendant lesquels il reste en orbite.")]
+        [SerializeField, Range(1, 20)] private int shipStayDays = 8;
+        [Tooltip("Abordage réussi : naquadah (x) et trinium (y) pris à bord.")]
+        [SerializeField] private Vector2Int shipCargo = new Vector2Int(12, 12);
+        [Tooltip("Abordage réussi : crans retirés à l'invasion.")]
+        [SerializeField, Range(0, 6)] private int shipInvasionReduction = 1;
+
+        private ShipRules CreateShipRules()
+        {
+            return !shipBoarding ? null : new ShipRules
+            {
+                FirstMinDays = firstShipDays.x, FirstMaxDays = firstShipDays.y, MinDays = shipDays.x, MaxDays = shipDays.y,
+                StayDays = shipStayDays, Naquadah = shipCargo.x, Trinium = shipCargo.y, InvasionReduction = shipInvasionReduction
+            };
+        }
+
         [Header("Comptoir d'échange (étape 58) : vendre les surplus, acheter ce que la Terre ne vend pas")]
         [Tooltip("Le comptoir existe.")]
         [SerializeField] private bool tradePost = true;
@@ -664,7 +687,7 @@ namespace DoorToHeaven.Campaign
                     invasionSegments, invasionCountdownDays, sabotageInvasionReduction, storyEpilogue, CreateDistressRules(),
                     CreateSupportRules(supportSoldiers + difficulty.supportSoldiers), CreateBaseAttackRules(), CreateTradeRules(),
                     CreateExpeditionRules(), CreateCaptivityRules(), CreateBondRules(), CreateDecisionRules(),
-                    CreateOperationRules(), CreateTrailRules(), CreateInterrogationRules(), GetAllianceRules());
+                    CreateOperationRules(), CreateTrailRules(), CreateInterrogationRules(), GetAllianceRules(), CreateShipRules());
             }
         }
 
@@ -825,6 +848,7 @@ namespace DoorToHeaven.Campaign
             {
                 result.Insert(0, story);
             }
+            CampaignShips.AddDestinations(state, result); // étape 84
             CampaignOperations.AddDestinations(state, result); // étape 67
             CampaignCaptivity.AddDestinations(state, result); // étape 63
             if (CampaignDistress.GetDestination(state) is IGateDestination distress)

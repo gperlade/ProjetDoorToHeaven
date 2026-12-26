@@ -23,7 +23,7 @@ namespace DoorToHeaven.Maps
 
         private const int InnerWidth = 36;
         private const int InnerDepth = 31;
-        private const int Margin = 1;
+        private const int Margin = InteriorDraft.Margin;
 
         private static readonly RectInt GateRoom = new RectInt(10, 0, 16, 13);
         private static readonly RectInt ControlRoom = new RectInt(13, 13, 10, 3);
@@ -103,142 +103,74 @@ namespace DoorToHeaven.Maps
             return layout.GateCell + new Vector2Int(dx, dz) * (Console.y - Gate.y);
         }
 
-        /// <summary>Un plan en cours : coordonnées des salles converties en cases de la carte (marge, plan retourné).</summary>
+        /// <summary>Un plan en cours : les salles sont dessinées par InteriorDraft, comme celles du vaisseau goa'uld.</summary>
         private sealed class Plan
         {
             private readonly MapRandom random;
-            private readonly bool mirrored;
-            private readonly HashSet<Vector2Int> reserved = new HashSet<Vector2Int>();
-            private readonly Queue<Vector2Int> frontier = new Queue<Vector2Int>();
+            private readonly InteriorDraft draft;
 
-            public MapLayout Layout { get; }
+            public MapLayout Layout => draft.Layout;
 
             public Plan(int seed)
             {
                 random = new MapRandom(unchecked(seed * 41 + 23));
-                mirrored = random.Chance(0.5f);
-                Layout = MapLayout.CreateEmpty(Width, Depth);
-                Layout.SetSite(SiteKind.StargateBase, new RectInt(Margin, Margin, InnerWidth, InnerDepth));
-            }
-
-            private Vector2Int Cell(int x, int z) => new Vector2Int((mirrored ? InnerWidth - 1 - x : x) + Margin, z + Margin);
-
-            private Vector2Int Cell(Vector2Int cell) => Cell(cell.x, cell.y);
-
-            private CardinalDirection Side(CardinalDirection side)
-            {
-                return !mirrored ? side
-                    : side == CardinalDirection.East ? CardinalDirection.West
-                    : side == CardinalDirection.West ? CardinalDirection.East
-                    : side;
+                bool mirrored = random.Chance(0.5f);
+                MapLayout layout = MapLayout.CreateEmpty(Width, Depth);
+                layout.SetSite(SiteKind.StargateBase, new RectInt(Margin, Margin, InnerWidth, InnerDepth));
+                draft = new InteriorDraft(layout, random, InnerWidth, mirrored, StructureStyle.Metal, WallHeight);
             }
 
             public void BuildRooms()
             {
-                AddRoom(MainCorridor, false);
+                draft.AddRoom(MainCorridor, false);
                 foreach (RectInt corridor in SideCorridors)
                 {
-                    AddRoom(corridor, false);
+                    draft.AddRoom(corridor, false);
                 }
                 foreach (RectInt room in SideRooms)
                 {
-                    AddRoom(room, true);
+                    draft.AddRoom(room, true);
                 }
-                AddRoom(GateRoom, true);
+                draft.AddRoom(GateRoom, true);
                 foreach (RectInt airlock in Airlocks)
                 {
-                    AddRoom(airlock, true);
+                    draft.AddRoom(airlock, true);
                 }
-                int control = AddRoom(ControlRoom, true);
-                AddRoom(GeneratorRoom, true);
-                BuildOuterWall();
+                int control = draft.AddRoom(ControlRoom, true);
+                draft.AddRoom(GeneratorRoom, true);
+                draft.WallAround(new RectInt(0, 0, InnerWidth, InnerDepth), 0); // le tour de la base : la roche commence derrière
 
                 for (int x = ControlRoom.xMin; x < ControlRoom.xMax; x++)
                 {
-                    SetEdge(x, ControlRoom.yMin, CardinalDirection.South, EdgeKind.Window, control); // vitre sur la salle de la porte
+                    draft.SetEdge(x, ControlRoom.yMin, CardinalDirection.South, EdgeKind.Window, control); // vitre sur la salle de la porte
                 }
                 foreach ((int x, int z, CardinalDirection side) in Doors)
                 {
-                    SetEdge(x, z, side, EdgeKind.Door, Layout.GetStructureAt(Cell(x, z).x, Cell(x, z).y));
-                    reserved.Add(Cell(x, z)); // rien devant une porte
-                    (int dx, int dz) = MapLayout.GetOffset(side);
-                    reserved.Add(Cell(x + dx, z + dz));
+                    draft.AddPassage(x, z, side, EdgeKind.Door);
                 }
-            }
-
-            /// <summary>Une salle (murs autour) ou un couloir (sol seulement : ses murs sont ceux des salles voisines).</summary>
-            private int AddRoom(RectInt area, bool hasWalls)
-            {
-                Vector2Int first = Cell(area.xMin, area.yMin), last = Cell(area.xMax - 1, area.yMax - 1);
-                int index = Layout.AddStructure(new MapStructure
-                {
-                    Area = new RectInt(Math.Min(first.x, last.x), first.y, area.width, area.height),
-                    Style = StructureStyle.Metal,
-                    Roof = RoofKind.None, // vue de dessus, comme une maquette : on doit voir les soldats dans les salles
-                    WallHeight = WallHeight
-                });
-                if (hasWalls)
-                {
-                    WallAround(area, index);
-                }
-                return index;
-            }
-
-            private void WallAround(RectInt area, int structure)
-            {
-                for (int x = area.xMin; x < area.xMax; x++)
-                {
-                    SetEdge(x, area.yMin, CardinalDirection.South, EdgeKind.Wall, structure);
-                    SetEdge(x, area.yMax - 1, CardinalDirection.North, EdgeKind.Wall, structure);
-                }
-                for (int z = area.yMin; z < area.yMax; z++)
-                {
-                    SetEdge(area.xMin, z, CardinalDirection.West, EdgeKind.Wall, structure);
-                    SetEdge(area.xMax - 1, z, CardinalDirection.East, EdgeKind.Wall, structure);
-                }
-            }
-
-            /// <summary>Le tour de la base : la roche commence derrière.</summary>
-            private void BuildOuterWall()
-            {
-                for (int x = 0; x < InnerWidth; x++)
-                {
-                    SetEdge(x, 0, CardinalDirection.South, EdgeKind.Wall, 0);
-                    SetEdge(x, InnerDepth - 1, CardinalDirection.North, EdgeKind.Wall, 0);
-                }
-                for (int z = 0; z < InnerDepth; z++)
-                {
-                    SetEdge(0, z, CardinalDirection.West, EdgeKind.Wall, 0);
-                    SetEdge(InnerWidth - 1, z, CardinalDirection.East, EdgeKind.Wall, 0);
-                }
-            }
-
-            private void SetEdge(int x, int z, CardinalDirection side, EdgeKind kind, int structure)
-            {
-                Vector2Int cell = Cell(x, z);
-                Layout.SetEdge(cell.x, cell.y, Side(side), kind, StructureStyle.Metal, structure);
             }
 
             public void PlaceGate()
             {
-                Vector2Int gate = Cell(Gate);
+                Vector2Int gate = draft.Cell(Gate);
                 Layout.SetGate(gate.x, gate.y, CardinalDirection.North);
-                foreach (Vector2Int cell in CellsOf(ArrivalArea))
+                draft.ReachStart = GetArrivalCell(Layout);
+                foreach (Vector2Int cell in draft.CellsOf(ArrivalArea))
                 {
-                    reserved.Add(cell);
+                    draft.Reserved.Add(cell);
                     if (cell.y > gate.y + 1 && cell.y <= gate.y + ArrivalDistance + 1)
                     {
                         Layout.AddDeploymentCell(cell.x, cell.y); // « zone d'arrivée » du plan, comme sur les autres cartes
                     }
                 }
-                reserved.Add(Cell(Console));
-                Vector2Int generator = Cell(Generator);
+                draft.Reserved.Add(draft.Cell(Console));
+                Vector2Int generator = draft.Cell(Generator);
                 Layout.SetObjective(generator.x, generator.y, MapLayout.DeviceSymbol, 0);
                 for (int dz = -1; dz <= 1; dz++)
                 {
                     for (int dx = -1; dx <= 1; dx++)
                     {
-                        reserved.Add(generator + new Vector2Int(dx, dz)); // on tourne autour du générateur
+                        draft.Reserved.Add(generator + new Vector2Int(dx, dz)); // on tourne autour du générateur
                     }
                 }
             }
@@ -249,135 +181,60 @@ namespace DoorToHeaven.Maps
                 var starts = new List<Vector2Int>();
                 for (int i = 0; i < soldierCount; i++)
                 {
-                    Vector2Int cell = Cell(SoldierCells[i]);
+                    Vector2Int cell = draft.Cell(SoldierCells[i]);
                     Layout.AddSoldierStart(i + 1, cell.x, cell.y);
                     starts.Add(cell);
                 }
                 foreach (Vector2Int guard in GuardCells)
                 {
-                    Layout.AddGuardStart(Cell(guard));
+                    Layout.AddGuardStart(draft.Cell(guard));
                 }
-                reserved.UnionWith(starts);
-                reserved.UnionWith(Layout.GuardStarts);
+                draft.Reserved.UnionWith(starts);
+                draft.Reserved.UnionWith(Layout.GuardStarts);
 
-                var zone = new List<Vector2Int>(CellsOf(MainCorridor));
-                zone.AddRange(CellsOf(ControlRoom));
+                var zone = new List<Vector2Int>(draft.CellsOf(MainCorridor));
+                zone.AddRange(draft.CellsOf(ControlRoom));
                 foreach (RectInt airlock in Airlocks)
                 {
-                    zone.AddRange(CellsOf(airlock));
+                    zone.AddRange(draft.CellsOf(airlock));
                 }
                 Layout.SetDefense(zone, starts);
             }
 
-            private List<Vector2Int> CellsOf(RectInt area)
-            {
-                var cells = new List<Vector2Int>(area.width * area.height);
-                for (int z = area.yMin; z < area.yMax; z++)
-                {
-                    for (int x = area.xMin; x < area.xMax; x++)
-                    {
-                        cells.Add(Cell(x, z));
-                    }
-                }
-                return cells;
-            }
-
-            // ------------------------------------------------------------------
-            // Couvertures
-            // ------------------------------------------------------------------
-
-            /// <summary>Colonnes toujours à la même place, puis caisses, fûts et barricades tirés d'après la graine.</summary>
+            /// <summary>Couvertures : colonnes toujours à la même place, puis caisses, fûts et barricades tirés d'après la graine.</summary>
             public void Furnish()
             {
                 foreach (int x in new[] { 13, 22 })
                 {
-                    TryPlace(Cell(x, 22), MapLayout.ColumnSymbol);
-                    TryPlace(Cell(x, 28), MapLayout.ColumnSymbol);
-                    TryPlace(Cell(x, 10), MapLayout.ColumnSymbol);
+                    draft.TryPlace(draft.Cell(x, 22), MapLayout.ColumnSymbol);
+                    draft.TryPlace(draft.Cell(x, 28), MapLayout.ColumnSymbol);
+                    draft.TryPlace(draft.Cell(x, 10), MapLayout.ColumnSymbol);
                 }
-                Scatter(GateRoom, 7);
-                Scatter(GeneratorRoom, 8);
-                Scatter(MainCorridor, 5);
-                Scatter(ControlRoom, 2);
+                draft.Scatter(GateRoom, 7);
+                draft.Scatter(GeneratorRoom, 8);
+                draft.Scatter(MainCorridor, 5);
+                draft.Scatter(ControlRoom, 2);
                 foreach (RectInt corridor in SideCorridors)
                 {
-                    Scatter(corridor, 2);
+                    draft.Scatter(corridor, 2);
                 }
                 foreach (RectInt room in SideRooms)
                 {
-                    Scatter(room, 4);
+                    draft.Scatter(room, 4);
                 }
                 // Barricades de sacs de sable en travers du couloir : le passage du milieu reste libre.
                 foreach (int x in new[] { 12, 22 })
                 {
                     foreach (int z in new[] { MainCorridor.yMin, MainCorridor.yMax - 1 })
                     {
-                        Vector2Int cell = Cell(x, z);
-                        if (!reserved.Contains(cell) || random.Chance(0.5f))
+                        Vector2Int cell = draft.Cell(x, z);
+                        if (!draft.Reserved.Contains(cell) || random.Chance(0.5f))
                         {
-                            Layout.SetEdge(cell.x, cell.y, Side(CardinalDirection.East), EdgeKind.LowWall, StructureStyle.Sandbags, -1, true);
+                            Layout.SetEdge(cell.x, cell.y, draft.Side(CardinalDirection.East), EdgeKind.LowWall, StructureStyle.Sandbags, -1, true);
                         }
                     }
                 }
             }
-
-            private void Scatter(RectInt area, int count)
-            {
-                List<Vector2Int> cells = CellsOf(area);
-                for (int attempt = 0; attempt < 60 && count > 0; attempt++)
-                {
-                    Vector2Int cell = cells[random.Next(0, cells.Count)];
-                    if (TryPlace(cell, random.Chance(0.75f) ? MapLayout.CrateSymbol : MapLayout.BarrelSymbol))
-                    {
-                        count--;
-                    }
-                }
-            }
-
-            /// <summary>Pose un objet si la case est libre et si toutes les autres cases restent accessibles.</summary>
-            private bool TryPlace(Vector2Int cell, char symbol)
-            {
-                if (reserved.Contains(cell) || Layout.GetObject(cell.x, cell.y) != MapLayout.EmptySymbol || Layout.IsGateFootprint(cell.x, cell.y))
-                {
-                    return false;
-                }
-                int before = CountReachable();
-                Layout.SetObject(cell.x, cell.y, symbol);
-                if (CountReachable() == before - 1)
-                {
-                    return true;
-                }
-                Layout.SetObject(cell.x, cell.y, MapLayout.EmptySymbol);
-                return false;
-            }
-
-            /// <summary>Cases où l'on peut aller depuis l'arrivée des ennemis (les portes s'ouvrent).</summary>
-            private int CountReachable()
-            {
-                var seen = new HashSet<Vector2Int>();
-                Vector2Int start = GetArrivalCell(Layout);
-                frontier.Clear();
-                frontier.Enqueue(start);
-                seen.Add(start);
-                while (frontier.Count > 0)
-                {
-                    Vector2Int current = frontier.Dequeue();
-                    foreach (CardinalDirection side in Sides)
-                    {
-                        (int dx, int dz) = MapLayout.GetOffset(side);
-                        var next = new Vector2Int(current.x + dx, current.y + dz);
-                        if (Layout.IsInside(next.x, next.y) && Layout.GetObject(next.x, next.y) == MapLayout.EmptySymbol
-                            && !Layout.IsGateFootprint(next.x, next.y) && !Layout.IsEdgeBlocking(current.x, current.y, dx, dz) && seen.Add(next))
-                        {
-                            frontier.Enqueue(next);
-                        }
-                    }
-                }
-                return seen.Count;
-            }
-
-            private static readonly CardinalDirection[] Sides =
-                { CardinalDirection.North, CardinalDirection.East, CardinalDirection.South, CardinalDirection.West };
         }
     }
 }

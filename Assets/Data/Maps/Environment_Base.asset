@@ -94,3 +94,5 @@ MonoBehaviour:
     trim: {fileID: 2100000, guid: 4f4fe550d908331439f3ff57dcbf7091, type: 2}
   pathLayer: {fileID: 0}
   pathTop: {fileID: 0}
+  linkedEnvironments:
+  - {fileID: 11400000, guid: e507d97d56d2a1ba3b76cb02695d4867, type: 2}

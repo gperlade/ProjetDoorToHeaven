@@ -118,6 +118,11 @@ namespace DoorToHeaven.Campaign
             {
                 buffs.Capture(saved.buffs);
             }
+            if (unit.TryGetComponent(out UnitCloak cloak))
+            {
+                saved.cloaked = cloak.IsUp;
+                saved.cloakJammed = cloak.IsJammed;
+            }
         }
 
         /// <summary>
@@ -186,6 +191,10 @@ namespace DoorToHeaven.Campaign
                 skills.RestoreState(saved.skillTurns, saved.skillUses);
             }
             EnemySkills.Restore(unit, saved.enemySkills);
+            if (unit.TryGetComponent(out UnitCloak cloak))
+            {
+                cloak.RestoreState(saved.cloaked, saved.cloakJammed);
+            }
             if (unit.TryGetComponent(out UnitVisibility visibility))
             {
                 visibility.SetVisible(saved.visible);

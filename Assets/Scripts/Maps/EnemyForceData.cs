@@ -46,6 +46,23 @@ namespace DoorToHeaven.Maps
 
         public InfestationSettings Infestation => infestation;
 
+        [Header("Ashrak (étape 89) : assassin invisible qui suit l'équipe pendant la campagne")]
+        [SerializeField] private EnemyTypeData ashrak;
+
+        public EnemyTypeData Ashrak => ashrak;
+
+        /// <summary>Outils d'éditeur.</summary>
+        public void SetAshrak(EnemyTypeData type)
+        {
+            ashrak = type;
+        }
+
+        /// <summary>Fiche d'un ennemi que la scène de mission ne connaît pas elle-même : Réplicateur ou Ashrak (null : inconnu).</summary>
+        public EnemyTypeData FindSpecial(string key)
+        {
+            return ashrak != null && ashrak.Key == key ? ashrak : infestation.Find(key);
+        }
+
         public IReadOnlyList<Group> Groups => groups;
 
         /// <summary>Réglages appliqués par les outils d'éditeur.</summary>

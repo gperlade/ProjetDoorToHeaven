@@ -62,6 +62,8 @@ namespace DoorToHeaven.Units
         [SerializeField] private bool swarm;
         [Tooltip("Corps provisoire fait de blocs de métal, à la place du modèle humanoïde (étape 85).")]
         [SerializeField] private bool blockBody;
+        [Tooltip("Porte un camouflage (Ashrak, étape 89) : invisible à plus de quelques cases, il traque un soldat et frappe au contact.")]
+        [SerializeField] private bool cloaked;
         [Tooltip("Bonus de précision donné aux autres ennemis proches (officier). 0 : aucun.")]
         [SerializeField, Range(0, 50)] private int auraAimBonus;
         [Tooltip("Distance de ce bonus, en cases (diagonales comprises).")]
@@ -108,6 +110,8 @@ namespace DoorToHeaven.Units
         /// <summary>Ennemi fragile et nombreux : un tir qui le détruit est gratuit.</summary>
         public bool IsSwarm => swarm;
         public bool HasBlockBody => blockBody;
+        /// <summary>Invisible, sauf de près ou quand il vient de frapper (UnitCloak).</summary>
+        public bool IsCloaked => cloaked;
         public int AuraAimBonus => auraAimBonus;
         public int AuraRadius => auraRadius;
         public int EnergyShield => energyShield;
@@ -189,6 +193,12 @@ namespace DoorToHeaven.Units
             immuneToEnergy = energyImmune;
             swarm = swarmUnit;
             blockBody = blocks;
+        }
+
+        /// <summary>Camouflage (étape 89) : outils d'éditeur, tests.</summary>
+        public void SetCloaked(bool hasCloak)
+        {
+            cloaked = hasCloak;
         }
 
         /// <summary>Compétences du type (outils d'éditeur, tests).</summary>

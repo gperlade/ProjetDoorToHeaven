@@ -57,6 +57,8 @@ namespace DoorToHeaven.Maps
         [SerializeField] private OffCampaignMission offCampaignMission = OffCampaignMission.Random;
         [Tooltip("Niveau de menace (1 : début de campagne, 8 : fin) : il choisit les ennemis. 0 : au hasard.")]
         [SerializeField, Range(0, EnemyForceRules.MaxLevel)] private int offCampaignThreat = EnemyForceRules.MinLevel;
+        [Tooltip("Un Ashrak suit l'équipe (étape 89) ; jamais en défense, à bord d'un vaisseau ou chez les Réplicateurs.")]
+        [SerializeField] private bool offCampaignAshrak;
 
         [Header("Décor commun")]
         [SerializeField] private GameObject stargatePrefab;
@@ -282,6 +284,7 @@ namespace DoorToHeaven.Maps
             {
                 enemy.SetActive(true);
             }
+            PrepareAshrak();
             CreateLeaderObjective();
             CreateReserves(staging.transform, squadSize);
             PrepareGlider();
@@ -292,7 +295,7 @@ namespace DoorToHeaven.Maps
 
             Debug.Log(LogPrefix + (UsesTestMap ? $"Carte de test « {(testMap != null ? testMap.name : "?")} »"
                 : $"Carte générée (graine {Seed}, {MissionTypeRules.GetName(Plan.type)}, {DescribeEnvironment()}, site : {SiteKindNames.Get(Layout.Site)}, menace {EnemyForceRules.ClampLevel(Plan.threatLevel)}"
-                    + (Plan.infested ? $", Réplicateurs, essaim {Plan.swarm}" : string.Empty) + ")")
+                    + (Plan.infested ? $", Réplicateurs, essaim {Plan.swarm}" : string.Empty) + (Plan.ashrak ? ", Ashrak" : string.Empty) + ")")
                 + $" : {Layout.Width} × {Layout.Depth} cases, {soldiers.Count} soldats, {Layout.EnemyStarts.Count} ennemis.", this);
         }
 
@@ -340,6 +343,16 @@ namespace DoorToHeaven.Maps
             if (squadRoot != null && squadRoot.GetComponent<UnitSelectionController>() != null)
             {
                 GetOrAdd<SidearmController>(squadRoot.gameObject);
+            }
+        }
+
+        /// <summary>Étape 89 : l'Ashrak connaît sa cible, un soldat de l'équipe (à défaut, il prendra le plus proche).</summary>
+        private void PrepareAshrak()
+        {
+            UnitCloak ashrak = Plan.ashrak && enemiesRoot != null ? enemiesRoot.GetComponentInChildren<UnitCloak>(true) : null;
+            if (ashrak != null && campaign != null)
+            {
+                ashrak.SetPrey(campaign.FindUnit(Plan.ashrakTargetId));
             }
         }
 
@@ -487,6 +500,10 @@ namespace DoorToHeaven.Maps
                         {
                             InfestationRules.Apply(settings, seed, Plan.threatLevel, Plan.swarm); // étape 85
                         }
+                        else if (Plan.ashrak)
+                        {
+                            AshrakSpawn.Apply(settings); // étape 89
+                        }
                         if (SiteOverrideForTests.HasValue)
                         {
                             settings.Site = SiteOverrideForTests.Value;
@@ -541,6 +558,7 @@ namespace DoorToHeaven.Maps
             offCampaignPlan.threatLevel = offCampaignThreat > 0
                 ? offCampaignThreat
                 : new MapRandom(unchecked(seed * 23 + 11)).Next(EnemyForceRules.MinLevel, EnemyForceRules.MaxLevel + 1);
+            offCampaignPlan.ashrak = offCampaignAshrak && CampaignAshrak.CanCome(offCampaignPlan);
             offCampaignPlan.securityPost = type == MissionType.BaseDefense; // étape 72 : l'iris peut être essayé sans campagne
             return offCampaignPlan;
         }
@@ -962,7 +980,8 @@ namespace DoorToHeaven.Maps
             string letter = char.ToUpperInvariant(start.Letter).ToString();
             GameObject enemy = Spawn(prefab, staging, enemiesRoot, "Enemy_" + letter, start.X, start.Z);
             enemy.GetComponent<Unit>().Configure(entry.type.IsUnique ? entry.type.DisplayName : entry.type.DisplayName + " " + letter, enemyColor, gridManager, UnitTeam.Enemy);
-            enemy.GetComponent<UnitEnemyType>().Configure(entry.type, Plan.enemyAimBonus, Plan.enemyHealthBonus);
+            enemy.GetComponent<UnitEnemyType>().Configure(entry.type, Plan.enemyAimBonus,
+                Plan.enemyHealthBonus + (entry.type.IsCloaked ? AshrakSpawn.GetHealthBonus(Plan.threatLevel) : 0));
             GetOrAdd<EnemyGroupMember>(enemy).Configure(group, behavior, new GridPosition(start.X, start.Z));
             return enemy;
         }
@@ -1116,9 +1135,9 @@ namespace DoorToHeaven.Maps
                     return entry;
                 }
             }
-            // Étape 85 : les Réplicateurs viennent d'EnemyForces, une scène construite avant eux les connaît donc aussi.
-            EnemyTypeData machine = enemyForces != null ? enemyForces.Infestation.Find(key) : null;
-            return machine != null ? new EnemyTypeEntry { type = machine } : null;
+            // Réplicateurs (étape 85) et Ashrak (étape 89) viennent d'EnemyForces : une scène construite avant eux les connaît donc aussi.
+            EnemyTypeData special = enemyForces != null ? enemyForces.FindSpecial(key) : null;
+            return special != null ? new EnemyTypeEntry { type = special } : null;
         }
 
         /// <summary>Crée un personnage désactivé (pas encore démarré) à sa position de départ, sous son objet parent.</summary>

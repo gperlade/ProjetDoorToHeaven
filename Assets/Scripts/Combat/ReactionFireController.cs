@@ -186,6 +186,10 @@ namespace DoorToHeaven.Combat
         {
             TacticalGrid grid = gridManager.Grid;
             triggeredWatchers.Clear();
+            if (UnitCloak.IsCloaked(target) && (vision == null || !vision.IsCloakPierced(cell)))
+            {
+                return false; // étape 89 : personne ne voit passer un Ashrak camouflé, sauf de près
+            }
             for (int i = 0; i < watchers.Count; i++)
             {
                 UnitOverwatch overwatch = watchers[i];

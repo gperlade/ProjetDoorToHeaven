@@ -54,6 +54,10 @@ namespace DoorToHeaven.Campaign
         public bool infested;
         public int swarm;
 
+        // Étape 89 : un Ashrak suit l'équipe, et le soldat qu'il vient tuer (CampaignAshrak.PreparePlan).
+        public bool ashrak;
+        public int ashrakTargetId;
+
         // Étape 52 : effets de la difficulté de la campagne sur les ennemis (0 : aucun).
         public int enemyAimBonus;
         public int enemyHealthBonus;

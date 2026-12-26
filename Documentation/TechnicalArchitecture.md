@@ -1300,6 +1300,17 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`SupportRules.EmergencyBudget`** : la nouvelle « Renfort du commandement » enregistre « grade|somme » dans `detail` ; l'ancien format (« grade » seul) est toujours lu.
 - **Tests** : `RespiteTests` (EditMode).
 
+### Étape 89 : l'Ashrak
+
+- **`Combat/UnitCloak`** (et `CloakState`, logique pure) : camouflage allumé, tombé ou déréglé, et cible choisie (`Prey`). Ajouté par `UnitEnemyType.Apply` quand la fiche a `IsCloaked`. `UnitCloak.IsHidden` est le test à utiliser avant de montrer ou de viser un ennemi.
+- **Qui le voit** : `SquadVision.Refresh` ajoute la règle des 4 cases (`IsCloakPierced`) à la vue ordinaire ; `TargetFinder` écarte les ennemis cachés ; `ReactionFireController` ignore un ennemi camouflé tant que personne ne le devine sur la case atteinte.
+- **`EnemyAwareness`** : son groupe est un « chasseur » (`IsHunter`). Il ne donne jamais l'alerte et ne compte pas parmi les derniers ennemis ; il entre en chasse à la phase ennemie qui suit la première alerte (`EnemyCalls.Hunter`).
+- **`AI/EnemyTurnController.Hunter`** : son tour (`PlayHunter`), à part de celui des autres ennemis de corps à corps. `HunterRules.ChooseStalkCell` choisit la case d'attente, hors de la zone où on le devine quand c'est possible.
+- **`Maps/AshrakSpawn`** : un groupe de plus, en dernier, pour que les autres ennemis gardent leur place. La fiche vient d'`EnemyForces` (`FindSpecial`) : la scène de mission n'a pas besoin d'être reconstruite.
+- **`Campaign/CampaignAshrak`** (logique pure) : `AshrakHunt` est sauvegardé dans `CampaignState.ashrak`. `PreparePlan` est appelé au départ par `SquadPreparationHud`, après le plan de la sonde, qui ne peut donc pas le révéler. `CampaignMissionBridge.CollectAshrak` remplit `MissionReport.ashrak`.
+- **Sauvegarde en mission** : `UnitSnapshot.cloaked` et `cloakJammed`. La cible vient du plan (`ashrakTargetId`).
+- **Tests** : `AshrakTests` (EditMode), `AshrakPlayModeTests` (mode Play).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

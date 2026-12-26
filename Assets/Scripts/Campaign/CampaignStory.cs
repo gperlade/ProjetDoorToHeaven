@@ -49,7 +49,9 @@ namespace DoorToHeaven.Campaign
         ShipSighted = 21,
         /// <summary>Réplicateurs (étape 85) : un monde est envahi (detail : son adresse), puis abandonné (chapter : taille de l'essaim).</summary>
         ReplicatorsFound = 22,
-        ReplicatorsSpread = 23
+        ReplicatorsSpread = 23,
+        /// <summary>Un Ashrak est lancé à nos trousses (étape 89 ; chapter : ceux déjà vaincus).</summary>
+        AshrakHunt = 24
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -81,8 +83,9 @@ namespace DoorToHeaven.Campaign
             CaptivityRules captivity = null, BondRules bonds = null,
             DecisionRules decisions = null, OperationRules operations = null, TrailRules trails = null,
             InterrogationRules interrogation = null, AllianceRules alliances = null, ShipRules ships = null, ReplicatorRules replicators = null,
-            RespiteRules respite = null)
+            RespiteRules respite = null, AshrakRules ashrak = null)
         {
+            Ashrak = ashrak;
             Respite = respite;
             Replicators = replicators;
             Ships = ships;
@@ -145,6 +148,8 @@ namespace DoorToHeaven.Campaign
         public ReplicatorRules Replicators { get; }
         /// <summary>Répit après un désastre (étape 88 ; null : jamais).</summary>
         public RespiteRules Respite { get; }
+        /// <summary>Traque de l'Ashrak (étape 89 ; null : jamais).</summary>
+        public AshrakRules Ashrak { get; }
         /// <summary>Pistes (étape 74 ; null : aucune).</summary>
         public TrailRules Trails { get; }
         /// <summary>Attaques de la base (étape 56 ; null : aucune).</summary>

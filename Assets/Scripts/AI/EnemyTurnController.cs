@@ -223,6 +223,17 @@ namespace DoorToHeaven.AI
                 ((calls & EnemyCalls.Radio) != 0 ? RadioAlertAnnounced : SwarmAlertAnnounced)?.Invoke();
                 yield return GameSpeedRules.WaitAfterAnnouncement(behavior.DelayAfterAnnouncement);
             }
+            if ((calls & EnemyCalls.Hunter) != 0)
+            {
+                foreach (Unit enemy in awareness.Enemies)
+                {
+                    if (enemy != null && enemy.TryGetComponent(out UnitCloak _))
+                    {
+                        HunterAnnounced?.Invoke(enemy); // étape 89
+                    }
+                }
+                yield return GameSpeedRules.WaitAfterAnnouncement(behavior.DelayAfterAnnouncement);
+            }
             // Étape 43 : anneaux de transport (avertissement ou arrivée d'une vague).
             if (reinforcements != null)
             {
@@ -337,6 +348,11 @@ namespace DoorToHeaven.AI
                 {
                     yield break;
                 }
+            }
+            if (grid != null && enemy.TryGetComponent(out UnitCloak cloak) && enemy.TryGetComponent(out UnitActionPoints hunterPoints))
+            {
+                yield return PlayHunter(grid, enemy, cloak, hunterPoints, movement); // Ashrak (étape 89)
+                yield break;
             }
             if (grid != null && type != null && type.IsMeleeOnly && type.HasMelee && enemy.TryGetComponent(out UnitActionPoints meleePoints))
             {

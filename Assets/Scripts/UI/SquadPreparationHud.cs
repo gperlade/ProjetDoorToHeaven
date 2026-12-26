@@ -227,6 +227,7 @@ namespace DoorToHeaven.UI
             // La mission vue par la sonde (étape 51), ou une nouvelle carte (étape 40).
             MissionPlan plan = CampaignProbe.TakePlan(state, designation) ?? MissionPlanner.CreateCampaignPlan(state, settings, destination);
             CampaignAlliances.PreparePlan(state, settings.StoryRules, plan); // étape 83 : une sonde a pu partir avant que nos alliés soient prêts
+            CampaignAshrak.PreparePlan(state, settings.StoryRules, squad, plan); // étape 89 : décidé au départ, une sonde ne le voit pas
             CampaignSession.BeginMission(squad, designation, scene, plan);
             if (!CampaignSession.Checkpoint(SaveTrigger.MissionStart, settings, designation))
             {

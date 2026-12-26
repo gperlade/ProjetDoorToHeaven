@@ -80,6 +80,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.MeleeAnnounced += OnMeleeAnnounced;
                 enemyTurn.RadioAlertAnnounced += OnRadioAlertAnnounced;
                 enemyTurn.SwarmAlertAnnounced += OnSwarmAlertAnnounced;
+                enemyTurn.HunterAnnounced += OnHunterAnnounced;
                 enemyTurn.StanceAnnounced += OnStanceAnnounced;
                 enemyTurn.ObjectiveStrikeAnnounced += OnObjectiveStrikeAnnounced;
             }
@@ -125,6 +126,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.MeleeAnnounced -= OnMeleeAnnounced;
                 enemyTurn.RadioAlertAnnounced -= OnRadioAlertAnnounced;
                 enemyTurn.SwarmAlertAnnounced -= OnSwarmAlertAnnounced;
+                enemyTurn.HunterAnnounced -= OnHunterAnnounced;
                 enemyTurn.StanceAnnounced -= OnStanceAnnounced;
                 enemyTurn.ObjectiveStrikeAnnounced -= OnObjectiveStrikeAnnounced;
             }
@@ -188,6 +190,17 @@ namespace DoorToHeaven.UI
             {
                 Show(FormatMelee(attacker.DisplayName, target.DisplayName, attackName));
             }
+        }
+
+        /// <summary>Texte de l'entrée en chasse de l'Ashrak (étape 89) : « UN ASHRAK EST ICI, INVISIBLE — il vient pour Bravo ».</summary>
+        public static string FormatHunter(string preyName)
+        {
+            return "UN ASHRAK EST ICI, INVISIBLE" + (string.IsNullOrEmpty(preyName) ? string.Empty : $" — il vient pour {preyName}");
+        }
+
+        private void OnHunterAnnounced(Unit hunter)
+        {
+            Show(FormatHunter(hunter.TryGetComponent(out UnitCloak cloak) && cloak.Prey != null ? cloak.Prey.DisplayName : string.Empty));
         }
 
         /// <summary>Texte d'un coup sur l'objectif défendu (étape 49) : « Guerrier jaffa A frappe le générateur (−3) ».</summary>

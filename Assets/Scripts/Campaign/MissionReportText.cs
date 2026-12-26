@@ -169,6 +169,11 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append('\n').Append(replicators);
             }
+            string ashrak = CampaignAshrak.FormatReport(report); // étape 89
+            if (ashrak.Length > 0)
+            {
+                builder.Append('\n').Append(ashrak);
+            }
             string captive = CampaignCaptivity.FormatReport(state, report); // étape 63
             if (captive.Length > 0)
             {

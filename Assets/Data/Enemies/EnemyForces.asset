@@ -177,3 +177,4 @@ MonoBehaviour:
   infestation:
     replicator: {fileID: 11400000, guid: 57f1bc410d3476a1f176ea219b5a27fe, type: 2}
     mother: {fileID: 11400000, guid: 5e581cde8e74c7f1634bb4d8af44daa8, type: 2}
+  ashrak: {fileID: 11400000, guid: b3632bf5cc0faa643349db29c41909db, type: 2}

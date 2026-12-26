@@ -136,7 +136,7 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>Personnage joué par ce soldat ; null s'il n'est pas dans l'équipe.</summary>
-        private Unit FindUnit(int soldierId)
+        internal Unit FindUnit(int soldierId)
         {
             foreach (KeyValuePair<Unit, int> pair in soldierIds)
             {
@@ -385,6 +385,19 @@ namespace DoorToHeaven.Campaign
             }
         }
 
+        /// <summary>Étape 89 : ce que l'Ashrak est devenu. Capturé, il doit encore arriver à la base.</summary>
+        private void CollectAshrak(MissionReport report)
+        {
+            UnitCloak ashrak = FindAnyObjectByType<UnitCloak>(FindObjectsInactive.Include);
+            if (ashrak == null)
+            {
+                return;
+            }
+            bool captured = report.capturedEnemies.Exists(prisoner => prisoner.typeKey == AshrakSpawn.Key);
+            bool killed = !ashrak.Unit.IsDetained && ashrak.TryGetComponent(out Health health) && health.IsDead;
+            report.ashrak = captured ? AshrakOutcome.Captured : killed ? AshrakOutcome.Killed : AshrakOutcome.Escaped;
+        }
+
         /// <summary>Retour à la base (bouton de l'écran de fin de mission).</summary>
         public void ReturnToBase()
         {
@@ -430,6 +443,7 @@ namespace DoorToHeaven.Campaign
             CollectCaches(report);
             CollectCapturedEnemies(report);
             CollectAllies(report);
+            CollectAshrak(report);
             Dictionary<Unit, int> kills = CountKills();
             foreach (KeyValuePair<Unit, int> pair in soldierIds)
             {

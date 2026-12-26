@@ -56,14 +56,14 @@ namespace DoorToHeaven.Combat
             for (int i = 0; i < candidates.Count; i++)
             {
                 Unit candidate = candidates[i];
-                if (IsInPlay(candidate) && CanSeeFrom(grid, observerCell, candidate.GridPosition, rangeInCells, sightBlockingLayers))
+                if (IsInPlay(candidate) && !UnitCloak.IsHidden(candidate) && CanSeeFrom(grid, observerCell, candidate.GridPosition, rangeInCells, sightBlockingLayers))
                 {
                     results.Add(candidate);
                 }
             }
         }
 
-        /// <summary>Remplit results (vidée d'abord) avec les candidats en jeu que l'observateur voit.</summary>
+        /// <summary>Remplit results (vidée d'abord) avec les candidats en jeu que l'observateur voit (jamais un ennemi camouflé, étape 89).</summary>
         public static void FindVisibleTargets(TacticalGrid grid, Unit observer, IReadOnlyList<Unit> candidates,
             float rangeInCells, LayerMask sightBlockingLayers, List<Unit> results)
         {
@@ -71,7 +71,7 @@ namespace DoorToHeaven.Combat
             for (int i = 0; i < candidates.Count; i++)
             {
                 Unit candidate = candidates[i];
-                if (IsInPlay(candidate) && CanSee(grid, observer, candidate, rangeInCells, sightBlockingLayers))
+                if (IsInPlay(candidate) && !UnitCloak.IsHidden(candidate) && CanSee(grid, observer, candidate, rangeInCells, sightBlockingLayers))
                 {
                     results.Add(candidate);
                 }

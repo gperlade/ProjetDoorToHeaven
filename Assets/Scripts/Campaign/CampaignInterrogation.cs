@@ -31,7 +31,7 @@ namespace DoorToHeaven.Campaign
     [Serializable]
     public sealed class InterrogationProfile
     {
-        [Tooltip("Type d'ennemi : jaffa, zat, officier, elite, unas, goauld.")]
+        [Tooltip("Type d'ennemi : jaffa, zat, officier, elite, unas, goauld, ashrak.")]
         public string typeKey = "jaffa";
         [Tooltip("Durée de l'interrogatoire, en jours.")]
         [Min(1)] public int days = 3;
@@ -105,7 +105,14 @@ namespace DoorToHeaven.Campaign
                     Outcome(30, "Il a cru acheter sa liberté avec son trésor. Nous avons gardé le trésor, et le prisonnier.",
                         new DecisionEffects { naquadah = 15, trinium = 8, confidence = 3 }),
                     Outcome(20, "Il a trahi un rival : deux de ses mondes, et le chantier où il construisait ses vaisseaux.",
-                        new DecisionEffects { invasion = -1, addresses = 2, confidence = 3 }))
+                        new DecisionEffects { invasion = -1, addresses = 2, confidence = 3 })),
+                Profile("ashrak", 8,
+                    Outcome(45, "Il n'a pas de maître, seulement des clients. Pour rester en vie, il a donné la liste des prochains, et ce qu'ils préparent.",
+                        new DecisionEffects { invasion = -2, confidence = 3 }),
+                    Outcome(30, "Il a échangé ses caches contre une cellule avec une fenêtre. Trois mondes, trois réserves, aucune surveillée.",
+                        new DecisionEffects { naquadah = 12, trinium = 10, addresses = 1 }),
+                    Outcome(25, "Il a montré à nos équipes, une fois, comment il entre dans une pièce gardée. Personne ici ne dormira plus de la même façon.",
+                        new DecisionEffects { experience = 15 }))
             };
         }
 

@@ -32,7 +32,9 @@ namespace DoorToHeaven.AI
         /// <summary>Les derniers ennemis partent à la recherche de l'escouade.</summary>
         Hunt = 4,
         /// <summary>Réplicateurs (étape 85) : un groupe a repéré l'escouade, tout l'essaim le sait.</summary>
-        Swarm = 8
+        Swarm = 8,
+        /// <summary>L'Ashrak entre en chasse (étape 89).</summary>
+        Hunter = 16
     }
 
     /// <summary>Règles des comportements de groupe (étape 41, logique pure).</summary>

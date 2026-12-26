@@ -89,6 +89,9 @@ namespace DoorToHeaven.UI
             Mission("mission.rings", "RENFORTS",
                 "Les anneaux s'allument : des ennemis arriveront là à la fin de ce tour. Écartez-vous, et gardez des soldats en vigilance "
                 + "({Tactical/Overwatch}) de ce côté."),
+            Mission("mission.ashrak", "UN ASHRAK INVISIBLE",
+                "On ne le devine qu'à 4 cases ou moins. Restez groupés, et gardez des soldats en vigilance ({Tactical/Overwatch}). Dès qu'il frappe, il "
+                + "apparaît : tirez, car touché, il ne disparaît pas au tour suivant."),
             Mission("mission.replicators", "RÉPLICATEURS",
                 "Lances et zat'nik'tels ne leur font rien : passez à l'arme de poing ({Tactical/SwapWeapon}). Détruire un petit Réplicateur d'un tir "
                 + "rend le point d'action. Leur Mère en fabrique d'autres : c'est elle qu'il faut trouver."),

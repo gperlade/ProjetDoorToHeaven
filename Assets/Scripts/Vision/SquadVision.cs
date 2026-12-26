@@ -59,6 +59,13 @@ namespace DoorToHeaven.Vision
             return index < seenCells.Length && seenCells[index];
         }
 
+        /// <summary>Étape 89 : vrai si un soldat est assez près de cette case pour deviner un personnage camouflé (UnitCloak.RevealRadius).</summary>
+        public bool IsCloakPierced(GridPosition cell)
+        {
+            TacticalGrid grid = Grid;
+            return grid != null && VisionRules.IsCellSeenByAny(grid, soldierCells, cell, UnitCloak.RevealRadius, sightBlockingLayers);
+        }
+
         /// <summary>Distance de vue de l'escouade, en cases (réduite la nuit, étape 40c).</summary>
         public float VisionRangeInCells => visionRangeInCells * visionFactor;
 
@@ -170,7 +177,8 @@ namespace DoorToHeaven.Vision
                     continue; // éliminé : il garde son état (sa chute reste visible s'il était vu)
                 }
                 // Même règle que pour une case : ligne de vue, 20 cases. Pendant le déploiement, aucun garde n'est révélé.
-                bool seen = !IsDeploying && IsCellSeen(VisionRules.GetVisionCell(grid, enemy));
+                GridPosition enemyCell = VisionRules.GetVisionCell(grid, enemy);
+                bool seen = !IsDeploying && IsCellSeen(enemyCell) && (!UnitCloak.IsCloaked(enemy) || IsCloakPierced(enemyCell));
                 if (seen != visibility.IsVisible)
                 {
                     visibility.SetVisible(seen);
@@ -209,6 +217,10 @@ namespace DoorToHeaven.Vision
                         visibility = unit.gameObject.AddComponent<UnitVisibility>(); // garde sans composant : ajouté ici
                     }
                     enemies.Add(visibility);
+                    if (unit.TryGetComponent(out UnitCloak cloak))
+                    {
+                        cloak.Changed += OnCloakChanged; // étape 89
+                    }
                 }
                 else
                 {
@@ -263,6 +275,10 @@ namespace DoorToHeaven.Vision
                     allUnits[i].Evacuated -= OnUnitEliminated;
                     allUnits[i].CaptivityChanged -= OnUnitEliminated;
                     allUnits[i].DownedChanged -= OnUnitEliminated;
+                    if (allUnits[i].TryGetComponent(out UnitCloak cloak))
+                    {
+                        cloak.Changed -= OnCloakChanged;
+                    }
                 }
             }
             for (int i = 0; i < movements.Count; i++)
@@ -304,6 +320,11 @@ namespace DoorToHeaven.Vision
         private void OnUnitEliminated(Unit unit)
         {
             Refresh(unit != null && unit.Team != UnitTeam.Enemy);
+        }
+
+        private void OnCloakChanged(UnitCloak cloak)
+        {
+            Refresh(false);
         }
 
         private void OnPhaseChanged(TurnPhase phase)

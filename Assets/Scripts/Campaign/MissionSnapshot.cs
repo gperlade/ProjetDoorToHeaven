@@ -130,6 +130,9 @@ namespace DoorToHeaven.Campaign
         public bool shakenActive;
         public int suppression;
         public string suppressedBy = string.Empty;
+        /// <summary>Camouflage de l'Ashrak (étape 89) : allumé, déréglé par un tir.</summary>
+        public bool cloaked;
+        public bool cloakJammed;
         public List<BuffSnapshot> buffs = new List<BuffSnapshot>();
 
         // Compétences

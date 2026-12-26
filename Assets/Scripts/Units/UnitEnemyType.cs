@@ -70,6 +70,10 @@ namespace DoorToHeaven.Units
             {
                 shield.Configure(data.EnergyShield);
             }
+            if (data.IsCloaked && !TryGetComponent(out UnitCloak _))
+            {
+                gameObject.AddComponent<UnitCloak>(); // étape 89
+            }
             ApplyAppearance();
         }
 
@@ -200,6 +204,11 @@ namespace DoorToHeaven.Units
                     text.Append(" à ").Append(type.MeleeMaxDamage);
                 }
                 text.Append(" dégâts").Append(type.IsMeleeOnly ? " (pas d'arme à distance)" : string.Empty).Append('\n');
+            }
+            if (type.IsCloaked)
+            {
+                text.Append("Camouflage : invisible à plus de ").Append(UnitCloak.RevealRadius)
+                    .Append(" cases, sauf quand il vient de frapper. Touché, il ne disparaît pas au tour suivant\n");
             }
             if (type.AuraAimBonus > 0)
             {

@@ -2117,3 +2117,26 @@ Les campagnes jouées par le joueur automatique montraient toujours la même fin
 - Une victoire coûteuse ne donne pas de répit. Les volontaires gardent le grade de la menace réelle.
 
 **Réglages** : fichier CampaignSettings, parties « Répit après un désastre » et « Renfort du commandement » (Support Budget), et « Respite Levels » dans chaque difficulté.
+
+## L'Ashrak (étape 89, mis en place le 2026-12-26 ; à valider)
+
+XCOM 2 a ses Élus : un adversaire unique qui revient de mission en mission. Stargate a les Ashraks, les assassins invisibles des Goa'uld. À partir du jour 36 à 46, Montu en paie un.
+
+**Dans la campagne**
+
+- Une nouvelle l'annonce, et une ligne rouge reste dans le suivi des projets : « Un Ashrak suit nos équipes ».
+- À chaque mission, il a **35 % de chances** de venir, et 25 % de plus après chaque mission tranquille. Il ne vient jamais dans une mission de l'histoire gardée par une troupe imposée, une défense, un vaisseau ou un monde de Réplicateurs.
+- Il vise **le soldat le plus gradé** de l'équipe.
+- Il revient jusqu'à ce qu'il soit **tué ou capturé** : confiance +5, invasion −1 cran, et 6 naquadah et 4 trinium si la zone est sécurisée. Capturé, il a beaucoup à dire (interrogatoire de 8 jours).
+- Montu en paie un autre 35 à 55 jours plus tard, trois au plus dans une campagne. Ils ont plus de points de vie quand la menace monte.
+
+**Au combat** : 8 PV (jusqu'à 11), bouclier de 4 points, déplacement de 10 cases, lame de 3 à 5 dégâts, une frappe par tour.
+
+- Il attend que l'alerte soit donnée. Un bandeau annonce alors « UN ASHRAK EST ICI, INVISIBLE — il vient pour Charlie ».
+- **Invisible** : on ne peut ni le voir ni le viser, et il ne déclenche pas la vigilance. Il approche sans se montrer, puis frappe d'un coup, jusqu'à 10 cases de distance.
+- **Deviné de près** : à 4 cases ou moins et en ligne de vue, il apparaît. Une équipe groupée et en vigilance lui tire dessus avant qu'il frappe.
+- **Visible après avoir frappé**, pendant tout le tour du joueur.
+- **Touché, il ne disparaît pas** à son tour suivant. Une grenade lancée au bon endroit suffit.
+- Un zat'nik'tel l'assomme : il peut alors être capturé (étape 80).
+
+**Réglages** : fichier CampaignSettings, partie « Ashrak », et la fiche `Assets/Data/Enemies/EnemyType_Ashrak`. Décocher « Ashrak Hunts » le retire du jeu.

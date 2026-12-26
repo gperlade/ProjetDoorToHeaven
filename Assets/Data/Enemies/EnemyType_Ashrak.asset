@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d463ad3df49bed1458d6cc9a4bfa7bf3, type: 3}
+  m_Name: EnemyType_Ashrak
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.EnemyTypeData
+  key: ashrak
+  displayName: Ashrak
+  description: "Assassin goa'uld invisible, qui traque un soldat de l'\xE9quipe et le frappe \xE0 la lame. Son bouclier arr\xEAte les tirs, pas les coups au contact."
+  unique: 1
+  model: {fileID: 0}
+  tint: {r: 0.24, g: 0.2, b: 0.34, a: 1}
+  modelScale: 1
+  maxHealth: 8
+  aim: 50
+  weapon: {fileID: 0}
+  armor: {fileID: 0}
+  carriesGrenade: 0
+  movementRange: 10
+  meleeName: Lame
+  meleeMinDamage: 3
+  meleeMaxDamage: 5
+  seeksCover: 0
+  immuneToStun: 0
+  immuneToEnergy: 0
+  swarm: 0
+  blockBody: 0
+  cloaked: 1
+  auraAimBonus: 0
+  auraRadius: 6
+  energyShield: 4
+  skills: []
+  recoveredWeapon: {fileID: 0}
+  naquadah: 6
+  trinium: 4

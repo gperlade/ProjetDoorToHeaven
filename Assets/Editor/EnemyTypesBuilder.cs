@@ -152,6 +152,20 @@ namespace DoorToHeaven.EditorTools
                 type.SetMaterials(2, 6);
                 type.SetUnique(true);
             });
+            // Étape 89 : l'Ashrak, assassin invisible qui suit l'équipe pendant la campagne (EnemyForces, « Ashrak »).
+            Add(types, "Ashrak", "Ashrak", type =>
+            {
+                type.ConfigureIdentity(AshrakSpawn.Key, "Ashrak",
+                    "Assassin goa'uld invisible, qui traque un soldat de l'équipe et le frappe à la lame. Son bouclier arrête les tirs, pas les coups "
+                        + "au contact.",
+                    new Color(0.24f, 0.2f, 0.34f), 1f);
+                type.ConfigureStats(8, 50, null, null, grenade: false, movement: 10);
+                type.ConfigureMelee("Lame", 3, 5);
+                type.ConfigureTraits(false, false, 0, 6, 4, null);
+                type.SetCloaked(true);
+                type.SetMaterials(6, 4);
+                type.SetUnique(true);
+            });
             AddSkills(types);
             AssetDatabase.SaveAssets();
             return types;
@@ -211,7 +225,7 @@ namespace DoorToHeaven.EditorTools
             var forces = AssetDatabase.LoadAssetAtPath<EnemyForceData>(path);
             if (forces != null)
             {
-                LinkReplicators(forces, types);
+                LinkSpecials(forces, types);
                 return forces;
             }
             var groups = new List<EnemyForceData.Group>();
@@ -233,15 +247,20 @@ namespace DoorToHeaven.EditorTools
             }
             forces = ScriptableObject.CreateInstance<EnemyForceData>();
             forces.Configure(groups.ToArray());
-            LinkReplicators(forces, types);
+            LinkSpecials(forces, types);
             AssetDatabase.CreateAsset(forces, path);
             Debug.Log(LogPrefix + "Groupes d'ennemis créés : " + path);
             return forces;
         }
 
-        /// <summary>Étape 85 : fiches des Réplicateurs, si elles manquent dans EnemyForces.</summary>
-        private static void LinkReplicators(EnemyForceData forces, Dictionary<string, EnemyTypeData> types)
+        /// <summary>Fiches des Réplicateurs (étape 85) et de l'Ashrak (étape 89), si elles manquent dans EnemyForces.</summary>
+        private static void LinkSpecials(EnemyForceData forces, Dictionary<string, EnemyTypeData> types)
         {
+            if (forces.Ashrak == null && types.TryGetValue(AshrakSpawn.Key, out EnemyTypeData ashrak))
+            {
+                forces.SetAshrak(ashrak);
+                EditorUtility.SetDirty(forces);
+            }
             InfestationSettings infestation = forces.Infestation;
             if (infestation.replicator != null && infestation.mother != null)
             {

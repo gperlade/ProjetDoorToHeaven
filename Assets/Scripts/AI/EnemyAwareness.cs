@@ -47,6 +47,9 @@ namespace DoorToHeaven.AI
             /// <summary>Vrai une fois l'alerte radio lancée (groupe « Sentinelle », étape 41).</summary>
             public bool HasCalled;
 
+            /// <summary>Un Ashrak (étape 89) : il sait toujours où est l'équipe, mais attend que l'alerte soit donnée pour attaquer.</summary>
+            public bool IsHunter => Members.Count > 0 && Members[0] != null && Members[0].TryGetComponent(out UnitCloak _);
+
             public GroupState(int id)
             {
                 Id = id;
@@ -169,7 +172,7 @@ namespace DoorToHeaven.AI
             for (int g = 0; g < groups.Count; g++)
             {
                 GroupState group = groups[g];
-                if (group.IsAlerted)
+                if (group.IsAlerted || group.IsHunter)
                 {
                     continue;
                 }
@@ -201,6 +204,10 @@ namespace DoorToHeaven.AI
             }
             foreach (GroupState group in groups)
             {
+                if (group.IsHunter)
+                {
+                    continue;
+                }
                 float range = GetRestingRange(group, true);
                 foreach (Unit member in group.Members)
                 {
@@ -229,6 +236,10 @@ namespace DoorToHeaven.AI
             }
             foreach (GroupState group in groups)
             {
+                if (group.IsHunter)
+                {
+                    continue; // il a vu l'équipe depuis longtemps
+                }
                 float range = GetRestingRange(group, true);
                 foreach (Unit member in group.Members)
                 {
@@ -297,6 +308,13 @@ namespace DoorToHeaven.AI
 
         /// <summary>Grille de la scène (null avant son scan).</summary>
         public TacticalGrid Grid => gridManager != null ? gridManager.Grid : null;
+
+        /// <summary>Vrai si ce groupe est un Ashrak (étape 89).</summary>
+        public bool IsHunterGroup(int groupId)
+        {
+            GroupState group = groups.Find(existing => existing.Id == groupId);
+            return group != null && group.IsHunter;
+        }
 
         /// <summary>Comportement de ce groupe (étape 41).</summary>
         public EnemyGroupBehavior GetBehavior(int groupId)
@@ -402,6 +420,14 @@ namespace DoorToHeaven.AI
         {
             var calls = EnemyCalls.None;
             var alertedBefore = groups.FindAll(group => group.IsAlerted);
+            foreach (GroupState group in groups)
+            {
+                if (alertedBefore.Count > 0 && group.IsHunter && !group.IsAlerted && group.Members.Exists(TargetFinder.IsInPlay))
+                {
+                    AlertGroup(group, "L'Ashrak entre en chasse", AlertCause.Called); // étape 89
+                    calls |= EnemyCalls.Hunter;
+                }
+            }
             foreach (GroupState caller in alertedBefore)
             {
                 if (caller.Behavior != EnemyGroupBehavior.Sentinel || caller.HasCalled || !caller.Members.Exists(CanCall))
@@ -459,7 +485,7 @@ namespace DoorToHeaven.AI
             int inPlay = 0, alertedInPlay = 0;
             foreach (GroupState group in groups)
             {
-                int living = group.Members.FindAll(TargetFinder.IsInPlay).Count;
+                int living = group.IsHunter ? 0 : group.Members.FindAll(TargetFinder.IsInPlay).Count; // l'Ashrak ne cherche pas pour les autres
                 inPlay += living;
                 alertedInPlay += group.IsAlerted ? living : 0;
             }

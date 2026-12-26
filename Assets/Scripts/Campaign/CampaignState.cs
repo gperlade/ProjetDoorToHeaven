@@ -277,6 +277,8 @@ namespace DoorToHeaven.Campaign
         public ShipSighting ship = new ShipSighting();
         /// <summary>Monde envahi par les Réplicateurs, et taille de l'essaim (étape 85).</summary>
         public ReplicatorThreat replicators = new ReplicatorThreat();
+        /// <summary>Ashrak lancé à nos trousses (étape 89).</summary>
+        public AshrakHunt ashrak = new AshrakHunt();
 
         /// <summary>Piste suivie, adresse après adresse (étape 74).</summary>
         public TrailState trail = new TrailState();
@@ -420,6 +422,9 @@ namespace DoorToHeaven.Campaign
         public bool shipTaken;
         /// <summary>Mission sur un monde envahi par les Réplicateurs (étape 85).</summary>
         public bool infested;
+        /// <summary>Ce que l'Ashrak est devenu pendant cette mission (étape 89), et la confiance gagnée s'il est vaincu.</summary>
+        public AshrakOutcome ashrak;
+        public int ashrakConfidence;
         /// <summary>Mission de capture (étape 81) : le chef est ramené vivant.</summary>
         public bool leaderCaptured;
         /// <summary>Piste commencée, avancée ou terminée par cette mission (étape 74 ; vide : aucune).</summary>

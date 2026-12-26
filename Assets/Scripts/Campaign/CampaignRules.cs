@@ -141,6 +141,7 @@ namespace DoorToHeaven.Campaign
             CampaignInterrogation.Progress(state, hours, story, technology); // étape 80
             CampaignShips.Progress(state, hours, story, discovery); // étape 84
             CampaignReplicators.Progress(state, hours, story, discovery); // étape 85
+            CampaignAshrak.Progress(state, hours, story); // étape 89
             CampaignAlliances.Progress(state, hours, story); // étape 83
             CampaignRespite.Progress(state, hours); // étape 88
             CampaignSupport.Progress(state, hours, story); // étape 50
@@ -279,6 +280,7 @@ namespace DoorToHeaven.Campaign
             CampaignOperations.ApplyMission(state, report, story); // étape 67 : l'opération n'aura pas lieu
             CampaignShips.ApplyMission(state, report, story); // étape 84 : les soutes du vaisseau
             CampaignReplicators.ApplyMission(state, report, story); // étape 85, avant les alliances : le monde est nettoyé ou non
+            CampaignAshrak.ApplyMission(state, report, story); // étape 89 : vaincu, ou toujours là
             CampaignInterrogation.ApplyMission(state, report, story, technology); // étape 80 : les ennemis capturés vont en cellule
             CampaignBaseAttack.ApplyMission(state, report, story); // étape 56 : la base est sauvée ou perdue
             CampaignRespite.ApplyMission(state, report, story); // étape 88 : un désastre rassure l'ennemi

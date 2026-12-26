@@ -464,6 +464,34 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("Ashrak (étape 89) : un assassin invisible suit nos équipes")]
+        [Tooltip("De temps en temps, l'ennemi envoie un Ashrak. Il peut surgir dans n'importe quelle mission, jusqu'à sa mort ou sa capture.")]
+        [SerializeField] private bool ashrakHunts = true;
+        [Tooltip("Premier Ashrak : entre X et Y jours après le début de la campagne.")]
+        [SerializeField] private Vector2Int firstAshrakDays = new Vector2Int(36, 46);
+        [Tooltip("Suivant : entre X et Y jours après la mort ou la capture du précédent.")]
+        [SerializeField] private Vector2Int ashrakDays = new Vector2Int(35, 55);
+        [Tooltip("Ashraks envoyés pendant toute la campagne, au plus.")]
+        [SerializeField, Range(0, 10)] private int maxAshraks = 3;
+        [Tooltip("Chances sur 100 qu'il vienne dans une mission.")]
+        [SerializeField, Range(0, 100)] private int ashrakChance = 35;
+        [Tooltip("Chances en plus après chaque mission où il n'est pas venu.")]
+        [SerializeField, Range(0, 100)] private int ashrakChancePerMission = 25;
+        [Tooltip("Ashrak vaincu : confiance gagnée.")]
+        [SerializeField, Range(0, 30)] private int ashrakConfidence = 5;
+        [Tooltip("Ashrak vaincu : crans retirés à l'invasion.")]
+        [SerializeField, Range(0, 6)] private int ashrakInvasionReduction = 1;
+
+        private AshrakRules CreateAshrakRules()
+        {
+            return !ashrakHunts ? null : new AshrakRules
+            {
+                FirstMinDays = firstAshrakDays.x, FirstMaxDays = firstAshrakDays.y, MinDays = ashrakDays.x, MaxDays = ashrakDays.y,
+                MaxHunters = maxAshraks, Chance = ashrakChance, ChancePerQuietMission = ashrakChancePerMission,
+                Confidence = ashrakConfidence, InvasionReduction = ashrakInvasionReduction
+            };
+        }
+
         [Header("Comptoir d'échange (étape 58) : vendre les surplus, acheter ce que la Terre ne vend pas")]
         [Tooltip("Le comptoir existe.")]
         [SerializeField] private bool tradePost = true;
@@ -744,7 +772,7 @@ namespace DoorToHeaven.Campaign
                     CreateSupportRules(supportSoldiers + difficulty.supportSoldiers), CreateBaseAttackRules(), CreateTradeRules(),
                     CreateExpeditionRules(), CreateCaptivityRules(), CreateBondRules(), CreateDecisionRules(),
                     CreateOperationRules(), CreateTrailRules(), CreateInterrogationRules(), GetAllianceRules(), CreateShipRules(), CreateReplicatorRules(),
-                    new RespiteRules(respiteLossPercent, respiteLevelsPerDisaster, difficulty.respiteLevels, respiteDays));
+                    new RespiteRules(respiteLossPercent, respiteLevelsPerDisaster, difficulty.respiteLevels, respiteDays), CreateAshrakRules());
             }
         }
 

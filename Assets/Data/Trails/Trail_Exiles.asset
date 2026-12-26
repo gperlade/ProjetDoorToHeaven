@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d83c428de429304095557ac7130c8a0, type: 3}
+  m_Name: Trail_Exiles
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.TrailData
+  title: Le peuple sans porte
+  minDay: 8
+  steps:
+  - mission: 1
+    place: "Jungle humide. Un poste d'\xE9coute goa'uld abandonn\xE9."
+    clue: "Au milieu des transmissions ennemies, une voix r\xE9p\xE8te le m\xEAme appel, dans un vieux dialecte jaffa. Un poste d'\xE9coute abandonn\xE9 en garderait l'origine."
+    extraThreat: 0
+  - mission: 2
+    place: "Canyon rocheux. Des grottes habit\xE9es, et une patrouille \xE0 l'entr\xE9e."
+    clue: "L'appel vient d'un clan oubli\xE9, r\xE9fugi\xE9 dans des grottes. L'ennemi vient de capturer leur messager. Sans lui, ils n'ouvriront \xE0 personne."
+    extraThreat: 1
+  reward:
+    budget: 0
+    confidence: 3
+    naquadah: 0
+    trinium: 0
+    invasion: 0
+    volunteers: 2
+    volunteerClassId: Class_Jaffa
+    addresses: 0
+    wounded: 0
+    experience: 0
+    weapon: {fileID: 0}
+    weaponCount: 0
+  ending: "Ils vivaient dans des grottes depuis trois g\xE9n\xE9rations, persuad\xE9s que la porte \xE9tait maudite. Deux de leurs guerriers ont voulu la passer les premiers. Ils ont demand\xE9 s'ils pouvaient rester."

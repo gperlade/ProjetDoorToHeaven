@@ -1815,3 +1815,27 @@ En forêt et dans la neige, les arbres cachaient souvent les soldats et les case
 - Maintenir **Alt gauche** garde tous les feuillages affichés, comme les toits.
 - C'est seulement de l'affichage : les lignes de vue, les couvertures et les tirs ne changent pas.
 - Les cactus et les rochers restent affichés : ils sont trop étroits ou trop bas pour cacher un personnage.
+
+## Pistes (étape 74, mis en place le 2026-12-26 ; à valider)
+
+Demandé le 2026-12-23 (« des adresses données en récompense de certaines missions, comme un chemin de quête »). Les règles et les histoires sont proposées par le développeur.
+
+- **Premier indice** : à partir du jour 8, une mission ordinaire réussie a **40 % de chances** d'en donner un. Une nouvelle raconte ce que l'équipe a trouvé et donne une adresse.
+- **Étapes** : 2 ou 3 adresses qui se suivent. Chaque mission réussie donne la suivante. La dernière est mieux gardée (un niveau de menace en plus).
+- **Récompense** au bout, connue dès le début.
+- **Aucune limite de temps** : après un échec, l'adresse reste ouverte et on peut réessayer.
+- Une seule piste à la fois, puis **12 jours** d'attente. Une piste ne revient pas tant que les autres n'ont pas été suivies.
+- L'adresse est marquée **PISTE** dans la fenêtre de la porte ; le panneau CHANTIERS rappelle l'étape en cours.
+- Pas d'indice après une mission de l'histoire, une défense, le sauvetage d'un de nos soldats, une opération ennemie ou la mission TEST.
+
+| Piste | Dès le jour | Missions | Au bout |
+|---|---|---|---|
+| Le trésor du roi oublié | 8 | récupération, élimination, récupération | 100 000 $, 14 naquadah, 12 trinium |
+| Le monastère des maîtres d'armes | 8 | sauvetage, élimination | +30 XP pour chaque soldat disponible, confiance +2 |
+| L'atlas de pierre | 8 | récupération, récupération | 3 adresses, 6 naquadah, 60 000 $ |
+| Le peuple sans porte | 8 | récupération, sauvetage | 2 volontaires jaffas, confiance +3 |
+| Le projet fantôme | 12 | récupération, élimination | 2 fusils d'assaut au naquadah |
+| Les plans de la flotte | 20 | récupération, sabotage, sabotage | invasion −3 crans, confiance +4 |
+
+- Réglages : `Assets/Data/Campaign/CampaignSettings.asset`, rubrique « Pistes » ; une piste par fichier dans `Assets/Data/Trails`, modifiable dans l'Inspector.
+- Essai rapide : mettre « Trail Chance » à 100 et « Trail Days » à 0 et 0, puis réussir une mission sur G3X-219 (pas la mission de l'histoire, ni TEST).

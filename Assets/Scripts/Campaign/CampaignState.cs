@@ -266,6 +266,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Opération ennemie préparée ou en cours (étape 67).</summary>
         public OperationState operation = new OperationState();
 
+        /// <summary>Piste suivie, adresse après adresse (étape 74).</summary>
+        public TrailState trail = new TrailState();
+
         /// <summary>Cohésion entre soldats et binômes (étape 64).</summary>
         public List<SoldierBond> bonds = new List<SoldierBond>();
 
@@ -385,6 +388,8 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Opération ennemie empêchée par cette mission (étape 67 ; vide : aucune).</summary>
         public string operationStopped = string.Empty;
+        /// <summary>Piste commencée, avancée ou terminée par cette mission (étape 74 ; vide : aucune).</summary>
+        public string trailNews = string.Empty;
         public int captiveSoldierId;
         public bool captiveKilled;
         public CaptiveOutcome captiveOutcome;

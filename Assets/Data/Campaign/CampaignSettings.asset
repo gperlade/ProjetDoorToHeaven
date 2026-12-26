@@ -170,6 +170,15 @@ MonoBehaviour:
   decisionFirstDay: {x: 8, y: 12}
   decisionDelayDays: {x: 12, y: 20}
   decisionWound: 3
+  trails:
+  - {fileID: 11400000, guid: 7b188b7f217ad75438c21580fd0ea8a2, type: 2}
+  - {fileID: 11400000, guid: c1e42ffce91c8b946bac08a75ced498f, type: 2}
+  - {fileID: 11400000, guid: 9c34ad145e5f7b74486d9748f8309f4f, type: 2}
+  - {fileID: 11400000, guid: 9a076fd96a7fb62428846210e00376b6, type: 2}
+  - {fileID: 11400000, guid: 9e3b387519a13ff47bdd3b94b7344d6a, type: 2}
+  - {fileID: 11400000, guid: 9c41361f8b59ad3408ae76ce6f5192b5, type: 2}
+  trailChance: 40
+  trailDays: {x: 8, y: 12}
   enemyOperationsEnabled: 1
   operationFirstDay: {x: 26, y: 32}
   operationDays: {x: 8, y: 31}

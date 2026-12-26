@@ -80,6 +80,7 @@ namespace DoorToHeaven.EditorTools
                 SoundAssetsBuilder.EnsureSounds(); // étape 54
                 StoryBuilder.EnsureStory(settings); // étape 48
                 DecisionsBuilder.EnsureDecisions(settings); // étape 65
+                TrailsBuilder.EnsureTrails(settings); // étape 74
                 // Calculé avant d'ouvrir une scène : Unity décharge alors les fichiers qui viennent d'être créés, et la liste paraît vide.
                 int squadSlotCount = settings.TechnologyRules.GetMaxSquadSize(settings.MissionSquadSize);
                 int invasionSegments = settings.StoryRules.SegmentCount;

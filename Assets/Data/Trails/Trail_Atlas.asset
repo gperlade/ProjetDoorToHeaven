@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d83c428de429304095557ac7130c8a0, type: 3}
+  m_Name: Trail_Atlas
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.TrailData
+  title: L'atlas de pierre
+  minDay: 0
+  steps:
+  - mission: 1
+    place: "Littoral battu par les vents. Des colonnes grav\xE9es, face \xE0 la mer."
+    clue: "Un fragment de pierre ramass\xE9 par l'\xE9quipe porte des symboles de porte que personne n'avait jamais vus align\xE9s ainsi. Il manque les deux tiers de la phrase."
+    extraThreat: 0
+  - mission: 1
+    place: "For\xEAt temp\xE9r\xE9e. Un observatoire envahi par les racines."
+    clue: "Les colonnes parlent d'un observatoire b\xE2ti avant les Goa'uld, o\xF9 l'on gravait la position de chaque monde. L'ennemi vient d'y envoyer des ouvriers, avec des masses."
+    extraThreat: 0
+  reward:
+    budget: 60000
+    confidence: 0
+    naquadah: 6
+    trinium: 0
+    invasion: 0
+    volunteers: 0
+    volunteerClassId: 
+    addresses: 3
+    wounded: 0
+    experience: 0
+    weapon: {fileID: 0}
+    weaponCount: 0
+  ending: "La salle est une sph\xE8re, et ses murs sont un ciel. Des milliers de points grav\xE9s, presque tous illisibles. Trois brillaient encore."

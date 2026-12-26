@@ -158,7 +158,7 @@ namespace DoorToHeaven.Campaign
             state.naquadah -= option.costNaquadah;
             state.trinium -= option.costTrinium;
             bool failed = option.riskPercent > 0 && random.Next(100) < option.riskPercent;
-            string changes = Apply(state, failed ? option.failure : option.success, story, random);
+            string changes = Apply(state, failed ? option.failure : option.success, story, story.Decisions, random);
             string text = failed ? option.failureText : option.successText;
             state.storyNews[0] = new StoryNews
             {
@@ -168,10 +168,9 @@ namespace DoorToHeaven.Campaign
             return true;
         }
 
-        /// <summary>Applique les effets ; retourne ce qui a changé, une ligne par effet.</summary>
-        private static string Apply(CampaignState state, DecisionEffects effects, StoryRules story, Random random)
+        /// <summary>Applique les effets (aussi la récompense d'une piste, étape 74) ; retourne ce qui a changé, une ligne par effet.</summary>
+        internal static string Apply(CampaignState state, DecisionEffects effects, StoryRules story, DecisionRules rules, Random random)
         {
-            DecisionRules rules = story.Decisions;
             var lines = new List<string>();
             state.budget += effects.budget;
             state.confidence = Math.Clamp(state.confidence + effects.confidence, 0, 100);

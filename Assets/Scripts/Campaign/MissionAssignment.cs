@@ -48,6 +48,10 @@ namespace DoorToHeaven.Campaign
             {
                 return MissionType.Rescue; // étape 63 : un de nos soldats y est retenu
             }
+            if (CampaignTrails.IsTarget(state, destination.Designation))
+            {
+                return state.trail.mission; // étape 74 : étape d'une piste
+            }
             int visits = GetVisits(state, destination.Designation);
             if (destination is GateDestination fixedDestination && (visits == 0 || fixedDestination.IsStoryMission))
             {

@@ -250,6 +250,10 @@ namespace DoorToHeaven.UI
                 {
                     text += $"\n<size=16><color={ErrorColor}>OPÉRATION ENNEMIE</color></size>"; // étape 67
                 }
+                else if (CampaignTrails.IsTarget(state, destination.Designation))
+                {
+                    text += $"\n<size=16><color={HighlightColor}>PISTE</color></size>"; // étape 74
+                }
                 UiList.AddRow(destinationLines, destinationTemplate, destinationsContent, text, selected ? null : () => Select(index), null);
             }
 
@@ -299,6 +303,10 @@ namespace DoorToHeaven.UI
                 else if (CampaignOperations.IsTarget(state, chosen.Designation))
                 {
                     message = $"<color={ErrorColor}>{CampaignOperations.FormatDestination(state, chosen.Designation)}</color>\n" + message;
+                }
+                else if (CampaignTrails.IsTarget(state, chosen.Designation))
+                {
+                    message = $"<color={HighlightColor}>{CampaignTrails.FormatDestination(state, chosen.Designation, settings.StoryRules)}</color>\n" + message;
                 }
             }
             SetText(messageLabel, message);

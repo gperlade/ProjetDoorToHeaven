@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d83c428de429304095557ac7130c8a0, type: 3}
+  m_Name: Trail_Vault
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.TrailData
+  title: "Le tr\xE9sor du roi oubli\xE9"
+  minDay: 0
+  steps:
+  - mission: 1
+    place: "D\xE9sert de sable rouge. Un temple \xE0 moiti\xE9 enfoui sous les dunes."
+    clue: "Sous la poussi\xE8re du butin, une tablette d'argile. Nos arch\xE9ologues y lisent le nom d'un roi que personne ne conna\xEEt, et sept symboles grav\xE9s \xE0 la h\xE2te. Son temple garderait un sceau."
+    extraThreat: 0
+  - mission: 0
+    place: Canyon rocheux. Des pillards campent devant le tombeau.
+    clue: "Le sceau porte une seconde adresse. Quelqu'un l'a lue avant nous : un campement s'est install\xE9 devant le tombeau. Il faudra le vider avant de creuser."
+    extraThreat: 0
+  - mission: 1
+    place: Savane aride. La chambre du roi, sous une colline.
+    clue: "Le tombeau \xE9tait un leurre, avec une seule vraie salle. Sur son mur, la carte du ciel vu depuis la vraie s\xE9pulture. L'ennemi a compris, lui aussi, et il a envoy\xE9 ses meilleurs gardes."
+    extraThreat: 1
+  reward:
+    budget: 100000
+    confidence: 0
+    naquadah: 14
+    trinium: 12
+    invasion: 0
+    volunteers: 0
+    volunteerClassId: 
+    addresses: 0
+    wounded: 0
+    experience: 0
+    weapon: {fileID: 0}
+    weaponCount: 0
+  ending: "La derni\xE8re porte du tombeau s'ouvre sur une salle pleine de lingots. Le roi avait tout pr\xE9vu, sauf les si\xE8cles. Il a fallu quatre voyages pour tout ramener."

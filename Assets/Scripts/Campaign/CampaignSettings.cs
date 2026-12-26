@@ -234,11 +234,52 @@ namespace DoorToHeaven.Campaign
 
         private DecisionRules CreateDecisionRules()
         {
-            return decisions == null || decisions.Length == 0 ? null : new DecisionRules
+            if (decisions == null || decisions.Length == 0)
             {
-                Decisions = decisions, FirstDayMin = decisionFirstDay.x, FirstDayMax = decisionFirstDay.y,
-                DelayMin = decisionDelayDays.x, DelayMax = decisionDelayDays.y, WoundHealth = decisionWound,
-                Medical = MedicalRules, Progression = ProgressionRules, Discovery = DiscoveryRules, Recruitment = RecruitmentRules
+                return null;
+            }
+            DecisionRules rules = CreateEffectRules();
+            rules.Decisions = decisions;
+            rules.FirstDayMin = decisionFirstDay.x;
+            rules.FirstDayMax = decisionFirstDay.y;
+            rules.DelayMin = decisionDelayDays.x;
+            rules.DelayMax = decisionDelayDays.y;
+            return rules;
+        }
+
+        /// <summary>De quoi appliquer les effets d'une décision ou la récompense d'une piste.</summary>
+        private DecisionRules CreateEffectRules()
+        {
+            return new DecisionRules
+            {
+                WoundHealth = decisionWound, Medical = MedicalRules, Progression = ProgressionRules, Discovery = DiscoveryRules,
+                Recruitment = RecruitmentRules
+            };
+        }
+
+        [Header("Pistes (étape 74) : des adresses qui se suivent, avec une récompense au bout")]
+        [Tooltip("Fichiers de Assets/Data/Trails. Liste vide : aucune piste.")]
+        [SerializeField] private TrailData[] trails = Array.Empty<TrailData>();
+        [Tooltip("Chances, en %, qu'une mission ordinaire réussie donne le premier indice d'une piste.")]
+        [SerializeField, Range(0, 100)] private int trailChance = 40;
+        [Tooltip("Premier jour de campagne où un indice peut être trouvé (x), et jours d'attente après la fin d'une piste (y).")]
+        [SerializeField] private Vector2Int trailDays = new Vector2Int(8, 12);
+
+        public TrailData[] Trails => trails;
+
+        /// <summary>Outils d'éditeur, tests.</summary>
+        public void SetTrails(TrailData[] list)
+        {
+            trails = list ?? Array.Empty<TrailData>();
+            storyRules = null;
+        }
+
+        private TrailRules CreateTrailRules()
+        {
+            return trails == null || trails.Length == 0 ? null : new TrailRules
+            {
+                Trails = trails, Chance = trailChance, FirstDay = trailDays.x, DelayDays = trailDays.y, Rewards = CreateEffectRules(),
+                TestDesignation = testDestination != null ? testDestination.Designation : string.Empty
             };
         }
 
@@ -588,7 +629,7 @@ namespace DoorToHeaven.Campaign
                     invasionSegments, invasionCountdownDays, sabotageInvasionReduction, storyEpilogue, CreateDistressRules(),
                     CreateSupportRules(supportSoldiers + difficulty.supportSoldiers), CreateBaseAttackRules(), CreateTradeRules(),
                     CreateExpeditionRules(), CreateCaptivityRules(), CreateBondRules(), CreateDecisionRules(),
-                    CreateOperationRules());
+                    CreateOperationRules(), CreateTrailRules());
             }
         }
 
@@ -722,6 +763,7 @@ namespace DoorToHeaven.Campaign
         public void GetGateDestinations(CampaignState state, System.Collections.Generic.List<IGateDestination> result)
         {
             CampaignDiscovery.GetAvailableDestinations(destinations, state, result);
+            CampaignTrails.AddDestinations(state, result); // étape 74, sous la mission de l'histoire
             GateDestination story = CampaignStory.GetDestination(state, StoryRules);
             if (story != null)
             {

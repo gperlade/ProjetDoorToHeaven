@@ -273,6 +273,7 @@ namespace DoorToHeaven.Campaign
             CampaignOperations.ApplyMission(state, report, story); // étape 67 : l'opération n'aura pas lieu
             CampaignBaseAttack.ApplyMission(state, report, story); // étape 56 : la base est sauvée ou perdue
             CampaignStory.ApplyMission(state, report, story); // étape 48, avant que le temps passe : la flotte peut être retenue au dernier moment
+            CampaignTrails.ApplyMission(state, report, story, discovery); // étape 74, en dernier : une mission ordinaire peut donner un indice
             report.confidenceAfter = state.confidence;
 
             // Les chantiers (et les soins des blessés restés à la base) continuent pendant la mission ;

@@ -1132,6 +1132,18 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Il s'efface à 1,1 fois sa taille et revient à 1,3 fois : il ne clignote pas quand la caméra bouge à peine.
 - `MissionMapBuilder.WatchCanopies` ajoute le contrôleur, sur toutes les cartes.
 
+### Étape 74 : pistes
+
+| Fichier | Rôle |
+|---|---|
+| `Campaign/TrailData.cs` | Une piste (fichier de `Assets/Data/Trails`) : étapes, récompense, texte de fin |
+| `Campaign/CampaignTrails.cs` | Règles, état sauvegardé (`CampaignState.trail`), étape suivante, récompense et textes |
+| `Editor/TrailsBuilder.cs` | Crée les six pistes et les ajoute aux réglages, seulement si la liste est vide |
+
+- La récompense réutilise `DecisionEffects` et `CampaignDecisions.Apply` (étape 65) : un nouvel effet de décision marche aussi au bout d'une piste.
+- L'état garde une copie du type de mission et de la menace de l'étape en cours : modifier un fichier pendant une campagne ne change que les étapes suivantes. Si le fichier disparaît, la piste se ferme sans erreur.
+- `CampaignTrails.ApplyMission` est appelé en dernier au retour de mission : le rapport dit alors si elle appartenait à l'histoire, à une opération ou à un prisonnier.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

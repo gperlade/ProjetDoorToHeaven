@@ -89,6 +89,7 @@ namespace DoorToHeaven.Campaign
             plan.securityPost = plan.type == MissionType.BaseDefense && settings != null
                 && CampaignResearch.CountActiveRooms(state, BaseManagement.RoomType.SecurityPost, settings.TechnologyRules) > 0;
             CampaignCaptivity.PreparePlan(state, destination, plan); // étape 63
+            CampaignTrails.PreparePlan(state, destination, plan); // étape 74
             CampaignStory.PreparePlan(state, settings != null ? settings.StoryRules : null, destination, plan);
             return plan;
         }

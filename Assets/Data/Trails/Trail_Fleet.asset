@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d83c428de429304095557ac7130c8a0, type: 3}
+  m_Name: Trail_Fleet
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.TrailData
+  title: Les plans de la flotte
+  minDay: 20
+  steps:
+  - mission: 1
+    place: "Marais brumeux. L'\xE9pave d'un vaisseau ravitailleur."
+    clue: "Un ravitailleur ennemi s'est \xE9cras\xE9 sans que personne ne vienne le chercher. Son journal de bord donnerait les escales de toute la flotte."
+    extraThreat: 0
+  - mission: 3
+    place: Plateau volcanique. Une fonderie qui coule des coques.
+    clue: "Toutes les escales m\xE8nent \xE0 la m\xEAme fonderie, au pied d'un volcan. Sans elle, plus de coques neuves. Ses registres diront o\xF9 partent les autres."
+    extraThreat: 0
+  - mission: 3
+    place: Littoral battu par les vents. Un chantier naval sous haute garde.
+    clue: "Le dernier registre donne un chantier dont nos informateurs ignoraient tout. C'est l\xE0 que l'ennemi assemble ses plus gros vaisseaux."
+    extraThreat: 1
+  reward:
+    budget: 0
+    confidence: 4
+    naquadah: 0
+    trinium: 0
+    invasion: -3
+    volunteers: 0
+    volunteerClassId: 
+    addresses: 0
+    wounded: 0
+    experience: 0
+    weapon: {fileID: 0}
+    weaponCount: 0
+  ending: "Trois cales vides, des coques ouvertes en deux, et un silence que l'ennemi mettra des semaines \xE0 expliquer. Le gouvernement a demand\xE9 \xE0 voir les photos deux fois."

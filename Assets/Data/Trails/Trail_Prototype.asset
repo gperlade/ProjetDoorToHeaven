@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d83c428de429304095557ac7130c8a0, type: 3}
+  m_Name: Trail_Prototype
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.TrailData
+  title: "Le projet fant\xF4me"
+  minDay: 12
+  steps:
+  - mission: 1
+    place: "Toundra glac\xE9e. Un hangar terrien qui ne figure sur aucun plan."
+    clue: "Une caisse prise \xE0 l'ennemi porte un num\xE9ro de s\xE9rie terrien, et une adresse qui ne figure dans aucun de nos fichiers. Des gens de chez nous ont travaill\xE9 l\xE0-bas, en secret."
+    extraThreat: 0
+  - mission: 0
+    place: "For\xEAt dense. Un laboratoire cach\xE9 sous les arbres."
+    clue: "Le hangar \xE9tait vide, mais ses registres ne l'\xE9taient pas. L'\xE9quipe avait d\xE9m\xE9nag\xE9 ses prototypes sur un monde plus discret. Pas assez discret : l'ennemi le fouille d\xE9j\xE0."
+    extraThreat: 1
+  reward:
+    budget: 0
+    confidence: 0
+    naquadah: 0
+    trinium: 0
+    invasion: 0
+    volunteers: 0
+    volunteerClassId: 
+    addresses: 0
+    wounded: 0
+    experience: 0
+    weapon: {fileID: 11400000, guid: ef082707f98f6eb4381497eb9c434826, type: 2}
+    weaponCount: 2
+  ending: "Le laboratoire tournait encore, sans personne. Sur l'\xE9tabli, deux fusils termin\xE9s, soigneusement huil\xE9s. Leurs inventeurs avaient laiss\xE9 un mot : \xAB Faites-en bon usage. \xBB"

@@ -27,6 +27,9 @@ namespace DoorToHeaven.Combat
         /// <summary>Prévient qu'un tir vient d'être résolu (tireur, cible, résultat).</summary>
         public event Action<Unit, Unit, ShotResult> ShotResolved;
 
+        /// <summary>Prévient qu'un tir vient d'éliminer sa cible, avant ShotResolved, avec sa prévision (faits d'armes, étape 114).</summary>
+        public event Action<ShotPrediction> TargetEliminated;
+
         /// <summary>Étape 85 : un petit Réplicateur détruit d'un tir a rendu son point d'action au tireur.</summary>
         public event Action<Unit> ShotChained;
 
@@ -133,6 +136,10 @@ namespace DoorToHeaven.Combat
                 }
             }
 
+            if (target.IsEliminated)
+            {
+                TargetEliminated?.Invoke(prediction);
+            }
             if (spendActionPoint && target.IsEliminated && UnitEnemyType.IsSwarm(target) && points != null && points.Restore(ShotActionCost) > 0)
             {
                 Debug.Log(LogPrefix + $"{shooter.DisplayName} enchaîne : son point d'action lui est rendu.", this);

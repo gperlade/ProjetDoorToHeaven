@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DoorToHeaven.Combat;
 using DoorToHeaven.Grid;
 using UnityEngine;
 
@@ -49,6 +50,8 @@ namespace DoorToHeaven.Campaign
         public List<CacheSnapshot> caches = new List<CacheSnapshot>();
         public List<DeviceSnapshot> devices = new List<DeviceSnapshot>();
         public RingSnapshot rings = new RingSnapshot();
+        /// <summary>Faits d'armes déjà réussis (étape 114).</summary>
+        public TacticalFeat feats;
 
         /// <summary>Décor détruit et portes ouvertes, repérés par leur position (en centimètres).</summary>
         public List<Vector3Int> destroyedCovers = new List<Vector3Int>();

@@ -404,16 +404,17 @@ namespace DoorToHeaven.UI
             cell.gameObject.SetActive(true);
             cell.name = "Node_" + node.id;
             Place((RectTransform)cell.transform, x, y, width, height);
-            SkillNodeState state = SkillTreeRules.GetNodeState(tree, node, soldier.skills, soldier.rank);
+            SkillNodeState state = CampaignProgression.GetNodeState(soldier, tree, node);
+            bool offered = CampaignTactics.IsOffered(soldier, node, settings.ProgressionRules); // étape 114
             if (cell.targetGraphic != null)
             {
-                cell.targetGraphic.color = GetStateColor(state);
+                cell.targetGraphic.color = offered ? OfferColor : GetStateColor(state);
             }
             Text label = cell.GetComponentInChildren<Text>(true);
             if (label != null)
             {
-                label.text = FormatNodeLabel(node, state);
-                label.color = state == SkillNodeState.NotChosen ? new Color(0.55f, 0.55f, 0.58f) : Color.white;
+                label.text = offered ? FormatOffer(node) : FormatNodeLabel(node, state);
+                label.color = state == SkillNodeState.NotChosen && !offered ? new Color(0.55f, 0.55f, 0.58f) : Color.white;
             }
             // Case choisie dans l'arbre : cadre clair.
             if (cell.TryGetComponent(out Outline outline))
@@ -514,20 +515,21 @@ namespace DoorToHeaven.UI
         private void RefreshDetails(SoldierRecord soldier, IReadOnlyList<SkillTreeNode> tree, ProgressionRules rules)
         {
             SkillTreeNode node = SkillTreeRules.FindNode(tree, selectedNodeId);
-            SkillNodeState state = node != null ? SkillTreeRules.GetNodeState(tree, node, soldier.skills, soldier.rank) : SkillNodeState.Locked;
+            SkillNodeState state = node != null ? CampaignProgression.GetNodeState(soldier, tree, node) : SkillNodeState.Locked;
             if (chooseButton != null)
             {
                 chooseButton.gameObject.SetActive(node != null && state == SkillNodeState.Available);
             }
+            string offer = RefreshLearning(soldier, node); // étape 114
             if (node == null)
             {
                 SetText(detailsLabel, tree == null
                     ? string.Empty
                     : "Cliquez sur une compétence de l'arbre pour voir son effet.\n"
-                        + $"<color={NoteColor}>Or : acquise · Bleu : à choisir · Gris : grade pas encore atteint · Sombre : non retenue.</color>");
+                        + $"<color={NoteColor}>Or : acquise · Bleu : à choisir · Gris : grade pas encore atteint · Vert : à apprendre · Sombre : non retenue.</color>\n" + FormatPool());
                 return;
             }
-            SetText(detailsLabel, FormatNodeDetails(node, state, CampaignProgression.GetRankTitle(soldier, node.rank, rules).name));
+            SetText(detailsLabel, FormatNodeDetails(node, state, CampaignProgression.GetRankTitle(soldier, node.rank, rules).name) + offer);
         }
 
         /// <summary>Détail d'une compétence (public pour les tests) : nom, grade, état, effet et compétence active donnée.</summary>

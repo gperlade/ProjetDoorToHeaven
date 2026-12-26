@@ -526,6 +526,7 @@ namespace DoorToHeaven.Campaign
                 missionType = mission.Type,
                 endReason = mission.EndReason,
                 condition = MissionConditions.Current,
+                feats = TacticalFeats.Active != null ? TacticalFeats.Active.Done : TacticalFeat.None, // étape 114
                 baseGeneratorLost = mission.Type == MissionType.BaseDefense && mission.IsObjectiveFailed
             };
             report.sentSoldierIds.AddRange(sentIds);

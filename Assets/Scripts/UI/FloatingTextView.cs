@@ -112,6 +112,7 @@ namespace DoorToHeaven.UI
             EvacuationObjective.InfiltratorSensed += OnInfiltratorSensed;
             EnemyTurnController.Regenerated += OnRegenerated;
             CannonInteraction.HackAttempted += OnHackAttempted;
+            TacticalFeats.Earned += OnFeatEarned;
             if (shots != null)
             {
                 shots.ShotResolved += OnShotResolved;
@@ -149,6 +150,7 @@ namespace DoorToHeaven.UI
             EvacuationObjective.InfiltratorSensed -= OnInfiltratorSensed;
             EnemyTurnController.Regenerated -= OnRegenerated;
             CannonInteraction.HackAttempted -= OnHackAttempted;
+            TacticalFeats.Earned -= OnFeatEarned;
             if (shots != null)
             {
                 shots.ShotResolved -= OnShotResolved;
@@ -343,6 +345,14 @@ namespace DoorToHeaven.UI
 
         /// <summary>Un Jaffa ou une balise repère un Goa'uld parmi les villageois (étape 112).</summary>
         private void OnInfiltratorSensed(Vector3 position) => Show("SYMBIOTE", position, damageColor);
+
+        /// <summary>Fait d'armes (étape 114) : « EMBUSCADE, PRISE DE FLANC +2 ».</summary>
+        private void OnFeatEarned(Unit soldier, TacticalFeat feats)
+        {
+            Show($"{FeatRules.FormatList(feats).ToUpperInvariant()} +{FeatRules.Count(feats)}", soldier.transform.position, FeatColor);
+        }
+
+        private static readonly Color FeatColor = new Color(1f, 0.8f, 0.35f);
 
         private void OnRegenerated(Unit enemy, int healed)
         {

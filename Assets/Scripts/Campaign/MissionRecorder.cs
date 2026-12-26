@@ -291,6 +291,7 @@ namespace DoorToHeaven.Campaign
                 saved.glider = glider.Capture();
             }
             FieldDevices.Active?.Capture(saved.devices);
+            saved.feats = TacticalFeats.Active != null ? TacticalFeats.Active.Done : TacticalFeat.None; // étape 114
             if (map != null && map.Rings != null)
             {
                 saved.rings = map.Rings.Capture(); // étape 97
@@ -411,6 +412,7 @@ namespace DoorToHeaven.Campaign
                 }
             }
             map?.Rings?.RestoreState(saved.rings); // étape 97
+            TacticalFeats.Active?.RestoreState(saved.feats); // étape 114
             FieldDevices.Active?.RestoreState(saved.devices); // les personnages sont en place : le leurre ressemble à son soldat
             if (shots != null)
             {

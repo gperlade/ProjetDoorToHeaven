@@ -290,6 +290,7 @@ namespace DoorToHeaven.Campaign
             CampaignReplicators.ApplyMission(state, report, story); // étape 85, avant les alliances : le monde est nettoyé ou non
             CampaignAshrak.ApplyMission(state, report, story); // étape 89 : vaincu, ou toujours là
             CampaignAncients.ApplyMission(state, report, story); // étape 91 : les pouvoirs grandissent
+            CampaignTactics.ApplyMission(state, report); // étape 114 : faits d'armes
             CampaignInterrogation.ApplyMission(state, report, story, technology); // étape 80 : les ennemis capturés vont en cellule
             CampaignBaseAttack.ApplyMission(state, report, story); // étape 56 : la base est sauvée ou perdue
             CampaignRespite.ApplyMission(state, report, story); // étape 88 : un désastre rassure l'ennemi

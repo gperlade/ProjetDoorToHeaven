@@ -2514,3 +2514,16 @@ Au lancement d'une campagne, le bouton **OPTIONS AVANCÉES** ouvre une fenêtre 
 | Mort immédiate | un soldat à 0 point de vie meurt aussitôt ; seul le rayon des Asgard peut encore le sauver |
 
 Le nombre d'options est écrit dans la liste des sauvegardes et le menu pause ; leur nom, dans le bilan de fin de campagne.
+
+## Faits d'armes et points de tactique (étape 114, mis en place le 2026-12-26 ; à valider)
+
+Comme les points de compétence de XCOM 2, les belles actions servent à toute l'équipe. **Éliminer un ennemi** de l'une de ces façons est un fait d'armes, qui rapporte **1 point de tactique** :
+
+- en embuscade, de flanc, d'en haut, par un tir de réaction, au corps à corps ;
+- au retour : ramener un prisonnier ennemi ; gagner sans qu'aucun soldat (3 au moins) ait perdu un point de vie.
+
+Chaque fait d'armes ne compte **qu'une fois par mission** : il faut varier les attaques. Le texte doré au-dessus du soldat l'annonce, et le rapport de mission en donne la liste.
+
+Les points se dépensent dans la **fiche d'un soldat**, bouton **APPRENDRE** : il acquiert tout de suite une compétence laissée de côté à une promotion déjà faite (case verte), du tronc commun ou de sa spécialisation. Prix : 6 points au premier grade, 2 de plus à chaque grade suivant (14 au dernier). Il faut un **centre d'entraînement** en service. L'autre spécialisation reste fermée.
+
+La liste À FAIRE le rappelle quand l'équipe peut s'offrir n'importe quelle compétence. Bouton de test provisoire : « +5 TACTIQUE (TEST) » dans la fiche.

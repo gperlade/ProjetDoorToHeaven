@@ -251,16 +251,40 @@ namespace DoorToHeaven.Campaign
             return false;
         }
 
+        /// <summary>Compétence choisie à une promotion, ou apprise en plus (étape 114).</summary>
+        public static bool Knows(SoldierRecord soldier, string nodeId)
+        {
+            return soldier != null && (SkillTreeRules.IsAcquired(soldier.skills, nodeId) || SkillTreeRules.IsAcquired(soldier.extraSkills, nodeId));
+        }
+
+        /// <summary>Compétences choisies, puis celles apprises en plus (étape 114).</summary>
+        private static IReadOnlyList<string> GetKnownSkills(SoldierRecord soldier)
+        {
+            if (soldier?.extraSkills == null || soldier.extraSkills.Count == 0)
+            {
+                return soldier?.skills;
+            }
+            var known = new List<string>(soldier.skills ?? new List<string>());
+            known.AddRange(soldier.extraSkills);
+            return known;
+        }
+
+        /// <summary>État d'une compétence de l'arbre pour ce soldat, celles apprises en plus comprises.</summary>
+        public static SkillNodeState GetNodeState(SoldierRecord soldier, IReadOnlyList<SkillTreeNode> tree, SkillTreeNode node)
+        {
+            return node != null && Knows(soldier, node.id) ? SkillNodeState.Acquired : SkillTreeRules.GetNodeState(tree, node, soldier.skills, soldier.rank);
+        }
+
         /// <summary>Compétences de l'arbre choisies par le soldat, dans l'ordre (vide sans arbre).</summary>
         public static void GetAcquiredNodes(SoldierRecord soldier, ProgressionRules rules, List<SkillTreeNode> results)
         {
-            SkillTreeRules.GetAcquiredNodes(GetSkillTree(soldier, rules), soldier?.skills, results);
+            SkillTreeRules.GetAcquiredNodes(GetSkillTree(soldier, rules), GetKnownSkills(soldier), results);
         }
 
         /// <summary>Effets permanents des compétences choisies (vide sans arbre).</summary>
         public static void CollectModifiers(SoldierRecord soldier, ProgressionRules rules, List<SkillModifier> results)
         {
-            SkillTreeRules.CollectModifiers(GetSkillTree(soldier, rules), soldier?.skills, results);
+            SkillTreeRules.CollectModifiers(GetSkillTree(soldier, rules), GetKnownSkills(soldier), results);
         }
 
         /// <summary>Compétence active de la spécialisation choisie (touche 8), ou null.</summary>

@@ -64,6 +64,8 @@ namespace DoorToHeaven.Campaign
         public int rank;
         /// <summary>Compétences choisies, une par promotion, dans l'ordre des grades (moins que le grade : choix en attente).</summary>
         public List<string> skills = new List<string>();
+        /// <summary>Compétences apprises en plus, contre des points de tactique (étape 114) : elles ne comptent pas comme choix de promotion.</summary>
+        public List<string> extraSkills = new List<string>();
         /// <summary>Gène des Anciens (étape 91) : analyse de sang, pouvoir éveillé (nom de fichier ; vide : aucun), missions faites depuis.</summary>
         public AncientGeneStatus gene;
         public string ancientPower = string.Empty;
@@ -115,6 +117,8 @@ namespace DoorToHeaven.Campaign
         public long budget;
 
         public int nextSoldierId = 1;
+        /// <summary>Points de tactique à dépenser (étape 114, CampaignTactics).</summary>
+        public int tacticsPoints;
         public int missionsWon;
         public int missionsLost;
         public List<SoldierRecord> soldiers = new List<SoldierRecord>();
@@ -468,6 +472,8 @@ namespace DoorToHeaven.Campaign
         public string ancientNews = string.Empty;
         /// <summary>Séquelle gardée par un soldat (étape 96 ; vide : aucune).</summary>
         public string traumaNews = string.Empty;
+        /// <summary>Faits d'armes de l'escouade (étape 114) : un point de tactique chacun.</summary>
+        public TacticalFeat feats;
         /// <summary>M.A.L.P. armé (étape 106) : parti avec l'équipe, perdu, épave récupérée, points de vie à réparer, et ligne du rapport.</summary>
         public bool vehicleSent;
         public bool vehicleLost;

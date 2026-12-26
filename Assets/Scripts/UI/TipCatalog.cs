@@ -87,6 +87,9 @@ namespace DoorToHeaven.UI
             Mission("mission.evacuation", "VILLAGEOIS EN DANGER",
                 "Presque à chaque tour, un ennemi va prendre l'habitant le plus proche. Un soldat qui passe à côté d'un villageois le sauve, sans dépenser de "
                 + "point. Écartez-vous les uns des autres pour en atteindre plusieurs, et pas d'explosion à côté d'eux."),
+            Mission("mission.feat", "FAIT D'ARMES",
+                "Éliminer un ennemi en embuscade, de flanc, d'en haut, en réaction ou au contact rapporte un point de tactique. Chaque fait d'armes compte "
+                + "une fois par mission : variez les attaques."),
             Mission("mission.infiltrator", "UN GOA'ULD PARMI EUX",
                 "Un villageois peut porter un symbiote. Il attaque dès qu'un soldat vient le chercher : au contact seulement, et ses blessures se referment. "
                 + "Un Jaffa le sent à 6 cases, une balise de détection aussi."),
@@ -184,6 +187,10 @@ namespace DoorToHeaven.UI
             Base("base.module", "PIÈCE D'ARME",
                 "Une pièce trouvée en mission attend à l'armurerie. Dans PRÉPARATION DE L'ÉQUIPE, montez-la sur l'arme d'un soldat, à la ligne « Pièce d'arme ».\n\n"
                 + "Une seule pièce par soldat. Elle se démonte quand vous voulez à la base."),
+            Base("base.tactics", "POINTS DE TACTIQUE",
+                "Les faits d'armes de l'équipe rapportent des points de tactique. Dans la fiche d'un soldat, ils servent à apprendre une compétence laissée "
+                + "de côté à une promotion.\n\n"
+                + "Il faut un centre d'entraînement. Plus la compétence est avancée, plus elle coûte."),
             Base("base.directive", "DIRECTIVE DU MOIS",
                 "Après chaque bilan mensuel, choisissez une politique parmi trois : recherche, soins, financement…\n\n"
                 + "Elle est gratuite et dure jusqu'au bilan suivant. Elle ne sera pas proposée deux mois de suite."),

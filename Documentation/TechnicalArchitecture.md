@@ -1509,6 +1509,15 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`UI/CampaignOptionsWindow`** : fenêtre créée au démarrage du menu principal, sans reconstruire la scène.
 - **Tests** : `CampaignOptionTests` (EditMode), `CampaignOptionPlayModeTests` (PlayMode).
 
+### Étape 114 : points de tactique
+
+- **`Combat/TacticalFeats`** : composant créé par `MissionMapBuilder` ; il écoute `ShotController.TargetEliminated` (nouvel événement, avec la prévision du tir) et `MeleeController.Struck`. `FeatRules` (logique pure) lit les faits d'armes dans la prévision : libellés « embuscade » et « hauteur », cible flanquée.
+- **`Campaign/CampaignTactics`** : points au retour de mission, prix, conditions et achat. Les compétences achetées sont dans `SoldierRecord.extraSkills`, à part de `skills` : le nombre de choix de promotion n'en dépend pas.
+- **`CampaignProgression.Knows` / `GetNodeState`** : compétences choisies ou apprises.
+- **`UI/SoldierSheetHud.Tactics`** : cases vertes, bouton APPRENDRE.
+- **Sauvegarde** : `CampaignState.tacticsPoints`, `MissionSnapshot.feats`, `MissionReport.feats`.
+- **Tests** : `TacticsTests` (EditMode), `TacticsPlayModeTests` (PlayMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -124,6 +124,10 @@ namespace DoorToHeaven.Campaign
             {
                 result.Add(new AgendaItem(AgendaTarget.Personnel, promotions == 1 ? "1 promotion à choisir" : $"{promotions} promotions à choisir"));
             }
+            if (CampaignTactics.ShouldRemind(state, settings.ProgressionRules, settings.TechnologyRules))
+            {
+                result.Add(new AgendaItem(AgendaTarget.Personnel, CampaignTactics.FormatPoints(state.tacticsPoints) + " à dépenser")); // étape 114
+            }
             if (ready < MinReadySoldiers && CanRecruit(state, settings))
             {
                 result.Add(new AgendaItem(AgendaTarget.Personnel, ready == 0 ? "Aucun soldat prêt : recruter"

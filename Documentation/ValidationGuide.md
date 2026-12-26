@@ -60,6 +60,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **109** Derniers ennemis | mission d'élimination, 3 ennemis ou moins en vie, s'éloigner et se cacher 2 tours | bandeau DERNIERS ENNEMIS, puis ils arrivent |
 | **110** Caméra d'action | Options, CAMÉRA, « Caméra d'action » : Toujours ; tirer | vue derrière l'épaule du tireur, puis retour ; un clic la passe |
 | **112** Goa'uld parmi les villageois | évacuation au niveau de menace 3 ou plus : approcher les villageois, puis refaire avec un Jaffa ou une balise | l'un d'eux peut se démasquer et attaquer ; le Jaffa ou la balise l'affiche en rouge « SYMBIOTE ! » avant |
+| **114** Faits d'armes | éliminer un ennemi de flanc, en embuscade, d'en haut, en réaction ou au contact | texte doré « PRISE DE FLANC +1 » ; le même ne revient pas dans la mission ; le rapport en fait la liste |
 
 ## 3. Événements à faire venir plus vite
 
@@ -94,6 +95,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **108** Spécialiste envoyé par le gouvernement | Staff Report Confidence | 0 | au bilan du mois suivant, fenêtre UN SPÉCIALISTE EN RENFORT |
 | **111** Bilan de campagne | finir une campagne (ou charger une partie gagnée ou perdue), BILAN COMPLET | trois colonnes : chiffres, distinctions, mémorial ; RETOUR ou Échap y met fin |
 | **113** Options avancées | menu principal, NOUVELLE CAMPAGNE, OPTIONS AVANCÉES : en cocher une ou deux, puis COMMENCER | le bouton affiche leur nombre ; la liste des sauvegardes et le menu pause aussi ; avec Soldats inégaux, la fiche d'un soldat donne sa ligne « De nature » |
+| **114** Points de tactique | base, PERSONNEL, FICHE d'un soldat promu, « +5 TACTIQUE (TEST) » deux fois, cliquer une case verte | bouton APPRENDRE ; la case devient dorée et les points baissent ; sans centre d'entraînement, le bouton est grisé et dit pourquoi |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 

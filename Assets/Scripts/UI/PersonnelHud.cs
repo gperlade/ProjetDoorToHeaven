@@ -510,7 +510,7 @@ private static string FormatProgressLine(SoldierRecord soldier, ProgressionRules
         {
             string line = $"<size=18>{CampaignProgression.FormatProgress(soldier, progression)} — {MissionReportText.FormatKills(soldier.kills)}";
             string specialization = CampaignProgression.GetSpecializationName(soldier, progression);
-            int skillCount = soldier.skills != null ? soldier.skills.Count : 0;
+            int skillCount = (soldier.skills != null ? soldier.skills.Count : 0) + (soldier.extraSkills != null ? soldier.extraSkills.Count : 0);
             // Avec un arbre, le détail est dans la fiche : la ligne ne donne que la spécialisation et le nombre de compétences.
             string skills = CampaignProgression.HasSkillTree(soldier, progression)
                 ? (skillCount == 0 ? string.Empty

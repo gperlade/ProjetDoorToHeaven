@@ -92,6 +92,7 @@ namespace DoorToHeaven.UI
             Watch("mission.condition", () => IsPlaying && MissionConditions.Current != MissionCondition.None);
             Watch("mission.veil", () => IsPlaying && HasVeil(selection.SelectedUnit));
             Watch("mission.breach", () => IsPlaying && turns.TurnNumber > 1 && HasBreachingCharge(selection.SelectedUnit));
+            Watch("mission.fire", () => IsPlaying && turns.TurnNumber > 1 && HasIncendiary(selection.SelectedUnit));
             Watch("mission.medkit", () => IsPlaying && HasMedkit(selection.SelectedUnit) && MedkitRules.FindPatient(selection.Units, selection.SelectedUnit) != null);
             Watch("mission.device", () => IsPlaying && turns.TurnNumber > 1 && HasDevice(selection.SelectedUnit));
             Watch("mission.grenade", () => IsPlaying && visibleEnemies > 1 && turns.TurnNumber > 1 && !HasDevice(selection.SelectedUnit) && !HasVeil(selection.SelectedUnit));
@@ -173,6 +174,12 @@ namespace DoorToHeaven.UI
         private static bool HasBreachingCharge(Unit unit)
         {
             return unit != null && unit.TryGetComponent(out UnitGrenades grenades) && grenades.HasGrenade && grenades.Data.OpensWalls;
+        }
+
+        /// <summary>Le soldat porte une grenade incendiaire (étape 124).</summary>
+        private static bool HasIncendiary(Unit unit)
+        {
+            return unit != null && unit.TryGetComponent(out UnitGrenades grenades) && grenades.HasGrenade && grenades.Data.LeavesFire;
         }
 
         /// <summary>Le soldat porte une trousse de secours encore pleine (étape 120).</summary>

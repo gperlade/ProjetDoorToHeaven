@@ -371,7 +371,8 @@ namespace DoorToHeaven.UI
             int zone = grenade.BlastRadius * 2 + 1;
             text.Append("<b>").Append(grenade.DisplayName).Append("</b> × ").Append(remaining).Append(" : ")
                 .Append(grenade.StunsVictims ? "assomme" : "dégâts " + grenade.Damage)
-                .Append(", zone ").Append(zone).Append(" × ").Append(zone).Append(", portée ").Append(FormatCells(GetThrowRange(grenade))).Append('\n');
+                .Append(", zone ").Append(zone).Append(" × ").Append(zone).Append(grenade.LeavesFire ? ", puis " + grenade.FormatFire() : string.Empty)
+                .Append(", portée ").Append(FormatCells(GetThrowRange(grenade))).Append('\n');
         }
 
         /// <summary>Effet temporaire d'une compétence (étape 37) : « Bouclier personnel : +25 en défense ».</summary>

@@ -26,11 +26,11 @@ namespace DoorToHeaven.Combat
         [SerializeField] private bool destroysCovers = true;
 
         [Header("Objet posé (étape 90)")]
-        [Tooltip("Ce que l'objet laisse sur le terrain au lieu d'exploser : fumée, leurre holographique, balise de détection. Voile : le soldat devient invisible. Trousse : il soigne.")]
+        [Tooltip("Ce que l'objet laisse sur le terrain au lieu d'exploser : fumée, leurre holographique, balise de détection. Voile : le soldat devient invisible. Trousse : il soigne. Feu : la grenade explose, puis la zone brûle.")]
         [SerializeField] private FieldDeviceKind deploys = FieldDeviceKind.None;
         [Tooltip("Durée en tours, celui du lancer compris. Le tour ennemi qui suit compte avec le tour du joueur.")]
         [SerializeField, Min(1)] private int deviceTurns = 2;
-        [Tooltip("Fumigène : malus pour toucher dans la fumée. Leurre : nombre de tirs supportés. Trousse : points de vie rendus. Inutile pour la balise.")]
+        [Tooltip("Fumigène : malus pour toucher dans la fumée. Leurre : nombre de tirs supportés. Trousse : points de vie rendus. Feu : dégâts à chaque tour passé dans les flammes. Inutile pour la balise.")]
         [SerializeField, Min(0)] private int devicePower;
 
         public int Damage => damage;
@@ -44,7 +44,10 @@ namespace DoorToHeaven.Combat
         public int DevicePower => devicePower;
 
         /// <summary>Vrai pour un objet posé (fumigène, leurre, balise) : il n'explose pas et ne fait pas de bruit.</summary>
-        public bool IsDevice => deploys != FieldDeviceKind.None;
+        public bool IsDevice => deploys != FieldDeviceKind.None && !LeavesFire;
+
+        /// <summary>Vrai pour une grenade incendiaire (étape 124) : elle explose comme une autre, puis la zone brûle quelques tours.</summary>
+        public bool LeavesFire => deploys == FieldDeviceKind.Fire;
 
         /// <summary>Vrai pour un objet que le soldat utilise sur lui-même, sans viser (voile, étape 118).</summary>
         public bool IsWorn => deploys == FieldDeviceKind.Veil;
@@ -67,8 +70,11 @@ namespace DoorToHeaven.Combat
             }
             int zone = blastRadius * 2 + 1;
             string effect = !stunsVictims ? $"{damage} dégâts" : damage > 0 ? $"{damage} dégâts et assomme" : "assomme";
-            return $"{effect}, zone {zone} × {zone}" + (OpensWalls ? ", ouvre les murs" : string.Empty);
+            return $"{effect}, zone {zone} × {zone}" + (OpensWalls ? ", ouvre les murs" : string.Empty) + (LeavesFire ? ", puis " + FormatFire() : string.Empty);
         }
+
+        /// <summary>« feu 2 tours (2 dégâts par tour, armure ignorée) ».</summary>
+        public string FormatFire() => $"feu {FieldDeviceRules.FormatTurns(DeviceTurns)} ({devicePower} dégâts par tour, armure ignorée)";
 
         /// <summary>Réglages appliqués par les outils d'éditeur et les tests.</summary>
         public void Configure(string grenadeName, int blastDamage, int radius, float rangeInCells, bool stuns, bool breaksCovers)
@@ -89,6 +95,13 @@ namespace DoorToHeaven.Combat
             blastRadius = Mathf.Clamp(radius, 0, 10);
             devicePower = Mathf.Max(0, power);
             deviceTurns = Mathf.Max(1, turns);
+        }
+
+        /// <summary>Grenade incendiaire (étape 124) : l'explosion, puis les dégâts et la durée du feu.</summary>
+        public void ConfigureIncendiary(string grenadeName, int blastDamage, int radius, float rangeInCells, int fireDamage, int turns)
+        {
+            ConfigureDevice(grenadeName, FieldDeviceKind.Fire, radius, rangeInCells, fireDamage, turns);
+            damage = Mathf.Max(0, blastDamage);
         }
 
         /// <summary>Valeurs par défaut (validées), utilisées quand aucun fichier n'est branché.</summary>

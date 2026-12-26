@@ -347,9 +347,10 @@ namespace DoorToHeaven.Combat
             {
                 previewUnits.Clear();
                 previewCovers.Clear();
-                if (data.DestroysCovers)
+                if (data.DestroysCovers || data.LeavesFire)
                 {
-                    thrower.PreviewChain(TargetCell, data.BlastRadius, data.Damage, blastCells, previewUnits, previewCovers); // fûts compris (étape 69)
+                    // Fûts compris (étape 69) ; le feu ne détruit qu'eux (étape 124).
+                    thrower.PreviewChain(TargetCell, data.BlastRadius, data.Damage, blastCells, previewUnits, previewCovers, !data.DestroysCovers);
                 }
                 else
                 {

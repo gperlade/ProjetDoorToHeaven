@@ -15,7 +15,7 @@ namespace DoorToHeaven.Units
             ["elite"] = "Son armure absorbe une partie de chaque coup. Concentrez les tirs sur lui, ou usez-la : grenades, lances, munitions perforantes.",
             ["officier"] = "Visez-le en premier : sa chute retire aux siens leur bonus de visée, et peut les secouer.",
             ["unas"] = "Il doit vous rejoindre pour frapper. Mettez deux soldats en vigilance sur son chemin, et abattez-le avant le contact.",
-            ["kull"] = "Le zat ne lui fait rien et son armure est épaisse. Tirez à plusieurs ; le perturbateur est fait pour lui.",
+            ["kull"] = "Le zat ne lui fait rien et son armure est épaisse. Tirez à plusieurs ; le perturbateur est fait pour lui, et le feu ne s'arrête pas à son armure.",
             ["goauld"] = "Videz son bouclier à plusieurs, ou frappez-le au contact. Il laisse des matériaux précieux, et un prisonnier de ce rang parle.",
             ["montu"] = "Éliminez d'abord ses gardes. Videz ensuite son bouclier à plusieurs, ou frappez-le au contact.",
             ["ashrak"] = "Il vise votre soldat le plus gradé. Gardez l'équipe groupée autour de lui, en vigilance. Une fois touché, tirez tous : il ne peut pas "

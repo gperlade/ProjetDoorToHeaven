@@ -365,6 +365,13 @@ namespace DoorToHeaven.AI
         /// </summary>
         public static int ChooseAlertCoverCell(IReadOnlyList<CellOption> options, CellOption here)
         {
+            int best = ChooseBestProtectedCell(options);
+            return best >= 0 && CompareProtection(options[best], here) > 0 ? best : -1;
+        }
+
+        /// <summary>Indice de la case la mieux protégée de la liste, la première à égalité (-1 : liste vide). Étape 124 : sortir des flammes.</summary>
+        public static int ChooseBestProtectedCell(IReadOnlyList<CellOption> options)
+        {
             int best = -1;
             for (int i = 0; i < options.Count; i++)
             {
@@ -373,7 +380,7 @@ namespace DoorToHeaven.AI
                     best = i;
                 }
             }
-            return best >= 0 && CompareProtection(options[best], here) > 0 ? best : -1;
+            return best;
         }
 
         /// <summary>Positif si la case a est mieux protégée que b, négatif si moins, 0 à égalité.</summary>

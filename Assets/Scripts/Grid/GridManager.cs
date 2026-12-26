@@ -88,6 +88,19 @@ namespace DoorToHeaven.Grid
         /// <summary>Prévient qu'une case a été relue après un changement du décor (RescanCell, porte ouverte).</summary>
         public event Action<GridPosition> CellChanged;
 
+        /// <summary>Prévient que les cases en feu ont changé (étape 124) : les zones de déplacement sont à recalculer.</summary>
+        public event Action BurningChanged;
+
+        /// <summary>Remplace les cases en feu (FieldDevices, étape 124).</summary>
+        public void SetBurningCells(IReadOnlyList<GridPosition> cells)
+        {
+            if (Grid != null)
+            {
+                Grid.SetBurningCells(cells);
+                BurningChanged?.Invoke();
+            }
+        }
+
         private void Awake()
         {
             Scan();

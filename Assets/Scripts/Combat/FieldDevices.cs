@@ -9,8 +9,9 @@ using UnityEngine;
 namespace DoorToHeaven.Combat
 {
     /// <summary>
-    /// Objets posés sur le terrain (étape 90) : fumée, leurres et balises, avec leur durée. Ajouté à "Squad" au lancement par GrenadeThrower,
-    /// qui y dépose ce qu'il lance. Lu par la visée (fumée), la vue de l'équipe (balise) et le tour ennemi (leurre).
+    /// Objets posés sur le terrain (étape 90) : fumée, leurres, balises et feu, avec leur durée. Ajouté à "Squad" au lancement par GrenadeThrower,
+    /// qui y dépose ce qu'il lance. Lu par la visée (fumée), la vue de l'équipe (balise), le tour ennemi (leurre) et les déplacements (feu).
+    /// Le feu (étape 124) blesse au début de son tour le camp de ceux qui s'y tiennent encore.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class FieldDevices : MonoBehaviour
@@ -18,6 +19,9 @@ namespace DoorToHeaven.Combat
         private const string LogPrefix = "[FieldDevices] ";
 
         private readonly List<FieldDevice> devices = new List<FieldDevice>();
+        private readonly List<GridPosition> burningCells = new List<GridPosition>();
+        private readonly List<GridPosition> zoneCells = new List<GridPosition>();
+        private bool hadFire;
         private TurnManager turns;
         private GridManager gridManager;
 
@@ -29,6 +33,9 @@ namespace DoorToHeaven.Combat
 
         /// <summary>Un objet disparaît.</summary>
         public event Action<FieldDevice> Ended;
+
+        /// <summary>Un personnage brûle (étape 124) : lui, et les points de vie perdus.</summary>
+        public static event Action<Unit, int> Burned;
 
         /// <summary>La liste ou l'état d'un objet a changé.</summary>
         public event Action Changed;
@@ -53,7 +60,7 @@ namespace DoorToHeaven.Combat
         /// <summary>Pose ce que cet objet lancé contient, pour la durée de son fichier.</summary>
         public void Deploy(Unit thrower, GridPosition cell, GrenadeData data)
         {
-            if (data == null || !data.IsDevice)
+            if (data == null || data.Deploys == FieldDeviceKind.None)
             {
                 return;
             }
@@ -112,8 +119,64 @@ namespace DoorToHeaven.Combat
         private void Add(FieldDevice device)
         {
             devices.Add(device);
+            RefreshBurningCells();
             Deployed?.Invoke(device);
             Changed?.Invoke();
+        }
+
+        /// <summary>Tient la grille au courant des cases en feu : personne n'y entre à pied.</summary>
+        private void RefreshBurningCells()
+        {
+            TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
+            bool hasFire = devices.Exists(device => device.Kind == FieldDeviceKind.Fire);
+            if (grid == null || (!hasFire && !hadFire))
+            {
+                return;
+            }
+            hadFire = hasFire;
+            burningCells.Clear();
+            foreach (FieldDevice device in devices)
+            {
+                if (device.Kind == FieldDeviceKind.Fire)
+                {
+                    GrenadeRules.GetBlastCells(grid, device.Cell, device.Radius, zoneCells);
+                    burningCells.AddRange(zoneCells);
+                }
+            }
+            gridManager.SetBurningCells(burningCells);
+        }
+
+        /// <summary>Le feu blesse les personnages de ce camp encore dans les flammes, sans que l'armure y fasse rien. Les machines ne brûlent pas.</summary>
+        private void Burn(UnitTeam team)
+        {
+            foreach (Unit unit in FindObjectsByType<Unit>())
+            {
+                if (unit.Team != team || !TargetFinder.IsExposed(unit) || UnitEnemyType.IsMachine(unit))
+                {
+                    continue;
+                }
+                FieldDevice fire = FieldDeviceRules.FindFire(devices, unit.GridPosition);
+                if (fire == null)
+                {
+                    continue;
+                }
+                int lost = DamageRules.ApplyDamage(unit, fire.Power, false, true, FindOwner(fire), true).HealthDamage;
+                Debug.Log(LogPrefix + $"{unit.DisplayName} brûle : −{lost} point(s) de vie.", unit);
+                Burned?.Invoke(unit, lost);
+            }
+        }
+
+        /// <summary>Celui qui a lancé l'objet (null s'il n'est plus là) : ses victimes comptent pour lui.</summary>
+        private static Unit FindOwner(FieldDevice device)
+        {
+            foreach (Unit unit in FindObjectsByType<Unit>())
+            {
+                if (device.Owner.Length > 0 && unit.name == device.Owner)
+                {
+                    return unit;
+                }
+            }
+            return null;
         }
 
         private bool RemoveOver()
@@ -128,6 +191,10 @@ namespace DoorToHeaven.Combat
                     Ended?.Invoke(device);
                     removed = true;
                 }
+            }
+            if (removed)
+            {
+                RefreshBurningCells();
             }
             return removed;
         }
@@ -159,13 +226,24 @@ namespace DoorToHeaven.Combat
             }
         }
 
-        /// <summary>Les durées se comptent au début du tour du joueur, une fois le tour ennemi terminé.</summary>
+        /// <summary>
+        /// Les durées se comptent au début du tour du joueur, une fois le tour ennemi terminé. Le feu encore allumé blesse le camp dont le tour
+        /// commence : il a eu tout son tour précédent pour en sortir.
+        /// </summary>
         private void OnPhaseChanged(TurnPhase phase)
         {
-            if (phase == TurnPhase.Player && devices.Count > 0)
+            if (devices.Count == 0)
+            {
+                return;
+            }
+            if (phase == TurnPhase.Player)
             {
                 RemoveOver();
                 Changed?.Invoke(); // le nombre de tours affiché change aussi
+            }
+            if (hadFire && (phase == TurnPhase.Player || phase == TurnPhase.Enemy))
+            {
+                Burn(phase == TurnPhase.Player ? UnitTeam.Player : UnitTeam.Enemy);
             }
         }
     }

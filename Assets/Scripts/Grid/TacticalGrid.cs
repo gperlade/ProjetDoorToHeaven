@@ -37,6 +37,7 @@ namespace DoorToHeaven.Grid
 
         private readonly GridCell[,,] cells;
         private readonly List<GridLink> links = new List<GridLink>();
+        private readonly HashSet<GridPosition> burningCells = new HashSet<GridPosition>();
         private readonly Dictionary<GridPosition, List<GridPosition>> linkedCells = new Dictionary<GridPosition, List<GridPosition>>();
 
         public int Width { get; }
@@ -293,6 +294,22 @@ namespace DoorToHeaven.Grid
                 || toCell.GetEdge(GridPosition.GetOppositeDirectionIndex(directionIndex)).BlocksMovement;
         }
 
+        /// <summary>Vrai si la case est en feu (étape 124) : personne n'y entre à pied, mais on peut en sortir.</summary>
+        public bool IsBurning(GridPosition position) => burningCells.Count > 0 && burningCells.Contains(position);
+
+        /// <summary>Remplace les cases en feu. Réservé à GridManager, à la demande de FieldDevices.</summary>
+        internal void SetBurningCells(IReadOnlyList<GridPosition> cells)
+        {
+            burningCells.Clear();
+            for (int i = 0; i < cells.Count; i++)
+            {
+                burningCells.Add(cells[i]);
+            }
+        }
+
+        /// <summary>Un pas vers une case en feu n'est permis qu'à celui qui est déjà dans les flammes.</summary>
+        private bool IsStoppedByFire(GridPosition from, GridPosition to) => burningCells.Count > 0 && burningCells.Contains(to) && !burningCells.Contains(from);
+
         /// <summary>
         /// Remplit la liste avec les cases atteignables en un pas depuis cette case : les voisines (à tous les étages,
         /// si la hauteur le permet) et le bout des échelles.
@@ -312,7 +329,7 @@ namespace DoorToHeaven.Grid
                 for (int level = 0; level < LevelCount; level++)
                 {
                     var neighbor = new GridPosition(x, z, level);
-                    if (CanMoveBetween(position, neighbor))
+                    if (CanMoveBetween(position, neighbor) && !IsStoppedByFire(position, neighbor))
                     {
                         results.Add(neighbor);
                     }
@@ -323,7 +340,7 @@ namespace DoorToHeaven.Grid
             {
                 for (int i = 0; i < targets.Count; i++)
                 {
-                    if (CanMoveBetween(position, targets[i]) && !results.Contains(targets[i]))
+                    if (CanMoveBetween(position, targets[i]) && !IsStoppedByFire(position, targets[i]) && !results.Contains(targets[i]))
                     {
                         results.Add(targets[i]);
                     }

@@ -123,4 +123,7 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 85538067ed3c7cef1c89227bf14ec127, type: 2}
     price: 8000
     startingStock: 1
+  - item: {fileID: 11400000, guid: 16001cbcdb65bc07663083b2bee898ae, type: 2}
+    price: 7000
+    startingStock: 1
   startingItem: {fileID: 11400000, guid: 8dbd918cb8af7ad4fbee142fc4f44093, type: 2}

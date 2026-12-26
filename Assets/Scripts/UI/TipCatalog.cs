@@ -84,6 +84,9 @@ namespace DoorToHeaven.UI
             Mission("mission.breach", "OUVRIR UN MUR",
                 "L'explosif de ce soldat est assez puissant pour percer les murs. Visez une case contre le mur ({Tactical/Grenade}) : la longueur de la "
                 + "brèche est annoncée. Une grenade ordinaire n'emporte que les portes, les fenêtres et la toile."),
+            Mission("mission.fire", "GRENADE INCENDIAIRE",
+                "Elle met le feu à 3 × 3 cases ({Tactical/Grenade}). Personne n'entre dans les flammes : de quoi barrer un couloir ou une porte pendant "
+                + "deux tours. Qui commence son tour dedans perd des points de vie, même en armure."),
             Mission("mission.grenade", "GRENADES",
                 "Une grenade ({Tactical/Grenade}) touche toujours, ignore les couvertures et détruit les rochers, dans un carré de 3 cases sur 3. "
                 + "Attention : elle blesse aussi vos soldats."),

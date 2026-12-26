@@ -98,6 +98,10 @@ namespace DoorToHeaven.EditorTools
             GrenadeData charge = GetOrCreate<GrenadeData>(ItemsFolder, "Grenade_C4", asset =>
                 asset.Configure("Charge de C4", 6, 1, 4f, false, true));
 
+            // --- Grenade incendiaire (étape 124), vendue sur Terre : la zone brûle deux tours, personne n'y entre ---
+            GrenadeData incendiary = GetOrCreate<GrenadeData>(ItemsFolder, "Grenade_Incendiary", asset =>
+                asset.ConfigureIncendiary("Grenade incendiaire", 2, 1, 10f, 2, 2));
+
             // --- Armes ---
             WeaponData zat = Load<WeaponData>(WeaponsFolder, "Weapon_Zat");
             WeaponData assault = GetOrCreate<WeaponData>(WeaponsFolder, "Weapon_NaquadahAssaultRifle", asset =>
@@ -175,6 +179,7 @@ namespace DoorToHeaven.EditorTools
             catalogChanged |= catalog.AddItemIfMissing(scanner, 8000, 0);
             catalogChanged |= catalog.AddItemIfMissing(medkit, 6000, 1);
             catalogChanged |= catalog.AddItemIfMissing(charge, 8000, 1);
+            catalogChanged |= catalog.AddItemIfMissing(incendiary, 7000, 1);
             foreach (ItemData item in new ItemData[] { plates, naquadahGrenade, stunGrenade, decoy, veil, piercing, fragment, antidote, lining })
             {
                 catalogChanged |= catalog.AddItemIfMissing(item, 0, 0);

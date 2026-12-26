@@ -1600,6 +1600,14 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`MissionPlan.IsInsideBase`** remplace les tests « type = défense de la base » là où il s'agit du lieu (météo, anneaux, outils d'essai).
 - **Interface** : fiche dans `ExpeditionHud`, ligne dans `ProjectsHud`, bouton REPRENDRE LA BASE dans `BaseScreenView`. Rien à reconstruire dans les scènes.
 
+### Étape 124 : le feu, une zone où l'on n'entre pas
+
+- **`FieldDeviceKind.Fire`** (n° 6) : le feu est un objet posé comme la fumée. Durée, étiquette, affichage et sauvegarde viennent donc de l'étape 90. `GrenadeData.LeavesFire` distingue cette grenade, qui **explose et** laisse un objet, de `IsDevice` (n'explose pas, sans bruit).
+- **`TacticalGrid.IsBurning`** : `FieldDevices` donne à la grille la liste des cases en feu (`GridManager.SetBurningCells`, qui prévient par `BurningChanged`). `GetReachableNeighbors` refuse un pas vers une case en feu, sauf à celui qui y est déjà. Toutes les recherches de chemin passent par là (soldats, ennemis, patrouilles) : aucune autre règle à écrire.
+- **Brûlures** : `FieldDevices.Burn` au début du tour de chaque camp, après le retrait des feux éteints. Les victimes comptent pour le lanceur. `FieldDevices.Burned` prévient l'affichage (« FEU −2 »).
+- **Conteneurs** : `GrenadeThrower.SetOnFire` fait sauter ceux de la zone. `PreviewChain(…, explosivesOnly)` les annonce pendant la visée.
+- **IA** : `EnemyTurnController.Fire` sort du feu avant toute autre action. `AddCellOptions` écarte les cases en feu.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

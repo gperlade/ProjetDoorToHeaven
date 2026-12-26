@@ -115,6 +115,7 @@ namespace DoorToHeaven.UI
             TacticalFeats.Earned += OnFeatEarned;
             UnitVeil.Switched += OnVeilSwitched;
             UnitNishta.Switched += OnNishtaSwitched;
+            FieldDevices.Burned += OnBurned;
             if (shots != null)
             {
                 shots.ShotResolved += OnShotResolved;
@@ -156,6 +157,7 @@ namespace DoorToHeaven.UI
             TacticalFeats.Earned -= OnFeatEarned;
             UnitVeil.Switched -= OnVeilSwitched;
             UnitNishta.Switched -= OnNishtaSwitched;
+            FieldDevices.Burned -= OnBurned;
             if (shots != null)
             {
                 shots.ShotResolved -= OnShotResolved;
@@ -248,6 +250,15 @@ namespace DoorToHeaven.UI
                     int healthDamage = explosion.GetHealthDamage(i);
                     Show(FormatDamageText(healthDamage, explosion.Damage), victim.transform.position, healthDamage > 0 ? damageColor : absorbedColor);
                 }
+            }
+        }
+
+        /// <summary>Étape 124 : « FEU −2 » au-dessus de celui qui est resté dans les flammes.</summary>
+        private void OnBurned(Unit unit, int lost)
+        {
+            if (UnitVisibility.IsVisibleToPlayer(unit))
+            {
+                Show("FEU \u2212" + lost, unit.transform.position, damageColor);
             }
         }
 

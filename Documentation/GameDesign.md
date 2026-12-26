@@ -2650,3 +2650,18 @@ Jusqu'ici, une défense de la base perdue terminait la campagne. Comme dans l'un
 - **Échec** : on peut recommencer tant qu'il reste un soldat disponible. Sinon, la campagne est perdue.
 - Le guerrier des Jaffas libres et le M.A.L.P. armé peuvent accompagner l'équipe.
 - Réglages : CampaignSettings, rubrique « Site Alpha ». Décocher `Enabled` rend l'ancienne règle.
+
+## Grenade incendiaire (étape 124, mis en place le 2026-12-27 ; à valider)
+
+L'équivalent des grenades incendiaires de XCOM 2, avec un usage tactique de plus : **barrer un passage**.
+
+- **Où la trouver** : à l'armurerie, 7 000 $, une dans le stock de départ. Elle prend la place de la grenade du soldat et disparaît une fois lancée.
+- **À l'impact** : 2 dégâts sur 3 × 3 cases (l'armure encaisse d'abord). Aucune couverture n'est détruite, mais les fûts et les conteneurs pris dans le feu **explosent**.
+- **Ensuite, la zone brûle deux tours** :
+  - **Personne n'entre dans les flammes**, dans aucun camp. Les cases en feu disparaissent de la zone de déplacement. Une porte ou un couloir est donc fermé jusqu'à la fin du feu.
+  - Celui qui commence son tour dans les flammes perd **2 points de vie**. Ni l'armure ni le bouclier personnel ne l'en protègent.
+  - On peut toujours sortir du feu, même en traversant d'autres cases en feu.
+- **Les ennemis en sortent d'abord**, avec leur premier point d'action, vers la case la mieux protégée. Un ennemi assommé ou sous suppression y reste et brûle : c'est l'association à chercher.
+- **Les machines ne brûlent pas** : Réplicateurs, canons de défense, M.A.L.P.
+- Le lancer donne l'alerte, comme une grenade. Les villageois pris dans l'explosion sont perdus.
+- Réglages : `Assets/Data/Items/Grenade_Incendiary` (Damage : impact, Device Power : dégâts par tour, Device Turns : durée).

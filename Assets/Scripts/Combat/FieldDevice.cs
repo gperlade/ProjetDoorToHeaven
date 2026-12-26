@@ -23,7 +23,10 @@ namespace DoorToHeaven.Combat
         Veil = 4,
 
         /// <summary>Trousse de secours (étape 120) : rien n'est posé, elle soigne le soldat ou un voisin (MedkitRules).</summary>
-        Medkit = 5
+        Medkit = 5,
+
+        /// <summary>Feu d'une grenade incendiaire (étape 124) : personne n'y entre, et ce qui y reste brûle.</summary>
+        Fire = 6
     }
 
     /// <summary>Un objet posé sur le terrain, jusqu'à un certain tour (étape 90).</summary>
@@ -45,7 +48,7 @@ namespace DoorToHeaven.Combat
         /// <summary>Rayon en cases, comme une explosion (2 : 5 × 5 cases).</summary>
         public int Radius { get; }
 
-        /// <summary>Fumigène : malus pour toucher. Leurre : tirs encore supportés.</summary>
+        /// <summary>Fumigène : malus pour toucher. Leurre : tirs encore supportés. Feu : dégâts par tour.</summary>
         public int Power { get; private set; }
 
         /// <summary>Dernier tour où il fonctionne, tour ennemi compris.</summary>
@@ -94,6 +97,20 @@ namespace DoorToHeaven.Combat
             return false;
         }
 
+        /// <summary>Le feu qui brûle sur cette case (null : aucun). Deux feux ne s'ajoutent pas : le plus vif compte.</summary>
+        public static FieldDevice FindFire(IReadOnlyList<FieldDevice> devices, GridPosition cell)
+        {
+            FieldDevice strongest = null;
+            for (int i = 0; i < devices.Count; i++)
+            {
+                if (devices[i].Kind == FieldDeviceKind.Fire && devices[i].Covers(cell) && (strongest == null || devices[i].Power > strongest.Power))
+                {
+                    strongest = devices[i];
+                }
+            }
+            return strongest;
+        }
+
         /// <summary>Tours restants, celui-ci compris.</summary>
         public static int GetTurnsLeft(FieldDevice device, int turn) => Mathf.Max(0, device.LastTurn - turn + 1);
 
@@ -116,6 +133,7 @@ namespace DoorToHeaven.Combat
                 case FieldDeviceKind.Scanner: return "BALISE";
                 case FieldDeviceKind.Veil: return "VOILE";
                 case FieldDeviceKind.Medkit: return "TROUSSE";
+                case FieldDeviceKind.Fire: return "INCENDIE";
                 default: return "GRENADE";
             }
         }
@@ -145,6 +163,7 @@ namespace DoorToHeaven.Combat
                 case FieldDeviceKind.Smoke: return "FUMÉE · " + duration;
                 case FieldDeviceKind.Decoy: return $"LEURRE · {device.Power} tir{(device.Power > 1 ? "s" : string.Empty)} · {duration}";
                 case FieldDeviceKind.Scanner: return "BALISE · " + duration;
+                case FieldDeviceKind.Fire: return "FEU · " + duration;
                 default: return string.Empty;
             }
         }

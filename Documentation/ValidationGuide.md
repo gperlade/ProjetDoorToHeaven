@@ -51,6 +51,7 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **121** Ouvrir un mur | Objets : 3 de chaque | équiper une charge de C4, viser une case contre un mur, à 4 cases ou moins |
 | **122** Embuscade d'expédition | Embuscade d'expédition | lire la nouvelle EMBUSCADE, puis COMBATTRE ou TOUT ABANDONNER |
 | **123** Site Alpha, base perdue | Base perdue (Site Alpha) | lire la nouvelle, choisir l'équipe, REPRENDRE LA BASE |
+| **124** Grenade incendiaire | Objets : 3 de chaque | équiper une grenade incendiaire, viser un groupe ennemi ou une porte (touche 5) |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -111,6 +112,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **122** Embuscade d'une expédition | fenêtre ESSAIS, colonne des soldats, « Embuscade d'expédition » ; lire la nouvelle EMBUSCADE, cliquer COMBATTRE ; poser les deux soldats, avancer vers la porte, ouvrir au DHD (touche 0) et partir | deux soldats seulement, loin de la porte et dissimulés ; ouvrir la porte alerte tous les ennemis, puis un renfort arrive derrière l'équipe ; un seul soldat rentré suffit pour la récompense, annoncée dans la nouvelle suivante |
 | **122** Abandonner une expédition | même bouton, mais cliquer TOUT ABANDONNER | les deux soldats rentrent sans rien, l'un d'eux est à l'infirmerie |
 | **123** Reprendre la base | fenêtre ESSAIS, colonne ÉVÉNEMENTS, « Base perdue (Site Alpha) » ; lire la nouvelle, choisir l'équipe, partir | le bouton du bas devient REPRENDRE LA BASE ; combat dans notre base, l'équipe sort de la porte sans être vue ; victoire : la partie continue, réparations 150 000 $ |
+| **124** Grenade incendiaire | équiper une grenade incendiaire (armurerie, 7 000 $, ou fenêtre ESSAIS, « Objets : 3 de chaque ») ; touche 5, viser un groupe ennemi ou un passage étroit | « Puis feu 2 tours : 2 par tour, armure ignorée » pendant la visée ; « FEU · 2 tours » au-dessus des flammes ; les cases en feu ne sont plus accessibles ; les ennemis en sortent à leur tour, « FEU −2 » au-dessus d'eux |
 
 ## 3. Événements à faire venir plus vite
 
@@ -207,6 +209,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | Alpha Site : Enabled | coché |
 | Alpha Site : Cost, Naquadah, Trinium, Days | 120000, 4, 8, 10 |
 | Alpha Site : Garrison, Threat Reduction | 4, 2 |
+| Grenade_Incendiary : Damage, Device Power, Device Turns | 2, 2, 2 |
 
 ## Si quelque chose ne va pas
 

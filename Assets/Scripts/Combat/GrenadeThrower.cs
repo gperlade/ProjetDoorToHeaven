@@ -157,7 +157,9 @@ namespace DoorToHeaven.Combat
         /// Prévoit une explosion, réactions en chaîne comprises (étape 69), sans rien détruire. Les listes sont complétées sans doublon :
         /// cases touchées, personnages et couvertures.
         /// </summary>
-        public void PreviewChain(GridPosition center, int radius, int damage, List<GridPosition> cells, List<Unit> victims, List<DestructibleCover> covers)
+        /// <param name="explosivesOnly">Grenade incendiaire (étape 124) : elle ne détruit que les fûts et conteneurs, qui sautent à leur tour.</param>
+        public void PreviewChain(GridPosition center, int radius, int damage, List<GridPosition> cells, List<Unit> victims, List<DestructibleCover> covers,
+            bool explosivesOnly = false)
         {
             TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
             if (grid == null)
@@ -177,6 +179,11 @@ namespace DoorToHeaven.Combat
                 CollectVictims(blast, size, foundUnits);
                 AddNew(foundUnits, victims);
                 CollectDestructibleCovers(blast, size, force, foundCovers);
+                if (explosivesOnly)
+                {
+                    explosivesOnly = false; // seulement pour la première explosion
+                    foundCovers.RemoveAll(cover => !cover.TryGetComponent(out ExplosiveCover _));
+                }
                 foreach (DestructibleCover cover in foundCovers)
                 {
                     if (covers.Contains(cover))
@@ -192,7 +199,7 @@ namespace DoorToHeaven.Combat
             }
         }
 
-                /// <summary>
+        /// <summary>
         /// Étape 121 : un mur ne s'ouvre que si l'explosion le traverse, avec une case de chaque côté dans sa zone. Une grenade au milieu d'une
         /// pièce n'en rase donc pas les quatre murs : il faut viser au pied du mur.
         /// </summary>
@@ -327,6 +334,10 @@ namespace DoorToHeaven.Combat
             else
             {
                 Explode(thrower, target, impact, data.Damage, data.BlastRadius, data.StunsVictims, data.DestroysCovers);
+                if (data.LeavesFire)
+                {
+                    SetOnFire(thrower, target, data);
+                }
             }
 
             if (delayAfterExplosion > 0f)
@@ -334,6 +345,21 @@ namespace DoorToHeaven.Combat
                 yield return new WaitForSeconds(delayAfterExplosion);
             }
             IsThrowing = false;
+        }
+
+        /// <summary>Étape 124 : la zone s'embrase ; les fûts et conteneurs qui s'y trouvent explosent.</summary>
+        private void SetOnFire(Unit thrower, GridPosition target, GrenadeData data)
+        {
+            devices.Deploy(thrower, target, data);
+            var covers = new List<DestructibleCover>();
+            CollectDestructibleCovers(target, data.BlastRadius, data.Damage, covers);
+            foreach (DestructibleCover cover in covers)
+            {
+                if (cover != null && cover.TryGetComponent(out ExplosiveCover explosive))
+                {
+                    Trigger(thrower, explosive); // sans effet s'il a déjà sauté avec son voisin
+                }
+            }
         }
 
         /// <summary>

@@ -230,6 +230,11 @@ namespace DoorToHeaven.UI
             }
             else
             {
+                if (data.LeavesFire)
+                {
+                    builder.Append("\nPuis feu ").Append(FieldDeviceRules.FormatTurns(data.DeviceTurns)).Append(" : ").Append(data.DevicePower)
+                        .Append(" par tour, armure ignorée."); // étape 124
+                }
                 builder.Append("\nDégâts : ").Append(data.Damage).Append("   ·   Coût : 1 point d'action.");
             }
             return builder.ToString();

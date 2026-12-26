@@ -169,6 +169,10 @@ namespace DoorToHeaven.Units
                 turnManager.RegisterBlocker(this);
                 turnManager.PhaseChanged += OnPhaseChanged;
             }
+            if (gridManager != null)
+            {
+                gridManager.BurningChanged += OnBurningChanged; // étape 124
+            }
         }
 
         private void OnDisable()
@@ -182,6 +186,10 @@ namespace DoorToHeaven.Units
             {
                 turnManager.UnregisterBlocker(this);
                 turnManager.PhaseChanged -= OnPhaseChanged;
+            }
+            if (gridManager != null)
+            {
+                gridManager.BurningChanged -= OnBurningChanged;
             }
         }
 
@@ -276,6 +284,11 @@ namespace DoorToHeaven.Units
         }
 
         private void OnPhaseChanged(TurnPhase phase)
+        {
+            areaDirty = true;
+        }
+
+        private void OnBurningChanged()
         {
             areaDirty = true;
         }

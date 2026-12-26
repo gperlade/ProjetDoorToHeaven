@@ -397,6 +397,14 @@ namespace DoorToHeaven.AI
                 door.Open();
                 yield return null;
             }
+            if (grid != null && IsInFire(grid, enemy))
+            {
+                yield return LeaveFire(grid, enemy, movement); // étape 124
+                if (!IsEnemyPhase || !TargetFinder.IsInPlay(enemy))
+                {
+                    yield break;
+                }
+            }
             if (grid != null && IsAssaulting(enemy) && enemy.TryGetComponent(out UnitActionPoints assaultPoints))
             {
                 // Défense (étape 49) : il court vers l'objectif de l'escouade ; s'il ne peut pas l'approcher, il se bat normalement.
@@ -848,7 +856,7 @@ namespace DoorToHeaven.AI
             pathfinder.ComputeReachableArea(grid, enemy.GridPosition, Mathf.Min(behavior.AlertMoveCells, movement.MovementRange), 1, reachableArea);
             cellOptions.Clear();
             AddCellOptions(grid, combatant, 1);
-            int choice = EnemyDecisionMaker.ChooseAlertCoverCell(cellOptions, here);
+            int choice = IsInFire(grid, enemy) ? EnemyDecisionMaker.ChooseBestProtectedCell(cellOptions) : EnemyDecisionMaker.ChooseAlertCoverCell(cellOptions, here);
             LogSearchTime(enemy, "couverture d'alerte", behavior.AlertMoveCells + " cases");
             if (choice < 0)
             {
@@ -941,7 +949,7 @@ namespace DoorToHeaven.AI
             IReadOnlyList<GridPosition> cells = reachableArea.ReachableCells;
             for (int i = 0; i < cells.Count; i++)
             {
-                if (reachableArea.GetActionCost(cells[i]) == actionCost && IsAllowedByPost(cells[i]))
+                if (reachableArea.GetActionCost(cells[i]) == actionCost && IsAllowedByPost(cells[i]) && !grid.IsBurning(cells[i]))
                 {
                     cellOptions.Add(EvaluateCell(grid, combatant, cells[i], actionCost));
                 }

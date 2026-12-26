@@ -27,6 +27,7 @@ namespace DoorToHeaven.UI
         private SquadConcealment concealment;
         private EnemyAwareness awareness;
         private UnitMoveController moves;
+        private UnitSelectionController selection;
         private TurnManager turns;
         private Camera viewCamera;
         private Mesh mesh;
@@ -72,6 +73,7 @@ namespace DoorToHeaven.UI
             meshRenderer.receiveShadows = false;
             meshRenderer.enabled = false;
             moves = FindAnyObjectByType<UnitMoveController>();
+            selection = FindAnyObjectByType<UnitSelectionController>();
             turns = FindAnyObjectByType<TurnManager>();
             viewCamera = Camera.main;
         }
@@ -122,7 +124,7 @@ namespace DoorToHeaven.UI
             {
                 if (dirty)
                 {
-                    awareness.CollectNoticedCells(area.ReachableCells, noticed);
+                    awareness.CollectNoticedCells(area.ReachableCells, noticed, selection != null ? selection.SelectedUnit : null);
                 }
                 dirty = false;
                 drawnYaw = yaw;

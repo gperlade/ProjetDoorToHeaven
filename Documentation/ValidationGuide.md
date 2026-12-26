@@ -45,6 +45,7 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **114** Tactique | Un grade de plus pour tous, +10 points de tactique | fiche d'un soldat, cases vertes (centre d'entraînement construit) |
 | **115** Sarcophage | Blesser un soldat, puis Sarcophage chargé | fiche du blessé |
 | **116** Fiches d'ennemis | Toutes les fiches d'ennemis | JOURNAL, onglet ENNEMIS |
+| **118** Voile de l'Ashrak | Objets : 3 de chaque | l'équiper à la place d'une grenade, touche 5 en mission |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -98,6 +99,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **110** Caméra d'action | Options, CAMÉRA, « Caméra d'action » : Toujours ; tirer | vue derrière l'épaule du tireur, puis retour ; un clic la passe |
 | **112** Goa'uld parmi les villageois | évacuation au niveau de menace 3 ou plus : approcher les villageois, puis refaire avec un Jaffa ou une balise | l'un d'eux peut se démasquer et attaquer ; le Jaffa ou la balise l'affiche en rouge « SYMBIOTE ! » avant |
 | **114** Faits d'armes | éliminer un ennemi de flanc, en embuscade, d'en haut, en réaction ou au contact | texte doré « PRISE DE FLANC +1 » ; le même ne revient pas dans la mission ; le rapport en fait la liste |
+| **118** Voile de l'Ashrak | vaincre un Ashrak et sécuriser la zone, ou le capturer (pour le voir vite : fenêtre ESSAIS, « Objets : 3 de chaque ») ; l'équiper à la place d'une grenade, puis touche 5 en mission | silhouette bleutée, « VOILÉ · 2 tours » ; les ennemis à plus de 4 cases ne le voient plus ; son premier tir affiche « Embuscade », puis le voile s'éteint |
 
 ## 3. Événements à faire venir plus vite
 

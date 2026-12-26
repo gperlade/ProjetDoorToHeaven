@@ -40,11 +40,12 @@ namespace DoorToHeaven.AI
         public int AmbushAim => behavior != null ? behavior.AmbushAim : 10;
         public int AmbushCritical => behavior != null ? behavior.AmbushCritical : 20;
 
-        /// <summary>Vrai si ce tir est une embuscade : un soldat, sur un ennemi qui ne se doutait de rien.</summary>
+        /// <summary>Vrai si ce tir est une embuscade : un soldat, sur un ennemi qui ne se doutait de rien, ou caché par un voile (étape 118).</summary>
         public static bool IsAmbush(Unit shooter, Unit target)
         {
             return Active != null && shooter != null && target != null
-                && shooter.Team == UnitTeam.Player && target.Team == UnitTeam.Enemy && Active.Covers(target);
+                && shooter.Team == UnitTeam.Player && target.Team == UnitTeam.Enemy 
+                && (Active.Covers(target) || UnitVeil.IsVeiled(shooter));
         }
 
         private bool Covers(Unit target)

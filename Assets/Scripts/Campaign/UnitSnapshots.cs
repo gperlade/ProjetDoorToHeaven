@@ -133,6 +133,7 @@ namespace DoorToHeaven.Campaign
                 saved.cloaked = cloak.IsUp;
                 saved.cloakJammed = cloak.IsJammed;
             }
+            saved.veilLastTurn = unit.TryGetComponent(out UnitVeil veil) ? veil.LastTurn : 0;
         }
 
         /// <summary>
@@ -276,6 +277,7 @@ namespace DoorToHeaven.Campaign
             {
                 UnitBuffs.GetOrAdd(unit).RestoreState(saved.buffs);
             }
+            UnitVeil.Restore(unit, saved.veilLastTurn);
             if (unit.TryGetComponent(out UnitActionPoints points))
             {
                 points.RestoreState(saved.actionPoints);

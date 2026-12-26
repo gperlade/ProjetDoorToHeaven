@@ -141,6 +141,10 @@ namespace DoorToHeaven.UI
             {
                 FieldDeviceLabels.Create(objectiveMarker, FieldDevices.Active); // étape 90
             }
+            if (objectiveMarker != null)
+            {
+                VeilView.Create(objectiveMarker); // étape 118
+            }
             if (map != null && map.Rings != null && objectiveMarker != null)
             {
                 RingPadLabels.Create(objectiveMarker, map.Rings); // étape 97

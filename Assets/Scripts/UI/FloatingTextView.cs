@@ -113,6 +113,7 @@ namespace DoorToHeaven.UI
             EnemyTurnController.Regenerated += OnRegenerated;
             CannonInteraction.HackAttempted += OnHackAttempted;
             TacticalFeats.Earned += OnFeatEarned;
+            UnitVeil.Switched += OnVeilSwitched;
             if (shots != null)
             {
                 shots.ShotResolved += OnShotResolved;
@@ -151,6 +152,7 @@ namespace DoorToHeaven.UI
             EnemyTurnController.Regenerated -= OnRegenerated;
             CannonInteraction.HackAttempted -= OnHackAttempted;
             TacticalFeats.Earned -= OnFeatEarned;
+            UnitVeil.Switched -= OnVeilSwitched;
             if (shots != null)
             {
                 shots.ShotResolved -= OnShotResolved;
@@ -351,6 +353,9 @@ namespace DoorToHeaven.UI
         {
             Show($"{FeatRules.FormatList(feats).ToUpperInvariant()} +{FeatRules.Count(feats)}", soldier.transform.position, FeatColor);
         }
+
+        /// <summary>Voile d'un Ashrak (étape 118) : allumé, ou éteint.</summary>
+        private void OnVeilSwitched(UnitVeil veil, bool on) => Show(on ? "VOILÉ" : "VOILE ÉTEINT", veil.transform.position, on ? absorbedColor : missColor);
 
         private static readonly Color FeatColor = new Color(1f, 0.8f, 0.35f);
 

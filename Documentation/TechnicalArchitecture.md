@@ -1543,6 +1543,15 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`BaseClock.Skip`** : passe des heures tout de suite, avec les mêmes annonces que l'horloge.
 - **Pour les retirer** : supprimer les dossiers `Testing` et leurs tests (`TestToolsTests`, `TestToolsPlayModeTests`), puis les lignes marquées « OUTIL DE TEST (étape 117) » dans `BaseScreenView`, `SquadPreparationHud`, `PauseMenuHud` et `BaseClock`.
 
+### Étape 118 : voile de l'Ashrak
+
+- **`Combat/UnitVeil`** : ajouté au soldat quand il allume son voile. `UnitVeil.Hides(soldat, case de l'ennemi)` est la seule question posée par le reste du code : `TargetFinder.CanSee`, `EnemyAwareness` (alerte, dernières cases connues, yeux rouges), `ReactionFireController`, `EnemyTurnController` (choix de case et grenade), `GliderController`. Il s'éteint tout seul en écoutant les tirs, le corps à corps, les compétences, les blessures et les tours.
+- **L'objet** est une `GrenadeData` de type `FieldDeviceKind.Veil` (4) : `IsWorn` (utilisé sur soi, sans visée) et `IsReusable` (pas consommé). `GrenadeThrower.TryRaiseVeil` dépense le point et l'usage. Fichier : `Assets/Data/Items/Device_Veil.asset`.
+- **Obtention** : `CampaignAshrak.ApplyMission` l'ajoute au stock (`AshrakRules.VeilItemId`), `MissionReport.ashrakVeil` pour le rapport.
+- **Sauvegarde** : `UnitSnapshot.veilLastTurn`.
+- **`UI/VeilView`** : silhouette et étiquette, provisoires.
+- **Tests** : `VeilTests` (EditMode), `VeilPlayModeTests` (PlayMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

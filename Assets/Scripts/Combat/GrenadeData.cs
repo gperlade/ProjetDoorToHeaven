@@ -26,7 +26,7 @@ namespace DoorToHeaven.Combat
         [SerializeField] private bool destroysCovers = true;
 
         [Header("Objet posé (étape 90)")]
-        [Tooltip("Ce que l'objet laisse sur le terrain au lieu d'exploser : fumée, leurre holographique ou balise de détection.")]
+        [Tooltip("Ce que l'objet laisse sur le terrain au lieu d'exploser : fumée, leurre holographique, balise de détection. Voile : le soldat devient invisible.")]
         [SerializeField] private FieldDeviceKind deploys = FieldDeviceKind.None;
         [Tooltip("Durée en tours, celui du lancer compris. Le tour ennemi qui suit compte avec le tour du joueur.")]
         [SerializeField, Min(1)] private int deviceTurns = 2;
@@ -45,6 +45,12 @@ namespace DoorToHeaven.Combat
 
         /// <summary>Vrai pour un objet posé (fumigène, leurre, balise) : il n'explose pas et ne fait pas de bruit.</summary>
         public bool IsDevice => deploys != FieldDeviceKind.None;
+
+        /// <summary>Vrai pour un objet que le soldat utilise sur lui-même, sans viser (voile, étape 118).</summary>
+        public bool IsWorn => deploys == FieldDeviceKind.Veil;
+
+        /// <summary>Vrai s'il revient à l'armurerie même quand il a servi. Il ne sert alors qu'une fois par mission.</summary>
+        public bool IsReusable => IsWorn;
 
         /// <summary>« 3 dégâts, zone 3 × 3 », « assomme, zone 3 × 3 ».</summary>
         public override string FormatStats()

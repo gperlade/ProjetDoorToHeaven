@@ -478,6 +478,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Ce que l'Ashrak est devenu pendant cette mission (étape 89), et la confiance gagnée s'il est vaincu.</summary>
         public AshrakOutcome ashrak;
         public int ashrakConfidence;
+        /// <summary>Son voile a été rapporté (étape 118).</summary>
+        public bool ashrakVeil;
         /// <summary>Pouvoirs des Anciens qui ont gagné un niveau (étape 91), un par ligne.</summary>
         public string ancientNews = string.Empty;
         /// <summary>Séquelle gardée par un soldat (étape 96 ; vide : aucune).</summary>

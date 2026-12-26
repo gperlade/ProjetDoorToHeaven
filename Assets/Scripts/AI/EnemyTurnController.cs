@@ -993,7 +993,7 @@ namespace DoorToHeaven.AI
             for (int i = 0; i < soldiers.Count; i++)
             {
                 Unit soldier = soldiers[i];
-                if (!TargetFinder.IsInPlay(soldier))
+                if (!TargetFinder.IsInPlay(soldier) || UnitVeil.Hides(soldier, cell)) // étape 118 : il ne sait pas que ce soldat est là
                 {
                     continue;
                 }
@@ -1093,7 +1093,7 @@ namespace DoorToHeaven.AI
             grenadeOptions.Clear();
             for (int s = 0; s < soldiers.Count; s++)
             {
-                if (!TargetFinder.IsInPlay(soldiers[s]))
+                if (!TargetFinder.IsInPlay(soldiers[s]) || UnitVeil.Hides(soldiers[s], enemy.GridPosition))
                 {
                     continue;
                 }
@@ -1119,7 +1119,8 @@ namespace DoorToHeaven.AI
                         int bestRifleChance = 0;
                         for (int i = 0; i < soldiers.Count; i++)
                         {
-                            if (TargetFinder.IsInPlay(soldiers[i]) && GrenadeRules.IsInBlast(cell, radius, soldiers[i].GridPosition))
+                            if (TargetFinder.IsInPlay(soldiers[i]) && !UnitVeil.Hides(soldiers[i], enemy.GridPosition)
+                                && GrenadeRules.IsInBlast(cell, radius, soldiers[i].GridPosition))
                             {
                                 soldierCount++;
                                 bestRifleChance = Mathf.Max(bestRifleChance, soldierRifleChances[i]);

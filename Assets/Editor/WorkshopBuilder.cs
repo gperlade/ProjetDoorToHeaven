@@ -70,6 +70,10 @@ namespace DoorToHeaven.EditorTools
             recipes.Add(Recipe("Recipe_HologramDecoy", decoy, 1, "Un projecteur copié sur la technologie des Goa'uld : l'image de votre soldat attire les tirs. Les ennemis qui se battent au contact et les Réplicateurs ne s'y trompent pas.",
                 12000, 2, 1, null, 3, "Research_Zat"));
 
+            // --- Voile (étape 118) : ni vendu ni fabriqué, on le prend à un Ashrak vaincu (AshrakRules.VeilItemId) ---
+            GrenadeData veil = GetOrCreate<GrenadeData>(ItemsFolder, "Device_Veil", asset =>
+                asset.ConfigureDevice("Voile de l'Ashrak", FieldDeviceKind.Veil, 0, 1f, 0, 2));
+
             // --- Armes ---
             WeaponData zat = Load<WeaponData>(WeaponsFolder, "Weapon_Zat");
             WeaponData assault = GetOrCreate<WeaponData>(WeaponsFolder, "Weapon_NaquadahAssaultRifle", asset =>
@@ -145,7 +149,7 @@ namespace DoorToHeaven.EditorTools
             catalogChanged |= catalog.AddItemIfMissing(magazine, 20000, 0);
             catalogChanged |= catalog.AddItemIfMissing(smoke, 4000, 2);
             catalogChanged |= catalog.AddItemIfMissing(scanner, 8000, 0);
-            foreach (ItemData item in new ItemData[] { plates, naquadahGrenade, stunGrenade, decoy })
+            foreach (ItemData item in new ItemData[] { plates, naquadahGrenade, stunGrenade, decoy, veil })
             {
                 catalogChanged |= catalog.AddItemIfMissing(item, 0, 0);
             }

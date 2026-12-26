@@ -111,6 +111,7 @@ namespace DoorToHeaven.Combat
                     && modeState.Current == TacticalMode.Move
                     && unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid && !unit.IsCarrying
                     && thrower.CanThrow(unit)
+                    && !(Item.IsWorn && UnitVeil.IsVeiled(unit)) // étape 118 : déjà voilé
                     && !IsAnySquadMemberMoving();
             }
         }
@@ -135,12 +136,20 @@ namespace DoorToHeaven.Combat
             sightBlockingLayers = sightBlockers;
         }
 
-        /// <summary>Commence la visée avec le soldat sélectionné. Retourne false si c'est impossible.</summary>
+        /// <summary>
+        /// Commence la visée avec le soldat sélectionné. Retourne false si c'est impossible. Un voile (étape 118) s'allume tout de suite : il n'y a
+        /// rien à viser.
+        /// </summary>
         public bool TryStartGrenade()
         {
             if (!CanStartGrenade || Grid == null)
             {
                 return false;
+            }
+
+            if (Item.IsWorn)
+            {
+                return thrower.TryRaiseVeil(selection.SelectedUnit);
             }
 
             Thrower = selection.SelectedUnit;

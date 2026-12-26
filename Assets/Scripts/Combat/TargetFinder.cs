@@ -22,10 +22,11 @@ namespace DoorToHeaven.Combat
             return !(unit.TryGetComponent(out Health health) && health.IsDead);
         }
 
-        /// <summary>Vrai si l'observateur voit la cible à moins de rangeInCells cases.</summary>
+        /// <summary>Vrai si l'observateur voit la cible à moins de rangeInCells cases (jamais un adversaire voilé, sauf de près : étape 118).</summary>
         public static bool CanSee(TacticalGrid grid, Unit observer, Unit target, float rangeInCells, LayerMask sightBlockingLayers)
         {
-            return CanSeeFrom(grid, observer.GridPosition, target.GridPosition, rangeInCells, sightBlockingLayers);
+            return !(observer.Team != target.Team && UnitVeil.Hides(target, observer.GridPosition))
+                && CanSeeFrom(grid, observer.GridPosition, target.GridPosition, rangeInCells, sightBlockingLayers);
         }
 
         /// <summary>

@@ -88,6 +88,7 @@ namespace DoorToHeaven.Audio
                 if (on) grenades.Exploded += OnExploded; else grenades.Exploded -= OnExploded;
                 if (on) grenades.DeviceLanded += OnDeviceLanded; else grenades.DeviceLanded -= OnDeviceLanded;
             }
+            if (on) UnitVeil.Switched += OnVeilSwitched; else UnitVeil.Switched -= OnVeilSwitched;
             if (melee != null)
             {
                 if (on) melee.Struck += OnStruck; else melee.Struck -= OnStruck;
@@ -221,6 +222,14 @@ namespace DoorToHeaven.Audio
         }
 
         private static void OnEnemySkill(Unit user, Unit target, SkillData skill) => SoundPlayer.PlayAt(SoundId.Skill, user.transform.position);
+
+        private static void OnVeilSwitched(UnitVeil veil, bool on)
+        {
+            if (on)
+            {
+                PlayIfSeen(SoundId.Skill, veil); // étape 118
+            }
+        }
 
         private static void OnReloaded(UnitAmmo ammo) => PlayIfSeen(SoundId.Reload, ammo);
 

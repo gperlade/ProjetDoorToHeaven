@@ -72,6 +72,9 @@ namespace DoorToHeaven.UI
             Mission("mission.condition", "CONDITIONS DE LA MISSION",
                 "Cette mission a une condition particulière, écrite en bleu sous l'objectif : une météo, une gravité faible, un dépôt de munitions… "
                 + "Elle vaut pour les deux camps. Une sonde envoyée avant le départ l'annonce."),
+            Mission("mission.veil", "VOILE DE L'ASHRAK",
+                "{Tactical/Grenade} rend ce soldat invisible pendant 2 tours, une fois par mission. Un ennemi ne le devine qu'à 4 cases ou moins. "
+                + "Son premier tir compte comme une embuscade, puis le voile tombe. Une blessure l'éteint aussi."),
             Mission("mission.device", "OBJETS À LANCER",
                 "Ils se lancent comme une grenade ({Tactical/Grenade}), sans bruit. La fumée gêne tous ceux qui tirent sur quelqu'un dedans. "
                 + "Les ennemis tirent d'abord sur le leurre. La balise montre tout autour d'elle, même derrière les murs."),

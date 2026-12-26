@@ -571,7 +571,7 @@ namespace DoorToHeaven.Campaign
                     result.maxHealth = health.Max;
                     result.missingHealth = Mathf.Max(0, health.Max - health.Current);
                 }
-                if (pair.Key.TryGetComponent(out UnitGrenades grenades) && grenades.HasThrown)
+                if (pair.Key.TryGetComponent(out UnitGrenades grenades) && grenades.HasThrown && !grenades.Data.IsReusable)
                 {
                     report.grenadeUserIds.Add(pair.Value);
                 }

@@ -238,6 +238,24 @@ namespace DoorToHeaven.Combat
         }
 
         /// <summary>
+        /// Voile d'un Ashrak (étape 118) : le soldat l'allume sur lui-même, sans viser ni faire de bruit. 1 point d'action, une fois par mission.
+        /// </summary>
+        public bool TryRaiseVeil(Unit soldier)
+        {
+            if (!CanThrow(soldier) || UnitVeil.IsVeiled(soldier))
+            {
+                return false;
+            }
+            var grenades = soldier.GetComponent<UnitGrenades>();
+            if (!grenades.Data.IsWorn || !soldier.GetComponent<UnitActionPoints>().TrySpend(ThrowActionCost) || !grenades.TrySpend())
+            {
+                return false;
+            }
+            UnitVeil.Raise(soldier, grenades.Data.DeviceTurns);
+            return true;
+        }
+
+        /// <summary>
         /// Lancer complet (à attendre avec yield return) : dépense, vol, explosion. Ne fait rien si c'est impossible.
         /// La case visée doit avoir été vérifiée avant (GrenadeRules.CheckTarget).
         /// </summary>

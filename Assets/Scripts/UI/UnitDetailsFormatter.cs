@@ -128,7 +128,7 @@ namespace DoorToHeaven.UI
             }
             if (sheet.Grenades >= 0)
             {
-                text.Append("Grenades : ").Append(sheet.Grenades).Append('\n');
+                text.Append(sheet.Grenade != null && sheet.Grenade.IsDevice ? "Objet : " : "Grenades : ").Append(sheet.Grenades).Append('\n');
             }
 
             text.Append('\n');
@@ -245,6 +245,11 @@ namespace DoorToHeaven.UI
             {
                 text.Append("À l'abri : ").Append(FormatSigned(sheet.HunkerDefenseBonus)).Append(" en défense\n");
             }
+            if (sheet.VeilTurns > 0)
+            {
+                text.Append("Voilé : invisible à plus de ").Append(UnitVeil.RevealRadius).Append(" cases, ").Append(FieldDeviceRules.FormatTurns(sheet.VeilTurns))
+                    .Append(" ; attaquer ou être blessé l'éteint\n");
+            }
             if (sheet.IsStunned)
             {
                 text.Append("Assommé : perd son prochain tour ; un second tir de zat'nik'tel le neutralise\n");
@@ -343,6 +348,11 @@ namespace DoorToHeaven.UI
 
         private static void AppendGrenade(StringBuilder text, GrenadeData grenade, int remaining)
         {
+            if (grenade.IsWorn)
+            {
+                text.Append("<b>").Append(grenade.DisplayName).Append("</b> × ").Append(remaining).Append(" : ").Append(grenade.FormatStats()).Append('\n');
+                return;
+            }
             if (grenade.IsDevice)
             {
                 text.Append("<b>").Append(grenade.DisplayName).Append("</b> × ").Append(remaining).Append(" : ").Append(grenade.FormatStats())

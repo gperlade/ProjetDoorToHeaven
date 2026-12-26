@@ -145,6 +145,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Camouflage de l'Ashrak (étape 89) : allumé, déréglé par un tir.</summary>
         public bool cloaked;
         public bool cloakJammed;
+        /// <summary>Voile allumé par ce soldat (étape 118) : dernier tour où il fonctionne (0 : éteint).</summary>
+        public int veilLastTurn;
         public List<BuffSnapshot> buffs = new List<BuffSnapshot>();
 
         // Compétences

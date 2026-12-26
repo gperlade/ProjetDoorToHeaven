@@ -34,9 +34,9 @@ namespace DoorToHeaven.Combat
         public int Remaining => Mathf.Max(0, StartingCount - Mathf.Max(0, thrown));
 
         /// <summary>Grenades au début de la mission : celles du fichier, ou celles du passif Gadgets (Scientifique).</summary>
-        /// <remarks>Les compétences de l'arbre (étape 37) en ajoutent.</remarks>
+        /// <remarks>Les compétences de l'arbre (étape 37) en ajoutent, sauf pour un objet unique et réutilisable (voile, étape 118).</remarks>
         public int StartingCount => carried
-            ? Mathf.Max(0, PassiveRules.GetStartingGrenades(OwnerUnit, Data.GrenadesPerUnit) + UnitPerks.Get(this, PerkType.Grenades))
+            ? Data.IsReusable ? Mathf.Max(0, Data.GrenadesPerUnit) : Mathf.Max(0, PassiveRules.GetStartingGrenades(OwnerUnit, Data.GrenadesPerUnit) + UnitPerks.Get(this, PerkType.Grenades))
             : 0;
 
         /// <summary>Vrai si au moins une grenade a été lancée pendant la mission.</summary>

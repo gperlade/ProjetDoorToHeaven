@@ -2558,3 +2558,16 @@ Bouton violet **ESSAIS (TEST)** à la base. La fenêtre a quatre colonnes : la p
 Les actions passent par les règles du jeu : ce qu'on voit est ce qui arriverait en vraie partie. Les missions de l'histoire et les appels à l'aide ne sont jamais changés.
 
 **À retirer à la fin du développement**, avec les autres boutons « (TEST) ».
+
+## Le voile de l'Ashrak (étape 118, mis en place le 2026-12-26 ; à valider)
+
+Comme l'arme d'un Élu dans XCOM 2, vaincre un Ashrak rapporte son objet le plus précieux : son **voile**. On l'obtient en le tuant puis en sécurisant la zone, ou en le capturant. Il va à l'armurerie. Chaque Ashrak vaincu en laisse un (trois au plus dans une campagne).
+
+- Il se porte **à la place d'une grenade**. Il n'est pas consommé : il sert une fois par mission, puis se recharge à la base.
+- **Touche 5** (bouton VOILE), 1 point d'action, sans viser et sans bruit. Le soldat est invisible pendant **2 tours**, tours ennemis compris.
+- À plus de **4 cases**, aucun ennemi ne le voit : ni tir, ni vigilance, ni alerte, ni passage de planeur. À 4 cases ou moins, on le devine. C'est la même règle que pour l'Ashrak.
+- Un Ashrak n'est pas trompé par sa propre technologie.
+- Le voile s'éteint dès que le soldat **attaque** ou qu'il est **blessé**. Son premier tir compte comme une **embuscade** (+10 de visée, +20 % de critique).
+- Un soldat voilé peut se déplacer, ouvrir une porte, soigner un camarade ou s'occuper de l'objectif sans perdre son voile.
+
+Le modèle du soldat devient une silhouette bleutée (provisoire), avec l'étiquette « VOILÉ · 2 tours ».

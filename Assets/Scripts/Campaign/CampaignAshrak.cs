@@ -45,6 +45,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Ashrak vaincu : confiance gagnée, et crans retirés à l'invasion.</summary>
         public int Confidence = 5;
         public int InvasionReduction = 1;
+        /// <summary>Son voile, pris sur lui (étape 118) : nom du fichier de l'objet dans le catalogue de l'armurerie.</summary>
+        public string VeilItemId = "Device_Veil";
     }
 
     /// <summary>
@@ -155,6 +157,12 @@ namespace DoorToHeaven.Campaign
             state.confidence = Math.Clamp(state.confidence + rules.Confidence, 0, 100);
             CampaignStory.ReduceInvasion(state, story, rules.InvasionReduction);
             report.ashrakConfidence = rules.Confidence;
+            // Étape 118 : son voile est à nous si on peut fouiller la zone, ou s'il est entre nos mains.
+            report.ashrakVeil = report.victory || report.ashrak == AshrakOutcome.Captured;
+            if (report.ashrakVeil)
+            {
+                CampaignArmory.AddStock(state, rules.VeilItemId, 1);
+            }
         }
 
         // ------------------------------------------------------------------
@@ -176,11 +184,13 @@ namespace DoorToHeaven.Campaign
                 + "meilleur soldat.\n\n"
                 + $"• À {Combat.UnitCloak.RevealRadius} cases ou moins, on le devine : restez groupés, et gardez des soldats en vigilance.\n"
                 + "• Quand il vient de frapper, tout le monde le voit. Un tir qui le touche l'empêche de disparaître au tour suivant.\n\n"
-                + "Il peut surgir dans n'importe quelle mission, jusqu'à ce qu'il soit tué ou capturé.";
+                + "Il peut surgir dans n'importe quelle mission, jusqu'à ce qu'il soit tué ou capturé. Son <b>voile</b> serait alors à nous.";
         }
 
         /// <summary>Ligne du suivi des projets, ou vide.</summary>
         public static string FormatProgressLine(CampaignState state) => IsActive(state) ? "Un Ashrak suit nos équipes" : string.Empty;
+
+        private const string VeilText = "\n<color=#8CE08C>Son voile est à l'armurerie : un soldat peut le porter à la place d'une grenade.</color>";
 
         /// <summary>Ligne du rapport de mission (vide s'il n'est pas venu).</summary>
         public static string FormatReport(MissionReport report)
@@ -190,9 +200,11 @@ namespace DoorToHeaven.Campaign
                 case AshrakOutcome.Escaped:
                     return "<color=#FF8A70>L'Ashrak court toujours : il reviendra.</color>";
                 case AshrakOutcome.Killed:
-                    return $"<color=#8CE08C>L'Ashrak est mort. Confiance +{report.ashrakConfidence}, l'invasion prend du retard.</color>";
+                    return $"<color=#8CE08C>L'Ashrak est mort. Confiance +{report.ashrakConfidence}, l'invasion prend du retard.</color>"
+                        + (report.ashrakVeil ? VeilText : string.Empty);
                 case AshrakOutcome.Captured:
-                    return $"<color=#8CE08C>L'Ashrak est capturé vivant. Confiance +{report.ashrakConfidence}, l'invasion prend du retard.</color>";
+                    return $"<color=#8CE08C>L'Ashrak est capturé vivant. Confiance +{report.ashrakConfidence}, l'invasion prend du retard.</color>"
+                        + (report.ashrakVeil ? VeilText : string.Empty);
                 default:
                     return string.Empty;
             }

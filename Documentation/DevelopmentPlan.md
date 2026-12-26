@@ -195,6 +195,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 115 | Sarcophage goa'uld | Fait, à valider |
 | 116 | Journal : fiches des ennemis | Fait, à valider |
 | 117 | Outils d'essai (provisoires) | Fait, à valider |
+| 118 | Voile de l'Ashrak | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -373,3 +374,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Étape 115 : sarcophage goa'uld, butin unique (abordage d'un ha'tak, seigneur vaincu) installé à l'infirmerie ; il guérit un blessé tout de suite, se recharge 10 jours, et peut rendre dépendant. |
 | 2026-12-26 | Étape 116 : le JOURNAL a trois onglets (histoire, fiches des ennemis vaincus avec un conseil, bilan de la campagne) ; le conseil est aussi dans la fenêtre F1 ; les grandes fenêtres de la base sont opaques. |
 | 2026-12-26 | Étape 117 : fenêtre ESSAIS (TEST) à la base et boutons d'essai dans le menu pause des missions, pour voir chaque nouveauté en un clic. |
+| 2026-12-26 | Étape 118 : voile de l'Ashrak, pris sur lui après sa défaite ; un soldat devient invisible 2 tours, une fois par mission. |

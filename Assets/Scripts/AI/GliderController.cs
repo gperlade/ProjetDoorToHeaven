@@ -163,7 +163,7 @@ namespace DoorToHeaven.AI
             var exposed = new List<Vector2Int>();
             foreach (Unit soldier in awareness.Soldiers)
             {
-                if (TargetFinder.IsInPlay(soldier) && !IsCovered(grid, soldier.GridPosition.X, soldier.GridPosition.Z))
+                if (TargetFinder.IsInPlay(soldier) && !UnitVeil.IsVeiled(soldier) && !IsCovered(grid, soldier.GridPosition.X, soldier.GridPosition.Z))
                 {
                     exposed.Add(new Vector2Int(soldier.GridPosition.X, soldier.GridPosition.Z));
                 }

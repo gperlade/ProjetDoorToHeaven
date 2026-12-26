@@ -208,9 +208,9 @@ namespace DoorToHeaven.AI
 
         /// <summary>
         /// Remplit results (vidé d'abord) avec les cases de cette liste où un soldat serait remarqué par un ennemi au repos que le
-        /// joueur voit (étape 79). Vide si l'escouade n'est plus dissimulée.
+        /// joueur voit (étape 79). Vide si l'escouade n'est plus dissimulée. walker : le soldat qui se déplacerait (un voile change tout, étape 118).
         /// </summary>
-        public void CollectNoticedCells(IReadOnlyList<GridPosition> cells, HashSet<GridPosition> results)
+        public void CollectNoticedCells(IReadOnlyList<GridPosition> cells, HashSet<GridPosition> results, Unit walker = null)
         {
             results.Clear();
             TacticalGrid grid = Grid;
@@ -233,7 +233,8 @@ namespace DoorToHeaven.AI
                     }
                     for (int i = 0; i < cells.Count; i++)
                     {
-                        if (!results.Contains(cells[i]) && TargetFinder.CanSeeFrom(grid, member.GridPosition, cells[i], range, sightBlockingLayers))
+                        if (!results.Contains(cells[i]) && !UnitVeil.Hides(walker, cells[i], member.GridPosition)
+                            && TargetFinder.CanSeeFrom(grid, member.GridPosition, cells[i], range, sightBlockingLayers))
                         {
                             results.Add(cells[i]);
                         }
@@ -259,7 +260,7 @@ namespace DoorToHeaven.AI
                 float range = GetRestingRange(group, true);
                 foreach (Unit member in group.Members)
                 {
-                    if (!TargetFinder.IsInPlay(member) || UnitStun.IsStunned(member)
+                    if (!TargetFinder.IsInPlay(member) || UnitStun.IsStunned(member) || UnitVeil.Hides(movement, cell, member.GridPosition)
                         || !TargetFinder.CanSeeFrom(grid, member.GridPosition, cell, range, sightBlockingLayers))
                     {
                         continue;
@@ -617,15 +618,16 @@ namespace DoorToHeaven.AI
 
         private bool IsSeenByGroup(TacticalGrid grid, GroupState group, Unit soldier)
         {
-            return IsCellSeenByGroup(grid, group, soldier.GridPosition);
+            return IsCellSeenByGroup(grid, group, soldier.GridPosition, soldier);
         }
 
-        private bool IsCellSeenByGroup(TacticalGrid grid, GroupState group, GridPosition cell)
+        /// <summary>soldier : le soldat qui s'y trouve, s'il s'agit de le voir lui (un voile le cache, étape 118).</summary>
+        private bool IsCellSeenByGroup(TacticalGrid grid, GroupState group, GridPosition cell, Unit soldier = null)
         {
             for (int m = 0; m < group.Members.Count; m++)
             {
                 Unit member = group.Members[m];
-                if (TargetFinder.IsInPlay(member)
+                if (TargetFinder.IsInPlay(member) && !UnitVeil.Hides(soldier, member.GridPosition)
                     && TargetFinder.CanSeeFrom(grid, member.GridPosition, cell, VisionRangeInCells, sightBlockingLayers))
                 {
                     return true;

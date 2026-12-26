@@ -98,6 +98,7 @@ namespace DoorToHeaven.UI
             if (glider != null)
             {
                 glider.Announced += OnGliderAnnounced;
+                glider.FiredUpon += OnGliderFiredUpon;
             }
             CacheController.Evacuated += OnCacheEvacuated;
             IrisConsole.Closed += OnIrisClosed;
@@ -146,6 +147,7 @@ namespace DoorToHeaven.UI
             if (glider != null)
             {
                 glider.Announced -= OnGliderAnnounced;
+                glider.FiredUpon -= OnGliderFiredUpon;
             }
             CacheController.Evacuated -= OnCacheEvacuated;
             IrisConsole.Closed -= OnIrisClosed;
@@ -344,6 +346,14 @@ namespace DoorToHeaven.UI
         public const string CacheLostText = "L'ennemi évacue une de ses caches";
 
         private void OnCacheEvacuated(MissionCache cache) => Show(CacheLostText);
+
+        /// <summary>Tirs des soldats en vigilance sur le planeur (étape 99).</summary>
+        public static string FormatGliderVolley(int damage, int hull)
+        {
+            return hull <= 0 ? "PLANEUR ABATTU" : damage > 0 ? $"Le planeur est touché : {damage} dégâts, coque {hull}" : "Les tirs manquent le planeur";
+        }
+
+        private void OnGliderFiredUpon(int damage, int hull) => Show(FormatGliderVolley(damage, hull));
 
         private void OnGliderAnnounced(bool isWarning) => Show(isWarning ? GliderWarningText : GliderStrikeText);
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DoorToHeaven.AI;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
 using DoorToHeaven.Maps;
@@ -436,6 +437,18 @@ namespace DoorToHeaven.Campaign
             SceneManager.LoadScene(settings.BaseScene);
         }
 
+        /// <summary>Étape 99 : épave du planeur abattu, ramassée quand la zone est sécurisée.</summary>
+        private static void CollectWreck(MissionReport report)
+        {
+            var glider = FindAnyObjectByType<GliderController>();
+            if (glider != null && glider.IsShotDown)
+            {
+                report.gliderWreck = true;
+                report.naquadah += glider.Wreck.x;
+                report.trinium += glider.Wreck.y;
+            }
+        }
+
         /// <summary>Étape 71 : caches prises, sauf si personne n'est rentré ; toutes celles qui restent si la zone est sécurisée.</summary>
         private void CollectCaches(MissionReport report)
         {
@@ -467,6 +480,7 @@ namespace DoorToHeaven.Campaign
             if (report.victory && mission.IsZoneSecured)
             {
                 CollectRecoveredItems(report); // rentrés par la porte sous le feu : personne n'a rien ramassé
+                CollectWreck(report);
             }
             CollectRescuedPrisoner(report);
             CollectCaches(report);

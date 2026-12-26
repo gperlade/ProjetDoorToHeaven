@@ -23,6 +23,14 @@ namespace DoorToHeaven.AI
         [Range(1, 10)] public int heavyDamage = 4;
         [Tooltip("Tours de répit entre deux passages.")]
         [Range(0, 5)] public int restTurns = 2;
+        [Tooltip("Étape 99 : points de coque. Les soldats en vigilance à ciel ouvert lui tirent dessus quand il passe.")]
+        [Range(1, 40)] public int hull = 8;
+        [Tooltip("Points de coque à partir du niveau de menace 6.")]
+        [Range(1, 40)] public int heavyHull = 12;
+        [Tooltip("Malus de précision contre le planeur, en plus de celui d'un tir de réaction.")]
+        [Range(0, 50)] public int aimPenalty = 5;
+        [Tooltip("Matériaux tirés de l'épave : naquadah (x) et trinium (y), si la zone est sécurisée.")]
+        public Vector2Int wreck = new Vector2Int(3, 4);
     }
 
     /// <summary>
@@ -51,6 +59,29 @@ namespace DoorToHeaven.AI
         {
             return EnemyForceRules.ClampLevel(level) >= ReinforcementRules.HeavyMinLevel ? settings.heavyDamage : settings.damage;
         }
+
+        /// <summary>Points de coque du planeur de cette mission (étape 99).</summary>
+        public static int GetHull(GliderSettings settings, int level)
+        {
+            return EnemyForceRules.ClampLevel(level) >= ReinforcementRules.HeavyMinLevel ? settings.heavyHull : settings.hull;
+        }
+
+        /// <summary>Distance en cases entre une case et la bande que le planeur survole (0 : dedans).</summary>
+        public static float GetDistance(RectInt strip, int x, int z)
+        {
+            int dx = Mathf.Max(strip.xMin - x, 0, x - strip.xMax + 1);
+            int dz = Mathf.Max(strip.yMin - z, 0, z - strip.yMax + 1);
+            return Mathf.Sqrt(dx * dx + dz * dz);
+        }
+
+        /// <summary>Chance de toucher le planeur en plein vol : ni couverture ni hauteur, seulement le tireur, son arme et la vitesse de la cible.</summary>
+        public static int GetHitChance(int aim, int weaponModifier, int reactionPenalty, int aimPenalty, int otherPenalties)
+        {
+            return Mathf.Clamp(aim + weaponModifier - reactionPenalty - aimPenalty - otherPenalties, MinHitChance, MaxHitChance);
+        }
+
+        private const int MinHitChance = 5;
+        private const int MaxHitChance = 95;
 
         /// <summary>
         /// Bande mitraillée : celle qui touche le plus de soldats exposés, dans la longueur ou dans la largeur de la carte.

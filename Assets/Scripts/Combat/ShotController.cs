@@ -166,6 +166,25 @@ namespace DoorToHeaven.Combat
             return true;
         }
 
+        /// <summary>
+        /// Tir de réaction sur une cible volante (planeur, étape 99) : 1 munition, le point d'action est déjà payé par la vigilance. Retourne les
+        /// dégâts (0 : raté), ou −1 si le tir est impossible.
+        /// </summary>
+        public int FireAtFlyer(Unit shooter, Vector3 point, int hitChance)
+        {
+            if (shooter == null || !shooter.TryGetComponent(out Combatant combatant) || combatant.Weapon == null || !TryPay(shooter, false, out _))
+            {
+                return -1;
+            }
+            random ??= new CombatRandomSource();
+            WeaponData weapon = combatant.Weapon;
+            ShotResult result = ShotResolver.Resolve(hitChance, weapon.MinDamage, weapon.MaxDamage, weapon.CriticalChance, weapon.CriticalBonusDamage, random);
+            Debug.Log(LogPrefix + $"{shooter.DisplayName} tire sur le planeur ({hitChance} %) : {(result.IsHit ? result.Damage + " dégâts" : "raté")}.", this);
+            CoverShot?.Invoke(shooter, result.IsHit ? point : point + Vector3.up * FlyerMissOffset);
+            return result.IsHit ? result.Damage : 0;
+        }
+
+        private const float FlyerMissOffset = 3f;
         private const float DecoyAimHeight = 1.1f;
 
         /// <summary>Paie un tir : 1 munition, et 1 point d'action sauf si le tir est déjà payé. Faux, sans rien dépenser, si c'est impossible.</summary>

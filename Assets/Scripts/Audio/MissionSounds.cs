@@ -118,11 +118,13 @@ namespace DoorToHeaven.Audio
                 {
                     glider.Announced += OnGlider;
                     glider.ShotLanded += OnGliderShot;
+                    glider.Crashed += OnGliderCrashed;
                 }
                 else
                 {
                     glider.Announced -= OnGlider;
                     glider.ShotLanded -= OnGliderShot;
+                    glider.Crashed -= OnGliderCrashed;
                 }
             }
             if (reinforcements != null)
@@ -291,6 +293,8 @@ namespace DoorToHeaven.Audio
         private static void OnRingsActivated(Vector3 destination) => SoundPlayer.PlayAt(SoundId.TransportRings, destination);
 
         private static void OnBeamUsed(Unit unit) => SoundPlayer.PlayAt(SoundId.TransportRings, unit.transform.position); // étape 83
+
+        private static void OnGliderCrashed(Vector3 position) => SoundPlayer.PlayAt(SoundId.Explosion, position);
 
         private static void OnGliderShot(Vector3 position) => SoundPlayer.PlayAt(SoundId.StaffShot, position);
 

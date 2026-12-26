@@ -34,6 +34,24 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
+        public void ShootingItDown_DependsOnTheSoldier_AndTheThreat()
+        {
+            Assert.AreEqual(8, GliderRules.GetHull(settings, 3));
+            Assert.AreEqual(12, GliderRules.GetHull(settings, 6));
+            Assert.AreEqual(45, GliderRules.GetHitChance(70, 0, 20, 5, 0));
+            Assert.AreEqual(65, GliderRules.GetHitChance(70, 0, 0, 5, 0), "Discipline : pas de malus de réaction");
+            Assert.AreEqual(5, GliderRules.GetHitChance(10, -10, 20, 5, 10), "jamais impossible");
+            Assert.AreEqual(95, GliderRules.GetHitChance(100, 20, 0, 5, 0), "jamais certain");
+
+            var strip = new RectInt(10, 5, 12, 3);
+            Assert.AreEqual(0f, GliderRules.GetDistance(strip, 21, 7));
+            Assert.AreEqual(1f, GliderRules.GetDistance(strip, 22, 7));
+            Assert.AreEqual(5f, GliderRules.GetDistance(strip, 6, 2), 0.01f);
+            Assert.AreEqual("PLANEUR ABATTU", DoorToHeaven.UI.EnemyActionAnnouncer.FormatGliderVolley(4, 0));
+            StringAssert.Contains("coque 3", DoorToHeaven.UI.EnemyActionAnnouncer.FormatGliderVolley(5, 3));
+        }
+
+        [Test]
         public void Glider_IsAlwaysTheSameForAMap_AndAsFrequentAsTheSetting()
         {
             int missions = 0;

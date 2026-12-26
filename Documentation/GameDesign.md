@@ -1720,7 +1720,7 @@ Un planeur goa'uld patrouille au-dessus de certaines missions. Il oblige l'escou
   3. au tour ennemi suivant, le planeur la mitraille.
 - **Effet** : 3 dégâts à chaque soldat resté dans la bande (4 à partir du niveau de menace 6), et les couvertures touchées sont détruites. Le planeur épargne ses propres troupes.
 - **S'abriter** : les bâtiments protègent, dedans comme sur le toit. Si aucun soldat n'est à découvert, le planeur attend.
-- **Rythme** : 3 passages au plus, avec 2 tours de répit entre deux passages. On ne peut pas l'abattre.
+- **Rythme** : 3 passages au plus, avec 2 tours de répit entre deux passages. Depuis l'étape 99, on peut l'abattre.
 - **Où le voir** : annonce au centre de l'écran, zone rouge au sol, avertissement sous l'objectif. Un conseil l'explique la première fois.
 - Le modèle du planeur est provisoire (formes simples), à remplacer par un vrai modèle 3D.
 - Réglages : `Assets/Data/Enemies/EnemyForces.asset`, rubrique « Glider ». Essai rapide : « Chance » à 100 et « Min Level » à 1.
@@ -2299,3 +2299,16 @@ Comme les ordres de la résistance de XCOM 2 : après chaque bilan mensuel, le c
 - La directive en vigueur est écrite dans la liste CHANTIERS, et dans le bilan pour l'audition au Sénat.
 
 **Réglage** : `CampaignSettings`, « Directives du mois (étape 98) » : `Enabled`, `Choices`, puis le texte et la valeur de chaque directive.
+
+## Abattre le planeur (étape 99, mis en place le 2026-12-26 ; à valider)
+
+Le planeur de la mort n'était qu'un danger à fuir. On peut maintenant lui répondre, en prenant un risque.
+
+- **Comment** : mettre des soldats en **vigilance à ciel ouvert** (un toit praticable convient aussi). Ils tirent chacun une fois quand il passe, **avant qu'il n'ouvre le feu**. La direction du cône ne compte pas.
+- **Coque** : 8 points, 12 à partir du niveau de menace 6. Les dégâts restent d'un passage à l'autre.
+- **Chances** : la précision du soldat et de son arme, moins 20 (tir de réaction) et 5 (cible rapide). La Discipline du Soldat enlève le malus de réaction : c'est le meilleur tireur contre un planeur. Un zat'nik'tel ne peut rien contre lui.
+- **Portée** : la bande rouge doit être à portée de tir du soldat ; la nuit et le brouillard la réduisent.
+- **Prix** : une munition, et la vigilance est terminée : elle ne servira plus contre les ennemis au sol pendant ce tour.
+- **Abattu** : il ne mitraille pas la bande, il s'écrase plus loin et ne revient plus. Si la zone est sécurisée, son **épave** donne 3 naquadah et 4 trinium.
+
+**Réglages** : `Assets/Data/Enemies/EnemyForces.asset`, « Glider » : `Hull`, `Heavy Hull`, `Aim Penalty`, `Wreck`.

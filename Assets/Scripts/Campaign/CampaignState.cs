@@ -400,6 +400,9 @@ namespace DoorToHeaven.Campaign
         public int naquadah;
         public int trinium;
 
+        /// <summary>Le planeur a été abattu et son épave récupérée (étape 99) : ses matériaux sont dans naquadah et trinium.</summary>
+        public bool gliderWreck;
+
         /// <summary>Caches ennemies rapportées (étape 71), même après une mission ratée.</summary>
         public int cacheNaquadah;
         public int cacheTrinium;

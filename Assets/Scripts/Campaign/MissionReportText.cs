@@ -236,7 +236,7 @@ namespace DoorToHeaven.Campaign
             string materials = CampaignMaterials.Format(report.naquadah, report.trinium);
             if (materials.Length > 0)
             {
-                builder.Append("\nMatériaux récupérés : ").Append(materials);
+                builder.Append("\nMatériaux récupérés : ").Append(materials).Append(report.gliderWreck ? " (dont l'épave du planeur)" : string.Empty);
             }
             string caches = Objectives.CacheRules.FormatReport(report); // étape 71
             if (caches.Length > 0)

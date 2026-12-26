@@ -7,6 +7,7 @@ using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Maps;
+using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
 using UnityEngine;
 
@@ -17,6 +18,7 @@ namespace DoorToHeaven.AI
     /// - au début d'une phase ennemie, une bande de terrain est marquée en rouge là où se trouvent les soldats ;
     /// - le joueur a tout son tour pour en sortir, ou entrer dans un bâtiment ;
     /// - à la phase ennemie suivante, le planeur mitraille la bande : dégâts aux soldats (il épargne les siens), couvertures détruites.
+    /// Étape 99 : à son passage, les soldats en vigilance à ciel ouvert tirent d'abord ; abattu, il s'écrase et ne revient plus.
     /// Le choix de la bande est dans GliderRules, le calendrier dans ReinforcementSchedule, l'image dans GliderView.
     /// </summary>
     [DisallowMultipleComponent]
@@ -41,6 +43,26 @@ namespace DoorToHeaven.AI
         /// <summary>Un tir touche le sol à cet endroit.</summary>
         public event Action<Vector3> ShotLanded;
 
+        /// <summary>Les soldats en vigilance viennent de lui tirer dessus (étape 99) : dégâts de la salve, points de coque restants.</summary>
+        public event Action<int, int> FiredUpon;
+
+        /// <summary>Le planeur s'est écrasé à cet endroit (étape 99).</summary>
+        public event Action<Vector3> Crashed;
+
+        /// <summary>Points de coque au départ, et ceux qu'il reste (étape 99).</summary>
+        public int MaxHull { get; private set; } = 1;
+        public int Hull => Mathf.Max(0, MaxHull - hullDamage);
+
+        /// <summary>Vrai si l'escouade l'a abattu (étape 99).</summary>
+        public bool IsShotDown { get; private set; }
+
+        /// <summary>Matériaux tirés de son épave : naquadah (x), trinium (y).</summary>
+        public Vector2Int Wreck { get; private set; }
+
+        private int hullDamage;
+        private int aimPenalty;
+        private ShotController shots;
+
         /// <summary>Vrai entre l'annonce et le passage.</summary>
         public bool IsIncoming => schedule.IsIncoming;
 
@@ -48,7 +70,7 @@ namespace DoorToHeaven.AI
         public RectInt Strip { get; private set; }
 
         /// <summary>Passages pas encore faits.</summary>
-        public int PassesLeft => schedule.WavesLeft;
+        public int PassesLeft => IsShotDown ? 0 : schedule.WavesLeft;
 
         /// <summary>Vrai si ce personnage serait touché : dans la bande, et pas dans un bâtiment ni sur son toit.</summary>
         public bool IsExposed(Unit unit)
@@ -71,6 +93,14 @@ namespace DoorToHeaven.AI
             explosives = thrower;
         }
 
+        /// <summary>Étape 99 : solidité du planeur de cette mission, malus pour le toucher, matériaux de son épave.</summary>
+        public void SetHull(int points, int shotPenalty, Vector2Int wreckMaterials)
+        {
+            MaxHull = Mathf.Max(1, points);
+            aimPenalty = shotPenalty;
+            Wreck = wreckMaterials;
+        }
+
         internal GliderSnapshot Capture()
         {
             return new GliderSnapshot
@@ -80,7 +110,9 @@ namespace DoorToHeaven.AI
                 incoming = schedule.IsIncoming,
                 restLeft = schedule.RestLeft,
                 strip = Strip,
-                random = random.State
+                random = random.State,
+                hullDamage = hullDamage,
+                shotDown = IsShotDown
             };
         }
 
@@ -92,6 +124,8 @@ namespace DoorToHeaven.AI
             }
             schedule.Restore(saved.passCount, saved.nextPass, saved.incoming, saved.restLeft);
             random.State = saved.random;
+            hullDamage = saved.hullDamage;
+            IsShotDown = saved.shotDown;
             if (saved.incoming)
             {
                 Mark(saved.strip);
@@ -102,6 +136,7 @@ namespace DoorToHeaven.AI
         {
             awareness = GetComponent<EnemyAwareness>();
             cameraController = FindAnyObjectByType<CameraController>();
+            shots = FindAnyObjectByType<ShotController>();
         }
 
         /// <summary>Début de la phase ennemie : marque une bande, ou la mitraille. À utiliser avec « yield return ».</summary>
@@ -178,9 +213,9 @@ namespace DoorToHeaven.AI
             }
             if (view != null)
             {
-                yield return view.PlayPass(impacts, Hit);
+                yield return view.PlayPass(impacts, FireAtGlider, Hit, position => Crashed?.Invoke(position));
             }
-            else
+            else if (!FireAtGlider(impacts[0] + Vector3.up * FallbackAltitude))
             {
                 for (int shot = 0; shot < impacts.Count; shot++)
                 {
@@ -191,6 +226,67 @@ namespace DoorToHeaven.AI
             view?.HideZone();
             yield return new WaitForSeconds(behavior.DelayAfterShot);
         }
+
+        /// <summary>
+        /// Étape 99 : juste avant qu'il n'ouvre le feu, chaque soldat en vigilance à ciel ouvert lui tire dessus une fois. Vrai s'il est abattu : il ne
+        /// mitraille pas la bande et ne reviendra plus.
+        /// </summary>
+        private bool FireAtGlider(Vector3 position)
+        {
+            int volley = 0;
+            bool fired = false;
+            foreach (Unit soldier in awareness.Soldiers)
+            {
+                if (IsShotDown || !CanFireAtGlider(soldier))
+                {
+                    continue;
+                }
+                int damageDone = shots.FireAtFlyer(soldier, position, GetHitChance(soldier));
+                if (damageDone < 0)
+                {
+                    continue;
+                }
+                soldier.GetComponent<UnitOverwatch>().End(); // un seul tir de réaction par vigilance
+                fired = true;
+                volley += damageDone;
+                hullDamage += damageDone;
+                IsShotDown = Hull == 0;
+            }
+            if (fired)
+            {
+                Debug.Log(LogPrefix + $"Tirs sur le planeur : {volley} dégâts, coque {Hull}/{MaxHull}{(IsShotDown ? ", abattu" : string.Empty)}.", this);
+                FiredUpon?.Invoke(volley, Hull);
+            }
+            return IsShotDown;
+        }
+
+        /// <summary>
+        /// Vrai si ce soldat tirera sur le planeur à son passage (étape 99) : en vigilance, à ciel ouvert (un toit praticable en fait partie), avec une
+        /// munition, à portée de la bande. Un zat'nik'tel ne peut rien contre une coque.
+        /// </summary>
+        internal bool CanFireAtGlider(Unit soldier)
+        {
+            TacticalGrid grid = awareness != null ? awareness.Grid : null;
+            if (grid == null || shots == null || !TargetFinder.IsInPlay(soldier) || !UnitAmmo.HasAmmo(soldier)
+                || !soldier.TryGetComponent(out UnitOverwatch overwatch) || !overwatch.IsActive
+                || !soldier.TryGetComponent(out Combatant combatant) || combatant.Weapon == null || combatant.Weapon.StunsTarget)
+            {
+                return false;
+            }
+            GridPosition cell = soldier.GridPosition;
+            return (cell.Level > 0 || !IsCovered(grid, cell.X, cell.Z)) && GliderRules.GetDistance(Strip, cell.X, cell.Z) <= combatant.ShotRangeInCells;
+        }
+
+        /// <summary>Chance de ce soldat de toucher le planeur : la Discipline du Soldat y sert comme pour tout tir de réaction.</summary>
+        internal int GetHitChance(Unit soldier)
+        {
+            var combatant = soldier.GetComponent<Combatant>();
+            return GliderRules.GetHitChance(combatant.Aim, combatant.Weapon.AimModifier,
+                PassiveRules.GetReactionPenalty(soldier, OverwatchRules.ReactionShotPenalty), aimPenalty,
+                UnitMorale.GetAimPenalty(soldier) + UnitFatigue.GetAimPenalty(soldier, out _));
+        }
+
+        private const float FallbackAltitude = 11f;
 
         /// <summary>Un tir du passage touche le sol : mêmes règles qu'une explosion, mais seulement sur les soldats exposés de la bande.</summary>
         private void Hit(int shot, Vector3 position)

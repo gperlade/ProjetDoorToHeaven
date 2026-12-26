@@ -269,6 +269,9 @@ namespace DoorToHeaven.Campaign
         public int restLeft;
         public RectInt strip;
         public uint random;
+        /// <summary>Dégâts déjà reçus par sa coque, et vrai s'il a été abattu (étape 99).</summary>
+        public int hullDamage;
+        public bool shotDown;
     }
 
     /// <summary>Renforts par les anneaux (ReinforcementController).</summary>

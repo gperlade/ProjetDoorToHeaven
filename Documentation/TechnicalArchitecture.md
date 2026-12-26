@@ -1391,6 +1391,14 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`UI/DirectiveHud`** : créée au lancement par `BaseScreenView`, ouverte par `FundingReportHud.Closed` ou par la liste À FAIRE. `RuntimeUi.PlaceAtBottom` : bouton placé au bas de sa fenêtre, commun avec `AllianceHud`.
 - **Tests** : `DirectiveTests` (EditMode), `DirectivePlayModeTests` (mode Play).
 
+### Étape 99 : abattre le planeur
+
+- **`GliderController.FireAtGlider`** : appelé par `GliderView.PlayPass` juste avant le premier tir du planeur ; chaque soldat retenu par `CanFireAtGlider` tire avec `ShotController.FireAtFlyer` (munition, tirage et dégâts habituels, sans cible `Unit`). S'il répond vrai, `PlayPass` joue la chute et ne mitraille rien.
+- **`GliderRules`** (logique pure) : `GetHull`, `GetHitChance`, `GetDistance`.
+- **Événements** : `FiredUpon` (dégâts de la salve, coque restante) pour l'annonce, `Crashed` pour le son.
+- **Sauvegarde en mission** : `GliderSnapshot.hullDamage` et `shotDown`. **Rapport** : `MissionReport.gliderWreck`, matériaux ajoutés à ceux des ennemis par `CampaignMissionBridge.CollectWreck`.
+- **Tests** : `GliderTests` (EditMode), `GliderPlayModeTests.Watchers_ShootItDown_BeforeItFires` (mode Play).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

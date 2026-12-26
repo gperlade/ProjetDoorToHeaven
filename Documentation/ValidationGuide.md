@@ -79,6 +79,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **96** Séquelles | CampaignSettings : Trauma Downed Chance et Trauma Wounded Chance | 100 | un soldat blessé garde une séquelle, écrite dans le rapport. Sa fiche a un bouton SOIGNER LA SÉQUELLE (10 000 $, 6 jours dans un lit) ; ensuite il est « Endurci » |
 | **97** Anneaux de transport | CampaignSettings : Ring Chance | 100 | à partir du niveau de menace 2, chaque mission ordinaire a ses deux plateformes |
 | **98** Directives du mois | rien à régler : passer le premier du mois en vitesse ×24 | — | après le bilan mensuel, une fenêtre propose trois politiques. PLUS TARD la referme, et la liste À FAIRE la rappelle. La directive choisie est écrite dans CHANTIERS |
+| **99** Abattre le planeur | EnemyForces.asset, « Glider » : Chance et Min Level | 100 et 1 | une fois l'alerte donnée, une bande rouge est annoncée. Mettre deux ou trois soldats en vigilance à ciel ouvert, puis finir le tour : ils tirent avant lui. À 0 point de coque, « PLANEUR ABATTU » |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 
@@ -92,7 +93,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 2. **Perdre la base fait perdre la campagne** (étape 56). Réglage : « Base Loss Ends Campaign ».
 3. **Un soldat laissé à terre est capturé, pas tué** (étape 63). Réglage : « Captivity ».
 4. **Moral sans perte de contrôle** (étape 66). XCOM peut faire paniquer un soldat ; ici il perd seulement un point d'action et de la visée.
-5. **Le planeur ne peut pas être abattu** (étape 68).
+5. **Le planeur peut être abattu** par des soldats en vigilance à ciel ouvert (étape 99 ; avant, on ne pouvait que le fuir).
 6. **Un tir volontaire sur un conteneur explosif touche toujours** (étape 87). Les ennemis, eux, ne le font pas exprès.
 7. **Aucune affectation à la main** des soldats aux salles (étape 75).
 8. **L'histoire** : le Goa'uld Montu, les sept chapitres, les six pistes et les quatorze décisions sont inventés. Tous les textes se modifient dans `Assets/Data`.

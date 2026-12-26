@@ -390,6 +390,7 @@ namespace DoorToHeaven.Maps
             GliderSettings settings = enemyForces != null ? enemyForces.Glider : new GliderSettings();
             glider.SetPasses(GliderRules.GetPassCount(settings, Plan.type, Plan.threatLevel, Seed), GliderRules.GetDamage(settings, Plan.threatLevel),
                 settings.restTurns, unchecked(Seed * 71 + 307), explosives);
+            glider.SetHull(GliderRules.GetHull(settings, Plan.threatLevel), settings.aimPenalty, settings.wreck); // étape 99
         }
 
         /// <summary>Étape 41 : trajets des patrouilles tirés d'après la graine, loin de la zone d'arrivée.</summary>

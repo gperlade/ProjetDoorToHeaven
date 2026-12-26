@@ -108,7 +108,8 @@ namespace DoorToHeaven.UI
                 "Lances et zat'nik'tels ne leur font rien : passez à l'arme de poing ({Tactical/SwapWeapon}). Détruire un petit Réplicateur d'un tir "
                 + "rend le point d'action. Leur Mère en fabrique d'autres : c'est elle qu'il faut trouver."),
             Mission("mission.glider", "PLANEUR DE LA MORT",
-                "La zone rouge sera mitraillée à la fin de ce tour : sortez-en, ou entrez dans un bâtiment. Les couvertures touchées seront détruites."),
+                "La zone rouge sera mitraillée à la fin de ce tour : sortez-en, ou entrez dans un bâtiment.\n\n"
+                + "Les soldats en vigilance ({Tactical/Overwatch}) à ciel ouvert tireront sur lui à son passage. Abattu, il ne revient plus et son épave se récupère."),
             Mission("mission.iris", "FERMER L'IRIS",
                 "Les chevrons s'allument : une vague arrive au prochain tour ennemi. Un soldat à côté de la console de la salle de contrôle peut fermer "
                 + "l'iris ({Tactical/Interact}) : toute la vague s'écrase dessus. La commande ne sert qu'une fois, gardez-la pour le bon moment."),

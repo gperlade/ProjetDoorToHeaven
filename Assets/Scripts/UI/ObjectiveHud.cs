@@ -34,7 +34,12 @@ namespace DoorToHeaven.UI
         [SerializeField, Min(0f)] private float screenMargin = 70f;
 
         /// <summary>Rappel pendant le tour d'avertissement des anneaux de transport (étape 43).</summary>
-        public const string GliderText = "<color=#FF6A55><b>Planeur en approche : quittez la zone rouge avant la fin de ce tour</b></color>"; // étape 68
+        /// <summary>Planeur annoncé (étape 68), et de quoi l'abattre (étape 99).</summary>
+        public static string FormatGlider(int hull)
+        {
+            return $"<color=#FF6A55><b>Planeur en approche (coque {hull}) : quittez la zone rouge, ou tirez-lui dessus en vigilance à ciel ouvert</b></color>";
+        }
+
         public const string CopiesText = "<color=#FF6A55><b>La Mère assemble des Réplicateurs : prêts à la fin de ce tour</b></color>";
         public const string ReinforcementsText = "<color=#FF6A55><b>Anneaux allumés : renforts à la fin de ce tour</b></color>";
         /// <summary>Même rappel dans la base attaquée (étape 56) : les chevrons sont allumés.</summary>
@@ -237,7 +242,7 @@ namespace DoorToHeaven.UI
             {
                 warning = "\n" + DefenseRules.FormatWaves(reinforcements.WavesLeft) + warning; // étape 49
             }
-            warning += glider != null && glider.IsIncoming ? "\n" + GliderText : string.Empty;
+            warning += glider != null && glider.IsIncoming ? "\n" + FormatGlider(glider.Hull) : string.Empty;
             for (int i = 0; i < cacheTexts.Count; i++)
             {
                 cacheTexts[i] = caches.Caches[i].GetMarkerText(turnManager != null ? turnManager.TurnNumber : 1);

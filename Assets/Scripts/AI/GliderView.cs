@@ -56,8 +56,11 @@ namespace DoorToHeaven.AI
             }
         }
 
-        /// <summary>Le planeur traverse le ciel dans le sens de la bande ; hit est appelé à chaque tir, dans l'ordre des impacts.</summary>
-        public IEnumerator PlayPass(IReadOnlyList<Vector3> impacts, Action<int, Vector3> hit)
+        /// <summary>
+        /// Le planeur traverse le ciel dans le sens de la bande. defend est appelé juste avant son premier tir (étape 99) : s'il répond vrai, le
+        /// planeur est abattu, il pique vers le sol et crash est appelé à son impact. Sinon, hit est appelé à chaque tir, dans l'ordre des impacts.
+        /// </summary>
+        public IEnumerator PlayPass(IReadOnlyList<Vector3> impacts, Func<Vector3, bool> defend, Action<int, Vector3> hit, Action<Vector3> crash)
         {
             EnsureGlider();
             Vector3 first = impacts[0];
@@ -72,12 +75,22 @@ namespace DoorToHeaven.AI
             glider.rotation = Quaternion.LookRotation(direction);
             glider.gameObject.SetActive(true);
             int next = 0;
+            bool defended = false;
             for (float time = 0f; time < duration; time += Time.deltaTime)
             {
                 float progress = time / duration;
                 Vector3 position = Vector3.Lerp(start, end, progress);
                 position.y = height;
                 glider.position = position;
+                if (!defended && progress * length >= approach * DefenseProgress)
+                {
+                    defended = true;
+                    if (defend(position))
+                    {
+                        yield return PlayCrash(position, direction, Mathf.Min(first.y, last.y), crash);
+                        yield break;
+                    }
+                }
                 // Il tire un peu en avant de lui : le tir part quand l'impact est à 45 degrés sous son nez.
                 while (next < impacts.Count && progress * length + altitude >= Vector3.Dot(impacts[next] - start, direction))
                 {
@@ -87,11 +100,39 @@ namespace DoorToHeaven.AI
                 }
                 yield return null;
             }
+            if (!defended && defend(glider.position))
+            {
+                glider.gameObject.SetActive(false); // image par image trop lente : il est abattu quand même
+                crash(last);
+                yield break;
+            }
             for (; next < impacts.Count; next++)
             {
                 hit(next, impacts[next]);
             }
             glider.gameObject.SetActive(false);
+        }
+
+        /// <summary>Part du trajet d'approche faite quand les soldats tirent : assez tôt pour qu'il n'ait pas encore ouvert le feu.</summary>
+        private const float DefenseProgress = 0.35f;
+        private const float CrashDuration = 1.3f;
+
+        /// <summary>Abattu : il continue sur sa lancée en vrille et s'écrase plus loin.</summary>
+        private IEnumerator PlayCrash(Vector3 from, Vector3 direction, float ground, Action<Vector3> crash)
+        {
+            Quaternion rotation = glider.rotation;
+            Vector3 landing = from + direction * (approach * 1.4f);
+            landing.y = ground;
+            for (float time = 0f; time < CrashDuration; time += Time.deltaTime)
+            {
+                float progress = time / CrashDuration;
+                Vector3 position = Vector3.Lerp(from, landing, progress);
+                position.y = Mathf.Lerp(from.y, ground, progress * progress);
+                glider.SetPositionAndRotation(position, rotation * Quaternion.Euler(35f * progress, 0f, 300f * progress));
+                yield return null;
+            }
+            glider.gameObject.SetActive(false);
+            crash(landing);
         }
 
         private void ShowBolt(Vector3 from, Vector3 to)

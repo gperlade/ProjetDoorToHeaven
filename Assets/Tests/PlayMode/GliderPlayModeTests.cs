@@ -82,6 +82,73 @@ namespace DoorToHeaven.Tests
             Assert.IsFalse(GameObject.Find("DeathGlider").GetComponent<MeshRenderer>().enabled);
         }
 
+        [UnityTest]
+        public IEnumerator Watchers_ShootItDown_BeforeItFires()
+        {
+            BeginCampaign(MissionType.Elimination, 4290);
+            yield return StartMission(MissionType.Elimination, 4290);
+            RemoveEnemies(1);
+            Unit guard = Enemies()[0];
+            SetType(guard, "unas");
+            var glider = Object.FindAnyObjectByType<GliderController>();
+            glider.SetPasses(3, 3, 0, 12, Object.FindAnyObjectByType<GrenadeThrower>());
+            glider.SetHull(2, 0, new Vector2Int(3, 4)); // une balle suffit
+            var crashes = new List<Vector3>();
+            var volleys = new List<int>();
+            glider.Crashed += crashes.Add;
+            glider.FiredUpon += (damage, hull) => volleys.Add(hull);
+            Object.FindAnyObjectByType<EnemyAwareness>().AlertGroupOf(guard, "essai");
+            guard.GetComponent<UnitStun>().TryStun();
+            yield return EndTurn();
+            yield return null;
+            Assert.IsTrue(glider.IsIncoming);
+
+            // Deux soldats restent dans la bande : l'un en vigilance, l'autre non. Un troisième attend sous un toit s'il y en a un.
+            List<GridPosition> inside = FreeCells(glider, true);
+            Unit watcher = SquadUnits()[0], other = SquadUnits()[1];
+            Assert.IsTrue(watcher.PlaceAt(inside[0]));
+            Assert.IsTrue(other.PlaceAt(inside[1]));
+            Assert.IsFalse(glider.CanFireAtGlider(watcher), "pas en vigilance");
+            watcher.GetComponent<UnitOverwatch>().Activate(Vector3.forward);
+            Assert.IsTrue(glider.CanFireAtGlider(watcher), "la direction du cône ne compte pas : il lève son arme");
+            Assert.IsFalse(glider.CanFireAtGlider(other));
+            int chance = glider.GetHitChance(watcher);
+            Assert.That(chance, Is.InRange(5, 95));
+            watcher.GetComponent<Combatant>().SetAimBonus(100);
+            Object.FindAnyObjectByType<ShotController>().SetRandomSource(new LowRolls());
+            int health = watcher.GetComponent<Health>().Current, otherHealth = other.GetComponent<Health>().Current;
+            int ammo = watcher.GetComponent<UnitAmmo>().Current;
+            guard.GetComponent<UnitStun>().TryStun();
+            yield return EndTurn();
+            yield return null;
+            CollectionAssert.AreEqual(new[] { 0 }, volleys);
+            Assert.AreEqual(1, crashes.Count);
+            Assert.IsTrue(glider.IsShotDown);
+            Assert.AreEqual(0, glider.PassesLeft, "il ne revient plus");
+            Assert.AreEqual(ammo - 1, watcher.GetComponent<UnitAmmo>().Current);
+            Assert.AreEqual(health, watcher.GetComponent<Health>().Current, "abattu avant d'avoir tiré");
+            Assert.AreEqual(otherHealth, other.GetComponent<Health>().Current);
+
+            // La sauvegarde en mission s'en souvient.
+            GliderSnapshot saved = glider.Capture();
+            Assert.IsTrue(saved.shotDown);
+
+            // Zone sécurisée : l'épave est récupérée.
+            Down(guard);
+            CampaignState state = CampaignSession.Current;
+            yield return WaitUntil(() => state.lastMission != null && state.lastMission.turns > 0, "pas de rapport");
+            Assert.IsTrue(state.lastMission.victory);
+            Assert.IsTrue(state.lastMission.gliderWreck);
+            Assert.GreaterOrEqual(state.lastMission.naquadah, 3);
+            Assert.GreaterOrEqual(state.lastMission.trinium, 4);
+        }
+
+        /// <summary>Tirages toujours au plus bas : tout tir touche.</summary>
+        private sealed class LowRolls : IRandomSource
+        {
+            public int Range(int minInclusive, int maxExclusive) => minInclusive;
+        }
+
         private List<GridPosition> FreeCells(GliderController glider, bool inStrip)
         {
             var cells = new List<GridPosition>();

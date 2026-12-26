@@ -1048,6 +1048,19 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Les conséquences affichées sont calculées depuis les effets : le texte et les chiffres ne peuvent pas se contredire.
 - **Ajouter une décision** : clic droit dans `Assets/Data/Decisions` > Create > Door to Heaven > Décision, puis l'ajouter à la liste « Decisions » de `CampaignSettings`. Une option au moins doit être gratuite (un test le vérifie).
 
+### Étape 66 : moral
+
+| Fichier | Rôle |
+|---|---|
+| `Combat/MoraleSettings.cs` | Réglages (`Assets/Data/Soldiers/MoraleSettings.asset`), communs aux deux camps |
+| `Combat/MoraleRules.cs` | Chance d'être secoué et tirage (logique pure testée) |
+| `Combat/UnitMorale.cs` | Sur chaque prefab de personnage : quand il tombe (`Health.Died`), prévient les siens ; point d'action perdu, malus de visée |
+| `UI/MoraleMarkersView.cs` | Losange violet (base commune `UnitStatusMarkersView`) |
+
+- Même machine à états que « assommé » (`StunState`) : l'état attend la prochaine phase de son camp, la subit, puis se termine.
+- Le tirage est calculé d'après la graine de la carte, le tour et les noms (`MoraleRules.Roll`) : rien de plus à enregistrer, et recharger ne change pas le résultat. L'état lui-même est dans `UnitSnapshot` (`shakenPending`, `shakenActive`).
+- Le grade vient de `UnitRank` (posé par `CampaignMissionBridge`) ; hors campagne, tous les soldats sont sans grade.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

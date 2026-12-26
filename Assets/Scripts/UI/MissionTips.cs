@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using DoorToHeaven.AI;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
@@ -50,6 +51,7 @@ namespace DoorToHeaven.UI
             // Les plus urgents d'abord : une seule fenêtre à la fois.
             Watch("mission.deploy", () => turns.IsDeployment);
             Watch("mission.downed", () => IsPlaying && HasDownedSoldier());
+            Watch("mission.morale", () => IsPlaying && (HasShaken(awareness.Soldiers) || HasShaken(awareness.Enemies)));
             Watch("mission.retreat", () => IsPlaying && IsLosing());
             Watch("mission.move", () => IsPlaying && selection.SelectedUnit != null);
             Watch("mission.unaware", () => IsPlaying && visibleEnemies > 0 && !visibleEnemyAlerted);
@@ -93,6 +95,19 @@ namespace DoorToHeaven.UI
             foreach (Unit soldier in awareness.Soldiers)
             {
                 if (soldier != null && soldier.TryGetComponent(out UnitDowned downed) && downed.IsBleeding)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Un personnage visible est secoué (étape 66).</summary>
+        private static bool HasShaken(IReadOnlyList<Unit> units)
+        {
+            foreach (Unit unit in units)
+            {
+                if (unit != null && unit.TryGetComponent(out UnitMorale morale) && morale.IsActive && UnitVisibility.IsVisibleToPlayer(unit))
                 {
                     return true;
                 }

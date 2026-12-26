@@ -185,7 +185,7 @@ namespace DoorToHeaven.Units
             if (type.AuraAimBonus > 0)
             {
                 text.Append("Commandement : +").Append(type.AuraAimBonus).Append(" en visée aux autres ennemis à ")
-                    .Append(type.AuraRadius).Append(" cases ou moins\n");
+                    .Append(type.AuraRadius).Append(" cases ou moins ; sa chute peut secouer les siens\n");
             }
             if (type.EnergyShield > 0)
             {
@@ -194,7 +194,7 @@ namespace DoorToHeaven.Units
             }
             if (type.ImmuneToStun)
             {
-                text.Append("Insensible au zat'nik'tel\n");
+                text.Append("Insensible au zat'nik'tel et à la peur\n");
             }
             if (!type.SeeksCover)
             {

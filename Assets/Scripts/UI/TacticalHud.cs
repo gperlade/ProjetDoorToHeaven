@@ -29,6 +29,7 @@ namespace DoorToHeaven.UI
         private const string OverwatchMention = "   <size=24><color=#7CFFA0>VIGILANCE</color></size>";
         private const string HunkerMention = "   <size=24><color=#8FC8FF>À L'ABRI</color></size>";
         private const string BondMention = "   <size=24><color=#8CFF8C>BINÔME</color></size>";
+        private const string ShakenMention = "   <size=24><color=#CC99FF>SECOUÉ</color></size>";
         private const string EmptyMagazineWarning = "   <size=22><color=#FF7A5C>VIDE — rechargez ({Tactical/Reload})</color></size>";
         private const string ClassSeparator = " — ";
         public const string InfiniteAmmoText = "Munitions : ∞";
@@ -57,6 +58,8 @@ namespace DoorToHeaven.UI
         private UnitAmmo watchedAmmo;
         private UnitBond watchedBond;
         private bool bondShown;
+        private UnitMorale watchedMorale;
+        private bool shakenShown;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(TurnManager turns, UnitSelectionController unitSelection,
@@ -140,8 +143,8 @@ namespace DoorToHeaven.UI
                 turnManager.EndTurn();
             }
 
-            // Binôme (étape 64) : la mention suit les déplacements des deux soldats.
-            if (watchedBond != null && watchedBond.IsActive != bondShown)
+            // Binôme (étape 64) : la mention suit les déplacements des deux soldats. Secoué (étape 66) : début et fin de l'état.
+            if ((watchedBond != null && watchedBond.IsActive != bondShown) || (watchedMorale != null && watchedMorale.IsActive != shakenShown))
             {
                 RefreshUnitName(selection.SelectedUnit);
             }
@@ -189,6 +192,7 @@ namespace DoorToHeaven.UI
             WatchCarry(unit);
             WatchAmmo(unit != null ? unit.GetComponent<UnitAmmo>() : null);
             watchedBond = unit != null ? unit.GetComponent<UnitBond>() : null;
+            watchedMorale = unit != null ? unit.GetComponent<UnitMorale>() : null;
 
             if (unitNameLabel != null)
             {
@@ -375,6 +379,11 @@ namespace DoorToHeaven.UI
             if (unit != null && unit.IsCarrying)
             {
                 unitName += CarryingMention;
+            }
+            shakenShown = watchedMorale != null && watchedMorale.IsActive;
+            if (shakenShown)
+            {
+                unitName += ShakenMention;
             }
             bondShown = watchedBond != null && watchedBond.IsActive;
             if (bondShown)

@@ -96,6 +96,11 @@ namespace DoorToHeaven.Campaign
                 saved.stunPending = stun.SavedPending;
                 saved.stunSkipping = stun.SavedSkipping;
             }
+            if (unit.TryGetComponent(out UnitMorale morale))
+            {
+                saved.shakenPending = morale.SavedPending;
+                saved.shakenActive = morale.SavedActive;
+            }
             if (unit.TryGetComponent(out UnitSuppression suppression) && suppression.IsActive)
             {
                 saved.suppression = suppression.AimPenalty;
@@ -203,6 +208,10 @@ namespace DoorToHeaven.Campaign
             if (unit.TryGetComponent(out UnitStun stun))
             {
                 stun.RestoreState(saved.stunPending, saved.stunSkipping);
+            }
+            if (unit.TryGetComponent(out UnitMorale morale))
+            {
+                morale.RestoreState(saved.shakenPending, saved.shakenActive);
             }
             if (saved.suppression > 0 && unit.TryGetComponent(out UnitSuppression suppression))
             {

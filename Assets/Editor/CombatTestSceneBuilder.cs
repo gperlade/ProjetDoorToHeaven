@@ -66,6 +66,7 @@ namespace DoorToHeaven.EditorTools
         private const string SoldiersDataFolder = "Assets/Data/Soldiers";
         private const string OverwatchSettingsPath = SoldiersDataFolder + "/OverwatchSettings.asset";
         private const string HunkerSettingsPath = SoldiersDataFolder + "/HunkerSettings.asset";
+        private const string MoraleSettingsPath = SoldiersDataFolder + "/MoraleSettings.asset";
         private const string SuppressionFireSettingsPath = SkillsDataFolder + "/SuppressionFireSettings.asset";
         private const string GuardBehaviorPath = EnemiesDataFolder + "/EnemyBehavior_Guard.asset";
         private const string EffectsArtFolder = "Assets/Art/Effects";
@@ -146,6 +147,7 @@ namespace DoorToHeaven.EditorTools
         private static readonly Color StabilizeButtonColor = new Color(0.45f, 0.14f, 0.14f, 0.95f);
         private static readonly Color MeleeButtonColor = new Color(0.42f, 0.24f, 0.08f, 0.95f);
         private static readonly Color StunMarkerColor = new Color(0.35f, 0.75f, 2.2f); // bleu électrique lumineux (zat)
+        private static readonly Color MoraleMarkerColor = new Color(1.3f, 0.55f, 2.1f); // violet lumineux (secoué, étape 66)
         private static readonly Color ShieldMarkerColor = new Color(2f, 1.6f, 0.35f); // or lumineux (bouclier goa'uld)
         private static readonly Color HitChanceTextColor = new Color(1.00f, 0.85f, 0.30f);
         internal static readonly Color HintTextColor = new Color(0.70f, 0.72f, 0.75f);
@@ -369,6 +371,7 @@ namespace DoorToHeaven.EditorTools
             // Losanges au-dessus des personnages assommés (zat'nik'tel) et des Goa'uld protégés par leur bouclier.
             CreateStatusMarkers<StunMarkersView>("StunMarkers", "M_StunMarker", StunMarkerColor);
             CreateStatusMarkers<ShieldMarkersView>("ShieldMarkers", "M_ShieldMarker", ShieldMarkerColor);
+            CreateStatusMarkers<MoraleMarkersView>("MoraleMarkers", "M_MoraleMarker", MoraleMarkerColor); // étape 66
 
             // Compétences actives des classes (touche 6) : cercles verts sous les alliés possibles, losange orange
             // au-dessus des gardes sous suppression.
@@ -843,6 +846,7 @@ namespace DoorToHeaven.EditorTools
                     EnsureComponent<EliminationHandler>(root);
                     EnsureComponent<UnitDowned>(root); // à 0 PV : à terre, 3 tours pour être secouru (étape 33)
                     EnsureComponent<UnitStun>(root); // zat'nik'tel ennemi (étape 38)
+                    EnsureComponent<UnitMorale>(root).Configure(GetOrCreateMoraleSettings()); // secoué (étape 66)
                     EnsureComponent<UnitSuppression>(root); // suppression des gardes d'élite (étape 42)
                     EnsureComponent<UnitOverwatch>(root);
                     EnsureComponent<UnitHunker>(root).Configure(hunkerSettings);
@@ -863,6 +867,7 @@ namespace DoorToHeaven.EditorTools
                     && existing.GetComponent<EliminationHandler>() != null
                     && existing.GetComponent<UnitDowned>() != null
                     && existing.GetComponent<UnitStun>() != null
+                    && HasMorale(existing)
                     && existing.GetComponent<UnitSuppression>() != null
                     && existing.GetComponent<UnitOverwatch>() != null
                     && existing.TryGetComponent(out UnitHunker hunker) && hunker.Settings == hunkerSettings
@@ -897,6 +902,7 @@ namespace DoorToHeaven.EditorTools
                     // Étape 38 : type d'ennemi (choisi par ennemi dans la scène), zat'nik'tel et bouclier personnel.
                     EnsureComponent<UnitEnemyType>(root);
                     EnsureComponent<UnitStun>(root);
+                    EnsureComponent<UnitMorale>(root).Configure(GetOrCreateMoraleSettings()); // secoué (étape 66)
                     EnsureComponent<UnitEnergyShield>(root);
                     // Étape 42 : les ennemis se mettent aussi en vigilance et à l'abri.
                     EnsureComponent<UnitOverwatch>(root);
@@ -910,6 +916,7 @@ namespace DoorToHeaven.EditorTools
                     && existing.GetComponent<UnitVisibility>() != null
                     && existing.GetComponent<UnitEnemyType>() != null
                     && existing.GetComponent<UnitStun>() != null
+                    && HasMorale(existing)
                     && existing.GetComponent<UnitEnergyShield>() != null
                     && existing.GetComponent<UnitOverwatch>() != null
                     && existing.TryGetComponent(out UnitHunker hunker) && hunker.Settings == hunkerSettings
@@ -973,6 +980,25 @@ namespace DoorToHeaven.EditorTools
             settings = ScriptableObject.CreateInstance<HunkerSettings>();
             AssetDatabase.CreateAsset(settings, HunkerSettingsPath);
             return settings;
+        }
+
+        /// <summary>Réglages du moral (étape 66), créés avec les valeurs par défaut s'ils n'existent pas.</summary>
+        private static MoraleSettings GetOrCreateMoraleSettings()
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<MoraleSettings>(MoraleSettingsPath);
+            if (settings != null)
+            {
+                return settings; // fichier existant : ses réglages (peut-être modifiés à la main) sont gardés
+            }
+
+            settings = ScriptableObject.CreateInstance<MoraleSettings>();
+            AssetDatabase.CreateAsset(settings, MoraleSettingsPath);
+            return settings;
+        }
+
+        private static bool HasMorale(GameObject prefab)
+        {
+            return prefab.TryGetComponent(out UnitMorale morale) && morale.Settings != null && morale.Settings == GetOrCreateMoraleSettings();
         }
 
         /// <summary>Fichier de données du fusil de garde (dégâts 1 à 2, portée 20 cases), créé s'il n'existe pas.</summary>

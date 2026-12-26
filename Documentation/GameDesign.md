@@ -1580,7 +1580,7 @@ Le robot de test a joué des campagnes entières, jusqu'à la fin. Il joue moins
 
 Le jeu a maintenant beaucoup de règles. Comme dans XCOM, il explique chaque situation **la première fois qu'elle se présente**, puis n'en parle plus.
 
-- **En mission** : une petite carte à droite, sous l'objectif. Elle ne bloque pas le combat. 15 conseils : déploiement, déplacements, couvertures, effet de surprise, tir, grenades, vigilance, compétences, chargeur vide, objectif, défense, renforts, soldat à terre, retour par la porte, repli.
+- **En mission** : une petite carte à droite, sous l'objectif. Elle ne bloque pas le combat. 16 conseils : déploiement, déplacements, couvertures, effet de surprise, tir, grenades, vigilance, compétences, chargeur vide, objectif, défense, renforts, soldat à terre, moral, retour par la porte, repli.
 - **À la base** : une fenêtre au centre, qui arrête le temps pendant la lecture. 16 conseils : accueil, chaque fenêtre à sa première ouverture (construire, personnel, porte, équipe, recherche, atelier, comptoir, expéditions), puis premier blessé, première promotion, premier soldat capturé, premier binôme, budget négatif, invasion à moitié prête, sauvegarde.
 - **COMPRIS** ferme le conseil, qui ne revient plus, même dans une autre campagne. **NE PLUS EN MONTRER** les coupe tous. Au moins 3 secondes séparent deux conseils ; les plus urgents passent d'abord.
 - **OPTIONS, onglet JEU** : « Conseils » Oui / Non. **Onglet AIDE** : tous les conseils à relire à tout moment, depuis le menu principal ou le menu pause ; **LES REVOIR EN JEU** les fait réapparaître.
@@ -1668,3 +1668,21 @@ Le commandant d'une base de la porte ne fait pas que tirer : il décide. De temp
 
 - Textes et chiffres modifiables sans programmer : un fichier par situation dans `Assets/Data/Decisions`.
 - Réglages : `CampaignSettings`, rubrique « Décisions ». Essai rapide : « Decision First Day » à 0 et 1, « Decision Delay Days » à 1 et 1.
+
+## Moral (étape 66, mis en place le 2026-12-26 ; à valider)
+
+Dans XCOM, voir tomber un camarade peut faire paniquer un soldat. Ici, la règle est plus douce et vaut **pour les deux camps** : le personnage est **secoué**, mais le joueur garde toujours le contrôle de ses soldats.
+
+- **Quand** : un personnage tombe (à terre ou éliminé). Chacun des siens à 10 cases ou moins peut être secoué.
+
+| Qui voit tomber un des siens | Chance |
+|---|---|
+| Soldat sans grade | 30 %, puis 10 points de moins par grade (0 % à partir du troisième) |
+| Ennemi | 25 % |
+| Ennemi, quand son **officier** tombe | 60 % |
+
+- **Effet** : 1 point d'action de moins au début de son prochain tour, et −10 en visée jusqu'à la fin de ce tour. L'état ne se cumule pas.
+- **Jamais secoués** : le super-soldat et Montu ; le binôme de celui qui tombe, qui se bat pour lui (étape 64).
+- **Où le voir** : texte « SECOUÉ », losange violet au-dessus de la tête, mention à côté du nom, détail du tir, fenêtre F1. Un conseil l'explique la première fois.
+- **Conséquence tactique** : éliminer l'officier en premier affaiblit tout son groupe ; mettre des gradés dans l'équipe la rend plus solide.
+- Réglages : `Assets/Data/Soldiers/MoraleSettings.asset`. « Enabled In Game » décoché coupe tout le système. Essai rapide : chances à 100.

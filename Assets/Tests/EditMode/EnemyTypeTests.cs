@@ -144,9 +144,9 @@ namespace DoorToHeaven.Tests
             goauld.ConfigureStats(6, 65, Weapon("Zat'nik'tel", 1, 1), null, false, 7);
             goauld.ConfigureTraits(true, true, 10, 6, 8, null);
             Assert.IsFalse(goauld.IsMeleeOnly);
-            Assert.AreEqual("Commandement : +10 en visée aux autres ennemis à 6 cases ou moins\n"
+            Assert.AreEqual("Commandement : +10 en visée aux autres ennemis à 6 cases ou moins ; sa chute peut secouer les siens\n"
                 + "Bouclier personnel : arrête 8 dégâts de tirs et d'explosions (pas les coups au contact)\n"
-                + "Insensible au zat'nik'tel", UnitEnemyType.FormatTraits(goauld));
+                + "Insensible au zat'nik'tel et à la peur", UnitEnemyType.FormatTraits(goauld));
             Assert.AreEqual(string.Empty, UnitEnemyType.FormatTraits(null));
         }
 

@@ -50,6 +50,8 @@ namespace DoorToHeaven.UI
         [Tooltip("Couleur d'un coup critique.")]
         [SerializeField] private Color criticalColor = new Color(1f, 0.62f, 0.12f);
         [SerializeField] private Color skillColor = new Color(0.45f, 1f, 0.55f);
+        [Tooltip("« SECOUÉ » (étape 66).")]
+        [SerializeField] private Color shakenColor = new Color(0.80f, 0.60f, 1f);
 
         private readonly List<Entry> active = new List<Entry>();
         private readonly Stack<Text> pool = new Stack<Text>();
@@ -99,6 +101,7 @@ namespace DoorToHeaven.UI
         private void OnEnable()
         {
             UnitBond.PartnerFell += OnPartnerFell;
+            UnitMorale.Shaken += OnShaken;
             if (shots != null)
             {
                 shots.ShotResolved += OnShotResolved;
@@ -128,6 +131,7 @@ namespace DoorToHeaven.UI
         private void OnDisable()
         {
             UnitBond.PartnerFell -= OnPartnerFell;
+            UnitMorale.Shaken -= OnShaken;
             if (shots != null)
             {
                 shots.ShotResolved -= OnShotResolved;
@@ -286,6 +290,15 @@ namespace DoorToHeaven.UI
         private void OnPartnerFell(Unit unit, string text)
         {
             Show(text, unit.transform.position, skillColor);
+        }
+
+        /// <summary>« SECOUÉ » : il vient de voir tomber un camarade (étape 66).</summary>
+        private void OnShaken(Unit unit)
+        {
+            if (UnitVisibility.IsVisibleToPlayer(unit)) // brouillard de guerre
+            {
+                Show(UnitMorale.Label.ToUpperInvariant(), unit.transform.position, shakenColor);
+            }
         }
 
         private void Show(string text, Vector3 worldPosition, Color color)

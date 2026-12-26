@@ -134,6 +134,11 @@ namespace DoorToHeaven.Combat
             {
                 extraModifiers.Add(new HitModifier(auraLabel, aura));
             }
+            int shaken = UnitMorale.GetAimPenalty(shooter); // étape 66
+            if (shaken != 0)
+            {
+                extraModifiers.Add(new HitModifier(UnitMorale.Label, -shaken));
+            }
             int bondAim = UnitBond.GetAimBonus(shooter, out string bondLabel); // étape 64
             if (bondAim != 0)
             {

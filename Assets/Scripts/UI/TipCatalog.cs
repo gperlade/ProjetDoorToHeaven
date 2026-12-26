@@ -78,6 +78,9 @@ namespace DoorToHeaven.UI
             Mission("mission.downed", "SOLDAT À TERRE",
                 "Il mourra dans quelques tours si personne ne l'aide. Un soldat placé à côté peut le stabiliser ({Tactical/Stabilize}), "
                 + "ou le porter jusqu'à la porte ({Tactical/Interact})."),
+            Mission("mission.morale", "SECOUÉ",
+                "Voir tomber un camarade peut secouer un soldat : 1 point d'action de moins à son prochain tour, et il vise moins bien. "
+                + "Les gradés résistent mieux. Les ennemis aussi peuvent l'être, surtout quand leur officier tombe."),
             Mission("mission.leave", "RENTRER PAR LA PORTE",
                 "Un soldat placé à côté du DHD rouvre la porte ({Tactical/Interact}). Chacun la passe ensuite depuis la zone bleue. "
                 + "Éliminer d'abord tous les ennemis permet de récupérer leurs armes."),

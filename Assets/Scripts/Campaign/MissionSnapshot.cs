@@ -117,6 +117,8 @@ namespace DoorToHeaven.Campaign
         public Vector3 overwatchDirection;
         public bool stunPending;
         public bool stunSkipping;
+        public bool shakenPending;
+        public bool shakenActive;
         public int suppression;
         public string suppressedBy = string.Empty;
         public List<BuffSnapshot> buffs = new List<BuffSnapshot>();

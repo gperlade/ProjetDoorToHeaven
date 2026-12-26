@@ -66,6 +66,9 @@ namespace DoorToHeaven.UI
         /// <summary>Binôme (étape 64) : partenaire et effet ; vide sans binôme dans la mission.</summary>
         public string Bond = string.Empty;
 
+        /// <summary>Moral (étape 66) ; vide s'il n'est pas secoué.</summary>
+        public string Morale = string.Empty;
+
         public int MovementRange;
         public float VisionRange;
         /// <summary>Vrai si la vue est réduite par la nuit (étape 40c).</summary>
@@ -136,6 +139,7 @@ namespace DoorToHeaven.UI
             Grenade = null;
             AimBonuses.Clear();
             Bond = string.Empty;
+            Morale = string.Empty;
             VisionRange = 0f;
             VisionReducedByNight = false;
             Weapon = null;
@@ -278,6 +282,7 @@ namespace DoorToHeaven.UI
             }
 
             Bond = UnitBond.Format(unit);
+            Morale = UnitMorale.Format(unit);
             IsOnOverwatch = unit.TryGetComponent(out UnitOverwatch overwatch) && overwatch.IsActive;
             if (unit.TryGetComponent(out UnitHunker hunker) && hunker.IsActive)
             {

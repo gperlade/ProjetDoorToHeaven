@@ -38,6 +38,16 @@ namespace DoorToHeaven.AI
         [Tooltip("Distance maximale, en cases, du déplacement gratuit vers une couverture quand le groupe passe en alerte pendant le tour du joueur.")]
         [SerializeField, Min(0)] private int alertMoveCells = 4;
 
+        [Header("Approche discrète (étape 79)")]
+        [Tooltip("Tant que l'escouade n'est pas repérée, les gardes au repos ne la remarquent qu'à cette fraction de leur vue. 1 : pas d'approche discrète.")]
+        [SerializeField, Range(0.1f, 1f)] private float concealedVisionFactor = 0.5f;
+        [Tooltip("Même chose pour un groupe de sentinelles : elles font plus attention.")]
+        [SerializeField, Range(0.1f, 1f)] private float sentinelVisionFactor = 0.7f;
+        [Tooltip("Embuscade : précision en plus contre un ennemi qui ne se doute de rien.")]
+        [SerializeField, Range(0, 50)] private int ambushAim = 10;
+        [Tooltip("Embuscade : chances de coup critique en plus (%).")]
+        [SerializeField, Range(0, 100)] private int ambushCritical = 20;
+
         [Header("Postures et compétences (étape 42)")]
         [Tooltip("Chance (%) qu'un ennemi déjà déplacé et protégé se mette en vigilance au lieu d'avancer encore, sans soldat en vue.")]
         [SerializeField, Range(0, 100)] private int overwatchChance = 50;
@@ -74,6 +84,10 @@ namespace DoorToHeaven.AI
         public int GrenadeMinSoldiers => grenadeMinSoldiers;
         public int GrenadeLowHitChance => grenadeLowHitChance;
         public int AlertMoveCells => alertMoveCells;
+        public float ConcealedVisionFactor => concealedVisionFactor;
+        public float SentinelVisionFactor => sentinelVisionFactor;
+        public int AmbushAim => ambushAim;
+        public int AmbushCritical => ambushCritical;
         public int OverwatchChance => overwatchChance;
         public int HunkerHealthPercent => hunkerHealthPercent;
         public int HunkerMaxHitChance => hunkerMaxHitChance;

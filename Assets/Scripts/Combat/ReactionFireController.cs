@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using DoorToHeaven.AI;
 using DoorToHeaven.CameraSystem;
 using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
@@ -259,8 +260,9 @@ namespace DoorToHeaven.Combat
                 // Pendant un déplacement, la cible est arrêtée sur "cell" (sa case logique est déjà sa destination) :
                 // on vise donc cette case-là.
                 // Discipline (passif du Soldat) : pas de malus de réaction.
-                prediction.ComputeAt(gridManager.Grid, shooter, combatant, target, cell,
-                    PassiveRules.GetReactionPenalty(shooter, currentSettings.ReactionShotPenalty));
+                // Embuscade (étape 79) : pas de malus non plus.
+                int penalty = SquadConcealment.IsAmbush(shooter, target) ? 0 : PassiveRules.GetReactionPenalty(shooter, currentSettings.ReactionShotPenalty);
+                prediction.ComputeAt(gridManager.Grid, shooter, combatant, target, cell, penalty);
                 overwatch.End(); // un seul tir de réaction par vigilance
                 Debug.Log(LogPrefix + $"Tir de réaction : {shooter.DisplayName} sur {target.DisplayName} en {cell} "
                     + $"({prediction.HitChance} %).", this);

@@ -1915,3 +1915,16 @@ En campagne entière (quatre campagnes avant, quatre après, donc des chiffres �
 - **Rien ne change dans les règles** : un mur abaissé arrête toujours les tirs, les regards et les déplacements, et garde son ombre.
 - Un ennemi pas encore repéré ne fait jamais disparaître un mur : l'affichage ne trahit personne.
 - **Alt gauche** maintenu réaffiche tout, sauf les murs du bâtiment dont on regarde l'intérieur.
+
+## Approche discrète et embuscade (étape 79, mis en place le 2026-12-26 ; à valider)
+
+Comme dans XCOM 2, et comme une équipe SG qui sort de la porte : au début de la mission, l'ennemi ne sait pas que l'escouade est là. Avant cette étape, un garde donnait l'alerte dès qu'un soldat était visible à 20 cases, donc toujours en même temps que le joueur le découvrait.
+
+- **Dissimulée** : tant qu'aucun groupe n'est en alerte, un ennemi au repos ne remarque un soldat qu'à **10 cases** (14 pour les sentinelles ; 7 et 10 la nuit), avec une ligne de vue. La mention « APPROCHE DISCRÈTE » s'affiche sous le numéro du tour.
+- **Cases surveillées** : un **œil rouge** marque les cases accessibles où un ennemi visible remarquerait le soldat. Il suffit d'y passer pour être aperçu. La souris l'annonce : « VOUS SEREZ REPÉRÉ ».
+- **Embuscade** : la première attaque donne **+10 de visée** et **+20 % de critique**. Les soldats en vigilance profitent du même bonus, sans malus de tir de réaction, pendant que le groupe attaqué court se mettre à couvert.
+- **Fin de la dissimulation** : un groupe passe en alerte, parce qu'il a vu un soldat ou parce qu'il est attaqué. C'est définitif pour la mission. Ensuite, les règles d'avant s'appliquent : les autres groupes au repos voient à 20 cases.
+- Une patrouille qui entre dans une zone de vigilance déclenche toujours les tirs (décision du 2026-12-22), avec le bonus d'embuscade.
+- Pas d'approche discrète pendant une défense de village ou une attaque de la base : c'est l'ennemi qui vient.
+- Un conseil « APPROCHE DISCRÈTE » l'explique la première fois.
+- Réglages : `Assets/Data/Enemies/EnemyBehavior_Guard.asset`, rubrique « Approche discrète ». Mettre « Concealed Vision Factor » à 1 rend l'ancienne règle.

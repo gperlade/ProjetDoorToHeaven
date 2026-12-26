@@ -6,6 +6,7 @@ using UnityEngine;
 using DoorToHeaven.Units;
 using DoorToHeaven.Objectives;
 using DoorToHeaven.Grid;
+using DoorToHeaven.Vision;
 
 namespace DoorToHeaven.AI
 {
@@ -16,6 +17,8 @@ namespace DoorToHeaven.AI
     /// - un de ses membres est pris pour cible (tir, tir de suppression, grenade qui le touche).
     /// Les autres groupes ne sont pas prévenus. Pas d'affichage dans le jeu : seulement un message dans la console.
     /// Chaque groupe alerté retient la dernière case où il a vu chaque soldat (EnemyGroupMemory).
+    /// Étape 79 : tant qu'aucun groupe n'est en alerte, l'escouade est dissimulée (IsSquadConcealed) et les gardes ne la
+    /// remarquent que de près, y compris au passage d'un soldat.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class EnemyAwareness : MonoBehaviour
@@ -70,6 +73,22 @@ namespace DoorToHeaven.AI
 
         /// <summary>Vrai si au moins un groupe est en alerte.</summary>
         public bool IsAlerted { get; private set; }
+
+        /// <summary>Raison de la dernière alerte (étape 79 : une attaque du joueur est une embuscade).</summary>
+        public AlertCause LastAlertCause { get; private set; }
+
+        private bool concealmentAllowed;
+
+        /// <summary>Étape 79 : cette mission commence par une approche discrète (réglé par la carte ; jamais en défense).</summary>
+        public void SetConcealmentAllowed(bool allowed)
+        {
+            concealmentAllowed = allowed;
+        }
+
+        /// <summary>
+        /// Vrai tant que l'escouade est dissimulée (étape 79) : aucun groupe n'est en alerte. Rien à sauvegarder de plus que l'alerte.
+        /// </summary>
+        public bool IsSquadConcealed => concealmentAllowed && !IsAlerted && ConcealmentRules.IsEnabled(behavior);
 
         /// <summary>Gardes de la scène (lus au démarrage, y compris ceux éliminés depuis).</summary>
         public IReadOnlyList<Unit> Enemies => enemies;
@@ -134,6 +153,8 @@ namespace DoorToHeaven.AI
                 return IsAlerted;
             }
 
+            // Lu avant la boucle : le premier groupe qui donne l'alerte ne rend pas aussitôt la vue entière à tous les autres.
+            bool concealed = IsSquadConcealed;
             for (int g = 0; g < groups.Count; g++)
             {
                 GroupState group = groups[g];
@@ -141,12 +162,78 @@ namespace DoorToHeaven.AI
                 {
                     continue;
                 }
-                if (TryFindSpottedSoldier(grid, group, out Unit spotter, out Unit soldier))
+                if (TryFindSpottedSoldier(grid, group, GetRestingRange(group, concealed), out Unit spotter, out Unit soldier))
                 {
-                    AlertGroup(group, $"{spotter.DisplayName} a repéré {soldier.DisplayName}");
+                    AlertGroup(group, $"{spotter.DisplayName} a repéré {soldier.DisplayName}", AlertCause.Spotted);
                 }
             }
             return IsAlerted;
+        }
+
+        /// <summary>Distance de repérage d'un groupe au repos : réduite tant que l'escouade est dissimulée (étape 79).</summary>
+        private float GetRestingRange(GroupState group, bool concealed)
+        {
+            return VisionRangeInCells * (concealed ? ConcealmentRules.GetVisionFactor(behavior, group.Behavior) : 1f);
+        }
+
+        /// <summary>
+        /// Remplit results (vidé d'abord) avec les cases de cette liste où un soldat serait remarqué par un ennemi au repos que le
+        /// joueur voit (étape 79). Vide si l'escouade n'est plus dissimulée.
+        /// </summary>
+        public void CollectNoticedCells(IReadOnlyList<GridPosition> cells, HashSet<GridPosition> results)
+        {
+            results.Clear();
+            TacticalGrid grid = Grid;
+            if (grid == null || cells == null || !IsSquadConcealed)
+            {
+                return;
+            }
+            foreach (GroupState group in groups)
+            {
+                float range = GetRestingRange(group, true);
+                foreach (Unit member in group.Members)
+                {
+                    if (!TargetFinder.IsInPlay(member) || UnitStun.IsStunned(member) || !UnitVisibility.IsVisibleToPlayer(member))
+                    {
+                        continue;
+                    }
+                    for (int i = 0; i < cells.Count; i++)
+                    {
+                        if (!results.Contains(cells[i]) && TargetFinder.CanSeeFrom(grid, member.GridPosition, cells[i], range, sightBlockingLayers))
+                        {
+                            results.Add(cells[i]);
+                        }
+                    }
+                }
+            }
+        }
+
+        /// <summary>Étape 79 : un soldat dissimulé qui traverse une case surveillée est aperçu au passage, même s'il va plus loin.</summary>
+        private void OnSoldierCellReached(UnitMovement movement, GridPosition cell)
+        {
+            TacticalGrid grid = Grid;
+            if (grid == null || !IsSquadConcealed || !TargetFinder.IsInPlay(movement.Unit))
+            {
+                return;
+            }
+            foreach (GroupState group in groups)
+            {
+                float range = GetRestingRange(group, true);
+                foreach (Unit member in group.Members)
+                {
+                    if (!TargetFinder.IsInPlay(member) || UnitStun.IsStunned(member)
+                        || !TargetFinder.CanSeeFrom(grid, member.GridPosition, cell, range, sightBlockingLayers))
+                    {
+                        continue;
+                    }
+                    AlertGroup(group, $"{member.DisplayName} a aperçu {movement.Unit.DisplayName}", AlertCause.Spotted);
+                    if (!group.Memory.TryGetLastKnownCell(movement.Unit, out _))
+                    {
+                        group.Memory.Remember(movement.Unit, cell); // il l'a perdu de vue ensuite : il cherchera là
+                    }
+                    return;
+                }
+            }
         }
 
         /// <summary>
@@ -211,7 +298,7 @@ namespace DoorToHeaven.AI
         internal void AlertForTests(int groupId, bool knowsSquad = false)
         {
             GroupState group = groups.Find(existing => existing.Id == groupId);
-            AlertGroup(group, "Test");
+            AlertGroup(group, "Test", AlertCause.Called);
             if (knowsSquad)
             {
                 RememberSquad(group);
@@ -314,7 +401,7 @@ namespace DoorToHeaven.AI
                 {
                     if (!group.IsAlerted && group.Members.Exists(TargetFinder.IsInPlay))
                     {
-                        AlertGroup(group, $"Alerte radio du groupe {caller.Id}");
+                        AlertGroup(group, $"Alerte radio du groupe {caller.Id}", AlertCause.Called);
                         ShareMemory(caller, group);
                         calls |= EnemyCalls.Radio;
                     }
@@ -326,7 +413,7 @@ namespace DoorToHeaven.AI
                 {
                     if (!group.IsAlerted && group.Behavior == EnemyGroupBehavior.Reinforcement && group.Members.Exists(TargetFinder.IsInPlay))
                     {
-                        AlertGroup(group, "Renforts en route");
+                        AlertGroup(group, "Renforts en route", AlertCause.Called);
                         foreach (GroupState source in alertedBefore)
                         {
                             ShareMemory(source, group);
@@ -349,7 +436,7 @@ namespace DoorToHeaven.AI
                 {
                     if (!group.IsAlerted && group.Members.Exists(TargetFinder.IsInPlay))
                     {
-                        AlertGroup(group, "Derniers ennemis : ils cherchent l'escouade");
+                        AlertGroup(group, "Derniers ennemis : ils cherchent l'escouade", AlertCause.Called);
                         RememberSquad(group);
                         calls |= EnemyCalls.Hunt;
                     }
@@ -366,7 +453,7 @@ namespace DoorToHeaven.AI
             {
                 return;
             }
-            AlertGroup(group, reason);
+            AlertGroup(group, reason, AlertCause.Called);
             RememberSquad(group);
         }
 
@@ -405,7 +492,7 @@ namespace DoorToHeaven.AI
             }
         }
 
-        private bool TryFindSpottedSoldier(TacticalGrid grid, GroupState group, out Unit spotter, out Unit spotted)
+        private bool TryFindSpottedSoldier(TacticalGrid grid, GroupState group, float range, out Unit spotter, out Unit spotted)
         {
             for (int m = 0; m < group.Members.Count; m++)
             {
@@ -416,7 +503,7 @@ namespace DoorToHeaven.AI
                 }
                 for (int s = 0; s < soldiers.Count; s++)
                 {
-                    if (TargetFinder.IsInPlay(soldiers[s]) && TargetFinder.CanSee(grid, member, soldiers[s], VisionRangeInCells, sightBlockingLayers))
+                    if (TargetFinder.IsInPlay(soldiers[s]) && TargetFinder.CanSee(grid, member, soldiers[s], range, sightBlockingLayers))
                     {
                         spotter = member;
                         spotted = soldiers[s];
@@ -484,6 +571,7 @@ namespace DoorToHeaven.AI
                     {
                         soldierMovements.Add(movement);
                         movement.MovementFinished += OnSoldierMovementFinished;
+                        movement.CellReached += OnSoldierCellReached;
                     }
                 }
             }
@@ -539,6 +627,7 @@ namespace DoorToHeaven.AI
                 if (movement != null)
                 {
                     movement.MovementFinished -= OnSoldierMovementFinished;
+                    movement.CellReached -= OnSoldierCellReached;
                 }
             }
             if (shots != null)
@@ -600,11 +689,11 @@ namespace DoorToHeaven.AI
         {
             if (enemy != null && groupOfEnemy.TryGetValue(enemy, out GroupState group))
             {
-                AlertGroup(group, reason);
+                AlertGroup(group, reason, AlertCause.Attacked);
             }
         }
 
-        private void AlertGroup(GroupState group, string reason)
+        private void AlertGroup(GroupState group, string reason, AlertCause cause)
         {
             if (group.IsAlerted)
             {
@@ -613,6 +702,7 @@ namespace DoorToHeaven.AI
 
             group.IsAlerted = true;
             IsAlerted = true;
+            LastAlertCause = cause;
             var names = new System.Text.StringBuilder();
             for (int i = 0; i < group.Members.Count; i++)
             {

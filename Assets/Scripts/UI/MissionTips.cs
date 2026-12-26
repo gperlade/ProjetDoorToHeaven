@@ -61,7 +61,8 @@ namespace DoorToHeaven.UI
             Watch("mission.explosive", () => IsPlaying && HasSoldierNearExplosive());
             Watch("mission.retreat", () => IsPlaying && IsLosing());
             Watch("mission.move", () => IsPlaying && selection.SelectedUnit != null);
-            Watch("mission.unaware", () => IsPlaying && visibleEnemies > 0 && !visibleEnemyAlerted);
+            Watch("mission.concealed", () => IsPlaying && visibleEnemies > 0 && awareness.IsSquadConcealed);
+            Watch("mission.unaware", () => IsPlaying && visibleEnemies > 0 && !visibleEnemyAlerted && !awareness.IsSquadConcealed);
             Watch("mission.shoot", () => targeting != null && targeting.IsAiming && targeting.Purpose == AimPurpose.Shot);
             Watch("mission.reload", () => IsPlaying && IsSelectedUnitEmpty());
             Watch("mission.rings", () => IsPlaying && reinforcements != null && reinforcements.IsIncoming && !reinforcements.UsesGate);

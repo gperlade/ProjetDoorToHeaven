@@ -281,6 +281,7 @@ namespace DoorToHeaven.Maps
             }
             CreateReserves(staging.transform, squadSize);
             PrepareGlider();
+            PrepareConcealment();
             Destroy(staging);
             PreparePatrols();
 
@@ -312,6 +313,19 @@ namespace DoorToHeaven.Maps
                 Caches.Add(cache, new GridPosition(cell.x, cell.y), CacheRules.GetTurnLimit(settings, distance), CacheRules.GetContent(settings, i, Plan.threatLevel));
                 interactions.Register(cache);
             }
+        }
+
+        /// <summary>Étape 79 : l'ennemi ne sait pas que l'escouade est là, sauf en défense, où c'est lui qui attaque.</summary>
+        private void PrepareConcealment()
+        {
+            EnemyAwareness awareness = enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>();
+            MissionType type = Plan != null ? Plan.type : MissionType.Elimination;
+            if (awareness == null || type == MissionType.Defense || type == MissionType.BaseDefense)
+            {
+                return;
+            }
+            awareness.SetConcealmentAllowed(true);
+            awareness.gameObject.AddComponent<SquadConcealment>();
         }
 
         /// <summary>Étape 68 : planeur de la mort, dans certaines missions selon la graine et le niveau de menace.</summary>

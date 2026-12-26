@@ -1180,6 +1180,20 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Pas de scène à reconstruire : `MissionMapBuilder` ajoute le contrôleur au lancement.
 - Tests : `WallCutTests` (EditMode), `WallCutPlayModeTests` et `CanopyPlayModeTests` (PlayMode).
 
+### Étape 79 : approche discrète et embuscade
+
+| Script | Rôle |
+|---|---|
+| `AI/ConcealmentRules.cs` | Règles sans scène : part de la vue des gardes au repos, `AlertCause` (vu, attaqué, appelé) |
+| `AI/EnemyAwareness.cs` | `IsSquadConcealed` (aucun groupe en alerte), distance de repérage réduite, soldat aperçu au passage, `CollectNoticedCells` pour l'affichage |
+| `AI/SquadConcealment.cs` | Embuscade : `IsAmbush(tireur, cible)`, lu par `ShotPrediction` et `ReactionFireController` ; événement `Broken` |
+| `UI/ConcealmentHud.cs` | Mention sous le tour, annonce de la fin, avertissement sous la souris |
+| `UI/DetectionZoneView.cs` | Yeux rouges sur les cases surveillées : un seul maillage, refait quand la zone accessible change |
+
+- L'escouade est dissimulée tant qu'aucun groupe n'est en alerte : l'état se déduit de l'alerte, déjà sauvegardée. Rien de nouveau dans `MissionSnapshot`.
+- `MissionMapBuilder.PrepareConcealment` active la règle, sauf en défense. Pas de scène à reconstruire.
+- Tests : `ConcealmentTests` (EditMode), `ConcealmentPlayModeTests` (PlayMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

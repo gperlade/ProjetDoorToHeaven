@@ -1,6 +1,6 @@
-# Guide de validation : étapes 47 à 76
+# Guide de validation : étapes 47 et suivantes
 
-Ces 30 étapes ont été faites pendant la session autonome des 25 et 26 décembre 2026. Ce guide sert à les essayer dans l'ordre le plus rapide et à noter ce qui est à changer. Les règles complètes sont dans [GameDesign.md](GameDesign.md).
+Ces étapes ont été faites pendant les sessions autonomes des 25, 26 et 27 décembre 2026. Ce guide sert à les essayer dans l'ordre le plus rapide et à noter ce qui est à changer. Les règles complètes sont dans [GameDesign.md](GameDesign.md).
 
 Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numéros à revoir.
 
@@ -40,6 +40,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **69** | Sabotage ou Sauvetage | les conteneurs de naquadah (bouclier orange) qui sautent à la grenade |
 | **73**, **78** | Élimination, plusieurs fois jusqu'à tomber sur une forêt | les feuillages s'effacent devant vos soldats et les cases accessibles ; Alt gauche les garde affichés |
 | **77** | Mission dans un village ou un avant-poste | monter sur un toit plat par l'échelle (clic droit sur l'échelle, ou sur le toit), redescendre |
+| **79** | Élimination, de jour | « APPROCHE DISCRÈTE » sous le tour, yeux rouges sur les cases surveillées ; mettre trois soldats en vigilance, puis tirer avec le dernier : embuscade |
 | **78** | La même, soldat dans un bâtiment | tourner la caméra : les murs de votre côté s'abaissent, les autres se relèvent |
 
 ## 3. Événements à faire venir plus vite

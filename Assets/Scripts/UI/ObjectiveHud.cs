@@ -4,6 +4,7 @@ using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
 using DoorToHeaven.Maps;
 using DoorToHeaven.Objectives;
+using DoorToHeaven.Units;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -125,6 +126,11 @@ namespace DoorToHeaven.UI
             if (roofs != null && objectiveMarker != null)
             {
                 FloorHintHud.Create(objectiveMarker, roofs);
+            }
+            // Étape 79 : approche discrète.
+            if (SquadConcealment.Active != null && SquadConcealment.Active.IsConcealed && objectiveMarker != null)
+            {
+                ConcealmentHud.Create(objectiveMarker, SquadConcealment.Active, FindAnyObjectByType<UnitMoveController>(), turnManager);
             }
             if (objective != null)
             {

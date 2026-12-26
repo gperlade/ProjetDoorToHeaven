@@ -156,6 +156,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 76 | Sauvetages et sabotages plus jouables : 3 tours de plus, prisonnier épargné, générateur destructible à la grenade | Fait, à valider |
 | 77 | Monter sur les toits : bug du toit qui s'efface sous la souris, échelle cliquable, texte sous la souris | Fait, à valider |
 | 78 | Murs et feuillages selon la caméra : les murs gênants s'abaissent, les arbres s'effacent devant les cases accessibles | Fait, à valider |
+| 79 | Approche discrète et embuscade : l'ennemi au repos voit moins loin, cases surveillées marquées d'un œil, bonus d'embuscade | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -294,3 +295,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Fin de la session autonome (étapes 47 à 76) : jeu construit en .exe et vérifié (0 erreur) ; `ValidationGuide.md` liste ce qui est à essayer et à trancher |
 | 2026-12-26 | Toits, étape 77 (bug signalé) : le toit reste affiché sous la souris quand le soldat est près de l'échelle, l'échelle se clique, Alt gauche montre l'autre étage ; 680 tests automatiques et 79 tests en mode Play |
 | 2026-12-26 | Murs et feuillages, étape 78 (demandé) : les murs du côté de la caméra s'abaissent et laissent un pied de 35 cm, un bâtiment qui cache quelqu'un s'ouvre, les feuillages s'effacent aussi devant les cases accessibles ; 683 tests automatiques et 81 tests en mode Play |
+| 2026-12-26 | Approche discrète, étape 79 (comme XCOM 2) : l'ennemi au repos ne remarque l'escouade qu'à 10 cases (14 pour les sentinelles), un œil rouge marque les cases surveillées, la première attaque donne +10 de visée et +20 % de critique ; difficulté mesurée inchangée (20 victoires sur 40, contre 19 sur 40) ; 686 tests automatiques et 83 tests en mode Play |

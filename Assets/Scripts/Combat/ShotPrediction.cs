@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DoorToHeaven.AI;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
@@ -142,6 +143,11 @@ namespace DoorToHeaven.Combat
             if (shaken != 0)
             {
                 extraModifiers.Add(new HitModifier(UnitMorale.Label, -shaken));
+            }
+            if (SquadConcealment.IsAmbush(shooter, target)) // étape 79
+            {
+                extraModifiers.Add(new HitModifier(ConcealmentRules.AmbushLabel, SquadConcealment.Active.AmbushAim));
+                critical += SquadConcealment.Active.AmbushCritical;
             }
             int bondAim = UnitBond.GetAimBonus(shooter, out string bondLabel); // étape 64
             if (bondAim != 0)

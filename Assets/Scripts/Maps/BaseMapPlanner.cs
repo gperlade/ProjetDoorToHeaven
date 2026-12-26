@@ -58,6 +58,8 @@ namespace DoorToHeaven.Maps
 
         private static readonly Vector2Int Gate = new Vector2Int(18, 3);
         private static readonly Vector2Int Generator = new Vector2Int(18, 25);
+        /// <summary>Commande de l'iris (étape 72), contre la vitre de la salle de contrôle, face à la porte.</summary>
+        private static readonly Vector2Int Console = new Vector2Int(18, 13);
         /// <summary>Devant l'anneau, une zone toujours libre : les ennemis y arrivent.</summary>
         private static readonly RectInt ArrivalArea = new RectInt(14, 2, 9, 8);
         private static readonly Vector2Int[] SoldierCells =
@@ -92,6 +94,13 @@ namespace DoorToHeaven.Maps
         {
             (int dx, int dz) = MapLayout.GetOffset(layout.GateFacing);
             return layout.GateCell + new Vector2Int(dx, dz) * ArrivalDistance;
+        }
+
+        /// <summary>Case de la commande de l'iris, dans la salle de contrôle (étape 72).</summary>
+        public static Vector2Int GetConsoleCell(MapLayout layout)
+        {
+            (int dx, int dz) = MapLayout.GetOffset(layout.GateFacing);
+            return layout.GateCell + new Vector2Int(dx, dz) * (Console.y - Gate.y);
         }
 
         /// <summary>Un plan en cours : coordonnées des salles converties en cases de la carte (marge, plan retourné).</summary>
@@ -222,6 +231,7 @@ namespace DoorToHeaven.Maps
                         Layout.AddDeploymentCell(cell.x, cell.y); // « zone d'arrivée » du plan, comme sur les autres cartes
                     }
                 }
+                reserved.Add(Cell(Console));
                 Vector2Int generator = Cell(Generator);
                 Layout.SetObjective(generator.x, generator.y, MapLayout.DeviceSymbol, 0);
                 for (int dz = -1; dz <= 1; dz++)

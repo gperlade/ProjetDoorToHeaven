@@ -39,6 +39,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Une sonde est passée avant l'équipe (étape 51) : les ennemis qu'elle a vus dehors sont signalés au début de la mission.</summary>
         public bool probed;
 
+        /// <summary>Un poste de sécurité fonctionne dans la base attaquée (étape 72) : quatre gardes au lieu de deux, et l'iris peut être fermé.</summary>
+        public bool securityPost;
+
         // Étape 52 : effets de la difficulté de la campagne sur les ennemis (0 : aucun).
         public int enemyAimBonus;
         public int enemyHealthBonus;
@@ -83,6 +86,8 @@ namespace DoorToHeaven.Campaign
             plan.enemyAimBonus += effects.enemyAim;
             plan.enemyHealthBonus += effects.enemyHealth;
             plan.threatLevel = EnemyForceRules.ClampLevel(plan.threatLevel + effects.threatLevels);
+            plan.securityPost = plan.type == MissionType.BaseDefense && settings != null
+                && CampaignResearch.CountActiveRooms(state, BaseManagement.RoomType.SecurityPost, settings.TechnologyRules) > 0;
             CampaignCaptivity.PreparePlan(state, destination, plan); // étape 63
             CampaignStory.PreparePlan(state, settings != null ? settings.StoryRules : null, destination, plan);
             return plan;

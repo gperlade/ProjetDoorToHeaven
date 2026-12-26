@@ -111,9 +111,8 @@ namespace DoorToHeaven.Tests
         public void Hud_SaysHowManyTurnsAreLeft()
         {
             Assert.IsEmpty(CacheRules.FormatHud(0, 3));
-            StringAssert.Contains("2 caches", CacheRules.FormatHud(2, 5));
-            StringAssert.Contains("dans 5 tours", CacheRules.FormatHud(2, 5));
-            StringAssert.Contains("à la fin de ce tour", CacheRules.FormatHud(1, 1));
+            StringAssert.Contains("Caches ennemies : 2 (encore 5 tours)", CacheRules.FormatHud(2, 5));
+            StringAssert.Contains("Caches ennemies : 1 (dernier tour)", CacheRules.FormatHud(1, 1));
             Assert.AreEqual("NAQUADAH\n7 tours", CacheRules.FormatMarker(true, 7));
             Assert.AreEqual("TRINIUM\ndernier tour", CacheRules.FormatMarker(false, 1));
         }

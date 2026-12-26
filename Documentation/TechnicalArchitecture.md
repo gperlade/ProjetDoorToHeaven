@@ -1107,6 +1107,20 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Le prefab `CacheChest` n'a pas de boîte de collision : le scan de la grille ne le voit pas.
 - `MissionReport.cacheNaquadah` et `cacheTrinium` sont séparés de la récolte de fin de mission, que `CampaignMaterials.Collect` annule après une défaite.
 
+### Étape 72 : poste de sécurité et iris
+
+| Fichier | Rôle |
+|---|---|
+| `Objectives/IrisConsole.cs` | Action FERMER L'IRIS, proposée pendant qu'une vague est annoncée |
+| `AI/ReinforcementController.cs` | `CloseIris` annule la vague annoncée ; `IsIrisUsed` est enregistré avec la mission |
+| `AI/ReinforcementRules.cs` | `ReinforcementSchedule.Block` garde l'horaire de la vague suivante |
+| `Maps/StargateView.cs` | Disque de métal dans l'anneau, copie du vortex d'une autre matière |
+
+- `MissionPlan.securityPost` est fixé au départ de la mission, comme le niveau de menace : détruire ou éteindre la salle ensuite ne change rien au combat.
+- `BaseMapPlanner.GetConsoleCell` réserve la case de la console : aucun meuble ne s'y pose. Le prefab `IrisConsole` n'a pas de boîte de collision.
+- `MissionController.Reevaluate` vérifie la fin de mission après un événement qui n'élimine personne.
+- `ObjectiveHud.FitPanel` allonge le panneau d'objectif quand plusieurs avertissements s'ajoutent.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

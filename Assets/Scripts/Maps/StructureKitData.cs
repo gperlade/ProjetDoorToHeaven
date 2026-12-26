@@ -66,6 +66,17 @@ namespace DoorToHeaven.Maps
 
         public GameObject CacheChest => cacheChest;
 
+        [Tooltip("Commande de l'iris, dans la salle de contrôle de la base (étape 72).")]
+        [SerializeField] private GameObject irisConsole;
+
+        public GameObject IrisConsole => irisConsole;
+
+        /// <summary>Commande de l'iris (outil d'éditeur, étape 72), ajoutée à un kit déjà créé.</summary>
+        public void ConfigureIrisConsole(GameObject console)
+        {
+            irisConsole = console;
+        }
+
         /// <summary>Coffre des caches (outil d'éditeur, étape 71), ajouté à un kit déjà créé.</summary>
         public void ConfigureCacheChest(GameObject chest)
         {

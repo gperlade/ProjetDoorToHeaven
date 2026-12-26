@@ -1580,7 +1580,7 @@ Le robot de test a joué des campagnes entières, jusqu'à la fin. Il joue moins
 
 Le jeu a maintenant beaucoup de règles. Comme dans XCOM, il explique chaque situation **la première fois qu'elle se présente**, puis n'en parle plus.
 
-- **En mission** : une petite carte à droite, sous l'objectif. Elle ne bloque pas le combat. 19 conseils : déploiement, déplacements, couvertures, effet de surprise, tir, grenades, vigilance, compétences, chargeur vide, objectif, caches ennemies, défense, renforts, planeur, danger d'explosion, soldat à terre, moral, retour par la porte, repli.
+- **En mission** : une petite carte à droite, sous l'objectif. Elle ne bloque pas le combat. 20 conseils : déploiement, déplacements, couvertures, effet de surprise, tir, grenades, vigilance, compétences, chargeur vide, objectif, caches ennemies, iris, défense, renforts, planeur, danger d'explosion, soldat à terre, moral, retour par la porte, repli.
 - **À la base** : une fenêtre au centre, qui arrête le temps pendant la lecture. 17 conseils : accueil, chaque fenêtre à sa première ouverture (construire, personnel, porte, équipe, recherche, atelier, comptoir, expéditions), puis premier blessé, première promotion, premier soldat capturé, première opération ennemie, premier binôme, budget négatif, invasion à moitié prête, sauvegarde.
 - **COMPRIS** ferme le conseil, qui ne revient plus, même dans une autre campagne. **NE PLUS EN MONTRER** les coupe tous. Au moins 3 secondes séparent deux conseils ; les plus urgents passent d'abord.
 - **OPTIONS, onglet JEU** : « Conseils » Oui / Non. **Onglet AIDE** : tous les conseils à relire à tout moment, depuis le menu principal ou le menu pause ; **LES REVOIR EN JEU** les fait réapparaître.
@@ -1781,8 +1781,26 @@ Comme le « Meld » de XCOM, deux coffres de matériaux récompensent l'escouade
 - **Où** : dehors, loin de l'objectif. Le premier à 12-22 cases de marche de l'arrivée, le second à 24-44 cases. Un losange lumineux tourne au-dessus, et un repère à l'écran donne son contenu et les tours restants : orange pour le naquadah, bleu pour le trinium.
 - **Contenu** : 4 naquadah dans le premier, 4 trinium dans le second, plus 1 tous les 2 niveaux de menace.
 - **Prendre un coffre** : un soldat placé à côté, 1 point d'action (touche 0).
-- **Temps limité** : l'ennemi les évacue après 6 à 12 tours selon la distance. Le nombre de tours restants est affiché sous l'objectif.
+- **Temps limité** : l'ennemi les évacue après 6 à 12 tours selon la distance. Le nombre de tours restants est affiché sous l'objectif et sur chaque repère.
 - **Retour** : les matériaux rentrent avec l'escouade, même après un repli ou un objectif raté. Ils sont perdus si personne ne rentre. Si la zone est sécurisée avant l'évacuation, les coffres restants sont ramassés aussi.
 - **Pas de coffre** dans les défenses de village, les attaques de la base et la mission TEST.
 - Un coffre ne bloque ni les déplacements ni les tirs, et ne sert pas de couverture.
 - Réglages : `Assets/Data/Enemies/EnemyForces.asset`, rubrique « Caches ennemies ».
+
+## Poste de sécurité et iris (étape 72, mis en place le 2026-12-26 ; à valider)
+
+Dans Stargate, l'iris protège la porte de la Terre. Une nouvelle salle permet de s'en servir quand Montu attaque la base.
+
+| Salle | Prix | Durée | Énergie | Entretien mensuel |
+|---|---|---|---|---|
+| Poste de sécurité | 120 000 $ | 5 jours | −1 | 10 000 $ |
+
+- **Avant l'attaque** : le panneau CHANTIERS donne le nombre de jours exact, au lieu de « dans les dix prochains jours ».
+- **Pendant l'attaque** :
+  - **quatre gardes** au lieu de deux ;
+  - l'**iris** peut être fermé **une fois**. Quand les chevrons s'allument, un soldat placé à côté de la console (salle de contrôle, contre la vitre) choisit **FERMER L'IRIS** (1 point d'action, touche 0). Toute la vague annoncée s'écrase dessus.
+- Fermer l'iris sur la dernière vague gagne la mission si plus aucun ennemi n'est debout.
+- La vague suivante garde son horaire : fermer l'iris fait gagner du répit, il n'accélère pas l'attaque.
+- Sans énergie, la salle ne donne ni gardes ni iris.
+- Une seule salle suffit : en construire deux ne change rien.
+- Essai rapide sans campagne : scène `CombatTest`, objet qui porte `MissionMapBuilder`, « Off Campaign Mission » sur **Défense de la base** ; le poste de sécurité y est toujours présent.

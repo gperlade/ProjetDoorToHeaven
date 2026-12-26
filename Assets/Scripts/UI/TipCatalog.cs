@@ -77,6 +77,9 @@ namespace DoorToHeaven.UI
                 + "({Tactical/Overwatch}) de ce côté."),
             Mission("mission.glider", "PLANEUR DE LA MORT",
                 "La zone rouge sera mitraillée à la fin de ce tour : sortez-en, ou entrez dans un bâtiment. Les couvertures touchées seront détruites."),
+            Mission("mission.iris", "FERMER L'IRIS",
+                "Les chevrons s'allument : une vague arrive au prochain tour ennemi. Un soldat à côté de la console de la salle de contrôle peut fermer "
+                + "l'iris ({Tactical/Interact}) : toute la vague s'écrase dessus. La commande ne sert qu'une fois, gardez-la pour le bon moment."),
             Mission("mission.cache", "CACHES ENNEMIES",
                 "Deux coffres de matériaux sont dans la zone, sous un repère qui tourne. Un soldat placé à côté peut en prendre un ({Tactical/Interact}). "
                 + "L'ennemi les évacue après quelques tours : à vous de voir si le détour vaut le risque."),

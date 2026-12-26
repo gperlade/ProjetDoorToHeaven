@@ -53,15 +53,14 @@ namespace DoorToHeaven.Objectives
             return index % 2 == 0 ? (settings.naquadah + bonus, 0) : (0, settings.trinium + bonus);
         }
 
-        /// <summary>« Caches ennemies : 2 à prendre, la première est évacuée dans 4 tours ». Vide s'il n'en reste aucune.</summary>
+        /// <summary>« Caches ennemies : 2 (encore 4 tours) », pour la première à partir. Vide s'il n'en reste aucune.</summary>
         public static string FormatHud(int remaining, int turnsLeft)
         {
             if (remaining <= 0)
             {
                 return string.Empty;
             }
-            string when = turnsLeft <= 1 ? "à la fin de ce tour" : $"dans {turnsLeft} tours";
-            string text = remaining == 1 ? $"Cache ennemie à prendre : évacuée {when}" : $"{remaining} caches ennemies à prendre : la première est évacuée {when}";
+            string text = $"Caches ennemies : {remaining} ({(turnsLeft <= 1 ? "dernier tour" : $"encore {turnsLeft} tours")})";
             return turnsLeft <= 2 ? $"<color=#FFB040>{text}</color>" : $"<color=#E8D27A>{text}</color>";
         }
 

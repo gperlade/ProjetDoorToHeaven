@@ -78,3 +78,4 @@ MonoBehaviour:
   naquadahContainer: {fileID: 881139543311988187, guid: 9a14726e58ea5f941949c0d8390bbd13, type: 3}
   containerShare: 0.35
   cacheChest: {fileID: 6650375333522317302, guid: 05d4567f386f4fe478cecbc83168ff20, type: 3}
+  irisConsole: {fileID: 4634929844844585673, guid: 4f432642269246d40b99404d0aebeccf, type: 3}

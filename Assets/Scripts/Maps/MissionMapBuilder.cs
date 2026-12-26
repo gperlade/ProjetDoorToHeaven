@@ -491,6 +491,7 @@ namespace DoorToHeaven.Maps
             offCampaignPlan.threatLevel = offCampaignThreat > 0
                 ? offCampaignThreat
                 : new MapRandom(unchecked(seed * 23 + 11)).Next(EnemyForceRules.MinLevel, EnemyForceRules.MaxLevel + 1);
+            offCampaignPlan.securityPost = type == MissionType.BaseDefense; // étape 72 : l'iris peut être essayé sans campagne
             return offCampaignPlan;
         }
 
@@ -686,7 +687,7 @@ namespace DoorToHeaven.Maps
                 return;
             }
             SoldierClassData guardClass = defaultClasses.Length > 0 ? defaultClasses[0] : null;
-            List<string> names = BaseDefenseRules.CreateGuardNames(Mathf.Min(BaseDefenseRules.GuardCount, Layout.GuardStarts.Count), Seed,
+            List<string> names = BaseDefenseRules.CreateGuardNames(Mathf.Min(BaseDefenseRules.GetGuardCount(Plan.securityPost), Layout.GuardStarts.Count), Seed,
                 CampaignSession.Current);
             for (int i = 0; i < names.Count; i++)
             {
@@ -847,6 +848,7 @@ namespace DoorToHeaven.Maps
                     reinforcements.SetWaves(waves, null, unchecked(Seed * 31 + 7), () => true, BaseDefenseRules.RestTurns, defended.Cell);
                     Vector2Int arrival = BaseMapPlanner.GetArrivalCell(Layout);
                     reinforcements.SetGate(stargate, new GridPosition(arrival.x, arrival.y), explosives, BaseDefenseRules.ShockRadius);
+                    CreateIrisConsole(reinforcements);
                 }
                 else
                 {
@@ -870,6 +872,24 @@ namespace DoorToHeaven.Maps
             reinforcements.SetWaves(waves, Layout.DeploymentCells, unchecked(Seed * 31 + 7), () => objective != null
                 ? objective.ShouldLeave && (mission == null || !mission.IsObjectiveFailed) // l'escouade tient son objectif : il faut rentrer
                 : awareness.IsAlerted);                                                     // élimination : l'alerte est donnée
+        }
+
+        /// <summary>Commande de l'iris de la base (étape 72) ; null sans poste de sécurité.</summary>
+        public IrisConsole Iris { get; private set; }
+
+        private void CreateIrisConsole(ReinforcementController reinforcements)
+        {
+            GameObject prefab = structureKit != null ? structureKit.IrisConsole : null;
+            if (!Plan.securityPost || interactions == null || prefab == null)
+            {
+                return;
+            }
+            Vector2Int cell = BaseMapPlanner.GetConsoleCell(Layout);
+            GameObject console = Instantiate(prefab, MapWorldBuilder.CellCenter(Layout, cell.x, cell.y), Quaternion.identity);
+            console.name = "IrisConsole";
+            Iris = console.GetComponent<IrisConsole>();
+            Iris.Initialize(reinforcements, gridManager, mission, new GridPosition(cell.x, cell.y));
+            interactions.Register(Iris);
         }
 
         private EnemyTypeEntry FindEnemyType(string key)

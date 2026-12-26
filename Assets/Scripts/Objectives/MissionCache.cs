@@ -17,7 +17,7 @@ namespace DoorToHeaven.Objectives
         [SerializeField] private Transform beacon;
         [Tooltip("Partie lumineuse, colorée selon le contenu.")]
         [SerializeField] private Renderer[] glow = new Renderer[0];
-        [SerializeField] private Color naquadahColor = new Color(3f, 1.2f, 0.25f);
+        [SerializeField] private Color naquadahColor = new Color(2.6f, 0.55f, 0.05f);
         [SerializeField] private Color triniumColor = new Color(0.4f, 1.6f, 3f);
 
         private CacheController owner;

@@ -38,10 +38,14 @@ namespace DoorToHeaven.UI
         /// <summary>Même rappel dans la base attaquée (étape 56) : les chevrons sont allumés.</summary>
         public const string GateIntrusionText = "<color=#FF6A55><b>La porte s'active : intrusion à la fin de ce tour</b></color>";
 
+        /// <summary>L'iris peut arrêter la vague annoncée (étape 72).</summary>
+        public const string IrisText = "<color=#E8D27A>Iris prêt : console de la salle de contrôle</color>";
+
         private MissionObjective objective;
         private ReinforcementController reinforcements;
         private GliderController glider;
         private CacheController caches; // étape 71
+        private IrisConsole iris; // étape 72
         private readonly List<Text> cacheMarkers = new List<Text>();
         private readonly List<string> cacheTexts = new List<string>();
 
@@ -50,6 +54,7 @@ namespace DoorToHeaven.UI
         private static readonly Color TriniumMarkerColor = new Color(0.55f, 0.85f, 1f);
 
         private Camera mainCamera;
+        private float panelHeight; // hauteur réglée dans la scène
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(MissionMapBuilder mapBuilder, MissionController missionController, ExtractionController extractionController,
@@ -107,6 +112,8 @@ namespace DoorToHeaven.UI
             {
                 glider.Announced += OnGliderAnnounced;
             }
+            iris = map != null ? map.Iris : null;
+            IrisConsole.Closed += OnIrisClosed;
             caches = map != null ? map.Caches : null;
             if (caches != null)
             {
@@ -134,6 +141,7 @@ namespace DoorToHeaven.UI
             {
                 glider.Announced -= OnGliderAnnounced;
             }
+            IrisConsole.Closed -= OnIrisClosed;
             if (caches != null)
             {
                 caches.Changed -= Refresh;
@@ -173,6 +181,8 @@ namespace DoorToHeaven.UI
 
         private void OnPhaseChanged(TurnPhase phase) => Refresh();
 
+        private void OnIrisClosed(IrisConsole console) => Refresh();
+
         private void OnGliderAnnounced(bool isWarning) => Refresh();
 
         private void Refresh()
@@ -190,6 +200,10 @@ namespace DoorToHeaven.UI
             string turns = objective != null ? FormatTurnsLeft(objective.TurnsLeft) : string.Empty;
             string gate = extraction != null ? FormatGate(extraction.HasGate, extraction.IsGateOpen) : string.Empty;
             string warning = reinforcements != null && reinforcements.IsIncoming ? "\n" + (reinforcements.UsesGate ? GateIntrusionText : ReinforcementsText) : string.Empty;
+            if (iris != null && iris.IsUsable)
+            {
+                warning += "\n" + IrisText;
+            }
             if (objective is DefenseObjective defense && (defense.IsBase || !defense.IsOver) && reinforcements != null)
             {
                 warning = "\n" + DefenseRules.FormatWaves(reinforcements.WavesLeft) + warning; // étape 49
@@ -201,6 +215,24 @@ namespace DoorToHeaven.UI
             }
             string cacheText = caches != null ? CacheRules.FormatHud(caches.Remaining, caches.NextTurnsLeft) : string.Empty;
             bodyLabel.text = text + warning + (turns.Length > 0 ? "\n" + turns : string.Empty) + (cacheText.Length > 0 ? "\n" + cacheText : string.Empty) + (gate.Length > 0 ? "\n" + gate : string.Empty);
+            FitPanel();
+        }
+
+        /// <summary>Le panneau s'allonge vers le bas quand plusieurs avertissements se suivent, sans jamais être plus petit qu'au départ.</summary>
+        private void FitPanel()
+        {
+            var panel = bodyLabel.rectTransform.parent as RectTransform;
+            if (panel == null)
+            {
+                return;
+            }
+            if (panelHeight <= 0f)
+            {
+                panelHeight = panel.rect.height;
+            }
+            // offsetMin.y et offsetMax.y : marges du texte dans le panneau.
+            float needed = bodyLabel.preferredHeight + bodyLabel.rectTransform.offsetMin.y - bodyLabel.rectTransform.offsetMax.y;
+            panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Max(panelHeight, needed));
         }
 
         private void LateUpdate()

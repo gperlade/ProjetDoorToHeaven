@@ -20,9 +20,9 @@ namespace DoorToHeaven.Tests
         private ReinforcementController waves;
         private StargateView gate;
 
-        private IEnumerator StartBaseDefense(int seed, int threatLevel = 1)
+        private IEnumerator StartBaseDefense(int seed, int threatLevel = 1, bool securityPost = false)
         {
-            yield return StartMission(MissionType.BaseDefense, seed, threatLevel);
+            yield return StartMission(MissionType.BaseDefense, seed, threatLevel, plan => plan.securityPost = securityPost);
             device = builder.Objective as DefenseObjective;
             waves = Object.FindAnyObjectByType<ReinforcementController>();
             gate = Object.FindAnyObjectByType<StargateView>();
@@ -43,6 +43,7 @@ namespace DoorToHeaven.Tests
             Assert.IsFalse(gate.IsOpen, "l'équipe est chez elle : la porte est fermée");
             Assert.IsFalse(extraction.HasGate, "pas de retour par la porte");
             Assert.AreEqual(BaseDefenseRules.GuardCount, builder.Guards.Count);
+            Assert.IsNull(builder.Iris, "pas de poste de sécurité");
             List<Unit> squad = SquadUnits();
             foreach (Unit guard in builder.Guards)
             {
@@ -80,6 +81,76 @@ namespace DoorToHeaven.Tests
             Assert.IsFalse(gate.IsOpen, "la porte se referme");
             Assert.IsFalse(gate.IsDialing);
             Assert.AreEqual(2, waves.WavesLeft);
+        }
+
+        /// <summary>Étape 72 : ferme l'iris avec un soldat placé à côté de la console.</summary>
+        private void CloseIris()
+        {
+            Unit soldier = SquadUnits()[0];
+            PlaceNextTo(soldier, builder.Iris.Cell);
+            soldier.GetComponent<UnitActionPoints>().Refill();
+            selection.Select(soldier);
+            Assert.AreEqual("FERMER L'IRIS", interact.Available?.Label);
+            Assert.IsTrue(interact.TryInteract());
+        }
+
+        [UnityTest]
+        public IEnumerator Iris_StopsOneAnnouncedWave_AndOnlyOne()
+        {
+            yield return StartBaseDefense(4243, 1, true);
+            Assert.AreEqual(BaseDefenseRules.GetGuardCount(true), builder.Guards.Count);
+            Assert.IsNotNull(builder.Iris);
+            Assert.IsFalse(builder.Iris.IsUsable, "aucune vague annoncée");
+            yield return EndTurn();
+            Assert.IsTrue(builder.Iris.IsUsable);
+            CloseIris();
+            Assert.IsTrue(gate.IsIrisClosed);
+            Assert.IsFalse(gate.IsDialing);
+            Assert.IsFalse(waves.IsIncoming);
+            Assert.AreEqual(2, waves.WavesLeft);
+            Assert.AreEqual(MissionOutcome.InProgress, mission.Outcome);
+
+            // La commande est grillée, y compris après une sauvegarde.
+            DoorToHeaven.Campaign.ReinforcementSnapshot saved = waves.Capture();
+            Assert.IsTrue(saved.irisUsed);
+            waves.RestoreState(saved);
+            Assert.IsTrue(waves.IsIrisUsed);
+            for (int turn = 0; turn < 3; turn++)
+            {
+                Assert.IsFalse(waves.IsIncoming);
+                yield return EndTurn();
+                Assert.IsEmpty(Enemies(), "personne n'est passé");
+            }
+            Assert.IsTrue(waves.IsIncoming, "la vague suivante arrive à son heure");
+            Assert.IsTrue(gate.IsDialing);
+            Assert.IsFalse(gate.IsIrisClosed);
+            Assert.IsFalse(builder.Iris.IsUsable);
+        }
+
+        [UnityTest]
+        public IEnumerator Iris_ClosedOnTheLastWave_WinsTheMission()
+        {
+            yield return StartBaseDefense(78, 1, true);
+            foreach (Unit soldier in SquadUnits())
+            {
+                soldier.GetComponent<Health>().SetMaxHealth(500);
+            }
+            for (int turn = 0; turn < 16 && !(waves.IsIncoming && waves.WavesLeft == 1); turn++)
+            {
+                foreach (Unit enemy in Enemies())
+                {
+                    enemy.GetComponent<Health>().TakeDamage(999, SquadUnits()[0]);
+                }
+                yield return EndTurn();
+            }
+            foreach (Unit enemy in Enemies())
+            {
+                enemy.GetComponent<Health>().TakeDamage(999, SquadUnits()[0]);
+            }
+            Assert.AreEqual(MissionOutcome.InProgress, mission.Outcome);
+            CloseIris();
+            Assert.AreEqual(MissionOutcome.Victory, mission.Outcome);
+            Assert.IsTrue(mission.IsZoneSecured);
         }
 
         [UnityTest]

@@ -95,6 +95,7 @@ namespace DoorToHeaven.UI
                 glider.Announced += OnGliderAnnounced;
             }
             CacheController.Evacuated += OnCacheEvacuated;
+            IrisConsole.Closed += OnIrisClosed;
             if (reactionFire != null)
             {
                 reactionFire.ReactionShotAnnounced += OnReactionShotAnnounced;
@@ -136,6 +137,7 @@ namespace DoorToHeaven.UI
                 glider.Announced -= OnGliderAnnounced;
             }
             CacheController.Evacuated -= OnCacheEvacuated;
+            IrisConsole.Closed -= OnIrisClosed;
             if (reactionFire != null)
             {
                 reactionFire.ReactionShotAnnounced -= OnReactionShotAnnounced;
@@ -291,6 +293,11 @@ namespace DoorToHeaven.UI
         /// <summary>Planeur de la mort (étape 68) : bande marquée, puis passage.</summary>
         public const string GliderWarningText = "PLANEUR DE LA MORT : il mitraillera la zone rouge au prochain tour";
         public const string GliderStrikeText = "Le planeur ouvre le feu";
+
+        /// <summary>Iris fermé sur une vague (étape 72).</summary>
+        public const string IrisText = "L'iris se ferme : la vague ennemie s'écrase dessus";
+
+        private void OnIrisClosed(IrisConsole console) => Show(IrisText);
 
         /// <summary>Cache ennemie évacuée (étape 71).</summary>
         public const string CacheLostText = "L'ennemi évacue une de ses caches";

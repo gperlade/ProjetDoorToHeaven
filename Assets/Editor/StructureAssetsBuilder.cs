@@ -46,6 +46,7 @@ namespace DoorToHeaven.EditorTools
                 AddBasePillar(kit, obstacleLayer);
                 AddExplosives(kit, obstacleLayer);
                 AddCacheChest(kit);
+                AddIrisConsole(kit);
                 return kit; // fichier existant : ses réglages (peut-être modifiés à la main) sont gardés
             }
 
@@ -73,6 +74,7 @@ namespace DoorToHeaven.EditorTools
             AddBasePillar(kit, obstacleLayer);
             AddExplosives(kit, obstacleLayer);
             AddCacheChest(kit);
+            AddIrisConsole(kit);
             AssetDatabase.SaveAssets();
             Debug.Log(LogPrefix + "Kit de construction créé : " + KitPath);
             return kit;
@@ -143,6 +145,41 @@ namespace DoorToHeaven.EditorTools
             EditorUtility.SetDirty(kit);
             AssetDatabase.SaveAssets();
             Debug.Log(LogPrefix + "Coffre des caches ennemies ajouté au kit.");
+        }
+
+        /// <summary>
+        /// Étape 72 : commande de l'iris, un pupitre bas contre la vitre de la salle de contrôle, sans boîte de collision (on peut se tenir
+        /// sur sa case, et tirer par-dessus).
+        /// </summary>
+        private static void AddIrisConsole(StructureKitData kit)
+        {
+            if (kit.IrisConsole != null)
+            {
+                return;
+            }
+            const string path = PrefabsFolder + "/IrisConsole.prefab";
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab == null)
+            {
+                Palette p = CreatePalette();
+                Material screen = Unlit("M_IrisScreen", new Color(0.4f, 1.5f, 2.6f));
+                Material hand = Unlit("M_IrisHand", new Color(3f, 0.7f, 0.2f));
+                var root = new GameObject("IrisConsole");
+                AddCube(root.transform, "Desk", new Vector3(0f, 0.42f, -0.33f), new Vector3(1.7f, 0.84f, 0.3f), p.GoauldMetal);
+                Transform top = Group(root.transform, "Top", new Vector3(0f, 0.9f, -0.33f), 0f);
+                top.localRotation = Quaternion.Euler(-22f, 0f, 0f);
+                AddCube(top, "Panel", Vector3.zero, new Vector3(1.74f, 0.05f, 0.36f), p.MetalPlate);
+                AddCube(top, "ScreenLeft", new Vector3(-0.52f, 0.04f, 0f), new Vector3(0.5f, 0.02f, 0.24f), screen);
+                AddCube(top, "ScreenRight", new Vector3(0.52f, 0.04f, 0f), new Vector3(0.5f, 0.02f, 0.24f), screen);
+                AddCube(top, "Hand", new Vector3(0f, 0.05f, 0f), new Vector3(0.24f, 0.03f, 0.24f), hand);
+                root.AddComponent<IrisConsole>();
+                prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+                Object.DestroyImmediate(root);
+            }
+            kit.ConfigureIrisConsole(prefab);
+            EditorUtility.SetDirty(kit);
+            AssetDatabase.SaveAssets();
+            Debug.Log(LogPrefix + "Commande de l'iris ajoutée au kit.");
         }
 
         /// <summary>Ajoute ExplosiveCover à un prefab qui n'en a pas ; des réglages déjà faits à la main sont gardés.</summary>

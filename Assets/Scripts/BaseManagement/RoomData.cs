@@ -19,7 +19,9 @@ namespace DoorToHeaven.BaseManagement
         /// <summary>Centre d'entraînement (étape 46) : programmes pour toute l'équipe (équipes plus grandes…).</summary>
         TrainingCenter = 8,
         /// <summary>Atelier (étape 47) : fabrication d'équipement avec les matériaux récupérés.</summary>
-        Workshop = 9
+        Workshop = 9,
+        /// <summary>Poste de sécurité (étape 72) : gardes en plus et commande de l'iris quand la base est attaquée.</summary>
+        SecurityPost = 10
     }
 
     /// <summary>

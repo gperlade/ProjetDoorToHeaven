@@ -16,6 +16,9 @@ namespace DoorToHeaven.Maps
         [SerializeField] private Material chevronIdle;
         [SerializeField] private Material chevronLit;
 
+        private static readonly Color IrisColor = new Color(0.52f, 0.55f, 0.60f); // métal clair (étape 72)
+
+        private GameObject iris;
         private TurnManager turnManager;
         private bool openForArrival;
         private bool staysClosed;
@@ -48,6 +51,27 @@ namespace DoorToHeaven.Maps
             Refresh();
         }
 
+        /// <summary>Iris fermé (étape 72) : un disque de métal bouche l'anneau jusqu'à la prochaine composition.</summary>
+        public bool IsIrisClosed { get; private set; }
+
+        /// <summary>Ferme l'iris sur les voyageurs annoncés ; les chevrons s'éteignent.</summary>
+        public void CloseIris()
+        {
+            SetOpen(false);
+            IsIrisClosed = true;
+            if (iris == null && eventHorizon != null)
+            {
+                iris = Instantiate(eventHorizon, eventHorizon.transform.parent);
+                iris.name = "Iris";
+                var irisRenderer = iris.GetComponent<Renderer>();
+                irisRenderer.sharedMaterial = chevronIdle; // même matière que les chevrons, d'une autre couleur
+                var properties = new MaterialPropertyBlock();
+                properties.SetColor("_BaseColor", IrisColor);
+                irisRenderer.SetPropertyBlock(properties);
+            }
+            Refresh();
+        }
+
         /// <summary>Allume les chevrons sans ouvrir le vortex : la porte s'ouvrira au prochain tour ennemi (étape 56).</summary>
         public void ShowDialing()
         {
@@ -57,6 +81,11 @@ namespace DoorToHeaven.Maps
 
         private void Refresh()
         {
+            IsIrisClosed &= !IsOpen && !IsDialing; // l'ennemi a de nouveau un code : l'iris s'ouvre
+            if (iris != null)
+            {
+                iris.SetActive(IsIrisClosed);
+            }
             if (eventHorizon != null)
             {
                 eventHorizon.SetActive(IsOpen);

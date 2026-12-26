@@ -39,6 +39,36 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
+        public void SecurityPost_GivesTheDate_AndPreparesTheDefense()
+        {
+            StoryRules story = CreateStory();
+            CampaignState state = CreateWarned(story);
+            state.baseAttack.hoursLeft = 5 * Day + 3;
+            state.facility.rooms = BaseLayout.CreateStartingRooms();
+            StringAssert.DoesNotContain("6 j", CampaignBaseAttack.FormatProgressLine(state));
+            var settings = UnityEditor.AssetDatabase.LoadAssetAtPath<CampaignSettings>("Assets/Data/Campaign/CampaignSettings.asset");
+            RoomData room = settings.FindRoom(RoomType.SecurityPost);
+            Assert.IsNotNull(room, "fiche de la salle");
+            Assert.AreEqual(-1, room.Energy);
+            Assert.Greater(room.BuildCost, 0);
+            Assert.IsNotNull(room.InteriorPrefab);
+            state.baseAttack.underAttack = true;
+            Assert.IsFalse(MissionPlanner.CreateCampaignPlan(state, settings, CampaignBaseAttack.Destination).securityPost);
+            state.baseAttack.underAttack = false;
+
+            state.facility.rooms.Add(new BaseRoomRecord(RoomType.SecurityPost, 0, 7, 0));
+            StringAssert.Contains("dans 6 j", CampaignBaseAttack.FormatProgressLine(state));
+            state.baseAttack.underAttack = true;
+            MissionPlan plan = MissionPlanner.CreateCampaignPlan(state, settings, CampaignBaseAttack.Destination);
+            Assert.AreEqual(MissionType.BaseDefense, plan.type);
+            Assert.IsTrue(plan.securityPost);
+            Assert.IsFalse(MissionPlanner.CreateCampaignPlan(state, settings, null).securityPost, "seulement pour défendre la base");
+
+            state.facility.rooms.RemoveAll(existing => existing.type == RoomType.Generator);
+            Assert.IsFalse(MissionPlanner.CreateCampaignPlan(state, settings, CampaignBaseAttack.Destination).securityPost, "sans énergie, pas de commande");
+        }
+
+        [Test]
         public void Warning_ComesWithTheInvasion_ThenTheAttack()
         {
             StoryRules story = CreateStory();

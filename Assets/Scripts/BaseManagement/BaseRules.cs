@@ -44,7 +44,7 @@ namespace DoorToHeaven.BaseManagement
         /// </summary>
         public static readonly RoomType[] ShutdownOrder =
         {
-            RoomType.TrainingCenter, RoomType.Workshop, RoomType.Laboratory, RoomType.Infirmary, RoomType.Armory, RoomType.Barracks, RoomType.Supercomputer,
+            RoomType.TrainingCenter, RoomType.Workshop, RoomType.Laboratory, RoomType.SecurityPost, RoomType.Infirmary, RoomType.Armory, RoomType.Barracks, RoomType.Supercomputer,
             RoomType.CommandCenter, RoomType.GateRoom
         };
 

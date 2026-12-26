@@ -124,7 +124,11 @@ namespace DoorToHeaven.EditorTools
                 // Étape 47.
                 GetOrCreateRoom(RoomType.Workshop, "Atelier",
                     "Fabrique des armes, des protections et des grenades avec le naquadah et le trinium. Le laboratoire en trouve les plans.",
-                    0, string.Empty, -2, 150000, 5, 15000, new Color(0.36f, 0.34f, 0.32f), root => BuildWorkshop(root, colors))
+                    0, string.Empty, -2, 150000, 5, 15000, new Color(0.36f, 0.34f, 0.32f), root => BuildWorkshop(root, colors)),
+                // Étape 72.
+                GetOrCreateRoom(RoomType.SecurityPost, "Poste de sécurité",
+                    "Quand la base est visée : date exacte de l'attaque, deux gardes de plus, et l'iris peut être fermé une fois sur une vague ennemie.",
+                    0, string.Empty, -1, 120000, 5, 10000, new Color(0.30f, 0.32f, 0.36f), root => BuildSecurityPost(root, colors))
             };
         }
 
@@ -567,6 +571,25 @@ namespace DoorToHeaven.EditorTools
             {
                 Box(root, "Shelf", new Vector3(5.4f, FloorTop + 0.4f + i * 0.6f, 3f), new Vector3(0.6f, 0.08f, 3.8f), colors.Metal);
                 Box(root, "Crate", new Vector3(5.4f, FloorTop + 0.62f + i * 0.6f, 1.9f + i * 0.9f), new Vector3(0.5f, 0.35f, 0.8f), colors.Olive);
+            }
+        }
+
+        /// <summary>Poste de sécurité de 6 × 6 m : mur d'écrans et son pupitre, râtelier d'armes, casiers des gardes.</summary>
+        private static void BuildSecurityPost(GameObject root, Palette colors)
+        {
+            Box(root, "Desk", new Vector3(3f, FloorTop + 0.45f, 4.1f), new Vector3(3.6f, 0.9f, 0.8f), colors.Metal);
+            Box(root, "ScreenWall", new Vector3(3f, FloorTop + 1.25f, 5.45f), new Vector3(4.2f, 2.3f, 0.12f), colors.DarkMetal);
+            for (int i = 0; i < 8; i++)
+            {
+                Box(root, "Screen", new Vector3(1.5f + i % 4, FloorTop + (i < 4 ? 0.95f : 1.75f), 5.36f), new Vector3(0.85f, 0.65f, 0.06f), i == 5 ? colors.Glow : colors.Screen);
+            }
+            Box(root, "Chair", new Vector3(2.2f, FloorTop + 0.3f, 3.2f), new Vector3(0.5f, 0.6f, 0.5f), colors.Olive);
+            Box(root, "Chair", new Vector3(3.8f, FloorTop + 0.3f, 3.2f), new Vector3(0.5f, 0.6f, 0.5f), colors.Olive);
+            Box(root, "Rack", new Vector3(0.5f, FloorTop + 0.8f, 2.2f), new Vector3(0.3f, 1.6f, 2.4f), colors.Wood);
+            for (int i = 0; i < 5; i++)
+            {
+                Box(root, "Rifle", new Vector3(0.72f, FloorTop + 0.85f, 1.3f + i * 0.45f), new Vector3(0.08f, 1.1f, 0.12f), colors.DarkMetal);
+                Box(root, "Locker", new Vector3(5.45f, FloorTop + 0.95f, 0.9f + i * 0.62f), new Vector3(0.5f, 1.9f, 0.56f), i % 2 == 0 ? colors.Olive : colors.Metal);
             }
         }
 

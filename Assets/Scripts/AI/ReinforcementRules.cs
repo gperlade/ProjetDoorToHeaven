@@ -276,6 +276,22 @@ namespace DoorToHeaven.AI
             return ReinforcementStep.Announce;
         }
 
+        /// <summary>
+        /// La vague annoncée est arrêtée par l'iris (étape 72). La suivante garde son horaire : elle est annoncée au même moment que si
+        /// celle-ci était arrivée.
+        /// </summary>
+        public bool Block()
+        {
+            if (!IsIncoming)
+            {
+                return false;
+            }
+            IsIncoming = false;
+            NextWave++;
+            restLeft = restTurns + 1; // la phase où elle serait arrivée, puis le répit normal
+            return true;
+        }
+
         /// <summary>L'annonce n'a pas eu lieu (planeur sans cible, étape 68) : on réessaie à la phase suivante.</summary>
         public void Postpone()
         {

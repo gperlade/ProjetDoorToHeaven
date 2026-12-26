@@ -16,6 +16,11 @@ namespace DoorToHeaven.Objectives
         /// <summary>Gardes de la base qui se battent avec l'équipe.</summary>
         public const int GuardCount = 2;
 
+        /// <summary>Gardes en plus quand un poste de sécurité fonctionne (étape 72).</summary>
+        public const int SecurityGuards = 2;
+
+        public static int GetGuardCount(bool securityPost) => GuardCount + (securityPost ? SecurityGuards : 0);
+
         /// <summary>
         /// Grenade incapacitante lancée par la porte avant chaque vague : les défenseurs à cette distance au plus (en cases) de la zone
         /// d'arrivée sont assommés. Attendre l'ennemi au pied de l'anneau n'est donc pas la bonne idée ; les côtés de la salle, la salle de

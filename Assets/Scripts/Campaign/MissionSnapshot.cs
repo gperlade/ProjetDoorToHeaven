@@ -243,5 +243,6 @@ namespace DoorToHeaven.Campaign
         public int restLeft;
         public SavedCell site;
         public uint random;
+        public bool irisUsed; // étape 72
     }
 }

@@ -15,6 +15,46 @@ namespace DoorToHeaven.Tests
     public sealed class BaseDefenseTests
     {
         // ------------------------------------------------------------------
+        // Poste de sécurité et iris (étape 72)
+        // ------------------------------------------------------------------
+
+        [Test]
+        public void IrisConsole_StandsFree_InTheControlRoom()
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                string context = $"graine {seed}";
+                MapLayout layout = BaseMapPlanner.Generate(seed, 6);
+                Vector2Int cell = BaseMapPlanner.GetConsoleCell(layout);
+                Assert.AreEqual(MapLayout.EmptySymbol, layout.GetObject(cell.x, cell.y), context);
+                CollectionAssert.Contains(layout.DefenseCells, cell, context + " : dans la salle de contrôle");
+                Assert.AreEqual(BaseDefenseRules.GetGuardCount(true), layout.GuardStarts.Count, context + " : une place pour chaque garde");
+            }
+            Assert.AreEqual(2, BaseDefenseRules.GetGuardCount(false));
+            Assert.AreEqual(4, BaseDefenseRules.GetGuardCount(true));
+        }
+
+        [Test]
+        public void BlockedWave_DoesNotHurryTheNextOne()
+        {
+            var normal = new ReinforcementSchedule(3, BaseDefenseRules.RestTurns);
+            var blocked = new ReinforcementSchedule(3, BaseDefenseRules.RestTurns);
+            Assert.IsFalse(blocked.Block(), "rien n'est annoncé");
+            Assert.AreEqual(ReinforcementStep.Announce, normal.Advance(true));
+            Assert.AreEqual(ReinforcementStep.Announce, blocked.Advance(true));
+            Assert.IsTrue(blocked.Block());
+            Assert.IsFalse(blocked.Block());
+            Assert.AreEqual(2, blocked.WavesLeft);
+            Assert.AreEqual(ReinforcementStep.Arrive, normal.Advance(true));
+            Assert.AreEqual(ReinforcementStep.None, blocked.Advance(true));
+            for (int phase = 0; phase < 8; phase++)
+            {
+                Assert.AreEqual(normal.Advance(true), blocked.Advance(true), "phase " + phase);
+            }
+            Assert.AreEqual(0, blocked.WavesLeft);
+        }
+
+        // ------------------------------------------------------------------
         // Plan de la base
         // ------------------------------------------------------------------
 

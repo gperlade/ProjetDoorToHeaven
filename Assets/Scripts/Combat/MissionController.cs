@@ -187,6 +187,9 @@ namespace DoorToHeaven.Combat
 
         private void OnUnitChanged(Unit unit) => Evaluate();
 
+        /// <summary>Vérifie la fin de mission après un événement qui n'élimine personne (iris fermé sur la dernière vague, étape 72).</summary>
+        internal void Reevaluate() => Evaluate();
+
         private void Evaluate()
         {
             if (Outcome != MissionOutcome.InProgress || (turnManager != null && turnManager.IsRestoring))

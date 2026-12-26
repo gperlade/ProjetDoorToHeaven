@@ -45,6 +45,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8c193cf1a9afaf943a78bc631a1866d1, type: 2}
   - {fileID: 11400000, guid: ef919ff7541edf74282213fb04030736, type: 2}
   - {fileID: 11400000, guid: c3169960b62fc204585204c44f586d8c, type: 2}
+  - {fileID: 11400000, guid: 6a6b4c9ac5086774ea0d74df7aaae2cc, type: 2}
   digCost: 50000
   digDays: 2
   corridorCost: 25000
@@ -169,6 +170,116 @@ MonoBehaviour:
   decisionFirstDay: {x: 8, y: 12}
   decisionDelayDays: {x: 12, y: 20}
   decisionWound: 3
+  enemyOperationsEnabled: 1
+  operationFirstDay: {x: 26, y: 32}
+  operationDays: {x: 8, y: 31}
+  operationDelayDays: {x: 16, y: 26}
+  operationStoppedConfidence: 2
+  enemyOperations:
+  - id: alloy
+    name: Alliage de guerre
+    text: "Les forges de Montu coulent un nouvel alliage. Bient\xF4t, chaque garde portera une cuirasse plus \xE9paisse."
+    enemyHealth: 1
+    enemyAim: 0
+    threatLevels: 0
+    fundingLoss: 0
+    invasionSpeed: 0
+    healingLoss: 0
+    discoveryLoss: 0
+    expeditionRisk: 0
+    blocksProbe: 0
+    blocksTrade: 0
+  - id: training
+    name: "Les camps d'entra\xEEnement"
+    text: "Des ma\xEEtres d'armes rassemblent les troupes de Montu et les font tirer du matin au soir, sur des cibles qui portent nos uniformes."
+    enemyHealth: 0
+    enemyAim: 10
+    threatLevels: 0
+    fundingLoss: 0
+    invasionSpeed: 0
+    healingLoss: 0
+    discoveryLoss: 0
+    expeditionRisk: 0
+    blocksProbe: 0
+    blocksTrade: 0
+  - id: guard
+    name: La garde du temple
+    text: Montu rappelle sa garde personnelle des mondes lointains. Ses meilleurs guerriers vont renforcer chaque garnison.
+    enemyHealth: 0
+    enemyAim: 0
+    threatLevels: 1
+    fundingLoss: 0
+    invasionSpeed: 0
+    healingLoss: 0
+    discoveryLoss: 0
+    expeditionRisk: 0
+    blocksProbe: 0
+    blocksTrade: 0
+  - id: leak
+    name: Fuites dans la presse
+    text: "Un agent infiltr\xE9 sur Terre s'appr\xEAte \xE0 livrer des photos de la base aux journaux. Le gouvernement devra se faire discret, et ses virements aussi."
+    enemyHealth: 0
+    enemyAim: 0
+    threatLevels: 0
+    fundingLoss: 25
+    invasionSpeed: 0
+    healingLoss: 0
+    discoveryLoss: 0
+    expeditionRisk: 0
+    blocksProbe: 0
+    blocksTrade: 0
+  - id: shipyard
+    name: "Les chantiers forc\xE9s"
+    text: "Des milliers de prisonniers vont \xEAtre envoy\xE9s sur les chantiers de la flotte. On y travaillera jour et nuit."
+    enemyHealth: 0
+    enemyAim: 0
+    threatLevels: 0
+    fundingLoss: 0
+    invasionSpeed: 50
+    healingLoss: 0
+    discoveryLoss: 0
+    expeditionRisk: 0
+    blocksProbe: 0
+    blocksTrade: 0
+  - id: poison
+    name: "Les lames empoisonn\xE9es"
+    text: "Un alchimiste de Montu a trouv\xE9 un poison que notre m\xE9decine ne conna\xEEt pas. Ses soldats vont en recevoir pour leurs armes."
+    enemyHealth: 0
+    enemyAim: 0
+    threatLevels: 0
+    fundingLoss: 0
+    invasionSpeed: 0
+    healingLoss: 50
+    discoveryLoss: 0
+    expeditionRisk: 0
+    blocksProbe: 0
+    blocksTrade: 0
+  - id: jamming
+    name: Le grand brouillage
+    text: "Une antenne enterr\xE9e sur une lune va brouiller les transmissions qui passent par les portes."
+    enemyHealth: 0
+    enemyAim: 0
+    threatLevels: 0
+    fundingLoss: 0
+    invasionSpeed: 0
+    healingLoss: 0
+    discoveryLoss: 50
+    expeditionRisk: 0
+    blocksProbe: 1
+    blocksTrade: 0
+  - id: blockade
+    name: Le blocus des marchands
+    text: Les patrouilles de Montu vont fermer les routes du commerce. Aucun marchand n'osera plus nous ouvrir sa porte.
+    enemyHealth: 0
+    enemyAim: 0
+    threatLevels: 0
+    fundingLoss: 0
+    invasionSpeed: 0
+    healingLoss: 0
+    discoveryLoss: 0
+    expeditionRisk: 20
+    blocksProbe: 0
+    blocksTrade: 1
   baseAttacks: 1
   baseAttackSegments: 0500000009000000i
   firstBaseAttackDay: 60

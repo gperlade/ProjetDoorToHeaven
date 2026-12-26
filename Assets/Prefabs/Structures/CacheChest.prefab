@@ -504,7 +504,7 @@ MonoBehaviour:
   glow:
   - {fileID: 1706275679964446350}
   - {fileID: 4730884452300105097}
-  naquadahColor: {r: 3, g: 1.2, b: 0.25, a: 1}
+  naquadahColor: {r: 2.6, g: 0.55, b: 0.05, a: 1}
   triniumColor: {r: 0.4, g: 1.6, b: 3, a: 1}
 --- !u!1 &6763235637176573055
 GameObject:

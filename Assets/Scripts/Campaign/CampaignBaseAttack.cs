@@ -198,7 +198,7 @@ namespace DoorToHeaven.Campaign
             {
                 return "Les chevrons s'enclenchent, et personne n'est attendu. L'iris s'est ouvert tout seul : l'ennemi utilise un code volé. "
                     + "Les Jaffas de Montu arrivent.\n\n"
-                    + "Choisissez les soldats qui défendront la base. Deux gardes de la base se battront avec eux. Le temps est arrêté jusqu'au combat.\n\n"
+                    + "Choisissez les soldats qui défendront la base. 42949908720\n\n"
                     + (rules.LossEndsCampaign ? "<b>Si tous les défenseurs tombent, la base et la campagne sont perdues.</b>\n"
                         : "Si tous les défenseurs tombent, la confiance du gouvernement s'effondre.\n")
                     + $"Si le générateur de la base est détruit, sa réparation coûtera {CampaignRules.FormatBudget(rules.GeneratorRepairCost)}.";
@@ -207,6 +207,7 @@ namespace DoorToHeaven.Campaign
                 + "capable d'ouvrir notre iris. Cette fois, c'est la base qu'elles visent.\n\n"
                 + "L'attaque est attendue <b>dans les dix prochains jours</b>, sans date précise. Elle ne commencera pas pendant qu'une équipe est dehors, "
                 + "mais aucune expédition ne partira avant la fin de l'alerte.\n\n"
+                + "Un <b>poste de sécurité</b> dans la base permet de connaître la date exacte, d'avoir deux gardes de plus et de fermer l'iris une fois.\n\n"
                 + $"Gardez au moins {rules.MinSoldiers} soldats en bonne santé et équipés : les blessés ne pourront pas défendre la base.";
         }
 
@@ -214,7 +215,28 @@ namespace DoorToHeaven.Campaign
         public static string FormatProgressLine(CampaignState state)
         {
             return IsUnderAttack(state) ? "LA BASE EST ATTAQUÉE — le temps est arrêté"
-                : IsExpected(state) ? "Attaque de la base attendue : gardez des soldats prêts" : string.Empty;
+                : !IsExpected(state) ? string.Empty
+                : HasSecurityPost(state) ? $"Attaque de la base dans {GetDaysLeft(state)} j (poste de sécurité) : gardez des soldats prêts"
+                : "Attaque de la base attendue : gardez des soldats prêts";
+        }
+
+        /// <summary>Un poste de sécurité est construit (étape 72) : la date de l'attaque est connue.</summary>
+        public static bool HasSecurityPost(CampaignState state)
+        {
+            List<BaseRoomRecord> rooms = state?.facility?.rooms;
+            for (int i = 0; rooms != null && i < rooms.Count; i++)
+            {
+                if (rooms[i] != null && rooms[i].type == RoomType.SecurityPost)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static int GetDaysLeft(CampaignState state)
+        {
+            return (state.baseAttack.hoursLeft + BaseConstruction.HoursPerDay - 1) / BaseConstruction.HoursPerDay;
         }
 
         /// <summary>Ligne du rapport de mission (vide pour les autres missions).</summary>

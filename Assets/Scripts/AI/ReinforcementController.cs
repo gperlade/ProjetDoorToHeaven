@@ -131,6 +131,28 @@ namespace DoorToHeaven.AI
             schedule.Stop();
         }
 
+        /// <summary>La commande de l'iris a déjà servi (étape 72).</summary>
+        public bool IsIrisUsed { get; private set; }
+
+        /// <summary>Vrai si l'iris peut être fermé sur la vague annoncée.</summary>
+        public bool CanCloseIris => UsesGate && !IsIrisUsed && schedule.IsIncoming;
+
+        /// <summary>Ferme l'iris (étape 72) : la vague annoncée s'écrase dessus et ne compte plus. Une fois par mission.</summary>
+        public bool CloseIris()
+        {
+            if (!CanCloseIris)
+            {
+                return false;
+            }
+            List<Unit> blocked = waves[schedule.NextWave];
+            schedule.Block();
+            CancelWave(blocked);
+            IsIrisUsed = true;
+            gate.CloseIris();
+            Debug.Log(LogPrefix + $"L'iris se ferme : {blocked.Count} ennemi(s) arrêté(s).", this);
+            return true;
+        }
+
         /// <summary>Calendrier des vagues, pour la sauvegarde en mission (étape 55). Les ennemis en réserve s'enregistrent eux-mêmes.</summary>
         internal ReinforcementSnapshot Capture()
         {
@@ -142,6 +164,7 @@ namespace DoorToHeaven.AI
                 incoming = schedule.IsIncoming,
                 restLeft = schedule.RestLeft,
                 site = new SavedCell(Site),
+                irisUsed = IsIrisUsed,
                 random = random.State
             };
         }
@@ -150,6 +173,7 @@ namespace DoorToHeaven.AI
         internal void RestoreState(ReinforcementSnapshot saved)
         {
             isTriggered = saved.triggered;
+            IsIrisUsed = saved.irisUsed;
             schedule.Restore(saved.waveCount, saved.nextWave, saved.incoming, saved.restLeft);
             Site = saved.site.ToPosition();
             random.State = saved.random;

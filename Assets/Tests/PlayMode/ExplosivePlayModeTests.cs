@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using DoorToHeaven.AI;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Maps;
@@ -134,6 +135,54 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual(rounds - 1, soldier.GetComponent<UnitAmmo>().Current);
             Assert.IsFalse(targeting.IsAiming);
             Assert.IsEmpty(targeting.Explosives.Targets);
+        }
+
+        [UnityTest]
+        public IEnumerator AnEnemy_ShootsTheContainer_NextToSoldiers_OnceATurn()
+        {
+            yield return StartMission(MissionType.Elimination, 4292, 1, plan => plan.site = SiteKind.EarthOutpost);
+            RemoveEnemies(1);
+            List<GridPosition> lane = FindOpenLane(9);
+            Unit first = SquadUnits()[0], second = SquadUnits()[1], enemy = Enemies()[0];
+            SetType(enemy, EnemyTypeData.SuperSoldierKey); // il ne cherche pas de couverture : il joue depuis sa case
+            GameObject prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<StructureKitData>("Assets/Data/Maps/StructureKit.asset")
+                .GetProp(MapLayout.BarrelSymbol, SiteKind.EarthOutpost);
+            ExplosiveCover drum = Place(prefab, lane[4]);
+            drum.Configure("Fût d'essai", 2, 1, 50);
+            Assert.IsTrue(first.PlaceAt(lane[3]) && second.PlaceAt(lane[5]) && enemy.PlaceAt(lane[8]));
+            first.GetComponent<Health>().SetMaxHealth(30);
+            second.GetComponent<Health>().SetMaxHealth(30);
+            Object.FindAnyObjectByType<DoorToHeaven.Vision.SquadVision>().Refresh();
+            var enemyTurn = Object.FindAnyObjectByType<EnemyTurnController>();
+            AlwaysShootContainers(enemyTurn);
+            Object.FindAnyObjectByType<EnemyAwareness>().AlertForTests(enemy.GetComponent<EnemyGroupMember>().GroupId, true);
+            enemy.GetComponent<UnitGrenades>().SetLoadout(null); // sa grenade passerait avant
+            int announced = 0, soldiers = 0;
+            enemyTurn.ExplosiveShotAnnounced += (shooter, cover, hit) =>
+            {
+                announced++;
+                soldiers = hit;
+            };
+            yield return EndTurn();
+            Assert.AreEqual(1, announced);
+            Assert.AreEqual(2, soldiers);
+            Assert.IsTrue(drum == null, "il a explosé");
+            Assert.Less(first.GetComponent<Health>().Current, 30);
+            Assert.Less(second.GetComponent<Health>().Current, 30);
+            Assert.AreEqual("Jaffa A vise : fût d'essai", DoorToHeaven.UI.EnemyActionAnnouncer.FormatExplosiveShot("Jaffa A", "Fût d'essai"));
+        }
+
+        /// <summary>Copie des réglages des ennemis où la chance de viser un conteneur est de 100 %.</summary>
+        private static void AlwaysShootContainers(EnemyTurnController enemyTurn)
+        {
+            var controller = new UnityEditor.SerializedObject(enemyTurn);
+            UnityEditor.SerializedProperty behavior = controller.FindProperty("behavior");
+            EnemyBehaviorData copy = Object.Instantiate((EnemyBehaviorData)behavior.objectReferenceValue);
+            var settings = new UnityEditor.SerializedObject(copy);
+            settings.FindProperty("explosiveShotChance").intValue = 100;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            behavior.objectReferenceValue = copy;
+            controller.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private ExplosiveCover Place(GameObject prefab, GridPosition cell)

@@ -82,6 +82,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.SwarmAlertAnnounced += OnSwarmAlertAnnounced;
                 enemyTurn.HunterAnnounced += OnHunterAnnounced;
                 enemyTurn.DecoyShotAnnounced += OnDecoyShotAnnounced;
+                enemyTurn.ExplosiveShotAnnounced += OnExplosiveShotAnnounced;
                 enemyTurn.HackedShotAnnounced += OnHackedShotAnnounced;
                 enemyTurn.StanceAnnounced += OnStanceAnnounced;
                 enemyTurn.ObjectiveStrikeAnnounced += OnObjectiveStrikeAnnounced;
@@ -131,6 +132,7 @@ namespace DoorToHeaven.UI
                 enemyTurn.SwarmAlertAnnounced -= OnSwarmAlertAnnounced;
                 enemyTurn.HunterAnnounced -= OnHunterAnnounced;
                 enemyTurn.DecoyShotAnnounced -= OnDecoyShotAnnounced;
+                enemyTurn.ExplosiveShotAnnounced -= OnExplosiveShotAnnounced;
                 enemyTurn.HackedShotAnnounced -= OnHackedShotAnnounced;
                 enemyTurn.StanceAnnounced -= OnStanceAnnounced;
                 enemyTurn.ObjectiveStrikeAnnounced -= OnObjectiveStrikeAnnounced;
@@ -202,6 +204,14 @@ namespace DoorToHeaven.UI
         public static string FormatDecoyShot(string shooterName) => $"{shooterName} tire sur le leurre";
 
         private void OnDecoyShotAnnounced(Unit shooter) => Show(FormatDecoyShot(shooter.DisplayName));
+
+        /// <summary>Texte d'un tir sur une couverture explosive (étape 102) : « Jaffa A vise : conteneur de naquadah ».</summary>
+        public static string FormatExplosiveShot(string shooterName, string coverName)
+        {
+            return $"{shooterName} vise : {(coverName.Length > 0 ? char.ToLowerInvariant(coverName[0]) + coverName.Substring(1) : coverName)}";
+        }
+
+        private void OnExplosiveShotAnnounced(Unit shooter, ExplosiveCover cover, int soldiersHit) => Show(FormatExplosiveShot(shooter.DisplayName, cover.DisplayName));
 
         /// <summary>Texte du tir d'un canon piraté (étape 94) : « Canon piraté : tir sur Jaffa A (65 %) ».</summary>
         public static string FormatHackedShot(string targetName, int hitChance) => $"Canon piraté : tir sur {targetName} ({hitChance} %)";

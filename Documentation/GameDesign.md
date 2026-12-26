@@ -1744,8 +1744,8 @@ Comme les voitures de XCOM, certaines couvertures protègent… jusqu'à ce qu'e
   - ligne orange dans le panneau de visée quand la cible se cache derrière ;
   - aperçu de grenade : la zone et les victimes comprennent les réactions en chaîne ;
   - un conseil la première fois.
-- Les ennemis ne s'en méfient pas : c'est une occasion pour le joueur.
-- On ne peut pas viser un conteneur directement (à décider : ajouter ou non ce tir).
+- Les ennemis ne s'en méfient pas : c'est une occasion pour le joueur. Depuis l'étape 102, ils peuvent aussi tirer dessus.
+- Depuis l'étape 87, on peut viser un conteneur directement.
 - Réglages : prefabs `FuelDrum` et `Container_Naquadah` (dossier `Assets/Prefabs/Structures`), composant « Explosive Cover ». Part de conteneurs : `StructureKit.asset`, « Container Share ».
 
 ## Équilibrage (étape 70, mis en place le 2026-12-26 ; à valider)
@@ -2103,7 +2103,7 @@ Les fûts de carburant et les conteneurs de naquadah explosaient déjà quand un
 - La couverture disparaît avec l'explosion : ceux qui survivent se retrouvent à découvert.
 - Les ennemis éliminés ainsi comptent pour le tireur. Une explosion qui touche un groupe au repos est une embuscade.
 
-**Limites** : les ennemis ne visent pas exprès les conteneurs. Une compétence de tir (Tir ajusté, Assaut éclair) ne peut pas viser un fût.
+**Limites** : une compétence de tir (Tir ajusté, Assaut éclair) ne peut pas viser un fût.
 
 ## Se relever d'un désastre (étape 88, mis en place le 2026-12-26 ; à valider)
 
@@ -2343,3 +2343,15 @@ Comme dans XCOM 2, le jeu prévient avant un déplacement dangereux.
 - Au-dessus de la souris : « TIR DE RÉACTION : Jaffa 2 (35 %) », ou « 2 TIRS DE RÉACTION (35 et 20 %) » s'ils sont plusieurs. La chance affichée est celle du tir qui part si le soldat y va.
 - Un ennemi que l'escouade ne voit pas n'est **jamais** annoncé : pas d'avertissement ne veut pas dire pas de danger.
 - Un nouveau conseil explique la vigilance ennemie la première fois qu'on en voit une.
+
+## L'ennemi vise les conteneurs explosifs (étape 102, mis en place le 2026-12-26 ; à valider)
+
+Jusqu'ici, seul le joueur pouvait tirer exprès sur un fût ou un conteneur de naquadah (étape 87). L'ennemi sait maintenant le faire.
+
+- **Quand** : dans les mêmes conditions que pour sa grenade. L'explosion toucherait au moins deux soldats, ou un seul qu'il a moins de 40 % de chances de toucher à l'arme, et aucun des siens. Réactions en chaîne comprises.
+- **Il ne triche pas** : il ne compte que les soldats dont son groupe connaît la position.
+- **Limites** : 60 % de chances qu'il y pense, et **un seul tir de ce genre par tour** pour tout le camp ennemi. Ni le canon de défense, ni les ennemis de corps à corps ne le font.
+- **À l'écran** : « Jaffa A vise : fût de carburant », puis la caméra montre le conteneur avant l'explosion.
+- **Pour le joueur** : le bouclier orange prévient qu'une couverture peut exploser ; ne pas y laisser deux soldats.
+
+**Réglage** : `EnemyBehavior_Guard.asset`, « Conteneurs explosifs » : `Explosive Shot Chance` (0 : jamais).

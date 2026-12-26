@@ -1414,6 +1414,12 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`UI/ReactionWarningHud`** (créé par `ObjectiveHud`) : texte et losanges, refaits seulement quand le trajet proposé change (`UnitMoveController.PreviewChanged`).
 - **Tests** : `ReactionWarningPlayModeTests`, à la souris simulée. Les outils de souris de `FloorPlayModeTests` sont maintenant dans `PointerPlayModeTestBase`, pour les deux.
 
+### Étape 102 : l'ennemi vise les conteneurs explosifs
+
+- **`EnemyTurnController.Explosive.cs`** : `TryChooseExplosive` prévoit l'explosion de chaque couverture à portée (`GrenadeThrower.PreviewChain`, `ExplosiveTargeting.CanHit`) et choisit avec la même règle pure que la grenade (`EnemyDecisionMaker.ChooseGrenadeTarget`). `ShootExplosive` joue l'annonce, les tirs de réaction, puis `ShotController.FireAtCover`.
+- Le tirage de `Explosive Shot Chance` n'a lieu que si un conteneur est intéressant : ailleurs, la suite des tirages ne change pas.
+- **Tests** : `ExplosivePlayModeTests.AnEnemy_ShootsTheContainer_NextToSoldiers_OnceATurn`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -273,6 +273,7 @@ namespace DoorToHeaven.AI
             }
 
             BuildTurnOrder();
+            explosiveShotUsed = false; // étape 102
             for (int i = 0; i < turnOrder.Count; i++)
             {
                 if (!IsEnemyPhase)
@@ -495,6 +496,19 @@ namespace DoorToHeaven.AI
                 if (action == EnemyActionKind.Shoot && TryChooseGrenadeTarget(grid, enemy, combatant, out grenadeTarget, out grenadeSoldiers))
                 {
                     action = EnemyActionKind.ThrowGrenade;
+                }
+
+                // Fût ou conteneur explosif (étape 102) : à la place du tir, dans les mêmes conditions qu'une grenade.
+                if (action == EnemyActionKind.Shoot && !isCannon && TryChooseExplosive(grid, enemy, combatant, out ExplosiveCover explosive, out int explosiveSoldiers))
+                {
+                    hasActed = true;
+                    yield return ShootExplosive(enemy, explosive, explosiveSoldiers, !cameraOnEnemy);
+                    cameraOnEnemy = false; // la caméra est restée sur l'explosion
+                    if (!lastExplosiveShotSucceeded)
+                    {
+                        break;
+                    }
+                    continue;
                 }
 
                 // Compétence de son type (étape 42) : au lieu de tirer ; l'onde de choc sur plusieurs soldats passe même avant

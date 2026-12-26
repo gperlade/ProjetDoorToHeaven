@@ -34,6 +34,10 @@ namespace DoorToHeaven.AI
         [Tooltip("Un seul soldat touché suffit si la chance de le toucher au fusil est inférieure à cette valeur (%).")]
         [SerializeField, Range(0, 100)] private int grenadeLowHitChance = 40;
 
+        [Header("Conteneurs explosifs (étape 102)")]
+        [Tooltip("Chance (%) qu'un ennemi vise un fût ou un conteneur explosif quand c'est intéressant (mêmes conditions que la grenade). 0 : jamais.")]
+        [SerializeField, Range(0, 100)] private int explosiveShotChance = 60;
+
         [Header("Réaction à l'alerte")]
         [Tooltip("Distance maximale, en cases, du déplacement gratuit vers une couverture quand le groupe passe en alerte pendant le tour du joueur.")]
         [SerializeField, Min(0)] private int alertMoveCells = 4;
@@ -83,6 +87,7 @@ namespace DoorToHeaven.AI
 
         public int GrenadeMinSoldiers => grenadeMinSoldiers;
         public int GrenadeLowHitChance => grenadeLowHitChance;
+        public int ExplosiveShotChance => explosiveShotChance;
         public int AlertMoveCells => alertMoveCells;
         public float ConcealedVisionFactor => concealedVisionFactor;
         public float SentinelVisionFactor => sentinelVisionFactor;

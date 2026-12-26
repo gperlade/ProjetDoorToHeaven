@@ -21,6 +21,8 @@ namespace DoorToHeaven.Maps
     {
         // Le point touché par la souris est poussé de cette distance dans la surface (dans le mur, sous le sol).
         private const float ProbeDepth = 0.15f;
+        private const float ChestHeight = 0.9f;
+        private const float KeepOpenMargin = 0.4f;
 
         [Tooltip("Caméra utilisée pour savoir ce qui se trouve sous la souris. Si vide, la caméra principale.")]
         [SerializeField] private Camera pointerCamera;
@@ -32,6 +34,7 @@ namespace DoorToHeaven.Maps
 
         private readonly RaycastHit[] hits = new RaycastHit[16];
         private UnitMoveController moves;
+        private ViewFocus focus;
         private RoofSection viaLadder; // toit rejoint par l'échelle : il reste affiché tant que la souris ne quitte pas le bâtiment
 
         /// <summary>Bâtiment sous la souris (null s'il n'y en a pas).</summary>
@@ -44,8 +47,9 @@ namespace DoorToHeaven.Maps
         public bool ShowsOtherFloor { get; private set; }
 
         /// <summary>Réglage appliqué par MissionMapBuilder.</summary>
-        public void Configure(Camera cameraForPointer, LayerMask layers, UnitSelectionController squadSelection)
+        public void Configure(Camera cameraForPointer, LayerMask layers, UnitSelectionController squadSelection, Transform enemies = null)
         {
+            focus = new ViewFocus(squadSelection, enemies, 0);
             pointerCamera = cameraForPointer;
             pointerLayers = layers;
             squad = squadSelection;
@@ -63,13 +67,14 @@ namespace DoorToHeaven.Maps
             ShowsOtherFloor = Keyboard.current != null && Keyboard.current.leftAltKey.isPressed && !UiPointerGuard.IsTyping();
             Hovered = FindHoveredRoof(roofs, out bool pointsAtRoof);
             bool showsRoof = Hovered != null && ShowsHoveredRoof(pointsAtRoof);
+            IReadOnlyList<Unit> shownUnits = focus != null ? focus.CollectUnits() : null;
             bool changed = false;
             for (int i = 0; i < roofs.Count; i++)
             {
                 RoofSection roof = roofs[i];
                 bool hidden = roof == Hovered
                     ? showsRoof == ShowsOtherFloor
-                    : !ShowsOtherFloor && GetSelectedPlace(roof) != FloorPlace.OnRoof && HasSoldierInside(roof);
+                    : !ShowsOtherFloor && GetSelectedPlace(roof) != FloorPlace.OnRoof && (HasSoldierInside(roof) || HidesSomeone(roof, shownUnits));
                 changed |= roof.SetHidden(hidden);
             }
             if (changed)
@@ -186,6 +191,31 @@ namespace DoorToHeaven.Maps
                 return FloorPlace.Outside;
             }
             return unit.GridPosition.Level > 0 ? FloorPlace.OnRoof : FloorPlace.Inside;
+        }
+
+        /// <summary>
+        /// Étape 78 : vrai si le bâtiment se trouve entre la caméra et un soldat ou un ennemi repéré. Pas s'il y a quelqu'un sur le
+        /// toit : il flotterait dans le vide.
+        /// </summary>
+        private bool HidesSomeone(RoofSection roof, IReadOnlyList<Unit> units)
+        {
+            if (units == null || pointerCamera == null || !roof.TryGetVolume(out Bounds volume))
+            {
+                return false;
+            }
+            volume.Expand(roof.IsHidden ? KeepOpenMargin : 0f); // pas de clignotement quand la vue frôle le bâtiment
+            Vector3 cameraPosition = pointerCamera.transform.position;
+            bool hides = false;
+            for (int i = 0; i < units.Count; i++)
+            {
+                GridPosition cell = units[i].GridPosition;
+                if (cell.Level > 0 && roof.Covers(cell.X, cell.Z))
+                {
+                    return false;
+                }
+                hides = hides || WallCutRules.BuildingBlocks(cameraPosition, units[i].transform.position + Vector3.up * ChestHeight, volume);
+            }
+            return hides;
         }
 
         /// <summary>Vrai si un soldat encore en jeu est au rez-de-chaussée sous ce toit.</summary>

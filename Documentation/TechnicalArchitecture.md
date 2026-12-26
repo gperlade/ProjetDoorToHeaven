@@ -1164,6 +1164,22 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `GridLadder.TryPick` trouve l'échelle sous la souris par calcul (distance entre le rayon et l'échelle) : lui donner un collider gênerait le scan de la grille et les lignes de vue. `UnitMoveController` vise alors l'autre bout de l'échelle.
 - `FloorPlayModeTests` pilote une vraie souris simulée (Input System) : survol, clic droit, Alt gauche.
 
+### Étape 78 : murs et feuillages selon la caméra
+
+| Script | Rôle |
+|---|---|
+| `Maps/WallCutRules.cs` | Calculs sans scène : le mur fait-il face à la caméra, le mur ou le bâtiment est-il devant ce point ? Réglages (pied de 35 cm, marges) |
+| `Maps/WallSection.cs` | Sur chaque morceau de mur, fenêtre, porte ou poteau : `SetCut` masque le modèle (`ShadowsOnly`) et affiche un pied bas. Le collider ne bouge pas |
+| `Maps/WallVisibilityController.cs` | Vingt fois par seconde, choisit les morceaux à abaisser |
+| `Maps/ViewFocus.cs` | Ce que le joueur doit voir : l'escouade, les ennemis repérés, la case sous la souris. Partagé par les murs, les toits et les feuillages |
+
+- `StructureBuilder` pose un `WallSection` sur chaque morceau en construisant le bâtiment (`MarkAsWall`). Les poteaux d'angle suivent leurs murs : ils s'abaissent quand tous le sont.
+- Deux marges (0,9 m pour abaisser, 1,2 m pour relever) évitent qu'un mur clignote quand la caméra bouge un peu.
+- Le pied n'est créé que la première fois qu'un mur s'abaisse. Rien n'est ajouté aux sauvegardes : c'est de l'affichage.
+- `CanopyVisibilityController` utilise aussi les cases accessibles et le point visé par la caméra. `RoofVisibilityController.HidesSomeone` ouvre un bâtiment qui cache quelqu'un.
+- Pas de scène à reconstruire : `MissionMapBuilder` ajoute le contrôleur au lancement.
+- Tests : `WallCutTests` (EditMode), `WallCutPlayModeTests` et `CanopyPlayModeTests` (PlayMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using DoorToHeaven.Campaign;
+using DoorToHeaven.Grid;
 using DoorToHeaven.Maps;
 using DoorToHeaven.Units;
 using DoorToHeaven.Vision;
@@ -44,6 +45,13 @@ namespace DoorToHeaven.Tests
             eye = new GameObject("TestEye").AddComponent<Camera>();
             eye.enabled = false;
             canopies.enabled = false;
+            // Sans point d'action, pas de zone accessible : seuls les personnages comptent ici (la zone est vérifiée à part).
+            foreach (Unit unit in SquadUnits())
+            {
+                unit.GetComponent<UnitActionPoints>().SpendAll();
+            }
+            yield return null;
+            yield return null;
             Unit soldier = SquadUnits()[0], enemy = Enemies()[0];
             canopies.Configure(eye, 0, selection, enemy.transform.parent, trees);
 
@@ -84,6 +92,64 @@ namespace DoorToHeaven.Tests
             Object.DestroyImmediate(tree.gameObject);
             visibility.SetVisible(false);
             Assert.DoesNotThrow(canopies.Refresh);
+        }
+
+        /// <summary>Étape 78 : les cases où le soldat sélectionné peut aller, et le milieu de l'écran, ne sont pas cachés non plus.</summary>
+        [UnityTest]
+        public IEnumerator Canopy_InFrontOfAReachableCell_OrAtTheCenterOfTheScreen_Fades()
+        {
+            yield return StartMission(MissionType.Elimination, 7310, 1, plan => plan.environmentId = EnvironmentChoice.Forest);
+            CanopyVisibilityController canopies = Object.FindAnyObjectByType<CanopyVisibilityController>();
+            canopies.enabled = false;
+            RemoveEnemies(1);
+            ReachableArea area = Object.FindAnyObjectByType<UnitMoveController>().CurrentArea;
+            Assert.IsNotNull(area);
+            Camera view = Camera.main;
+            canopies.Refresh();
+            Transform trees = GameObject.Find("Obstacles").transform;
+            int hidden = 0;
+            foreach (Transform tree in trees)
+            {
+                if (!tree.name.StartsWith("Tree_"))
+                {
+                    continue;
+                }
+                Bounds bounds = LeavesOf(tree)[0].bounds;
+                bool inTheWay = false;
+                foreach (GridPosition cell in area.ReachableCells)
+                {
+                    inTheWay |= CanopyRules.Blocks(view.transform.position, area.Grid.GridToWorld(cell) + Vector3.up * 0.2f, bounds.center, bounds.extents, 0.9f);
+                }
+                if (inTheWay)
+                {
+                    hidden++;
+                    Assert.Greater(CountHiddenFor(tree), 0, tree.name + " cache une case accessible");
+                }
+            }
+            Assert.Greater(hidden, 0, "cet essai doit avoir au moins un arbre devant la zone");
+
+            // Zone fermée, caméra emmenée ailleurs : l'arbre du milieu de l'écran s'efface.
+            foreach (Unit unit in SquadUnits())
+            {
+                unit.GetComponent<UnitActionPoints>().SpendAll();
+            }
+            Object.FindAnyObjectByType<DoorToHeaven.CameraSystem.CameraController>().enabled = false;
+            yield return null;
+            yield return null;
+            Transform far = null;
+            foreach (Transform tree in trees)
+            {
+                if (tree.name.StartsWith("Tree_") && (far == null || (tree.position - SquadUnits()[0].transform.position).sqrMagnitude
+                    > (far.position - SquadUnits()[0].transform.position).sqrMagnitude))
+                {
+                    far = tree;
+                }
+            }
+            canopies.Refresh();
+            Assert.AreEqual(0, CountHiddenFor(far));
+            view.transform.parent.position = new Vector3(far.position.x, 0f, far.position.z);
+            canopies.Refresh();
+            Assert.Greater(CountHiddenFor(far), 0);
         }
 
         /// <summary>Place la caméra d'essai sur la droite qui part du personnage et traverse ce point.</summary>

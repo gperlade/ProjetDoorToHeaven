@@ -396,18 +396,24 @@ namespace DoorToHeaven.Maps
             int obstacle = obstacleLayer != 0 ? obstacleLayer : Mathf.Max(0, LayerMask.NameToLayer("Obstacle"));
             StructureBuilder.Build(Layout, structureKit, groundLayer, obstacle, Seed, Environment);
 
+            if (structureKit == null || Layout.Structures.Count == 0)
+            {
+                return;
+            }
             bool hasRoof = false;
             foreach (MapStructure structure in Layout.Structures)
             {
                 hasRoof |= structure.Roof != RoofKind.None;
             }
-            if (!hasRoof || structureKit == null)
-            {
-                return;
-            }
             Camera pointerCamera = cameraRig != null ? cameraRig.GetComponentInChildren<Camera>() : null;
             UnitSelectionController squad = squadRoot != null ? squadRoot.GetComponent<UnitSelectionController>() : null;
-            gameObject.AddComponent<RoofVisibilityController>().Configure(pointerCamera, (1 << groundLayer) | (1 << obstacle), squad);
+            if (hasRoof)
+            {
+                gameObject.AddComponent<RoofVisibilityController>()
+                    .Configure(pointerCamera, (1 << groundLayer) | (1 << obstacle), squad, enemiesRoot);
+            }
+            // Étape 78 : les murs entre la caméra et ce que le joueur regarde s'abaissent.
+            gameObject.AddComponent<WallVisibilityController>().Configure(pointerCamera, 1 << groundLayer, squad, enemiesRoot, Layout);
         }
 
         /// <summary>Plan de la mission : généré d'après la graine, ou carte de test (mission de test, ancienne sauvegarde, échec).</summary>

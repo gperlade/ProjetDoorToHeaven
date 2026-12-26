@@ -38,7 +38,9 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **76** | Sabotage | deux grenades détruisent le générateur ; le panneau de la grenade l'annonce |
 | **76** | Sauvetage | une fois libéré, le prisonnier n'est visé que s'il est seul en vue |
 | **69** | Sabotage ou Sauvetage | les conteneurs de naquadah (bouclier orange) qui sautent à la grenade |
-| **73** | Élimination, plusieurs fois jusqu'à tomber sur une forêt | les feuillages s'effacent devant vos soldats ; Alt gauche les garde affichés |
+| **73**, **78** | Élimination, plusieurs fois jusqu'à tomber sur une forêt | les feuillages s'effacent devant vos soldats et les cases accessibles ; Alt gauche les garde affichés |
+| **77** | Mission dans un village ou un avant-poste | monter sur un toit plat par l'échelle (clic droit sur l'échelle, ou sur le toit), redescendre |
+| **78** | La même, soldat dans un bâtiment | tourner la caméra : les murs de votre côté s'abaissent, les autres se relèvent |
 
 ## 3. Événements à faire venir plus vite
 

@@ -33,6 +33,7 @@ namespace DoorToHeaven.Maps
         private const float LadderWallGap = 0.35f;
         private const float LadderAboveRoof = 0.7f;
         private const float RuinMinimumRatio = 0.65f;
+        private const string DoorFrameSuffix = "_Frame";
 
         /// <summary>Ce qui sert pendant une construction.</summary>
         private sealed class Context
@@ -47,6 +48,9 @@ namespace DoorToHeaven.Maps
             public Transform Doors;
             public Transform Isolated;
             public readonly Dictionary<int, Transform> Buildings = new Dictionary<int, Transform>();
+            /// <summary>Murs qui peuvent s'abaisser (étape 78), par bord de case (nord ou est) : les poteaux d'angle les retrouvent.</summary>
+            public readonly Dictionary<(int x, int z, CardinalDirection side), WallSection> Walls =
+                new Dictionary<(int x, int z, CardinalDirection side), WallSection>();
             private readonly Dictionary<StructureStyle, StructureKitData.StyleMaterials> styles =
                 new Dictionary<StructureStyle, StructureKitData.StyleMaterials>();
 
@@ -309,6 +313,7 @@ namespace DoorToHeaven.Maps
             StructureKitData.StyleMaterials materials = context.GetStyle(edge.Style);
             float height = structure != null ? WallPieceHeight(structure) : LowWallHeight;
             string name = $"{edge.Kind}_{x}_{z}_{side}";
+            GameObject piece = null;
 
             switch (edge.Kind)
             {
@@ -318,21 +323,62 @@ namespace DoorToHeaven.Maps
                         // Toujours plus haut que les yeux : le mur en ruine arrête la vue comme un mur entier.
                         height *= Mathf.Lerp(RuinMinimumRatio, 1f, Hash01(x, z, (int)side));
                     }
-                    BuildWall(context, parent, name, center, yaw, height, edge.Style, materials);
+                    piece = BuildWall(context, parent, name, center, yaw, height, edge.Style, materials);
+                    AddStub(piece, piece.transform, WallThickness + 0.02f, materials != null ? materials.wall : null);
                     break;
                 case EdgeKind.LowWall:
                     BuildLowWall(context, parent, name, center, yaw, Mathf.Min(height, LowWallHeight), edge, materials);
                     break;
                 case EdgeKind.Window:
-                    BuildWindow(context, parent, name, center, yaw, height, materials);
+                    piece = BuildWindow(context, parent, name, center, yaw, height, materials);
+                    // Le pied d'une fenêtre a la couleur de son encadrement : on la distingue d'un mur plein.
+                    AddStub(piece, piece.transform, WallThickness + 0.06f,
+                        materials == null ? null : materials.trim != null ? materials.trim : materials.wall);
                     break;
                 case EdgeKind.Door:
-                    BuildDoor(context, parent, name, center, yaw, height, edge.Style, materials);
+                    piece = BuildDoor(context, parent, name, center, yaw, height, edge.Style, materials);
                     break;
+            }
+            if (piece != null)
+            {
+                MarkAsWall(context, piece, x, z, side, edge.Structure, structure, height);
             }
         }
 
-        private static void BuildWall(Context context, Transform parent, string name, Vector3 center, float yaw, float height, StructureStyle style,
+        /// <summary>
+        /// Étape 78 : ce mur s'abaisse quand il gêne la vue (WallVisibilityController). Le battant d'une porte est un objet à part :
+        /// il suit la même règle que son encadrement.
+        /// </summary>
+        private static void MarkAsWall(Context context, GameObject piece, int x, int z, CardinalDirection side, int building,
+            MapStructure structure, float height)
+        {
+            Vector2Int across = Step(new Vector2Int(x, z), side);
+            bool insideHere = structure != null && structure.Contains(x, z);
+            bool insideAcross = structure != null && structure.Contains(across.x, across.y);
+            Vector3 toward = new Vector3(across.x - x, 0f, across.y - z);
+            Vector3 outward = insideAcross && !insideHere ? -toward : toward;
+            WallSection wall = piece.GetComponent<WallSection>();
+            if (wall == null)
+            {
+                wall = piece.AddComponent<WallSection>();
+            }
+            wall.Configure(structure != null ? building : -1, insideHere && insideAcross, outward, height);
+            context.Walls[(x, z, side)] = wall;
+            Transform door = context.Doors.Find(piece.name.Replace(DoorFrameSuffix, string.Empty));
+            if (piece.name.EndsWith(DoorFrameSuffix) && door != null)
+            {
+                door.GetComponent<WallSection>().Configure(wall.Building, wall.IsInner, outward, height);
+            }
+        }
+
+        /// <summary>Pied du mur, qui reste visible quand le mur est abaissé.</summary>
+        private static void AddStub(GameObject piece, Transform parent, float thickness, Material material)
+        {
+            piece.AddComponent<WallSection>().ConfigureStub(parent, new Vector3(1f, WallCutRules.StubHeight, thickness),
+                new Vector3(0f, WallCutRules.StubHeight / 2f, 0f), material);
+        }
+
+        private static GameObject BuildWall(Context context, Transform parent, string name, Vector3 center, float yaw, float height, StructureStyle style,
             StructureKitData.StyleMaterials materials)
         {
             GameObject piece = NewPiece(name, parent, center, yaw, context.ObstacleLayer);
@@ -350,11 +396,12 @@ namespace DoorToHeaven.Maps
                     float logHeight = height + (Hash01(Mathf.RoundToInt(center.x * 4f) + i, Mathf.RoundToInt(center.z * 4f), 7) - 0.5f) * 0.25f;
                     AddCylinder("Log", piece.transform, 0.26f, logHeight, new Vector3(-0.375f + i * 0.25f, 0f, 0f), wall, context.ObstacleLayer);
                 }
-                return;
+                return piece;
             }
 
             float thickness = style == StructureStyle.Canvas ? 0.08f : WallThickness;
             AddBox("Body", piece.transform, new Vector3(1f, height, thickness), new Vector3(0f, height / 2f, 0f), wall, context.ObstacleLayer, colliderSize);
+            return piece;
         }
 
         private static void BuildLowWall(Context context, Transform parent, string name, Vector3 center, float yaw, float height, MapEdge edge,
@@ -395,7 +442,7 @@ namespace DoorToHeaven.Maps
         }
 
         /// <summary>Fenêtre : allège et linteau (avec colliders), encadrement. On voit et on tire au travers ; on ne passe pas.</summary>
-        private static void BuildWindow(Context context, Transform parent, string name, Vector3 center, float yaw, float height,
+        private static GameObject BuildWindow(Context context, Transform parent, string name, Vector3 center, float yaw, float height,
             StructureKitData.StyleMaterials materials)
         {
             GameObject piece = NewPiece(name, parent, center, yaw, context.ObstacleLayer);
@@ -417,10 +464,11 @@ namespace DoorToHeaven.Maps
                     trim, layer, null);
             }
             AddBox("Ledge", piece.transform, new Vector3(1f, 0.05f, WallThickness + 0.1f), new Vector3(0f, WindowSill, 0f), trim, layer, null);
+            return piece;
         }
 
-        /// <summary>Linteau fixe (avec le bâtiment), et battant de porte à part : il pivote quand la porte s'ouvre (GridDoor).</summary>
-        private static void BuildDoor(Context context, Transform parent, string name, Vector3 center, float yaw, float height, StructureStyle style,
+        /// <summary>Retourne l'encadrement. Linteau fixe (avec le bâtiment), et battant de porte à part : il pivote quand la porte s'ouvre (GridDoor).</summary>
+        private static GameObject BuildDoor(Context context, Transform parent, string name, Vector3 center, float yaw, float height, StructureStyle style,
             StructureKitData.StyleMaterials materials)
         {
             Material wall = materials != null ? materials.wall : null;
@@ -428,7 +476,7 @@ namespace DoorToHeaven.Maps
             int layer = context.ObstacleLayer;
 
             // Le linteau est plus haut que le rayon du scan : il ne compte pas comme un bord.
-            GameObject frame = NewPiece(name + "_Frame", parent, center, yaw, layer);
+            GameObject frame = NewPiece(name + DoorFrameSuffix, parent, center, yaw, layer);
             float lintelHeight = Mathf.Max(0.1f, height - DoorHeight);
             AddBox("Lintel", frame.transform, new Vector3(1f, lintelHeight, WallThickness), new Vector3(0f, DoorHeight + lintelHeight / 2f, 0f), wall, layer,
                 new Vector3(1f + WallThickness, lintelHeight, WallThickness));
@@ -445,6 +493,10 @@ namespace DoorToHeaven.Maps
             AddBox("Leaf", hinge.transform, new Vector3(0.88f, DoorHeight - 0.02f, 0.07f), new Vector3(0.44f, DoorHeight / 2f, 0f),
                 context.Kit.GetDoor(style), layer, new Vector3(0.88f, DoorHeight - 0.02f, 0.1f));
             door.AddComponent<GridDoor>().Configure(hinge.transform, DoorOpenAngle);
+            // Le pied du battant est accroché à la charnière : il pivote avec la porte.
+            door.AddComponent<WallSection>().ConfigureStub(hinge.transform, new Vector3(0.88f, WallCutRules.StubHeight, 0.09f),
+                new Vector3(0.44f, WallCutRules.StubHeight / 2f, 0f), context.Kit.GetDoor(style));
+            return frame;
         }
 
         // ------------------------------------------------------------------
@@ -500,9 +552,28 @@ namespace DoorToHeaven.Maps
                     Material material = materials == null ? null : framed && materials.trim != null ? materials.trim : materials.wall;
                     float baseY = BaseHeight(layout, Mathf.Min(vx, layout.Width - 1), Mathf.Min(vz, layout.Depth - 1));
                     float postHeight = height + 0.02f;
-                    AddBox("Post", posts, new Vector3(PostSize, postHeight, PostSize), new Vector3(vx, baseY + postHeight / 2f, vz),
+                    GameObject post = AddBox("Post", posts, new Vector3(PostSize, postHeight, PostSize), new Vector3(vx, baseY + postHeight / 2f, vz),
                         material, context.ObstacleLayer, null);
+
+                    // Étape 78 : le poteau s'abaisse avec les murs qu'il relie.
+                    var walls = new List<WallSection>(4);
+                    AddWall(context, walls, vx - 1, vz, CardinalDirection.East);
+                    AddWall(context, walls, vx, vz - 1, CardinalDirection.North);
+                    AddWall(context, walls, vx - 1, vz - 1, CardinalDirection.East);
+                    AddWall(context, walls, vx - 1, vz - 1, CardinalDirection.North);
+                    var section = post.AddComponent<WallSection>();
+                    section.ConfigurePost(first.Structure, postHeight, walls);
+                    section.ConfigureStub(post.transform, new Vector3(PostSize, WallCutRules.StubHeight + 0.02f, PostSize),
+                        new Vector3(0f, (WallCutRules.StubHeight + 0.02f - postHeight) / 2f, 0f), material);
                 }
+            }
+        }
+
+        private static void AddWall(Context context, List<WallSection> walls, int x, int z, CardinalDirection side)
+        {
+            if (context.Walls.TryGetValue((x, z, side), out WallSection wall))
+            {
+                walls.Add(wall);
             }
         }
 

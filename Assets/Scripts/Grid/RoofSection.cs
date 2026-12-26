@@ -19,7 +19,12 @@ namespace DoorToHeaven.Grid
         [Tooltip("Cases couvertes par le toit (coin sud-ouest, largeur, profondeur).")]
         [SerializeField] private RectInt footprint;
 
+        // Du dessous de la dalle au sol : plus que le plus haut des murs, le terrain arrête la vue de toute façon.
+        private const float WallHeight = 4f;
+
         private Renderer[] renderers;
+        private Bounds volumeCache;
+        private bool hasVolume;
 
         /// <summary>Toits présents dans la scène.</summary>
         public static IReadOnlyList<RoofSection> ActiveRoofs => activeRoofs;
@@ -41,6 +46,27 @@ namespace DoorToHeaven.Grid
         public bool Covers(int x, int z)
         {
             return x >= footprint.xMin && x < footprint.xMax && z >= footprint.yMin && z < footprint.yMax;
+        }
+
+        /// <summary>Volume du bâtiment, du sol à la surface du toit (étape 78). Faux si le toit n'a rien d'affichable.</summary>
+        public bool TryGetVolume(out Bounds volume)
+        {
+            if (!hasVolume)
+            {
+                foreach (Collider surface in GetComponentsInChildren<Collider>())
+                {
+                    // Le parapet dépasse du toit sans rien cacher d'important : seule la dalle (ou la toile) compte.
+                    if (surface.GetComponentInParent<EdgeBarrier>() == null)
+                    {
+                        volumeCache = surface.bounds;
+                        hasVolume = true;
+                    }
+                }
+                volumeCache.SetMinMax(new Vector3(footprint.xMin, volumeCache.min.y - WallHeight, footprint.yMin),
+                    new Vector3(footprint.xMax, volumeCache.max.y, footprint.yMax));
+            }
+            volume = volumeCache;
+            return hasVolume;
         }
 
         /// <summary>

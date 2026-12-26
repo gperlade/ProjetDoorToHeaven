@@ -1902,3 +1902,16 @@ En campagne entière (quatre campagnes avant, quatre après, donc des chiffres �
 - **Alt gauche** montre toujours l'autre étage. Un petit texte sous la souris le rappelle quand le soldat peut aller aux deux.
 - Un conseil « MONTER SUR UN TOIT » apparaît la première fois qu'une échelle est à portée.
 - Rappels : tirer d'en haut donne +10 de visée. Seuls les toits plats avec une échelle se montent (pas les tentes). Un bâtiment n'a qu'un rez-de-chaussée et un toit.
+
+## Murs et feuillages selon la caméra (étape 78, mis en place le 2026-12-26 ; à valider)
+
+**Demande du Game Director** : que les arbres et les murs des bâtiments disparaissent selon la caméra, pour mieux voir. Le résultat suit la caméra : en tournant autour d'un bâtiment, ce sont toujours les murs du côté du joueur qui s'abaissent.
+
+- **Murs** : un mur gênant s'abaisse et laisse un pied de 35 cm. On voit donc toujours où il est, où sont ses fenêtres (pied de la couleur du cadre) et sa porte (pied de la couleur de la porte).
+  - Bâtiment ouvert (toit effacé, base attaquée, ruine) : les murs et cloisons tournés vers la caméra s'abaissent.
+  - Partout ailleurs : seulement les morceaux de mur placés devant un soldat, un ennemi repéré ou la case sous la souris.
+- **Bâtiment entre la caméra et un personnage** : son toit s'efface aussi, sauf si quelqu'un est dessus.
+- **Feuillages** : en plus des soldats et des ennemis repérés (étape 73), ils s'effacent devant toutes les cases accessibles et autour du centre de l'écran.
+- **Rien ne change dans les règles** : un mur abaissé arrête toujours les tirs, les regards et les déplacements, et garde son ombre.
+- Un ennemi pas encore repéré ne fait jamais disparaître un mur : l'affichage ne trahit personne.
+- **Alt gauche** maintenu réaffiche tout, sauf les murs du bâtiment dont on regarde l'intérieur.

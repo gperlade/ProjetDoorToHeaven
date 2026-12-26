@@ -1526,6 +1526,15 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **Nouvelle** `StoryNewsType.Sarcophagus` (29).
 - **Tests** : `SarcophagusTests` (EditMode), `SarcophagusPlayModeTests` (PlayMode).
 
+### Étape 116 : fiches des ennemis
+
+- **`Units/EnemyAdvice`** : conseils par type, dans le code comme les astuces ; un test vérifie que chaque type en a un.
+- **`Campaign/CampaignArchives`** : logique pure (types connus, fiches lues, recherche liée, textes). État : `CampaignState.readArchives`.
+- **`UI/StoryHud.Archives`** : onglets créés à la première ouverture. Le BILAN est `CampaignEpilogueHud.CreateWindow`.
+- **`EnemyForceData.Find` et `GetAllTypes`** : toutes les fiches d'ennemis, groupes et spéciaux.
+- **`RuntimeUi.MakeWindowsOpaque`** : appelé par `BaseScreenView` au démarrage.
+- **Tests** : `CampaignArchivesTests` (EditMode), `ArchivesPlayModeTests` (PlayMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

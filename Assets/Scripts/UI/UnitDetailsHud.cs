@@ -151,6 +151,11 @@ namespace DoorToHeaven.UI
             }
             if (rightColumnLabel != null)
             {
+                // Étape 116 : le conseil allonge la fiche d'un chef ; le texte rapetisse plutôt que de déborder.
+                rightColumnLabel.resizeTextMaxSize = rightColumnLabel.fontSize;
+                rightColumnLabel.resizeTextMinSize = 14;
+                rightColumnLabel.resizeTextForBestFit = true;
+                rightColumnLabel.verticalOverflow = VerticalWrapMode.Truncate;
                 rightColumnLabel.text = UnitDetailsFormatter.FormatRightColumn(sheet);
             }
         }

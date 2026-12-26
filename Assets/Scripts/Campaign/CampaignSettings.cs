@@ -772,23 +772,10 @@ namespace DoorToHeaven.Campaign
         /// <summary>« jaffa » → « Guerrier jaffa », d'après les fiches des groupes d'ennemis. Personnage unique : sa clé (« Montu »).</summary>
         public string GetEnemyName(string key)
         {
-            if (enemyForces != null)
+            Units.EnemyTypeData type = enemyForces != null ? enemyForces.Find(key) : null;
+            if (type != null)
             {
-                Units.EnemyTypeData special = enemyForces.FindSpecial(key); // Réplicateur (étape 85), canon (étape 94)
-                if (special != null)
-                {
-                    return special.DisplayName;
-                }
-                foreach (Maps.EnemyForceData.Group group in enemyForces.Groups)
-                {
-                    foreach (Units.EnemyTypeData member in group.members)
-                    {
-                        if (member != null && member.Key == key)
-                        {
-                            return member.DisplayName;
-                        }
-                    }
-                }
+                return type.DisplayName;
             }
             return string.IsNullOrEmpty(key) ? string.Empty : char.ToUpperInvariant(key[0]) + key.Substring(1);
         }

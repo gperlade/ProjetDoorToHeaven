@@ -21,7 +21,7 @@ namespace DoorToHeaven.UI
         private const float ButtonOffset = 210f; // comme les deux boutons d'une décision
         private static readonly Vector2 ButtonSize = new Vector2(390f, 70f);
         private static readonly Color ShadeColor = new Color(0f, 0f, 0f, 0.75f);
-        private static readonly Color WindowColor = new Color(0.02f, 0.03f, 0.04f, 0.98f);
+        private static readonly Color WindowColor = new Color(0.02f, 0.03f, 0.04f, 1f);
         private static readonly Color ColumnColor = new Color(0.09f, 0.11f, 0.14f, 1f);
         private static readonly string[] Titles = { "LA CAMPAGNE", "DISTINCTIONS", "MÉMORIAL" };
 
@@ -44,6 +44,15 @@ namespace DoorToHeaven.UI
             hud.OpenButton.gameObject.SetActive(true);
             hud.OpenButton.onClick.AddListener(hud.Open);
             hud.BuildWindow(host.transform, menuButton);
+            return hud;
+        }
+
+        /// <summary>Fenêtre seule, ouverte par un autre écran (onglet BILAN du journal, étape 116). model : bouton copié pour RETOUR.</summary>
+        public static CampaignEpilogueHud CreateWindow(CampaignSettings campaignSettings, GameObject host, Button model)
+        {
+            var hud = host.AddComponent<CampaignEpilogueHud>();
+            hud.settings = campaignSettings;
+            hud.BuildWindow(host.transform, model);
             return hud;
         }
 

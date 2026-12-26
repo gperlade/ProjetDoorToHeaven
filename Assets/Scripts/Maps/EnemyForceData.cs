@@ -68,6 +68,52 @@ namespace DoorToHeaven.Maps
                 : infiltrator != null && infiltrator.Key == key ? infiltrator : infestation.Find(key);
         }
 
+        /// <summary>Fiche d'un ennemi, spécial ou membre d'un groupe (null : inconnu, par exemple Montu, que le plan de sa mission apporte).</summary>
+        public EnemyTypeData Find(string key)
+        {
+            foreach (EnemyTypeData type in GetAllTypes())
+            {
+                if (type.Key == key)
+                {
+                    return type;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Tous les types d'ennemis, chacun une fois : ceux des groupes (du premier niveau de menace au dernier), puis les spéciaux.</summary>
+        public List<EnemyTypeData> GetAllTypes()
+        {
+            var types = new List<EnemyTypeData>();
+            for (int level = EnemyForceRules.MinLevel; level <= EnemyForceRules.MaxLevel; level++)
+            {
+                foreach (Group group in groups)
+                {
+                    if (group?.members != null && group.minLevel == level)
+                    {
+                        for (int i = group.members.Length - 1; i >= 0; i--) // le chef est écrit en premier : les simples guerriers d'abord
+                        {
+                            AddType(types, group.members[i]);
+                        }
+                    }
+                }
+            }
+            AddType(types, cannon);
+            AddType(types, ashrak);
+            AddType(types, infiltrator);
+            AddType(types, infestation.replicator);
+            AddType(types, infestation.mother);
+            return types;
+        }
+
+        private static void AddType(List<EnemyTypeData> types, EnemyTypeData type)
+        {
+            if (type != null && !types.Contains(type))
+            {
+                types.Add(type);
+            }
+        }
+
         public IReadOnlyList<Group> Groups => groups;
 
         /// <summary>Réglages appliqués par les outils d'éditeur.</summary>

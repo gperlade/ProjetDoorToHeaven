@@ -23,7 +23,7 @@ namespace DoorToHeaven.UI
         private const float HeaderHeight = 120f;
         private const float FooterHeight = 110f;
         private static readonly Color ShadeColor = new Color(0f, 0f, 0f, 0.55f);
-        private static readonly Color WindowColor = new Color(0.02f, 0.03f, 0.04f, 0.97f);
+        private static readonly Color WindowColor = new Color(0.02f, 0.03f, 0.04f, 1f);
         /// <summary>OUTIL DE TEST PROVISOIRE (à retirer à la fin) : « +5 POINTS (TEST) » sous chaque peuple, pour essayer les paliers.</summary>
         private const int TestPoints = 5;
         private static readonly Color TestButtonColor = new Color(0.38f, 0.18f, 0.48f, 0.95f);

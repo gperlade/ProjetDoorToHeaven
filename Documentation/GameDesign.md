@@ -2538,3 +2538,15 @@ Un butin unique, propre à Stargate. Une mission gagnée peut le rapporter : **6
 - Il ne ramène pas les morts : la mort reste définitive.
 
 La liste À FAIRE le signale quand il est prêt et qu'un soldat blessé pour plus de 3 jours peut l'utiliser sans risque. Réglages : « Sarcophage goa'uld » dans les réglages de campagne.
+
+## Le journal : fiches des ennemis et bilan (étape 116, mis en place le 2026-12-26 ; à valider)
+
+Le JOURNAL de la base a maintenant trois onglets.
+
+- **HISTOIRE** : les chapitres, comme avant.
+- **ENNEMIS** : une fiche par type d'ennemi déjà vaincu (zone sécurisée), avec ses valeurs, ses capacités, son butin et un **conseil** de combat. Les types jamais vaincus restent « inconnus ». Quand une recherche demandait d'avoir vaincu cet ennemi, la fiche l'indique et un bouton ouvre le laboratoire.
+- **BILAN** : les chiffres de la campagne, les distinctions et le mémorial, à tout moment (avant, seulement à la fin de la partie).
+
+Le bouton du bandeau montre les fiches pas encore lues : « JOURNAL (2) ». Le conseil est aussi écrit dans la fenêtre F1 en mission, même contre un ennemi jamais vaincu.
+
+Les grandes fenêtres de la base sont devenues tout à fait opaques : on ne lit plus les textes de derrière à travers.

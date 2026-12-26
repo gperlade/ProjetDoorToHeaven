@@ -1,0 +1,35 @@
+using System.Collections.Generic;
+
+namespace DoorToHeaven.Units
+{
+    /// <summary>
+    /// Conseil de combat contre chaque type d'ennemi (étape 116), montré dans la fenêtre F1 et dans les fiches du JOURNAL.
+    /// Rangé par clé (EnemyTypeData.Key), comme les astuces de TipCatalog : un nouveau type d'ennemi doit avoir le sien (test).
+    /// </summary>
+    public static class EnemyAdvice
+    {
+        private static readonly Dictionary<string, string> Texts = new Dictionary<string, string>
+        {
+            ["jaffa"] = "Il s'abrite bien : contournez-le ou délogez-le à la grenade. Au contact, il frappe de sa lance : gardez vos distances.",
+            ["zat"] = "Son tir assomme : éliminez-le tôt, et ne laissez pas un soldat seul à sa portée.",
+            ["elite"] = "Son armure absorbe une partie de chaque coup. Concentrez les tirs sur lui, ou usez-la à la grenade.",
+            ["officier"] = "Visez-le en premier : sa chute retire aux siens leur bonus de visée, et peut les secouer.",
+            ["unas"] = "Il doit vous rejoindre pour frapper. Mettez deux soldats en vigilance sur son chemin, et abattez-le avant le contact.",
+            ["kull"] = "Le zat ne lui fait rien et son armure est épaisse. Tirez à plusieurs ; le perturbateur est fait pour lui.",
+            ["goauld"] = "Videz son bouclier à plusieurs, ou frappez-le au contact. Il laisse des matériaux précieux, et un prisonnier de ce rang parle.",
+            ["montu"] = "Éliminez d'abord ses gardes. Videz ensuite son bouclier à plusieurs, ou frappez-le au contact.",
+            ["ashrak"] = "Il vise votre soldat le plus gradé. Gardez l'équipe groupée autour de lui, en vigilance. Une fois touché, tirez tous : il ne peut pas "
+                + "disparaître au tour suivant.",
+            ["canon"] = "Restez hors de sa portée, ou venez à côté pour le saboter. Piraté par un Scientifique, il tire pour vous.",
+            ["infiltre"] = "Un soldat jaffa ou une balise le sent parmi les villageois. Démasqué, abattez-le vite et de loin : il guérit à chaque tour.",
+            ["replicateur"] = "Prenez des armes à balles. Chaque tir qui en détruit un rend le point d'action : commencez par eux, rechargez à temps.",
+            ["mere"] = "Tant qu'elle est debout, l'essaim grandit. Foncez sur elle avant de nettoyer le reste : balles et grenades, pas d'armes à énergie."
+        };
+
+        /// <summary>Conseil contre ce type (vide : type inconnu).</summary>
+        public static string Get(string key)
+        {
+            return !string.IsNullOrEmpty(key) && Texts.TryGetValue(key, out string text) ? text : string.Empty;
+        }
+    }
+}

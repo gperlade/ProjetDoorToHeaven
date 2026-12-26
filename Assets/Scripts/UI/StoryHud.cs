@@ -12,11 +12,12 @@ namespace DoorToHeaven.UI
     /// <summary>
     /// L'histoire à la base (étape 48). Un bandeau en haut de l'écran montre en permanence les préparatifs de l'invasion (des crans qui
     /// s'allument) et l'objectif en cours. Son bouton JOURNAL ouvre la fenêtre JOURNAL DE LA CAMPAGNE : les chapitres accomplis et
-    /// celui en cours, avec un raccourci vers la porte ou vers la recherche demandée.
+    /// celui en cours, avec un raccourci vers la porte ou vers la recherche demandée. Son onglet ENNEMIS (étape 116) est dans
+    /// StoryHud.Archives.cs.
     /// Les nouvelles (début de chapitre, flotte prête, fin de campagne) sont montrées par FundingReportHud.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class StoryHud : MonoBehaviour
+    public sealed partial class StoryHud : MonoBehaviour
     {
         private const string HighlightColor = "#E0B45A";
         private const string SuccessColor = "#8CFF8C";
@@ -145,7 +146,8 @@ namespace DoorToHeaven.UI
 
         private void Update()
         {
-            if (IsOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            bool readsSummary = UiEscape.ConsumedThisFrame || (summary != null && summary.IsOpen); // Échap ferme d'abord le bilan (étape 116)
+            if (IsOpen && !readsSummary && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 UiEscape.Consume(); // Échap a servi : le menu pause ne s'ouvre pas
                 Close();
@@ -167,9 +169,10 @@ namespace DoorToHeaven.UI
                 clock.Pause();
             }
             selected = state.storyChapter;
+            CreateTabs();
             panel.SetActive(true);
             panel.transform.SetAsLastSibling();
-            RefreshJournal();
+            ShowTab(false);
         }
 
         /// <summary>Ferme la fenêtre et rend au temps sa vitesse d'avant.</summary>
@@ -192,6 +195,11 @@ namespace DoorToHeaven.UI
                 return;
             }
             Close(); // la fenêtre suivante remet le temps en pause
+            if (showsEnemies)
+            {
+                technology?.Open(ResearchBranch.Laboratory);
+                return;
+            }
             if (chapter.IsMission)
             {
                 gate?.Open(chapter.Destination.Designation);
@@ -237,6 +245,7 @@ namespace DoorToHeaven.UI
                 segments[i].color = i >= filled ? emptyColor : danger ? dangerColor : filledColor;
             }
             SetText(goalLabel, StoryText.FormatGoal(state, rules));
+            RefreshOpenButton(state);
         }
 
         private void RefreshJournal()

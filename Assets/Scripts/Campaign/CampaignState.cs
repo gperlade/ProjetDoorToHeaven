@@ -263,6 +263,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Ennemis éliminés par type, zone sécurisée (étape 47) : certaines recherches demandent d'en avoir vaincu un.</summary>
         public List<DefeatedEnemy> defeatedEnemies = new List<DefeatedEnemy>();
 
+        /// <summary>Fiches d'ennemis déjà lues dans le journal (étape 116), par type.</summary>
+        public List<string> readArchives = new List<string>();
+
         // --- Histoire (étape 48) ---
 
         /// <summary>Faux dans les sauvegardes d'avant l'étape 48 : CampaignStory.EnsureStory commence alors l'histoire.</summary>

@@ -221,6 +221,10 @@ namespace DoorToHeaven.UI
                 {
                     text.Append("<color=").Append(NoteColor).Append('>').Append(sheet.EnemyDescription).Append("</color>\n");
                 }
+                if (sheet.EnemyAdvice.Length > 0)
+                {
+                    text.Append("<b>Conseil :</b> ").Append(sheet.EnemyAdvice).Append('\n');
+                }
             }
 
             text.Append('\n');

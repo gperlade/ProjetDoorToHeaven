@@ -193,6 +193,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 113 | Options avancées de campagne : six réglages facultatifs au départ | Fait, à valider |
 | 114 | Faits d'armes et points de tactique | Fait, à valider |
 | 115 | Sarcophage goa'uld | Fait, à valider |
+| 116 | Journal : fiches des ennemis | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -369,3 +370,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Étape 113 : fenêtre OPTIONS AVANCÉES au lancement d'une campagne (combats longs, chronos allongés, invasion lente, soldats inégaux, brouillard rouge, mort immédiate) |
 | 2026-12-26 | Étape 114 : faits d'armes en mission (embuscade, flanc, hauteur, réaction, corps à corps, capture, victoire sans blessure) qui donnent des points de tactique, dépensés sur la fiche d'un soldat pour apprendre une compétence laissée de côté. |
 | 2026-12-26 | Étape 115 : sarcophage goa'uld, butin unique (abordage d'un ha'tak, seigneur vaincu) installé à l'infirmerie ; il guérit un blessé tout de suite, se recharge 10 jours, et peut rendre dépendant. |
+| 2026-12-26 | Étape 116 : le JOURNAL a trois onglets (histoire, fiches des ennemis vaincus avec un conseil, bilan de la campagne) ; le conseil est aussi dans la fenêtre F1 ; les grandes fenêtres de la base sont opaques. |

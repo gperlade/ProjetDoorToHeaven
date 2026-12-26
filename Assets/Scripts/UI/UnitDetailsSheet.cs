@@ -119,6 +119,8 @@ namespace DoorToHeaven.UI
         public string EnemyTypeName;
         public string EnemyTraits = string.Empty;
         public string EnemyDescription = string.Empty;
+        /// <summary>Conseil de combat contre ce type (étape 116).</summary>
+        public string EnemyAdvice = string.Empty;
         public bool IsStunned;
         public int ShieldPoints;
         public int ShieldMax;
@@ -176,7 +178,7 @@ namespace DoorToHeaven.UI
             IsOnOverwatch = IsHunkered = IsSuppressed = false;
             HunkerDefenseBonus = SuppressionAimPenalty = 0;
             EnemyTypeName = null;
-            EnemyTraits = EnemyDescription = string.Empty;
+            EnemyTraits = EnemyDescription = EnemyAdvice = string.Empty;
             IsStunned = false;
             ShieldPoints = ShieldMax = 0;
         }
@@ -361,6 +363,7 @@ namespace DoorToHeaven.UI
                     EnemyTraits = EnemyTraits.Length > 0 ? EnemyTraits.TrimEnd('\n') + "\n" + groupTrait : groupTrait;
                 }
                 EnemyDescription = enemyType.Description;
+                EnemyAdvice = Units.EnemyAdvice.Get(enemyType.Key);
             }
             IsStunned = UnitStun.IsStunned(unit);
             if (unit.TryGetComponent(out UnitEnergyShield shield) && shield.Max > 0)

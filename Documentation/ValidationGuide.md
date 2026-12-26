@@ -97,6 +97,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **113** Options avancées | menu principal, NOUVELLE CAMPAGNE, OPTIONS AVANCÉES : en cocher une ou deux, puis COMMENCER | le bouton affiche leur nombre ; la liste des sauvegardes et le menu pause aussi ; avec Soldats inégaux, la fiche d'un soldat donne sa ligne « De nature » |
 | **114** Points de tactique | base, PERSONNEL, FICHE d'un soldat promu, « +5 TACTIQUE (TEST) » deux fois, cliquer une case verte | bouton APPRENDRE ; la case devient dorée et les points baissent ; sans centre d'entraînement, le bouton est grisé et dit pourquoi |
 | **115** Sarcophage goa'uld | aborder un ha'tak, ou vaincre un seigneur goa'uld et sécuriser la zone (pour le voir vite : `Sarcophagus Lord Chance` à 100) ; puis PERSONNEL, FICHE d'un blessé | nouvelle « LE SARCOPHAGE » ; bouton doré : le soldat est disponible aussitôt, puis la machine se recharge 10 jours |
+| **116** Fiches des ennemis | gagner une mission en sécurisant la zone, puis bouton JOURNAL (n) du bandeau | onglet ENNEMIS : une fiche avec CONSEIL par type vaincu, « inconnus » pour les autres ; onglet BILAN |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 

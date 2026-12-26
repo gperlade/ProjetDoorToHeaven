@@ -23,7 +23,7 @@ namespace DoorToHeaven.UI
         private const float HeaderHeight = 124f;
         private const float FooterHeight = 106f;
         private static readonly Color ShadeColor = new Color(0f, 0f, 0f, 0.55f);
-        private static readonly Color WindowColor = new Color(0.02f, 0.03f, 0.04f, 0.97f);
+        private static readonly Color WindowColor = new Color(0.02f, 0.03f, 0.04f, 1f);
         private static readonly Color ColumnColor = new Color(0.09f, 0.11f, 0.14f, 1f);
 
         private readonly List<RectTransform> columns = new List<RectTransform>();

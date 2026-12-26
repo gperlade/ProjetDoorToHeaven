@@ -69,6 +69,26 @@ namespace DoorToHeaven.UI
             return text;
         }
 
+        /// <summary>
+        /// Rend tout à fait opaque le fond des grandes fenêtres de la scène : à 97 %, les textes blancs de la base se lisaient encore derrière.
+        /// Les petits panneaux et les voiles sombres (moins de 90 %) gardent leur transparence.
+        /// </summary>
+        public static void MakeWindowsOpaque()
+        {
+            foreach (Image image in Object.FindObjectsByType<Image>(FindObjectsInactive.Include))
+            {
+                Vector2 size = image.rectTransform.sizeDelta; // taille fixée par les outils : connue même si la fenêtre est fermée
+                Color color = image.color;
+                if (color.a >= 0.9f && color.a < 1f && size.x >= MinWindowSize.x && size.y >= MinWindowSize.y)
+                {
+                    color.a = 1f;
+                    image.color = color;
+                }
+            }
+        }
+
+        private static readonly Vector2 MinWindowSize = new Vector2(700f, 400f);
+
         public static void Stretch(RectTransform rect, Vector2 min, Vector2 max)
         {
             rect.anchorMin = Vector2.zero;

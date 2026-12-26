@@ -251,6 +251,10 @@ namespace DoorToHeaven.UI
                 return inMission ? "Mission d'essai, hors campagne : rien n'est sauvegardé." : "Aucune partie en cours.";
             }
             string campaign = state.campaignId > 0 ? $"Campagne {state.campaignId}" : "Partie d'essai";
+            if (state.options != CampaignOption.None)
+            {
+                campaign += " (" + CampaignOptionRules.FormatCount(state.options) + ")"; // étape 113
+            }
             if (state.ironman)
             {
                 return campaign + " — Ironman\nLa partie est sauvegardée automatiquement après chaque action."

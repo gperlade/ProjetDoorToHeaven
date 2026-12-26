@@ -801,6 +801,7 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Difficulté des règles gardées en mémoire (FundingRules, StoryRules) : elles sont recréées si la campagne en cours en a une autre.</summary>
         private CampaignDifficulty rulesDifficulty;
+        private CampaignOption rulesOptions; // étape 113, de même
 
         public DifficultyLevel[] DifficultyLevels => difficultyLevels;
 
@@ -812,9 +813,11 @@ namespace DoorToHeaven.Campaign
             get
             {
                 CampaignDifficulty current = CampaignSession.Current != null ? CampaignSession.Current.difficulty : CampaignDifficulty.Veteran;
-                if (current != rulesDifficulty)
+                CampaignOption options = CampaignSession.Current != null ? CampaignSession.Current.options : CampaignOption.None;
+                if (current != rulesDifficulty || options != rulesOptions)
                 {
                     rulesDifficulty = current;
+                    rulesOptions = options;
                     fundingRules = null;
                     storyRules = null;
                 }
@@ -903,7 +906,7 @@ namespace DoorToHeaven.Campaign
             get
             {
                 DifficultyLevel difficulty = CurrentDifficulty;
-                return storyRules ??= new StoryRules(storyChapters, DifficultyLevel.Scale(invasionDaysPerSegment, difficulty.invasionTimePercent),
+                return storyRules ??= new StoryRules(storyChapters, GetInvasionDays(difficulty),
                     invasionSegments, invasionCountdownDays, sabotageInvasionReduction, storyEpilogue, CreateDistressRules(),
                     CreateSupportRules(supportSoldiers + difficulty.supportSoldiers), CreateBaseAttackRules(), CreateTradeRules(),
                     CreateExpeditionRules(), CreateCaptivityRules(), CreateBondRules(), CreateDecisionRules(),
@@ -911,6 +914,13 @@ namespace DoorToHeaven.Campaign
                     new RespiteRules(respiteLossPercent, respiteLevelsPerDisaster, difficulty.respiteLevels, respiteDays), CreateAshrakRules(), CreateAncientRules(), directives)
                     { Vehicle = CreateVehicleRules(), Staff = StaffRules };
             }
+        }
+
+        /// <summary>Jours pour un cran des préparatifs : selon la difficulté, et l'option Invasion lente (étape 113).</summary>
+        private int GetInvasionDays(DifficultyLevel difficulty)
+        {
+            int days = DifficultyLevel.Scale(invasionDaysPerSegment, difficulty.invasionTimePercent);
+            return CampaignOptionRules.Has(rulesOptions, CampaignOption.SlowInvasion) ? DifficultyLevel.Scale(days, CampaignOptionRules.InvasionPercent) : days;
         }
 
         public StoryChapterData[] StoryChapters => storyChapters;

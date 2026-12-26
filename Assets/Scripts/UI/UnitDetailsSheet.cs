@@ -320,6 +320,12 @@ namespace DoorToHeaven.UI
                 buffs.GetActive(Buffs);
             }
 
+            int wounds = Combat.Health.GetWoundAimPenalty(unit); // étape 113
+            if (HasAim && wounds > 0)
+            {
+                AimBonuses.Add(new AimBonusSource(Campaign.CampaignOptionRules.RedFogLabel, -wounds));
+            }
+
             Bond = UnitBond.Format(unit);
             Morale = UnitMorale.Format(unit);
             string fatigue = UnitFatigue.Format(unit); // étape 86

@@ -74,6 +74,8 @@ namespace DoorToHeaven.Campaign
         public Units.SoldierTrauma trauma;
         public bool treating;
         public bool hardened;
+        /// <summary>Qualités et défauts (étape 113, option Soldats inégaux).</summary>
+        public SoldierTalent talent;
 
         /// <summary>« Ren « Faucon » Nakamura », ou le nom seul sans surnom.</summary>
         public string FullName => SoldierNicknames.Format(name, nickname);
@@ -209,6 +211,8 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Difficulté choisie au début (étape 52) ; Vétéran pour une sauvegarde plus ancienne.</summary>
         public CampaignDifficulty difficulty;
+        /// <summary>Options avancées choisies au début (étape 113) ; aucune pour une sauvegarde plus ancienne.</summary>
+        public CampaignOption options;
 
         /// <summary>Mode Ironman : une seule sauvegarde, écrite automatiquement à chaque action ; pas de chargement en cours de partie.</summary>
         public bool ironman;

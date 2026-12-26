@@ -13,6 +13,8 @@ namespace DoorToHeaven.Campaign
         public string classId;
         public string nationality;
         public string formerGod;
+        /// <summary>Qualités et défauts (étape 113).</summary>
+        public SoldierTalent talent;
     }
 
     /// <summary>Une recrue engagée mais pas encore arrivée à la base, telle qu'elle est sauvegardée.</summary>
@@ -27,6 +29,7 @@ namespace DoorToHeaven.Campaign
         public int hoursRemaining;
         /// <summary>Grade déjà gagné à l'arrivée (volontaires expérimentés du commandement, étape 57).</summary>
         public int rank;
+        public SoldierTalent talent;
     }
 
     /// <summary>Résultat de la vérification d'un recrutement : OK, ou la raison du refus.</summary>
@@ -90,13 +93,14 @@ namespace DoorToHeaven.Campaign
             }
             EnsureNationalities(state, rules, random ?? SharedRandom);
             int month = CampaignFunding.GetMonthIndex(state.CurrentDate);
-            if (state.candidatesMonthIndex == month)
+            bool renewed = state.candidatesMonthIndex != month;
+            if (renewed)
             {
-                return false;
+                GenerateCandidates(state, rules, random ?? SharedRandom);
+                state.candidatesMonthIndex = month;
             }
-            GenerateCandidates(state, rules, random ?? SharedRandom);
-            state.candidatesMonthIndex = month;
-            return true;
+            CampaignTalents.Ensure(state); // étape 113
+            return renewed;
         }
 
         /// <summary>
@@ -262,7 +266,9 @@ public static RecruitCheck CheckRecruit(CampaignState state, int index, Recruitm
         {
             if (arrivalHours <= 0)
             {
-                CampaignRules.AddSoldier(state, candidate.name, candidate.classId, candidate.nationality, candidate.formerGod).rank = rank;
+                SoldierRecord soldier = CampaignRules.AddSoldier(state, candidate.name, candidate.classId, candidate.nationality, candidate.formerGod);
+                soldier.rank = rank;
+                soldier.talent = candidate.talent;
                 return;
             }
             state.incomingRecruits ??= new List<IncomingRecruit>();
@@ -274,7 +280,8 @@ public static RecruitCheck CheckRecruit(CampaignState state, int index, Recruitm
                 formerGod = candidate.formerGod,
                 totalHours = arrivalHours,
                 hoursRemaining = arrivalHours,
-                rank = rank
+                rank = rank,
+                talent = candidate.talent
             });
         }
 
@@ -295,6 +302,7 @@ public static RecruitCheck CheckRecruit(CampaignState state, int index, Recruitm
                 }
                 SoldierRecord soldier = CampaignRules.AddSoldier(state, recruit.name, recruit.classId, recruit.nationality, recruit.formerGod);
                 soldier.rank = recruit.rank; // son expérience suit dans CampaignResearch.TrainRecruit
+                soldier.talent = recruit.talent;
                 arrived?.Add(soldier);
                 state.incomingRecruits.RemoveAt(i);
                 i--;
@@ -421,7 +429,9 @@ public static RecruitCheck CheckRecruit(CampaignState state, int index, Recruitm
         /// <summary>Ligne d'un candidat : « Lucas Moreau (France) — Soldat ».</summary>
         public static string FormatCandidate(RecruitCandidate candidate, Func<string, string> className)
         {
-            return $"{FormatName(candidate.name, candidate.nationality, candidate.formerGod)} — {GetClassName(candidate.classId, className)}";
+            string talent = CampaignTalents.Format(candidate.talent); // étape 113
+            return $"{FormatName(candidate.name, candidate.nationality, candidate.formerGod)} — {GetClassName(candidate.classId, className)}"
+                + (talent.Length > 0 ? " — " + talent : string.Empty);
         }
 
         /// <summary>Lits : « Lits : 7 / 8 (dont 1 recrue en route) ».</summary>

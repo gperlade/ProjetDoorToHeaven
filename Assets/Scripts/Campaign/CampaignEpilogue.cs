@@ -29,6 +29,10 @@ namespace DoorToHeaven.Campaign
         {
             var text = new StringBuilder();
             text.Append($"Difficulté : {DifficultyRules.GetName(state.difficulty)}{(state.ironman ? ", mode Ironman" : string.Empty)}\n");
+            if (state.options != CampaignOption.None)
+            {
+                text.Append($"Options : {CampaignOptionRules.FormatList(state.options)}\n"); // étape 113
+            }
             text.Append($"Durée : {Count(state.day, "jour")}, jusqu'au {CampaignHistory.FormatDay(state, state.day)}\n");
             AppendMissions(text, state);
             AppendLine(text, "Mondes visités", CountWorlds(state));

@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Text;
+using DoorToHeaven.Campaign;
 using DoorToHeaven.Combat;
+using DoorToHeaven.Maps;
 using UnityEngine;
 
 namespace DoorToHeaven.Units
@@ -48,7 +50,7 @@ namespace DoorToHeaven.Units
             }
             if (TryGetComponent(out Health health))
             {
-                health.SetMaxHealth(Mathf.Max(1, data.MaxHealth + healthBonus));
+                health.SetMaxHealth(CampaignOptionRules.ScaleHealth(MissionConditions.Options, Mathf.Max(1, data.MaxHealth + healthBonus)));
             }
             if (TryGetComponent(out Combatant combatant))
             {
@@ -166,6 +168,13 @@ namespace DoorToHeaven.Units
         }
 
         private static readonly string[] ToughKeys = { EnemyTypeData.SuperSoldierKey, "montu", "goauld", "ashrak", "mere" };
+
+        /// <summary>Ne souffre pas de ses blessures (étape 113) : véhicule, canon, Réplicateur.</summary>
+        public static bool IsMachine(Unit target)
+        {
+            EnemyTypeData type = GetData(target);
+            return target != null && (target.IsVehicle || (type != null && (type.IsStationary || type.HasBlockBody)));
+        }
 
         /// <summary>Étape 94 : canon de défense, fixé au sol.</summary>
         public static bool IsStationary(Component target)

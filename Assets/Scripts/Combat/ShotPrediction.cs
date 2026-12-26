@@ -116,6 +116,11 @@ namespace DoorToHeaven.Combat
             {
                 extraModifiers.Add(new HitModifier(MissionConditionRules.GetName(MissionConditions.Current), -storm));
             }
+            int wounds = Health.GetWoundAimPenalty(shooter); // étape 113
+            if (wounds > 0)
+            {
+                extraModifiers.Add(new HitModifier(Campaign.CampaignOptionRules.RedFogLabel, -wounds));
+            }
             int trauma = UnitTrauma.GetAimPenalty(shooter, distance, out string traumaLabel); // étape 96
             if (trauma > 0)
             {

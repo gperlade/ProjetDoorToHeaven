@@ -2499,3 +2499,18 @@ Dans une évacuation, à partir du niveau de menace 3, l'un des villageois est p
 - Une fois connu, il ne compte plus parmi les villageois. Il peut être capturé et interrogé comme un Goa'uld.
 
 Réglage : `Infiltrator Chance` dans les réglages de campagne (0 = jamais).
+
+## Options avancées de campagne (étape 113, mis en place le 2026-12-26 ; à valider)
+
+Au lancement d'une campagne, le bouton **OPTIONS AVANCÉES** ouvre une fenêtre inspirée de celle de XCOM 2. Les six options sont facultatives, se cumulent, et ne changent plus une fois la campagne commencée. Sans elles, rien ne change.
+
+| Option | Effet |
+|---|---|
+| Combats longs | 50 % de points de vie en plus pour tous, soldats comme ennemis (les séjours à l'infirmerie ne s'allongent pas) |
+| Chronos allongés | moitié plus de tours pour les missions à durée limitée et les caches |
+| Invasion lente | les préparatifs de l'invasion prennent moitié plus de temps |
+| Soldats inégaux | chaque soldat a des qualités et des défauts : précision de −10 à +10, 1 point de vie, 1 case. Les tirages s'équilibrent, et ils sont connus avant de recruter |
+| Brouillard rouge | un blessé vise moins bien, −5 par quart de ses points de vie perdu (20 au plus), soldat ou ennemi ; pas les machines |
+| Mort immédiate | un soldat à 0 point de vie meurt aussitôt ; seul le rayon des Asgard peut encore le sauver |
+
+Le nombre d'options est écrit dans la liste des sauvegardes et le menu pause ; leur nom, dans le bilan de fin de campagne.

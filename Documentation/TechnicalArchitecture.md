@@ -1500,6 +1500,15 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`EnemyForceData.infiltrator` / `FindSpecial`** : types posés à part, hors du tirage normal.
 - **Tests** : `EvacuationTests` (règles), `EvacuationPlayModeTests` (approche, symbiote, sauvegarde).
 
+### Étape 113 : options avancées
+
+- **`Campaign/CampaignOptions`** : `CampaignOption` (drapeaux sauvegardés, prochaine valeur 64) et `CampaignOptionRules` (textes et calculs purs).
+- **Chemin** : fenêtre → `CampaignRules.CreateNew(…, options)` → `CampaignState.options` → `MissionPlan.options` → `MissionConditions.Options`, lu en combat par `UnitClass`, `UnitEnemyType`, `Health.GetWoundAimPenalty` et `UnitDowned`. Hors campagne : aucune option.
+- **`Campaign/CampaignTalents`** : qualités d'un soldat (`SoldierTalent`), tirées une fois et ajoutées à ses effets permanents comme une compétence.
+- **`CampaignSettings.StoryRules`** : recréées quand la difficulté ou les options de la campagne changent.
+- **`UI/CampaignOptionsWindow`** : fenêtre créée au démarrage du menu principal, sans reconstruire la scène.
+- **Tests** : `CampaignOptionTests` (EditMode), `CampaignOptionPlayModeTests` (PlayMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -45,10 +45,12 @@ namespace DoorToHeaven.Campaign
         /// Nouvelle campagne à partir du fichier de réglages. Les soldats de départ ont la classe des réglages,
         /// mais un nom et une nationalité tirés au hasard, comme des recrues (validé le 2026-12-22).
         /// </summary>
-        public static CampaignState CreateNew(CampaignSettings settings, Random random = null, CampaignDifficulty difficulty = CampaignDifficulty.Veteran)
+        public static CampaignState CreateNew(CampaignSettings settings, Random random = null, CampaignDifficulty difficulty = CampaignDifficulty.Veteran,
+            CampaignOption options = CampaignOption.None)
         {
             CampaignState state = CreateNew(DifficultyLevel.Scale(settings.StartingBudget, settings.GetDifficulty(difficulty).startingBudgetPercent), settings.StartYear, settings.StartMonth, settings.StartDay, null);
             state.difficulty = difficulty;
+            state.options = options; // étape 113
             random ??= new Random();
             var taken = new HashSet<string>();
             foreach (CampaignSettings.StartingSoldier soldier in settings.StartingSoldiers)
@@ -156,6 +158,7 @@ namespace DoorToHeaven.Campaign
             int reports = CampaignFunding.ProcessMonths(state, funding);
             CampaignStaff.OnMonthlyReports(state, reports, story?.Staff); // étape 108
             CampaignDirectives.Progress(state, story); // étape 98, après le bilan : la directive du mois écoulé y a compté
+            CampaignTalents.Ensure(state); // étape 113 : recrues, prisonniers libérés, volontaires…
         }
 
         public static SoldierRecord AddSoldier(CampaignState state, string name, string classId, string nationality = "", string formerGod = "")
@@ -333,7 +336,7 @@ namespace DoorToHeaven.Campaign
                 soldier.kills += Math.Max(0, result.kills);
                 if (soldier.IsInService)
                 {
-                    CampaignMedical.ApplyWound(soldier, result.missingHealth, medical, CampaignMedical.GetHealingSpeed(state));
+                    CampaignMedical.ApplyWound(soldier, CampaignOptionRules.UnscaleWound(state.options, result.missingHealth), medical, CampaignMedical.GetHealingSpeed(state));
                     CampaignProgression.AwardMission(soldier, result, report.victory, progression,
                         (state.bonuses != null ? state.bonuses.experience : 0) // étape 34
                         + CampaignDirectives.GetValue(state, DirectiveType.Experience)); // étape 98

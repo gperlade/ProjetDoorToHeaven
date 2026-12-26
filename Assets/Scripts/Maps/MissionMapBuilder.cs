@@ -347,7 +347,7 @@ namespace DoorToHeaven.Maps
                 GameObject instance = Instantiate(chest, MapWorldBuilder.CellCenter(Layout, cell.x, cell.y), Quaternion.Euler(0f, 35f + 90f * i, 0f), Caches.transform);
                 instance.name = "Cache_" + (i + 1);
                 var cache = instance.GetComponent<MissionCache>();
-                Caches.Add(cache, new GridPosition(cell.x, cell.y), CacheRules.GetTurnLimit(settings, distance), GetCacheContent(settings, i));
+                Caches.Add(cache, new GridPosition(cell.x, cell.y), CampaignOptionRules.ScaleTurns(Plan.options, CacheRules.GetTurnLimit(settings, distance)), GetCacheContent(settings, i));
                 interactions.Register(cache);
             }
         }
@@ -440,7 +440,7 @@ namespace DoorToHeaven.Maps
         private void ApplyConditions()
         {
             MissionCondition condition = Plan != null ? Plan.condition : MissionCondition.None;
-            MissionConditions.Set(gameObject, condition); // étape 93, avant la création des personnages
+            MissionConditions.Set(gameObject, condition, Plan != null ? Plan.options : CampaignOption.None); // étape 93, avant la création des personnages
             MapLightingController lightingController = lighting != null ? lighting : FindAnyObjectByType<MapLightingController>();
             if (lightingController != null && Environment != null)
             {
@@ -798,7 +798,7 @@ namespace DoorToHeaven.Maps
                     break;
             }
             Objective.Initialize(mission, turnManager, gridManager, extraction, new GridPosition(cell.x, cell.y),
-                MissionTypeRules.GetTurnLimit(Plan.type, Layout.ObjectiveDistance));
+                CampaignOptionRules.ScaleTurns(Plan.options, MissionTypeRules.GetTurnLimit(Plan.type, Layout.ObjectiveDistance)));
             interactions.Register(Objective);
         }
 
@@ -873,7 +873,7 @@ namespace DoorToHeaven.Maps
                 var leader = new GameObject("Objective_" + Plan.type).AddComponent<LeaderObjective>();
                 leader.SetTarget(enemy.GetComponent<Unit>());
                 leader.Initialize(mission, turnManager, gridManager, extraction, new GridPosition(start.X, start.Z),
-                    MissionTypeRules.GetTurnLimit(Plan.type, EstimateWalk(new Vector2Int(start.X, start.Z))));
+                    CampaignOptionRules.ScaleTurns(Plan.options, MissionTypeRules.GetTurnLimit(Plan.type, EstimateWalk(new Vector2Int(start.X, start.Z)))));
                 interactions.Register(leader);
                 Objective = leader;
                 return;

@@ -200,12 +200,18 @@ namespace DoorToHeaven.UI
             }
 
             AppendSection(text, "CARACTÉRISTIQUES");
-            int health = (classData != null ? classData.MaxHealth : 0) + CampaignProgression.GetHealthBonus(soldier, rules);
+            int health = (classData != null ? classData.MaxHealth : 0) + CampaignProgression.GetHealthBonus(soldier, rules) + soldier.talent.health;
             CampaignProgression.CollectModifiers(soldier, rules, scratchModifiers);
             health += SkillTreeRules.Sum(scratchModifiers, PerkType.Health);
-            int aim = CampaignProgression.GetAimBonus(soldier, rules) + SkillTreeRules.Sum(scratchModifiers, PerkType.Aim);
-            text.Append("Points de vie : ").Append(health).Append('\n');
+            int aim = CampaignProgression.GetAimBonus(soldier, rules) + SkillTreeRules.Sum(scratchModifiers, PerkType.Aim) + soldier.talent.aim;
+            CampaignOption options = CampaignSession.Current != null ? CampaignSession.Current.options : CampaignOption.None; // étape 113
+            text.Append("Points de vie : ").Append(CampaignOptionRules.ScaleHealth(options, Mathf.Max(1, health))).Append('\n');
             text.Append("Précision : ").Append(aim >= 0 ? "+" : "−").Append(Mathf.Abs(aim)).Append(" % (grade et compétences)\n");
+            string talent = CampaignTalents.Format(soldier.talent);
+            if (talent.Length > 0)
+            {
+                text.Append("De nature : ").Append(talent).Append('\n');
+            }
             string summary = SkillTreeText.FormatSummary(scratchModifiers);
             if (summary.Length > 0)
             {

@@ -139,6 +139,16 @@ namespace DoorToHeaven.Combat
                 Die();
                 return;
             }
+            if (Campaign.CampaignOptionRules.Has(Maps.MissionConditions.Options, Campaign.CampaignOption.NoRescue)) // étape 113
+            {
+                unit.SetDowned(true);
+                var beam = FindAnyObjectByType<EmergencyBeam>(); // le rayon des Asgard reste sa dernière chance
+                if (beam == null || !beam.TryUse(unit))
+                {
+                    Die();
+                }
+                return;
+            }
             timer.Start(BleedOutTurns);
             unit.SetDowned(true);
             elimination?.LieDown();

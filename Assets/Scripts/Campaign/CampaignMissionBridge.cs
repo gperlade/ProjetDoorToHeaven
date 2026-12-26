@@ -243,6 +243,7 @@ namespace DoorToHeaven.Campaign
             var modifiers = new List<SkillModifier>();
             var nodes = new List<SkillTreeNode>();
             CampaignProgression.CollectModifiers(record, rules, modifiers);
+            CampaignTalents.CollectModifiers(record, modifiers); // étape 113
             CampaignResearch.CollectSquadModifiers(CampaignSession.Current, settings.TechnologyRules, modifiers); // étape 46 : recherche et entraînement
             if (settings.ArmoryCatalog != null && settings.ArmoryCatalog.FindItem(record.itemId) is GearData gear)
             {

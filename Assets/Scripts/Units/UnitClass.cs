@@ -1,4 +1,6 @@
+using DoorToHeaven.Campaign;
 using DoorToHeaven.Combat;
+using DoorToHeaven.Maps;
 using UnityEngine;
 
 namespace DoorToHeaven.Units
@@ -75,7 +77,7 @@ namespace DoorToHeaven.Units
             }
             if (TryGetComponent(out Health health))
             {
-                health.SetMaxHealth(Mathf.Max(1, classData.MaxHealth + rankHealthBonus));
+                health.SetMaxHealth(CampaignOptionRules.ScaleHealth(MissionConditions.Options, Mathf.Max(1, classData.MaxHealth + rankHealthBonus)));
             }
             WeaponData weapon = hasEquipment && equippedWeapon != null ? equippedWeapon : classData.Weapon;
             if (TryGetComponent(out Combatant combatant))

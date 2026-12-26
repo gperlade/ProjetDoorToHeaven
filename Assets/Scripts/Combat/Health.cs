@@ -1,4 +1,6 @@
 using System;
+using DoorToHeaven.Campaign;
+using DoorToHeaven.Maps;
 using DoorToHeaven.Units;
 using UnityEngine;
 
@@ -55,6 +57,15 @@ namespace DoorToHeaven.Combat
 
         /// <summary>Vrai si le personnage est en vie et a perdu au moins 1 point de vie.</summary>
         public bool IsWounded => !IsDead && Current < Max;
+
+        /// <summary>
+        /// Option Brouillard rouge (étape 113) : précision perdue par ce tireur à cause de ses blessures (0 sans l'option, ou pour une machine).
+        /// </summary>
+        public static int GetWoundAimPenalty(Unit unit)
+        {
+            return unit == null || MissionConditions.Options == CampaignOption.None || UnitEnemyType.IsMachine(unit) || !unit.TryGetComponent(out Health health)
+                ? 0 : CampaignOptionRules.GetWoundPenalty(MissionConditions.Options, health.Current, health.Max);
+        }
 
         /// <summary>Rend des points de vie, sans dépasser le maximum. Retourne les points réellement rendus.</summary>
         public int Heal(int amount)

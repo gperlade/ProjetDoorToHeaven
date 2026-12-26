@@ -76,6 +76,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Goa'uld cachés parmi les villageois à évacuer (étape 112, InfiltrationRules).</summary>
         public int infiltrators;
 
+        /// <summary>Options avancées de la campagne (étape 113), lues en combat par MissionConditions.</summary>
+        public CampaignOption options;
+
         // Étape 52 : effets de la difficulté de la campagne sur les ennemis (0 : aucun).
         public int enemyAimBonus;
         public int enemyHealthBonus;
@@ -119,6 +122,7 @@ namespace DoorToHeaven.Campaign
         {
             MissionPlan plan = CreatePlan(destination, UsesTestMap(destination), NewSeed(random), MissionAssignment.GetType(state, destination));
             plan.threatLevel = CampaignRespite.GetMissionLevel(state, settings); // répit compris (étape 88)
+            plan.options = state != null ? state.options : CampaignOption.None; // étape 113
             if (settings != null && state != null)
             {
                 DifficultyLevel difficulty = settings.GetDifficulty(state.difficulty);

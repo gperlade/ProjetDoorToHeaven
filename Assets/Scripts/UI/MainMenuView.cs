@@ -16,6 +16,7 @@ namespace DoorToHeaven.UI
     public sealed class MainMenuView : MonoBehaviour
     {
         private const string LogPrefix = "[MainMenuView] ";
+        private const float AdvancedWidth = 560f;
 
         [SerializeField] private CampaignSettings settings;
         [SerializeField] private Button continueButton;
@@ -46,6 +47,9 @@ namespace DoorToHeaven.UI
         private SaveHeader mostRecent;
         private bool ironman;
         private CampaignDifficulty difficulty;
+        // Étape 113 : options avancées, créées au démarrage.
+        private CampaignOptionsWindow advanced;
+        private Text advancedLabel;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(CampaignSettings campaignSettings, Button continueGame, Text continueText, Button newGame, Button load,
@@ -135,14 +139,52 @@ namespace DoorToHeaven.UI
                 CampaignDifficulty choice = settings.DifficultyLevels[i].id;
                 difficultyButtons[i]?.onClick.AddListener(() => ChooseDifficulty(choice)); // le bouton disparaît avec la scène
             }
+            CreateAdvancedOptions();
             SetText(messageLabel, string.Empty);
             RefreshContinue();
         }
 
+        /// <summary>Bouton OPTIONS AVANCÉES à côté du mode Ironman, et sa fenêtre (étape 113).</summary>
+        private void CreateAdvancedOptions()
+        {
+            if (newCampaignPanel == null || ironmanButton == null)
+            {
+                return;
+            }
+            if (newCampaignPanel.TryGetComponent(out Image background))
+            {
+                background.color = new Color(background.color.r, background.color.g, background.color.b, 1f); // le menu ne se devine plus derrière
+            }
+            var ironmanRect = (RectTransform)ironmanButton.transform;
+            var size = new Vector2(AdvancedWidth, ironmanRect.sizeDelta.y);
+            Button button = RuntimeUi.CloneButton(ironmanButton, newCampaignPanel.transform, "AdvancedOptionsButton", string.Empty);
+            var rect = (RectTransform)button.transform;
+            rect.sizeDelta = ironmanRect.sizeDelta = size;
+            float height = ironmanRect.anchoredPosition.y;
+            ironmanRect.anchoredPosition = new Vector2(-(AdvancedWidth + 20f) / 2f, height);
+            rect.anchoredPosition = new Vector2((AdvancedWidth + 20f) / 2f, height);
+            advancedLabel = button.GetComponentInChildren<Text>(true);
+            advanced = CampaignOptionsWindow.Create(newCampaignPanel.transform, ironmanButton);
+            advanced.Changed += RefreshAdvanced;
+            button.onClick.AddListener(advanced.Open);
+            advancedLabel.transform.parent.GetComponent<Button>().interactable = true;
+            RefreshAdvanced();
+        }
+
+        private void RefreshAdvanced()
+        {
+            int count = CampaignOptionRules.Count(advanced.Chosen);
+            SetText(advancedLabel, "OPTIONS AVANCÉES : " + (count == 0 ? "AUCUNE" : count.ToString()));
+            if (advancedLabel != null && advancedLabel.GetComponentInParent<Button>(true) is Button button)
+            {
+                button.targetGraphic.color = count > 0 ? difficultyOnColor : ironmanOffColor;
+            }
+        }
+
         private void Update()
         {
-            // Échap ferme la fenêtre de nouvelle campagne (la fenêtre des sauvegardes gère la sienne).
-            if (newCampaignPanel != null && newCampaignPanel.activeSelf && Keyboard.current != null
+            // Échap ferme la fenêtre de nouvelle campagne (la fenêtre des sauvegardes et celle des options avancées gèrent la leur).
+            if (newCampaignPanel != null && newCampaignPanel.activeSelf && (advanced == null || !advanced.IsOpen) && Keyboard.current != null
                 && Keyboard.current.escapeKey.wasPressedThisFrame && !UiEscape.ConsumedThisFrame)
             {
                 UiEscape.Consume();
@@ -195,6 +237,8 @@ namespace DoorToHeaven.UI
         {
             ironman = false;
             RefreshIronman();
+            advanced?.Clear();
+            advanced?.Close();
             ChooseDifficulty(CampaignDifficulty.Veteran);
             SetText(messageLabel, string.Empty);
             newCampaignPanel?.SetActive(true);
@@ -240,7 +284,7 @@ namespace DoorToHeaven.UI
 
         private void StartCampaign()
         {
-            CampaignState state = CampaignRules.CreateNew(settings, null, difficulty);
+            CampaignState state = CampaignRules.CreateNew(settings, null, difficulty, advanced != null ? advanced.Chosen : CampaignOption.None);
             if (!CampaignSession.StartNewCampaign(state, ironman, saves, settings.MaxAutosaves))
             {
                 CampaignSession.End();

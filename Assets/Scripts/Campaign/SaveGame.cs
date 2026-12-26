@@ -53,6 +53,8 @@ namespace DoorToHeaven.Campaign
         public int campaignId;
         public bool ironman;
         public CampaignDifficulty difficulty;
+        /// <summary>Options avancées (étape 113).</summary>
+        public CampaignOption options;
         public bool campaignLost;
         /// <summary>Campagne gagnée (étape 48).</summary>
         public bool campaignWon;
@@ -194,6 +196,10 @@ namespace DoorToHeaven.Campaign
             {
                 text += " · Ironman";
             }
+            if (header.options != CampaignOption.None)
+            {
+                text += " · " + CampaignOptionRules.FormatCount(header.options);
+            }
             if (header.campaignLost)
             {
                 text += " · Campagne perdue";
@@ -225,6 +231,7 @@ namespace DoorToHeaven.Campaign
             header.campaignId = state.campaignId;
             header.ironman = state.ironman;
             header.difficulty = state.difficulty;
+            header.options = state.options;
             header.campaignLost = state.campaignLost;
             header.campaignWon = state.campaignWon;
             header.location = FormatLocation(state);

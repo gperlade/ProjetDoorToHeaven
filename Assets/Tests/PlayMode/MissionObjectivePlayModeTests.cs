@@ -94,6 +94,8 @@ namespace DoorToHeaven.Tests
             Assert.IsTrue(interact.TryInteract());
             Assert.IsTrue(TargetFinder.IsInPlay(captive));
             Assert.AreEqual(0, rescue.TurnsLeft, "plus de limite une fois libéré");
+            Assert.IsTrue(captive.IsWantedAlive, "l'ennemi vise d'abord les autres (étape 76)");
+            Assert.IsFalse(squad[0].IsWantedAlive);
             selection.Select(captive);
             Assert.AreSame(captive, selection.SelectedUnit);
             Assert.AreEqual("Arme de poing", captive.GetComponent<Combatant>().Weapon.DisplayName);
@@ -137,6 +139,39 @@ namespace DoorToHeaven.Tests
             Assert.IsTrue(mission.IsObjectiveDone);
             Assert.IsTrue(grid.GetCell(sabotage.Cell).IsWalkable, "la case du générateur est libérée");
             Assert.AreEqual(squad[0].GetComponent<Health>().Max, squad[0].GetComponent<Health>().Current, "à l'abri dans la zone d'arrivée");
+        }
+
+        /// <summary>Étape 76 : deux grenades détruisent le générateur à distance ; les dégâts sont gardés dans la sauvegarde du combat.</summary>
+        [UnityTest]
+        public IEnumerator Sabotage_TwoGrenadesDestroyTheGenerator()
+        {
+            yield return StartMission(MissionType.Sabotage, 4245);
+            RemoveEnemies(1);
+            var sabotage = (SabotageObjective)builder.Objective;
+            var explosives = Object.FindAnyObjectByType<GrenadeThrower>();
+            Unit thrower = SquadUnits()[0];
+            var beside = new GridPosition(sabotage.Cell.X + 1, sabotage.Cell.Z, sabotage.Cell.Level);
+            explosives.Detonate(null, beside, 3, 1);
+            Assert.AreEqual(6, sabotage.Toughness, "un planeur n'abîme pas le matériel de son camp");
+            explosives.Detonate(thrower, new GridPosition(beside.X + 1, beside.Z, beside.Level), 3, 1);
+            Assert.AreEqual(6, sabotage.Toughness, "trop loin");
+            explosives.Detonate(thrower, beside, 3, 1);
+            Assert.AreEqual(3, sabotage.Toughness);
+            Assert.IsFalse(sabotage.IsDestroyed);
+            Assert.IsTrue(sabotage.IsTimed, "l'ennemi peut encore l'évacuer");
+            StringAssert.Contains("3 / 6", sabotage.Describe());
+            var saved = new ObjectiveSnapshot();
+            sabotage.Capture(saved);
+            Assert.AreEqual(3, saved.blastDamage);
+
+            explosives.Detonate(thrower, beside, 3, 1);
+            Assert.IsTrue(sabotage.IsDestroyed);
+            Assert.IsTrue(mission.IsObjectiveDone);
+            Assert.IsFalse(sabotage.IsTimed);
+            Assert.IsTrue(sabotage.ShouldLeave);
+            Assert.IsTrue(grid.GetCell(sabotage.Cell).IsWalkable);
+            yield return EndTurn();
+            Assert.IsFalse(mission.IsObjectiveFailed);
         }
 
         [UnityTest]

@@ -1392,7 +1392,7 @@ Choix du Game Director (2026-12-24) :
 | **Élimination** | éliminer tous les ennemis | non | les armes des ennemis |
 | **Récupération** | prendre l'artefact et le rapporter par la porte | non | une nouvelle adresse et 40 000 $ |
 | **Sauvetage** | libérer le prisonnier et le ramener par la porte | oui, jusqu'à sa libération | le prisonnier rejoint la base |
-| **Sabotage** | poser une charge sur le générateur ennemi | oui, jusqu'à la pose | 50 000 $ et +3 de confiance |
+| **Sabotage** | détruire le générateur ennemi : une charge, ou deux grenades (étape 76) | oui, jusqu'à la pose de la charge ou la destruction | 50 000 $ et +3 de confiance |
 | **Défense** (étape 49) | protéger le générateur d'un village allié | non : le bouclier se lève au bout de 8 ou 11 tours | voir « Missions de défense et appels à l'aide » |
 
 **Quelle mission à quelle adresse**
@@ -1414,11 +1414,11 @@ Choix du Game Director (2026-12-24) :
 
 **Récupération** : l'artefact est sur un socle (couverture partielle), le plus souvent dans un bâtiment du site. Son porteur se bat normalement. S'il tombe, l'artefact reste sur sa case et un autre soldat peut le reprendre.
 
-**Sauvetage** : le prisonnier est enfermé dans une cage. Avant sa libération, il n'est ni visé ni blessé. Ensuite le joueur le commande comme un soldat (arme de poing, pas de grenade). Environ une fois sur deux, c'est un Jaffa rebelle. S'il meurt, la mission est perdue. S'il rentre, il s'ajoute au personnel de la base, gratuitement.
+**Sauvetage** : le prisonnier est enfermé dans une cage. Avant sa libération, il n'est ni visé ni blessé. Ensuite le joueur le commande comme un soldat (arme de poing, pas de grenade). Environ une fois sur deux, c'est un Jaffa rebelle. S'il meurt, la mission est perdue ; depuis l'étape 76, les ennemis ne lui tirent dessus que s'ils n'ont pas d'autre cible. S'il rentre, il s'ajoute au personnel de la base, gratuitement.
 
-**Sabotage** : le générateur est une couverture totale. La charge explose à la fin du tour suivant : 6 dégâts, 3 cases autour, pour tout le monde.
+**Sabotage** : le générateur est une couverture totale. La charge explose à la fin du tour suivant : 6 dégâts, 3 cases autour, pour tout le monde. Depuis l'étape 76, deux grenades le détruisent aussi, à distance.
 
-**Limite de tours** : 6 tours, plus 1 par tranche de 6 cases entre l'arrivée et l'objectif ; de 8 à 16 tours (2 tours de plus depuis l'étape 70). Une fois la limite passée, le prisonnier est emmené ou le générateur évacué : l'objectif est perdu, il ne reste qu'à rentrer.
+**Limite de tours** : 9 tours, plus 1 par tranche de 6 cases entre l'arrivée et l'objectif ; de 11 à 19 tours (3 tours de plus depuis l'étape 76). Une fois la limite passée, le prisonnier est emmené ou le générateur évacué : l'objectif est perdu, il ne reste qu'à rentrer.
 
 **Fin de mission**
 - **Victoire** : tous les soldats encore debout sont rentrés avec l'objectif, ou tous les ennemis sont éliminés (l'objectif est alors acquis, sauf s'il était déjà perdu).
@@ -1754,7 +1754,7 @@ Un robot (hors du projet) joue des missions et des campagnes entières ; ses ré
 
 | Constat | Réglage changé |
 |---|---|
-| Sauvetages et sabotages perdus surtout faute de temps | **2 tours de plus** (de 8 à 16) |
+| Sauvetages et sabotages perdus surtout faute de temps | **2 tours de plus** (de 8 à 16 ; de 11 à 19 depuis l'étape 76) |
 | Défenses de village toujours gagnées | **une vague de plus**, sans répit entre elles à partir du niveau de menace 3 |
 | Invasion plus rapide que les progrès de l'escouade | un cran tous les **9 jours** au lieu de 8 |
 | Opérations ennemies trop rapprochées | première entre les jours 26 et 32, puis 16 à 26 jours d'attente |
@@ -1856,3 +1856,36 @@ Piste notée le 2026-12-23 (« des Scientifiques affectés aux super-ordinateurs
 - La fiche du super-ordinateur et celle des projets montrent ce bonus.
 - Choix du développeur : pas d'affectation à la main, pour ne pas ajouter une corvée à chaque départ en mission. À changer si vous préférez choisir vous-même.
 - Réglages : `CampaignSettings.asset`, rubrique « Recherche et entraînement ».
+
+## Sauvetages et sabotages plus jouables (étape 76, mis en place le 2026-12-26 ; à valider)
+
+Le robot perdait trois sauvetages sur quatre dès le niveau de menace 2, et la moitié des sabotages. Trois changements :
+
+- **3 tours de plus** pour atteindre le prisonnier ou le générateur (de 11 à 19 tours selon la distance).
+- **L'ennemi veut le prisonnier vivant** : une fois libéré, on ne lui tire dessus que s'il est la seule cible en vue. Les grenades et les explosions le blessent toujours. C'est aussi vrai pour un de nos soldats capturés.
+- **Le générateur se détruit aussi à distance** :
+  - il a 6 points de solidité, et une grenade en retire 3 ; un fût ou un conteneur qui explose à côté compte aussi ;
+  - à zéro, il saute **aussitôt** : 6 dégâts à 3 cases autour, pour tout le monde ;
+  - la charge reste possible : elle demande d'aller au contact, mais elle garde les grenades et laisse un tour pour s'éloigner ;
+  - le panneau de la grenade annonce l'effet, le panneau de l'objectif montre la solidité restante ;
+  - une grenade paralysante et le planeur ennemi ne lui font rien.
+
+Mesures du robot, sur les mêmes 24 missions de chaque type (quatre soldats, niveaux de menace 2 et 4) :
+
+| Mission | Avant | Après |
+|---|---|---|
+| Sauvetage | 4 sur 24 | 9 à 11 sur 24 |
+| Sabotage | 4 sur 24 | 9 sur 24 |
+
+En campagne entière (quatre campagnes avant, quatre après, donc des chiffres à prendre avec prudence) :
+
+| Mission | Avant (étape 74) | Après |
+|---|---|---|
+| Sauvetage | 12 sur 29 | 12 sur 29 |
+| Sabotage | 13 sur 23 | 14 sur 18 |
+
+- **Le sauvetage n'a pas progressé en campagne.** Les échecs n'y viennent presque plus du temps (2 sur 17) mais d'escouades entièrement perdues (13 sur 17), surtout après le jour 40, quand le robot n'envoie plus que 3 ou 4 soldats peu expérimentés.
+- **À décider plus tard** : le robot n'a gagné aucune de ces huit campagnes. Une mauvaise série se rattrape difficilement, comme dans XCOM ; il faut des parties jouées par un humain avant d'adoucir davantage.
+
+- Réglages : `MissionTypeRules` (tours) et `SabotageObjective` (solidité), dans le code.
+- Essai rapide : scène `CombatTest`, objet qui porte `MissionMapBuilder`, « Off Campaign Mission » sur **Sabotage** ou **Sauvetage**.

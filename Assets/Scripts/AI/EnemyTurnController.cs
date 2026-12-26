@@ -1281,7 +1281,7 @@ namespace DoorToHeaven.AI
                 int health = soldier.TryGetComponent(out Health soldierHealth) ? soldierHealth.Current : 0;
                 // Zat'nik'tel (étape 38) : un soldat assommé est achevé en priorité (un tir réussi le met à terre).
                 bool finishable = combatant.Weapon.StunsTarget && UnitStun.IsStunned(soldier);
-                targetOptions.Add(new TargetOption(predictions[i].HitChance, health, UnitArmor.GetCurrent(soldier), finishable));
+                targetOptions.Add(new TargetOption(predictions[i].HitChance, health, UnitArmor.GetCurrent(soldier), finishable, soldier.IsWantedAlive));
             }
 
             int choice = EnemyDecisionMaker.ChooseTarget(targetOptions);

@@ -1149,6 +1149,14 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `CampaignResearch.CountHelpers` compte les soldats disponibles de certaines classes ; `GetHelpPercent` donne le bonus d'une salle (une version pour les recherches, une dans `CampaignDiscovery` pour les super-ordinateurs).
 - Classes réglées dans `CampaignSettings` (`addressHelperClasses`, `trainerClass`) ; le pourcentage et le maximum sont ceux du laboratoire.
 
+### Étape 76 : sauvetages et sabotages plus jouables
+
+- `Unit.IsWantedAlive` : vrai pour un prisonnier, même libéré. `EnemyDecisionMaker.ChooseTarget` place ces cibles après toutes les autres.
+- `SabotageObjective` écoute `GrenadeThrower.Exploded` : toute explosion lancée par un personnage retire ses dégâts à `Toughness` ; à zéro, `BlowUp` fait la même chose que la charge. Une explosion sans auteur (planeur) est ignorée.
+- Dégâts reçus gardés dans `ObjectiveSnapshot.blastDamage` (sauvegarde du combat).
+- `GrenadeHud.AppendGenerator` ajoute la ligne du générateur dans l'aperçu de la grenade.
+- Limite de tours : constantes de `MissionTypeRules`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

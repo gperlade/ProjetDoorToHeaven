@@ -205,6 +205,8 @@ namespace DoorToHeaven.Campaign
         public int chargeTurn;
         public bool destroyed;
         public bool removed;
+        /// <summary>Dégâts d'explosion reçus par le générateur à saboter (étape 76).</summary>
+        public int blastDamage;
 
         /// <summary>Générateur à défendre.</summary>
         public int health;

@@ -7,13 +7,17 @@ namespace DoorToHeaven.AI
     /// <summary>Une cible possible pour un garde, réduite à ce qui compte pour la décision.</summary>
     public readonly struct TargetOption
     {
-        public TargetOption(int hitChance, int currentHealth, int currentArmor = 0, bool canBeFinished = false)
+        public TargetOption(int hitChance, int currentHealth, int currentArmor = 0, bool canBeFinished = false, bool isWantedAlive = false)
         {
+            IsWantedAlive = isWantedAlive;
             HitChance = hitChance;
             CurrentHealth = currentHealth;
             CurrentArmor = currentArmor;
             CanBeFinished = canBeFinished;
         }
+
+        /// <summary>Vrai pour un prisonnier libéré, que l'ennemi veut reprendre vivant : visé seulement s'il n'y a personne d'autre (étape 76).</summary>
+        public bool IsWantedAlive { get; }
 
         /// <summary>Vrai si un tir réussi neutraliserait la cible (zat'nik'tel sur un soldat assommé, étape 38).</summary>
         public bool CanBeFinished { get; }
@@ -391,7 +395,7 @@ namespace DoorToHeaven.AI
         }
 
         /// <summary>
-        /// Choisit la cible : d'abord une cible qu'un tir réussi neutraliserait (zat'nik'tel, étape 38) ; puis la meilleure
+        /// Choisit la cible : un prisonnier libéré en dernier (étape 76) ; d'abord une cible qu'un tir réussi neutraliserait (zat'nik'tel, étape 38) ; puis la meilleure
         /// chance de toucher ; à égalité, celle qui a le moins d'armure, puis le moins de points de vie ;
         /// à égalité parfaite, la première de la liste. Retourne l'indice, ou -1 si la liste est vide.
         /// </summary>
@@ -410,6 +414,10 @@ namespace DoorToHeaven.AI
 
         private static bool IsBetterTarget(TargetOption candidate, TargetOption current)
         {
+            if (candidate.IsWantedAlive != current.IsWantedAlive)
+            {
+                return !candidate.IsWantedAlive;
+            }
             if (candidate.CanBeFinished != current.CanBeFinished)
             {
                 return candidate.CanBeFinished;

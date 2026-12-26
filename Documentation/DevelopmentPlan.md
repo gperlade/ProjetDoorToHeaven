@@ -153,6 +153,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 73 | Feuillages qui s'effacent devant les soldats, les ennemis repérés et la case sous la souris | Fait, à valider |
 | 74 | Pistes : des indices trouvés en mission mènent à des adresses qui se suivent, avec une récompense au bout | Fait, à valider |
 | 75 | Chacun son poste : Scientifiques et Archéologues aux super-ordinateurs, Jaffas à l'entraînement | Fait, à valider |
+| 76 | Sauvetages et sabotages plus jouables : 3 tours de plus, prisonnier épargné, générateur destructible à la grenade | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -287,3 +288,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Feuillages, étape 73 : les arbres qui cachent un soldat, un ennemi repéré ou la case sous la souris s'effacent, il reste le tronc et l'ombre ; 661 tests automatiques et 75 tests en mode Play |
 | 2026-12-26 | Pistes, étape 74 : une mission réussie peut donner un indice, qui ouvre une suite de 2 ou 3 adresses et une grosse récompense ; six pistes, un fichier chacune ; 667 tests automatiques et 76 tests en mode Play |
 | 2026-12-26 | Chacun son poste, étape 75 : les Scientifiques et les Archéologues disponibles accélèrent les super-ordinateurs, les Jaffas l'entraînement (+10 % chacun) ; 669 tests automatiques et 76 tests en mode Play |
+| 2026-12-26 | Sauvetages et sabotages, étape 76 : 3 tours de plus, l'ennemi ne vise un prisonnier libéré que faute d'autre cible, le générateur saute aussi avec deux grenades ; 670 tests automatiques et 77 tests en mode Play |

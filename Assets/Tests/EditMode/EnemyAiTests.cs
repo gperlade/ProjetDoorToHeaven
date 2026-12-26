@@ -73,6 +73,19 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
+        public void ChooseTarget_SparesTheFreedPrisoner_UnlessAlone()
+        {
+            var options = new List<TargetOption>
+            {
+                new TargetOption(95, 1, isWantedAlive: true),
+                new TargetOption(20, 6, 3)
+            };
+            Assert.AreEqual(1, EnemyDecisionMaker.ChooseTarget(options), "l'ennemi veut le reprendre vivant");
+            options.RemoveAt(1);
+            Assert.AreEqual(0, EnemyDecisionMaker.ChooseTarget(options), "seul en vue, il est visé");
+        }
+
+        [Test]
         public void ChooseTarget_WithoutTarget_ReturnsMinusOne()
         {
             Assert.AreEqual(-1, EnemyDecisionMaker.ChooseTarget(new List<TargetOption>()));

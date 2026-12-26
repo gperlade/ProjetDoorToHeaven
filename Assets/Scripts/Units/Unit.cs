@@ -56,6 +56,9 @@ namespace DoorToHeaven.Units
         /// </summary>
         public bool IsCaptive { get; private set; }
 
+        /// <summary>Prisonnier de cette mission, libéré ou non : l'ennemi veut le reprendre vivant et vise d'abord les autres (étape 76).</summary>
+        public bool IsWantedAlive { get; private set; }
+
         /// <summary>Vrai une fois rentré par la porte des étoiles (étape 40d) : hors de la carte, mais vivant.</summary>
         public bool IsEvacuated { get; private set; }
 
@@ -285,6 +288,7 @@ namespace DoorToHeaven.Units
                 return;
             }
             IsCaptive = captive;
+            IsWantedAlive |= captive; // il le reste une fois libéré ; au chargement, la mission le remet d'abord dans sa cage
             CaptivityChanged?.Invoke(this);
         }
 

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Text;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
+using DoorToHeaven.Objectives;
 using DoorToHeaven.Units;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -35,6 +36,8 @@ namespace DoorToHeaven.UI
         [SerializeField] private Text grenadeButtonText;
 
         private readonly StringBuilder builder = new StringBuilder();
+        private SabotageObjective generator;
+        private bool generatorSearched;
         private int shownGrenades = -1;
         private bool shownChoosing;
 
@@ -202,6 +205,7 @@ namespace DoorToHeaven.UI
                 {
                     builder.Append("\nRochers détruits : ").Append(covers);
                 }
+                AppendGenerator(data);
             }
 
             if (data.StunsVictims)
@@ -213,6 +217,24 @@ namespace DoorToHeaven.UI
                 builder.Append("\nDégâts : ").Append(data.Damage).Append("   ·   Coût : 1 point d'action.");
             }
             return builder.ToString();
+        }
+
+        /// <summary>Mission de sabotage (étape 76) : ce que la grenade ferait au générateur, avec le danger de son explosion.</summary>
+        private void AppendGenerator(GrenadeData data)
+        {
+            if (!generatorSearched)
+            {
+                generatorSearched = true;
+                generator = FindAnyObjectByType<SabotageObjective>();
+            }
+            if (generator == null || data.StunsVictims || !generator.IsInBlast(grenade.TargetCell, data.BlastRadius))
+            {
+                return;
+            }
+            int left = Mathf.Max(0, generator.Toughness - data.Damage);
+            builder.Append("\n<color=").Append(WarningColor).Append('>').Append(left > 0
+                ? $"Générateur abîmé : solidité {left} / {SabotageObjective.MaxToughness}"
+                : $"Générateur DÉTRUIT : {SabotageObjective.BlastDamage} dégâts à {SabotageObjective.BlastRadius} cases autour").Append("</color>");
         }
 
         private static void SetText(Text label, string value)

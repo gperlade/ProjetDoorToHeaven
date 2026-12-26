@@ -31,6 +31,9 @@ namespace DoorToHeaven.UI
 
         private BaseRoomView shown;
 
+        /// <summary>Vrai si la fiche d'une salle est affichée.</summary>
+        public bool IsOpen => panel != null && panel.activeSelf;
+
         /// <summary>Réglages appliqués par les outils d'éditeur : fenêtre de recherche et d'entraînement.</summary>
         public void ConfigureTechnology(TechnologyHud technologyHud, WorkshopHud workshopHud, Button open)
         {

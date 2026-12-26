@@ -37,6 +37,8 @@ namespace DoorToHeaven.UI
         private static CampaignState State => CampaignSession.Current;
 
         /// <summary>Vrai si aucune fenêtre n'est ouverte : les conseils généraux attendent ce moment.</summary>
+        private AgendaHud agenda; // créée au lancement par BaseScreenView (étape 95)
+
         private bool IsAtRest => !gate.IsOpen && !squad.IsOpen && !personnel.IsOpen && !sheet.IsOpen && !technology.IsOpen && !workshop.IsOpen
             && !trade.IsOpen && !expedition.IsOpen && !story.IsOpen && !IsAllianceOpen && !IsBuilding;
 
@@ -88,6 +90,8 @@ namespace DoorToHeaven.UI
             Watch("base.promotion", () => IsAtRest && HasSoldier(soldier => soldier.IsInService && CampaignProgression.GetPendingChoices(soldier) > 0));
             Watch("base.invasion", () => IsAtRest && settings.StoryRules != null
                 && CampaignStory.GetSegments(State, settings.StoryRules) * 2 >= settings.StoryRules.SegmentCount);
+            Watch("base.agenda", () => IsAtRest && State.missionsWon + State.missionsLost > 0 && (agenda != null || TryGetComponent(out agenda)) && agenda.IsShown
+                && agenda.Items.Count > 0);
             Watch("base.save", () => IsAtRest && !State.ironman && State.missionsWon + State.missionsLost > 0);
         }
 

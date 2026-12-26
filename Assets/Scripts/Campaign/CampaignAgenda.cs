@@ -1,0 +1,205 @@
+using System.Collections.Generic;
+using DoorToHeaven.BaseManagement;
+
+namespace DoorToHeaven.Campaign
+{
+    /// <summary>Fenêtre de la base où se règle une ligne de la liste « À FAIRE ».</summary>
+    public enum AgendaTarget
+    {
+        Gate,
+        Personnel,
+        Laboratory,
+        Training,
+        Workshop,
+        Expedition
+    }
+
+    /// <summary>Une ligne de la liste « À FAIRE ».</summary>
+    public readonly struct AgendaItem
+    {
+        public AgendaTarget Target { get; }
+        public string Text { get; }
+        /// <summary>Une occasion va passer : la ligne est en rouge.</summary>
+        public bool IsUrgent { get; }
+        /// <summary>Adresse à choisir dans la fenêtre de la porte (vide : aucune en particulier).</summary>
+        public string Designation { get; }
+
+        public AgendaItem(AgendaTarget target, string text, bool urgent = false, string designation = "")
+        {
+            Target = target;
+            Text = text;
+            IsUrgent = urgent;
+            Designation = designation ?? string.Empty;
+        }
+    }
+
+    /// <summary>
+    /// Liste « À FAIRE » de la base (étape 95), logique pure testée : ce qui attend une décision du joueur et peut être fait tout de suite. Une
+    /// salle à l'arrêt n'y figure que si elle a vraiment quelque chose à faire ; une adresse, que si elle va bientôt disparaître.
+    /// </summary>
+    public static class CampaignAgenda
+    {
+        /// <summary>Une adresse provisoire devient urgente quand il lui reste ce temps ou moins.</summary>
+        public const int UrgentHours = 3 * BaseConstruction.HoursPerDay;
+
+        /// <summary>Soldats en état de partir en dessous desquels il faut recruter ou attendre.</summary>
+        public const int MinReadySoldiers = 4;
+
+        /// <summary>Remplit result (vidée d'abord), le plus pressé en premier.</summary>
+        public static void Collect(CampaignState state, CampaignSettings settings, List<AgendaItem> result)
+        {
+            result.Clear();
+            if (state?.facility == null || settings == null || state.IsCampaignOver || CampaignBaseAttack.IsUnderAttack(state))
+            {
+                return; // base attaquée : il n'y a qu'une chose à faire, et l'écran le dit déjà
+            }
+            AddDeadlines(state, result);
+            AddSoldiers(state, settings, result);
+            AddRooms(state, settings, result);
+        }
+
+        /// <summary>Adresses provisoires qui vont disparaître : prisonnier, appel à l'aide, opération ennemie, vaisseau, Réplicateurs.</summary>
+        private static void AddDeadlines(CampaignState state, List<AgendaItem> result)
+        {
+            if (state.captives != null)
+            {
+                foreach (CapturedSoldier captive in state.captives)
+                {
+                    AddDeadline("Soldat prisonnier", captive.address, captive.hoursLeft, result);
+                }
+            }
+            if (CampaignDistress.IsActive(state))
+            {
+                AddDeadline("Appel à l'aide", state.distress.address, state.distress.hoursLeft, result);
+            }
+            if (state.operation != null && state.operation.IsPrepared)
+            {
+                AddDeadline("Opération ennemie", state.operation.address, state.operation.hoursLeft, result);
+            }
+            if (CampaignShips.IsActive(state))
+            {
+                AddDeadline("Ha'tak à aborder", state.ship.address, state.ship.hoursLeft, result);
+            }
+            if (CampaignReplicators.IsActive(state))
+            {
+                AddDeadline("Réplicateurs", state.replicators.address, state.replicators.hoursLeft, result);
+            }
+        }
+
+        private static void AddDeadline(string title, DiscoveredAddress address, int hoursLeft, List<AgendaItem> result)
+        {
+            if (address != null && !string.IsNullOrEmpty(address.designation) && hoursLeft > 0 && hoursLeft <= UrgentHours)
+            {
+                result.Add(new AgendaItem(AgendaTarget.Gate, $"{title} : encore {CampaignMedical.FormatDuration(hoursLeft)}", true, address.designation));
+            }
+        }
+
+        private static void AddSoldiers(CampaignState state, CampaignSettings settings, List<AgendaItem> result)
+        {
+            int promotions = 0, ready = 0, carriers = 0;
+            StoryRules story = settings.StoryRules;
+            foreach (SoldierRecord soldier in state.soldiers)
+            {
+                if (!soldier.IsInService)
+                {
+                    continue;
+                }
+                promotions += CampaignProgression.GetPendingChoices(soldier) > 0 ? 1 : 0;
+                ready += soldier.status == SoldierStatus.Active ? 1 : 0;
+                carriers += CanAwaken(state, soldier, story?.Ancients) ? 1 : 0;
+            }
+            if (promotions > 0)
+            {
+                result.Add(new AgendaItem(AgendaTarget.Personnel, promotions == 1 ? "1 promotion à choisir" : $"{promotions} promotions à choisir"));
+            }
+            if (ready < MinReadySoldiers && CanRecruit(state, settings))
+            {
+                result.Add(new AgendaItem(AgendaTarget.Personnel, ready == 0 ? "Aucun soldat prêt : recruter"
+                    : ready == 1 ? "1 seul soldat prêt : recruter" : $"{ready} soldats prêts : recruter"));
+            }
+            if (carriers > 0)
+            {
+                result.Add(new AgendaItem(AgendaTarget.Personnel, carriers == 1 ? "1 porteur du gène à éveiller" : $"{carriers} porteurs du gène à éveiller"));
+            }
+        }
+
+        /// <summary>Vrai si un candidat peut être engagé tout de suite : un lit libre et de quoi le payer.</summary>
+        private static bool CanRecruit(CampaignState state, CampaignSettings settings)
+        {
+            var disabled = new List<BaseRoomRecord>();
+            BaseRules.GetDisabledRooms(state.facility.rooms, settings.FindRoom, disabled);
+            int beds = BaseRules.GetActiveCapacity(state.facility.rooms, RoomType.Barracks, settings.FindRoom, disabled);
+            for (int i = 0; i < state.candidates.Count; i++)
+            {
+                if (CampaignRecruitment.CheckRecruit(state, i, settings.RecruitmentRules, beds) == RecruitCheck.Ok)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool CanAwaken(CampaignState state, SoldierRecord soldier, AncientRules rules)
+        {
+            if (rules == null || rules.Powers.Count == 0)
+            {
+                return false;
+            }
+            return CampaignAncients.Check(state, soldier, rules.Powers[0].name, rules) == AwakeningCheck.Ok;
+        }
+
+        private static void AddRooms(CampaignState state, CampaignSettings settings, List<AgendaItem> result)
+        {
+            TechnologyRules technology = settings.TechnologyRules;
+            if (IsIdle(state, ResearchBranch.Laboratory, technology))
+            {
+                result.Add(new AgendaItem(AgendaTarget.Laboratory, "Laboratoire sans recherche"));
+            }
+            if (IsIdle(state, ResearchBranch.Training, technology))
+            {
+                result.Add(new AgendaItem(AgendaTarget.Training, "Aucun programme d'entraînement"));
+            }
+            if ((state.production == null || state.production.Count == 0) && CanProduce(state, technology))
+            {
+                result.Add(new AgendaItem(AgendaTarget.Workshop, "Atelier à l'arrêt"));
+            }
+            if (CampaignExpedition.IsOpen(state) && !CampaignExpedition.IsActive(state) && state.expedition.offers != null && state.expedition.offers.Count > 0)
+            {
+                result.Add(new AgendaItem(AgendaTarget.Expedition, "Aucune expédition en cours"));
+            }
+        }
+
+        /// <summary>Vrai si aucun projet n'avance dans cette branche, alors qu'on pourrait en lancer un tout de suite.</summary>
+        private static bool IsIdle(CampaignState state, ResearchBranch branch, TechnologyRules rules)
+        {
+            if (rules == null || CampaignResearch.GetActive(state, branch, rules) != null)
+            {
+                return false;
+            }
+            foreach (ResearchData project in rules.Projects)
+            {
+                if (project != null && project.Branch == branch && CampaignResearch.Check(state, project, rules) == ResearchCheck.Ok)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool CanProduce(CampaignState state, TechnologyRules rules)
+        {
+            if (rules == null)
+            {
+                return false;
+            }
+            foreach (WorkshopRecipe recipe in rules.Recipes)
+            {
+                if (recipe != null && CampaignWorkshop.Check(state, recipe, rules) == ProductionCheck.Ok)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+}

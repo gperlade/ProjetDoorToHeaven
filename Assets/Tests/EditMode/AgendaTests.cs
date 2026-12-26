@@ -1,0 +1,111 @@
+using System.Collections.Generic;
+using System.Linq;
+using DoorToHeaven.BaseManagement;
+using DoorToHeaven.Campaign;
+using NUnit.Framework;
+using UnityEditor;
+
+namespace DoorToHeaven.Tests
+{
+    /// <summary>Liste « À FAIRE » de la base (étape 95) : ce qui y entre, ce qui en sort, l'ordre.</summary>
+    public sealed class AgendaTests
+    {
+        private const int Day = BaseConstruction.HoursPerDay;
+        private readonly List<AgendaItem> items = new List<AgendaItem>();
+        private CampaignSettings settings;
+        private CampaignState state;
+
+        [SetUp]
+        public void SetUp()
+        {
+            settings = AssetDatabase.LoadAssetAtPath<CampaignSettings>("Assets/Data/Campaign/CampaignSettings.asset");
+            state = CampaignRules.CreateNew(settings);
+            CampaignStory.EnsureStory(state, settings.StoryRules);
+            CampaignRecruitment.EnsureCandidates(state, settings.RecruitmentRules);
+            state.budget = 1000000;
+            // Une base calme : assez d'énergie, une caserne, aucune salle à occuper.
+            state.facility.rooms.RemoveAll(room => room.type == RoomType.Laboratory || room.type == RoomType.TrainingCenter || room.type == RoomType.Workshop);
+        }
+
+        private bool Has(AgendaTarget target)
+        {
+            CampaignAgenda.Collect(state, settings, items);
+            return items.Any(item => item.Target == target);
+        }
+
+        private void AddRoom(RoomType type)
+        {
+            state.facility.rooms.Add(new BaseRoomRecord(RoomType.Generator, 3, 8, 8));
+            state.facility.rooms.Add(new BaseRoomRecord(type, 3, 4, 4));
+        }
+
+        [TestCase(RoomType.Laboratory, ResearchBranch.Laboratory, AgendaTarget.Laboratory)]
+        [TestCase(RoomType.TrainingCenter, ResearchBranch.Training, AgendaTarget.Training)]
+        public void AnIdleRoom_IsListed_UntilAProjectStarts(RoomType room, ResearchBranch branch, AgendaTarget target)
+        {
+            Assert.IsFalse(Has(target), "pas de salle");
+            AddRoom(room);
+            state.soldiers[0].rank = 1; // les programmes d'entraînement demandent un soldat gradé
+            Assert.IsTrue(Has(target), "salle à l'arrêt");
+            ResearchData project = settings.TechnologyRules.Projects.First(data => data.Branch == branch
+                && CampaignResearch.Check(state, data, settings.TechnologyRules) == ResearchCheck.Ok);
+            Assert.AreEqual(ResearchCheck.Ok, CampaignResearch.TryStart(state, project, settings.TechnologyRules));
+            Assert.IsFalse(Has(target), "projet en cours");
+        }
+
+        [Test]
+        public void ARoom_WithNothingAffordable_IsNotListed()
+        {
+            AddRoom(RoomType.Laboratory);
+            state.budget = 0;
+            Assert.IsFalse(Has(AgendaTarget.Laboratory));
+        }
+
+        [Test]
+        public void Personnel_ListsPromotions_AndTooFewReadySoldiers()
+        {
+            CampaignAgenda.Collect(state, settings, items);
+            Assert.IsFalse(items.Any(item => item.Text.Contains("promotion")));
+            state.soldiers[0].rank = 1;
+            state.soldiers[0].skills.Clear();
+            CampaignAgenda.Collect(state, settings, items);
+            Assert.AreEqual(1, items.Count(item => item.Text == "1 promotion à choisir"));
+
+            state.soldiers[0].rank = 0;
+            state.soldiers.RemoveRange(2, state.soldiers.Count - 2);
+            CampaignAgenda.Collect(state, settings, items);
+            Assert.IsTrue(items.Any(item => item.Text == "2 soldats prêts : recruter"));
+            state.budget = 0;
+            CampaignAgenda.Collect(state, settings, items);
+            Assert.IsFalse(items.Any(item => item.Text.Contains("recruter")), "impossible de payer une recrue : la ligne n'aiderait pas");
+        }
+
+        [Test]
+        public void AnAddressAboutToVanish_ComesFirst_AndGivesItsDesignation()
+        {
+            state.soldiers[0].rank = 1;
+            state.soldiers[0].skills.Clear();
+            state.captives.Add(new CapturedSoldier { soldierId = 99, hoursLeft = 5 * Day, address = new DiscoveredAddress { designation = "P4X-111" } });
+            CampaignAgenda.Collect(state, settings, items);
+            Assert.IsFalse(items.Any(item => item.IsUrgent), "encore cinq jours : rien ne presse");
+            state.captives[0].hoursLeft = 2 * Day;
+            CampaignAgenda.Collect(state, settings, items);
+            Assert.IsTrue(items[0].IsUrgent);
+            Assert.AreEqual(AgendaTarget.Gate, items[0].Target);
+            Assert.AreEqual("P4X-111", items[0].Designation);
+            StringAssert.StartsWith("Soldat prisonnier : encore 2 j", items[0].Text);
+        }
+
+        [Test]
+        public void ABaseUnderAttack_OrAFinishedCampaign_HasAnEmptyList()
+        {
+            AddRoom(RoomType.Laboratory);
+            Assert.IsTrue(Has(AgendaTarget.Laboratory));
+            state.baseAttack.underAttack = true;
+            CampaignAgenda.Collect(state, settings, items);
+            Assert.IsEmpty(items);
+            CampaignAgenda.Collect(null, settings, items);
+            Assert.IsEmpty(items);
+        }
+    }
+}

@@ -2234,3 +2234,12 @@ Comme les tourelles de XCOM 2 : une machine fixée au sol garde les abords du si
 - **Aspect provisoire**, fait par le code : socle doré, deux tubes, cristal rouge.
 
 **Réglages** : `CampaignSettings`, « Canons de défense goa'uld (étape 94) » : `Cannon Chance` (35 ; 0 : jamais). Fiche : `Assets/Data/Enemies/EnemyType_Canon`, arme `Weapon_DefenseCannon`.
+
+## Liste « À FAIRE » de la base (étape 95, mise en place le 2026-12-26 ; à valider)
+
+La base a maintenant beaucoup de fenêtres. À droite de l'écran, une liste rappelle **ce qui attend une décision et peut être fait tout de suite** ; un clic ouvre la bonne fenêtre.
+
+- **En rouge, d'abord** : une adresse provisoire qui disparaît dans **trois jours ou moins** (soldat prisonnier, appel à l'aide, opération ennemie, ha'tak, Réplicateurs). Le clic ouvre la porte, déjà réglée sur cette adresse.
+- **Ensuite** : promotions à choisir, moins de quatre soldats prêts (si une recrue peut être payée et logée), porteurs du gène à éveiller, laboratoire sans recherche, aucun programme d'entraînement, atelier à l'arrêt, aucune expédition en cours.
+- Une salle à l'arrêt n'est signalée que si elle a **vraiment** quelque chose à faire : assez d'argent, de matériaux et de grade.
+- Huit lignes au plus. La liste laisse sa place à la fiche d'une salle sélectionnée, et se cache quand la base est attaquée.

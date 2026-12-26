@@ -1359,6 +1359,12 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **Essai hors campagne** : `Off Campaign Cannons` de `MissionMapBuilder`.
 - **Tests** : `CannonTests` (EditMode), `CannonPlayModeTests` (mode Play).
 
+### Étape 95 : liste « À FAIRE » de la base
+
+- **`Campaign/CampaignAgenda`** (logique pure) : `Collect` remplit une liste d'`AgendaItem` (texte, fenêtre `AgendaTarget`, urgence, adresse). Il réutilise les vérifications de chaque système (`CampaignResearch.Check`, `CampaignWorkshop.Check`, `CampaignRecruitment.CheckRecruit`, `CampaignAncients.Check`…) : une ligne affichée est toujours réalisable.
+- **`UI/AgendaHud`** : créé au lancement par `BaseScreenView` (pas de scène à reconstruire), rafraîchi avec le reste de l'écran. Il ne connaît pas les fenêtres : `BaseScreenView.OpenAgendaItem` ouvre la bonne. Pour ajouter une ligne : une méthode dans `CampaignAgenda`, et au besoin une valeur d'`AgendaTarget`.
+- **Tests** : `AgendaTests` (EditMode), `AgendaPlayModeTests` (mode Play).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

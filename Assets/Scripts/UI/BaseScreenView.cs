@@ -46,6 +46,7 @@ namespace DoorToHeaven.UI
         private Text launchLabel;
         private string launchText = string.Empty;
         private bool shownUnsavedChanges;
+        private AgendaHud agenda;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(CampaignSettings campaignSettings, Text date, Text budget, Text baseStats, Text report, Text squad, Text save,
@@ -217,7 +218,34 @@ namespace DoorToHeaven.UI
             launchLabel = launchButton != null ? launchButton.GetComponentInChildren<Text>(true) : null;
             launchText = launchLabel != null ? launchLabel.text : string.Empty;
             AllianceHud.Create(settings, clock, expedition != null ? expedition.OpenButton : null); // étape 83
+            agenda = AgendaHud.Create(settings, expedition != null ? expedition.OpenButton : null, OpenAgendaItem); // étape 95
             Refresh();
+        }
+
+        /// <summary>Clic sur une ligne de la liste « À FAIRE » : ouvre la fenêtre où elle se règle.</summary>
+        private void OpenAgendaItem(AgendaItem item)
+        {
+            switch (item.Target)
+            {
+                case AgendaTarget.Gate:
+                    gate?.Open(item.Designation);
+                    break;
+                case AgendaTarget.Personnel:
+                    personnel?.Open();
+                    break;
+                case AgendaTarget.Laboratory:
+                    technology?.Open(ResearchBranch.Laboratory);
+                    break;
+                case AgendaTarget.Training:
+                    technology?.Open(ResearchBranch.Training);
+                    break;
+                case AgendaTarget.Workshop:
+                    workshop?.Open();
+                    break;
+                case AgendaTarget.Expedition:
+                    expedition?.Open();
+                    break;
+            }
         }
 
         private void Update()
@@ -267,6 +295,7 @@ namespace DoorToHeaven.UI
                 launchButton.interactable = anyAvailable && (gateOperational || underAttack);
             }
             SetText(launchLabel, underAttack ? "DÉFENDRE LA BASE" : launchText);
+            agenda?.Refresh(state);
         }
 
         /// <summary>Ligne d'état de la sauvegarde, en bas à gauche (étape 36).</summary>

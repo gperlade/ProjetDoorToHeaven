@@ -50,9 +50,15 @@ namespace DoorToHeaven.Campaign
         /// <summary>De quoi donner ce que le prisonnier apporte (recrues, adresses…), comme pour une décision.</summary>
         public DecisionRules Rewards = new DecisionRules();
 
-        /// <summary>Interrogatoire de ce type ; le premier de la liste pour un type inconnu ; null si la liste est vide.</summary>
+        /// <summary>
+        /// Interrogatoire de ce type ; le premier de la liste pour un type inconnu ; null si la liste est vide. Un infiltré (étape 112) est un Goa'uld.
+        /// </summary>
         public InterrogationProfile Find(string typeKey)
         {
+            if (typeKey == Objectives.InfiltrationRules.Key)
+            {
+                typeKey = "goauld";
+            }
             foreach (InterrogationProfile profile in Profiles)
             {
                 if (profile != null && profile.typeKey == typeKey)

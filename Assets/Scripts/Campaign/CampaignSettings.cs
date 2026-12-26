@@ -561,6 +561,12 @@ namespace DoorToHeaven.Campaign
 
         public int LookoutChance => lookoutChance;
 
+        [Header("Infiltrés (étape 112) : un Goa'uld caché parmi les villageois à évacuer")]
+        [Tooltip("Chances sur 100 qu'un villageois soit un Goa'uld, à partir du niveau de menace 3 (parfois deux à partir du niveau 6). 0 : jamais.")]
+        [SerializeField, Range(0, 100)] private int infiltratorChance = 65;
+
+        public int InfiltratorChance => infiltratorChance;
+
         [Header("Gène des Anciens (étape 91) : quelques soldats ont un pouvoir à éveiller")]
         [Tooltip("Pouvoirs proposés à un porteur (Assets/Data/Skills/Skill_Ancient…). Vide : personne ne porte le gène.")]
         [SerializeField] private SkillData[] ancientPowers = Array.Empty<SkillData>();

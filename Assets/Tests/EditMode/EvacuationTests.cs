@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using DoorToHeaven.AI;
 using DoorToHeaven.Campaign;
 using DoorToHeaven.Combat;
+using DoorToHeaven.Grid;
 using DoorToHeaven.Maps;
 using DoorToHeaven.Objectives;
+using DoorToHeaven.Units;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -110,6 +112,48 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual(60 + rules.SavedConfidence + EvacuationRules.NearlyAllConfidence, state.confidence);
             Assert.IsFalse(CampaignDistress.IsActive(state));
             StringAssert.Contains("Villageois sauvés : 10 sur 12", CampaignDistress.FormatReport(report));
+        }
+
+        [Test]
+        public void Infiltrators_HideInTheVillage_FromTheThirdThreatLevel()
+        {
+            int one = 0, two = 0;
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var plan = new MissionPlan { seed = seed, type = MissionType.Evacuation, threatLevel = 2 };
+                Assert.AreEqual(0, InfiltrationRules.Draw(plan, 100), "trop tôt");
+                plan.threatLevel = 5;
+                Assert.AreEqual(1, InfiltrationRules.Draw(plan, 100), "un seul avant le niveau 6");
+                Assert.AreEqual(0, InfiltrationRules.Draw(plan, 0));
+                one += InfiltrationRules.Draw(plan, 65);
+                plan.threatLevel = 8;
+                two += InfiltrationRules.Draw(plan, 100) == 2 ? 1 : 0;
+                plan.type = MissionType.Defense;
+                Assert.AreEqual(0, InfiltrationRules.Draw(plan, 100));
+
+                List<int> chosen = InfiltrationRules.Choose(EvacuationRules.VillagerCount, 2, seed);
+                Assert.AreEqual(2, chosen.Count);
+                Assert.Less(chosen[0], chosen[1], "deux habitants différents, dans l'ordre");
+                Assert.GreaterOrEqual(chosen[0], EvacuationRules.FleeingCount, "jamais un de ceux qui ont fui");
+                CollectionAssert.AreEqual(chosen, InfiltrationRules.Choose(EvacuationRules.VillagerCount, 2, seed), "une partie rechargée retrouve les mêmes");
+            }
+            Assert.That(one, Is.InRange(105, 155), "65 % de 200");
+            Assert.That(two, Is.InRange(75, 125), "une fois sur deux");
+            Assert.AreEqual(1, InfiltrationRules.Choose(3, 1, 5).Count, "même s'il ne reste que trois habitants");
+            Assert.IsTrue(InfiltrationRules.CanSense(new GridPosition(4, 4), new GridPosition(8, 8)));
+            Assert.IsFalse(InfiltrationRules.CanSense(new GridPosition(4, 4), new GridPosition(4, 11)));
+        }
+
+        [Test]
+        public void TheInfiltrator_FightsAtContact_AndHisWoundsClose()
+        {
+            var forces = AssetDatabase.LoadAssetAtPath<EnemyForceData>("Assets/Data/Enemies/EnemyForces.asset");
+            EnemyTypeData type = forces.FindSpecial(InfiltrationRules.Key);
+            Assert.IsNotNull(type);
+            Assert.IsTrue(type.IsMeleeOnly && type.HasMelee);
+            Assert.Greater(type.Regeneration, 0);
+            StringAssert.Contains("récupère 2 points de vie", UnitEnemyType.FormatTraits(type));
+            Assert.AreEqual("goauld", new InterrogationRules().Find(InfiltrationRules.Key).typeKey, "capturé, il s'interroge comme un Goa'uld");
         }
 
         [Test]

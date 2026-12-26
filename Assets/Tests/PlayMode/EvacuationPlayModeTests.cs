@@ -7,7 +7,10 @@ using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Maps;
 using DoorToHeaven.Objectives;
+using DoorToHeaven.Skills;
+using DoorToHeaven.UI;
 using DoorToHeaven.Units;
+using DoorToHeaven.Vision;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -134,6 +137,151 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual(8, village.Lost);
             Assert.IsTrue(village.ShouldLeave);
             StringAssert.Contains("se replier", village.Describe());
+        }
+
+        /// <summary>Étape 112 : évacuation avec un infiltré ; les autres ennemis sont retirés, sauf un si la mission doit continuer.</summary>
+        private IEnumerator StartWithInfiltrator(int seed, bool keepsOne = false)
+        {
+            yield return StartMission(MissionType.Evacuation, seed, 3, plan => plan.infiltrators = 1);
+            village = (EvacuationObjective)builder.Objective;
+            Time.timeScale = 20f;
+            Unit kept = keepsOne ? LastEnemy() : null;
+            foreach (Unit enemy in Object.FindObjectsByType<Unit>())
+            {
+                if (enemy.Team == UnitTeam.Enemy && enemy != Liar.Infiltrator && enemy != kept)
+                {
+                    enemy.MarkEliminated();
+                }
+            }
+        }
+
+        private Villager Liar
+        {
+            get
+            {
+                foreach (Villager villager in village.Villagers)
+                {
+                    if (villager.Infiltrator != null)
+                    {
+                        return villager;
+                    }
+                }
+                Assert.Fail("aucun infiltré");
+                return null;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator AnInfiltrator_AttacksTheSoldierWhoComesForHim()
+        {
+            yield return StartMission(MissionType.Evacuation, 6103, 3, plan => plan.infiltrators = 1);
+            village = (EvacuationObjective)builder.Objective;
+            Time.timeScale = 20f;
+            Villager liar = Liar;
+            Unit enemy = liar.Infiltrator;
+            Assert.IsFalse(enemy.IsPlacedOnGrid);
+            Assert.AreEqual(EvacuationRules.VillagerCount, village.Total, "le joueur n'en sait rien");
+            Assert.AreEqual(EvacuationRules.VillagerCount - 1, village.RealTotal);
+            Assert.AreEqual(EvacuationRules.VillagerCount - 1, village.GetFinalSaved(true));
+            StringAssert.DoesNotContain("Goa'uld", village.Describe());
+
+            Unit soldier = SquadUnits()[0];
+            soldier.GetComponent<Health>().SetMaxHealth(60);
+            PlaceNextTo(soldier, liar.Cell);
+            village.ReachFrom(soldier.GridPosition);
+            Assert.AreEqual(VillagerState.Unmasked, liar.State);
+            Assert.IsTrue(enemy.IsPlacedOnGrid);
+            Assert.AreEqual(liar.Cell, enemy.GridPosition);
+            Assert.IsTrue(UnitVisibility.IsVisibleToPlayer(enemy));
+            Assert.IsTrue(Object.FindAnyObjectByType<EnemyAwareness>().IsEnemyAlerted(enemy));
+            Assert.AreEqual(EvacuationRules.VillagerCount - 1, village.Total);
+            Assert.AreEqual(EnemyActionAnnouncer.InfiltratorText, GameObject.Find("EnemyActionPanel").GetComponentInChildren<UnityEngine.UI.Text>().text);
+            yield return null;
+            Assert.AreEqual(liar.Cell, enemy.GridPosition, "pas de déplacement gratuit : il est déjà au contact");
+
+            // Les autres ennemis sont loin : lui seul peut blesser ce soldat au contact. Ses propres blessures se referment.
+            foreach (Unit other in Enemies())
+            {
+                if (other != enemy)
+                {
+                    other.MarkEliminated();
+                }
+            }
+            Health wounds = enemy.GetComponent<Health>();
+            wounds.TakeDamage(3);
+            int before = wounds.Current;
+            int soldierHealth = soldier.GetComponent<Health>().Current;
+            yield return EndTurn();
+            Assert.AreEqual(before + 2, wounds.Current);
+            Assert.Less(soldier.GetComponent<Health>().Current, soldierHealth, "il frappe");
+        }
+
+        [UnityTest]
+        public IEnumerator AJaffa_SensesTheInfiltrator_AndAnExplosionUnmasksHim()
+        {
+            yield return StartWithInfiltrator(6104);
+            Villager liar = Liar;
+            Unit human = SquadUnits().Find(unit => !PassiveRules.TryGetPassive(unit, PassiveKind.Symbiote, out _));
+            Unit jaffa = SquadUnits().Find(unit => PassiveRules.TryGetPassive(unit, PassiveKind.Symbiote, out _));
+            Assert.IsNotNull(jaffa, "un Jaffa dans l'équipe d'essai");
+            var near = new GridPosition(liar.Cell.X + 3, liar.Cell.Z);
+            village.SenseFrom(human, near);
+            Assert.IsFalse(liar.IsSuspected, "un humain ne sent rien");
+            village.SenseFrom(jaffa, new GridPosition(liar.Cell.X + 9, liar.Cell.Z));
+            Assert.IsFalse(liar.IsSuspected, "trop loin");
+            village.SenseFrom(jaffa, near);
+            Assert.IsTrue(liar.IsSuspected);
+            Assert.AreEqual(VillagerState.Waiting, liar.State);
+            Assert.AreEqual(EvacuationRules.VillagerCount - 1, village.Remaining);
+            StringAssert.Contains("Un Goa'uld se cache parmi eux", village.Describe());
+            Assert.AreEqual(0, village.CountInBlast(new[] { liar.Cell }), "l'aperçu d'une grenade ne le défend plus");
+            yield return null;
+            Assert.AreEqual(1, System.Array.FindAll(Object.FindObjectsByType<UnityEngine.UI.Text>(), text => text.text == VillagerLabels.SuspectText).Length);
+
+            var saved = new ObjectiveSnapshot();
+            village.Capture(saved);
+            saved = JsonUtility.FromJson<ObjectiveSnapshot>(JsonUtility.ToJson(saved));
+
+            Unit enemy = liar.Infiltrator;
+            int full = enemy.GetComponent<Health>().Current;
+            Object.FindAnyObjectByType<GrenadeThrower>().Detonate(jaffa, liar.Cell, 3, 0);
+            Assert.AreEqual(VillagerState.Unmasked, liar.State);
+            Assert.IsTrue(enemy.IsPlacedOnGrid);
+            Assert.AreEqual(full - 3, enemy.GetComponent<Health>().Current);
+            Assert.AreEqual(0, village.Lost, "ce n'était pas un villageois");
+
+            // Partie rechargée : le même menteur, déjà repéré.
+            yield return StartWithInfiltrator(6104);
+            Villager again = Liar;
+            Assert.AreEqual(liar.Cell, again.Cell);
+            village.RestoreState(saved, _ => null);
+            Assert.IsTrue(again.IsSuspected);
+            Assert.IsNotNull(again.Infiltrator);
+            // Sauvegarde d'avant l'étape 112 : personne ne ment.
+            saved.infiltrators.Clear();
+            saved.suspects.Clear();
+            village.RestoreState(saved, _ => null);
+            Assert.AreEqual(EvacuationRules.VillagerCount, village.RealTotal);
+        }
+
+        [UnityTest]
+        public IEnumerator WhenOnlyInfiltratorsRemain_TheyShowThemselves()
+        {
+            yield return StartWithInfiltrator(6105, true);
+            Villager liar = Liar;
+            Unit enemy = liar.Infiltrator;
+            for (int i = 0; i < village.Villagers.Count; i++)
+            {
+                if (village.Villagers[i] != liar && village.Villagers[i].State == VillagerState.Waiting)
+                {
+                    village.Take(village.Villagers[i]);
+                }
+            }
+            Assert.AreEqual(VillagerState.Waiting, liar.State);
+            yield return WaitUntil(() => turns.CanEndTurn, "fin de tour impossible");
+            Assert.IsTrue(turns.EndTurn());
+            Assert.AreEqual(VillagerState.Unmasked, liar.State);
+            Assert.IsTrue(enemy.IsPlacedOnGrid);
         }
 
         [UnityTest]

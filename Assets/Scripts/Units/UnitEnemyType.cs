@@ -242,6 +242,10 @@ namespace DoorToHeaven.Units
                 text.Append("Bouclier personnel : arrête ").Append(type.EnergyShield)
                     .Append(" dégâts de tirs et d'explosions (pas les coups au contact)\n");
             }
+            if (type.Regeneration > 0)
+            {
+                text.Append("Symbiote : récupère ").Append(type.Regeneration).Append(" points de vie au début de chaque tour ennemi\n");
+            }
             if (type.ImmuneToEnergy)
             {
                 text.Append("Absorbe les armes à énergie : lances et zat'nik'tels ne lui font rien. Balles, grenades et coups au contact\n");

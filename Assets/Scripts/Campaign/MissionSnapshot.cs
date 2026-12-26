@@ -232,6 +232,9 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Ce que chaque villageois est devenu (étape 105, VillagerState), dans l'ordre de la carte.</summary>
         public List<int> villagers = new List<int>();
+        /// <summary>Numéros des villageois qui sont des Goa'uld (étape 112), et de ceux que l'escouade a repérés.</summary>
+        public List<int> infiltrators = new List<int>();
+        public List<int> suspects = new List<int>();
 
         /// <summary>Générateur à défendre.</summary>
         public int health;

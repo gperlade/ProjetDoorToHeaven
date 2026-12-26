@@ -189,6 +189,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 109 | Fin de mission sans fouille : les derniers ennemis cherchent l'équipe ; échelles ; villageois et grenades | Fait, à valider |
 | 110 | Caméra d'action derrière l'épaule du tireur, réglable dans les options | Fait, à valider |
 | 111 | Bilan complet de fin de campagne : chiffres, distinctions, mémorial | Fait, à valider |
+| 112 | Un Goa'uld parmi les villageois : un infiltré se démasque quand on vient le sauver | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -361,3 +362,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Étape 109 : fin de mission sans fouille, les deux bouts d'une échelle se voient, avertissement avant de tuer des villageois |
 | 2026-12-26 | Étape 110 : caméra d'action (Jamais, Moments forts, Toujours) |
 | 2026-12-26 | Étape 111 : bilan de fin de campagne |
+| 2026-12-26 | Étape 112 : dans une évacuation, un hôte goa'uld peut se cacher parmi les villageois (comme les sans-visage de XCOM 2) |

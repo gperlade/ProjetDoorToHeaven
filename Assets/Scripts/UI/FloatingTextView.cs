@@ -109,6 +109,8 @@ namespace DoorToHeaven.UI
             CacheController.Taken += OnCacheTaken;
             CaptureInteraction.Captured += OnEnemyCaptured;
             EvacuationObjective.VillagerLeft += OnVillagerLeft;
+            EvacuationObjective.InfiltratorSensed += OnInfiltratorSensed;
+            EnemyTurnController.Regenerated += OnRegenerated;
             CannonInteraction.HackAttempted += OnHackAttempted;
             if (shots != null)
             {
@@ -144,6 +146,8 @@ namespace DoorToHeaven.UI
             CacheController.Taken -= OnCacheTaken;
             CaptureInteraction.Captured -= OnEnemyCaptured;
             EvacuationObjective.VillagerLeft -= OnVillagerLeft;
+            EvacuationObjective.InfiltratorSensed -= OnInfiltratorSensed;
+            EnemyTurnController.Regenerated -= OnRegenerated;
             CannonInteraction.HackAttempted -= OnHackAttempted;
             if (shots != null)
             {
@@ -336,6 +340,17 @@ namespace DoorToHeaven.UI
 
         /// <summary>Villageois sauvé ou perdu (étape 105).</summary>
         private void OnVillagerLeft(bool saved, Vector3 position) => Show(saved ? "SAUVÉ" : "PERDU", position, saved ? skillColor : damageColor);
+
+        /// <summary>Un Jaffa ou une balise repère un Goa'uld parmi les villageois (étape 112).</summary>
+        private void OnInfiltratorSensed(Vector3 position) => Show("SYMBIOTE", position, damageColor);
+
+        private void OnRegenerated(Unit enemy, int healed)
+        {
+            if (UnitVisibility.IsVisibleToPlayer(enemy))
+            {
+                Show("+" + healed + " PV", enemy.transform.position, damageColor);
+            }
+        }
 
         /// <summary>« SECOUÉ » : il vient de voir tomber un camarade (étape 66).</summary>
         private void OnShaken(Unit unit)

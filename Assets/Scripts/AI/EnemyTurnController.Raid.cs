@@ -80,7 +80,7 @@ namespace DoorToHeaven.AI
                 pathfinder.ComputeReachableArea(grid, enemy.GridPosition, alerted ? Mathf.Max(1, reach) : AssaultSearchSteps, 1, assaultArea);
                 foreach (Villager candidate in raidObjective.Villagers)
                 {
-                    if (candidate.State != VillagerState.Waiting || !TryFindContact(grid, enemy.GridPosition, candidate.Cell, out _, out int distance)
+                    if (candidate.State != VillagerState.Waiting || candidate.Infiltrator != null || !TryFindContact(grid, enemy.GridPosition, candidate.Cell, out _, out int distance)
                         || (alerted && distance > reach))
                     {
                         continue;

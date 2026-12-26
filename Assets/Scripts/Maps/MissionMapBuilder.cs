@@ -69,6 +69,8 @@ namespace DoorToHeaven.Maps
         [SerializeField] private bool offCampaignRings;
         [Tooltip("Hors campagne : un garde posté sur un toit (étape 103), si le site a un toit plat avec une échelle.")]
         [SerializeField] private bool offCampaignLookout;
+        [Tooltip("Hors campagne : Goa'uld cachés parmi les villageois d'une évacuation (étape 112).")]
+        [SerializeField, Range(0, 2)] private int offCampaignInfiltrators = 1;
 
         [Header("Décor commun")]
         [SerializeField] private GameObject stargatePrefab;
@@ -308,6 +310,7 @@ namespace DoorToHeaven.Maps
             PrepareAshrak();
             CreateLeaderObjective();
             CreateEvacuation();
+            CreateInfiltrators(staging.transform);
             CreateReserves(staging.transform, squadSize + (Vehicle != null ? 1 : 0));
             PrepareGlider();
             PrepareConcealment();
@@ -611,6 +614,7 @@ namespace DoorToHeaven.Maps
             offCampaignPlan.cannons = CannonRules.IsPossible(offCampaignPlan) ? offCampaignCannons : 0;
             offCampaignPlan.rings = offCampaignRings && RingPadRules.IsPossible(offCampaignPlan);
             offCampaignPlan.lookout = offCampaignLookout && CannonRules.IsPossible(offCampaignPlan);
+            offCampaignPlan.infiltrators = InfiltrationRules.IsPossible(offCampaignPlan) ? offCampaignInfiltrators : 0;
             offCampaignPlan.securityPost = type == MissionType.BaseDefense; // étape 72 : l'iris peut être essayé sans campagne
             return offCampaignPlan;
         }
@@ -910,6 +914,40 @@ namespace DoorToHeaven.Maps
             {
                 enemyTurn.SetRaid(evacuation, Plan.threatLevel);
             }
+        }
+
+        /// <summary>
+        /// Étape 112 : des Goa'uld cachés parmi les habitants. Comme les renforts, ce sont des ennemis en réserve ; l'un prend la place de son villageois
+        /// quand il est démasqué. Tirés d'après la graine : une partie rechargée retrouve les mêmes.
+        /// </summary>
+        private void CreateInfiltrators(Transform staging)
+        {
+            if (Plan.infiltrators <= 0 || !(Objective is EvacuationObjective evacuation))
+            {
+                return;
+            }
+            var hidden = new Dictionary<int, Unit>();
+            foreach (int index in InfiltrationRules.Choose(evacuation.Villagers.Count, Plan.infiltrators, Seed))
+            {
+                int number = hidden.Count;
+                GameObject enemy = CreateEnemy(staging, InfiltrationRules.Key, new EnemyStart((char)('A' + number), 0, 0),
+                    InfiltrationRules.GroupBase + number, EnemyGroupBehavior.Assault);
+                if (enemy == null)
+                {
+                    return;
+                }
+                enemy.name = "Infiltrator_" + (number + 1);
+                enemy.transform.position = new Vector3(-2f * (number + 1), ReserveHeight, 0f);
+                var unit = enemy.GetComponent<Unit>();
+                unit.SetInReserve();
+                enemy.SetActive(true);
+                if (enemy.TryGetComponent(out UnitVisibility visibility))
+                {
+                    visibility.SetVisible(false);
+                }
+                hidden.Add(index, unit);
+            }
+            evacuation.SetInfiltrators(hidden);
         }
 
         /// <summary>Distance de marche estimée depuis la zone d'arrivée : à vol d'oiseau, et un quart de détours.</summary>

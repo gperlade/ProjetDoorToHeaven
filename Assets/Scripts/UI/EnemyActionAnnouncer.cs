@@ -1,3 +1,4 @@
+using System.Collections;
 using DoorToHeaven.AI;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
@@ -72,6 +73,7 @@ namespace DoorToHeaven.UI
 
         private void OnEnable()
         {
+            EvacuationObjective.InfiltratorUnmasked += OnInfiltratorUnmasked;
             if (enemyTurn != null)
             {
                 enemyTurn.ShotAnnounced += OnShotAnnounced;
@@ -124,6 +126,7 @@ namespace DoorToHeaven.UI
 
         private void OnDisable()
         {
+            EvacuationObjective.InfiltratorUnmasked -= OnInfiltratorUnmasked;
             if (enemyTurn != null)
             {
                 enemyTurn.ShotAnnounced -= OnShotAnnounced;
@@ -427,6 +430,25 @@ namespace DoorToHeaven.UI
             if (soldier != null && guard != null)
             {
                 Show(FormatReactionShot(soldier.DisplayName, guard.DisplayName, hitChance));
+            }
+        }
+
+        public const string InfiltratorText = "UN GOA'ULD PARMI EUX !";
+        /// <summary>Durée d'une annonce faite pendant le tour du joueur, où aucune autre ne la remplace.</summary>
+        private const float BriefDuration = 2.5f;
+
+        private void OnInfiltratorUnmasked(Unit enemy)
+        {
+            Show(InfiltratorText);
+            StartCoroutine(HideLater(InfiltratorText));
+        }
+
+        private IEnumerator HideLater(string text)
+        {
+            yield return new WaitForSecondsRealtime(BriefDuration);
+            if (label != null && label.text == text)
+            {
+                Hide();
             }
         }
 

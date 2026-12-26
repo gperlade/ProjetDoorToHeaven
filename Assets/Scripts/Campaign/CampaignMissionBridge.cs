@@ -536,7 +536,7 @@ namespace DoorToHeaven.Campaign
             CollectRescuedPrisoner(report);
             if (FindAnyObjectByType<EvacuationObjective>() is EvacuationObjective evacuation)
             {
-                report.villagersTotal = evacuation.Total; // étape 105
+                report.villagersTotal = evacuation.RealTotal; // étape 105
                 report.villagersSaved = evacuation.GetFinalSaved(report.victory && mission.IsZoneSecured);
             }
             CollectCaches(report);

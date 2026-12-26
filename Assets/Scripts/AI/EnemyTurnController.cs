@@ -216,6 +216,26 @@ namespace DoorToHeaven.AI
             phaseRoutine = null;
         }
 
+        /// <summary>Un ennemi vient de récupérer des points de vie grâce à son symbiote (étape 112).</summary>
+        public static event System.Action<Unit, int> Regenerated;
+
+        private void Regenerate()
+        {
+            foreach (Unit enemy in awareness.Enemies)
+            {
+                EnemyTypeData type = UnitEnemyType.GetData(enemy);
+                if (type == null || type.Regeneration <= 0 || !TargetFinder.IsInPlay(enemy) || !enemy.TryGetComponent(out Health health))
+                {
+                    continue;
+                }
+                int healed = health.Heal(type.Regeneration);
+                if (healed > 0)
+                {
+                    Regenerated?.Invoke(enemy, healed);
+                }
+            }
+        }
+
         private IEnumerator RunEnemyPhase()
         {
             yield return PlayHackedCannons(); // étape 94 : avant tout le monde
@@ -223,6 +243,7 @@ namespace DoorToHeaven.AI
             {
                 yield break;
             }
+            Regenerate();
             awareness.CheckForVisibleSoldiers();
             // Étape 41 : alerte radio, renforts, puis patrouilles au repos.
             EnemyCalls calls = awareness.ProcessCalls();

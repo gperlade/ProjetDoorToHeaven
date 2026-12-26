@@ -59,6 +59,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **106** M.A.L.P. armé | Le construire à l'atelier, laisser une place libre dans l'équipe, partir en mission | il est à la fin de la liste de l'équipe ; un soldat placé juste derrière lui a un demi-bouclier |
 | **109** Derniers ennemis | mission d'élimination, 3 ennemis ou moins en vie, s'éloigner et se cacher 2 tours | bandeau DERNIERS ENNEMIS, puis ils arrivent |
 | **110** Caméra d'action | Options, CAMÉRA, « Caméra d'action » : Toujours ; tirer | vue derrière l'épaule du tireur, puis retour ; un clic la passe |
+| **112** Goa'uld parmi les villageois | évacuation au niveau de menace 3 ou plus : approcher les villageois, puis refaire avec un Jaffa ou une balise | l'un d'eux peut se démasquer et attaquer ; le Jaffa ou la balise l'affiche en rouge « SYMBIOTE ! » avant |
 
 ## 3. Événements à faire venir plus vite
 
@@ -144,6 +145,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | Recipe_Malp : Cost ; Naquadah ; Trinium ; Days ; Required Research | 60000 ; 4 ; 10 ; 6 ; Research_TriniumAlloys |
 | Breakthrough Chance ; Inspiration Chance | 35 ; 40 |
 | Staff Report Confidence | 70 |
+| Infiltrator Chance | 65 |
 
 ## Si quelque chose ne va pas
 

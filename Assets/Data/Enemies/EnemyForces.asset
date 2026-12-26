@@ -179,3 +179,4 @@ MonoBehaviour:
     mother: {fileID: 11400000, guid: 5e581cde8e74c7f1634bb4d8af44daa8, type: 2}
   ashrak: {fileID: 11400000, guid: b3632bf5cc0faa643349db29c41909db, type: 2}
   cannon: {fileID: 11400000, guid: 7ffb7b93fb7310f84cb54ff00bc6ce4b, type: 2}
+  infiltrator: {fileID: 11400000, guid: 2ad5623b36bec64222fee2ea7b12b3b7, type: 2}

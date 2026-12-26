@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d463ad3df49bed1458d6cc9a4bfa7bf3, type: 3}
+  m_Name: EnemyType_Infiltre
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.EnemyTypeData
+  key: infiltre
+  displayName: "Infiltr\xE9"
+  description: "Goa'uld cach\xE9 dans le corps d'un villageois. D\xE9masqu\xE9, il frappe au contact avec la force de son symbiote, qui referme ses blessures."
+  tint: {r: 0.62, g: 0.42, b: 0.26, a: 1}
+  modelScale: 1
+  maxHealth: 8
+  aim: 50
+  weapon: {fileID: 0}
+  armor: {fileID: 0}
+  carriesGrenade: 0
+  movementRange: 8
+  meleeName: "Force du symbiote"
+  meleeMinDamage: 3
+  meleeMaxDamage: 4
+  seeksCover: 0
+  immuneToStun: 0
+  auraAimBonus: 0
+  auraRadius: 6
+  energyShield: 0
+  regeneration: 2
+  recoveredWeapon: {fileID: 0}
+  naquadah: 2
+  trinium: 0

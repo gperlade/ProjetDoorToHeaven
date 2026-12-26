@@ -1492,6 +1492,14 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`UI/CampaignEpilogueHud`** : fenêtre et bouton créés par `FundingReportHud` la première fois qu'une campagne terminée est montrée.
 - **Tests** : `EpilogueTests` (EditMode), fin de `StoryPlayModeTests` (PlayMode).
 
+### Étape 112 : infiltré goa'uld
+
+- **`Objectives/InfiltrationRules`** : règles pures (niveau, tirage, portée du symbiote, numéro de groupe à partir de 900). Le nombre d'infiltrés est tiré au départ dans `MissionPlan.infiltrators`.
+- **`EvacuationObjective`** : l'ennemi est créé au lancement mais gardé inactif ; `Unmask` le pose sur la case du villageois, `SenseFrom` le signale. L'objectif enregistre les infiltrés et les suspects (`ObjectiveSnapshot`), donc la sauvegarde en mission ne change rien.
+- **`EnemyTypeData.regeneration`** : points de vie rendus à chaque tour ennemi, utilisable par d'autres types.
+- **`EnemyForceData.infiltrator` / `FindSpecial`** : types posés à part, hors du tirage normal.
+- **Tests** : `EvacuationTests` (règles), `EvacuationPlayModeTests` (approche, symbiote, sauvegarde).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

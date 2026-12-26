@@ -14,7 +14,9 @@ namespace DoorToHeaven.Objectives
         /// <summary>Atteint par un soldat : il court vers la porte.</summary>
         Saved = 1,
         /// <summary>Emmené par l'ennemi, ou tué par une explosion.</summary>
-        Lost = 2
+        Lost = 2,
+        /// <summary>C'était un Goa'uld (étape 112) : l'ennemi démasqué a pris sa place.</summary>
+        Unmasked = 3
     }
 
     /// <summary>
@@ -38,6 +40,15 @@ namespace DoorToHeaven.Objectives
         public GridPosition Cell { get; private set; }
         public VillagerState State { get; private set; }
         public string OccupantName => "Villageois";
+
+        /// <summary>Goa'uld caché dans ce corps (étape 112) : un ennemi en réserve ; null pour un vrai villageois.</summary>
+        public Unit Infiltrator { get; internal set; }
+
+        /// <summary>Un porteur de symbiote ou une balise l'a repéré : le joueur sait qu'il ment.</summary>
+        public bool IsSuspected { get; internal set; }
+
+        /// <summary>Encore là, et personne ne sait qu'il ment (ou il ne ment pas).</summary>
+        public bool LooksInnocent => State == VillagerState.Waiting && !IsSuspected;
 
         /// <summary>model : le modèle des soldats (null : silhouette simple).</summary>
         public static Villager Create(Transform parent, int index, Vector3 position, GridPosition cell, Animator model)

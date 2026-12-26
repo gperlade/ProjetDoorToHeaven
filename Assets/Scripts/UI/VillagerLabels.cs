@@ -13,10 +13,13 @@ namespace DoorToHeaven.UI
     public sealed class VillagerLabels : MonoBehaviour
     {
         public const string LabelText = "VILLAGEOIS\n▼";
+        /// <summary>Goa'uld repéré avant qu'on l'approche (étape 112).</summary>
+        public const string SuspectText = "SYMBIOTE !\n▼";
         private const int FontSize = 16;
         private const float LabelHeight = 2.1f;
         private const float ScreenMargin = 70f;
         private static readonly Color LabelColor = new Color(0.62f, 1f, 0.66f);
+        private static readonly Color SuspectColor = new Color(1f, 0.42f, 0.36f);
 
         private readonly List<Text> labels = new List<Text>();
         private EvacuationObjective evacuation;
@@ -59,7 +62,13 @@ namespace DoorToHeaven.UI
             bool anyOnScreen = false;
             for (int i = 0; i < labels.Count; i++)
             {
-                bool waiting = evacuation.Villagers[i].State == VillagerState.Waiting;
+                Villager villager = evacuation.Villagers[i];
+                bool waiting = villager.State == VillagerState.Waiting;
+                if (villager.IsSuspected && labels[i].color != SuspectColor)
+                {
+                    labels[i].text = SuspectText;
+                    labels[i].color = SuspectColor;
+                }
                 Vector3 position = evacuation.Villagers[i].transform.position + Vector3.up * LabelHeight;
                 Vector3 screen = mainCamera.WorldToScreenPoint(position);
                 bool onScreen = waiting && screen.z > 0f && screen.x > 0f && screen.x < Screen.width && screen.y > 0f && screen.y < Screen.height;
@@ -67,7 +76,7 @@ namespace DoorToHeaven.UI
                 labels[i].rectTransform.position = new Vector3(screen.x, screen.y, 0f);
                 anyOnScreen |= onScreen;
                 float distance = (position - mainCamera.transform.position).sqrMagnitude;
-                if (waiting && distance < best)
+                if (villager.LooksInnocent && distance < best)
                 {
                     best = distance;
                     nearest = i;

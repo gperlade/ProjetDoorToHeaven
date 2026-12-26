@@ -140,7 +140,7 @@ namespace DoorToHeaven.AI
             {
                 return; // pendant le tour ennemi : le groupe jouera normalement à son tour
             }
-            if (awareness.IsHunterGroup(groupId))
+            if (awareness.IsHunterGroup(groupId) || groupId >= Objectives.InfiltrationRules.GroupBase) // étape 112 : l'infiltré est déjà au contact
             {
                 return; // étape 89 : un Ashrak surpris ne court pas se mettre à couvert, il attend son tour
             }

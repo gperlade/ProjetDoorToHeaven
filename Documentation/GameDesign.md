@@ -2486,3 +2486,16 @@ La fenêtre CAMPAGNE GAGNÉE (ou PERDUE) a maintenant un bouton **BILAN COMPLET*
 - **MÉMORIAL** : les morts, le plus haut grade d'abord, avec leur dernière mission, puis les soldats encore aux mains de l'ennemi. Au-delà de 13 noms, seul leur nombre est donné.
 
 Au-delà de 6 morts, la fenêtre de fin n'écrit plus tous les noms : la liste débordait.
+
+## Un Goa'uld parmi les villageois (étape 112, mis en place le 2026-12-26 ; à valider)
+
+Dans une évacuation, à partir du niveau de menace 3, l'un des villageois est parfois un hôte goa'uld, comme les « sans-visage » de XCOM 2 (65 % des évacuations ; deux possibles à partir du niveau 6). Ce n'est jamais un des quatre villageois qui fuient déjà.
+
+- **Le piège** : quand un soldat vient le chercher, il se démasque : « UN GOA'ULD PARMI EUX ! ». Il apparaît à sa place et agit au tour ennemi suivant.
+- **L'ennemi** : 8 points de vie, seulement au corps à corps (3 à 4 dégâts), 8 cases par déplacement, et son symbiote lui rend 2 points de vie par tour. Mieux vaut l'abattre vite.
+- **Le sentir avant** : un soldat qui porte un symbiote (Jaffa) le sent à 6 cases, et une balise de détection le révèle aussi. Son étiquette devient rouge : « SYMBIOTE ! ».
+- **Une explosion** le démasque et le blesse, sans compter de victime.
+- **Les ennemis** ne l'emmènent jamais. S'il ne reste que lui à « sauver », il se montre de lui-même.
+- Une fois connu, il ne compte plus parmi les villageois. Il peut être capturé et interrogé comme un Goa'uld.
+
+Réglage : `Infiltrator Chance` dans les réglages de campagne (0 = jamais).

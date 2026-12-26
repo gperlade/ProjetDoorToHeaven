@@ -87,6 +87,9 @@ namespace DoorToHeaven.UI
             Mission("mission.evacuation", "VILLAGEOIS EN DANGER",
                 "Presque à chaque tour, un ennemi va prendre l'habitant le plus proche. Un soldat qui passe à côté d'un villageois le sauve, sans dépenser de "
                 + "point. Écartez-vous les uns des autres pour en atteindre plusieurs, et pas d'explosion à côté d'eux."),
+            Mission("mission.infiltrator", "UN GOA'ULD PARMI EUX",
+                "Un villageois peut porter un symbiote. Il attaque dès qu'un soldat vient le chercher : au contact seulement, et ses blessures se referment. "
+                + "Un Jaffa le sent à 6 cases, une balise de détection aussi."),
             Mission("mission.skill", "COMPÉTENCES",
                 "Chaque classe a sa compétence ({Tactical/Skill}), utilisable de nouveau après quelques tours. Les promotions en ajoutent d'autres.\n"
                 + "{Tactical/UnitDetails} : fiche complète du soldat, ou de l'ennemi sous la souris."),

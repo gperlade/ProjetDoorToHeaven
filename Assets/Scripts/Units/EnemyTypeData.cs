@@ -73,6 +73,8 @@ namespace DoorToHeaven.Units
         [SerializeField, Min(0)] private int auraRadius = 6;
         [Tooltip("Points du bouclier personnel (Goa'uld). 0 : aucun.")]
         [SerializeField, Min(0)] private int energyShield;
+        [Tooltip("Points de vie rendus au début de chaque tour ennemi, s'il est blessé (Goa'uld infiltré, étape 112). 0 : aucun.")]
+        [SerializeField, Min(0)] private int regeneration;
 
         [Tooltip("Compétences (étape 42) : Désignation, Tir de suppression ou Onde de choc. Vide : aucune.")]
         [SerializeField] private SkillData[] skills = Array.Empty<SkillData>();
@@ -120,6 +122,7 @@ namespace DoorToHeaven.Units
         public int AuraAimBonus => auraAimBonus;
         public int AuraRadius => auraRadius;
         public int EnergyShield => energyShield;
+        public int Regeneration => regeneration;
         public WeaponData RecoveredWeapon => recoveredWeapon;
         public int Naquadah => naquadah;
         public int Trinium => trinium;

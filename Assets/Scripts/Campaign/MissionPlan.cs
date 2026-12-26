@@ -73,6 +73,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Un garde posté sur un toit, si le site en a un (étape 103, LookoutRules).</summary>
         public bool lookout;
 
+        /// <summary>Goa'uld cachés parmi les villageois à évacuer (étape 112, InfiltrationRules).</summary>
+        public int infiltrators;
+
         // Étape 52 : effets de la difficulté de la campagne sur les ennemis (0 : aucun).
         public int enemyAimBonus;
         public int enemyHealthBonus;
@@ -140,6 +143,7 @@ namespace DoorToHeaven.Campaign
                 plan.cannons = CannonRules.Draw(plan, settings.CannonChance); // étape 94
                 plan.rings = RingPadRules.Draw(plan, settings.RingChance); // étape 97
                 plan.lookout = LookoutRules.Draw(plan, settings.LookoutChance); // étape 103
+                plan.infiltrators = Objectives.InfiltrationRules.Draw(plan, settings.InfiltratorChance); // étape 112
             }
             return plan;
         }

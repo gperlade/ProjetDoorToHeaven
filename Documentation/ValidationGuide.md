@@ -50,6 +50,7 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **120** Trousse de secours et accessoires | Objets : 3 de chaque | équiper un soldat à la place de sa grenade, puis touche 5 près d'un blessé |
 | **121** Ouvrir un mur | Objets : 3 de chaque | équiper une charge de C4, viser une case contre un mur, à 4 cases ou moins |
 | **122** Embuscade d'expédition | Embuscade d'expédition | lire la nouvelle EMBUSCADE, puis COMBATTRE ou TOUT ABANDONNER |
+| **123** Site Alpha, base perdue | Base perdue (Site Alpha) | lire la nouvelle, choisir l'équipe, REPRENDRE LA BASE |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -109,6 +110,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **121** Ouvrir un mur | équiper une charge de C4 (armurerie, 8 000 $, ou fenêtre ESSAIS, « Objets : 3 de chaque ») ; carte avec des bâtiments ; touche 5, viser une case contre un mur, à 4 cases ou moins | « Brèche dans le bâtiment : 3 m » avant le lancer ; le mur disparaît, on passe et on tire au travers |
 | **122** Embuscade d'une expédition | fenêtre ESSAIS, colonne des soldats, « Embuscade d'expédition » ; lire la nouvelle EMBUSCADE, cliquer COMBATTRE ; poser les deux soldats, avancer vers la porte, ouvrir au DHD (touche 0) et partir | deux soldats seulement, loin de la porte et dissimulés ; ouvrir la porte alerte tous les ennemis, puis un renfort arrive derrière l'équipe ; un seul soldat rentré suffit pour la récompense, annoncée dans la nouvelle suivante |
 | **122** Abandonner une expédition | même bouton, mais cliquer TOUT ABANDONNER | les deux soldats rentrent sans rien, l'un d'eux est à l'infirmerie |
+| **123** Reprendre la base | fenêtre ESSAIS, colonne ÉVÉNEMENTS, « Base perdue (Site Alpha) » ; lire la nouvelle, choisir l'équipe, partir | le bouton du bas devient REPRENDRE LA BASE ; combat dans notre base, l'équipe sort de la porte sans être vue ; victoire : la partie continue, réparations 150 000 $ |
 
 ## 3. Événements à faire venir plus vite
 
@@ -146,6 +148,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **114** Points de tactique | base, PERSONNEL, FICHE d'un soldat promu, « +5 TACTIQUE (TEST) » deux fois, cliquer une case verte | bouton APPRENDRE ; la case devient dorée et les points baissent ; sans centre d'entraînement, le bouton est grisé et dit pourquoi |
 | **115** Sarcophage goa'uld | aborder un ha'tak, ou vaincre un seigneur goa'uld et sécuriser la zone (pour le voir vite : `Sarcophagus Lord Chance` à 100) ; puis PERSONNEL, FICHE d'un blessé | nouvelle « LE SARCOPHAGE » ; bouton doré : le soldat est disponible aussitôt, puis la machine se recharge 10 jours |
 | **116** Fiches des ennemis | gagner une mission en sécurisant la zone, puis bouton JOURNAL (n) du bandeau | onglet ENNEMIS : une fiche avec CONSEIL par type vaincu, « inconnus » pour les autres ; onglet BILAN |
+| **123** Site Alpha | fenêtre EXPÉDITIONS (à partir du 8e jour), ligne « Site Alpha », FONDER LE SITE ; puis fenêtre ESSAIS, « Finir ce qui est en cours » | 120 000 $ et des matériaux en moins, « Site Alpha : prêt dans 10 j » dans CHANTIERS, puis la nouvelle LE SITE ALPHA EST PRÊT |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 
@@ -201,6 +204,9 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | Infiltrator Chance | 65 |
 | Sarcophagus Lord Chance ; Ship Chance ; Recharge Days ; Addiction Chance | 25 ; 60 ; 10 ; 40 |
 | Priest Chance | 35 |
+| Alpha Site : Enabled | coché |
+| Alpha Site : Cost, Naquadah, Trinium, Days | 120000, 4, 8, 10 |
+| Alpha Site : Garrison, Threat Reduction | 4, 2 |
 
 ## Si quelque chose ne va pas
 

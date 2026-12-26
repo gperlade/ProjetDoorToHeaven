@@ -91,6 +91,8 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>La mission se passe à bord d'un vaisseau goa'uld (étape 84) : ni planeur, ni nuit, un plan de salles.</summary>
         public bool IsInsideShip => environmentId == EnvironmentChoice.Ship;
+        /// <summary>Dans notre base : elle est attaquée (étape 56), ou à reprendre (étape 123).</summary>
+        public bool IsInsideBase => environmentId == EnvironmentChoice.Base;
 
         /// <summary>
         /// Site imposé à la carte : le vaisseau, sinon celui de l'histoire, sinon un village ou des ruines pour les Réplicateurs
@@ -144,6 +146,7 @@ namespace DoorToHeaven.Campaign
             CampaignReplicators.PreparePlan(state, destination, plan); // étape 85
             CampaignAlliances.PreparePlan(state, settings != null ? settings.StoryRules : null, plan); // étape 83
             CampaignVehicles.PreparePlan(state, plan); // étape 106
+            CampaignAlphaSite.PreparePlan(plan, settings != null ? settings.StoryRules : null); // étape 123
             if (settings != null && state != null && state.missionsWon + state.missionsLost > 0)
             {
                 plan.condition = MissionConditionRules.Draw(plan, settings.ConditionChance); // étape 93, jamais à la première mission
@@ -160,7 +163,7 @@ namespace DoorToHeaven.Campaign
         public static MissionPlan CreatePlanFromDescription(string description, bool testMap, int seed, MissionType type = MissionType.Elimination)
         {
             int planSeed = testMap ? 0 : (seed != 0 ? seed : 1);
-            bool insideBase = !testMap && type == MissionType.BaseDefense; // étape 56 : sous terre, toujours la même lumière
+            bool insideBase = !testMap && (type == MissionType.BaseDefense || type == MissionType.Recapture); // étape 56 : sous terre, toujours la même lumière
             EnvironmentChoice choice = testMap ? EnvironmentChoice.Default
                 : insideBase ? new EnvironmentChoice(EnvironmentChoice.Base, TerrainVariant.Standard, LiquidKind.None, false)
                 : EnvironmentResolver.Resolve(description);

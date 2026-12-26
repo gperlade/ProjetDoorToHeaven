@@ -468,6 +468,16 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("Site Alpha (étape 123) : une base de repli si la nôtre tombe")]
+        [SerializeField] private AlphaSiteRules alphaSite = new AlphaSiteRules();
+
+        private AlphaSiteRules GetAlphaSiteRules()
+        {
+            alphaSite ??= new AlphaSiteRules();
+            alphaSite.Recruitment = RecruitmentRules;
+            return alphaSite;
+        }
+
         [Header("Vaisseaux goa'uld à aborder (étape 84)")]
         [Tooltip("De temps en temps, un ha'tak s'arrête quelques jours et peut être abordé par sa porte.")]
         [SerializeField] private bool shipBoarding = true;
@@ -872,10 +882,10 @@ namespace DoorToHeaven.Campaign
 
         private FundingRules fundingRules;
 
-        /// <summary>Règles du budget (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
         /// <summary>Récompenses d'objectif (étape 40d).</summary>
         public MissionRewardRules RewardRules => new MissionRewardRules(recoveryReward, sabotageReward, sabotageConfidence, captureReward, captureConfidence, garrisonReward);
 
+        /// <summary>Règles du budget (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
         public FundingRules FundingRules
         {
             get
@@ -918,7 +928,7 @@ namespace DoorToHeaven.Campaign
                     CreateExpeditionRules(), CreateCaptivityRules(), CreateBondRules(), CreateDecisionRules(),
                     CreateOperationRules(), CreateTrailRules(), CreateInterrogationRules(), GetAllianceRules(), CreateShipRules(), CreateReplicatorRules(),
                     new RespiteRules(respiteLossPercent, respiteLevelsPerDisaster, difficulty.respiteLevels, respiteDays), CreateAshrakRules(), CreateAncientRules(), directives)
-                    { Vehicle = CreateVehicleRules(), Staff = StaffRules, Sarcophagus = MedicalRules.Sarcophagus };
+                    { Vehicle = CreateVehicleRules(), Staff = StaffRules, Sarcophagus = MedicalRules.Sarcophagus, AlphaSite = GetAlphaSiteRules() };
             }
         }
 

@@ -414,7 +414,7 @@ namespace DoorToHeaven.Maps
             }
         }
 
-private static void BuildLowWall(Context context, Transform parent, string name, Vector3 center, float yaw, float height, MapEdge edge,
+        private static void BuildLowWall(Context context, Transform parent, string name, Vector3 center, float yaw, float height, MapEdge edge,
             StructureKitData.StyleMaterials materials)
         {
             GameObject piece = NewPiece(name, parent, center, yaw, context.ObstacleLayer);

@@ -320,6 +320,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Attaques de la base par la porte (étape 56).</summary>
         public BaseAttackState baseAttack = new BaseAttackState();
 
+        /// <summary>Base de repli, où le personnel est évacué si la base tombe (étape 123).</summary>
+        public AlphaSiteState alphaSite = new AlphaSiteState();
+
         /// <summary>Heures avant que le commandement puisse envoyer d'autres volontaires (étape 50 ; 0 : tout de suite).</summary>
         public int supportDelay;
 

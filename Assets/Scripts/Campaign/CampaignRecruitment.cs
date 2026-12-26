@@ -213,20 +213,23 @@ namespace DoorToHeaven.Campaign
             AddRecruit(state, candidate, rules.ArrivalHours, rank);
         }
 
+        /// <summary>Ce volontaire est déjà sur place : il devient soldat tout de suite (garnison du Site Alpha, étape 123).</summary>
+        internal static void JoinNow(CampaignState state, RecruitCandidate candidate, int rank) => AddRecruit(state, candidate, 0, rank);
+
         /// <summary>Lits occupés : soldats vivants et recrues en route (leur lit est réservé).</summary>
         public static int GetOccupiedBeds(CampaignState state)
         {
             return state.LivingSoldierCount + (state.incomingRecruits != null ? state.incomingRecruits.Count : 0);
         }
 
-        /// <summary>Peut-on recruter le candidat n° index ? beds : lits des casernes actives.</summary>
-                /// <summary>Prix d'une recrue, réduit par la directive du mois (étape 98).</summary>
+        /// <summary>Prix d'une recrue, réduit par la directive du mois (étape 98).</summary>
         public static long GetCost(CampaignState state, RecruitmentRules rules)
         {
             return rules.Cost * (100 - Math.Min(100, CampaignDirectives.GetValue(state, DirectiveType.Recruitment))) / 100;
         }
 
-public static RecruitCheck CheckRecruit(CampaignState state, int index, RecruitmentRules rules, int beds)
+        /// <summary>Peut-on recruter le candidat n° index ? beds : lits des casernes actives.</summary>
+        public static RecruitCheck CheckRecruit(CampaignState state, int index, RecruitmentRules rules, int beds)
         {
             if (state?.candidates == null || rules == null || index < 0 || index >= state.candidates.Count)
             {

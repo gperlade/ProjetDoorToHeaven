@@ -362,11 +362,11 @@ namespace DoorToHeaven.UI
         /// <summary>Voile d'un Ashrak (étape 118) : allumé, ou éteint.</summary>
         private void OnVeilSwitched(UnitVeil veil, bool on) => Show(on ? "VOILÉ" : "VOILE ÉTEINT", veil.transform.position, on ? absorbedColor : missColor);
 
-        /// <summary>Nish'ta (étape 119) : le soldat change de camp, ou revient à lui.</summary>
-                /// <summary>Trousse de secours (étape 120).</summary>
+        /// <summary>Trousse de secours (étape 120).</summary>
         private void OnTreated(Unit user, Unit patient, int healed) => Show("+" + healed + " PV", patient.transform.position, skillColor);
 
-private void OnNishtaSwitched(UnitNishta state, bool on)
+        /// <summary>Nish'ta (étape 119) : le soldat change de camp, ou revient à lui.</summary>
+        private void OnNishtaSwitched(UnitNishta state, bool on)
         {
             Show(on ? "SOUS CONTRÔLE" : "LIBÉRÉ", state.transform.position, on ? NishtaView.LabelColor : skillColor);
         }

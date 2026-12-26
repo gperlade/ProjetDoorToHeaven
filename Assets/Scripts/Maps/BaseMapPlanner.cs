@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DoorToHeaven.AI;
 using DoorToHeaven.Grid;
 using RectInt = UnityEngine.RectInt;
 using Vector2Int = UnityEngine.Vector2Int;
@@ -67,6 +68,14 @@ namespace DoorToHeaven.Maps
             new Vector2Int(17, 17), new Vector2Int(19, 17), new Vector2Int(14, 17), new Vector2Int(22, 17), new Vector2Int(11, 17),
             new Vector2Int(25, 17), new Vector2Int(8, 17), new Vector2Int(28, 17), new Vector2Int(16, 14)
         };
+        /// <summary>Où se tiennent les occupants, groupe par groupe : générateur, couloir, puis les salles du nord et les couloirs des côtés.</summary>
+        private static readonly RectInt[] OccupiedAreas =
+        {
+            GeneratorRoom, new RectInt(3, 16, 30, 3), new RectInt(0, 19, 8, 6), new RectInt(28, 19, 8, 6), new RectInt(29, 8, 7, 8),
+            new RectInt(0, 8, 7, 8), new RectInt(0, 25, 8, 6)
+        };
+        /// <summary>Base occupée : les deux gardes sortent de la porte devant l'équipe.</summary>
+        private static readonly Vector2Int[] RecaptureGuardCells = { new Vector2Int(15, 8), new Vector2Int(21, 8) };
         private static readonly Vector2Int[] GuardCells =
         {
             new Vector2Int(11, 14), new Vector2Int(24, 14), new Vector2Int(17, 21), new Vector2Int(19, 21)
@@ -87,6 +96,34 @@ namespace DoorToHeaven.Maps
                 throw new InvalidOperationException($"Plan de la base invalide (graine {seed}) : {string.Join(" ; ", errors)}");
             }
             return plan.Layout;
+        }
+
+        /// <summary>
+        /// La même base, occupée (étape 123) : l'équipe arrive par la porte, les ennemis tiennent les salles. Le premier groupe, celui du chef, garde
+        /// le générateur ; les autres sont dans le couloir et les salles du nord, hors de vue de la porte.
+        /// </summary>
+        public static MapLayout GenerateOccupied(int seed, int soldierCount, IReadOnlyList<string[]> groups, IReadOnlyList<EnemyGroupBehavior> behaviors)
+        {
+            var plan = new Plan(seed);
+            plan.BuildRooms();
+            plan.PlaceGate(false);
+            plan.PlaceSquadAtGate(Math.Max(1, Math.Min(9, soldierCount)));
+            plan.PlaceOccupants(groups, behaviors);
+            plan.Furnish();
+
+            List<string> errors = plan.Layout.Validate();
+            if (errors.Count > 0)
+            {
+                throw new InvalidOperationException($"Plan de la base occupée invalide (graine {seed}) : {string.Join(" ; ", errors)}");
+            }
+            return plan.Layout;
+        }
+
+        /// <summary>Case du générateur de la base.</summary>
+        public static Vector2Int GetGeneratorCell(MapLayout layout)
+        {
+            (int dx, int dz) = MapLayout.GetOffset(layout.GateFacing);
+            return layout.GateCell + new Vector2Int(dx, dz) * (Generator.y - Gate.y);
         }
 
         /// <summary>Case au centre de la zone d'arrivée des ennemis, devant l'anneau.</summary>
@@ -150,7 +187,7 @@ namespace DoorToHeaven.Maps
                 }
             }
 
-            public void PlaceGate()
+            public void PlaceGate(bool hasObjective = true)
             {
                 Vector2Int gate = draft.Cell(Gate);
                 Layout.SetGate(gate.x, gate.y, CardinalDirection.North);
@@ -165,7 +202,10 @@ namespace DoorToHeaven.Maps
                 }
                 draft.Reserved.Add(draft.Cell(Console));
                 Vector2Int generator = draft.Cell(Generator);
-                Layout.SetObjective(generator.x, generator.y, MapLayout.DeviceSymbol, 0);
+                if (hasObjective)
+                {
+                    Layout.SetObjective(generator.x, generator.y, MapLayout.DeviceSymbol, 0);
+                }
                 for (int dz = -1; dz <= 1; dz++)
                 {
                     for (int dx = -1; dx <= 1; dx++)
@@ -199,6 +239,53 @@ namespace DoorToHeaven.Maps
                     zone.AddRange(draft.CellsOf(airlock));
                 }
                 Layout.SetDefense(zone, starts);
+            }
+
+            /// <summary>Base occupée : l'équipe sort de la porte, sur deux rangs.</summary>
+            public void PlaceSquadAtGate(int soldierCount)
+            {
+                for (int i = 0; i < soldierCount; i++)
+                {
+                    Vector2Int cell = draft.Cell(Gate.x - 4 + i % 5 * 2, Gate.y + 3 + i / 5 * 2);
+                    Layout.AddSoldierStart(i + 1, cell.x, cell.y);
+                }
+                foreach (Vector2Int guard in RecaptureGuardCells)
+                {
+                    Layout.AddGuardStart(draft.Cell(guard)); // les gardes évacués avec le personnel reviennent se battre
+                }
+            }
+
+            /// <summary>Base occupée : un groupe par endroit, jamais collés, jamais devant une porte.</summary>
+            public void PlaceOccupants(IReadOnlyList<string[]> groups, IReadOnlyList<EnemyGroupBehavior> behaviors)
+            {
+                char letter = 'a';
+                for (int i = 0; groups != null && i < groups.Count; i++)
+                {
+                    int group = i + 1;
+                    if (behaviors != null && i < behaviors.Count)
+                    {
+                        Layout.SetGroupBehavior(group, behaviors[i]);
+                    }
+                    List<Vector2Int> free = draft.CellsOf(OccupiedAreas[i % OccupiedAreas.Length]);
+                    free.RemoveAll(cell => draft.Reserved.Contains(cell));
+                    var chosen = new List<Vector2Int>();
+                    foreach (string member in groups[i])
+                    {
+                        for (int tries = 0; tries < 80 && free.Count > 0 && letter <= 'z'; tries++)
+                        {
+                            Vector2Int cell = free[random.Next(0, free.Count)];
+                            if (chosen.Exists(other => Math.Max(Math.Abs(other.x - cell.x), Math.Abs(other.y - cell.y)) < 2))
+                            {
+                                continue;
+                            }
+                            chosen.Add(cell);
+                            free.Remove(cell);
+                            draft.Reserved.Add(cell);
+                            Layout.AddEnemy(letter++, cell.x, cell.y, group, member);
+                            break;
+                        }
+                    }
+                }
             }
 
             /// <summary>Couvertures : colonnes toujours à la même place, puis caisses, fûts et barricades tirés d'après la graine.</summary>

@@ -33,7 +33,6 @@ namespace DoorToHeaven.UI
         [Tooltip("Marge des repères au bord de l'écran, en pixels.")]
         [SerializeField, Min(0f)] private float screenMargin = 70f;
 
-        /// <summary>Rappel pendant le tour d'avertissement des anneaux de transport (étape 43).</summary>
         /// <summary>Planeur annoncé (étape 68), et de quoi l'abattre (étape 99).</summary>
         public static string FormatGlider(int hull)
         {
@@ -41,6 +40,7 @@ namespace DoorToHeaven.UI
         }
 
         public const string CopiesText = "<color=#FF6A55><b>La Mère assemble des Réplicateurs : prêts à la fin de ce tour</b></color>";
+        /// <summary>Rappel pendant le tour d'avertissement des anneaux de transport (étape 43).</summary>
         public const string ReinforcementsText = "<color=#FF6A55><b>Anneaux allumés : renforts à la fin de ce tour</b></color>";
         /// <summary>Même rappel dans la base attaquée (étape 56) : les chevrons sont allumés.</summary>
         public const string GateIntrusionText = "<color=#FF6A55><b>La porte s'active : intrusion à la fin de ce tour</b></color>";

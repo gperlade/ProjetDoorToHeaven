@@ -162,14 +162,14 @@ namespace DoorToHeaven.Combat
         /// <summary>Tirage d'un effet de pièce d'arme : aucun tirage si la chance est nulle, pour ne rien changer aux tirs ordinaires.</summary>
         private bool IsLucky(int chance) => chance > 0 && random.Range(0, 100) < chance;
 
-        /// <summary>Surcharge (étape 100) : ce tir réussi élimine-t-il la cible ? Jamais un chef, un super-soldat ni une machine.</summary>
-                /// <summary>Arme destructrice, ou munitions perforantes dans une arme à balles (étape 120).</summary>
+        /// <summary>Arme destructrice, ou munitions perforantes dans une arme à balles (étape 120).</summary>
         private static bool DestroysArmor(Unit shooter, WeaponData weapon)
         {
             return weapon != null && (weapon.DestroysArmor || (!weapon.IsEnergyWeapon && UnitPerks.Get(shooter, PerkType.ArmorShred) > 0));
         }
 
-private bool IsExecution(Unit shooter, Unit target, ShotPrediction prediction)
+        /// <summary>Surcharge (étape 100) : ce tir réussi élimine-t-il la cible ? Jamais un chef, un super-soldat ni une machine.</summary>
+        private bool IsExecution(Unit shooter, Unit target, ShotPrediction prediction)
         {
             return !prediction.IsAbsorbed && UnitEnemyType.CanBeExecuted(target) && !UnitEnergyShield.IsUp(target)
                 && IsLucky(UnitWeaponModule.Get(shooter, ModuleEffect.Execute));

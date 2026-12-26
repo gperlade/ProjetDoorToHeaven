@@ -102,7 +102,7 @@ namespace DoorToHeaven.Maps
         /// </summary>
         public static bool IsPossible(MissionPlan plan, MissionCondition condition)
         {
-            if (plan == null || !plan.IsSet || plan.testMap || plan.type == MissionType.BaseDefense || plan.IsInsideShip)
+            if (plan == null || !plan.IsSet || plan.testMap || plan.IsInsideBase || plan.IsInsideShip)
             {
                 return false;
             }

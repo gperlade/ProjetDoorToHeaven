@@ -350,7 +350,6 @@ namespace DoorToHeaven.BaseManagement
             return facility != null && floor >= 0 && floor < facility.floorCount && BaseLayout.IsInside(column, row);
         }
 
-        /// <summary>Vrai si un des 4 voisins (dans la grille, même étage) vérifie la condition.</summary>
         /// <summary>Vrai si un des 4 voisins appartient à une salle de ce type, construite ou en chantier (validé le 2026-12-22).</summary>
         private static bool TouchesSameRoomType(BaseFacility facility, RoomType type, int floor, int column, int row)
         {

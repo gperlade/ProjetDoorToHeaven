@@ -370,7 +370,7 @@ namespace DoorToHeaven.Maps
         {
             EnemyAwareness awareness = enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>();
             MissionType type = Plan != null ? Plan.type : MissionType.Elimination;
-            if (awareness == null || MissionTypeRules.IsEnemyAttack(type) && type != MissionType.Ambush) // embuscade : l'équipe l'a vue à temps
+            if (awareness == null || !MissionTypeRules.StartsConcealed(type))
             {
                 return;
             }
@@ -546,6 +546,12 @@ namespace DoorToHeaven.Maps
                         }
                         MapGenerationSettings settings = MissionMapRules.CreateSettings(Environment.CreateGenerationSettings(), Plan.type, seed,
                             Mathf.Max(1, squadSize), Plan.threatLevel, enemyForces != null ? enemyForces.CreateTable() : null);
+                        if (Plan.type == MissionType.Recapture)
+                        {
+                            Seed = seed;
+                            UsesTestMap = false;
+                            return BaseMapPlanner.GenerateOccupied(seed, Mathf.Max(1, squadSize), settings.EnemyGroups, settings.GroupBehaviors); // étape 123
+                        }
                         MissionMapRules.ApplyVariant(settings, Plan.terrain, Plan.liquid);
                         MissionMapRules.ApplyStory(settings, Plan.ImposedSite, Plan.siteGuards);
                         MissionConditionRules.Apply(settings, Plan, enemyForces != null ? enemyForces.CreateTable() : null); // étape 93
@@ -765,6 +771,10 @@ namespace DoorToHeaven.Maps
                 }
                 extraction.Setup(stargate, dial, dialPosition, interactions);
             }
+            if (Plan.type == MissionType.Recapture && !UsesTestMap)
+            {
+                CreateBaseGenerator();
+            }
             if (!Layout.HasObjective)
             {
                 return;
@@ -813,6 +823,22 @@ namespace DoorToHeaven.Maps
             Objective.Initialize(mission, turnManager, gridManager, extraction, new GridPosition(cell.x, cell.y),
                 CampaignOptionRules.ScaleTurns(Plan.options, MissionTypeRules.GetTurnLimit(Plan.type, Layout.ObjectiveDistance)));
             interactions.Register(Objective);
+        }
+
+        /// <summary>Étape 123 : le générateur de la base à reprendre, simple décor à contourner.</summary>
+        private void CreateBaseGenerator()
+        {
+            if (devicePrefab == null)
+            {
+                return;
+            }
+            Vector2Int cell = BaseMapPlanner.GetGeneratorCell(Layout);
+            GameObject generator = Instantiate(devicePrefab, MapWorldBuilder.CellCenter(Layout, cell.x, cell.y), Quaternion.identity);
+            generator.name = "BaseGenerator";
+            if (generator.TryGetComponent(out SabotageObjective enemyDevice))
+            {
+                Destroy(enemyDevice);
+            }
         }
 
         /// <summary>Étape 94 : s'il y a un canon de défense sur la carte, les soldats peuvent le pirater ou le saboter (touche 0).</summary>
@@ -894,7 +920,6 @@ namespace DoorToHeaven.Maps
             Debug.LogError(LogPrefix + "Mission de capture sans chef sur la carte.", this);
         }
 
-        /// <summary>Étape 105, évacuation d'un village : les habitants, et l'ennemi qui vient les prendre.</summary>
         /// <summary>Étape 122, embuscade : rien à prendre, il faut rentrer.</summary>
         private void CreateAmbush()
         {
@@ -908,6 +933,7 @@ namespace DoorToHeaven.Maps
             Objective = ambush;
         }
 
+        /// <summary>Étape 105, évacuation d'un village : les habitants, et l'ennemi qui vient les prendre.</summary>
         private void CreateEvacuation()
         {
             if (Plan.type != MissionType.Evacuation || UsesTestMap || mission == null)

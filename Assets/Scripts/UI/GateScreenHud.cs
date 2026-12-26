@@ -140,8 +140,8 @@ namespace DoorToHeaven.UI
             }
             if (CampaignBaseAttack.IsUnderAttack(state))
             {
-                // Étape 56 : l'ennemi tient la porte, la seule mission possible est la défense de la base.
-                preparation?.Open(CampaignBaseAttack.Destination, resumeSpeed);
+                // Étape 56 : l'ennemi tient la porte, la seule mission possible est la défense de la base ; étape 123 : ou la reconquête.
+                preparation?.Open(CampaignBaseAttack.GetDestination(state), resumeSpeed);
                 resumeSpeed = -1;
                 return;
             }

@@ -29,7 +29,7 @@ namespace DoorToHeaven.Maps
         /// <summary>Vrai si des anneaux ont un sens ici : pas en défense (l'escouade ne va nulle part), ni chez les Réplicateurs.</summary>
         public static bool IsPossible(MissionPlan plan)
         {
-            return plan != null && plan.IsSet && !plan.testMap && !plan.infested && plan.type != MissionType.Defense && plan.type != MissionType.BaseDefense
+            return plan != null && plan.IsSet && !plan.testMap && !plan.infested && plan.type != MissionType.Defense && !plan.IsInsideBase
                 && plan.type != MissionType.Ambush; // étape 122 : elles mèneraient trop près de la porte
         }
 

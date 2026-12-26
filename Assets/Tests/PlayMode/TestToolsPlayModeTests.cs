@@ -41,6 +41,18 @@ namespace DoorToHeaven.Tests.PlayMode
                     Click($"TestTool_{column}_{row}");
                     Assert.IsNotEmpty(hud.Message);
                     yield return null;
+                    if (tools[column - 1][row - 1].Label == "Attaque de la base")
+                    {
+                        ContinueNews();
+                        Assert.IsTrue(CampaignBaseAttack.IsUnderAttack(state));
+                        Assert.IsTrue(Object.FindAnyObjectByType<SquadPreparationHud>().IsOpen);
+                        hud.Open();
+                        Assert.IsFalse(hud.IsOpen, "base attaquée : plus d'essais");
+                        Object.FindAnyObjectByType<SquadPreparationHud>().Close();
+                        state.baseAttack.underAttack = false; // pour essayer le bouton suivant
+                        yield return null;
+                        continue;
+                    }
                     while (state.storyNews.Count > 0 || state.pendingReports.Count > 0)
                     {
                         Assert.IsFalse(hud.IsOpen, "la nouvelle passe devant");
@@ -49,10 +61,10 @@ namespace DoorToHeaven.Tests.PlayMode
                     yield return null;
                 }
             }
-            Assert.IsTrue(CampaignBaseAttack.IsUnderAttack(state), "le dernier bouton est l'attaque de la base");
+            Assert.IsTrue(CampaignAlphaSite.IsBaseLost(state), "le dernier bouton fait tomber la base");
             Assert.IsTrue(Object.FindAnyObjectByType<SquadPreparationHud>().IsOpen);
             hud.Open();
-            Assert.IsFalse(hud.IsOpen, "base attaquée : plus d'essais");
+            Assert.IsFalse(hud.IsOpen, "base perdue : plus d'essais");
         }
 
         [UnityTest]

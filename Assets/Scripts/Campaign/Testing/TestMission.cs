@@ -50,7 +50,7 @@ namespace DoorToHeaven.Campaign.Testing
         /// <summary>Adresse sans rôle dans la campagne : la mission peut y être changée sans rien casser.</summary>
         public static bool IsOrdinary(CampaignState state, CampaignSettings settings, IGateDestination destination, MissionPlan plan)
         {
-            if (state == null || destination == null || plan == null || plan.type == MissionType.BaseDefense || plan.IsInsideShip || plan.infested
+            if (state == null || destination == null || plan == null || plan.IsInsideBase || plan.IsInsideShip || plan.infested
                 || (plan.siteGuards != null && plan.siteGuards.Length > 0) || plan.captiveSoldierId != 0)
             {
                 return false;

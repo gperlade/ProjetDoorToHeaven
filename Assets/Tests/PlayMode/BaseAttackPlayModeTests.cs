@@ -10,6 +10,7 @@ using DoorToHeaven.Maps;
 using DoorToHeaven.Objectives;
 using DoorToHeaven.UI;
 using DoorToHeaven.Units;
+using DoorToHeaven.Vision;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -116,6 +117,59 @@ namespace DoorToHeaven.Tests
             Time.timeScale = 1f;
             yield return LoadBase(readNews: false);
             StringAssert.Contains("le générateur est à réparer", TextOf("MissionReportBody"));
+            Assert.AreEqual("COMPOSER LA PORTE", TextOf("DialGateButton"));
+        }
+
+        /// <summary>Étape 123 : la base est tombée, l'équipe revient du Site Alpha par la porte et la reprend.</summary>
+        [UnityTest]
+        public IEnumerator LostBase_IsRetaken_FromTheAlphaSite()
+        {
+            CampaignSession.End();
+            yield return LoadBase();
+            CampaignState state = CampaignSession.Current;
+            var settings = Resources.FindObjectsOfTypeAll<CampaignSettings>()[0];
+            state.alphaSite = new AlphaSiteState { built = true };
+            state.baseAttack = new BaseAttackState { attacks = 1 };
+            Assert.IsTrue(CampaignAlphaSite.TryEvacuate(state, settings.StoryRules));
+            yield return LoadBase(readNews: false);
+            Assert.AreEqual("LA BASE EST TOMBÉE", TextOf("FundingReportTitle"));
+            ContinueNews();
+            var preparation = Object.FindAnyObjectByType<SquadPreparationHud>();
+            Assert.IsTrue(preparation.IsOpen);
+            StringAssert.Contains("RECONQUÊTE DE LA BASE", TextOf("PreparationInfo"));
+            Assert.AreEqual("REPRENDRE LA BASE", TextOf("DialGateButton"));
+            long budget = state.budget;
+            Click("LaunchMissionButton");
+            yield return WaitUntil(() => SceneManager.GetActiveScene().name == "CombatTest", "la mission ne s'est pas ouverte");
+            yield return null;
+            yield return null;
+            BindMission();
+            Assert.AreEqual(MissionType.Recapture, mission.Type);
+            Assert.IsNull(builder.Objective);
+            Assert.IsNotNull(GameObject.Find("BaseGenerator"));
+            Assert.IsNull(builder.Caches);
+            Assert.AreEqual(BaseDefenseRules.GuardCount, builder.Guards.Count, "deux gardes évacués viennent avec l'équipe");
+            Assert.IsTrue(Object.FindAnyObjectByType<DeploymentController>().StartMission());
+            yield return null;
+            Assert.IsTrue(SquadConcealment.Active != null && SquadConcealment.Active.IsConcealed);
+            Assert.GreaterOrEqual(Enemies().Count, 4);
+            foreach (Unit enemy in Enemies())
+            {
+                Assert.IsFalse(UnitVisibility.IsVisibleToPlayer(enemy), enemy.DisplayName + " : les murs le cachent");
+            }
+            foreach (Unit soldier in SquadUnits())
+            {
+                Assert.IsTrue(extraction.IsInArrivalZone(soldier), "devant la porte : un repli reste possible");
+            }
+            RemoveEnemies(1);
+            Down(LastEnemy());
+            Assert.AreEqual(MissionOutcome.Victory, mission.Outcome);
+            yield return WaitUntil(() => !CampaignSession.IsMissionInProgress, "le bilan n'a pas été appliqué");
+            Assert.IsFalse(CampaignAlphaSite.IsBaseLost(state));
+            Assert.IsFalse(CampaignBaseAttack.IsUnderAttack(state));
+            Assert.AreEqual(settings.StoryRules.AlphaSite.repairCost, state.lastMission.repairCost);
+            yield return LoadBase(readNews: false);
+            StringAssert.Contains("La base est reprise", TextOf("MissionReportBody"));
             Assert.AreEqual("COMPOSER LA PORTE", TextOf("DialGateButton"));
         }
 

@@ -18,7 +18,7 @@ namespace DoorToHeaven.Campaign
         private static readonly MissionType[] Types =
         {
             MissionType.Elimination, MissionType.Recovery, MissionType.Rescue, MissionType.Sabotage, MissionType.Capture,
-            MissionType.Defense, MissionType.Evacuation, MissionType.BaseDefense, MissionType.Ambush
+            MissionType.Defense, MissionType.Evacuation, MissionType.BaseDefense, MissionType.Ambush, MissionType.Recapture
         };
 
         // ------------------------------------------------------------------
@@ -213,7 +213,7 @@ namespace DoorToHeaven.Campaign
             var worlds = new HashSet<string>();
             foreach (MissionLogEntry entry in Log(state))
             {
-                if (entry.type != MissionType.BaseDefense && !string.IsNullOrEmpty(entry.destination))
+                if (entry.type != MissionType.BaseDefense && entry.type != MissionType.Recapture && !string.IsNullOrEmpty(entry.destination))
                 {
                     worlds.Add(entry.destination);
                 }

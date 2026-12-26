@@ -235,8 +235,7 @@ namespace DoorToHeaven.UI
             return builder.ToString();
         }
 
-        /// <summary>Objet posé (étape 90) : ce qu'il fera sur cette case.</summary>
-                /// <summary>Ce qui sera détruit : rochers, caisses et murets ; murs, portes et fenêtres (étape 121).</summary>
+        /// <summary>Ce qui sera détruit : rochers, caisses et murets ; murs, portes et fenêtres (étape 121).</summary>
         private void AppendCovers()
         {
             int covers = 0;
@@ -259,7 +258,8 @@ namespace DoorToHeaven.UI
             }
         }
 
-private void AppendDevice(GrenadeData data)
+        /// <summary>Objet posé (étape 90) : ce qu'il fera sur cette case.</summary>
+        private void AppendDevice(GrenadeData data)
         {
             string turns = data.DeviceTurns > 1 ? $"{data.DeviceTurns} tours" : "1 tour";
             switch (data.Deploys)

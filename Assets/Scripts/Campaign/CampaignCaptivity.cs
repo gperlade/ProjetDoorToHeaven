@@ -106,7 +106,7 @@ namespace DoorToHeaven.Campaign
                 }
             }
             left.Sort((first, second) => second.xp != first.xp ? second.xp.CompareTo(first.xp) : first.id.CompareTo(second.id));
-            int max = rules != null && report.missionType != MissionType.BaseDefense ? Math.Max(0, rules.MaxPerMission) : 0;
+            int max = rules != null && report.missionType != MissionType.BaseDefense && report.missionType != MissionType.Recapture ? Math.Max(0, rules.MaxPerMission) : 0;
             report.capturedSoldierIds.Clear();
             for (int i = 0; i < left.Count; i++)
             {

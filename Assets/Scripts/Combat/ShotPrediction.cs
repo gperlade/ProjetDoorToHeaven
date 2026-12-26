@@ -54,7 +54,6 @@ namespace DoorToHeaven.Combat
         /// <summary>Détail du calcul de la chance de toucher (précision, couverture, hauteur).</summary>
         public IReadOnlyList<HitModifier> Modifiers => modifiers;
 
-        /// <summary>Recalcule la prévision pour un tireur et une cible placés sur la grille.</summary>
         /// <summary>Bonus d'une compétence de tir (Tir ajusté) : précision et critique en plus, jusqu'à ClearShotBonus.</summary>
         internal void SetShotBonus(int aim, int critical, string label)
         {
@@ -71,6 +70,7 @@ namespace DoorToHeaven.Combat
             shotBonusLabel = null;
         }
 
+        /// <summary>Recalcule la prévision pour un tireur et une cible placés sur la grille.</summary>
         internal void Compute(TacticalGrid grid, Unit shooter, Combatant shooterCombat, Unit target)
         {
             ComputeAt(grid, shooter, shooterCombat, target, target.GridPosition, 0);

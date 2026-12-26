@@ -117,8 +117,7 @@ namespace DoorToHeaven.Combat
             }
         }
 
-        /// <summary>Grenades restantes du soldat sélectionné (0 s'il n'en a pas).</summary>
-                /// <summary>Soldat que la trousse de secours du soldat sélectionné soignerait (étape 120) ; null avec un autre objet, ou sans blessé à côté.</summary>
+        /// <summary>Soldat que la trousse de secours du soldat sélectionné soignerait (étape 120) ; null avec un autre objet, ou sans blessé à côté.</summary>
         public Unit Patient
         {
             get
@@ -128,7 +127,8 @@ namespace DoorToHeaven.Combat
             }
         }
 
-public int SelectedUnitGrenades
+        /// <summary>Grenades restantes du soldat sélectionné (0 s'il n'en a pas).</summary>
+        public int SelectedUnitGrenades
         {
             get
             {

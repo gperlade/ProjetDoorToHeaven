@@ -28,6 +28,10 @@ namespace DoorToHeaven.Campaign
             {
                 return CampaignBaseAttack.FormatNewsTitle(news); // étape 56
             }
+            if (CampaignAlphaSite.IsNews(news))
+            {
+                return CampaignAlphaSite.FormatNewsTitle(news); // étape 123
+            }
             if (news.type == StoryNewsType.Trade)
             {
                 return CampaignTrade.FormatNewsTitle(); // étape 58
@@ -108,7 +112,11 @@ namespace DoorToHeaven.Campaign
             }
             if (CampaignBaseAttack.IsNews(news))
             {
-                return CampaignBaseAttack.FormatNewsBody(news, rules);
+                return CampaignBaseAttack.FormatNewsBody(news, rules, state);
+            }
+            if (CampaignAlphaSite.IsNews(news))
+            {
+                return CampaignAlphaSite.FormatNewsBody(news, state);
             }
             if (news.type == StoryNewsType.Trade)
             {

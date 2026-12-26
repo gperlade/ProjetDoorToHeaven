@@ -325,7 +325,7 @@ namespace DoorToHeaven.UI
             {
                 launchButton.interactable = anyAvailable && (gateOperational || underAttack);
             }
-            SetText(launchLabel, underAttack ? "DÉFENDRE LA BASE" : launchText);
+            SetText(launchLabel, CampaignAlphaSite.IsBaseLost(state) ? "REPRENDRE LA BASE" : underAttack ? "DÉFENDRE LA BASE" : launchText);
             agenda?.Refresh(state);
         }
 

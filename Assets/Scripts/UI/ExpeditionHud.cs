@@ -49,6 +49,9 @@ namespace DoorToHeaven.UI
         private readonly List<int> squad = new List<int>();
         private readonly List<BaseRoomRecord> disabledRooms = new List<BaseRoomRecord>();
         private ExpeditionOffer selected;
+        /// <summary>La fiche du Site Alpha est affichée à la place d'une expédition (étape 123).</summary>
+        private bool showsAlphaSite;
+        private string launchText;
         private int resumeSpeed = -1;
         private string lastMessage = string.Empty;
 
@@ -160,6 +163,7 @@ namespace DoorToHeaven.UI
             panel.transform.SetAsLastSibling();
             lastMessage = string.Empty;
             team.Clear();
+            showsAlphaSite = false;
             selected = GetFirstOffer(state);
             Refresh();
         }
@@ -184,8 +188,32 @@ namespace DoorToHeaven.UI
         public void Select(ExpeditionOffer offer)
         {
             selected = offer;
+            showsAlphaSite = false;
             lastMessage = string.Empty;
             Refresh();
+        }
+
+        /// <summary>Montre la fiche du Site Alpha (étape 123 ; public pour les tests).</summary>
+        public void SelectAlphaSite()
+        {
+            showsAlphaSite = true;
+            lastMessage = string.Empty;
+            Refresh();
+        }
+
+        private AlphaSiteRules AlphaSite => settings != null ? settings.StoryRules.AlphaSite : null;
+
+        private void FoundAlphaSite()
+        {
+            AlphaSiteCheck check = CampaignAlphaSite.TryFound(CampaignSession.Current, AlphaSite);
+            if (check != AlphaSiteCheck.Ok)
+            {
+                lastMessage = $"<color={ErrorColor}>{CampaignAlphaSite.FormatCheck(check)}</color>";
+                Refresh();
+                return;
+            }
+            lastMessage = $"<color={SuccessColor}>Les travaux du Site Alpha commencent.</color>";
+            SaveAndRefresh();
         }
 
         /// <summary>Ajoute un soldat à l'équipe ou l'en retire (public pour les tests).</summary>
@@ -201,6 +229,11 @@ namespace DoorToHeaven.UI
 
         private void Launch()
         {
+            if (showsAlphaSite)
+            {
+                FoundAlphaSite();
+                return;
+            }
             CampaignState state = CampaignSession.Current;
             ExpeditionCheck check = CampaignExpedition.TryLaunch(state, selected, team, Rules, IsGateActive(state));
             if (check != ExpeditionCheck.Ok)
@@ -211,6 +244,11 @@ namespace DoorToHeaven.UI
             }
             team.Clear();
             lastMessage = $"<color={SuccessColor}>L'équipe a passé la porte.</color>";
+            SaveAndRefresh();
+        }
+
+        private void SaveAndRefresh()
+        {
             CampaignSession.MarkDirty();
             if (!CampaignSession.Checkpoint(SaveTrigger.Change, settings))
             {
@@ -245,6 +283,19 @@ namespace DoorToHeaven.UI
             RefreshTeam(state, rules, isAway);
             SetText(infoLabel, "Les propositions changent le 1er de chaque mois, et après chaque retour.");
 
+            Text launchLabel = launchButton != null ? launchButton.GetComponentInChildren<Text>(true) : null;
+            launchText ??= launchLabel != null ? launchLabel.text : string.Empty;
+            SetText(launchLabel, showsAlphaSite ? "FONDER LE SITE" : launchText);
+            if (showsAlphaSite)
+            {
+                AlphaSiteCheck site = CampaignAlphaSite.Check(state, AlphaSite);
+                if (launchButton != null)
+                {
+                    launchButton.interactable = site == AlphaSiteCheck.Ok;
+                }
+                SetText(messageLabel, lastMessage.Length > 0 ? lastMessage : $"<color={HighlightColor}>{CampaignAlphaSite.FormatCheck(site)}</color>");
+                return;
+            }
             ExpeditionCheck check = CampaignExpedition.Check(state, selected, team, rules, IsGateActive(state));
             if (launchButton != null)
             {
@@ -269,12 +320,19 @@ namespace DoorToHeaven.UI
             {
                 UiList.AddRow(lines, rowTemplate, listContent, $"<color={MutedColor}>Aucune proposition pour l'instant.</color>", null, null);
             }
+            if (CampaignAlphaSite.Check(state, AlphaSite) != AlphaSiteCheck.Closed)
+            {
+                string text = CampaignAlphaSite.FormatOffer(state, AlphaSite); // étape 123
+                PersonnelRow row = UiList.AddRow(lines, rowTemplate, listContent, showsAlphaSite ? $"<color={HighlightColor}>{text}</color>" : text,
+                    showsAlphaSite ? null : SelectAlphaSite, null);
+                row?.SetButtonTexts("VOIR", null);
+            }
         }
 
         private void AddOffer(ExpeditionOffer offer, ExpeditionRules rules, string suffix)
         {
             string text = CampaignExpedition.FormatOffer(offer, rules) + suffix;
-            bool isSelected = offer == selected;
+            bool isSelected = offer == selected && !showsAlphaSite;
             PersonnelRow row = UiList.AddRow(lines, rowTemplate, listContent, isSelected ? $"<color={HighlightColor}>{text}</color>" : text,
                 isSelected ? null : () => Select(offer), null);
             row?.SetButtonTexts("VOIR", null);
@@ -282,6 +340,12 @@ namespace DoorToHeaven.UI
 
         private void RefreshDetails(CampaignState state, ExpeditionRules rules)
         {
+            if (showsAlphaSite)
+            {
+                SetText(titleLabel, "Site Alpha — base de repli");
+                SetText(detailsLabel, CampaignAlphaSite.FormatDetails(state, AlphaSite));
+                return;
+            }
             ExpeditionTemplate template = selected != null ? rules.Find(selected.type) : null;
             bool isActive = CampaignExpedition.IsActive(state) && selected == state.expedition.active;
             SetText(titleLabel, template == null ? "Aucune expédition" : $"{template.title} — {selected.world}");

@@ -62,7 +62,10 @@ namespace DoorToHeaven.Campaign
         /// <summary>Un sarcophage goa'uld est installé à l'infirmerie (étape 115).</summary>
         Sarcophagus = 29,
         /// <summary>Une expédition est tombée dans une embuscade : combattre ou fuir (étape 122).</summary>
-        ExpeditionAmbush = 30
+        ExpeditionAmbush = 30,
+        /// <summary>Site Alpha (étape 123) : la base de repli est prête, puis la base est tombée et il faut la reprendre.</summary>
+        AlphaSite = 31,
+        BaseFallen = 32
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -184,6 +187,8 @@ namespace DoorToHeaven.Campaign
         public string Epilogue { get; }
         /// <summary>M.A.L.P. armé (étape 106 ; null : valeurs d'origine).</summary>
         public VehicleRules Vehicle { get; set; }
+        /// <summary>Site Alpha (étape 123 ; null : la chute de la base termine la campagne).</summary>
+        public AlphaSiteRules AlphaSite { get; set; }
     }
 
     /// <summary>
@@ -277,7 +282,7 @@ namespace DoorToHeaven.Campaign
             {
                 ReduceInvasion(state, rules, rules.Distress.InvasionReduction); // étape 49 : un monde allié sauvé
             }
-            else if (report.missionType == MissionType.BaseDefense && rules.BaseAttack != null)
+            else if ((report.missionType == MissionType.BaseDefense || report.missionType == MissionType.Recapture) && rules.BaseAttack != null)
             {
                 ReduceInvasion(state, rules, rules.BaseAttack.InvasionReduction); // étape 56 : ses troupes d'assaut sont perdues
             }

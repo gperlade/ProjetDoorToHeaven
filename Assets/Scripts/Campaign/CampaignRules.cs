@@ -152,6 +152,7 @@ namespace DoorToHeaven.Campaign
             CampaignSarcophagus.Progress(state, hours); // étape 115
             CampaignSupport.Progress(state, hours, story); // étape 50
             CampaignBaseAttack.Progress(state, hours, story); // étape 56
+            CampaignAlphaSite.Progress(state, hours); // étape 123
             CampaignProbe.Progress(state, hours); // étape 51
             CampaignTrade.Progress(state, story); // étape 58
             CampaignExpedition.Progress(state, hours, story); // étape 59
@@ -276,7 +277,7 @@ namespace DoorToHeaven.Campaign
             bool withdrawn = !report.victory && (report.endReason == MissionEndReason.Withdrawn || report.endReason == MissionEndReason.ObjectiveFailed);
             CampaignFunding.RecordMission(state, report.victory, deaths, funding, withdrawn);
             MissionRewards.Apply(state, report, rewards, discovery);
-            if (report.missionType == MissionType.BaseDefense || report.missionType == MissionType.Ambush)
+            if (report.missionType == MissionType.BaseDefense || report.missionType == MissionType.Ambush || report.missionType == MissionType.Recapture)
             {
                 durationDays = 0; // étape 56 : le combat a lieu à la base, personne n'est parti ; étape 122 : l'expédition rentrait déjà
             }
@@ -295,6 +296,7 @@ namespace DoorToHeaven.Campaign
             CampaignSarcophagus.ApplyMission(state, report, medical?.Sarcophagus); // étape 115, après les vaisseaux
             CampaignInterrogation.ApplyMission(state, report, story, technology); // étape 80 : les ennemis capturés vont en cellule
             CampaignBaseAttack.ApplyMission(state, report, story); // étape 56 : la base est sauvée ou perdue
+            CampaignAlphaSite.ApplyMission(state, report, story); // étape 123 : la base est reprise, ou pas encore
             CampaignExpedition.ApplyMission(state, report, story); // étape 122 : ce que l'expédition a pu ramener
             CampaignRespite.ApplyMission(state, report, story); // étape 88 : un désastre rassure l'ennemi
             CampaignAlliances.ApplyMission(state, report, story); // étape 83 : ce que nos alliés en pensent

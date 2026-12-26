@@ -82,7 +82,8 @@ namespace DoorToHeaven.Campaign.Testing
             new TestTool("Commencer une piste", BeginTrail),
             new TestTool("Percée scientifique", OfferBreakthrough),
             new TestTool("Ouvrir le comptoir", OpenTrade),
-            new TestTool("Attaque de la base", AttackBase, 1)
+            new TestTool("Attaque de la base", AttackBase, 1),
+            new TestTool("Base perdue (Site Alpha)", LoseBase, 1)
         };
 
         // ------------------------------------------------------------------
@@ -171,6 +172,10 @@ namespace DoorToHeaven.Campaign.Testing
             foreach (BaseProject project in state.facility.projects)
             {
                 project.hoursRemaining = Math.Min(project.hoursRemaining, 1);
+            }
+            if (state.alphaSite != null && state.alphaSite.hoursLeft > 1)
+            {
+                state.alphaSite.hoursLeft = 1; // étape 123
             }
             foreach (ResearchData project in settings.ResearchProjects)
             {
@@ -449,11 +454,25 @@ namespace DoorToHeaven.Campaign.Testing
             return "L'expédition tombe dans une embuscade dans une heure.";
         }
 
-private static string AttackBase(CampaignState state, CampaignSettings settings)
+        private static string AttackBase(CampaignState state, CampaignSettings settings)
         {
             state.baseAttack ??= new BaseAttackState();
             state.baseAttack.hoursLeft = 1;
             return "L'attaque commence dans une heure (il faut trois soldats disponibles et aucune expédition).";
+        }
+
+        /// <summary>Comme après une défense de la base perdue, sans la jouer (étape 123).</summary>
+        private static string LoseBase(CampaignState state, CampaignSettings settings)
+        {
+            if (CampaignExpedition.IsActive(state))
+            {
+                return "Attendez le retour de l'expédition.";
+            }
+            state.alphaSite ??= new AlphaSiteState();
+            state.baseAttack ??= new BaseAttackState();
+            state.alphaSite.built = true;
+            state.alphaSite.hoursLeft = 0;
+            return CampaignAlphaSite.TryEvacuate(state, settings.StoryRules) ? "La base est tombée ; le personnel est sur le Site Alpha." : "Site Alpha désactivé dans CampaignSettings.";
         }
     }
 }

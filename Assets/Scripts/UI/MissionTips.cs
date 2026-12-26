@@ -169,20 +169,20 @@ namespace DoorToHeaven.UI
             return unit != null && unit.TryGetComponent(out UnitGrenades grenades) && grenades.HasGrenade && grenades.Data.IsWorn;
         }
 
-        /// <summary>Un soldat est sous l'emprise du Nish'ta (étape 119).</summary>
-                /// <summary>Le soldat porte une trousse de secours encore pleine (étape 120).</summary>
-                /// <summary>Le soldat porte de quoi ouvrir un mur (étape 121).</summary>
+        /// <summary>Le soldat porte de quoi ouvrir un mur (étape 121).</summary>
         private static bool HasBreachingCharge(Unit unit)
         {
             return unit != null && unit.TryGetComponent(out UnitGrenades grenades) && grenades.HasGrenade && grenades.Data.OpensWalls;
         }
 
-private static bool HasMedkit(Unit unit)
+        /// <summary>Le soldat porte une trousse de secours encore pleine (étape 120).</summary>
+        private static bool HasMedkit(Unit unit)
         {
             return unit != null && unit.TryGetComponent(out UnitGrenades grenades) && grenades.HasGrenade && grenades.Data.Deploys == FieldDeviceKind.Medkit;
         }
 
-private bool HasControlledSoldier()
+        /// <summary>Un soldat est sous l'emprise du Nish'ta (étape 119).</summary>
+        private bool HasControlledSoldier()
         {
             foreach (Unit soldier in awareness.Soldiers)
             {

@@ -205,7 +205,7 @@ namespace DoorToHeaven.Combat
                 && GrenadeRules.IsInBlast(center, radius, grid.WorldToGrid(middle - across));
         }
 
-private static void AddNew<T>(List<T> found, List<T> results)
+        private static void AddNew<T>(List<T> found, List<T> results)
         {
             for (int i = 0; i < found.Count; i++)
             {
@@ -269,11 +269,7 @@ private static void AddNew<T>(List<T> found, List<T> results)
             return true;
         }
 
-        /// <summary>
-        /// Lancer complet (à attendre avec yield return) : dépense, vol, explosion. Ne fait rien si c'est impossible.
-        /// La case visée doit avoir été vérifiée avant (GrenadeRules.CheckTarget).
-        /// </summary>
-                /// <summary>Trousse de secours (étape 120) : qui soigne, qui est soigné, points de vie rendus.</summary>
+        /// <summary>Trousse de secours (étape 120) : qui soigne, qui est soigné, points de vie rendus.</summary>
         public event System.Action<Unit, Unit, int> Treated;
 
         /// <summary>Trousse de secours (étape 120) : soigne ce voisin, ou le soldat lui-même. 1 point d'action, une fois par mission, sans bruit.</summary>
@@ -294,7 +290,11 @@ private static void AddNew<T>(List<T> found, List<T> results)
             return true;
         }
 
-public IEnumerator Throw(Unit thrower, GridPosition target)
+        /// <summary>
+        /// Lancer complet (à attendre avec yield return) : dépense, vol, explosion. Ne fait rien si c'est impossible.
+        /// La case visée doit avoir été vérifiée avant (GrenadeRules.CheckTarget).
+        /// </summary>
+        public IEnumerator Throw(Unit thrower, GridPosition target)
         {
             if (!CanThrow(thrower))
             {

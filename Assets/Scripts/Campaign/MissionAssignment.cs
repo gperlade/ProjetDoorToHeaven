@@ -36,6 +36,10 @@ namespace DoorToHeaven.Campaign
             {
                 return MissionType.BaseDefense; // étape 56 : l'ennemi arrive par notre porte
             }
+            if (destination is BaseRecaptureDestination)
+            {
+                return MissionType.Recapture; // étape 123 : l'ennemi tient la base, l'équipe revient du Site Alpha
+            }
             if (destination is AmbushDestination)
             {
                 return MissionType.Ambush; // étape 122 : une expédition doit se battre pour rentrer

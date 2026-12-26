@@ -2634,3 +2634,19 @@ Le combat :
 - Pas de cache, de canon, de planeur, d'Ashrak, de prêtre, d'anneaux, de guerrier allié ni de M.A.L.P. dans ces combats. Le rayon asgard fonctionne.
 - Le combat ne prend pas de journée au calendrier.
 - Réglage : `Expedition Ambush` dans CampaignSettings. Décoché, l'ancienne règle revient (un soldat blessé, récompense gardée).
+
+## Site Alpha et reconquête de la base (étape 123, mis en place le 2026-12-27 ; à valider)
+
+Jusqu'ici, une défense de la base perdue terminait la campagne. Comme dans l'univers de Stargate, on peut maintenant préparer une **base de repli** sur un monde inoccupé.
+
+- **Fonder le Site Alpha** : fenêtre EXPÉDITIONS, ligne « Site Alpha », bouton FONDER LE SITE. 120 000 $, 4 naquadah, 8 trinium, 10 jours de travaux, sans envoyer de soldats.
+- **Sans lui**, rien ne change : si la base tombe, la campagne est perdue.
+- **Avec lui**, si tous les défenseurs tombent :
+  1. Le personnel est évacué. La confiance baisse de 15 %.
+  2. Des volontaires du site complètent l'effectif jusqu'à **4 soldats disponibles**.
+  3. Le temps reste arrêté. Une seule mission est possible : **REPRENDRE LA BASE**.
+- **La reconquête** se joue sur le plan de notre base. L'équipe arrive par la porte, dissimulée. Les ennemis tiennent le générateur, le couloir et les salles du nord. Deux niveaux de menace de moins que d'habitude (ils ont subi des pertes), aucun renfort. **Deux gardes de la base** évacués avec le personnel se battent avec l'équipe, comme pendant une défense.
+- **Base reprise** : confiance +5 % en plus de la victoire, réparations 150 000 $, invasion −1 cran. Le Site Alpha reste en place et peut resservir.
+- **Échec** : on peut recommencer tant qu'il reste un soldat disponible. Sinon, la campagne est perdue.
+- Le guerrier des Jaffas libres et le M.A.L.P. armé peuvent accompagner l'équipe.
+- Réglages : CampaignSettings, rubrique « Site Alpha ». Décocher `Enabled` rend l'ancienne règle.

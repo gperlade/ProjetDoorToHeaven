@@ -1590,6 +1590,16 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`UI/FundingReportHud`** : la nouvelle `ExpeditionAmbush` (n° 30) montre deux boutons, comme une décision.
 - `MissionType.Ambush` (n° 8) n'est jamais tiré par `MissionAssignment` et ne fait pas partie de `MissionTypeRules.All`. `MissionTypeRules.IsEnemyAttack` regroupe les missions où l'ennemi vient à l'équipe.
 
+### Étape 123 : le Site Alpha et la reconquête de la base
+
+- **`Campaign/CampaignAlphaSite`** (logique pure) : fondation (`TryFound`), travaux (`Progress`), évacuation (`TryEvacuate`, appelée par `CampaignBaseAttack.ApplyMission` avant de déclarer la campagne perdue), fin de la reconquête (`ApplyMission`). L'état `AlphaSiteState` est sauvegardé.
+- **Le temps arrêté** : `baseAttack.underAttack` reste vrai tant que la base est perdue. Tout ce qui bloquait déjà pendant une attaque reste donc bloqué. `CampaignBaseAttack.GetDestination` choisit entre défendre et reprendre.
+- **`MissionType.Recapture`** (n° 9), donné par `BaseRecaptureDestination`. Il fait partie de `MissionTypeRules.IsEnemyAttack` (ni cache, ni canon, ni prêtre…), et `StartsConcealed` lui laisse l'approche discrète.
+- **Carte** : `BaseMapPlanner.GenerateOccupied` reprend le plan de la défense. L'équipe est devant la porte, un groupe ennemi par salle (`OccupiedAreas`), le chef près du générateur. Pas de pièce d'où l'on voit la salle de la porte. Deux places de garde (`RecaptureGuardCells`) : `CreateGuards`, déjà utilisé par la défense, y met deux gardes de la base.
+- **Équilibre mesuré** par le robot avec 4 recrues mal équipées, niveaux 2, 4 et 6 : 2 victoires sur 12 sans les gardes, 8 sur 10 missions terminées avec eux.
+- **`MissionPlan.IsInsideBase`** remplace les tests « type = défense de la base » là où il s'agit du lieu (météo, anneaux, outils d'essai).
+- **Interface** : fiche dans `ExpeditionHud`, ligne dans `ProjectsHud`, bouton REPRENDRE LA BASE dans `BaseScreenView`. Rien à reconstruire dans les scènes.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

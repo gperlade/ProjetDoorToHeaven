@@ -195,6 +195,7 @@ namespace DoorToHeaven.UI
                 AddLines(ashrak.Length > 0 ? $"<color=#FF8A70>{ashrak}</color>" : string.Empty);
                 AddLines(settings != null ? CampaignDirectives.FormatProgressLine(state, settings.StoryRules) : string.Empty); // étape 98
                 AddLines(CampaignExpedition.FormatProgressLine(state)); // étape 59
+                AddLines(CampaignAlphaSite.FormatProgressLine(state)); // étape 123
                 AddLines(CampaignTrails.FormatProgressLine(state)); // étape 74
                 AddLines(settings != null ? CampaignInterrogation.FormatProgressLine(state, settings.StoryRules, settings.TechnologyRules) : string.Empty); // étape 80
                 AddLines(noProject ? string.Empty : projects);

@@ -232,7 +232,7 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append('\n').Append(bonds);
             }
-            string baseAttack = CampaignBaseAttack.FormatReport(report); // étape 56
+            string baseAttack = CampaignBaseAttack.FormatReport(report) + CampaignAlphaSite.FormatReport(report); // étapes 56 et 123
             if (baseAttack.Length > 0)
             {
                 builder.Append('\n').Append(baseAttack);

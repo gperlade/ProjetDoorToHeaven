@@ -495,18 +495,18 @@ namespace DoorToHeaven.UI
             UiList.AddLine(historyLines, historyLineTemplate, historyContent, text);
         }
 
-        /// <summary>
-        /// Deuxième ligne d'un soldat : « Sergent — XP 75 / 120 — 4 ennemis éliminés — Compétences : … ».
-        /// Une compétence à choisir n'y est pas répétée : le bouton PROMOTION de la ligne le dit déjà.
-        /// </summary>
-                /// <summary>Ligne des états d'un soldat (fatigue, gène, séquelle), sous son nom ; vide s'il n'en a aucun.</summary>
+        /// <summary>Ligne des états d'un soldat (fatigue, gène, séquelle), sous son nom ; vide s'il n'en a aucun.</summary>
         private static string JoinMarks(params string[] marks)
         {
             string line = string.Join(" — ", System.Array.FindAll(marks, mark => mark.Length > 0));
             return line.Length > 0 ? $"\n<size=18>{line}</size>" : string.Empty;
         }
 
-private static string FormatProgressLine(SoldierRecord soldier, ProgressionRules progression)
+        /// <summary>
+        /// Deuxième ligne d'un soldat : « Sergent — XP 75 / 120 — 4 ennemis éliminés — Compétences : … ».
+        /// Une compétence à choisir n'y est pas répétée : le bouton PROMOTION de la ligne le dit déjà.
+        /// </summary>
+        private static string FormatProgressLine(SoldierRecord soldier, ProgressionRules progression)
         {
             string line = $"<size=18>{CampaignProgression.FormatProgress(soldier, progression)} — {MissionReportText.FormatKills(soldier.kills)}";
             string specialization = CampaignProgression.GetSpecializationName(soldier, progression);

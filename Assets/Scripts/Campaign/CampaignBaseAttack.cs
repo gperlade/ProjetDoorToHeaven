@@ -56,7 +56,7 @@ namespace DoorToHeaven.Campaign
     /// <summary>
     /// Attaques de la base (étape 56), logique pure et testable. Comme la défense de la base dans XCOM : quand l'invasion avance, l'ennemi
     /// vise la base. Une alerte prévient quelques jours avant ; puis les Jaffas entrent par la porte, le temps s'arrête et le joueur
-    /// choisit ses défenseurs. Si la base tombe, la campagne est perdue.
+    /// choisit ses défenseurs. Si la base tombe, la campagne est perdue, sauf avec un Site Alpha (CampaignAlphaSite, étape 123).
     /// </summary>
     public static class CampaignBaseAttack
     {
@@ -65,6 +65,9 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Destination de la mission de défense.</summary>
         public static readonly IGateDestination Destination = new BaseDefenseDestination();
+
+        /// <summary>La seule mission possible quand le temps est arrêté : défendre la base, ou la reprendre (étape 123).</summary>
+        public static IGateDestination GetDestination(CampaignState state) => CampaignAlphaSite.IsBaseLost(state) ? CampaignAlphaSite.Destination : Destination;
 
         /// <summary>Vrai quand l'ennemi arrive : le temps est arrêté, la seule mission possible est la défense de la base.</summary>
         public static bool IsUnderAttack(CampaignState state) => state?.baseAttack != null && state.baseAttack.underAttack && !state.IsCampaignOver;
@@ -164,7 +167,7 @@ namespace DoorToHeaven.Campaign
                 state.budget -= rules.GeneratorRepairCost;
             }
             state.confidence = Math.Clamp(state.confidence + confidence, 0, 100);
-            if (!report.victory && rules.LossEndsCampaign)
+            if (!report.victory && rules.LossEndsCampaign && !CampaignAlphaSite.TryEvacuate(state, story))
             {
                 state.campaignLost = true;
                 state.lossReason = CampaignLossReason.BaseLost;
@@ -191,7 +194,7 @@ namespace DoorToHeaven.Campaign
             return news.type == StoryNewsType.BaseAttack ? "ACTIVATION NON PROGRAMMÉE DE LA PORTE" : "ALERTE : LA BASE EST VISÉE";
         }
 
-        public static string FormatNewsBody(StoryNews news, StoryRules story)
+        public static string FormatNewsBody(StoryNews news, StoryRules story, CampaignState state = null)
         {
             BaseAttackRules rules = story?.BaseAttack ?? new BaseAttackRules();
             if (news.type == StoryNewsType.BaseAttack)
@@ -199,7 +202,8 @@ namespace DoorToHeaven.Campaign
                 return "Les chevrons s'enclenchent, et personne n'est attendu. L'iris s'est ouvert tout seul : l'ennemi utilise un code volé. "
                     + "Les Jaffas de Montu arrivent.\n\n"
                     + "Choisissez les soldats qui défendront la base.\n\n"
-                    + (rules.LossEndsCampaign ? "<b>Si tous les défenseurs tombent, la base et la campagne sont perdues.</b>\n"
+                    + (rules.LossEndsCampaign && CampaignAlphaSite.IsBuilt(state) ? "Si tous les défenseurs tombent, le personnel se repliera sur le <b>Site Alpha</b>, et il faudra reprendre la base.\n"
+                        : rules.LossEndsCampaign ? "<b>Si tous les défenseurs tombent, la base et la campagne sont perdues.</b>\n"
                         : "Si tous les défenseurs tombent, la confiance du gouvernement s'effondre.\n")
                     + $"Si le générateur de la base est détruit, sa réparation coûtera {CampaignRules.FormatBudget(rules.GeneratorRepairCost)}.";
             }
@@ -214,7 +218,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Ligne de l'écran de la base : attaque attendue, ou en cours (vide sinon).</summary>
         public static string FormatProgressLine(CampaignState state)
         {
-            return IsUnderAttack(state) ? "LA BASE EST ATTAQUÉE — le temps est arrêté"
+            return CampaignAlphaSite.IsBaseLost(state) ? "LA BASE EST TOMBÉE — le temps est arrêté, il faut la reprendre"
+                : IsUnderAttack(state) ? "LA BASE EST ATTAQUÉE — le temps est arrêté"
                 : !IsExpected(state) ? string.Empty
                 : HasSecurityPost(state) ? $"Attaque de la base dans {GetDaysLeft(state)} j (poste de sécurité) : gardez des soldats prêts"
                 : "Attaque de la base attendue : gardez des soldats prêts";

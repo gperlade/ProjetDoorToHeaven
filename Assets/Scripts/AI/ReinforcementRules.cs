@@ -42,6 +42,10 @@ namespace DoorToHeaven.AI
             {
                 return AmbushRules.GetWaveCount(level); // étape 122 : ils arrivent derrière l'équipe
             }
+            if (type == MissionType.Recapture)
+            {
+                return 0; // étape 123 : la porte est à nous, personne d'autre ne passera
+            }
             if (type == MissionType.Elimination)
             {
                 return clamped >= HeavyMinLevel ? 1 : 0;

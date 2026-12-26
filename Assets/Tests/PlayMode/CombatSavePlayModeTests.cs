@@ -46,7 +46,7 @@ namespace DoorToHeaven.Tests
 
                 private bool HasWall(GridPosition front, GridPosition back) => grid.TryGetEdgeBetween(front, back, out CellEdge edge) && edge.Kind == EdgeKind.Wall;
 
-private static Unit Find(string unitName)
+        private static Unit Find(string unitName)
         {
             foreach (Unit unit in Object.FindObjectsByType<Unit>(FindObjectsInactive.Include))
             {

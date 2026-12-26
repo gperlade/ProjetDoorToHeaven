@@ -294,12 +294,12 @@ namespace DoorToHeaven.UI
             CampaignArmory.GetSquad(state, squad);
             bool gate = CanLeave(state);
             string target = destination == null ? string.Empty
-                : IsBaseDefense ? $"<color={ErrorColor}><b>DÉFENSE DE LA BASE</b></color>     " // étape 56
+                : IsBaseDefense ? $"<color={ErrorColor}><b>{(destination is BaseRecaptureDestination ? "RECONQUÊTE DE LA BASE" : "DÉFENSE DE LA BASE")}</b></color>     " // étapes 56 et 123
                 : $"Destination : <color={HighlightColor}>{destination.Designation}</color>     ";
             ProbeData probe = destination != null ? CampaignProbe.Get(state, destination.Designation) : null;
             string scouted = probe != null
                 ? $"\n<color={HighlightColor}>Sonde : {CampaignProbe.FormatEnemies(probe, settings.ProbeRules, out _, out _)}</color>{FormatCondition(probe)}" : string.Empty; // étape 51
-            string ally = CampaignAlliances.IsWarriorReady(state, settings.StoryRules.Alliances) && !CampaignBaseAttack.IsUnderAttack(state)
+            string ally = CampaignAlliances.IsWarriorReady(state, settings.StoryRules.Alliances) && (!CampaignBaseAttack.IsUnderAttack(state) || CampaignAlphaSite.IsBaseLost(state))
                 ? $" <color={HighlightColor}>+ un guerrier des Jaffas libres</color>" : string.Empty; // étape 83
             ally += CampaignVehicles.GetStatus(state) == VehicleStatus.Ready ? $" <color={HighlightColor}>+ M.A.L.P. armé</color>" : string.Empty; // étape 106
             SetText(infoLabel, $"{target}Budget : {CampaignRules.FormatBudget(state.budget)}     Équipe : {squad.Count} / {state.squadSlots.Count}{ally}{scouted}"
@@ -596,8 +596,8 @@ namespace DoorToHeaven.UI
             return BaseRules.HasActiveRoom(state.facility.rooms, RoomType.Armory, disabledRooms);
         }
 
-        /// <summary>Vrai quand on prépare la défense de la base (étape 56) : personne ne part, la porte n'a pas à être composée.</summary>
-        private bool IsBaseDefense => destination is BaseDefenseDestination;
+        /// <summary>Vrai quand on se bat dans la base (étape 56), ou pour la reprendre (étape 123) : la porte n'a pas à être composée d'ici.</summary>
+        private bool IsBaseDefense => destination is BaseDefenseDestination || destination is BaseRecaptureDestination;
 
         private bool CanLeave(CampaignState state) => IsBaseDefense || IsGateOperational(state);
 

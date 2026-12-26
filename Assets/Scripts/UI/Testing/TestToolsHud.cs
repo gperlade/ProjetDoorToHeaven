@@ -24,7 +24,7 @@ namespace DoorToHeaven.UI.Testing
         private const float RowStep = 52f;
         private const float RowHeight = 46f;
         private const float HeaderHeight = 124f;
-        private const int RowCount = 11;
+        private const int RowCount = 12;
         private const float FooterHeight = 104f;
         private static readonly Color TestColor = new Color(0.38f, 0.18f, 0.48f, 1f);
         private static readonly Color ToolColor = new Color(0.16f, 0.2f, 0.26f, 1f);
@@ -185,8 +185,9 @@ namespace DoorToHeaven.UI.Testing
         private static TestMission Current => TestMission.Next ?? Empty;
         private static readonly TestMission Empty = new TestMission();
 
-        /// <summary>Tous les types, sauf la défense de la base : elle a son bouton dans ÉVÉNEMENTS.</summary>
-        private static MissionType[] GetTypes() => Array.FindAll((MissionType[])Enum.GetValues(typeof(MissionType)), type => type != MissionType.BaseDefense);
+        /// <summary>Tous les types, sauf les combats dans la base : ils ont leurs boutons dans ÉVÉNEMENTS.</summary>
+        private static MissionType[] GetTypes() => Array.FindAll((MissionType[])Enum.GetValues(typeof(MissionType)),
+            type => type != MissionType.BaseDefense && type != MissionType.Recapture);
 
         /// <summary>Valeur suivante de la liste ; après la dernière, plus de choix.</summary>
         private static T? Next<T>(T? value, T[] values) where T : struct

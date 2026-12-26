@@ -47,6 +47,25 @@ namespace DoorToHeaven.Campaign
             return list.Count > 0 ? list[random.Next(0, list.Count)] : null;
         }
 
+        /// <summary>Soldat de la base retenu dans cette mission (étape 63) ; null : un inconnu.</summary>
+        public static SoldierRecord FindSoldier(MissionPlan plan, CampaignState state)
+        {
+            return plan != null && plan.captiveSoldierId > 0 ? state?.FindSoldier(plan.captiveSoldierId) : null;
+        }
+
+        /// <summary>Identité d'un soldat de la base retenu par l'ennemi : la sienne.</summary>
+        public static CaptiveIdentity CreateIdentity(SoldierRecord soldier)
+        {
+            return new CaptiveIdentity
+            {
+                SoldierId = soldier.id,
+                Name = string.IsNullOrEmpty(soldier.nickname) ? soldier.name : soldier.nickname,
+                ClassId = soldier.classId,
+                Nationality = soldier.nationality ?? string.Empty,
+                FormerGod = soldier.formerGod ?? string.Empty
+            };
+        }
+
         /// <summary>Nom et origine, différents de ceux des soldats de la partie (state peut être null hors campagne).</summary>
         public static CaptiveIdentity CreateIdentity(SoldierClassData classData, int seed, CampaignState state)
         {

@@ -16,7 +16,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Blessé : vivant, mais indisponible pour les missions (étape 31 ; les blessures viendront à l'étape 33).</summary>
         Wounded = 2,
         /// <summary>Parti en expédition (étape 59) : vivant, de retour dans quelques jours.</summary>
-        Away = 3
+        Away = 3,
+        /// <summary>Aux mains de l'ennemi (étape 63) : vivant, mais il ne compte plus à la base tant qu'il n'est pas libéré.</summary>
+        Captured = 4
     }
 
     /// <summary>
@@ -40,6 +42,8 @@ namespace DoorToHeaven.Campaign
         public int missions;
         /// <summary>Jour de la mort (jour de campagne + 1 ; 0 = inconnu, ou soldat vivant), affiché au mémorial.</summary>
         public int deathDay;
+        /// <summary>Capturé et jamais revenu (étape 63) : le mémorial ne dit pas « mort au combat ».</summary>
+        public bool lostInCaptivity;
         /// <summary>Équipement porté (étape 31) : identifiants du catalogue de l'armurerie ; vide = rien.</summary>
         public string weaponId = string.Empty;
         public string armorId = string.Empty;
@@ -59,6 +63,9 @@ namespace DoorToHeaven.Campaign
         public string FullName => SoldierNicknames.Format(name, nickname);
 
         public bool IsAlive => status != SoldierStatus.Dead;
+
+        /// <summary>Compte à la base : ni mort, ni prisonnier de l'ennemi (étape 63).</summary>
+        public bool IsInService => status != SoldierStatus.Dead && status != SoldierStatus.Captured;
 
         /// <summary>Peut partir en mission (ni mort, ni blessé, ni en expédition).</summary>
         public bool IsAvailable => status == SoldierStatus.Active;
@@ -247,6 +254,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Appel à l'aide d'un monde allié en cours (étape 49 ; vide : aucun).</summary>
         public DistressCall distress = new DistressCall();
 
+        /// <summary>Soldats aux mains de l'ennemi (étape 63).</summary>
+        public List<CapturedSoldier> captives = new List<CapturedSoldier>();
+
         /// <summary>Heures avant le prochain appel à l'aide (0 : pas encore tiré).</summary>
         public int distressDelay;
 
@@ -280,6 +290,7 @@ namespace DoorToHeaven.Campaign
         /// <summary>Date du jour dans la campagne.</summary>
         public DateTime CurrentDate => new DateTime(startYear, startMonth, startDay).AddDays(day).AddHours(hour);
 
+        /// <summary>Soldats de la base, blessés et équipe en expédition compris (pas les prisonniers) : lits, soldes, renforts.</summary>
         public int LivingSoldierCount
         {
             get
@@ -287,7 +298,7 @@ namespace DoorToHeaven.Campaign
                 int count = 0;
                 foreach (SoldierRecord soldier in soldiers)
                 {
-                    if (soldier.IsAlive)
+                    if (soldier.IsInService)
                     {
                         count++;
                     }
@@ -347,6 +358,15 @@ namespace DoorToHeaven.Campaign
         public bool distressLost;
         public int giftNaquadah;
         public int giftTrinium;
+
+        /// <summary>
+        /// Étape 63 : soldats laissés à terre et emmenés par l'ennemi ; puis, au retour d'une mission partie en libérer un : ce soldat, vrai
+        /// s'il a été tué pendant l'opération, et le résultat.
+        /// </summary>
+        public List<int> capturedSoldierIds = new List<int>();
+        public int captiveSoldierId;
+        public bool captiveKilled;
+        public CaptiveOutcome captiveOutcome;
 
         /// <summary>Défense de la base (étape 56) : générateur détruit, et prix de sa réparation.</summary>
         public bool baseGeneratorLost;

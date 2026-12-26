@@ -364,7 +364,7 @@ namespace DoorToHeaven.UI
                 int slot = CampaignArmory.FindSlot(state, soldier.id);
                 if (!soldier.IsAvailable)
                 {
-                    UiList.AddRow(soldierLines, soldierTemplate, soldiersContent, $"<color={MutedColor}>{line} — {(soldier.status == SoldierStatus.Away ? "en expédition" : "blessé")}</color>", null, null);
+                    UiList.AddRow(soldierLines, soldierTemplate, soldiersContent, $"<color={MutedColor}>{line} — {(soldier.status == SoldierStatus.Away ? "en expédition" : soldier.status == SoldierStatus.Captured ? "aux mains de l'ennemi" : "blessé")}</color>", null, null);
                 }
                 else if (slot >= 0)
                 {

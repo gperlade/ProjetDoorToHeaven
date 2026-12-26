@@ -679,7 +679,9 @@ namespace DoorToHeaven.Maps
                 return;
             }
             SoldierClassData captiveClass = CaptivePlanner.ChooseClass(defaultClasses, Seed, Plan.captiveClassId);
-            CaptiveIdentity identity = CaptivePlanner.CreateIdentity(captiveClass, Seed, CampaignSession.Current);
+            SoldierRecord ownSoldier = CaptivePlanner.FindSoldier(Plan, CampaignSession.Current); // étape 63 : un des nôtres, capturé plus tôt
+            CaptiveIdentity identity = ownSoldier != null ? CaptivePlanner.CreateIdentity(ownSoldier)
+                : CaptivePlanner.CreateIdentity(captiveClass, Seed, CampaignSession.Current);
             GameObject captive = Spawn(soldierPrefab, staging, squadRoot, "Captive", cell.x, cell.y);
             var unit = captive.GetComponent<Unit>();
             unit.Configure(identity.Name, captiveColor, gridManager);
@@ -695,6 +697,10 @@ namespace DoorToHeaven.Maps
             if (captive.TryGetComponent(out UnitGrenades grenades))
             {
                 grenades.SetLoadout(null);
+            }
+            if (campaign != null)
+            {
+                campaign.PrepareCaptive(unit, ownSoldier);
             }
             rescue.SetCaptive(unit, identity);
             captive.SetActive(true);

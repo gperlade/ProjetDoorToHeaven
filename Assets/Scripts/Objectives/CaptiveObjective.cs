@@ -1,6 +1,7 @@
 using DoorToHeaven.Units;
 using DoorToHeaven.Campaign;
 using System;
+using DoorToHeaven.Combat;
 using UnityEngine;
 
 namespace DoorToHeaven.Objectives
@@ -25,11 +26,15 @@ namespace DoorToHeaven.Objectives
         public bool IsFreed => freed;
         public bool IsSafe => safe;
         public bool IsLost => transferred || (captive != null && captive.IsEliminated);
+        /// <summary>Mort sur la carte (ni emmené par les anneaux, ni laissé à terre derrière l'escouade).</summary>
+        public bool IsKilled => !transferred && captive != null && captive.IsEliminated
+            && !(captive.TryGetComponent(out UnitDowned downed) && downed.WasLeftBehind);
 
         public override bool IsTimed => !freed && !transferred;
         public override bool ShouldLeave => freed || IsLost;
         public override string Label => "LIBÉRER LE PRISONNIER";
-        public override string MarkerText => freed || IsLost ? string.Empty : "PRISONNIER";
+        public override string MarkerText => freed || IsLost ? string.Empty
+            : Identity != null && Identity.SoldierId > 0 ? Identity.Name.ToUpperInvariant() : "PRISONNIER";
         public override Vector3 MarkerPosition => transform.position + Vector3.up * 2.6f;
 
         /// <summary>Le personnage du prisonnier et son identité (MissionMapBuilder, avant Initialize).</summary>
@@ -48,18 +53,23 @@ namespace DoorToHeaven.Objectives
         {
             if (transferred)
             {
-                return "Trop tard : le prisonnier a été transféré. Se replier par la porte.";
+                return $"Trop tard : {CaptiveName} a été transféré. Se replier par la porte.";
             }
             if (IsLost)
             {
-                return "Le prisonnier est mort. Se replier par la porte.";
+                return $"{Capitalize(CaptiveName)} est mort. Se replier par la porte.";
             }
             if (safe)
             {
                 return "Prisonnier en sûreté : rentrer par la porte.";
             }
-            return freed ? $"Ramener {captive.DisplayName} par la porte." : "Libérer le prisonnier avant son transfert.";
+            return freed ? $"Ramener {captive.DisplayName} par la porte." : $"Libérer {CaptiveName} avant son transfert.";
         }
+
+        /// <summary>« le prisonnier », ou le nom d'un de nos soldats (étape 63).</summary>
+        private string CaptiveName => Identity != null && Identity.SoldierId > 0 ? Identity.Name : "le prisonnier";
+
+        private static string Capitalize(string text) => char.ToUpperInvariant(text[0]) + text.Substring(1);
 
         public override bool CanInteract(Unit unit)
         {
@@ -157,6 +167,8 @@ namespace DoorToHeaven.Objectives
     /// <summary>Identité d'un prisonnier : ce qu'il faut pour en faire un soldat de la base.</summary>
     public sealed class CaptiveIdentity
     {
+        /// <summary>Soldat de la base capturé plus tôt (étape 63) ; 0 : un inconnu.</summary>
+        public int SoldierId;
         public string Name = string.Empty;
         public string ClassId = string.Empty;
         public string Nationality = string.Empty;

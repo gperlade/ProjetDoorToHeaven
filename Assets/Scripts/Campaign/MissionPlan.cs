@@ -33,6 +33,8 @@ namespace DoorToHeaven.Campaign
         public string[] siteGuards = Array.Empty<string>();
         public SiteKind site = SiteKind.None;
         public string captiveClassId = string.Empty;
+        /// <summary>Soldat de la base à libérer (étape 63 ; 0 : un inconnu).</summary>
+        public int captiveSoldierId;
 
         /// <summary>Une sonde est passée avant l'équipe (étape 51) : les ennemis qu'elle a vus dehors sont signalés au début de la mission.</summary>
         public bool probed;
@@ -77,6 +79,7 @@ namespace DoorToHeaven.Campaign
                 plan.enemyAimBonus = difficulty.enemyAim;
                 plan.enemyHealthBonus = difficulty.enemyHealth;
             }
+            CampaignCaptivity.PreparePlan(state, destination, plan); // étape 63
             CampaignStory.PreparePlan(state, settings != null ? settings.StoryRules : null, destination, plan);
             return plan;
         }

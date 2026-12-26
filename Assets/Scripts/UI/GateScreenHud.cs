@@ -242,6 +242,10 @@ namespace DoorToHeaven.UI
                 {
                     text += $"\n<size=16><color={ErrorColor}>APPEL À L'AIDE</color></size>"; // étape 49
                 }
+                else if (CampaignCaptivity.Find(state, destination.Designation) != null)
+                {
+                    text += $"\n<size=16><color={ErrorColor}>SOLDAT CAPTURÉ</color></size>"; // étape 63
+                }
                 UiList.AddRow(destinationLines, destinationTemplate, destinationsContent, text, selected ? null : () => Select(index), null);
             }
 
@@ -283,6 +287,10 @@ namespace DoorToHeaven.UI
                 else if (CampaignDistress.IsDistress(state, chosen.Designation))
                 {
                     message = $"<color={ErrorColor}><b>APPEL À L'AIDE</b> — {CampaignDistress.FormatTimeLeft(state)} pour répondre</color>\n" + message;
+                }
+                else if (CampaignCaptivity.Find(state, chosen.Designation) != null)
+                {
+                    message = $"<color={ErrorColor}>{CampaignCaptivity.FormatDestination(state, chosen.Designation)}</color>\n" + message;
                 }
             }
             SetText(messageLabel, message);

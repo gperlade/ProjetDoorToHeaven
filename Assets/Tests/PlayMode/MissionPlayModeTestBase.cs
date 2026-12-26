@@ -118,11 +118,12 @@ namespace DoorToHeaven.Tests
             GameObject.Find("FundingReportContinueButton").GetComponent<Button>().onClick.Invoke();
         }
 
-        protected IEnumerator StartMission(MissionType type, int seed, int threatLevel = 1)
+        protected IEnumerator StartMission(MissionType type, int seed, int threatLevel = 1, System.Action<MissionPlan> configure = null)
         {
             MissionPlan plan = MissionPlanner.CreatePlan(null, false, seed, type);
             plan.timeOfDay = TimeOfDay.Day;
             plan.threatLevel = threatLevel;
+            configure?.Invoke(plan);
             MissionMapBuilder.PlanOverrideForTests = plan;
             AsyncOperation loading = SceneManager.LoadSceneAsync(MissionScene, LoadSceneMode.Single);
             while (!loading.isDone)

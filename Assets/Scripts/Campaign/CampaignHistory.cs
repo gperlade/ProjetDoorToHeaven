@@ -20,6 +20,8 @@ namespace DoorToHeaven.Campaign
         public int kills;
         public List<int> soldierIds = new List<int>();
         public List<int> deadIds = new List<int>();
+        /// <summary>Soldats emmenés par l'ennemi (étape 63).</summary>
+        public List<int> capturedIds = new List<int>();
     }
 
     /// <summary>
@@ -44,7 +46,8 @@ namespace DoorToHeaven.Campaign
                 endReason = report.endReason,
                 turns = report.turns,
                 soldierIds = new List<int>(report.sentSoldierIds),
-                deadIds = new List<int>(report.deadSoldierIds)
+                deadIds = new List<int>(report.deadSoldierIds),
+                capturedIds = new List<int>(report.capturedSoldierIds)
             };
             foreach (SoldierMissionResult result in report.soldierResults)
             {
@@ -74,11 +77,13 @@ namespace DoorToHeaven.Campaign
         {
             int kills = 0;
             int dead = 0;
+            int captured = 0;
             SoldierRecord best = null;
             foreach (SoldierRecord soldier in state.soldiers)
             {
                 kills += Math.Max(0, soldier.kills);
                 dead += soldier.IsAlive ? 0 : 1;
+                captured += soldier.status == SoldierStatus.Captured ? 1 : 0;
                 if (soldier.kills > 0 && (best == null || soldier.kills > best.kills))
                 {
                     best = soldier;
@@ -91,8 +96,9 @@ namespace DoorToHeaven.Campaign
                 : $"{CampaignRecruitment.FormatMissions(missions)}, dont {state.missionsWon} réussie{(state.missionsWon > 1 ? "s" : string.Empty)} ({state.missionsWon * 100 / missions} %)");
             text.Append(" — ").Append(MissionReportText.FormatKills(kills));
             text.Append(" — ").Append(dead == 0 ? "aucun mort" : dead == 1 ? "1 mort" : $"{dead} morts");
+            text.Append(captured == 0 ? string.Empty : captured == 1 ? " — 1 prisonnier" : $" — {captured} prisonniers");
             text.Append("\nMeilleur tireur : ").Append(best == null ? "—"
-                : $"{CampaignProgression.FormatRankedName(best, progression)} ({MissionReportText.FormatKills(best.kills)}{(best.IsAlive ? string.Empty : ", mort au combat")})");
+                : $"{CampaignProgression.FormatRankedName(best, progression)} ({MissionReportText.FormatKills(best.kills)}{(best.IsAlive ? string.Empty : ", au mémorial")})");
             return text.ToString();
         }
 
@@ -123,6 +129,10 @@ namespace DoorToHeaven.Campaign
                 if (entry.deadIds.Contains(entry.soldierIds[i]))
                 {
                     text.Append(" (mort)");
+                }
+                else if (entry.capturedIds.Contains(entry.soldierIds[i]))
+                {
+                    text.Append(" (capturé)");
                 }
             }
             return text.Append("</size>").ToString();

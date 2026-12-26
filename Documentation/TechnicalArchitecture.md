@@ -1010,6 +1010,19 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **Règle** : ne jamais écrire une touche en dur dans un texte. Écrire `{Carte/Action}` et passer par `ControlsCatalog.Format` ou `KeyLabel`. Le test `NoTextOfTheGame_WritesAKeyByHand` le vérifie.
 - **Nouvelle action** dans `InputSystem_Actions` : ajouter sa ligne dans `KeyBindings.Commands`, sinon le test `EveryCommand_ExistsInTheProject_AndNoKeyIsUsedTwice` échoue.
 
+### Étape 63 : soldats capturés
+
+| Fichier | Rôle |
+|---|---|
+| `Campaign/CampaignCaptivity.cs` | Toute la règle : qui est capturé (`ChooseCaptives`, `Capture`), le temps qui passe (`Progress`), la mission (`PreparePlan`, `ApplyMission`), les textes |
+| `Campaign/CampaignState.cs` | `captives` (liste des prisonniers), `SoldierStatus.Captured`, `SoldierRecord.IsInService` |
+| `Campaign/CaptivePlanner.cs`, `Objectives/CaptiveObjective.cs` | Le prisonnier de la carte prend l'identité du soldat (`MissionPlan.captiveSoldierId`) |
+| `Campaign/CampaignMissionBridge.cs` | Relève les soldats laissés à terre et pose grade et compétences sur le prisonnier |
+
+- **`IsAlive` ou `IsInService` ?** `IsAlive` : pas mort. `IsInService` : pas mort **et** pas prisonnier. Pour compter les lits, les soldes ou l'effectif, utiliser `IsInService` ; pour envoyer un soldat en mission, `IsAvailable`.
+- Même modèle que les autres événements de campagne : un objet de réglages créé par `CampaignSettings`, porté par `StoryRules.Captivity` (`null` = règle coupée).
+- `MissionReport.capturedSoldierIds` contient d'abord tous les soldats laissés à terre ; `ChooseCaptives` garde les plus expérimentés et déplace les autres dans `deadSoldierIds`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

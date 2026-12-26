@@ -119,6 +119,9 @@ namespace DoorToHeaven.UI
             Base("base.wounded", "SOLDAT BLESSÉ",
                 "Un blessé ne peut pas partir en mission. Il guérit deux fois plus vite dans un lit de l'infirmerie, et chaque infirmerie n'a que quelques lits.\n\n"
                 + "Le temps doit passer pour qu'il se remette."),
+            Base("base.captured", "SOLDAT CAPTURÉ",
+                "L'ennemi a emmené un soldat resté à terre. Il n'est pas mort : dans quelques jours, un informateur retrouvera sa trace.\n\n"
+                + "La porte proposera alors une mission pour le libérer. Il revient avec son grade et ses compétences, mais sans son équipement."),
             Base("base.promotion", "PROMOTION",
                 "Un soldat a gagné un grade et peut apprendre une compétence.\n\n"
                 + "Ouvrez PERSONNEL, puis PROMOTION sur sa ligne. Le choix est définitif."),

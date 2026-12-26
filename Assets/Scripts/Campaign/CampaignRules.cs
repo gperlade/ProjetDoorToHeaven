@@ -135,6 +135,7 @@ namespace DoorToHeaven.Campaign
             CampaignResearch.RefreshGenerators(state);
             CampaignStory.Progress(state, hours, story); // étape 48, après la recherche
             CampaignDistress.Progress(state, hours, story, discovery); // étape 49
+            CampaignCaptivity.Progress(state, hours, story, discovery); // étape 63
             CampaignSupport.Progress(state, hours, story); // étape 50
             CampaignBaseAttack.Progress(state, hours, story); // étape 56
             CampaignProbe.Progress(state, hours); // étape 51
@@ -192,6 +193,7 @@ namespace DoorToHeaven.Campaign
                 return;
             }
             int missionDay = state.day;
+            CampaignCaptivity.ChooseCaptives(state, report, story?.Captivity); // étape 63 : qui est emmené, qui est mort
 
             foreach (int id in report.sentSoldierIds)
             {
@@ -200,7 +202,12 @@ namespace DoorToHeaven.Campaign
                 {
                     continue;
                 }
-                if (report.deadSoldierIds.Contains(id))
+                if (report.capturedSoldierIds.Contains(id))
+                {
+                    soldier.missions++;
+                    CampaignCaptivity.Capture(state, soldier, story?.Captivity);
+                }
+                else if (report.deadSoldierIds.Contains(id))
                 {
                     soldier.status = SoldierStatus.Dead;
                     soldier.deathDay = state.day + 1;
@@ -260,6 +267,7 @@ namespace DoorToHeaven.Campaign
                 MissionAssignment.RecordVisit(state, report.destination);
             }
             CampaignDistress.ApplyMission(state, report, story); // étape 49 : le monde allié est sauvé ou perdu
+            CampaignCaptivity.ApplyMission(state, report, story, medical); // étape 63 : le prisonnier est libre, mort ou emmené ailleurs
             CampaignBaseAttack.ApplyMission(state, report, story); // étape 56 : la base est sauvée ou perdue
             CampaignStory.ApplyMission(state, report, story); // étape 48, avant que le temps passe : la flotte peut être retenue au dernier moment
             report.confidenceAfter = state.confidence;
@@ -296,7 +304,7 @@ namespace DoorToHeaven.Campaign
                     continue;
                 }
                 soldier.kills += Math.Max(0, result.kills);
-                if (soldier.IsAlive)
+                if (soldier.IsInService)
                 {
                     CampaignMedical.ApplyWound(soldier, result.missingHealth, medical, state.bonuses != null ? state.bonuses.healingSpeed : 0);
                     CampaignProgression.AwardMission(soldier, result, report.victory, progression,
@@ -370,9 +378,14 @@ namespace DoorToHeaven.Campaign
             }
             builder.Append('.');
 
+            int captured = report.capturedSoldierIds.Count; // étape 63
+            if (captured > 0)
+            {
+                builder.Append(captured > 1 ? $" {captured} soldats capturés." : " 1 soldat capturé.");
+            }
             if (report.deadSoldierIds.Count == 0)
             {
-                builder.Append(" Aucune perte.");
+                builder.Append(captured > 0 ? string.Empty : " Aucune perte.");
                 return builder.ToString();
             }
 

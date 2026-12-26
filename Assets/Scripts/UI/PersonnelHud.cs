@@ -420,7 +420,7 @@ namespace DoorToHeaven.UI
                 string wound = soldier.status == SoldierStatus.Wounded
                     ? CampaignMedical.FormatWound(soldier, CampaignMedical.HasBed(state, soldier, infirmaryBeds), medical)
                     : null;
-                bool promotion = CampaignProgression.GetPendingChoices(soldier) > 0;
+                bool promotion = soldier.IsInService && CampaignProgression.GetPendingChoices(soldier) > 0;
                 string text = CampaignRecruitment.FormatSoldier(soldier, GetClassName, wound, CampaignProgression.GetRankAbbreviation(soldier, progression))
                     + "\n" + FormatProgressLine(soldier, progression);
                 UiList.AddRow(soldierLines, soldierTemplate, soldiersContent, text,
@@ -635,6 +635,7 @@ namespace DoorToHeaven.UI
             OpenDialog(DialogMode.Dismiss, soldierId, CampaignBaseAttack.IsUnderAttack(CampaignSession.Current)
                 ? "La base est attaquée : personne ne peut la quitter maintenant."
                 : soldier.status == SoldierStatus.Away ? $"{soldier.name} est en expédition : attendez son retour."
+                : soldier.status == SoldierStatus.Captured ? $"{soldier.name} est aux mains de l'ennemi : allez d'abord le libérer."
                 : $"Renvoyer {soldier.name} ?\nCe soldat quitte définitivement la base : son lit est libéré et sa solde n'est plus payée.", false);
         }
 

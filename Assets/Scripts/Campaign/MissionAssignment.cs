@@ -40,6 +40,10 @@ namespace DoorToHeaven.Campaign
             {
                 return MissionType.Defense; // étape 49 : village allié attaqué
             }
+            if (CampaignCaptivity.Find(state, destination.Designation) != null)
+            {
+                return MissionType.Rescue; // étape 63 : un de nos soldats y est retenu
+            }
             int visits = GetVisits(state, destination.Designation);
             if (destination is GateDestination fixedDestination && (visits == 0 || fixedDestination.IsStoryMission))
             {

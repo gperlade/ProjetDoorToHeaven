@@ -267,7 +267,8 @@ namespace DoorToHeaven.Campaign
                     return true;
                 }
             }
-            return state?.discoveredAddresses != null && state.discoveredAddresses.Exists(known => known.designation == designation);
+            return (state?.discoveredAddresses != null && state.discoveredAddresses.Exists(known => known.designation == designation))
+                || CampaignDistress.IsDistress(state, designation) || CampaignCaptivity.Find(state, designation) != null;
         }
 
         private static bool IsKnownAddress(CampaignState state, DiscoveryRules rules, int[] glyphs)

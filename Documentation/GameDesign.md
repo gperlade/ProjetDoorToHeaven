@@ -1410,7 +1410,7 @@ Choix du Game Director (2026-12-24) :
 - La porte se ferme au début de la mission. Un soldat la rouvre au DHD ; elle reste ouverte ensuite, et la zone d'arrivée est affichée en bleu.
 - Chaque soldat passe la porte un par un. Il quitte la carte et ne revient pas (vignette « RENTRÉ »).
 - On peut repartir à tout moment, dans toutes les missions. Sans l'objectif, c'est un **repli** : la mission est perdue, mais la baisse de confiance est deux fois plus faible que pour une défaite.
-- Un soldat à terre est sauvé s'il est dans la zone d'arrivée quand le dernier soldat part. Ailleurs, il est laissé derrière et perdu.
+- Un soldat à terre est sauvé s'il est dans la zone d'arrivée quand le dernier soldat part. Ailleurs, il est laissé derrière : l'ennemi l'emmène (étape 63) ou, si la règle est coupée, il est perdu.
 
 **Récupération** : l'artefact est sur un socle (couverture partielle), le plus souvent dans un bâtiment du site. Son porteur se bat normalement. S'il tombe, l'artefact reste sur sa case et un autre soldat peut le reprendre.
 
@@ -1581,7 +1581,7 @@ Le robot de test a joué des campagnes entières, jusqu'à la fin. Il joue moins
 Le jeu a maintenant beaucoup de règles. Comme dans XCOM, il explique chaque situation **la première fois qu'elle se présente**, puis n'en parle plus.
 
 - **En mission** : une petite carte à droite, sous l'objectif. Elle ne bloque pas le combat. 15 conseils : déploiement, déplacements, couvertures, effet de surprise, tir, grenades, vigilance, compétences, chargeur vide, objectif, défense, renforts, soldat à terre, retour par la porte, repli.
-- **À la base** : une fenêtre au centre, qui arrête le temps pendant la lecture. 14 conseils : accueil, chaque fenêtre à sa première ouverture (construire, personnel, porte, équipe, recherche, atelier, comptoir, expéditions), puis premier blessé, première promotion, budget négatif, invasion à moitié prête, sauvegarde.
+- **À la base** : une fenêtre au centre, qui arrête le temps pendant la lecture. 15 conseils : accueil, chaque fenêtre à sa première ouverture (construire, personnel, porte, équipe, recherche, atelier, comptoir, expéditions), puis premier blessé, première promotion, premier soldat capturé, budget négatif, invasion à moitié prête, sauvegarde.
 - **COMPRIS** ferme le conseil, qui ne revient plus, même dans une autre campagne. **NE PLUS EN MONTRER** les coupe tous. Au moins 3 secondes séparent deux conseils ; les plus urgents passent d'abord.
 - **OPTIONS, onglet JEU** : « Conseils » Oui / Non. **Onglet AIDE** : tous les conseils à relire à tout moment, depuis le menu principal ou le menu pause ; **LES REVOIR EN JEU** les fait réapparaître.
 - Les touches citées sont lues dans les vraies commandes du jeu.
@@ -1608,3 +1608,15 @@ Dans XCOM, on s'attache à ses soldats parce qu'ils ont une histoire. Cette éta
 - **Pavé numérique** : il double les chiffres et Entrée, quelle que soit la commande placée dessus.
 - **VALEURS DE DÉPART**, dans cet onglet, ne remet que les touches. Dans les autres onglets, le bouton remet tout **sauf** les touches.
 - Tous les textes du jeu suivent : boutons d'action, aides, conseils, fiches. Le choix vaut pour toutes les campagnes.
+
+## Soldats capturés (étape 63, mis en place le 2026-12-26 ; à valider)
+
+Dans Stargate, on n'abandonne personne. Dans XCOM 2, un soldat laissé sur place peut être retrouvé dans une prison ennemie. Le jeu fait maintenant les deux.
+
+- **Capture** : un soldat encore à terre quand la mission s'arrête (repli, ou toute l'équipe à terre) n'est plus mort, il est **emmené par l'ennemi**. Deux soldats au plus par mission, les plus expérimentés ; les autres meurent. Son équipement est perdu. Pas de capture pendant la défense de la base.
+- **À la base** : il reste dans la fenêtre PERSONNEL (« aux mains de l'ennemi »), sans lit ni solde. Le rapport de mission, la liste CHANTIERS et l'historique le signalent.
+- **Sa trace est retrouvée** après 5 à 10 jours : nouvelle « SOLDAT RETROUVÉ » et adresse **SOLDAT CAPTURÉ** en tête de la liste de la porte. Il reste alors **8 jours** pour agir.
+- **Mission de sauvetage** : mêmes règles que les autres sauvetages, mais le prisonnier est ce soldat, avec son nom, son grade et ses compétences. Une fois libéré, il combat avec une arme de poing.
+- **Réussite** : il revient à la base avec 3 points de vie à soigner.
+- **Échec ou délai dépassé** : l'ennemi l'emmène ailleurs, et les recherches recommencent. La seconde fois, il est **perdu pour toujours** : confiance −3 et mention « disparu aux mains de l'ennemi » au mémorial. S'il est tué pendant l'opération, il est mort.
+- Réglages : `CampaignSettings`, rubrique « Soldats capturés » ; la case « Captivity » décochée rend l'ancienne règle (laissé derrière = mort). Essai rapide : « Captive Trace Days » à 1 et 1.

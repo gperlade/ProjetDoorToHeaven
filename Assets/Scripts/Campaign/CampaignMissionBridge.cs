@@ -116,6 +116,20 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>
+        /// Prisonnier qui est un soldat de la base (étape 63) : son grade et ses compétences, avec l'arme de poing qu'on lui apporte.
+        /// Appelé par MissionMapBuilder, avant son démarrage.
+        /// </summary>
+        public void PrepareCaptive(Unit unit, SoldierRecord record)
+        {
+            if (settings == null || unit == null || record == null)
+            {
+                return;
+            }
+            ApplySkills(unit, record);
+            ApplyRank(unit, record);
+        }
+
+        /// <summary>
         /// Équipement choisi à la préparation de l'équipe (étape 31) : arme (celle de la classe si elle est introuvable),
         /// armure (aucune si vide), objet (grenade, ou rien).
         /// </summary>
@@ -253,13 +267,15 @@ namespace DoorToHeaven.Campaign
         /// <summary>Prisonnier sauvé (étape 40d) : rentré par la porte, ou encore en vie quand la zone est sécurisée.</summary>
         private static void CollectRescuedPrisoner(MissionReport report)
         {
-            CaptiveObjective rescue = report.victory ? FindAnyObjectByType<CaptiveObjective>() : null;
-            if (rescue == null || rescue.Identity == null || rescue.IsLost)
+            CaptiveObjective rescue = FindAnyObjectByType<CaptiveObjective>();
+            report.captiveKilled = rescue != null && rescue.IsKilled; // étape 63
+            if (!report.victory || rescue == null || rescue.Identity == null || rescue.IsLost)
             {
                 return;
             }
             report.rescued = new RescuedPrisoner
             {
+                soldierId = rescue.Identity.SoldierId,
                 name = rescue.Identity.Name,
                 classId = rescue.Identity.ClassId,
                 nationality = rescue.Identity.Nationality,
@@ -313,7 +329,8 @@ namespace DoorToHeaven.Campaign
                 result.downed = pair.Key.TryGetComponent(out UnitDowned downed) && downed.WasDowned;
                 if (pair.Key.IsEliminated)
                 {
-                    report.deadSoldierIds.Add(pair.Value);
+                    // Laissé à terre, vivant : l'ennemi peut l'emmener (étape 63 ; CampaignCaptivity.ChooseCaptives décide).
+                    (downed != null && downed.WasLeftBehind ? report.capturedSoldierIds : report.deadSoldierIds).Add(pair.Value);
                     continue;
                 }
                 if (pair.Key.TryGetComponent(out Health health))

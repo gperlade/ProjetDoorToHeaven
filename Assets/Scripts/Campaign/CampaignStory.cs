@@ -27,7 +27,11 @@ namespace DoorToHeaven.Campaign
         /// <summary>Les expéditions deviennent possibles (étape 59).</summary>
         Expeditions = 8,
         /// <summary>Une expédition est rentrée (étape 59 ; detail : le compte rendu).</summary>
-        ExpeditionBack = 9
+        ExpeditionBack = 9,
+        /// <summary>Soldat capturé (étape 63 ; chapter : le soldat, detail : l'adresse) : retrouvé, emmené ailleurs, ou perdu.</summary>
+        CaptiveFound = 10,
+        CaptiveMoved = 11,
+        CaptiveLost = 12
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -55,8 +59,10 @@ namespace DoorToHeaven.Campaign
     {
         public StoryRules(IReadOnlyList<StoryChapterData> chapters, int daysPerSegment, int segmentCount, int countdownDays,
             int sabotageReduction, string epilogue = "", DistressRules distress = null, SupportRules support = null,
-            BaseAttackRules baseAttack = null, TradeRules trade = null, ExpeditionRules expedition = null)
+            BaseAttackRules baseAttack = null, TradeRules trade = null, ExpeditionRules expedition = null,
+            CaptivityRules captivity = null)
         {
+            Captivity = captivity;
             Expedition = expedition;
             Trade = trade;
             Distress = distress;
@@ -91,6 +97,8 @@ namespace DoorToHeaven.Campaign
         public DistressRules Distress { get; }
         /// <summary>Renfort du commandement quand il ne reste presque plus de soldats (étape 50 ; null : aucun).</summary>
         public SupportRules Support { get; }
+        /// <summary>Soldats capturés (étape 63 ; null : un soldat laissé derrière est mort).</summary>
+        public CaptivityRules Captivity { get; }
         /// <summary>Attaques de la base (étape 56 ; null : aucune).</summary>
         public BaseAttackRules BaseAttack { get; }
         /// <summary>Comptoir d'échange (étape 58 ; null : aucun).</summary>

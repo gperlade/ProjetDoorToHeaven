@@ -323,7 +323,7 @@ namespace DoorToHeaven.Campaign
         public static bool Dismiss(CampaignState state, int soldierId)
         {
             SoldierRecord soldier = state?.FindSoldier(soldierId);
-            if (soldier == null || !soldier.IsAlive || soldier.status == SoldierStatus.Away || CampaignBaseAttack.IsUnderAttack(state))
+            if (soldier == null || !soldier.IsInService || soldier.status == SoldierStatus.Away || CampaignBaseAttack.IsUnderAttack(state))
             {
                 return false;
             }
@@ -379,6 +379,10 @@ namespace DoorToHeaven.Campaign
             {
                 return line + " — en expédition"; // étape 59
             }
+            if (soldier.status == SoldierStatus.Captured)
+            {
+                return line + " — aux mains de l'ennemi"; // étape 63
+            }
             if (soldier.status != SoldierStatus.Wounded)
             {
                 return line;
@@ -397,14 +401,14 @@ namespace DoorToHeaven.Campaign
         public static string FormatMemorial(CampaignState state, SoldierRecord soldier, Func<string, string> className,
             string rankAbbreviation = null)
         {
-            string line = FormatSoldier(soldier, className, null, rankAbbreviation) + " — mort au combat";
+            string line = FormatSoldier(soldier, className, null, rankAbbreviation) + (soldier.lostInCaptivity ? " — disparu aux mains de l'ennemi" : " — mort au combat");
             if (soldier.deathDay > 0)
             {
                 DateTime start = new DateTime(state.startYear, state.startMonth, state.startDay);
                 line += " le " + CampaignRules.FormatDate(start.AddDays(soldier.deathDay - 1));
             }
             MissionLogEntry last = CampaignHistory.FindLastMission(state, soldier.id);
-            return last == null || string.IsNullOrEmpty(last.destination) ? line : line + " sur " + last.destination;
+            return soldier.lostInCaptivity || last == null || string.IsNullOrEmpty(last.destination) ? line : line + " sur " + last.destination;
         }
 
         /// <summary>Ligne d'un candidat : « Lucas Moreau (France) — Soldat ».</summary>

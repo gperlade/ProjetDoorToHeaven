@@ -168,7 +168,7 @@ namespace DoorToHeaven.Campaign
                 }
                 foreach (SoldierRecord soldier in state.soldiers)
                 {
-                    if (soldier.IsAlive && string.IsNullOrEmpty(soldier.weaponId))
+                    if (soldier.IsInService && string.IsNullOrEmpty(soldier.weaponId))
                     {
                         soldier.armorId = rules.DefaultArmor(soldier.classId) ?? string.Empty;
                         soldier.itemId = rules.StartingItem;
@@ -179,7 +179,7 @@ namespace DoorToHeaven.Campaign
 
             foreach (SoldierRecord soldier in state.soldiers)
             {
-                if (soldier.IsAlive && string.IsNullOrEmpty(soldier.weaponId))
+                if (soldier.IsInService && string.IsNullOrEmpty(soldier.weaponId))
                 {
                     soldier.weaponId = rules.DefaultWeapon(soldier.classId) ?? string.Empty;
                 }
@@ -257,7 +257,7 @@ namespace DoorToHeaven.Campaign
         public static EquipCheck CheckEquip(CampaignState state, int soldierId, EquipmentSlot slot, string itemId, ArmoryRules rules, bool armoryActive)
         {
             SoldierRecord soldier = state?.FindSoldier(soldierId);
-            if (soldier == null || !soldier.IsAlive || soldier.status == SoldierStatus.Away || rules == null)
+            if (soldier == null || !soldier.IsInService || soldier.status == SoldierStatus.Away || rules == null)
             {
                 return EquipCheck.SoldierUnavailable;
             }

@@ -29,6 +29,8 @@ namespace DoorToHeaven.Campaign
     public sealed class RescuedPrisoner
     {
         public string name = string.Empty;
+        /// <summary>Soldat de la base capturé plus tôt (étape 63) : CampaignCaptivity le ramène. 0 : un inconnu, qui rejoint la base.</summary>
+        public int soldierId;
         public string classId = string.Empty;
         public string nationality = string.Empty;
         public string formerGod = string.Empty;
@@ -64,7 +66,7 @@ namespace DoorToHeaven.Campaign
                     }
                     break;
                 case MissionType.Rescue:
-                    if (report.rescued != null && report.rescued.IsValid)
+                    if (report.rescued != null && report.rescued.IsValid && report.rescued.soldierId == 0)
                     {
                         CampaignRules.AddSoldier(state, report.rescued.name, report.rescued.classId, report.rescued.nationality,
                             report.rescued.formerGod);
@@ -92,7 +94,7 @@ namespace DoorToHeaven.Campaign
                     string address = string.IsNullOrEmpty(report.rewardAddress) ? string.Empty : $"adresse {report.rewardAddress}";
                     return "Artefact étudié : " + string.Join(", ", Array.FindAll(new[] { address, money }, part => part.Length > 0));
                 case MissionType.Rescue:
-                    return report.rescued != null && report.rescued.IsValid ? $"{report.rescued.name} rejoint la base." : string.Empty;
+                    return report.rescued != null && report.rescued.IsValid && report.rescued.soldierId == 0 ? $"{report.rescued.name} rejoint la base." : string.Empty;
                 case MissionType.Sabotage:
                     return money.Length > 0 ? "Générateur détruit : " + money : string.Empty;
                 default:

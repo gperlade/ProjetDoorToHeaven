@@ -239,6 +239,8 @@ namespace DoorToHeaven.UI
                     return "mort";
                 case SoldierStatus.Away:
                     return "en expédition";
+                case SoldierStatus.Captured:
+                    return "aux mains de l'ennemi";
                 default:
                     return "disponible";
             }

@@ -46,6 +46,11 @@ namespace DoorToHeaven.Combat
         /// <summary>Vrai si le soldat est tombé à terre pendant la mission (même s'il a été secouru ensuite).</summary>
         public bool WasDowned { get; private set; }
 
+        /// <summary>
+        /// Vrai s'il vivait encore, à terre, quand la mission s'est terminée sans lui : dans une campagne, l'ennemi peut l'emmener (étape 63).
+        /// </summary>
+        public bool WasLeftBehind { get; private set; }
+
         /// <remarks>Les compétences de l'arbre (étape 37) en ajoutent.</remarks>
         public int BleedOutTurns => Mathf.Max(1, bleedOutTurns + Skills.UnitPerks.Get(this, Skills.PerkType.BleedOut));
 
@@ -130,6 +135,7 @@ namespace DoorToHeaven.Combat
             WasDowned = true;
             if (IsLostWithMission())
             {
+                WasLeftBehind = true; // le dernier soldat debout vient de tomber : la mission est perdue, il vit encore
                 Die();
                 return;
             }
@@ -169,6 +175,7 @@ namespace DoorToHeaven.Combat
             {
                 if (IsLostWithMission())
                 {
+                    WasLeftBehind = true;
                     Die(); // mission perdue, ou escouade rentrée sans lui : personne ne vient le chercher
                 }
                 else

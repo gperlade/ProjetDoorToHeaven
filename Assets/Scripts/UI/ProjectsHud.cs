@@ -187,6 +187,7 @@ namespace DoorToHeaven.UI
                 }
                 string attack = CampaignBaseAttack.FormatProgressLine(state); // étape 56
                 AddLines(attack.Length > 0 ? $"<color=#FF8A70><b>{attack}</b></color>" : string.Empty);
+                AddLines(CampaignCaptivity.FormatProgressLines(state)); // étape 63
                 AddLines(CampaignExpedition.FormatProgressLine(state)); // étape 59
                 AddLines(noProject ? string.Empty : projects);
                 AddLines(ResearchText.FormatProgressLines(state, settings != null ? settings.TechnologyRules : null));

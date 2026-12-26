@@ -185,7 +185,7 @@ namespace DoorToHeaven.Campaign
             }
             foreach (SoldierRecord soldier in state.soldiers)
             {
-                if (soldier.IsAlive && soldier.rank >= rank)
+                if (soldier.IsInService && soldier.rank >= rank)
                 {
                     return true;
                 }

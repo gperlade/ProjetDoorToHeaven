@@ -51,10 +51,15 @@ namespace DoorToHeaven.Campaign
             var builder = new StringBuilder();
             builder.Append(soldier != null ? CampaignProgression.FormatRankedName(soldier, progression) : "?").Append(" — ");
 
-            bool dead = report.deadSoldierIds.Contains(soldierId) || (soldier != null && !soldier.IsAlive);
+            bool captured = report.capturedSoldierIds.Contains(soldierId);
+            bool dead = !captured && (report.deadSoldierIds.Contains(soldierId) || (soldier != null && !soldier.IsAlive));
             if (dead)
             {
                 builder.Append("mort au combat");
+            }
+            else if (captured)
+            {
+                builder.Append("laissé à terre, emmené par l'ennemi"); // étape 63
             }
             else
             {
@@ -80,7 +85,7 @@ namespace DoorToHeaven.Campaign
             if (result != null)
             {
                 builder.Append(" — ").Append(FormatKills(result.kills));
-                if (!dead && result.xpGained > 0)
+                if (!dead && !captured && result.xpGained > 0)
                 {
                     builder.Append($" — +{result.xpGained} XP");
                 }
@@ -147,6 +152,15 @@ namespace DoorToHeaven.Campaign
             if (distress.Length > 0)
             {
                 builder.Append('\n').Append(distress);
+            }
+            string captive = CampaignCaptivity.FormatReport(state, report); // étape 63
+            if (captive.Length > 0)
+            {
+                builder.Append('\n').Append(captive);
+            }
+            if (report.capturedSoldierIds.Count > 0)
+            {
+                builder.Append("\nNos informateurs cherchent la trace ").Append(report.capturedSoldierIds.Count > 1 ? "des prisonniers." : "du prisonnier.");
             }
             string baseAttack = CampaignBaseAttack.FormatReport(report); // étape 56
             if (baseAttack.Length > 0)

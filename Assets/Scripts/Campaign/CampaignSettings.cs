@@ -167,6 +167,32 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Armure donnée avec chaque volontaire (vide : aucune).")]
         [SerializeField] private Combat.ArmorData supportArmor;
 
+        [Header("Soldats capturés (étape 63) : un soldat laissé à terre est emmené par l'ennemi")]
+        [Tooltip("Décoché : un soldat laissé derrière est mort.")]
+        [SerializeField] private bool captivity = true;
+        [Tooltip("Soldats emmenés au plus après une mission (les plus gradés) ; les autres sont morts.")]
+        [SerializeField, Range(1, 6)] private int captivesPerMission = 2;
+        [Tooltip("Sa trace est retrouvée entre X et Y jours après.")]
+        [SerializeField] private Vector2Int captiveTraceDays = new Vector2Int(5, 10);
+        [Tooltip("Jours pour aller le chercher, avant que l'ennemi l'emmène ailleurs.")]
+        [SerializeField, Range(1, 30)] private int captiveAnswerDays = 8;
+        [Tooltip("Nombre de fois où l'ennemi peut l'emmener ailleurs avant que sa trace soit perdue pour toujours.")]
+        [SerializeField, Range(0, 5)] private int captiveTransfers = 1;
+        [Tooltip("Confiance perdue s'il ne revient jamais.")]
+        [SerializeField, Min(0)] private int captiveLostConfidence = 3;
+        [Tooltip("Points de vie à soigner quand il revient.")]
+        [SerializeField, Min(0)] private int captiveMissingHealth = 3;
+
+        private CaptivityRules CreateCaptivityRules()
+        {
+            return !captivity ? null : new CaptivityRules
+            {
+                MaxPerMission = captivesPerMission, TraceMinDays = captiveTraceDays.x, TraceMaxDays = captiveTraceDays.y,
+                AnswerDays = captiveAnswerDays, MaxTransfers = captiveTransfers, LostConfidence = captiveLostConfidence,
+                MissingHealth = captiveMissingHealth
+            };
+        }
+
         [Header("Attaque de la base (étape 56) : l'ennemi arrive par notre porte des étoiles")]
         [Tooltip("La base peut être attaquée.")]
         [SerializeField] private bool baseAttacks = true;
@@ -489,7 +515,7 @@ namespace DoorToHeaven.Campaign
                 return storyRules ??= new StoryRules(storyChapters, DifficultyLevel.Scale(invasionDaysPerSegment, difficulty.invasionTimePercent),
                     invasionSegments, invasionCountdownDays, sabotageInvasionReduction, storyEpilogue, CreateDistressRules(),
                     CreateSupportRules(supportSoldiers + difficulty.supportSoldiers), CreateBaseAttackRules(), CreateTradeRules(),
-                    CreateExpeditionRules());
+                    CreateExpeditionRules(), CreateCaptivityRules());
             }
         }
 
@@ -628,6 +654,7 @@ namespace DoorToHeaven.Campaign
             {
                 result.Insert(0, story);
             }
+            CampaignCaptivity.AddDestinations(state, result); // étape 63
             if (CampaignDistress.GetDestination(state) is IGateDestination distress)
             {
                 result.Insert(0, distress); // étape 49 : l'urgence d'abord

@@ -23,6 +23,7 @@ namespace DoorToHeaven.Tests
             CampaignStory.EnsureStory(state, settings.StoryRules);
             CampaignRecruitment.EnsureCandidates(state, settings.RecruitmentRules);
             state.budget = 1000000;
+            state.staff.count = 0; // étape 108
             // Une base calme : assez d'énergie, une caserne, aucune salle à occuper.
             state.facility.rooms.RemoveAll(room => room.type == RoomType.Laboratory || room.type == RoomType.TrainingCenter || room.type == RoomType.Workshop);
         }

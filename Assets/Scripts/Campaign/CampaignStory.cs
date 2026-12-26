@@ -56,7 +56,9 @@ namespace DoorToHeaven.Campaign
         AncientGene = 25,
         /// <summary>Idées du laboratoire (étape 107 ; detail : le projet, puis ses effets ; chapter : jours pour en profiter).</summary>
         Breakthrough = 26,
-        Inspiration = 27
+        Inspiration = 27,
+        /// <summary>Le gouvernement envoie un spécialiste civil (étape 108).</summary>
+        Specialist = 28
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -82,6 +84,9 @@ namespace DoorToHeaven.Campaign
     /// <summary>Règles de l'histoire (créées par CampaignSettings.StoryRules) : chapitres et préparatifs de l'invasion.</summary>
     public sealed class StoryRules
     {
+        /// <summary>Spécialistes civils (étape 108 ; null : aucun).</summary>
+        public StaffRules Staff { get; set; }
+
         public StoryRules(IReadOnlyList<StoryChapterData> chapters, int daysPerSegment, int segmentCount, int countdownDays,
             int sabotageReduction, string epilogue = "", DistressRules distress = null, SupportRules support = null,
             BaseAttackRules baseAttack = null, TradeRules trade = null, ExpeditionRules expedition = null,

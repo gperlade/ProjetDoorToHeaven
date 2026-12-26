@@ -133,7 +133,8 @@ namespace DoorToHeaven.Campaign
         public static int GetRate(CampaignState state, TechnologyRules rules)
         {
             return CampaignResearch.CountActiveRooms(state, RoomType.Workshop, rules) * CampaignResearch.PointsPerHour
-                * (100 + CampaignDirectives.GetValue(state, DirectiveType.Workshop)) / 100; // étape 98
+                * (100 + CampaignDirectives.GetValue(state, DirectiveType.Workshop)) / 100 // étape 98
+                + CampaignResearch.GetStaffRate(state, RoomType.Workshop, rules); // étape 108
         }
 
         /// <summary>Heures avant la fin de la commande n° index, celles d'avant comprises (−1 : arrêté, aucun atelier actif).</summary>

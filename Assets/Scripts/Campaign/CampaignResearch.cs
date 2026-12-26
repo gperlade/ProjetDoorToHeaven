@@ -148,6 +148,12 @@ namespace DoorToHeaven.Campaign
             return BaseRules.CountActiveRooms(state.facility.rooms, type, SharedDisabledBuffer);
         }
 
+        /// <summary>Points de travail en plus par heure, grâce aux spécialistes des salles actives de ce type (étape 108).</summary>
+        internal static int GetStaffRate(CampaignState state, RoomType type, TechnologyRules rules)
+        {
+            return rules?.Staff == null ? 0 : CampaignStaff.CountActive(state, type, rules.FindRoom) * PointsPerHour * rules.Staff.SpeedPercent / 100;
+        }
+
         /// <summary>Points de travail par heure (0 : aucune salle active, le projet attend).</summary>
         public static int GetRate(CampaignState state, ResearchBranch branch, TechnologyRules rules)
         {
@@ -157,7 +163,7 @@ namespace DoorToHeaven.Campaign
                 return 0;
             }
             int directive = branch == ResearchBranch.Laboratory ? CampaignDirectives.GetValue(state, DirectiveType.Research) : 0; // étape 98
-            return rooms * PointsPerHour * (100 + GetHelpPercent(state, branch, rules) + directive) / 100;
+            return rooms * PointsPerHour * (100 + GetHelpPercent(state, branch, rules) + directive) / 100 + GetStaffRate(state, GetRoomType(branch), rules);
         }
 
         /// <summary>Heures restantes au rythme actuel (−1 : arrêté, aucune salle active).</summary>
@@ -348,7 +354,7 @@ namespace DoorToHeaven.Campaign
             }
             CampaignAlliances.AddBonuses(state, rules.Alliances, bonuses); // étape 83
             state.bonuses = bonuses;
-            RefreshGenerators(state);
+            RefreshGenerators(state, rules);
         }
 
         /// <summary>Ajoute un effet permanent aux bonus de la campagne (les effets donnés aux soldats en mission n'y sont pas).</summary>
@@ -367,8 +373,8 @@ namespace DoorToHeaven.Campaign
             }
         }
 
-        /// <summary>Donne à chaque générateur l'énergie en plus de la recherche (aussi à ceux qui viennent d'être construits).</summary>
-        public static void RefreshGenerators(CampaignState state)
+        /// <summary>Énergie en plus de chaque générateur : recherche (aussi pour ceux qui viennent d'être construits) et spécialiste (étape 108).</summary>
+        public static void RefreshGenerators(CampaignState state, TechnologyRules rules)
         {
             if (state?.facility?.rooms == null)
             {
@@ -379,7 +385,7 @@ namespace DoorToHeaven.Campaign
             {
                 if (room != null && room.type == RoomType.Generator)
                 {
-                    room.extraEnergy = extra;
+                    room.extraEnergy = extra + (room.specialist && rules?.Staff != null ? rules.Staff.GeneratorEnergy : 0);
                 }
             }
         }

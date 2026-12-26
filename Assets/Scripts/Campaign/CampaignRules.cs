@@ -134,7 +134,7 @@ namespace DoorToHeaven.Campaign
             CampaignInsights.Progress(state, hours); // étape 107, avant la recherche : une idée neuve garde tout son temps
             CampaignResearch.Progress(state, hours, technology, finished);
             CampaignWorkshop.Progress(state, hours, technology, finished); // étape 47
-            CampaignResearch.RefreshGenerators(state);
+            CampaignResearch.RefreshGenerators(state, technology);
             CampaignStory.Progress(state, hours, story); // étape 48, après la recherche
             CampaignDistress.Progress(state, hours, story, discovery); // étape 49
             CampaignCaptivity.Progress(state, hours, story, discovery); // étape 63
@@ -153,7 +153,8 @@ namespace DoorToHeaven.Campaign
             CampaignTrade.Progress(state, story); // étape 58
             CampaignExpedition.Progress(state, hours, story); // étape 59
             CampaignDecisions.Progress(state, hours, story); // étape 65
-            CampaignFunding.ProcessMonths(state, funding);
+            int reports = CampaignFunding.ProcessMonths(state, funding);
+            CampaignStaff.OnMonthlyReports(state, reports, story?.Staff); // étape 108
             CampaignDirectives.Progress(state, story); // étape 98, après le bilan : la directive du mois écoulé y a compté
         }
 

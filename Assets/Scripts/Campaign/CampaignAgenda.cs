@@ -12,7 +12,8 @@ namespace DoorToHeaven.Campaign
         Training,
         Workshop,
         Expedition,
-        Directive
+        Directive,
+        Staff
     }
 
     /// <summary>Une ligne de la liste « À FAIRE ».</summary>
@@ -61,6 +62,11 @@ namespace DoorToHeaven.Campaign
             }
             AddSoldiers(state, settings, result);
             AddRooms(state, settings, result);
+            int free = CampaignStaff.CountFree(state); // étape 108
+            if (free > 0 && CampaignStaff.SuggestRoom(state, settings.TechnologyRules) != null)
+            {
+                result.Add(new AgendaItem(AgendaTarget.Staff, free == 1 ? "1 spécialiste sans poste" : $"{free} spécialistes sans poste"));
+            }
         }
 
         /// <summary>Adresses provisoires qui vont disparaître : prisonnier, appel à l'aide, opération ennemie, vaisseau, Réplicateurs.</summary>

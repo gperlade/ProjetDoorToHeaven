@@ -1462,6 +1462,15 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Le tirage vient d'une graine faite du jour, des missions et du projet : recharger ne change rien.
 - **Tests** : `InsightTests` (EditMode).
 
+### Étape 108 : spécialistes civils
+
+- **`Campaign/CampaignStaff`** : logique pure (postes, arrivées, textes). Le nombre est dans `CampaignState.staff`, le poste dans `BaseRoomRecord.specialist` ; les spécialistes libres se déduisent des deux.
+- **`StaffRules`** est créé une fois par `CampaignSettings` et partagé par `TechnologyRules`, `DiscoveryRules`, `MedicalRules` et `StoryRules`.
+- Vitesse : `CampaignResearch.GetStaffRate` (recherche, entraînement, atelier) ; ailleurs, `CampaignStaff.GetExtraHours` compte les heures gagnées depuis le début de la campagne, si bien qu'avancer heure par heure ou d'un coup donne le même résultat.
+- Générateur : `CampaignResearch.RefreshGenerators(state, rules)`.
+- **`UI/RoomStaffHud`** : bouton créé au lancement par `RoomDetailsHud`. Après un clic, `BaseConstructionController.ApplyRoomChange` sauvegarde et reconstruit la base, puis la salle est sélectionnée à nouveau.
+- **Tests** : `StaffTests` (EditMode), `StaffPlayModeTests` (PlayMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

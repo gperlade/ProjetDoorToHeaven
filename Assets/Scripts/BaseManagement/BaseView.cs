@@ -144,6 +144,22 @@ namespace DoorToHeaven.BaseManagement
             IsBuilt = true;
         }
 
+        /// <summary>Salle affichée d'une salle sauvegardée (null : pas construite).</summary>
+        public BaseRoomView FindRoom(BaseRoomRecord room)
+        {
+            foreach (GameObject floor in floors)
+            {
+                foreach (BaseRoomView view in floor.GetComponentsInChildren<BaseRoomView>(true)) // l'étage peut être caché
+                {
+                    if (view.Room == room)
+                    {
+                        return view;
+                    }
+                }
+            }
+            return null;
+        }
+
         /// <summary>Reconstruit toute la base (après un chantier lancé, terminé ou une démolition), en gardant l'étage regardé.</summary>
         public void Rebuild()
         {
@@ -375,7 +391,7 @@ namespace DoorToHeaven.BaseManagement
             root.AddComponent<BaseRoomView>().Configure(room, data, disabled);
 
             CreateLabel(root.transform, "Label", new Vector3(size.x * slotSize / 2f, labelHeight, size.y * slotSize / 2f),
-                disabled ? BaseRules.FormatRoomLabel(data.DisplayName, size.x) + "\nDÉSACTIVÉE" : BaseRules.FormatRoomLabel(data.DisplayName, size.x),
+                BaseRules.FormatRoomLabel(data.DisplayName, size.x) + (disabled ? "\nDÉSACTIVÉE" : room.specialist ? "\n+ spécialiste" : string.Empty),
                 disabled ? disabledLabelColor : labelColor);
         }
     }

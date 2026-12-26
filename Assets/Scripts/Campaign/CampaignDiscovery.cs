@@ -39,6 +39,8 @@ namespace DoorToHeaven.Campaign
         public string[] HelperClassIds = Array.Empty<string>();
         public int HelperBonusPercent = 10;
         public int MaxHelpers = 5;
+        /// <summary>Spécialistes civils (étape 108 ; null : aucun effet).</summary>
+        public StaffRules Staff;
 
         public DiscoveryRules(int hoursPerAddress, Func<RoomType, RoomData> findRoom, IReadOnlyList<string> environments = null,
             IReadOnlyList<string> details = null, IReadOnlyList<IGateDestination> fixedDestinations = null)
@@ -171,7 +173,8 @@ namespace DoorToHeaven.Campaign
                 return;
             }
             state.discoveredAddresses ??= new List<DiscoveredAddress>();
-            state.discoveryPoints += computers * hours;
+            state.discoveryPoints += computers * hours
+                + GetSpecialists(state, rules) * CampaignStaff.GetExtraHours(CampaignStaff.GetHour(state), hours, rules.Staff?.SpeedPercent ?? 0); // étape 108
             int hoursPerAddress = GetHoursPerAddress(state, rules);
             while (state.discoveryPoints >= hoursPerAddress)
             {
@@ -209,7 +212,14 @@ namespace DoorToHeaven.Campaign
                 return -1;
             }
             int left = Math.Max(0, GetHoursPerAddress(state, rules) - state.discoveryPoints);
-            return Math.Max(1, (left + computers - 1) / computers);
+            int speed = computers * 100 + GetSpecialists(state, rules) * (rules.Staff?.SpeedPercent ?? 0);
+            return Math.Max(1, (left * 100 + speed - 1) / speed);
+        }
+
+        /// <summary>Super-ordinateurs actifs avec un spécialiste (étape 108).</summary>
+        private static int GetSpecialists(CampaignState state, DiscoveryRules rules)
+        {
+            return rules.Staff == null ? 0 : CampaignStaff.CountActive(state, RoomType.Supercomputer, rules.FindRoom);
         }
 
         /// <summary>

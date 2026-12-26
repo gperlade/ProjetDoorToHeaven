@@ -335,6 +335,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Directive du mois (étape 98).</summary>
         public DirectiveState directives = new DirectiveState();
 
+        /// <summary>Spécialistes civils (étape 108).</summary>
+        public StaffState staff = new StaffState();
+
         /// <summary>Percée et inspiration en cours (étape 107).</summary>
         public InsightState insights = new InsightState();
 
@@ -429,6 +432,8 @@ namespace DoorToHeaven.Campaign
         public int giftTrinium;
         /// <summary>Évacuation d'un village (étape 105) : habitants sauvés, sur combien.</summary>
         public int villagersSaved;
+        /// <summary>Un villageois sauvé travaille maintenant à la base (étape 108).</summary>
+        public bool specialistJoined;
         public int villagersTotal;
 
         /// <summary>

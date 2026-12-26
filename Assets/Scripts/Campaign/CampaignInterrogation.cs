@@ -194,6 +194,7 @@ namespace DoorToHeaven.Campaign
             {
                 return;
             }
+            hours += CampaignStaff.GetExtraHours(CampaignStaff.GetHour(state), hours, GetSpeedBonus(state, technology)); // étape 108
             while (hours > 0 && state.enemyPrisoners.Count > 0)
             {
                 EnemyPrisoner prisoner = state.enemyPrisoners[0];
@@ -207,6 +208,12 @@ namespace DoorToHeaven.Campaign
                 state.enemyPrisoners.RemoveAt(0);
                 Finish(state, prisoner, story, rules, random ?? SharedRandom);
             }
+        }
+
+        /// <summary>Vitesse en plus si un spécialiste travaille dans un poste de sécurité actif (étape 108), en %.</summary>
+        private static int GetSpeedBonus(CampaignState state, TechnologyRules technology)
+        {
+            return technology?.Staff != null && CampaignStaff.CountActive(state, RoomType.SecurityPost, technology.FindRoom) > 0 ? technology.Staff.SpeedPercent : 0;
         }
 
         private static void Finish(CampaignState state, EnemyPrisoner prisoner, StoryRules story, InterrogationRules rules, Random random)
@@ -284,7 +291,7 @@ namespace DoorToHeaven.Campaign
             }
             EnemyPrisoner first = state.enemyPrisoners[0];
             int waiting = state.enemyPrisoners.Count - 1;
-            string time = CountCells(state, story?.Interrogation, technology) > 0 ? CampaignMedical.FormatDuration(first.hoursLeft)
+            string time = CountCells(state, story?.Interrogation, technology) > 0 ? CampaignMedical.FormatDuration(CampaignMedical.Shorten(first.hoursLeft, GetSpeedBonus(state, technology)))
                 : "arrêté, aucun poste de sécurité actif";
             return $"Interrogatoire : {first.typeName} — {time}"
                 + (waiting > 0 ? $" ({waiting} {(waiting > 1 ? "prisonniers" : "prisonnier")} en attente)" : string.Empty);

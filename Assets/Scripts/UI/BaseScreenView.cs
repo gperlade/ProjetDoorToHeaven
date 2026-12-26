@@ -258,7 +258,23 @@ namespace DoorToHeaven.UI
                 case AgendaTarget.Directive:
                     directive?.Open();
                     break;
+                case AgendaTarget.Staff:
+                    ShowSuggestedRoom();
+                    break;
             }
+        }
+
+        /// <summary>Montre la salle où un spécialiste libre serait le plus utile (étape 108) : sa fiche a le bouton pour l'affecter.</summary>
+        private void ShowSuggestedRoom()
+        {
+            BaseRoomRecord room = CampaignStaff.SuggestRoom(CampaignSession.Current, settings.TechnologyRules);
+            var selection = FindAnyObjectByType<BaseRoomSelection>();
+            if (room == null || selection == null || construction == null)
+            {
+                return;
+            }
+            FindAnyObjectByType<BaseFloorController>()?.SetFloor(room.floor);
+            selection.Select(construction.FindRoom(room));
         }
 
         private void Update()

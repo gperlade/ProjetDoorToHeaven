@@ -261,7 +261,7 @@ namespace DoorToHeaven.UI
                     CampaignState state = CampaignSession.Current;
                     MedicalRules medical = settings.MedicalRules;
                     int beds = CampaignMedical.GetBeds(state, medical);
-                    return CampaignMedical.FormatWound(soldier, CampaignMedical.HasBed(state, soldier, beds), medical);
+                    return CampaignMedical.FormatWound(soldier, CampaignMedical.HasBed(state, soldier, beds), medical, CampaignMedical.GetBedSpeed(state, medical));
                 case SoldierStatus.Dead:
                     return "mort";
                 case SoldierStatus.Away:

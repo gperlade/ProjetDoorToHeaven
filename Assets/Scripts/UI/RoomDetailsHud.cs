@@ -30,6 +30,7 @@ namespace DoorToHeaven.UI
         [SerializeField] private Button openButton;
 
         private BaseRoomView shown;
+        private RoomStaffHud staff;
 
         /// <summary>Vrai si la fiche d'une salle est affichée.</summary>
         public bool IsOpen => panel != null && panel.activeSelf;
@@ -87,6 +88,7 @@ namespace DoorToHeaven.UI
         private void Awake()
         {
             panel?.SetActive(false);
+            staff = RoomStaffHud.Create(gameObject, panel, openButton, settings, construction, selection); // étape 108
         }
 
         private void OnEnable()
@@ -156,6 +158,8 @@ namespace DoorToHeaven.UI
             {
                 demolishButton.gameObject.SetActive(canDemolish);
             }
+            int buttons = (openButton != null && openButton.gameObject.activeSelf ? 2 : canDemolish ? 1 : 0);
+            staff?.Show(room.Room, buttons);
             if (canDemolish && demolishLabel != null && settings != null)
             {
                 long refund = BaseConstruction.GetRefund(room.Data, settings.ConstructionPrices);
@@ -170,6 +174,11 @@ namespace DoorToHeaven.UI
                 return;
             }
             string details = BaseRules.FormatRoomDetails(room.Data, room.Room);
+            string specialist = CampaignStaff.FormatRoomStatus(room.Room, settings != null ? settings.StaffRules : null); // étape 108
+            if (specialist.Length > 0)
+            {
+                details += "\n" + specialist;
+            }
             if (room.IsDisabled)
             {
                 details = "<color=#FF7F6E>DÉSACTIVÉE : énergie insuffisante.</color>\n" + details;
@@ -205,6 +214,7 @@ namespace DoorToHeaven.UI
             {
                 ShowDetails(shown);
             }
+            staff?.Refresh();
         }
 
         private void OnDemolish()

@@ -29,6 +29,9 @@ namespace DoorToHeaven.BaseManagement
         /// <summary>Énergie en plus d'un générateur amélioré (étape 47, tenue à jour par CampaignResearch.RefreshGenerators).</summary>
         public int extraEnergy;
 
+        /// <summary>Un spécialiste civil y travaille (étape 108, CampaignStaff).</summary>
+        public bool specialist;
+
         public BaseRoomRecord() { }
 
         public BaseRoomRecord(RoomType roomType, int roomFloor, int column, int row)

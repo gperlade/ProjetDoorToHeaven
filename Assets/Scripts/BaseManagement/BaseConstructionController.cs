@@ -327,6 +327,15 @@ namespace DoorToHeaven.BaseManagement
             }
         }
 
+        /// <summary>Salle affichée d'une salle sauvegardée (null : pas construite).</summary>
+        public BaseRoomView FindRoom(BaseRoomRecord room) => baseView.FindRoom(room);
+
+        /// <summary>Une salle a changé sans travaux (spécialiste affecté, étape 108) : même suite qu'une construction.</summary>
+        public void ApplyRoomChange()
+        {
+            Apply(ConstructionCheck.Ok);
+        }
+
         /// <summary>Après une action : sauvegarde, reconstruction de la base, prévient l'interface.</summary>
         private void Apply(ConstructionCheck result)
         {

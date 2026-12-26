@@ -2437,3 +2437,23 @@ Comme dans XCOM 2 : La Guerre des élus, une recherche terminée au laboratoire 
 | Câbles supraconducteurs | Réacteur au naquadah | 30 000 $, 3 naquadah, 2 trinium | 4 j | +3 d'énergie par générateur |
 
 **Réglages** : `CampaignSettings.asset`, « Percées et inspirations du laboratoire ». Une percée est un fichier de recherche ordinaire (`Assets/Data/Research/Breakthrough_…`) dont la case `Breakthrough` est cochée.
+
+## Spécialistes civils (étape 108, mis en place le 2026-12-26 ; à valider)
+
+Comme les scientifiques et les ingénieurs de XCOM 2 : peu de monde, beaucoup de salles, il faut choisir.
+
+- **Un spécialiste est là dès le début** (aussi dans une partie déjà commencée). La base en garde 8 au plus.
+- Cliquer sur une salle, puis **AFFECTER UN SPÉCIALISTE**. Le même bouton le retire. Un seul par salle, sans délai et sans frais.
+
+| Salle | Avec un spécialiste |
+|---|---|
+| Laboratoire, centre d'entraînement, atelier, super-ordinateur, poste de sécurité (interrogatoires) | +25 % de vitesse |
+| Infirmerie | soins au lit 25 % plus rapides (partagé entre les infirmeries) |
+| Générateur | +3 énergie |
+
+- **En avoir plus** : en engager un par mois (50 000 $, bouton de la fiche quand personne n'est libre) ; en recevoir un à chaque bilan du mois si la confiance du gouvernement atteint **70 %** ; sauver **8 villageois ou plus** pendant une évacuation.
+- La liste À FAIRE rappelle un spécialiste sans poste ; un clic montre la salle où il serait le plus utile.
+- Une salle désactivée faute d'énergie n'en profite pas. Une salle démolie libère son spécialiste.
+- Ils ne se battent pas et ne coûtent pas de solde.
+
+**Réglages** : `CampaignSettings.asset`, « Spécialistes civils ».

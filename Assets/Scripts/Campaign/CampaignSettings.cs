@@ -903,7 +903,7 @@ namespace DoorToHeaven.Campaign
                     CreateExpeditionRules(), CreateCaptivityRules(), CreateBondRules(), CreateDecisionRules(),
                     CreateOperationRules(), CreateTrailRules(), CreateInterrogationRules(), GetAllianceRules(), CreateShipRules(), CreateReplicatorRules(),
                     new RespiteRules(respiteLossPercent, respiteLevelsPerDisaster, difficulty.respiteLevels, respiteDays), CreateAshrakRules(), CreateAncientRules(), directives)
-                    { Vehicle = CreateVehicleRules() };
+                    { Vehicle = CreateVehicleRules(), Staff = StaffRules };
             }
         }
 
@@ -928,6 +928,29 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Jours pour en profiter.")]
         [SerializeField, Range(1, 60)] private int insightDays = 10;
 
+        [Header("Spécialistes civils (étape 108)")]
+        [Tooltip("Nombre de spécialistes au plus (il y en a un au départ).")]
+        [SerializeField, Range(1, 20)] private int staffMaxCount = 8;
+        [Tooltip("Prix d'un engagement ; un seul par mois.")]
+        [SerializeField, Min(0)] private int staffHireCost = 50000;
+        [Tooltip("Travail en plus de la salle où il est affecté, en %.")]
+        [SerializeField, Range(0, 100)] private int staffSpeedPercent = 25;
+        [Tooltip("Énergie en plus du générateur où il est affecté.")]
+        [SerializeField, Range(0, 20)] private int staffGeneratorEnergy = 3;
+        [Tooltip("Confiance du gouvernement au bilan du mois à partir de laquelle il envoie un spécialiste (101 : jamais).")]
+        [SerializeField, Range(0, 101)] private int staffReportConfidence = 70;
+        [Tooltip("Villageois sauvés pendant une évacuation à partir desquels l'un d'eux devient spécialiste.")]
+        [SerializeField, Range(1, 20)] private int staffSavedVillagers = 8;
+
+        private StaffRules staffRules;
+
+        /// <summary>Règles des spécialistes civils, partagées par la recherche, l'atelier, les soins et les adresses.</summary>
+        public StaffRules StaffRules => staffRules ??= new StaffRules
+        {
+            MaxCount = staffMaxCount, HireCost = staffHireCost, SpeedPercent = staffSpeedPercent, GeneratorEnergy = staffGeneratorEnergy,
+            ReportConfidence = staffReportConfidence, SavedVillagers = staffSavedVillagers
+        };
+
         public ResearchData[] ResearchProjects => researchProjects;
 
         /// <summary>Règles de la recherche et de l'entraînement (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
@@ -935,6 +958,7 @@ namespace DoorToHeaven.Campaign
             researcherBonusPercent, maxResearchers, ProgressionRules, workshopRecipes, trainerClass != null ? GetClassId(trainerClass) : string.Empty)
         {
             Alliances = alliances, // étape 83 : leurs bonus permanents
+            Staff = StaffRules, // étape 108
             Insights = new InsightRules { BreakthroughChance = breakthroughChance, InspirationChance = inspirationChance, Days = insightDays } // étape 107
         };
 
@@ -970,7 +994,7 @@ namespace DoorToHeaven.Campaign
             discoveryDetails, GetKnownDestinations())
         {
             HelperClassIds = addressHelperClasses == null ? Array.Empty<string>() : Array.ConvertAll(addressHelperClasses, GetClassId),
-            HelperBonusPercent = researcherBonusPercent, MaxHelpers = maxResearchers
+            HelperBonusPercent = researcherBonusPercent, MaxHelpers = maxResearchers, Staff = StaffRules
         };
 
         /// <summary>Destinations fixes et adresses de l'histoire : une adresse découverte n'en reprend aucune.</summary>
@@ -1022,7 +1046,7 @@ namespace DoorToHeaven.Campaign
             {
                 DownedChance = traumaDownedChance, WoundedChance = traumaWoundedChance, ExhaustedChance = traumaExhaustedChance,
                 CaptiveChance = traumaCaptiveChance, TreatmentCost = traumaTreatmentCost, TreatmentDays = traumaTreatmentDays
-            });
+            }) { Staff = StaffRules };
 
         private ArmoryRules armoryRules;
 
@@ -1173,6 +1197,7 @@ namespace DoorToHeaven.Campaign
             fundingRules = null;
             recruitmentRules = null;
             armoryRules = null;
+            staffRules = null;
             medicalRules = null;
             discoveryRules = null;
             progressionRules = null;

@@ -17,6 +17,8 @@ namespace DoorToHeaven.Campaign
         public FatigueRules Fatigue { get; }
         /// <summary>Séquelles des missions (étape 96) ; null : personne n'en garde.</summary>
         public TraumaRules Trauma { get; }
+        /// <summary>Spécialistes civils (étape 108 ; null : aucun effet).</summary>
+        public StaffRules Staff { get; set; }
 
         public MedicalRules(int hoursPerMissingHealth, int noBedSlowdown, Func<RoomType, RoomData> findRoom, FatigueRules fatigue = null,
             TraumaRules trauma = null)
@@ -97,15 +99,33 @@ namespace DoorToHeaven.Campaign
             return false;
         }
 
-        /// <summary>Heures de soins restantes, au rythme actuel (dans un lit ou non).</summary>
-        public static int GetRemainingHours(SoldierRecord soldier, bool hasBed, MedicalRules rules)
+        /// <summary>Vitesse des soins au lit en plus, en % : part des infirmeries actives où travaille un spécialiste (étape 108).</summary>
+        public static int GetBedSpeed(CampaignState state, MedicalRules rules)
+        {
+            if (state?.facility?.rooms == null || rules?.FindRoom == null || rules.Staff == null)
+            {
+                return 0;
+            }
+            BaseRules.GetDisabledRooms(state.facility.rooms, rules.FindRoom, SharedDisabledBuffer);
+            int rooms = BaseRules.CountActiveRooms(state.facility.rooms, RoomType.Infirmary, SharedDisabledBuffer);
+            return rooms <= 0 ? 0 : CampaignStaff.CountActive(state, RoomType.Infirmary, rules.FindRoom) * rules.Staff.SpeedPercent / rooms;
+        }
+
+        /// <summary>Durée raccourcie par une vitesse en plus, en % (arrondie au-dessus).</summary>
+        internal static int Shorten(int hours, int percent)
+        {
+            return (hours * 100 + 99 + percent) / (100 + percent);
+        }
+
+        /// <summary>Heures de soins restantes, au rythme actuel (dans un lit ou non ; bedSpeed : GetBedSpeed).</summary>
+        public static int GetRemainingHours(SoldierRecord soldier, bool hasBed, MedicalRules rules, int bedSpeed = 0)
         {
             if (soldier == null || soldier.status != SoldierStatus.Wounded)
             {
                 return 0;
             }
             int rate = hasBed ? (rules ?? MedicalRules.Default).NoBedSlowdown : 1;
-            return (soldier.woundPoints + rate - 1) / rate;
+            return Shorten((soldier.woundPoints + rate - 1) / rate, hasBed ? bedSpeed : 0);
         }
 
         /// <summary>Fait avancer les soins de ce nombre d'heures ; les soldats guéris sont ajoutés à healed (facultatif).</summary>
@@ -117,8 +137,11 @@ namespace DoorToHeaven.Campaign
             }
             rules ??= MedicalRules.Default;
             int beds = GetBeds(state, rules);
+            int bedSpeed = GetBedSpeed(state, rules);
+            int start = CampaignStaff.GetHour(state); // la date n'a pas encore avancé (CampaignRules.AdvanceHours)
             for (int hour = 0; hour < hours; hour++)
             {
+                int bedRate = rules.NoBedSlowdown * (1 + CampaignStaff.GetExtraHours(start + hour + 1, 1, bedSpeed));
                 int bedsLeft = beds;
                 bool anyWounded = false;
                 foreach (SoldierRecord soldier in state.soldiers)
@@ -128,7 +151,7 @@ namespace DoorToHeaven.Campaign
                         continue;
                     }
                     anyWounded = true;
-                    int rate = bedsLeft > 0 ? rules.NoBedSlowdown : 1;
+                    int rate = bedsLeft > 0 ? bedRate : 1;
                     bedsLeft--;
                     soldier.woundPoints -= rate;
                     if (soldier.woundPoints <= 0)
@@ -161,10 +184,10 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>« blessé — 4 j 6 h » ; « (sans lit : soins 2 fois plus lents) » si le blessé n'a pas de lit.</summary>
-        public static string FormatWound(SoldierRecord soldier, bool hasBed, MedicalRules rules)
+        public static string FormatWound(SoldierRecord soldier, bool hasBed, MedicalRules rules, int bedSpeed = 0)
         {
             rules ??= MedicalRules.Default;
-            string text = $"{(soldier == null ? "blessé" : soldier.awakening ? "éveil du gène" : soldier.treating ? "soigne sa séquelle" : "blessé")} — {FormatDuration(GetRemainingHours(soldier, hasBed, rules))}";
+            string text = $"{(soldier == null ? "blessé" : soldier.awakening ? "éveil du gène" : soldier.treating ? "soigne sa séquelle" : "blessé")} — {FormatDuration(GetRemainingHours(soldier, hasBed, rules, bedSpeed))}";
             return hasBed ? text : $"{text} (sans lit : soins {rules.NoBedSlowdown} fois plus lents)";
         }
 
@@ -177,6 +200,7 @@ namespace DoorToHeaven.Campaign
             }
             rules ??= MedicalRules.Default;
             int beds = GetBeds(state, rules);
+            int bedSpeed = GetBedSpeed(state, rules);
             var builder = new System.Text.StringBuilder();
             foreach (SoldierRecord soldier in state.soldiers)
             {
@@ -185,15 +209,15 @@ namespace DoorToHeaven.Campaign
                     continue;
                 }
                 builder.Append(builder.Length > 0 ? "\n" : string.Empty);
-                builder.Append(FormatHealingLine(soldier, HasBed(state, soldier, beds), rules));
+                builder.Append(FormatHealingLine(soldier, HasBed(state, soldier, beds), rules, bedSpeed));
             }
             return builder.ToString();
         }
 
         /// <summary>Ligne de la liste des chantiers : « Soins : Nom — 4 j 6 h » (« sans lit » si besoin).</summary>
-        public static string FormatHealingLine(SoldierRecord soldier, bool hasBed, MedicalRules rules)
+        public static string FormatHealingLine(SoldierRecord soldier, bool hasBed, MedicalRules rules, int bedSpeed = 0)
         {
-            string text = $"Soins : {soldier.name} — {FormatDuration(GetRemainingHours(soldier, hasBed, rules))}";
+            string text = $"Soins : {soldier.name} — {FormatDuration(GetRemainingHours(soldier, hasBed, rules, bedSpeed))}";
             return hasBed ? text : $"{text} (sans lit)";
         }
     }

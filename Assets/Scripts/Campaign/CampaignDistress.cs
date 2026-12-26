@@ -139,6 +139,10 @@ namespace DoorToHeaven.Campaign
             report.giftTrinium = rules.GiftTrinium;
             state.naquadah += report.giftNaquadah;
             state.trinium += rules.GiftTrinium;
+            if (raid)
+            {
+                CampaignStaff.ApplyEvacuation(state, report, story?.Staff); // étape 108
+            }
             EndCall(state, rules, random);
         }
 
@@ -229,7 +233,8 @@ namespace DoorToHeaven.Campaign
                 return villagers + "Village perdu : la confiance baisse et les préparatifs de l'invasion avancent.";
             }
             string gift = CampaignMaterials.Format(report.giftNaquadah, report.giftTrinium);
-            return gift.Length > 0 ? villagers + "Village sauvé, offert par ses habitants : " + gift : villagers.TrimEnd();
+            string text = gift.Length > 0 ? villagers + "Village sauvé, offert par ses habitants : " + gift : villagers.TrimEnd();
+            return report.specialistJoined ? text + "\nUn villageois rejoint la base comme spécialiste civil." : text;
         }
     }
 }

@@ -98,6 +98,7 @@ namespace DoorToHeaven.UI
                 && CampaignStory.GetSegments(State, settings.StoryRules) * 2 >= settings.StoryRules.SegmentCount);
             Watch("base.agenda", () => IsAtRest && State.missionsWon + State.missionsLost > 0 && (agenda != null || TryGetComponent(out agenda)) && agenda.IsShown
                 && agenda.Items.Count > 0);
+            Watch("base.staff", () => IsAtRest && State.missionsWon + State.missionsLost > 0 && CampaignStaff.CountFree(State) > 0);
             Watch("base.save", () => IsAtRest && !State.ironman && State.missionsWon + State.missionsLost > 0);
         }
 

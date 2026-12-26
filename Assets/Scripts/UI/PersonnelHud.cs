@@ -418,7 +418,7 @@ namespace DoorToHeaven.UI
                 living++;
                 int id = soldier.id;
                 string wound = soldier.status == SoldierStatus.Wounded
-                    ? CampaignMedical.FormatWound(soldier, CampaignMedical.HasBed(state, soldier, infirmaryBeds), medical)
+                    ? CampaignMedical.FormatWound(soldier, CampaignMedical.HasBed(state, soldier, infirmaryBeds), medical, CampaignMedical.GetBedSpeed(state, medical))
                     : null;
                 bool promotion = soldier.IsInService && CampaignProgression.GetPendingChoices(soldier) > 0;
                 string tired = soldier.IsAvailable ? CampaignFatigue.Format(soldier, medical.Fatigue) : string.Empty; // étape 86

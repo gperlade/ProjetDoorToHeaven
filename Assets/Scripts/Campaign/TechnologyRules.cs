@@ -32,6 +32,8 @@ namespace DoorToHeaven.Campaign
         public AllianceRules Alliances { get; set; }
         /// <summary>Percées et inspirations (étape 107 ; null : aucune).</summary>
         public InsightRules Insights { get; set; }
+        /// <summary>Spécialistes civils (étape 108 ; null : aucun effet).</summary>
+        public StaffRules Staff { get; set; }
 
         public TechnologyRules(IReadOnlyList<ResearchData> projects, Func<RoomType, RoomData> findRoom, string researcherClassId = "",
             int researcherBonusPercent = 10, int maxResearchers = 5, ProgressionRules progression = null,

@@ -73,7 +73,7 @@ namespace DoorToHeaven.Campaign
                     if (soldier != null && soldier.status == SoldierStatus.Wounded)
                     {
                         bool hasBed = CampaignMedical.HasBed(state, soldier, beds);
-                        builder.Append($" ({CampaignMedical.FormatDuration(CampaignMedical.GetRemainingHours(soldier, hasBed, rules))}");
+                        builder.Append($" ({CampaignMedical.FormatDuration(CampaignMedical.GetRemainingHours(soldier, hasBed, rules, CampaignMedical.GetBedSpeed(state, rules)))}");
                         builder.Append(hasBed ? ")" : ", sans lit)");
                     }
                 }

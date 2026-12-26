@@ -140,6 +140,7 @@ namespace DoorToHeaven.UI
             if (ammoLabel != null && endTurnButton != null && ammoLabel.transform.parent is RectTransform unitPanel)
             {
                 SidearmHud.Create(unitPanel, endTurnButton, selection); // étape 82
+                ActionCameraHud.Create(this); // étape 110
                 flow = TurnFlowHud.Create(this, turnManager, selection, endTurnButton); // étape 104
                 SkillHud skillHud = FindAnyObjectByType<SkillHud>();
                 ActionBarFit.Create(skillHud != null ? skillHud.ActionBar : null, unitPanel, (RectTransform)endTurnButton.transform); // étape 91

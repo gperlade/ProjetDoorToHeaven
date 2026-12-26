@@ -51,6 +51,8 @@ namespace DoorToHeaven.UI
     /// </summary>
     public static class OptionCatalog
     {
+        private static readonly string[] ActionCameraNames = { "Jamais", "Moments forts", "Toujours" };
+
         public static string GetTabName(OptionTab tab)
         {
             switch (tab)
@@ -89,6 +91,9 @@ namespace DoorToHeaven.UI
                 Toggle(OptionTab.Game, "Conseils", "Explique chaque situation la première fois. À relire dans l'onglet AIDE.",
                     options => options.showTips, (options, value) => options.showTips = value),
 
+                new OptionEntry(OptionTab.Camera, "Caméra d'action", "Vue derrière le tireur. Moments forts : coup critique ou cible hors de combat.",
+                    options => ActionCameraNames[options.actionCamera],
+                    (options, direction) => options.actionCamera = (options.actionCamera + direction + ActionCameraNames.Length) % ActionCameraNames.Length),
                 Percent(OptionTab.Camera, "Vitesse de déplacement", "Déplacement de la caméra au clavier et au bord de l'écran.",
                     GameOptions.MinCameraPercent, GameOptions.MaxCameraPercent,
                     options => options.cameraMovePercent, (options, value) => options.cameraMovePercent = value),

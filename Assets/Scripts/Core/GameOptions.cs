@@ -44,6 +44,8 @@ namespace DoorToHeaven.Core
         public int cameraDragPercent = 100;
         public int cameraZoomPercent = 100;
         public bool invertCameraRotation;
+        /// <summary>Caméra d'action (étape 110, ActionCameraMode) : 0 jamais, 1 moments forts, 2 toujours.</summary>
+        public int actionCamera = 1;
         /// <summary>La caméra avance quand la souris touche le bord de l'écran.</summary>
         public bool edgeScrolling;
 
@@ -89,6 +91,7 @@ namespace DoorToHeaven.Core
             cameraMovePercent = SanitizePercent(cameraMovePercent, MinCameraPercent, MaxCameraPercent);
             cameraDragPercent = SanitizePercent(cameraDragPercent, MinCameraPercent, MaxCameraPercent);
             cameraZoomPercent = SanitizePercent(cameraZoomPercent, MinCameraPercent, MaxCameraPercent);
+            actionCamera = Mathf.Clamp(actionCamera, 0, 2);
             masterVolume = SanitizePercent(masterVolume, 0, 100);
             effectsVolume = SanitizePercent(effectsVolume, 0, 100);
             interfaceVolume = SanitizePercent(interfaceVolume, 0, 100);

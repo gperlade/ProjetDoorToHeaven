@@ -59,6 +59,9 @@ namespace DoorToHeaven.UI
             return 0f;
         }
 
+        /// <summary>Objet qui porte les segments (null sans armure) : la caméra d'action le cache le temps d'un plan (étape 110).</summary>
+        internal Transform Root => barRoot;
+
         private void Awake()
         {
             armor = GetComponent<UnitArmor>();

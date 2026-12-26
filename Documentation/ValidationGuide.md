@@ -58,6 +58,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **105** Évacuation d'un village | Répondre à un appel à l'aide de type rafle : passer à côté d'un villageois | il court vers la porte, le compte « Sauvés » augmente, aucun point dépensé |
 | **106** M.A.L.P. armé | Le construire à l'atelier, laisser une place libre dans l'équipe, partir en mission | il est à la fin de la liste de l'équipe ; un soldat placé juste derrière lui a un demi-bouclier |
 | **109** Derniers ennemis | mission d'élimination, 3 ennemis ou moins en vie, s'éloigner et se cacher 2 tours | bandeau DERNIERS ENNEMIS, puis ils arrivent |
+| **110** Caméra d'action | Options, CAMÉRA, « Caméra d'action » : Toujours ; tirer | vue derrière l'épaule du tireur, puis retour ; un clic la passe |
 
 ## 3. Événements à faire venir plus vite
 

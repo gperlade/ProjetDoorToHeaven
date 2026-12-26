@@ -70,6 +70,9 @@ namespace DoorToHeaven.UI
             template = textTemplate;
         }
 
+        /// <summary>Vrai si cet objet est un des textes affichés (la caméra d'action les laisse visibles, étape 110).</summary>
+        internal bool Owns(Transform label) => active.Exists(entry => entry.Label.transform == label);
+
         private void Awake()
         {
             if (shots == null)

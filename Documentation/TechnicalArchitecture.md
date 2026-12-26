@@ -1478,6 +1478,14 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`EvacuationObjective.FormatBlastWarning`** : utilisé par `GrenadeHud` et `TargetingHud`.
 - **`TargetFinder.CanSeeFrom`** et **`MeleeRules.CanReach`** : deux cases reliées par une échelle (`TacticalGrid.AreLinked`) se voient et s'atteignent. Test dans `StructureTests`.
 
+### Étape 110 : caméra d'action
+
+- **`CameraSystem/ActionCameraRules`** : logique pure (quel tir montrer, où placer la caméra ; la visibilité est donnée par une fonction).
+- **`CameraController.BeginShot` / `EndShot`** : le plan remplace la vue tactique, qui continue d'être calculée ; le retour est un fondu entre les deux.
+- **`UI/ActionCameraHud`**, créé par `TacticalHud` : écoute `ShotController.ShotResolved`, cache l'interface (un `CanvasGroup` par panneau), coupe l'affichage des repères au sol et des barres de vie (`Renderer.forceRenderingOff`, sans toucher à `enabled`) et pose un cadre transparent qui arrête les clics (`UiPointerGuard`).
+- `GameOptions.actionCamera` ; les tests la coupent (`MissionPlayModeTestBase`).
+- **Tests** : `ActionCameraTests` (EditMode), `ActionCameraPlayModeTests` (PlayMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

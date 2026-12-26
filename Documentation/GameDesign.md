@@ -2465,3 +2465,14 @@ Comme les scientifiques et les ingénieurs de XCOM 2 : peu de monde, beaucoup de
 - L'Ashrak et les canons de défense ne changent pas.
 - **Évacuation** : l'aperçu d'une grenade ou d'un tir sur un conteneur prévient si un villageois serait tué. Une grenade étourdissante ne tue plus les villageois (défaut corrigé).
 - **Échelles** : un soldat en haut d'une échelle et un ennemi juste en dessous se barraient la route sans se voir, et la mission pouvait rester bloquée. Les deux bouts d'une échelle se voient maintenant toujours, et on peut y frapper au contact.
+
+## Caméra d'action (étape 110, mise en place le 2026-12-26 ; à valider)
+
+Comme dans XCOM : pendant un tir important, la vue passe derrière l'épaule du tireur, entre deux bandes noires, puis revient d'elle-même.
+
+- **Options, onglet CAMÉRA, « Caméra d'action »** : Jamais ; **Moments forts** (au départ : coup critique, ou cible mise hors de combat) ; Toujours (chaque tir visible).
+- Les tirs ennemis et les tirs de réaction sont montrés aussi. Un tireur ou une cible que le joueur ne voit pas ne déclenche rien : la caméra ne trahit personne.
+- Le plan dure 1,3 seconde (moins en ×2 et ×4). **Un clic ou une touche le passe** ; ce clic n'agit pas sur la carte.
+- Cases accessibles, éventails, barres de vie et bandeaux sont cachés pendant le plan ; la barre de vie de la cible reste, avec les dégâts.
+- Si un mur, un tronc ou le relief gêne, la caméra essaie l'autre épaule, puis plus haut. Si aucune place ne convient, la vue tactique reste.
+- Les règles du combat ne changent pas.

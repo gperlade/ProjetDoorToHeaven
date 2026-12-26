@@ -94,6 +94,16 @@ namespace DoorToHeaven.CameraSystem
         private Vector3 focusTarget;
         private Vector3 focusVelocity;
 
+        // Plan de la caméra d'action (étape 110)
+        /// <summary>Durée du retour à la vue tactique, en secondes.</summary>
+        private const float ShotReturnTime = 0.35f;
+        private bool isShotPlaying;
+        private float shotWeight;        // 1 : le plan ; 0 : la vue tactique
+        private Vector3 shotPosition;
+        private Quaternion shotRotation;
+        private float shotFieldOfView;
+        private float tacticalFieldOfView;
+
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(Camera cameraToControl, GridManager grid)
         {
@@ -138,6 +148,28 @@ namespace DoorToHeaven.CameraSystem
         {
             FocusOn(worldPosition);
             targetYaw = GetClosestFacingYaw(targetYaw, lookDirection, rotationStep);
+        }
+
+        /// <summary>
+        /// Montre un plan (caméra d'action, étape 110) : la caméra y passe d'un coup. La vue tactique continue d'avancer sans être montrée ;
+        /// EndShot y revient en douceur.
+        /// </summary>
+        public void BeginShot(Vector3 position, Quaternion rotation, float fieldOfView)
+        {
+            if (shotWeight <= 0f)
+            {
+                tacticalFieldOfView = targetCamera.fieldOfView;
+            }
+            shotPosition = position;
+            shotRotation = rotation;
+            shotFieldOfView = fieldOfView;
+            isShotPlaying = true;
+            shotWeight = 1f;
+        }
+
+        public void EndShot()
+        {
+            isShotPlaying = false;
         }
 
         /// <summary>
@@ -230,6 +262,7 @@ namespace DoorToHeaven.CameraSystem
             currentDistance = Mathf.SmoothDamp(currentDistance, targetDistance, ref distanceVelocity, zoomSmoothTime, Mathf.Infinity, deltaTime);
 
             ApplyPose();
+            ApplyShot(deltaTime * Mathf.Max(1f, Time.timeScale));
         }
 
         // ------------------------------------------------------------------
@@ -349,6 +382,24 @@ namespace DoorToHeaven.CameraSystem
             Transform cameraTransform = targetCamera.transform;
             cameraTransform.localRotation = pitchRotation;
             cameraTransform.localPosition = pitchRotation * new Vector3(0f, 0f, -currentDistance);
+        }
+
+        /// <summary>Plan de la caméra d'action, ou retour vers la vue tactique qui vient d'être placée.</summary>
+        private void ApplyShot(float deltaTime)
+        {
+            if (shotWeight <= 0f)
+            {
+                return;
+            }
+            if (!isShotPlaying)
+            {
+                shotWeight = Mathf.Max(0f, shotWeight - deltaTime / ShotReturnTime);
+            }
+            float weight = Mathf.SmoothStep(0f, 1f, shotWeight);
+            Transform cameraTransform = targetCamera.transform;
+            cameraTransform.SetPositionAndRotation(Vector3.Lerp(cameraTransform.position, shotPosition, weight),
+                Quaternion.Slerp(cameraTransform.rotation, shotRotation, weight));
+            targetCamera.fieldOfView = Mathf.Lerp(tacticalFieldOfView, shotFieldOfView, weight);
         }
 
         /// <summary>Garde un point à l'intérieur de la grille (si une grille est disponible).</summary>

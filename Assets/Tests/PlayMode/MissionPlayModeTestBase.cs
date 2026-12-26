@@ -39,7 +39,7 @@ namespace DoorToHeaven.Tests
         [SetUp]
         public void SetUpOptions()
         {
-            GameOptionsStore.UseForTests(new GameOptions { showTips = false, autoNextSoldier = false }); // chaque test choisit son soldat
+            GameOptionsStore.UseForTests(new GameOptions { showTips = false, autoNextSoldier = false, actionCamera = 0 }); // chaque test choisit son soldat et garde sa vue
             // Un dossier de sauvegarde à part : un test ne touche jamais aux parties du joueur.
             CampaignSaveSystem.DefaultFolderForTests = Path.Combine(Application.temporaryCachePath, 
                 "PlayModeTestSaves_" + System.Diagnostics.Process.GetCurrentProcess().Id);

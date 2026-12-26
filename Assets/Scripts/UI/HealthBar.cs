@@ -80,6 +80,9 @@ namespace DoorToHeaven.UI
             }
         }
 
+        /// <summary>Objet qui porte les segments : la caméra d'action le cache le temps d'un plan (étape 110).</summary>
+        internal Transform Root => barRoot;
+
         /// <summary>Canon piraté (étape 94) : il reste debout, mais ce n'est plus une cible.</summary>
         private void OnEliminated(Unit eliminated)
         {

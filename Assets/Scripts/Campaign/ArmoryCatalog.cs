@@ -120,7 +120,7 @@ namespace DoorToHeaven.Campaign
             {
                 if (entry.item != null)
                 {
-                    offers.Add(new ArmoryOffer(GetId(entry.item), EquipmentSlot.Item, entry.item.DisplayName, entry.price, entry.startingStock,
+                    offers.Add(new ArmoryOffer(GetId(entry.item), entry.item is WeaponModuleData ? EquipmentSlot.Module : EquipmentSlot.Item, entry.item.DisplayName, entry.price, entry.startingStock,
                         WeaponCategory.Rifle, entry.item.FormatStats()));
                 }
             }

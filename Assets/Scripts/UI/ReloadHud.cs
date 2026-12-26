@@ -17,6 +17,11 @@ namespace DoorToHeaven.UI
         [SerializeField] private ReloadController reload;
         [SerializeField] private Button reloadButton;
 
+        private const string LabelFormat = "RECHARGER\n<size=16>({Tactical/Reload})</size>";
+        private const string FreeLabelFormat = "RECHARGER\n<size=16>({Tactical/Reload}) gratuit</size>";
+
+        private bool shownFree;
+
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(ReloadController controller, Button button)
         {
@@ -64,6 +69,13 @@ namespace DoorToHeaven.UI
             if (reloadButton.gameObject.activeSelf != visible)
             {
                 reloadButton.gameObject.SetActive(visible);
+            }
+
+            bool free = reload.SelectedFreeReloads > 0; // étape 100
+            if (free != shownFree && reloadButton.GetComponentInChildren<KeyLabel>(true) is KeyLabel label)
+            {
+                shownFree = free;
+                label.Configure(free ? FreeLabelFormat : LabelFormat);
             }
 
             bool interactable = reload.CanReload;

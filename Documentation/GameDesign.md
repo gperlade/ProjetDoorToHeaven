@@ -2312,3 +2312,25 @@ Le planeur de la mort n'était qu'un danger à fuir. On peut maintenant lui rép
 - **Abattu** : il ne mitraille pas la bande, il s'écrase plus loin et ne revient plus. Si la zone est sécurisée, son **épave** donne 3 naquadah et 4 trinium.
 
 **Réglages** : `Assets/Data/Enemies/EnemyForces.asset`, « Glider » : `Hull`, `Heavy Hull`, `Aim Penalty`, `Wreck`.
+
+## Pièces d'armes (étape 100, mis en place le 2026-12-26 ; à valider)
+
+Comme les accessoires d'armes de XCOM 2 : des pièces trouvées sur le terrain, à monter sur l'arme d'un soldat.
+
+- **Une pièce par soldat**, montée sur son **arme principale**. Elle ne sert pas quand l'arme de poing est en main. À la base, elle se démonte et passe à un autre soldat quand on veut.
+- **Où en trouver** : sur un **officier** éliminé (35 %), dans une **cache** prise (15 % chacune), et toujours sur un **Ashrak**. Une au plus par mission, si la zone est sécurisée. La base trouve d'abord les sortes qu'elle a le moins.
+- **Pas en vente à l'armurerie**, mais le Comptoir peut en vendre ou en racheter (valeur : 15 000 $).
+- **Perdue** avec un soldat mort ou capturé, comme le reste de son équipement.
+
+| Pièce | Effet |
+|-------|-------|
+| Lunette de précision | +10 % pour toucher à plus de 10 cases |
+| Cristal de focalisation | +15 % de coup critique |
+| Crosse de tir | un tir raté blesse quand même : 1 dégât, malgré l'armure (« Éraflure ») |
+| Détente sensible | 15 % de chances qu'un tir ne coûte pas de point d'action |
+| Chargeurs jumelés | 2 rechargements gratuits par mission (il faut garder un point d'action) |
+| Surcharge au naquadah | 8 % de chances qu'un tir réussi élimine la cible ; jamais un chef, un super-soldat, un Ashrak, la Mère des Réplicateurs ni un canon |
+
+**À l'écran** : ligne « Pièce d'arme » de PRÉPARATION DE L'ÉQUIPE, de la fiche du soldat et de la fiche F1. MEILLEUR ÉQUIPEMENT monte les pièces libres. Le bouton RECHARGER indique « gratuit ».
+
+**Réglages** : `CampaignSettings.asset`, « Pièces d'armes » (`Module Officer Chance`, `Module Cache Chance`, `Module Value`) ; la force de chaque pièce dans `Assets/Data/Items/Module_….asset`.

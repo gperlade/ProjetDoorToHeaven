@@ -84,4 +84,22 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: f499278afc4168b0f90f2e9a8d6a3e8c, type: 2}
     price: 0
     startingStock: 0
+  - item: {fileID: 11400000, guid: 6b8c7e689c1750adf7270560af770077, type: 2}
+    price: 0
+    startingStock: 0
+  - item: {fileID: 11400000, guid: 11be392fad32b46197194333f99b46d0, type: 2}
+    price: 0
+    startingStock: 0
+  - item: {fileID: 11400000, guid: 91652d4caf330301a4e64876a182f1cc, type: 2}
+    price: 0
+    startingStock: 0
+  - item: {fileID: 11400000, guid: daf9d343b43632c976be51395091fb47, type: 2}
+    price: 0
+    startingStock: 0
+  - item: {fileID: 11400000, guid: f4a8c78b0b95e1db94ef8174b17727b5, type: 2}
+    price: 0
+    startingStock: 0
+  - item: {fileID: 11400000, guid: 2a5defb2aad2362d86d4cb957699f93b, type: 2}
+    price: 0
+    startingStock: 0
   startingItem: {fileID: 11400000, guid: 8dbd918cb8af7ad4fbee142fc4f44093, type: 2}

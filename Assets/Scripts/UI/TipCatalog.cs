@@ -169,6 +169,9 @@ namespace DoorToHeaven.UI
             Base("base.trauma", "SÉQUELLE",
                 "Un soldat revenu gravement blessé peut garder une séquelle : un petit malus, écrit sur sa fiche, avec lequel il peut toujours partir.\n\n"
                 + "Le bouton SOIGNER de sa fiche l'envoie à l'infirmerie. Il en revient endurci : il n'en aura plus."),
+            Base("base.module", "PIÈCE D'ARME",
+                "Une pièce trouvée en mission attend à l'armurerie. Dans PRÉPARATION DE L'ÉQUIPE, montez-la sur l'arme d'un soldat, à la ligne « Pièce d'arme ».\n\n"
+                + "Une seule pièce par soldat. Elle se démonte quand vous voulez à la base."),
             Base("base.directive", "DIRECTIVE DU MOIS",
                 "Après chaque bilan mensuel, choisissez une politique parmi trois : recherche, soins, financement…\n\n"
                 + "Elle est gratuite et dure jusqu'au bilan suivant. Elle ne sera pas proposée deux mois de suite."),

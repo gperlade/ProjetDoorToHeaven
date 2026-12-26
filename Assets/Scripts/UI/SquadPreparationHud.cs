@@ -436,6 +436,7 @@ namespace DoorToHeaven.UI
                 SetText(equipmentHeader, $"{name} — {GetClassName(soldier.classId)}\n<color={MutedColor}>{CampaignArmory.FormatAllowedCategories(rules, soldier.classId)}</color>");
                 SetText(backLabel, "RETIRER DE L'ÉQUIPE");
                 AddSlotRow(state, soldier, EquipmentSlot.Weapon, rules);
+                AddSlotRow(state, soldier, EquipmentSlot.Module, rules); // étape 100
                 AddSlotRow(state, soldier, EquipmentSlot.Sidearm, rules);
                 AddSlotRow(state, soldier, EquipmentSlot.Armor, rules);
                 AddSlotRow(state, soldier, EquipmentSlot.Item, rules);
@@ -445,6 +446,7 @@ namespace DoorToHeaven.UI
                 SetText(equipmentHeader, $"{CampaignArmory.GetSlotName(choosingSlot)} pour {name}"
                     + (choosingSlot == EquipmentSlot.Weapon ? $"\n<color={MutedColor}>{CampaignArmory.FormatAllowedCategories(rules, soldier.classId)}</color>"
                         : choosingSlot == EquipmentSlot.Sidearm ? $"\n<color={MutedColor}>Une arme de poing, un seul chargeur par mission. En mission : touche {ControlsCatalog.GetKeys("Tactical/SwapWeapon")}.</color>"
+                        : choosingSlot == EquipmentSlot.Module ? $"\n<color={MutedColor}>Montée sur l'arme principale. Se trouve en mission, sur un officier ou dans une cache.</color>"
                         : string.Empty));
                 SetText(backLabel, "RETOUR");
                 AddChoices(state, soldier, rules, armoryActive);
@@ -465,7 +467,8 @@ namespace DoorToHeaven.UI
             int id = soldier.id;
             if (rules.CanBeEmpty(choosingSlot, soldier.classId))
             {
-                string none = choosingSlot == EquipmentSlot.Armor ? "Aucune armure" : choosingSlot == EquipmentSlot.Item ? "Aucun objet" : "Aucune seconde arme";
+                string none = choosingSlot == EquipmentSlot.Armor ? "Aucune armure" : choosingSlot == EquipmentSlot.Item ? "Aucun objet"
+                    : choosingSlot == EquipmentSlot.Module ? "Aucune pièce" : "Aucune seconde arme";
                 PersonnelRow noneRow = UiList.AddRow(equipmentLines, equipmentTemplate, equipmentContent,
                     string.IsNullOrEmpty(current) ? $"<color={HighlightColor}>{none} — équipé</color>" : none, () => Equip(id, string.Empty), null);
                 noneRow?.SetButtonTexts("ÉQUIPER", null);

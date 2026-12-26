@@ -122,6 +122,8 @@ namespace DoorToHeaven.Campaign
         public int actionPoints;
         public int ammo = -1;
         public bool sidearmInHand;
+        /// <summary>Rechargements gratuits déjà faits avec sa pièce d'arme (étape 100).</summary>
+        public int moduleUses;
         public int stowedAmmo = -1;
         public int grenadesThrown = -1;
 

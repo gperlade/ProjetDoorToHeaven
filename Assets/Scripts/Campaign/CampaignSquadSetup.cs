@@ -169,7 +169,7 @@ namespace DoorToHeaven.Campaign
         // ------------------------------------------------------------------
 
         /// <summary>Emplacements améliorés, dans cet ordre.</summary>
-        private static readonly EquipmentSlot[] ImprovedSlots = { EquipmentSlot.Weapon, EquipmentSlot.Sidearm, EquipmentSlot.Armor, EquipmentSlot.Item };
+        private static readonly EquipmentSlot[] ImprovedSlots = { EquipmentSlot.Weapon, EquipmentSlot.Sidearm, EquipmentSlot.Armor, EquipmentSlot.Item, EquipmentSlot.Module };
 
         /// <summary>Vrai si l'équipe pourrait être mieux équipée avec ce que la base possède.</summary>
         public static bool HasBetterGear(CampaignState state, ArmoryRules rules)
@@ -194,7 +194,7 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>
         /// Équipe au mieux chaque membre de l'équipe : une meilleure arme de la même catégorie, une meilleure armure, une grenade s'il n'a
-        /// aucun objet. Les objets viennent du stock, sinon d'un soldat qui reste à la base : il reçoit l'ancien en échange.
+        /// aucun objet, une pièce d'arme du stock si la sienne n'en a pas (étape 100). Les objets viennent du stock, sinon d'un soldat qui reste à la base : il reçoit l'ancien en échange.
         /// Une arme particulière (zat, perturbateur) n'est jamais remplacée. Retourne le nombre d'objets changés, dont borrowed échangés.
         /// </summary>
         public static int EquipBest(CampaignState state, ArmoryRules rules, bool armoryActive, out int borrowed)
@@ -244,6 +244,10 @@ namespace DoorToHeaven.Campaign
                 ArmoryOffer item = string.IsNullOrEmpty(currentId) ? rules.Find(rules.StartingItem) : null;
                 return item != null && TryFindSource(state, item, slot, out owner) ? item : null;
             }
+            if (slot == EquipmentSlot.Module)
+            {
+                return string.IsNullOrEmpty(currentId) ? FindSpareModule(state, rules) : null; // étape 100 : rien à comparer, on monte ce qui dort en stock
+            }
             ArmoryOffer current = rules.Find(currentId);
             bool isWeapon = slot != EquipmentSlot.Armor;
             if (isWeapon && (current == null || current.Power <= 0))
@@ -264,6 +268,18 @@ namespace DoorToHeaven.Campaign
                 owner = source;
             }
             return best;
+        }
+
+        private static ArmoryOffer FindSpareModule(CampaignState state, ArmoryRules rules)
+        {
+            foreach (ArmoryOffer offer in rules.Offers)
+            {
+                if (offer.Slot == EquipmentSlot.Module && CampaignArmory.GetStock(state, offer.Id) > 0)
+                {
+                    return offer;
+                }
+            }
+            return null;
         }
 
         /// <summary>Où prendre cet objet : le stock d'abord (owner null), sinon un soldat resté à la base.</summary>

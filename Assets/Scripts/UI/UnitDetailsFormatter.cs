@@ -164,6 +164,10 @@ namespace DoorToHeaven.UI
             {
                 AppendStowedWeapon(text, sheet);
             }
+            if (sheet.WeaponModule.Length > 0)
+            {
+                text.Append("Pièce d'arme : ").Append(sheet.WeaponModule).Append('\n');
+            }
             if (sheet.Grenades >= 0 && sheet.Grenade != null)
             {
                 AppendGrenade(text, sheet.Grenade, sheet.Grenades);

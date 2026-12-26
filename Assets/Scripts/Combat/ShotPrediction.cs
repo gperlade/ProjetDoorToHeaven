@@ -121,6 +121,11 @@ namespace DoorToHeaven.Combat
             {
                 extraModifiers.Add(new HitModifier(traumaLabel, -trauma));
             }
+            int scope = UnitWeaponModule.GetAimBonus(shooter, distance, out string scopeLabel); // étape 100
+            if (scope > 0)
+            {
+                extraModifiers.Add(new HitModifier(scopeLabel, scope));
+            }
             HitChance = HitChanceCalculator.Calculate(shooterCombat.Aim, TargetCover, heightAboveTarget, modifiers, reactionPenalty,
                 hunkerBonus, weaponAimModifier, weapon != null ? weapon.DisplayName : null, closeRangeBonus, UnitSuppression.GetPenalty(shooter),
                 extraModifiers);
@@ -147,7 +152,7 @@ namespace DoorToHeaven.Combat
         private int CollectSkillModifiers(Unit shooter, Unit target)
         {
             extraModifiers.Clear();
-            int critical = UnitPerks.Get(shooter, PerkType.CriticalChance) + shotBonusCritical;
+            int critical = UnitPerks.Get(shooter, PerkType.CriticalChance) + shotBonusCritical + UnitWeaponModule.Get(shooter, ModuleEffect.Critical);
             if (IsTargetFlanked)
             {
                 critical += UnitPerks.Get(shooter, PerkType.FlankCritical);

@@ -59,11 +59,17 @@ namespace DoorToHeaven.Combat
             }
         }
 
+        /// <summary>Rechargements gratuits qui restent au soldat sélectionné (chargeurs jumelés, étape 100).</summary>
+        public int SelectedFreeReloads => selection != null && selection.SelectedUnit != null ? UnitWeaponModule.GetFreeReloads(selection.SelectedUnit) : 0;
+
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(TurnManager turns)
         {
             turnManager = turns;
         }
+
+        /// <summary>Prix d'un rechargement : rien tant qu'il reste des chargeurs jumelés (étape 100).</summary>
+        public static int GetCost(Unit unit) => UnitWeaponModule.GetFreeReloads(unit) > 0 ? 0 : ReloadActionCost;
 
         /// <summary>Recharge l'arme du soldat sélectionné. Retourne false si c'est impossible.</summary>
         public bool TryReload()
@@ -79,7 +85,8 @@ namespace DoorToHeaven.Combat
             }
 
             Unit soldier = selection.SelectedUnit;
-            if (!soldier.GetComponent<UnitActionPoints>().TrySpend(ReloadActionCost))
+            // Étape 100 : un rechargement gratuit demande quand même qu'il reste un point, comme changer d'arme.
+            if (!UnitWeaponModule.TryUseFreeReload(soldier) && !soldier.GetComponent<UnitActionPoints>().TrySpend(ReloadActionCost))
             {
                 return false;
             }

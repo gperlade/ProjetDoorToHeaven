@@ -220,6 +220,11 @@ namespace DoorToHeaven.UI
                 ArmorData armor = catalog.FindArmor(soldier.armorId);
                 ItemData item = catalog.FindItem(soldier.itemId);
                 text.Append("Arme : ").Append(weapon != null ? weapon.DisplayName : classData?.Weapon != null ? classData.Weapon.DisplayName : "—").Append('\n');
+                ItemData module = catalog.FindItem(soldier.moduleId); // étape 100
+                if (module != null)
+                {
+                    text.Append("Pièce d'arme : ").Append($"{module.DisplayName} ({module.FormatStats()})").Append('\n');
+                }
                 WeaponData sidearm = catalog.FindWeapon(soldier.sidearmId);
                 text.Append("Seconde arme : ").Append(sidearm != null ? sidearm.DisplayName : "aucune").Append('\n');
                 text.Append("Armure : ").Append(armor != null ? armor.DisplayName : "aucune").Append('\n');

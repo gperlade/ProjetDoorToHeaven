@@ -177,6 +177,10 @@ namespace DoorToHeaven.UI
             {
                 return "Raté";
             }
+            if (result.IsGraze)
+            {
+                return "Éraflure " + FormatDamageText(result.HealthDamage, result.Damage); // crosse de tir (étape 100)
+            }
             if (result.Stun == StunOutcome.Neutralized)
             {
                 return StunRules.FormatOutcome(result.Stun);

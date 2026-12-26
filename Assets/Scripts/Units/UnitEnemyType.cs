@@ -158,6 +158,15 @@ namespace DoorToHeaven.Units
             return type != null && type.IsSwarm;
         }
 
+        /// <summary>Étape 100 : un tir surchargé peut éliminer un ennemi ordinaire, jamais un chef, un super-soldat, un Ashrak ou une machine.</summary>
+        public static bool CanBeExecuted(Component target)
+        {
+            EnemyTypeData type = GetData(target);
+            return type != null && !type.IsStationary && System.Array.IndexOf(ToughKeys, type.Key) < 0;
+        }
+
+        private static readonly string[] ToughKeys = { EnemyTypeData.SuperSoldierKey, "montu", "goauld", "ashrak", "mere" };
+
         /// <summary>Étape 94 : canon de défense, fixé au sol.</summary>
         public static bool IsStationary(Component target)
         {

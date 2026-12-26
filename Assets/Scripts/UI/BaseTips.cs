@@ -89,6 +89,7 @@ namespace DoorToHeaven.UI
             Watch("base.fatigue", () => IsAtRest && HasSoldier(soldier =>
                 CampaignFatigue.GetLevel(soldier, settings.MedicalRules.Fatigue) != Units.FatigueLevel.Rested));
             Watch("base.trauma", () => IsAtRest && HasSoldier(soldier => soldier.trauma != Units.SoldierTrauma.None));
+            Watch("base.module", () => IsAtRest && HasSpareModule());
             Watch("base.captured", () => IsAtRest && HasSoldier(soldier => soldier.status == SoldierStatus.Captured));
             Watch("base.operation", () => IsAtRest && State.operation != null && State.operation.IsPrepared);
             Watch("base.bond", () => IsAtRest && CampaignBonds.HasPairs(State));
@@ -104,6 +105,19 @@ namespace DoorToHeaven.UI
         {
             // Une nouvelle, un rapport ou une attaque de la base passent avant.
             return State != null && Time.timeScale > 0f && !BaseClock.IsBlocked(State) && !news.IsOpen && !CampaignBaseAttack.IsUnderAttack(State);
+        }
+
+        /// <summary>Une pièce d'arme attend-elle en stock (étape 100) ?</summary>
+        private bool HasSpareModule()
+        {
+            foreach (string id in settings.ModuleRules.Ids)
+            {
+                if (CampaignArmory.GetStock(State, id) > 0)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private static bool HasSoldier(System.Predicate<SoldierRecord> match)

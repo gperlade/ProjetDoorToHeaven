@@ -344,6 +344,30 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("Pièces d'armes (étape 100) : trouvées en mission, montées sur l'arme principale")]
+        [Tooltip("Chance qu'un officier éliminé en laisse une, en %. Une au plus par mission ; un Ashrak en laisse toujours une.")]
+        [SerializeField, Range(0, 100)] private int moduleOfficerChance = 35;
+        [Tooltip("Chance que chaque cache ennemie prise en contienne une, en %.")]
+        [SerializeField, Range(0, 100)] private int moduleCacheChance = 15;
+        [Tooltip("Valeur d'une pièce pour le comptoir d'échange, en dollars.")]
+        [SerializeField, Min(0)] private long moduleValue = 15000;
+
+        public ModuleRules ModuleRules
+        {
+            get
+            {
+                var ids = new List<string>();
+                foreach (ArmoryOffer offer in ArmoryRules.Offers)
+                {
+                    if (offer.Slot == EquipmentSlot.Module)
+                    {
+                        ids.Add(offer.Id);
+                    }
+                }
+                return new ModuleRules { Ids = ids, OfficerChance = moduleOfficerChance, CacheChance = moduleCacheChance };
+            }
+        }
+
         [Header("Directives du mois (étape 98) : une politique à choisir après chaque bilan")]
         [SerializeField] private DirectiveRules directives = new DirectiveRules();
 
@@ -633,6 +657,10 @@ namespace DoorToHeaven.Campaign
             if (offer.ForSale)
             {
                 return offer.Price;
+            }
+            if (offer.Slot == EquipmentSlot.Module)
+            {
+                return moduleValue; // étape 100
             }
             foreach (WorkshopRecipe recipe in workshopRecipes)
             {

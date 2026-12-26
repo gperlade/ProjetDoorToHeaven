@@ -80,7 +80,20 @@ namespace DoorToHeaven.Combat
             Debug.Log(LogPrefix + $"{shooter.DisplayName} tire sur {target.DisplayName} : tirage {result.Roll} pour {prediction.HitChance} % → "
                 + (result.IsHit ? $"touché{(result.IsCritical ? " (CRITIQUE)" : string.Empty)}, {result.Damage} dégâts." : "raté."), this);
 
-            if (result.IsHit)
+            bool missed = !result.IsHit;
+            int graze = missed && !prediction.IsAbsorbed ? UnitWeaponModule.Get(shooter, ModuleEffect.GrazeDamage) : 0; // étape 100
+            if (graze > 0)
+            {
+                result = result.AsGraze(graze);
+                DamageRules.ApplyDamage(target, graze, false, true, shooter);
+            }
+            else if (result.IsHit && IsExecution(shooter, target, prediction))
+            {
+                result = result.AsExecution(Mathf.Max(1, target.GetComponent<Health>().Current));
+                DamageRules.ApplyDamage(target, result.Damage, false, true, shooter, true);
+                Debug.Log(LogPrefix + $"{shooter.DisplayName} élimine {target.DisplayName} d'un tir surchargé.", this);
+            }
+            else if (result.IsHit)
             {
                 WeaponData weapon = shooter.TryGetComponent(out Combatant shooterCombat) ? shooterCombat.Weapon : null;
                 // Zat'nik'tel (étape 38) : un premier tir assomme, un second neutralise ; un bouclier actif arrête tout.
@@ -125,12 +138,27 @@ namespace DoorToHeaven.Combat
                 Debug.Log(LogPrefix + $"{shooter.DisplayName} enchaîne : son point d'action lui est rendu.", this);
                 ShotChained?.Invoke(shooter);
             }
+            else if (spendActionPoint && points != null && IsLucky(UnitWeaponModule.Get(shooter, ModuleEffect.FreeShot)) && points.Restore(ShotActionCost) > 0)
+            {
+                Debug.Log(LogPrefix + $"{shooter.DisplayName} : détente sensible, le tir ne coûte rien.", this);
+                ShotChained?.Invoke(shooter);
+            }
             ShotResolved?.Invoke(shooter, target, result);
-            if (!result.IsHit)
+            if (missed)
             {
                 HitExplosive(shooter, prediction.TargetExplosive);
             }
             return true;
+        }
+
+        /// <summary>Tirage d'un effet de pièce d'arme : aucun tirage si la chance est nulle, pour ne rien changer aux tirs ordinaires.</summary>
+        private bool IsLucky(int chance) => chance > 0 && random.Range(0, 100) < chance;
+
+        /// <summary>Surcharge (étape 100) : ce tir réussi élimine-t-il la cible ? Jamais un chef, un super-soldat ni une machine.</summary>
+        private bool IsExecution(Unit shooter, Unit target, ShotPrediction prediction)
+        {
+            return !prediction.IsAbsorbed && UnitEnemyType.CanBeExecuted(target) && !UnitEnergyShield.IsUp(target)
+                && IsLucky(UnitWeaponModule.Get(shooter, ModuleEffect.Execute));
         }
 
         /// <summary>

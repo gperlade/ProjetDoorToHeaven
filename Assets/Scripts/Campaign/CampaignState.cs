@@ -50,6 +50,8 @@ namespace DoorToHeaven.Campaign
         public string itemId = string.Empty;
         /// <summary>Seconde arme, une arme de poing (étape 82).</summary>
         public string sidearmId = string.Empty;
+        /// <summary>Pièce montée sur l'arme principale (étape 100 ; vide : aucune).</summary>
+        public string moduleId = string.Empty;
         /// <summary>Soins restants d'un blessé (étape 33), en « points » : un lit d'infirmerie en retire 2 par heure, sinon 1.</summary>
         public int woundPoints;
         /// <summary>Heures de repos à prendre (étape 86) : chaque mission en ajoute, chaque heure à la base en retire une. Voir CampaignFatigue.</summary>

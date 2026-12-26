@@ -80,6 +80,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **97** Anneaux de transport | CampaignSettings : Ring Chance | 100 | à partir du niveau de menace 2, chaque mission ordinaire a ses deux plateformes |
 | **98** Directives du mois | rien à régler : passer le premier du mois en vitesse ×24 | — | après le bilan mensuel, une fenêtre propose trois politiques. PLUS TARD la referme, et la liste À FAIRE la rappelle. La directive choisie est écrite dans CHANTIERS |
 | **99** Abattre le planeur | EnemyForces.asset, « Glider » : Chance et Min Level | 100 et 1 | une fois l'alerte donnée, une bande rouge est annoncée. Mettre deux ou trois soldats en vigilance à ciel ouvert, puis finir le tour : ils tirent avant lui. À 0 point de coque, « PLANEUR ABATTU » |
+| **100** Trouver une pièce d'arme | Module Officer Chance et Module Cache Chance | 100 et 100 | gagner une mission en prenant une cache ou en éliminant un officier : la pièce est dans le rapport, puis dans PRÉPARATION DE L'ÉQUIPE, ligne « Pièce d'arme » |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 
@@ -125,6 +126,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | Cannon Chance | 35 |
 | Trauma Downed Chance / Trauma Wounded Chance | 35 / 12 |
 | Ring Chance | 30 |
+| Module Officer Chance / Module Cache Chance | 35 / 15 |
 
 ## Si quelque chose ne va pas
 

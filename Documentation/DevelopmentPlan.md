@@ -177,6 +177,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 97 | Anneaux de transport sur la carte : deux plateformes reliées, qui échangent tout ce qui s'y trouve | Fait, à valider |
 | 98 | Directives du mois : après chaque bilan, une politique à choisir parmi trois | Fait, à valider |
 | 99 | Abattre le planeur : les soldats en vigilance à ciel ouvert lui tirent dessus avant qu'il n'ouvre le feu | Fait, à valider |
+| 100 | Pièces d'armes : six pièces trouvées en mission, à monter sur l'arme principale d'un soldat | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -337,3 +338,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Étape 97 : deux plateformes d'anneaux dans 30 % des missions à partir de la menace 2 (810 tests EditMode, 130 en mode Play, photos) |
 | 2026-12-26 | Étape 98 : dix directives, une par mois, comme les ordres de la résistance de XCOM 2 (820 tests EditMode, 131 en mode Play, photos) |
 | 2026-12-26 | Étape 99 : le planeur de la mort a des points de coque et une épave à récupérer (821 tests EditMode, 132 en mode Play, photo) |
+| 2026-12-26 | Étape 100 : pièces d'armes comme les accessoires de XCOM 2 (lunette, cristal, crosse, détente, chargeurs jumelés, surcharge), trouvées sur les officiers, les Ashrak et dans les caches |

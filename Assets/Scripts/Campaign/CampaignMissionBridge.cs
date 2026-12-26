@@ -210,6 +210,7 @@ namespace DoorToHeaven.Campaign
             {
                 grenades.SetLoadout(catalog.FindItem(record.itemId) as GrenadeData); // un accessoire n'est pas une grenade (étape 47)
             }
+            UnitWeaponModule.Mount(unit.gameObject, catalog.FindItem(record.moduleId) as WeaponModuleData); // étape 100
         }
 
         /// <summary>
@@ -449,6 +450,20 @@ namespace DoorToHeaven.Campaign
             }
         }
 
+        /// <summary>Étape 100 : pièce d'arme trouvée sur un officier ou dans une cache, si la zone est sécurisée.</summary>
+        private void CollectModule(MissionReport report)
+        {
+            if (!report.victory || !mission.IsZoneSecured || CampaignSession.Current?.missionPlan == null)
+            {
+                return;
+            }
+            string id = CampaignModules.Draw(CampaignSession.Current, report, settings.ModuleRules, CampaignSession.Current.missionPlan.seed);
+            if (id.Length > 0)
+            {
+                report.AddRecovered(id, CampaignArmory.GetItemName(settings.ArmoryRules, id));
+            }
+        }
+
         /// <summary>Étape 71 : caches prises, sauf si personne n'est rentré ; toutes celles qui restent si la zone est sécurisée.</summary>
         private void CollectCaches(MissionReport report)
         {
@@ -484,6 +499,7 @@ namespace DoorToHeaven.Campaign
             }
             CollectRescuedPrisoner(report);
             CollectCaches(report);
+            CollectModule(report);
             CollectCapturedEnemies(report);
             CollectAllies(report);
             CollectAshrak(report);

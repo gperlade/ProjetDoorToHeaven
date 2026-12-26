@@ -1399,6 +1399,15 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **Sauvegarde en mission** : `GliderSnapshot.hullDamage` et `shotDown`. **Rapport** : `MissionReport.gliderWreck`, matériaux ajoutés à ceux des ennemis par `CampaignMissionBridge.CollectWreck`.
 - **Tests** : `GliderTests` (EditMode), `GliderPlayModeTests.Watchers_ShootItDown_BeforeItFires` (mode Play).
 
+### Étape 100 : pièces d'armes
+
+- **`Combat/WeaponModuleData`** (`ItemData`) : un effet (`ModuleEffect`) et une force. Six fichiers `Assets/Data/Items/Module_….asset`, déclarés dans `ArmoryCatalog.asset`.
+- **Campagne** : emplacement `EquipmentSlot.Module` et `SoldierRecord.moduleId` ; `CampaignArmory` s'en occupe comme des autres objets. `Campaign/CampaignModules` (logique pure) calcule la chance d'en trouver une et la tire selon la graine de la mission ; `CampaignMissionBridge.CollectModule` l'ajoute au rapport.
+- **Mission** : `Units/UnitWeaponModule`, posé sur le soldat par `CampaignMissionBridge.ApplyEquipment`. `ShotPrediction` lui demande la précision et le critique, `ShotController.Fire` l'éraflure, le tir gratuit et l'élimination, `ReloadController` les rechargements gratuits.
+- **Sans pièce, aucun tirage de plus** : la suite des tirages d'une mission ne change pas.
+- **Sauvegarde en mission** : `UnitSnapshot.moduleUses` (rechargements gratuits déjà faits).
+- **Tests** : `ModuleTests` (EditMode), `ModulePlayModeTests` (mode Play).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

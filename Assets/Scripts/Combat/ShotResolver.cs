@@ -6,8 +6,9 @@ namespace DoorToHeaven.Combat
     public readonly struct ShotResult
     {
         public ShotResult(bool isHit, int damage, int roll, bool isCritical = false, int armorAbsorbed = 0, int shieldAbsorbed = 0,
-            StunOutcome stun = StunOutcome.None, bool isMelee = false)
+            StunOutcome stun = StunOutcome.None, bool isMelee = false, bool isGraze = false)
         {
+            IsGraze = isHit && isGraze;
             IsHit = isHit;
             Damage = damage;
             Roll = roll;
@@ -21,19 +22,19 @@ namespace DoorToHeaven.Combat
         /// <summary>Même tir, avec les dégâts arrêtés par l'armure de la cible (connus une fois les dégâts appliqués).</summary>
         public ShotResult WithArmorAbsorbed(int absorbed)
         {
-            return new ShotResult(IsHit, Damage, Roll, IsCritical, absorbed, ShieldAbsorbed, Stun, IsMelee);
+            return new ShotResult(IsHit, Damage, Roll, IsCritical, absorbed, ShieldAbsorbed, Stun, IsMelee, IsGraze);
         }
 
         /// <summary>Même tir, avec ce qu'ont arrêté le bouclier et l'armure de la cible (étape 38).</summary>
         public ShotResult WithAbsorbed(ArmorHit hit)
         {
-            return new ShotResult(IsHit, Damage, Roll, IsCritical, hit.Absorbed, hit.ShieldAbsorbed, Stun, IsMelee);
+            return new ShotResult(IsHit, Damage, Roll, IsCritical, hit.Absorbed, hit.ShieldAbsorbed, Stun, IsMelee, IsGraze);
         }
 
         /// <summary>Même tir, avec ses dégâts et l'effet du zat'nik'tel (étape 38).</summary>
         public ShotResult WithStun(int damage, StunOutcome stun)
         {
-            return new ShotResult(IsHit, damage, Roll, IsCritical, ArmorAbsorbed, ShieldAbsorbed, stun, IsMelee);
+            return new ShotResult(IsHit, damage, Roll, IsCritical, ArmorAbsorbed, ShieldAbsorbed, stun, IsMelee, IsGraze);
         }
 
         /// <summary>Dégâts arrêtés par le bouclier personnel de la cible (étape 38).</summary>
@@ -41,6 +42,21 @@ namespace DoorToHeaven.Combat
 
         /// <summary>Effet du zat'nik'tel sur la cible (étape 38).</summary>
         public StunOutcome Stun { get; }
+
+        /// <summary>Tir raté qui blesse quand même (crosse de tir, étape 100).</summary>
+        public bool IsGraze { get; }
+
+        /// <summary>Tir raté changé en éraflure : ces dégâts, sans critique.</summary>
+        public ShotResult AsGraze(int damage)
+        {
+            return new ShotResult(true, damage, Roll, false, 0, 0, StunOutcome.None, false, true);
+        }
+
+        /// <summary>Tir réussi qui élimine la cible (surcharge, étape 100) : montré comme un coup critique.</summary>
+        public ShotResult AsExecution(int damage)
+        {
+            return new ShotResult(true, damage, Roll, true, 0, 0, StunOutcome.None);
+        }
 
         /// <summary>Coup porté au corps à corps (étape 38) : pas de jet, toujours réussi.</summary>
         public bool IsMelee { get; }

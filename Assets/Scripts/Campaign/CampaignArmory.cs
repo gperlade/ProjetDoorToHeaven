@@ -12,7 +12,9 @@ namespace DoorToHeaven.Campaign
         Armor = 1,
         Item = 2,
         /// <summary>Seconde arme (étape 82) : une arme de la catégorie « Arme de poing », pour toutes les classes.</summary>
-        Sidearm = 3
+        Sidearm = 3,
+        /// <summary>Pièce montée sur l'arme principale (étape 100).</summary>
+        Module = 4
     }
 
     /// <summary>Un objet du catalogue de l'armurerie, sans Unity (ArmoryCatalog.CreateOffers).</summary>
@@ -272,6 +274,7 @@ namespace DoorToHeaven.Campaign
                 case EquipmentSlot.Weapon: return soldier.weaponId ?? string.Empty;
                 case EquipmentSlot.Armor: return soldier.armorId ?? string.Empty;
                 case EquipmentSlot.Sidearm: return soldier.sidearmId ?? string.Empty;
+                case EquipmentSlot.Module: return soldier.moduleId ?? string.Empty;
                 default: return soldier.itemId ?? string.Empty;
             }
         }
@@ -283,6 +286,7 @@ namespace DoorToHeaven.Campaign
                 case EquipmentSlot.Weapon: soldier.weaponId = itemId; break;
                 case EquipmentSlot.Armor: soldier.armorId = itemId; break;
                 case EquipmentSlot.Sidearm: soldier.sidearmId = itemId; break;
+                case EquipmentSlot.Module: soldier.moduleId = itemId; break;
                 default: soldier.itemId = itemId; break;
             }
         }
@@ -370,6 +374,7 @@ namespace DoorToHeaven.Campaign
             AddStock(state, soldier.sidearmId, 1);
             AddStock(state, soldier.armorId, 1);
             AddStock(state, soldier.itemId, 1);
+            AddStock(state, soldier.moduleId, 1);
             ClearEquipment(soldier);
         }
 
@@ -380,6 +385,7 @@ namespace DoorToHeaven.Campaign
             soldier.sidearmId = string.Empty;
             soldier.armorId = string.Empty;
             soldier.itemId = string.Empty;
+            soldier.moduleId = string.Empty;
         }
 
         // ------------------------------------------------------------------
@@ -541,7 +547,8 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>Équipement en une ligne : « Fusil d'assaut · Gilet tactique · Grenade » (« sans armure », « sans objet »).
-        /// L'arme de poing n'est citée que si ce n'est pas celle de la classe : « Fusil d'assaut + Zat'nik'tel · … ».</summary>
+        /// L'arme de poing n'est citée que si ce n'est pas celle de la classe : « Fusil d'assaut + Zat'nik'tel · … », et la pièce d'arme
+        /// (étape 100) à la fin, s'il y en a une.</summary>
         public static string FormatEquipment(SoldierRecord soldier, ArmoryRules rules)
         {
             string weapon = string.IsNullOrEmpty(soldier.weaponId) ? "sans arme" : GetItemName(rules, soldier.weaponId);
@@ -551,7 +558,8 @@ namespace DoorToHeaven.Campaign
             }
             string armor = string.IsNullOrEmpty(soldier.armorId) ? "sans armure" : GetItemName(rules, soldier.armorId);
             string item = string.IsNullOrEmpty(soldier.itemId) ? "sans objet" : GetItemName(rules, soldier.itemId);
-            return $"{weapon} · {armor} · {item}";
+            string module = string.IsNullOrEmpty(soldier.moduleId) ? string.Empty : " · " + GetItemName(rules, soldier.moduleId);
+            return $"{weapon} · {armor} · {item}{module}";
         }
 
         /// <summary>Nom d'un emplacement : « Arme », « Seconde arme », « Armure », « Objet ».</summary>
@@ -562,6 +570,7 @@ namespace DoorToHeaven.Campaign
                 case EquipmentSlot.Weapon: return "Arme";
                 case EquipmentSlot.Armor: return "Armure";
                 case EquipmentSlot.Sidearm: return "Seconde arme";
+                case EquipmentSlot.Module: return "Pièce d'arme";
                 default: return "Objet";
             }
         }

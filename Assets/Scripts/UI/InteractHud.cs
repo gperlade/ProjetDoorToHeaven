@@ -1,3 +1,4 @@
+using DoorToHeaven.Core;
 using DoorToHeaven.Objectives;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -30,7 +31,7 @@ namespace DoorToHeaven.UI
         /// <summary>« PRENDRE L'ARTEFACT » et la touche, sur deux lignes.</summary>
         public static string FormatLabel(string action)
         {
-            return $"{action}\n<size=16>(0)</size>";
+            return action + ControlsCatalog.Format("\n<size=16>({Tactical/Interact})</size>");
         }
 
         private void Awake()
@@ -49,11 +50,19 @@ namespace DoorToHeaven.UI
         private void OnEnable()
         {
             button?.onClick.AddListener(OnButtonClicked);
+            KeyBindings.Changed += ForgetShownLabel;
         }
 
         private void OnDisable()
         {
             button?.onClick.RemoveListener(OnButtonClicked);
+            KeyBindings.Changed -= ForgetShownLabel;
+        }
+
+        /// <summary>Touche changée dans les options : le texte du bouton sera réécrit à la prochaine image.</summary>
+        private void ForgetShownLabel()
+        {
+            shownLabel = null;
         }
 
         private void Update()

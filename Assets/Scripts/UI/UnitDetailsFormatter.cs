@@ -293,7 +293,7 @@ namespace DoorToHeaven.UI
                 return; // ennemis : leur attaque au contact est dans CAPACITÉS
             }
             MeleeAttack melee = MeleeRules.FromWeapon(weapon);
-            text.Append("<color=").Append(NoteColor).Append(">Au contact (touche 9) : ").Append(melee.Name).Append(", ")
+            text.Append("<color=").Append(NoteColor).Append(">Au contact (touche ").Append(ControlsCatalog.GetKeys("Tactical/Melee")).Append(") : ").Append(melee.Name).Append(", ")
                 .Append(melee.MinDamage).Append(melee.MaxDamage != melee.MinDamage ? " à " + melee.MaxDamage : string.Empty)
                 .Append(" dégâts</color>\n");
         }

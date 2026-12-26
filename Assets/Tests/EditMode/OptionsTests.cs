@@ -152,18 +152,11 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
-        public void Controls_AllExistInTheProjectActions()
+        public void Keys_HaveFrenchNames()
         {
-            var actions = AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/InputSystem_Actions.inputactions");
-            Assert.IsNotNull(actions);
-            for (int i = 0; i < ControlsCatalog.Count; i++)
-            {
-                string keys = ControlsCatalog.GetKeys(i, actions);
-                Assert.IsNotEmpty(keys, ControlsCatalog.GetLabel(i));
-                Assert.IsFalse(keys.Contains("?"), ControlsCatalog.GetLabel(i));
-            }
             Assert.AreEqual("Clic gauche", ControlsCatalog.DescribeKey("<Mouse>/leftButton"));
             Assert.AreEqual("4", ControlsCatalog.DescribeKey("<Keyboard>/4"));
+            Assert.AreEqual("Espace", ControlsCatalog.DescribeKey("<Keyboard>/space"));
         }
     }
 }

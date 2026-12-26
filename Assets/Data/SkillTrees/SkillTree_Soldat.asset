@@ -59,14 +59,14 @@ MonoBehaviour:
       skill: 0
   - id: soldat_r3_elite
     displayName: "Tireur d'\xE9lite"
-    description: "Sp\xE9cialisation : le tir de pr\xE9cision. Donne Tir ajust\xE9 (touche 8) : +15 % pour toucher et +20 % de critique."
+    description: "Sp\xE9cialisation : le tir de pr\xE9cision. Donne Tir ajust\xE9 : +15 % pour toucher et +20 % de critique."
     rank: 3
     branch: 1
     activeSkill: {fileID: 11400000, guid: eb0245a46f18eba4fb28f1f5318c0958, type: 2}
     modifiers: []
   - id: soldat_r3_appui
     displayName: Appui-feu
-    description: "Sp\xE9cialisation : le soutien de l'escouade. Donne Feu de couverture (touche 8) : la cible a \u221230 % pour toucher jusqu'\xE0 la fin de son prochain tour."
+    description: "Sp\xE9cialisation : le soutien de l'escouade. Donne Feu de couverture : la cible a \u221230 % pour toucher jusqu'\xE0 la fin de son prochain tour."
     rank: 3
     branch: 2
     activeSkill: {fileID: 11400000, guid: 1946993b6381d7343a9d8d968e8f9e7a, type: 2}

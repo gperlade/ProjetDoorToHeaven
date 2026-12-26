@@ -56,14 +56,14 @@ MonoBehaviour:
       skill: 0
   - id: arch_r3_erudit
     displayName: "\xC9rudit"
-    description: "Sp\xE9cialisation : la connaissance de l'ennemi. Donne Analyse tactique (touche 8) : un ennemi analys\xE9 devient plus facile \xE0 toucher pour toute l'escouade."
+    description: "Sp\xE9cialisation : la connaissance de l'ennemi. Donne Analyse tactique : un ennemi analys\xE9 devient plus facile \xE0 toucher pour toute l'escouade."
     rank: 3
     branch: 1
     activeSkill: {fileID: 11400000, guid: 33ce41fc6f48ea34390cf4d0e8149a41, type: 2}
     modifiers: []
   - id: arch_r3_explorateur
     displayName: Explorateur
-    description: "Sp\xE9cialisation : l'\xE9claireur des mondes inconnus. Donne Second souffle (touche 8) : regagne 1 point d'action une fois par mission."
+    description: "Sp\xE9cialisation : l'\xE9claireur des mondes inconnus. Donne Second souffle : regagne 1 point d'action une fois par mission."
     rank: 3
     branch: 2
     activeSkill: {fileID: 11400000, guid: 012ea31ca46695d45947666dd27a15b5, type: 2}

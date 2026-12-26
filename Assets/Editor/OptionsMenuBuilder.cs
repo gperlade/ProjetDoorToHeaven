@@ -39,19 +39,7 @@ namespace DoorToHeaven.EditorTools
             layout.childForceExpandHeight = false;
             OptionRow row = CreateRowTemplate(list, uiLayer, font);
 
-            // Onglet COMMANDES : deux colonnes (action, touche).
-            RectTransform controls = SaveMenusBuilder.CreateGroup("Controls", panel, uiLayer);
-            CombatTestSceneBuilder.StretchInParent(controls, new Vector2(220f, 150f), new Vector2(-220f, -240f));
-            controls.gameObject.AddComponent<Image>().color = SaveMenusBuilder.RowColor;
-            var labels = new Text[2];
-            var keys = new Text[2];
-            for (int column = 0; column < 2; column++)
-            {
-                labels[column] = CreateColumn("Labels_" + (column + 1), controls, uiLayer, font, column * 0.5f, 0.30f, Color.white, FontStyle.Normal);
-                keys[column] = CreateColumn("Keys_" + (column + 1), controls, uiLayer, font, column * 0.5f + 0.30f, 0.20f,
-                    SaveMenusBuilder.MessageColor, FontStyle.Bold);
-            }
-            controls.gameObject.SetActive(false);
+            ControlsPage controls = BuildControlsPage(panel, uiLayer, font); // étape 62
 
             HelpPage help = TipsBuilder.BuildHelpPage(panel, uiLayer, font); // étape 60
 
@@ -63,7 +51,7 @@ namespace DoorToHeaven.EditorTools
             panel.gameObject.SetActive(false);
 
             OptionsPanel component = root.gameObject.AddComponent<OptionsPanel>();
-            component.Configure(panel.gameObject, tabs, list, row, controls.gameObject, labels, keys, help, reset, back);
+            component.Configure(panel.gameObject, tabs, list, row, controls, help, reset, back);
             return component;
         }
 
@@ -92,16 +80,45 @@ namespace DoorToHeaven.EditorTools
             return component;
         }
 
-        private static Text CreateColumn(string name, Transform parent, int uiLayer, Font font, float start, float width, Color color, FontStyle style)
+        /// <summary>Onglet COMMANDES : deux colonnes de lignes « commande, touche », et le message entre les boutons du bas.</summary>
+        private static ControlsPage BuildControlsPage(RectTransform panel, int uiLayer, Font font)
         {
-            Text text = CombatTestSceneBuilder.CreateUiText(name, parent, uiLayer, font, 25, style, TextAnchor.UpperLeft, string.Empty);
-            text.color = color;
-            text.lineSpacing = 1.75f;
-            text.rectTransform.anchorMin = new Vector2(start, 0f);
-            text.rectTransform.anchorMax = new Vector2(start + width, 1f);
-            text.rectTransform.offsetMin = new Vector2(30f, 10f);
-            text.rectTransform.offsetMax = new Vector2(0f, -24f);
-            return text;
+            RectTransform page = SaveMenusBuilder.CreateGroup("Controls", panel, uiLayer);
+            CombatTestSceneBuilder.StretchInParent(page, Vector2.zero, Vector2.zero);
+            var columns = new RectTransform[2];
+            for (int i = 0; i < columns.Length; i++)
+            {
+                RectTransform column = SaveMenusBuilder.CreateGroup("Column_" + (i + 1), page, uiLayer);
+                SaveMenusBuilder.Place(column, new Vector2(0.5f, 1f), new Vector2((i - 0.5f) * 810f, -226f), new Vector2(790f, 700f));
+                var layout = column.gameObject.AddComponent<VerticalLayoutGroup>();
+                layout.spacing = 3f;
+                layout.childAlignment = TextAnchor.UpperCenter;
+                layout.childControlWidth = true;
+                layout.childControlHeight = true;
+                layout.childForceExpandWidth = true;
+                layout.childForceExpandHeight = false;
+                columns[i] = column;
+            }
+
+            RectTransform row = SaveMenusBuilder.CreateGroup("ControlRowTemplate", page, uiLayer);
+            row.gameObject.AddComponent<Image>().color = SaveMenusBuilder.RowColor;
+            row.gameObject.AddComponent<LayoutElement>().preferredHeight = 43f;
+            Text label = CombatTestSceneBuilder.CreateUiText("Label", row, uiLayer, font, 23, FontStyle.Normal, TextAnchor.MiddleLeft, "—");
+            CombatTestSceneBuilder.StretchInParent(label.rectTransform, new Vector2(20f, 0f), new Vector2(-250f, 0f));
+            Button key = CombatTestSceneBuilder.CreateUiButton("KeyButton", row, uiLayer, font, new Vector2(1f, 0.5f),
+                new Vector2(-4f, 0f), new Vector2(230f, 37f), Color.white, "—", out Text keyText, 21);
+            ControlRow template = row.gameObject.AddComponent<ControlRow>();
+            template.Configure(label, key, keyText);
+            row.gameObject.SetActive(false);
+
+            Text message = CombatTestSceneBuilder.CreateUiText("Message", page, uiLayer, font, 23, FontStyle.Normal, TextAnchor.MiddleCenter, "—");
+            message.color = SaveMenusBuilder.MessageColor;
+            SaveMenusBuilder.Place(message.rectTransform, new Vector2(0.5f, 0f), new Vector2(-50f, 40f), new Vector2(920f, 76f));
+
+            ControlsPage component = page.gameObject.AddComponent<ControlsPage>();
+            component.Configure(columns, template, message);
+            page.gameObject.SetActive(false);
+            return component;
         }
     }
 }

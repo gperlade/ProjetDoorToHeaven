@@ -498,7 +498,7 @@ namespace DoorToHeaven.Campaign
                 specialization |= option.branch > 0 && option.activeSkill != null;
             }
             builder.Append(specialization
-                ? "\n\nChoisissez sa spécialisation (choix définitif) : elle donne une nouvelle compétence active (touche 8) et décide de la suite de son arbre."
+                ? "\n\nChoisissez sa spécialisation (choix définitif) : elle donne une nouvelle compétence active et décide de la suite de son arbre."
                 : "\n\nChoisissez une compétence (choix définitif).");
             foreach (SkillTreeNode option in options)
             {

@@ -1598,3 +1598,13 @@ Dans XCOM, on s'attache à ses soldats parce qu'ils ont une histoire. Cette éta
   - **MÉMORIAL** (auparavant sous la liste des soldats) : grade, nom, pays, classe, missions, date et lieu de la mort ;
   - **MISSIONS**, de la plus récente à la plus ancienne : date, adresse, type, résultat, nombre de tours, ennemis éliminés, équipe envoyée (les morts sont signalés).
 - Les missions jouées avant cette étape ne sont pas dans la liste (elles n'étaient pas enregistrées) ; les morts, si.
+
+## Touches modifiables (étape 62, mis en place le 2026-12-26 ; à valider)
+
+- **OPTIONS, onglet COMMANDES** : un clic sur une touche, puis un appui sur la nouvelle. Échap garde l'ancienne.
+- **Touche déjà prise** : les deux commandes échangent leurs touches, avec un message. Une touche ne fait donc jamais deux choses.
+- **Se changent** : les 22 commandes du clavier (caméra, soldats, actions 0 à 9, fin de tour).
+- **Ne se changent pas** : la souris, Échap (menu et annulation), F5 / F9 (sauvegarde et chargement rapides), Alt gauche (intérieurs).
+- **Pavé numérique** : il double les chiffres et Entrée, quelle que soit la commande placée dessus.
+- **VALEURS DE DÉPART**, dans cet onglet, ne remet que les touches. Dans les autres onglets, le bouton remet tout **sauf** les touches.
+- Tous les textes du jeu suivent : boutons d'action, aides, conseils, fiches. Le choix vaut pour toutes les campagnes.

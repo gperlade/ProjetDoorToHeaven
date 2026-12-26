@@ -59,14 +59,14 @@ MonoBehaviour:
       skill: 0
   - id: sci_r3_medecin
     displayName: "M\xE9decin de combat"
-    description: "Sp\xE9cialisation : la m\xE9decine d'urgence. Donne Soins d'urgence (touche 8) : soigne d'un coup tous les bless\xE9s proches."
+    description: "Sp\xE9cialisation : la m\xE9decine d'urgence. Donne Soins d'urgence : soigne d'un coup tous les bless\xE9s proches."
     rank: 3
     branch: 1
     activeSkill: {fileID: 11400000, guid: a191271a9ae927e44873f0fb1c3c5748, type: 2}
     modifiers: []
   - id: sci_r3_techno
     displayName: Technologie extraterrestre
-    description: "Sp\xE9cialisation : la technologie prise aux Goa'uld. Donne Bouclier personnel (touche 8) : un champ de force prot\xE8ge un alli\xE9."
+    description: "Sp\xE9cialisation : la technologie prise aux Goa'uld. Donne Bouclier personnel : un champ de force prot\xE8ge un alli\xE9."
     rank: 3
     branch: 2
     activeSkill: {fileID: 11400000, guid: 289911e855011b14b80ed3a8dd90801e, type: 2}

@@ -56,14 +56,14 @@ MonoBehaviour:
       skill: 2
   - id: jaffa_r3_gardien
     displayName: Gardien
-    description: "Sp\xE9cialisation : le rempart de l'escouade. Donne Kel'no'reem (touche 8) : une m\xE9ditation qui soigne et prot\xE8ge."
+    description: "Sp\xE9cialisation : le rempart de l'escouade. Donne Kel'no'reem : une m\xE9ditation qui soigne et prot\xE8ge."
     rank: 3
     branch: 1
     activeSkill: {fileID: 11400000, guid: d96b712c9ef51e14780e9b48e5a40431, type: 2}
     modifiers: []
   - id: jaffa_r3_chef
     displayName: Chef de guerre
-    description: "Sp\xE9cialisation : le meneur de guerriers. Donne Cri de guerre (touche 8) : de la pr\xE9cision en plus pour les soldats proches."
+    description: "Sp\xE9cialisation : le meneur de guerriers. Donne Cri de guerre : de la pr\xE9cision en plus pour les soldats proches."
     rank: 3
     branch: 2
     activeSkill: {fileID: 11400000, guid: 9b07dc91721dedc43ab45dc8b197707f, type: 2}

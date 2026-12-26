@@ -996,6 +996,20 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `CampaignRules.ApplyMissionResult` donne les surnoms puis enregistre la mission, à la toute fin, quand grades et morts sont connus. La date est celle du **départ** de la mission, relevée avant l'avance du temps.
 - Trois écritures d'un nom : `SoldierRecord.FullName` (complet), `CampaignProgression.FormatRankedName` (avec le grade), `CampaignProgression.FormatShortName` (grade et surnom seulement).
 
+### Étape 62 : touches modifiables
+
+| Fichier | Rôle |
+|---|---|
+| `Core/KeyBindings.cs` | Liste des commandes (`KeyCommand`), changement et échange (`Rebind`), touches réservées, application (`Apply`), événement `Changed` |
+| `UI/ControlsCatalog.cs` | Noms des touches affichés ; `Format("ABRI ({Tactical/HunkerDown})")` donne « ABRI (3) » |
+| `UI/KeyLabel.cs` | Texte fixe d'une scène qui cite une touche ; posé par `CombatTestSceneBuilder.SetKeyText` |
+| `UI/ControlsPage.cs`, `UI/ControlRow.cs` | Onglet COMMANDES |
+
+- `InputSystem_Actions` n'est jamais modifié : il garde les touches de départ. Les choix du joueur (`GameOptions.keys`, dans `options.json`) sont posés par-dessus au lancement (*binding overrides* de l'Input System).
+- Une touche est une **place sur le clavier** (`<Keyboard>/w`), pas une lettre : le même réglage marche en AZERTY et en QWERTY, et l'affichage suit le clavier branché.
+- **Règle** : ne jamais écrire une touche en dur dans un texte. Écrire `{Carte/Action}` et passer par `ControlsCatalog.Format` ou `KeyLabel`. Le test `NoTextOfTheGame_WritesAKeyByHand` le vérifie.
+- **Nouvelle action** dans `InputSystem_Actions` : ajouter sa ligne dans `KeyBindings.Commands`, sinon le test `EveryCommand_ExistsInTheProject_AndNoKeyIsUsedTwice` échoue.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

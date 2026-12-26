@@ -1932,18 +1932,21 @@ namespace DoorToHeaven.EditorTools
             const float endTurnButtonHeight = 96f;
             Button endTurnButton = CreateUiButton("EndTurnButton", root, uiLayer, font, new Vector2(1f, 0f),
                 new Vector2(-HudMargin, HudMargin), new Vector2(300f, endTurnButtonHeight), EndTurnButtonColor,
-                "FIN DE TOUR\n<size=20>(Entrée)</size>", out _);
+                string.Empty, out Text endTurnText);
+            SetKeyText(endTurnText, "FIN DE TOUR\n<size=20>({Tactical/EndTurn})</size>");
             // Même place, pendant le déploiement : « COMMENCER LA MISSION », et un panneau d'aide au-dessus.
             Button startMissionButton = CreateUiButton("StartMissionButton", root, uiLayer, font, new Vector2(1f, 0f),
                 new Vector2(-HudMargin, HudMargin), new Vector2(300f, endTurnButtonHeight), StartMissionButtonColor,
-                "COMMENCER\nLA MISSION <size=20>(Entrée)</size>", out _, 26);
+                string.Empty, out Text startMissionText, 26);
+            SetKeyText(startMissionText, "COMMENCER\nLA MISSION <size=20>({Tactical/EndTurn})</size>");
             const float deploymentHelpHeight = 150f;
             RectTransform deploymentHelp = CreateUiPanel("DeploymentHelpPanel", root, uiLayer, new Vector2(1f, 0f),
                 new Vector2(-HudMargin, HudMargin + endTurnButtonHeight + 12f), new Vector2(520f, deploymentHelpHeight), HudPanelColor);
             Text deploymentTitle = CreateUiText("TitleLabel", deploymentHelp, uiLayer, font, 28, FontStyle.Bold, TextAnchor.UpperLeft, "DÉPLOIEMENT");
             StretchInParent(deploymentTitle.rectTransform, new Vector2(22f, deploymentHelpHeight - 50f), new Vector2(-22f, -12f));
             Text deploymentHint = CreateUiText("HintLabel", deploymentHelp, uiLayer, font, 20, FontStyle.Normal, TextAnchor.UpperLeft,
-                "Clic sur un soldat, puis sur une case verte.\nClic droit sur un autre soldat : échange.\nF1 : détail du soldat.");
+                string.Empty);
+            SetKeyText(deploymentHint, "Clic sur un soldat, puis sur une case verte.\nClic droit sur un autre soldat : échange.\n{Tactical/UnitDetails} : détail du soldat.");
             deploymentHint.horizontalOverflow = HorizontalWrapMode.Wrap;
             StretchInParent(deploymentHint.rectTransform, new Vector2(22f, 10f), new Vector2(-22f, -52f));
             // Bas, au centre : les actions en ligne, dans l'ordre de leurs touches (1 à 5). Texte réduit en attendant des icônes.
@@ -1957,16 +1960,18 @@ namespace DoorToHeaven.EditorTools
             RectTransform actionBar = CreateActionBar(root, uiLayer, actionButtonHeight, actionButtonSpacing);
             Button aimButton = CreateUiButton("AimButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
                 Vector2.zero, shortActionSize, AimButtonColor,
-                "TIRER\n<size=16>(1)</size>", out Text aimButtonText, ActionButtonFontSize);
+                "TIRER", out Text aimButtonText, ActionButtonFontSize);
             Button overwatchButton = CreateUiButton("OverwatchButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
                 Vector2.zero, actionSize, OverwatchButtonColor,
-                "VIGILANCE\n<size=16>(2)</size>", out Text overwatchButtonText, ActionButtonFontSize);
+                "VIGILANCE", out Text overwatchButtonText, ActionButtonFontSize);
             Button hunkerButton = CreateUiButton("HunkerButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
                 Vector2.zero, shortActionSize, HunkerButtonColor,
-                "ABRI\n<size=16>(3)</size>", out _, ActionButtonFontSize);
+                string.Empty, out Text hunkerButtonText, ActionButtonFontSize);
+            SetKeyText(hunkerButtonText, "ABRI\n<size=16>({Tactical/HunkerDown})</size>");
             Button reloadButton = CreateUiButton("ReloadButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
                 Vector2.zero, actionSize, ReloadButtonColor,
-                "RECHARGER\n<size=16>(4)</size>", out _, ActionButtonFontSize);
+                string.Empty, out Text reloadButtonText, ActionButtonFontSize);
+            SetKeyText(reloadButtonText, "RECHARGER\n<size=16>({Tactical/Reload})</size>");
             Button grenadeButton = CreateUiButton("GrenadeButton", actionBar, uiLayer, font, new Vector2(0.5f, 0f),
                 Vector2.zero, actionSize, GrenadeButtonColor,
                 GrenadeHud.FormatButtonLabel(1), out Text grenadeButtonText, ActionButtonFontSize);
@@ -1984,12 +1989,14 @@ namespace DoorToHeaven.EditorTools
             // Stabiliser (touche 7, étape 33) : visible seulement quand un soldat est à terre.
             Button stabilizeButton = CreateUiButton("StabilizeButton", contextBar, uiLayer, font, new Vector2(0.5f, 0f),
                 Vector2.zero, contextActionSize, StabilizeButtonColor,
-                "STABILISER\n<size=16>(7)</size>", out _, ActionButtonFontSize - 2);
+                string.Empty, out Text stabilizeButtonText, ActionButtonFontSize - 2);
+            SetKeyText(stabilizeButtonText, "STABILISER\n<size=16>({Tactical/Stabilize})</size>");
             stabilizeButton.gameObject.SetActive(false);
             // Corps à corps (touche 9, étape 38) : visible seulement quand un ennemi visible est à portée de coup.
             Button meleeButton = CreateUiButton("MeleeButton", contextBar, uiLayer, font, new Vector2(0.5f, 0f),
                 Vector2.zero, contextActionSize, MeleeButtonColor,
-                "CORPS À CORPS\n<size=16>(9)</size>", out _, ActionButtonFontSize - 2);
+                string.Empty, out Text meleeButtonText, ActionButtonFontSize - 2);
+            SetKeyText(meleeButtonText, "CORPS À CORPS\n<size=16>({Tactical/Melee})</size>");
             meleeButton.gameObject.SetActive(false);
             // Interagir (touche 0, étape 40d) : visible seulement à côté d'un objectif, du DHD ou devant la porte ouverte.
             Button interactButton = CreateUiButton("InteractButton", contextBar, uiLayer, font, new Vector2(0.5f, 0f),
@@ -2346,7 +2353,8 @@ namespace DoorToHeaven.EditorTools
             StretchInParent(rightColumn.rectTransform, new Vector2(padding * 2f + columnWidth, columnBottom), new Vector2(-padding, -columnTop));
 
             Text hint = CreateUiText("HintLabel", window, layer, font, 20, FontStyle.Normal, TextAnchor.MiddleLeft,
-                "Tab : soldat suivant      F1 ou Échap : fermer");
+                string.Empty);
+            SetKeyText(hint, "{Tactical/NextUnit} : soldat suivant      {Tactical/UnitDetails} ou Échap : fermer");
             hint.color = HintTextColor;
             StretchInParent(hint.rectTransform, new Vector2(padding, 14f), new Vector2(-padding, -(height - 48f)));
 
@@ -2453,6 +2461,12 @@ namespace DoorToHeaven.EditorTools
             text.raycastTarget = false; // le panneau parent capte déjà les clics
             text.text = content;
             return text;
+        }
+
+        /// <summary>Texte qui cite des touches (« ({Tactical/Reload}) ») : il suivra celles choisies par le joueur (étape 62).</summary>
+        internal static void SetKeyText(Text text, string format)
+        {
+            text.gameObject.AddComponent<KeyLabel>().Configure(format);
         }
 
         /// <summary>Étire l'élément sur tout son parent, avec des marges (offsetMin : gauche/bas, offsetMax : droite/haut).</summary>

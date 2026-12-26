@@ -27,7 +27,7 @@ namespace DoorToHeaven.UI
         private const string SuppressedMention = "   <size=24><color=#FF8060>SUPPRESSION</color></size>";
         private const string OverwatchMention = "   <size=24><color=#7CFFA0>VIGILANCE</color></size>";
         private const string HunkerMention = "   <size=24><color=#8FC8FF>À L'ABRI</color></size>";
-        private const string EmptyMagazineWarning = "   <size=22><color=#FF7A5C>VIDE — rechargez (4)</color></size>";
+        private const string EmptyMagazineWarning = "   <size=22><color=#FF7A5C>VIDE — rechargez ({Tactical/Reload})</color></size>";
         private const string ClassSeparator = " — ";
         public const string InfiniteAmmoText = "Munitions : ∞";
 
@@ -97,6 +97,7 @@ namespace DoorToHeaven.UI
             turnManager.TurnStarted += OnTurnStarted;
             turnManager.PhaseChanged += OnPhaseChanged;
             selection.SelectionChanged += OnSelectionChanged;
+            KeyBindings.Changed += RefreshAmmo; // « rechargez (4) »
             if (endTurnButton != null)
             {
                 endTurnButton.onClick.AddListener(OnEndTurnButtonClicked);
@@ -112,6 +113,7 @@ namespace DoorToHeaven.UI
             turnManager.TurnStarted -= OnTurnStarted;
             turnManager.PhaseChanged -= OnPhaseChanged;
             selection.SelectionChanged -= OnSelectionChanged;
+            KeyBindings.Changed -= RefreshAmmo;
             if (endTurnButton != null)
             {
                 endTurnButton.onClick.RemoveListener(OnEndTurnButtonClicked);
@@ -408,7 +410,7 @@ namespace DoorToHeaven.UI
                 return InfiniteAmmoText;
             }
             string text = "Munitions : " + current + "/" + max;
-            return current <= 0 ? text + EmptyMagazineWarning : text;
+            return current <= 0 ? text + ControlsCatalog.Format(EmptyMagazineWarning) : text;
         }
 
         private void ResolveInputActions()

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using DoorToHeaven.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -12,7 +11,7 @@ namespace DoorToHeaven.UI
     /// <summary>
     /// Menu des options (étape 44), ouvert depuis le menu principal et le menu pause : onglets JEU, CAMÉRA, AFFICHAGE, SON, COMMANDES et AIDE.
     /// Chaque changement s'applique tout de suite ; le fichier des préférences est écrit à la fermeture (RETOUR ou Échap).
-    /// Les réglages viennent d'OptionCatalog, la liste des touches de ControlsCatalog, l'aide de TipCatalog.
+    /// Les réglages viennent d'OptionCatalog ; les touches sont dans ControlsPage, l'aide dans HelpPage.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class OptionsPanel : MonoBehaviour
@@ -23,10 +22,8 @@ namespace DoorToHeaven.UI
         [SerializeField] private RectTransform rowList;
         [Tooltip("Modèle d'une ligne (désactivé), copié pour chaque réglage.")]
         [SerializeField] private OptionRow rowTemplate;
-        [Tooltip("Onglet COMMANDES : deux colonnes, chacune avec les textes puis les touches.")]
-        [SerializeField] private GameObject controlsRoot;
-        [SerializeField] private Text[] controlLabels = new Text[0];
-        [SerializeField] private Text[] controlKeys = new Text[0];
+        [Tooltip("Onglet COMMANDES (étape 62).")]
+        [SerializeField] private ControlsPage controlsPage;
         [Tooltip("Onglet AIDE (étape 60).")]
         [SerializeField] private HelpPage helpPage;
         [SerializeField] private Button resetButton;
@@ -49,17 +46,15 @@ namespace DoorToHeaven.UI
         internal IReadOnlyList<OptionRow> Rows => rows;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
-        public void Configure(GameObject root, Button[] tabs, RectTransform list, OptionRow template, GameObject controls, Text[] labels,
-            Text[] keys, HelpPage help, Button reset, Button back)
+        public void Configure(GameObject root, Button[] tabs, RectTransform list, OptionRow template, ControlsPage controls,
+            HelpPage help, Button reset, Button back)
         {
             helpPage = help;
             panel = root;
             tabButtons = tabs;
             rowList = list;
             rowTemplate = template;
-            controlsRoot = controls;
-            controlLabels = labels;
-            controlKeys = keys;
+            controlsPage = controls;
             resetButton = reset;
             backButton = back;
         }
@@ -81,7 +76,8 @@ namespace DoorToHeaven.UI
 
         private void Update()
         {
-            if (IsOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && !UiEscape.ConsumedThisFrame)
+            bool choosingKey = controlsPage != null && controlsPage.IsListening; // Échap renonce d'abord au changement de touche
+            if (IsOpen && !choosingKey && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && !UiEscape.ConsumedThisFrame)
             {
                 UiEscape.Consume();
                 Close();
@@ -125,15 +121,8 @@ namespace DoorToHeaven.UI
             {
                 row.gameObject.SetActive(row.Entry.Tab == tab);
             }
-            if (controlsRoot != null)
-            {
-                controlsRoot.SetActive(tab == OptionTab.Controls);
-            }
+            controlsPage?.gameObject.SetActive(tab == OptionTab.Controls);
             helpPage?.gameObject.SetActive(tab == OptionTab.Help);
-            if (tab == OptionTab.Controls)
-            {
-                RefreshControls();
-            }
             RefreshRows();
             ClearSelection();
         }
@@ -165,8 +154,15 @@ namespace DoorToHeaven.UI
             ClearSelection();
         }
 
+        /// <summary>Onglet COMMANDES : remet seulement les touches. Autres onglets : tout sauf les touches.</summary>
         private void ResetAll()
         {
+            if (currentTab == OptionTab.Controls && controlsPage != null)
+            {
+                controlsPage.ResetKeys();
+                ClearSelection();
+                return;
+            }
             GameOptions before = GameOptionsStore.Current;
             GameOptionsStore.ResetToDefaults();
             GameOptions after = GameOptionsStore.Current;
@@ -184,28 +180,6 @@ namespace DoorToHeaven.UI
             foreach (OptionRow row in rows)
             {
                 row.Refresh(GameOptionsStore.Current);
-            }
-        }
-
-        private void RefreshControls()
-        {
-            int columns = Mathf.Min(controlLabels.Length, controlKeys.Length);
-            if (columns == 0)
-            {
-                return;
-            }
-            int perColumn = Mathf.CeilToInt(ControlsCatalog.Count / (float)columns);
-            for (int column = 0; column < columns; column++)
-            {
-                var labels = new StringBuilder();
-                var keys = new StringBuilder();
-                for (int i = column * perColumn; i < Mathf.Min(ControlsCatalog.Count, (column + 1) * perColumn); i++)
-                {
-                    labels.AppendLine(ControlsCatalog.GetLabel(i));
-                    keys.AppendLine(ControlsCatalog.GetKeys(i, InputSystem.actions));
-                }
-                controlLabels[column].text = labels.ToString();
-                controlKeys[column].text = keys.ToString();
             }
         }
 

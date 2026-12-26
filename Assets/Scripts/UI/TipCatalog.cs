@@ -37,8 +37,6 @@ namespace DoorToHeaven.UI
     /// </summary>
     public static class TipCatalog
     {
-        private static readonly Regex KeyPattern = new Regex(@"\{([A-Za-z]+/[A-Za-z0-9]+)\}", RegexOptions.Compiled);
-
         public static readonly IReadOnlyList<TipData> All = new[]
         {
             // En mission, dans l'ordre où on les rencontre.
@@ -154,7 +152,7 @@ namespace DoorToHeaven.UI
         public static string FormatBody(TipData tip, InputActionAsset actions)
         {
             return tip == null ? string.Empty
-                : KeyPattern.Replace(tip.Body, match => "<b>" + ControlsCatalog.GetKeys(match.Groups[1].Value, actions) + "</b>");
+                : ControlsCatalog.Format(tip.Body, actions, bold: true);
         }
 
         /// <summary>Nombre de conseils déjà lus (un conseil retiré du jeu depuis n'est pas compté).</summary>

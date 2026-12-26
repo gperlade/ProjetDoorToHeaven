@@ -1,5 +1,6 @@
 using System.Text;
 using DoorToHeaven.Combat;
+using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
@@ -18,7 +19,7 @@ namespace DoorToHeaven.UI
     [DisallowMultipleComponent]
     public sealed class TargetingHud : MonoBehaviour
     {
-        private const string AimButtonLabel = "TIRER\n<size=16>(1)</size>";
+        private const string AimButtonLabel = "TIRER\n<size=16>({Tactical/AimMode})</size>";
         private const string CancelButtonLabel = "ANNULER\n<size=16>(Échap)</size>";
 
         [Tooltip("Contrôleur de visée. Si vide, celui de la scène est recherché.")]
@@ -69,6 +70,7 @@ namespace DoorToHeaven.UI
             targeting.AimStarted += Refresh;
             targeting.AimEnded += Refresh;
             targeting.TargetChanged += Refresh;
+            KeyBindings.Changed += Refresh;
             if (aimButton != null)
             {
                 aimButton.onClick.AddListener(OnAimButtonClicked);
@@ -81,6 +83,7 @@ namespace DoorToHeaven.UI
             targeting.AimStarted -= Refresh;
             targeting.AimEnded -= Refresh;
             targeting.TargetChanged -= Refresh;
+            KeyBindings.Changed -= Refresh;
             if (aimButton != null)
             {
                 aimButton.onClick.RemoveListener(OnAimButtonClicked);
@@ -123,7 +126,7 @@ namespace DoorToHeaven.UI
         {
             if (aimButtonText != null)
             {
-                aimButtonText.text = IsAimingShot ? CancelButtonLabel : AimButtonLabel;
+                aimButtonText.text = IsAimingShot ? CancelButtonLabel : ControlsCatalog.Format(AimButtonLabel);
             }
 
             if (panel != null)
@@ -202,11 +205,11 @@ namespace DoorToHeaven.UI
                     .Append(prediction.CriticalBonusDamage).Append(" dégâts)");
             }
             SetText(detailsLabel, builder.ToString());
-            SetText(hintLabel, purpose == AimPurpose.AssaultShot
-                ? "Tir déjà payé par l'Assaut éclair   ·   Clic sur la cible ou Entrée : tirer   ·   Échap : renoncer"
+            SetText(hintLabel, ControlsCatalog.Format(purpose == AimPurpose.AssaultShot
+                ? "Tir déjà payé par l'Assaut éclair   ·   Clic sur la cible ou {Tactical/Confirm} : tirer   ·   Échap : renoncer"
                 : purpose == AimPurpose.AimedShot
-                    ? "Tir payé par la compétence   ·   Clic sur la cible ou Entrée : tirer   ·   Échap : annuler"
-                    : "Clic sur la cible ou Entrée : tirer   ·   Échap ou clic droit : annuler");
+                    ? "Tir payé par la compétence   ·   Clic sur la cible ou {Tactical/Confirm} : tirer   ·   Échap : annuler"
+                    : "Clic sur la cible ou {Tactical/Confirm} : tirer   ·   Échap ou clic droit : annuler"));
         }
 
         /// <summary>Titre du panneau avant le choix d'une cible (public pour les tests).</summary>
@@ -234,7 +237,7 @@ namespace DoorToHeaven.UI
                 .Append("Effet assuré, sans dégâts.");
             AppendCost(skill, cooldown);
             SetText(detailsLabel, builder.ToString());
-            SetText(hintLabel, "Clic sur la cible ou Entrée : appliquer   ·   Échap ou clic droit : annuler");
+            SetText(hintLabel, ControlsCatalog.Format("Clic sur la cible ou {Tactical/Confirm} : appliquer   ·   Échap ou clic droit : annuler"));
         }
 
         /// <summary>Analyse tactique (étape 37) : pas de tir, la cible devient plus facile à toucher pour toute l'escouade.</summary>
@@ -255,7 +258,7 @@ namespace DoorToHeaven.UI
             builder.Append(duration > 1 ? $", pendant {duration} tours.\n" : " jusqu'au prochain tour.\n").Append("Effet assuré, sans tir.");
             AppendCost(skill, cooldown);
             SetText(detailsLabel, builder.ToString());
-            SetText(hintLabel, "Clic sur la cible ou Entrée : analyser   ·   Échap ou clic droit : annuler");
+            SetText(hintLabel, ControlsCatalog.Format("Clic sur la cible ou {Tactical/Confirm} : analyser   ·   Échap ou clic droit : annuler"));
         }
 
         /// <summary>

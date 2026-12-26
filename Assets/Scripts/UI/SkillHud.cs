@@ -1,4 +1,5 @@
 using System.Text;
+using DoorToHeaven.Core;
 using DoorToHeaven.Skills;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -65,7 +66,7 @@ namespace DoorToHeaven.UI
         /// <summary>Touche affichée sur le bouton d'un emplacement.</summary>
         public static string GetSlotKey(int slot)
         {
-            return slot == UnitSkills.SpecialSlot ? "8" : "6";
+            return ControlsCatalog.GetKeys(slot == UnitSkills.SpecialSlot ? "Tactical/Skill2" : "Tactical/Skill");
         }
 
         /// <summary>
@@ -74,10 +75,10 @@ namespace DoorToHeaven.UI
         /// </summary>
         public static string FormatButtonLabel(string skillName, int usesLeft, int restTurnsLeft)
         {
-            return FormatButtonLabel(skillName, usesLeft, restTurnsLeft, "6");
+            return FormatButtonLabel(skillName, usesLeft, restTurnsLeft, GetSlotKey(UnitSkills.ClassSlot));
         }
 
-        /// <summary>Texte du bouton, avec la touche de l'emplacement (« 6 » ou « 8 »).</summary>
+        /// <summary>Texte du bouton, avec la touche de l'emplacement (« 6 » ou « 8 » au départ).</summary>
         public static string FormatButtonLabel(string skillName, int usesLeft, int restTurnsLeft, string key)
         {
             string name = string.IsNullOrEmpty(skillName) ? "COMPÉTENCE" : skillName.ToUpperInvariant();
@@ -107,6 +108,7 @@ namespace DoorToHeaven.UI
             skills.ChoiceStarted += RefreshPanel;
             skills.ChoiceEnded += RefreshPanel;
             skills.CandidatesChanged += RefreshPanel;
+            KeyBindings.Changed += ForgetShownLabels;
             if (skillButton != null)
             {
                 skillButton.onClick.AddListener(OnSkillButtonClicked);
@@ -123,6 +125,7 @@ namespace DoorToHeaven.UI
             skills.ChoiceStarted -= RefreshPanel;
             skills.ChoiceEnded -= RefreshPanel;
             skills.CandidatesChanged -= RefreshPanel;
+            KeyBindings.Changed -= ForgetShownLabels;
             if (skillButton != null)
             {
                 skillButton.onClick.RemoveListener(OnSkillButtonClicked);
@@ -185,6 +188,15 @@ namespace DoorToHeaven.UI
                         ? CancelButtonLabel
                         : FormatButtonLabel(skill != null ? skill.DisplayName : null, uses, rest, GetSlotKey(slot));
                 }
+            }
+        }
+
+        /// <summary>Touche changée dans les options : les textes des boutons seront réécrits à la prochaine image.</summary>
+        private void ForgetShownLabels()
+        {
+            for (int slot = 0; slot < UnitSkills.SlotCount; slot++)
+            {
+                shownUses[slot] = int.MinValue;
             }
         }
 

@@ -54,10 +54,15 @@ namespace DoorToHeaven.Core
         public int interfaceVolume = 100;
         public int ambienceVolume = 100;
 
+        // Commandes
+        /// <summary>Touches changées par le joueur (étape 62) ; vide : touches de départ.</summary>
+        public List<KeyOverride> keys = new List<KeyOverride>();
+
         public GameOptions Clone()
         {
             var copy = (GameOptions)MemberwiseClone();
             copy.seenTips = new List<string>(seenTips);
+            copy.keys = new List<KeyOverride>(keys);
             return copy;
         }
 
@@ -83,6 +88,8 @@ namespace DoorToHeaven.Core
             interfaceVolume = SanitizePercent(interfaceVolume, 0, 100);
             ambienceVolume = SanitizePercent(ambienceVolume, 0, 100);
             seenTips ??= new List<string>();
+            keys ??= new List<KeyOverride>();
+            KeyBindings.Sanitize(keys);
             frameLimit = Array.IndexOf(FrameLimits, frameLimit) >= 0 ? frameLimit : 0;
             if (resolutionWidth < 640 || resolutionHeight < 480)
             {

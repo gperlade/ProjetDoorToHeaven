@@ -598,7 +598,8 @@ namespace DoorToHeaven.EditorTools
             Button downButton = CombatTestSceneBuilder.CreateUiButton("FloorDownButton", floorPanel, uiLayer, font, new Vector2(1f, 0f),
                 new Vector2(-18f, 44f), new Vector2(190f, 52f), SecondaryButtonColor, "DESCENDRE", out _, 22);
             Text floorHint = CombatTestSceneBuilder.CreateUiText("FloorHint", floorPanel, uiLayer, font, 18, FontStyle.Normal, TextAnchor.LowerCenter,
-                "Page préc. / Page suiv.");
+                string.Empty);
+            CombatTestSceneBuilder.SetKeyText(floorHint, "{Camera/FloorUp} / {Camera/FloorDown}");
             floorHint.color = CombatTestSceneBuilder.HintTextColor;
             CombatTestSceneBuilder.StretchInParent(floorHint.rectTransform, new Vector2(0f, 10f), Vector2.zero);
 

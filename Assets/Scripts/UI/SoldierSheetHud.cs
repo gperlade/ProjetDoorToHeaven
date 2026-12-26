@@ -211,12 +211,12 @@ namespace DoorToHeaven.UI
             AppendSection(text, "COMPÉTENCES");
             if (classData?.ActiveSkill != null)
             {
-                text.Append("<b>").Append(classData.ActiveSkill.DisplayName).Append("</b> (touche 6)\n");
+                text.Append("<b>").Append(classData.ActiveSkill.DisplayName).Append("</b> (touche ").Append(SkillHud.GetSlotKey(UnitSkills.ClassSlot)).Append(")\n");
             }
             SkillData special = CampaignProgression.GetSpecialSkill(soldier, rules);
             if (special != null)
             {
-                text.Append("<b>").Append(special.DisplayName).Append("</b> (touche 8) — ")
+                text.Append("<b>").Append(special.DisplayName).Append("</b> (touche ").Append(SkillHud.GetSlotKey(UnitSkills.SpecialSlot)).Append(") — ")
                     .Append(CampaignProgression.GetSpecializationName(soldier, rules)).Append('\n');
             }
             if (classData?.Passive != null)
@@ -448,7 +448,7 @@ namespace DoorToHeaven.UI
             string name = "<b>" + node.displayName + "</b>";
             if (node.activeSkill != null)
             {
-                name += "\n<size=14>" + node.activeSkill.DisplayName + " (8)</size>";
+                name += "\n<size=14>" + node.activeSkill.DisplayName + " (" + SkillHud.GetSlotKey(UnitSkills.SpecialSlot) + ")</size>";
             }
             return name + "\n<size=14>" + FormatState(state) + "</size>";
         }
@@ -509,7 +509,7 @@ namespace DoorToHeaven.UI
             SkillData skill = node.activeSkill;
             if (skill != null)
             {
-                text.Append("\n<color=").Append(NoteColor).Append(">Compétence active (touche 8) : <b>").Append(skill.DisplayName).Append("</b> — coût ")
+                text.Append("\n<color=").Append(NoteColor).Append(">Compétence active (touche ").Append(SkillHud.GetSlotKey(UnitSkills.SpecialSlot)).Append(") : <b>").Append(skill.DisplayName).Append("</b> — coût ")
                     .Append(skill.ActionPointCost == 0 ? "gratuit" : skill.ActionPointCost + (skill.ActionPointCost > 1 ? " points" : " point"));
                 if (skill.CooldownTurns > 0)
                 {

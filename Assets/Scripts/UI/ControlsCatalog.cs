@@ -1,111 +1,93 @@
 using System.Collections.Generic;
 using System.Text;
+using System.Text.RegularExpressions;
+using DoorToHeaven.Core;
 using UnityEngine.InputSystem;
 
 namespace DoorToHeaven.UI
 {
     /// <summary>
-    /// Liste des commandes affichée dans le menu des options (étape 44). Les touches sont lues dans les actions du projet
-    /// (InputSystem_Actions) : la liste suit toujours les vraies touches, avec les lettres du clavier branché (ZQSD ou WASD).
+    /// Noms des touches affichés au joueur (étapes 44 et 62). Ils sont lus dans les actions du projet, avec les choix du joueur : aucun texte
+    /// du jeu n'écrit une touche en dur. Une lettre suit la disposition du clavier branché (ZQSD ou WASD).
     /// </summary>
     public static class ControlsCatalog
     {
+        /// <summary>Touche citée dans un texte : « {Tactical/Reload} ».</summary>
+        private static readonly Regex KeyPattern = new Regex(@"\{([A-Za-z]+/[A-Za-z0-9]+)\}");
+
         private static readonly Dictionary<string, string> frenchNames = new Dictionary<string, string>
         {
             { "<Mouse>/leftButton", "Clic gauche" }, { "<Mouse>/rightButton", "Clic droit" }, { "<Mouse>/middleButton", "Clic molette" },
             { "<Mouse>/scroll/y", "Molette" }, { "<Keyboard>/enter", "Entrée" }, { "<Keyboard>/escape", "Échap" }, { "<Keyboard>/tab", "Tab" },
-            { "<Keyboard>/pageUp", "Page haut" }, { "<Keyboard>/pageDown", "Page bas" }, { "<Keyboard>/f1", "F1" }
+            { "<Keyboard>/pageUp", "Page haut" }, { "<Keyboard>/pageDown", "Page bas" }, { "<Keyboard>/space", "Espace" },
+            { "<Keyboard>/leftShift", "Maj gauche" }, { "<Keyboard>/rightShift", "Maj droite" }, { "<Keyboard>/leftCtrl", "Ctrl gauche" },
+            { "<Keyboard>/rightCtrl", "Ctrl droit" }, { "<Keyboard>/leftAlt", "Alt gauche" }, { "<Keyboard>/rightAlt", "Alt Gr" },
+            { "<Keyboard>/backspace", "Retour arrière" }, { "<Keyboard>/delete", "Suppr" }, { "<Keyboard>/insert", "Inser" },
+            { "<Keyboard>/home", "Début" }, { "<Keyboard>/end", "Fin" }, { "<Keyboard>/capsLock", "Verr. maj" },
+            { "<Keyboard>/numLock", "Verr. num" }, { "<Keyboard>/scrollLock", "Arrêt défil" }, { "<Keyboard>/pause", "Pause" },
+            { "<Keyboard>/upArrow", "Flèche haut" }, { "<Keyboard>/downArrow", "Flèche bas" }, { "<Keyboard>/leftArrow", "Flèche gauche" },
+            { "<Keyboard>/rightArrow", "Flèche droite" }, { "<Keyboard>/numpadPlus", "+ du pavé" }, { "<Keyboard>/numpadMinus", "− du pavé" },
+            { "<Keyboard>/numpadMultiply", "× du pavé" }, { "<Keyboard>/numpadDivide", "/ du pavé" }, { "<Keyboard>/numpadPeriod", ". du pavé" }
         };
 
-        /// <summary>Texte, puis carte et action du projet ; sans carte, la touche est donnée directement.</summary>
-        private static readonly (string label, string map, string action)[] entries =
+        /// <summary>Touche d'une action (« Tactical/Reload »), choix du joueur compris.</summary>
+        public static string GetKeys(string mapAndAction) => GetKeys(mapAndAction, InputSystem.actions);
+
+        /// <summary>Touches d'une action donnée par « Carte/Action » (ex. « Z Q S D », « 4 ») ; « ? » si elle n'existe pas.</summary>
+        public static string GetKeys(string mapAndAction, InputActionAsset actions)
         {
-            ("Déplacer la caméra", "Camera", "Move"),
-            ("Faire glisser la caméra", "Camera", "Pan"),
-            ("Zoomer", "Camera", "Zoom"),
-            ("Tourner à gauche", "Camera", "RotateLeft"),
-            ("Tourner à droite", "Camera", "RotateRight"),
-            ("Étage au-dessus, en dessous", "Camera", "FloorUp+FloorDown"),
-            ("Choisir un soldat", "Tactical", "Select"),
-            ("Soldat suivant", "Tactical", "NextUnit"),
-            ("Se déplacer", "Tactical", "MoveOrder"),
-            ("Montrer les intérieurs", null, "Alt gauche"),
-            ("Fiche du personnage", "Tactical", "UnitDetails"),
-            ("Menu pause, annuler", "Tactical", "Cancel"),
-            ("Viser, tirer", "Tactical", "AimMode"),
-            ("Cible suivante", "Tactical", "NextTarget"),
-            ("Vigilance", "Tactical", "Overwatch"),
-            ("Se mettre à l'abri", "Tactical", "HunkerDown"),
-            ("Recharger", "Tactical", "Reload"),
-            ("Grenade", "Tactical", "Grenade"),
-            ("Compétence, 2e compétence", "Tactical", "Skill+Skill2"),
-            ("Stabiliser", "Tactical", "Stabilize"),
-            ("Corps à corps", "Tactical", "Melee"),
-            ("Interagir", "Tactical", "Interact"),
-            ("Confirmer, fin de tour", "Tactical", "EndTurn"),
-            ("Sauvegarde, chargement rapides", null, "F5, F9")
-        };
+            InputAction found = actions != null ? actions.FindAction(mapAndAction) : null;
+            return found != null ? Describe(found, null) : "?";
+        }
 
-        /// <summary>Nombre de commandes affichées.</summary>
-        public static int Count => entries.Length;
-
-        public static string GetLabel(int index) => entries[index].label;
-
-        /// <summary>Touches d'une commande : « Z Q S D », « Clic gauche », « 1 » ; « ? » si l'action n'existe plus.</summary>
-        public static string GetKeys(int index, InputActionAsset actions)
+        /// <summary>Touche affichée en face d'une commande de l'onglet COMMANDES.</summary>
+        public static string GetKeys(KeyCommand command, InputActionAsset actions)
         {
-            (string _, string map, string action) = entries[index];
-            if (map == null)
+            if (command.FixedKeys != null)
             {
-                return action;
+                return command.FixedKeys;
+            }
+            InputAction found = actions != null ? actions.FindAction(command.Actions[0]) : null;
+            return found != null ? Describe(found, command.Part) : "?";
+        }
+
+        /// <summary>Remplace les touches citées entre accolades : « ABRI ({Tactical/HunkerDown}) » donne « ABRI (3) ».</summary>
+        public static string Format(string text, bool bold = false) => Format(text, InputSystem.actions, bold);
+
+        public static string Format(string text, InputActionAsset actions, bool bold)
+        {
+            return string.IsNullOrEmpty(text) ? string.Empty : KeyPattern.Replace(text, match =>
+            {
+                string keys = GetKeys(match.Groups[1].Value, actions);
+                return bold ? "<b>" + keys + "</b>" : keys;
+            });
+        }
+
+        private static string Describe(InputAction action, string part)
+        {
+            var keys = new List<string>();
+            foreach (InputBinding binding in action.bindings)
+            {
+                string path = binding.effectivePath;
+                if (!binding.isComposite && !string.IsNullOrEmpty(path) && !KeyBindings.IsNumpadBinding(binding) // pavé : mêmes chiffres
+                    && (part == null || binding.name == part))
+                {
+                    keys.Add(DescribeKey(path));
+                }
+            }
+            if (action.name == "Move" && keys.Count == 4)
+            {
+                (keys[1], keys[2]) = (keys[2], keys[1]); // haut, bas, gauche, droite dans le fichier ; l'ordre habituel est ZQSD
             }
             var text = new StringBuilder();
-            foreach (string name in action.Split('+'))
+            foreach (string key in keys)
             {
-                InputAction found = actions != null ? actions.FindAction(map + "/" + name) : null;
-                if (text.Length > 0)
-                {
-                    text.Append(", ");
-                }
-                text.Append(found != null ? Describe(found) : "?");
+                text.Append(text.Length > 0 ? " " : string.Empty).Append(key);
             }
             return text.ToString();
         }
 
-        /// <summary>Touches d'une action donnée par « Carte/Action » (ex. « Tactical/Reload ») ; « ? » si elle n'existe pas.</summary>
-        public static string GetKeys(string mapAndAction, InputActionAsset actions)
-        {
-            InputAction found = actions != null ? actions.FindAction(mapAndAction) : null;
-            return found != null ? Describe(found) : "?";
-        }
-
-        private static string Describe(InputAction action)
-        {
-            var text = new StringBuilder();
-            foreach (InputBinding binding in action.bindings)
-            {
-                string path = binding.effectivePath;
-                if (binding.isComposite || string.IsNullOrEmpty(path) || path.Contains("/numpad"))
-                {
-                    continue; // pavé numérique : mêmes chiffres, pas répétés
-                }
-                if (text.Length > 0)
-                {
-                    text.Append(' ');
-                }
-                text.Append(DescribeKey(path));
-            }
-            return ReorderMoveKeys(action, text.ToString());
-        }
-
-        /// <summary>Haut, bas, gauche, droite dans le fichier ; l'ordre habituel est haut, gauche, bas, droite (ZQSD).</summary>
-        private static string ReorderMoveKeys(InputAction action, string keys)
-        {
-            string[] parts = keys.Split(' ');
-            return action.name == "Move" && parts.Length == 4 ? $"{parts[0]} {parts[2]} {parts[1]} {parts[3]}" : keys;
-        }
-
-        /// <summary>Nom affiché d'une touche ; une lettre suit la disposition du clavier branché.</summary>
+        /// <summary>Nom affiché d'une touche ; une lettre ou un signe suit la disposition du clavier branché.</summary>
         internal static string DescribeKey(string path)
         {
             if (frenchNames.TryGetValue(path, out string french))
@@ -113,8 +95,9 @@ namespace DoorToHeaven.UI
                 return french;
             }
             string key = path.Substring(path.LastIndexOf('/') + 1);
-            if (key.Length == 1 && char.IsLetter(key[0]) && Keyboard.current != null
-                && Keyboard.current.TryGetChildControl(key) is InputControl control && !string.IsNullOrEmpty(control.displayName))
+            bool isNumber = key.Length == 1 && char.IsDigit(key[0]); // clavier français : « 1 » plutôt que « & »
+            if (!isNumber && Keyboard.current != null && Keyboard.current.TryGetChildControl(key) is InputControl control
+                && !string.IsNullOrWhiteSpace(control.displayName))
             {
                 return control.displayName.ToUpperInvariant();
             }

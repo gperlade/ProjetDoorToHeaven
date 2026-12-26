@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using DoorToHeaven.Combat;
+using DoorToHeaven.Core;
 using DoorToHeaven.Units;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -53,7 +54,7 @@ namespace DoorToHeaven.UI
         /// <summary>Texte du bouton hors visée : « GRENADE (5) ×1 » (public pour les tests).</summary>
         public static string FormatButtonLabel(int remainingGrenades)
         {
-            return "GRENADE ×" + Mathf.Max(0, remainingGrenades) + "\n<size=16>(5)</size>";
+            return "GRENADE ×" + Mathf.Max(0, remainingGrenades) + ControlsCatalog.Format("\n<size=16>({Tactical/Grenade})</size>");
         }
 
         private void Awake()
@@ -74,6 +75,7 @@ namespace DoorToHeaven.UI
             grenade.ChoiceStarted += RefreshPanel;
             grenade.ChoiceEnded += RefreshPanel;
             grenade.PreviewChanged += RefreshPanel;
+            KeyBindings.Changed += ForgetShownLabel;
             if (grenadeButton != null)
             {
                 grenadeButton.onClick.AddListener(OnGrenadeButtonClicked);
@@ -86,6 +88,7 @@ namespace DoorToHeaven.UI
             grenade.ChoiceStarted -= RefreshPanel;
             grenade.ChoiceEnded -= RefreshPanel;
             grenade.PreviewChanged -= RefreshPanel;
+            KeyBindings.Changed -= ForgetShownLabel;
             if (grenadeButton != null)
             {
                 grenadeButton.onClick.RemoveListener(OnGrenadeButtonClicked);
@@ -111,6 +114,12 @@ namespace DoorToHeaven.UI
                     grenadeButtonText.text = shownChoosing ? CancelButtonLabel : FormatButtonLabel(remaining);
                 }
             }
+        }
+
+        /// <summary>Touche changée dans les options : le texte du bouton sera réécrit à la prochaine image.</summary>
+        private void ForgetShownLabel()
+        {
+            shownGrenades = -1;
         }
 
         private void OnGrenadeButtonClicked()

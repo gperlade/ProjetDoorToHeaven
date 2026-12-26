@@ -1,5 +1,6 @@
 using System.Text;
 using DoorToHeaven.Combat;
+using DoorToHeaven.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -15,7 +16,7 @@ namespace DoorToHeaven.UI
     [DisallowMultipleComponent]
     public sealed class OverwatchHud : MonoBehaviour
     {
-        private const string OverwatchButtonLabel = "VIGILANCE\n<size=16>(2)</size>";
+        private const string OverwatchButtonLabel = "VIGILANCE\n<size=16>({Tactical/Overwatch})</size>";
         private const string CancelButtonLabel = "ANNULER\n<size=16>(Échap)</size>";
 
         [Tooltip("Contrôleur de vigilance. Si vide, celui de la scène est recherché.")]
@@ -64,6 +65,7 @@ namespace DoorToHeaven.UI
             overwatch.ChoiceStarted += Refresh;
             overwatch.ChoiceEnded += Refresh;
             overwatch.DirectionChanged += Refresh;
+            KeyBindings.Changed += Refresh;
             if (overwatchButton != null)
             {
                 overwatchButton.onClick.AddListener(OnOverwatchButtonClicked);
@@ -76,6 +78,7 @@ namespace DoorToHeaven.UI
             overwatch.ChoiceStarted -= Refresh;
             overwatch.ChoiceEnded -= Refresh;
             overwatch.DirectionChanged -= Refresh;
+            KeyBindings.Changed -= Refresh;
             if (overwatchButton != null)
             {
                 overwatchButton.onClick.RemoveListener(OnOverwatchButtonClicked);
@@ -113,7 +116,7 @@ namespace DoorToHeaven.UI
         {
             if (overwatchButtonText != null)
             {
-                overwatchButtonText.text = overwatch.IsChoosing ? CancelButtonLabel : OverwatchButtonLabel;
+                overwatchButtonText.text = overwatch.IsChoosing ? CancelButtonLabel : ControlsCatalog.Format(OverwatchButtonLabel);
             }
 
             if (panel != null)

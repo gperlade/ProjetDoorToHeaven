@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace DoorToHeaven.Core
 {
@@ -27,6 +28,7 @@ namespace DoorToHeaven.Core
         {
             current = options ?? new GameOptions();
             diskDisabled = true;
+            ApplyKeys();
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -35,12 +37,26 @@ namespace DoorToHeaven.Core
             current = null;
             diskDisabled = false;
             Apply(Current);
+            ApplyKeys();
         }
 
-        /// <summary>Remet les valeurs de départ, sauf les conseils déjà lus (sans écrire le fichier : Save le fera).</summary>
+        /// <summary>Remet les valeurs de départ, sauf les conseils déjà lus et les touches (sans écrire le fichier : Save le fera).</summary>
         public static void ResetToDefaults()
         {
-            current = new GameOptions { seenTips = Current.seenTips };
+            current = new GameOptions { seenTips = Current.seenTips, keys = Current.keys };
+        }
+
+        /// <summary>Remet toutes les touches de départ.</summary>
+        public static void ResetKeys()
+        {
+            Current.keys.Clear();
+            ApplyKeys();
+        }
+
+        /// <summary>Pose les touches du joueur sur les actions du projet (étape 62).</summary>
+        public static void ApplyKeys()
+        {
+            KeyBindings.Apply(Current, InputSystem.actions);
         }
 
         /// <summary>Écrit les préférences. Retourne false en cas d'échec (message dans la Console) : le jeu continue.</summary>

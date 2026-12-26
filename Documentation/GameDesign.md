@@ -2476,3 +2476,13 @@ Comme dans XCOM : pendant un tir important, la vue passe derrière l'épaule du 
 - Cases accessibles, éventails, barres de vie et bandeaux sont cachés pendant le plan ; la barre de vie de la cible reste, avec les dégâts.
 - Si un mur, un tronc ou le relief gêne, la caméra essaie l'autre épaule, puis plus haut. Si aucune place ne convient, la vue tactique reste.
 - Les règles du combat ne changent pas.
+
+## Bilan de fin de campagne (étape 111, mis en place le 2026-12-26 ; à valider)
+
+La fenêtre CAMPAGNE GAGNÉE (ou PERDUE) a maintenant un bouton **BILAN COMPLET**, comme l'écran final de XCOM. Trois colonnes :
+
+- **LA CAMPAGNE** : difficulté, durée, missions réussies en tout et par type, mondes visités, recherches, villageois évacués, Ashraks vaincus, mondes repris aux Réplicateurs, ennemis éliminés et les types les plus fréquents.
+- **DISTINCTIONS** : meilleur tireur, soldat le plus aguerri, soldat qui a surmonté sa séquelle, binôme le plus soudé, plus belle série de réussites, mission la plus longue, jour le plus sombre.
+- **MÉMORIAL** : les morts, le plus haut grade d'abord, avec leur dernière mission, puis les soldats encore aux mains de l'ennemi. Au-delà de 13 noms, seul leur nombre est donné.
+
+Au-delà de 6 morts, la fenêtre de fin n'écrit plus tous les noms : la liste débordait.

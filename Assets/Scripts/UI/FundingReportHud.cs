@@ -45,6 +45,8 @@ namespace DoorToHeaven.UI
         [Tooltip("Boutons des choix d'une décision (étape 65), cachés pour les autres nouvelles.")]
         [SerializeField] private Button[] optionButtons = System.Array.Empty<Button>();
 
+        private CampaignEpilogueHud epilogue;
+
         private UnityEngine.Events.UnityAction[] optionActions = System.Array.Empty<UnityEngine.Events.UnityAction>();
 
         /// <summary>Étape 65 : boutons des choix d'une décision.</summary>
@@ -153,8 +155,18 @@ namespace DoorToHeaven.UI
                 return;
             }
             RefreshOptions(state);
+            // La campagne est finie : le bilan complet s'ouvre d'ici (étape 111).
+            if (epilogue == null && state.IsCampaignOver && !HasNews(state) && panel != null && continueButton != null)
+            {
+                epilogue = CampaignEpilogueHud.Create(settings, panel, continueButton);
+            }
             panel?.SetActive(true);
             panel?.transform.SetAsLastSibling(); // par-dessus les autres panneaux
+        }
+
+        private static bool HasNews(CampaignState state)
+        {
+            return (state.pendingReports != null && state.pendingReports.Count > 0) || (state.storyNews != null && state.storyNews.Count > 0);
         }
 
         /// <summary>Décision à prendre (étape 65) : un bouton par choix à la place de CONTINUER ; un choix trop cher est grisé.</summary>

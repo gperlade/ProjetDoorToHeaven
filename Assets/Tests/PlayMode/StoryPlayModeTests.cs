@@ -107,6 +107,18 @@ namespace DoorToHeaven.Tests
             StringAssert.Contains("Montu est mort", TextOf("FundingReportBody"));
             StringAssert.Contains("Missions réussies : 1", TextOf("FundingReportBody"));
             Assert.IsNull(GameObject.Find("StoryBanner"), "plus d'objectif à afficher");
+
+            // Bilan complet (étape 111) : il s'ouvre par-dessus la fenêtre de fin, puis y revient.
+            var epilogue = Object.FindAnyObjectByType<CampaignEpilogueHud>();
+            epilogue.OpenButton.onClick.Invoke();
+            Assert.IsTrue(epilogue.IsOpen);
+            StringAssert.Contains("Missions : 1 réussie sur 1 (100 %)", TextOf("CampaignEpilogueText_1"));
+            StringAssert.Contains("Montu : 1", TextOf("CampaignEpilogueText_1"));
+            StringAssert.Contains("Meilleur tireur", TextOf("CampaignEpilogueText_2"));
+            StringAssert.Contains("Aucun mort au combat", TextOf("CampaignEpilogueText_3"));
+            GameObject.Find("CampaignEpilogueCloseButton").GetComponent<Button>().onClick.Invoke();
+            Assert.IsFalse(epilogue.IsOpen);
+            Assert.AreEqual("CAMPAGNE GAGNÉE", TextOf("FundingReportTitle"));
             ContinueNews();
             yield return WaitUntil(() => SceneManager.GetActiveScene().name == "MainMenu", "retour au menu principal");
             Assert.IsFalse(CampaignSession.HasCampaign);

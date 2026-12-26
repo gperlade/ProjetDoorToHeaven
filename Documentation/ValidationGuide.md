@@ -91,6 +91,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **106** M.A.L.P. armé | Recipe_Malp.asset : Cost, Naquadah, Trinium, Days, Required Research | 0 ; 0 ; 0 ; 1 ; liste vide | il se construit en un jour dès qu'un atelier fonctionne |
 | **107** Percées et inspirations | Breakthrough Chance ; Inspiration Chance | 100 ; 0 | à la fin de la 2e recherche du laboratoire, une fenêtre PERCÉE SCIENTIFIQUE s'ouvre ; le projet est en haut de la liste |
 | **108** Spécialiste envoyé par le gouvernement | Staff Report Confidence | 0 | au bilan du mois suivant, fenêtre UN SPÉCIALISTE EN RENFORT |
+| **111** Bilan de campagne | finir une campagne (ou charger une partie gagnée ou perdue), BILAN COMPLET | trois colonnes : chiffres, distinctions, mémorial ; RETOUR ou Échap y met fin |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 

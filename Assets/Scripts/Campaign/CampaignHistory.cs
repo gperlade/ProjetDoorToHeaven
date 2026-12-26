@@ -22,6 +22,8 @@ namespace DoorToHeaven.Campaign
         public List<int> deadIds = new List<int>();
         /// <summary>Soldats emmenés par l'ennemi (étape 63).</summary>
         public List<int> capturedIds = new List<int>();
+        /// <summary>Villageois sauvés (évacuation, étape 105), pour le bilan de fin de campagne.</summary>
+        public int villagersSaved;
     }
 
     /// <summary>
@@ -45,6 +47,7 @@ namespace DoorToHeaven.Campaign
                 victory = report.victory,
                 endReason = report.endReason,
                 turns = report.turns,
+                villagersSaved = report.villagersSaved,
                 soldierIds = new List<int>(report.sentSoldierIds),
                 deadIds = new List<int>(report.deadSoldierIds),
                 capturedIds = new List<int>(report.capturedSoldierIds)

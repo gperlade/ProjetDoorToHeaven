@@ -755,7 +755,7 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>« jaffa » → « Guerrier jaffa », d'après les fiches des groupes d'ennemis. Personnage unique : sa clé (« Montu »).</summary>
-        private string GetEnemyName(string key)
+        public string GetEnemyName(string key)
         {
             if (enemyForces != null)
             {

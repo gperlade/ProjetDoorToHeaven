@@ -1486,6 +1486,12 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `GameOptions.actionCamera` ; les tests la coupent (`MissionPlayModeTestBase`).
 - **Tests** : `ActionCameraTests` (EditMode), `ActionCameraPlayModeTests` (PlayMode).
 
+### Étape 111 : bilan de fin de campagne
+
+- **`Campaign/CampaignEpilogue`** : logique pure, trois textes relus dans `missionLog`, les dossiers des soldats, les binômes et `defeatedEnemies`. Rien de nouveau n'est sauvegardé, sauf `MissionLogEntry.villagersSaved`.
+- **`UI/CampaignEpilogueHud`** : fenêtre et bouton créés par `FundingReportHud` la première fois qu'une campagne terminée est montrée.
+- **Tests** : `EpilogueTests` (EditMode), fin de `StoryPlayModeTests` (PlayMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

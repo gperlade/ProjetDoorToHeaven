@@ -232,14 +232,15 @@ namespace DoorToHeaven.Campaign
                 + $"tombée aux mains des Jaffas. Il n'y a plus personne pour répondre aux appels de la base.\n\n{FormatStatistics(state)}";
         }
 
-        /// <summary>Bilan de la campagne : durée, missions, ennemis éliminés, morts au combat.</summary>
+        /// <summary>Noms écrits dans la fenêtre de fin ; au-delà, seulement leur nombre (le mémorial est dans BILAN COMPLET, étape 111).</summary>
+        private const int MaxFallenNames = 6;
+
+        /// <summary>Résumé de la campagne : durée, missions, ennemis éliminés, morts au combat.</summary>
         public static string FormatStatistics(CampaignState state)
         {
-            int kills = 0;
             var fallen = new List<string>();
             foreach (SoldierRecord soldier in state.soldiers)
             {
-                kills += Math.Max(0, soldier.kills);
                 if (!soldier.IsAlive)
                 {
                     fallen.Add(soldier.name);
@@ -248,9 +249,10 @@ namespace DoorToHeaven.Campaign
             var builder = new StringBuilder();
             builder.Append($"Durée de la campagne : {state.day} jour{(state.day > 1 ? "s" : string.Empty)}");
             builder.Append($"\nMissions réussies : {state.missionsWon} — échouées : {state.missionsLost}");
-            builder.Append($"\nEnnemis éliminés : {kills}");
+            builder.Append($"\nEnnemis éliminés : {CampaignEpilogue.CountKills(state)}");
             builder.Append($"\nSoldats en vie : {state.LivingSoldierCount}");
             builder.Append(fallen.Count == 0 ? "\nAucun mort au combat"
+                : fallen.Count > MaxFallenNames ? $"\nMorts au combat : {fallen.Count}"
                 : $"\nMorts au combat ({fallen.Count}) : {string.Join(", ", fallen)}");
             return builder.ToString();
         }

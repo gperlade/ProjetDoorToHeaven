@@ -289,3 +289,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Pistes, étape 74 : une mission réussie peut donner un indice, qui ouvre une suite de 2 ou 3 adresses et une grosse récompense ; six pistes, un fichier chacune ; 667 tests automatiques et 76 tests en mode Play |
 | 2026-12-26 | Chacun son poste, étape 75 : les Scientifiques et les Archéologues disponibles accélèrent les super-ordinateurs, les Jaffas l'entraînement (+10 % chacun) ; 669 tests automatiques et 76 tests en mode Play |
 | 2026-12-26 | Sauvetages et sabotages, étape 76 : 3 tours de plus, l'ennemi ne vise un prisonnier libéré que faute d'autre cible, le générateur saute aussi avec deux grenades ; 670 tests automatiques et 77 tests en mode Play |
+| 2026-12-26 | Fin de la session autonome (étapes 47 à 76) : jeu construit en .exe et vérifié (0 erreur) ; `ValidationGuide.md` liste ce qui est à essayer et à trancher |

@@ -1,0 +1,92 @@
+# Guide de validation : étapes 47 à 76
+
+Ces 30 étapes ont été faites pendant la session autonome des 25 et 26 décembre 2026. Ce guide sert à les essayer dans l'ordre le plus rapide et à noter ce qui est à changer. Les règles complètes sont dans [GameDesign.md](GameDesign.md).
+
+Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numéros à revoir.
+
+## Avant de commencer
+
+- **Pour jouer une vraie partie** : ouvrir `Assets/Scenes/MainMenu/MainMenu.unity`, puis Lecture. Une partie lancée depuis la scène `Base` n'est pas sauvegardée.
+- **Pour jouer une seule mission sans campagne** : ouvrir `Assets/Scenes/CombatTest/CombatTest.unity`, sélectionner l'objet qui porte le composant `MissionMapBuilder`, choisir « Off Campaign Mission » dans l'Inspector, puis Lecture.
+- **Pour faire arriver un événement plus tôt** : sélectionner `Assets/Data/Campaign/CampaignSettings.asset` et changer la valeur indiquée ci-dessous. Il faut ensuite commencer une **nouvelle** campagne.
+- **Après l'essai, remettre la valeur d'origine.** Elles sont toutes dans le tableau en bas de page.
+
+## 1. Une campagne normale, sans rien régler (environ une heure)
+
+- [ ] **52** Choix de la difficulté : Recrue, Vétéran, Commandant ou Légende.
+- [ ] **48** Histoire : nouvelle d'ouverture, chapitre 1 à l'adresse G6S-204, jauge d'invasion en haut de l'écran.
+- [ ] **60** Conseils : une carte explique chaque nouveauté la première fois. On les relit dans OPTIONS > AIDE.
+- [ ] **51** Sonde : bouton dans la fenêtre de la porte, 20 000 $, annonce les ennemis de la mission.
+- [ ] **53** Composition de la porte au départ. Un clic ou Espace la passe.
+- [ ] **54** Sons : armes, pas, porte, interface. **À écouter vraiment** : les niveaux ont été mesurés, jamais écoutés.
+- [ ] **71** Caches ennemies : deux coffres, orange (naquadah) et bleu (trinium), à prendre avant leur évacuation.
+- [ ] **66** Moral : un personnage qui voit tomber un des siens peut être « secoué ».
+- [ ] **55** Sauvegarde en plein combat : F5 puis F9 pendant votre tour.
+- [ ] **59** Expéditions, à partir du jour 6 : deux soldats partent quelques jours.
+- [ ] **65** Décisions du commandant : la première entre les jours 8 et 12.
+- [ ] **47** Atelier : construire la salle, puis fabriquer un objet.
+- [ ] **75** Chacun son poste : la fiche du super-ordinateur montre le bonus de vos Scientifiques et Archéologues.
+- [ ] **61** Surnoms, mémorial et historique : fenêtre PERSONNEL, onglet HISTORIQUE.
+- [ ] **62** Touches modifiables : OPTIONS > COMMANDES, clic sur une touche.
+
+## 2. Missions à lancer directement (scène CombatTest)
+
+| Étape | « Off Campaign Mission » | À regarder |
+|---|---|---|
+| **49** | Défense | le générateur du village, les vagues d'ennemis, la réparation, le bouclier qui se lève |
+| **56**, **72** | Défense de la base | les chevrons qui annoncent une vague, les quatre gardes, l'iris à fermer depuis la console (touche 0) |
+| **76** | Sabotage | deux grenades détruisent le générateur ; le panneau de la grenade l'annonce |
+| **76** | Sauvetage | une fois libéré, le prisonnier n'est visé que s'il est seul en vue |
+| **69** | Sabotage ou Sauvetage | les conteneurs de naquadah (bouclier orange) qui sautent à la grenade |
+| **73** | Élimination, plusieurs fois jusqu'à tomber sur une forêt | les feuillages s'effacent devant vos soldats ; Alt gauche les garde affichés |
+
+## 3. Événements à faire venir plus vite
+
+| Étape | Réglage de `CampaignSettings` | Valeur d'essai | Ce qui doit arriver |
+|---|---|---|---|
+| **49** Appel à l'aide | First Distress Days | 1 et 1 | un village allié demande une défense |
+| **56** Attaque de la base | First Base Attack Day / Base Attack Days | 1 / 1 et 1 | une alerte, puis le bouton DÉFENDRE LA BASE |
+| **58** Comptoir | Trade Opening Day | 0 | bouton COMPTOIR : ventes et offres du mois |
+| **63** Soldat capturé | Captive Trace Days | 1 et 1 | laisser un soldat à terre et repartir ; sa trace arrive le lendemain |
+| **64** Binômes | Bond Levels, points du premier niveau | 1 | deux soldats partis ensemble forment un binôme |
+| **65** Décisions | Decision First Day / Decision Delay Days | 0 et 1 / 1 et 1 | une situation presque chaque jour |
+| **67** Opération ennemie | Operation First Day | 1 et 1 | une opération annoncée, à empêcher par un sabotage |
+| **74** Pistes | Trail Chance / Trail Days | 100 / 0 et 0 | gagner sur G3X-219 (ni l'histoire, ni TEST) donne un indice |
+
+**68** Planeur de la mort : dans `Assets/Data/Enemies/EnemyForces.asset`, rubrique « Glider », mettre « Chance » à 100 et « Min Level » à 1. Une bande rouge apparaît un tour avant le tir.
+
+**50**, **57** et **70** sont des réglages d'équilibre : ils se jugent sur la campagne entière.
+
+## 4. Décisions que j'ai prises et que vous devez trancher
+
+1. **Difficulté générale.** Le robot de test gagne environ 6 missions sur 10 mais presque aucune campagne. Il joue moins bien qu'un humain. Faut-il adoucir la deuxième moitié de la campagne ?
+2. **Perdre la base fait perdre la campagne** (étape 56). Réglage : « Base Loss Ends Campaign ».
+3. **Un soldat laissé à terre est capturé, pas tué** (étape 63). Réglage : « Captivity ».
+4. **Moral sans perte de contrôle** (étape 66). XCOM peut faire paniquer un soldat ; ici il perd seulement un point d'action et de la visée.
+5. **Le planeur ne peut pas être abattu** (étape 68).
+6. **On ne peut pas tirer directement sur un conteneur explosif** (étape 69). Il faut une grenade ou un tir raté.
+7. **Aucune affectation à la main** des soldats aux salles (étape 75).
+8. **L'histoire** : le Goa'uld Montu, les sept chapitres, les six pistes et les quatorze décisions sont inventés. Tous les textes se modifient dans `Assets/Data`.
+
+## Valeurs d'origine
+
+| Réglage | Valeur |
+|---|---|
+| First Distress Days | 14 et 20 |
+| First Base Attack Day | 60 |
+| Base Attack Days | 5 et 9 |
+| Trade Opening Day | 20 |
+| Captive Trace Days | 5 et 10 |
+| Bond Levels, premier niveau | 4 points |
+| Decision First Day | 8 et 12 |
+| Decision Delay Days | 12 et 20 |
+| Operation First Day | 26 et 32 |
+| Trail Chance | 40 |
+| Trail Days | 8 et 12 |
+| Glider : Chance, Min Level | 30 et 3 |
+
+## Si quelque chose ne va pas
+
+- **Un événement n'arrive pas** : la campagne avait commencé avant le changement du réglage. Commencer une nouvelle campagne.
+- **« Aucune partie chargée » dans la console** : le jeu a été lancé depuis la scène `Base`. Le lancer depuis `MainMenu`.
+- **Revenir à une étape précédente** : chaque étape est un commit. Donnez son numéro et elle pourra être annulée sans toucher au reste, quand c'est possible.

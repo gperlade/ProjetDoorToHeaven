@@ -2527,3 +2527,14 @@ Chaque fait d'armes ne compte **qu'une fois par mission** : il faut varier les a
 Les points se dépensent dans la **fiche d'un soldat**, bouton **APPRENDRE** : il acquiert tout de suite une compétence laissée de côté à une promotion déjà faite (case verte), du tronc commun ou de sa spécialisation. Prix : 6 points au premier grade, 2 de plus à chaque grade suivant (14 au dernier). Il faut un **centre d'entraînement** en service. L'autre spécialisation reste fermée.
 
 La liste À FAIRE le rappelle quand l'équipe peut s'offrir n'importe quelle compétence. Bouton de test provisoire : « +5 TACTIQUE (TEST) » dans la fiche.
+
+## Le sarcophage goa'uld (étape 115, mis en place le 2026-12-26 ; à valider)
+
+Un butin unique, propre à Stargate. Une mission gagnée peut le rapporter : **60 %** après l'abordage d'un ha'tak, **25 %** après avoir vaincu un seigneur goa'uld (zone sécurisée). Il est installé à l'infirmerie, et une nouvelle l'annonce.
+
+- **Bouton SARCOPHAGE** dans la fiche d'un blessé : il est guéri et reposé tout de suite. La machine se recharge ensuite pendant **10 jours**.
+- **Dépendance** : le premier passage est sans danger. Ensuite, le même soldat risque une séquelle, la **Dépendance au sarcophage** (précision −10) : 40 % au deuxième passage, 80 % au troisième. Même un soldat endurci peut la subir. Le risque est écrit sur le bouton.
+- **La cure** : la soigner à l'infirmerie, comme une autre séquelle, remet le compteur à zéro.
+- Il ne ramène pas les morts : la mort reste définitive.
+
+La liste À FAIRE le signale quand il est prêt et qu'un soldat blessé pour plus de 3 jours peut l'utiliser sans risque. Réglages : « Sarcophage goa'uld » dans les réglages de campagne.

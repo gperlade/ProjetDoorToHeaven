@@ -58,7 +58,9 @@ namespace DoorToHeaven.Campaign
         Breakthrough = 26,
         Inspiration = 27,
         /// <summary>Le gouvernement envoie un spécialiste civil (étape 108).</summary>
-        Specialist = 28
+        Specialist = 28,
+        /// <summary>Un sarcophage goa'uld est installé à l'infirmerie (étape 115).</summary>
+        Sarcophagus = 29
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -86,6 +88,8 @@ namespace DoorToHeaven.Campaign
     {
         /// <summary>Spécialistes civils (étape 108 ; null : aucun).</summary>
         public StaffRules Staff { get; set; }
+        /// <summary>Sarcophage goa'uld (étape 115), pour le texte de sa découverte.</summary>
+        public SarcophagusRules Sarcophagus { get; set; }
 
         public StoryRules(IReadOnlyList<StoryChapterData> chapters, int daysPerSegment, int segmentCount, int countdownDays,
             int sabotageReduction, string epilogue = "", DistressRules distress = null, SupportRules support = null,

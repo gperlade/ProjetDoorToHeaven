@@ -13,13 +13,17 @@ namespace DoorToHeaven.Units
         /// <summary>Nerfs à vif : plus facilement secoué.</summary>
         FrayedNerves = 3,
         /// <summary>Peur du noir : vise moins bien la nuit.</summary>
-        NightTerrors = 4
+        NightTerrors = 4,
+        /// <summary>Dépendance au sarcophage goa'uld (étape 115) : jamais tirée au hasard après une mission.</summary>
+        Addiction = 5
     }
 
     /// <summary>Effets et noms des séquelles, au même endroit pour la base et le combat.</summary>
     public static class TraumaEffects
     {
+        /// <summary>Séquelles qu'une mission peut laisser (la dépendance n'en est pas une).</summary>
         public const int Count = 4;
+        public const int AddictionAim = 10;
         public const int MovePenalty = 1;
         public const int LongRangeAim = 10;
         /// <summary>« De loin » : au-delà de ce nombre de cases.</summary>
@@ -37,6 +41,7 @@ namespace DoorToHeaven.Units
                 case SoldierTrauma.ShakyHands: return "Main qui tremble";
                 case SoldierTrauma.FrayedNerves: return "Nerfs à vif";
                 case SoldierTrauma.NightTerrors: return "Peur du noir";
+                case SoldierTrauma.Addiction: return "Dépendance au sarcophage";
                 default: return string.Empty;
             }
         }
@@ -50,6 +55,7 @@ namespace DoorToHeaven.Units
                 case SoldierTrauma.ShakyHands: return $"précision −{LongRangeAim} au-delà de {LongRange} cases";
                 case SoldierTrauma.FrayedNerves: return $"{ShakenBonus} % de chances en plus d'être secoué";
                 case SoldierTrauma.NightTerrors: return $"précision −{NightAim} la nuit";
+                case SoldierTrauma.Addiction: return $"précision −{AddictionAim}";
                 default: return string.Empty;
             }
         }
@@ -84,7 +90,8 @@ namespace DoorToHeaven.Units
                 return 0;
             }
             int penalty = trauma.Trauma == SoldierTrauma.ShakyHands && distance > TraumaEffects.LongRange ? TraumaEffects.LongRangeAim
-                : trauma.Trauma == SoldierTrauma.NightTerrors && trauma.isNight ? TraumaEffects.NightAim : 0;
+                : trauma.Trauma == SoldierTrauma.NightTerrors && trauma.isNight ? TraumaEffects.NightAim
+                : trauma.Trauma == SoldierTrauma.Addiction ? TraumaEffects.AddictionAim : 0;
             label = penalty > 0 ? TraumaEffects.GetLabel(trauma.Trauma) : string.Empty;
             return penalty;
         }

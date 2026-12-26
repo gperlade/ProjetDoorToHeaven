@@ -19,6 +19,8 @@ namespace DoorToHeaven.Campaign
         public TraumaRules Trauma { get; }
         /// <summary>Spécialistes civils (étape 108 ; null : aucun effet).</summary>
         public StaffRules Staff { get; set; }
+        /// <summary>Sarcophage goa'uld (étape 115 ; null : aucun dans cette partie).</summary>
+        public SarcophagusRules Sarcophagus { get; set; }
 
         public MedicalRules(int hoursPerMissingHealth, int noBedSlowdown, Func<RoomType, RoomData> findRoom, FatigueRules fatigue = null,
             TraumaRules trauma = null)

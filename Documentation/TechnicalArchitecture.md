@@ -1518,6 +1518,14 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **Sauvegarde** : `CampaignState.tacticsPoints`, `MissionSnapshot.feats`, `MissionReport.feats`.
 - **Tests** : `TacticsTests` (EditMode), `TacticsPlayModeTests` (PlayMode).
 
+### Étape 115 : sarcophage
+
+- **`Campaign/CampaignSarcophagus`** : logique pure (découverte, conditions, usage, risque, textes). État : `CampaignState.sarcophagus`, `SoldierRecord.sarcophagusUses`. Règles : `SarcophagusRules`, dans `MedicalRules`.
+- **`SoldierTrauma.Addiction`** (5) : séquelle à part, jamais tirée après une mission (`TraumaEffects.Count` reste à 4).
+- **`UI/SoldierSheetHud.Sarcophagus`** : bouton de la fiche.
+- **Nouvelle** `StoryNewsType.Sarcophagus` (29).
+- **Tests** : `SarcophagusTests` (EditMode), `SarcophagusPlayModeTests` (PlayMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -96,6 +96,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **111** Bilan de campagne | finir une campagne (ou charger une partie gagnée ou perdue), BILAN COMPLET | trois colonnes : chiffres, distinctions, mémorial ; RETOUR ou Échap y met fin |
 | **113** Options avancées | menu principal, NOUVELLE CAMPAGNE, OPTIONS AVANCÉES : en cocher une ou deux, puis COMMENCER | le bouton affiche leur nombre ; la liste des sauvegardes et le menu pause aussi ; avec Soldats inégaux, la fiche d'un soldat donne sa ligne « De nature » |
 | **114** Points de tactique | base, PERSONNEL, FICHE d'un soldat promu, « +5 TACTIQUE (TEST) » deux fois, cliquer une case verte | bouton APPRENDRE ; la case devient dorée et les points baissent ; sans centre d'entraînement, le bouton est grisé et dit pourquoi |
+| **115** Sarcophage goa'uld | aborder un ha'tak, ou vaincre un seigneur goa'uld et sécuriser la zone (pour le voir vite : `Sarcophagus Lord Chance` à 100) ; puis PERSONNEL, FICHE d'un blessé | nouvelle « LE SARCOPHAGE » ; bouton doré : le soldat est disponible aussitôt, puis la machine se recharge 10 jours |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 
@@ -149,6 +150,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | Breakthrough Chance ; Inspiration Chance | 35 ; 40 |
 | Staff Report Confidence | 70 |
 | Infiltrator Chance | 65 |
+| Sarcophagus Lord Chance ; Ship Chance ; Recharge Days ; Addiction Chance | 25 ; 60 ; 10 ; 40 |
 
 ## Si quelque chose ne va pas
 

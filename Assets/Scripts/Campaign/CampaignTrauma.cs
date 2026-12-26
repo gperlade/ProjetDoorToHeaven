@@ -126,6 +126,7 @@ namespace DoorToHeaven.Campaign
             if (soldier.treating)
             {
                 soldier.treating = false;
+                soldier.sarcophagusUses = 0; // étape 115 : une vraie cure
                 soldier.trauma = SoldierTrauma.None;
                 soldier.hardened = true;
             }

@@ -141,6 +141,15 @@ namespace DoorToHeaven.Campaign
         [SerializeField, Min(0)] private int traumaTreatmentCost = 10000;
         [SerializeField, Range(1, 30)] private int traumaTreatmentDays = 6;
 
+        [Header("Sarcophage goa'uld (étape 115) : un blessé guéri tout de suite, au risque de devenir dépendant")]
+        [Tooltip("Chances sur 100 d'en trouver un en battant un seigneur goa'uld, puis en abordant un vaisseau (0 et 0 : jamais).")]
+        [SerializeField, Range(0, 100)] private int sarcophagusLordChance = 25;
+        [SerializeField, Range(0, 100)] private int sarcophagusShipChance = 60;
+        [Tooltip("Jours de recharge après chaque usage.")]
+        [SerializeField, Range(1, 60)] private int sarcophagusRechargeDays = 10;
+        [Tooltip("Chances sur 100 de dépendance ajoutées par chaque usage déjà fait sur le même soldat.")]
+        [SerializeField, Range(0, 100)] private int sarcophagusAddictionChance = 40;
+
         [Header("Progression (étape 34)")]
         [Tooltip("Expérience, seuils et noms des grades. Les améliorations et les compétences de chaque grade sont dans la fiche de chaque classe.")]
         [SerializeField] private ProgressionSettings progression;
@@ -912,7 +921,7 @@ namespace DoorToHeaven.Campaign
                     CreateExpeditionRules(), CreateCaptivityRules(), CreateBondRules(), CreateDecisionRules(),
                     CreateOperationRules(), CreateTrailRules(), CreateInterrogationRules(), GetAllianceRules(), CreateShipRules(), CreateReplicatorRules(),
                     new RespiteRules(respiteLossPercent, respiteLevelsPerDisaster, difficulty.respiteLevels, respiteDays), CreateAshrakRules(), CreateAncientRules(), directives)
-                    { Vehicle = CreateVehicleRules(), Staff = StaffRules };
+                    { Vehicle = CreateVehicleRules(), Staff = StaffRules, Sarcophagus = MedicalRules.Sarcophagus };
             }
         }
 
@@ -1062,7 +1071,15 @@ namespace DoorToHeaven.Campaign
             {
                 DownedChance = traumaDownedChance, WoundedChance = traumaWoundedChance, ExhaustedChance = traumaExhaustedChance,
                 CaptiveChance = traumaCaptiveChance, TreatmentCost = traumaTreatmentCost, TreatmentDays = traumaTreatmentDays
-            }) { Staff = StaffRules };
+            })
+        {
+            Staff = StaffRules,
+            Sarcophagus = new SarcophagusRules
+            {
+                LordChance = sarcophagusLordChance, ShipChance = sarcophagusShipChance, RechargeDays = sarcophagusRechargeDays,
+                AddictionChance = sarcophagusAddictionChance
+            }
+        };
 
         private ArmoryRules armoryRules;
 

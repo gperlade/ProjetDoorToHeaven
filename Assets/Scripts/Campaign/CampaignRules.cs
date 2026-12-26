@@ -149,6 +149,7 @@ namespace DoorToHeaven.Campaign
             CampaignAlliances.Progress(state, hours, story); // étape 83
             CampaignRespite.Progress(state, hours); // étape 88
             CampaignVehicles.Progress(state, hours); // étape 106
+            CampaignSarcophagus.Progress(state, hours); // étape 115
             CampaignSupport.Progress(state, hours, story); // étape 50
             CampaignBaseAttack.Progress(state, hours, story); // étape 56
             CampaignProbe.Progress(state, hours); // étape 51
@@ -291,6 +292,7 @@ namespace DoorToHeaven.Campaign
             CampaignAshrak.ApplyMission(state, report, story); // étape 89 : vaincu, ou toujours là
             CampaignAncients.ApplyMission(state, report, story); // étape 91 : les pouvoirs grandissent
             CampaignTactics.ApplyMission(state, report); // étape 114 : faits d'armes
+            CampaignSarcophagus.ApplyMission(state, report, medical?.Sarcophagus); // étape 115, après les vaisseaux
             CampaignInterrogation.ApplyMission(state, report, story, technology); // étape 80 : les ennemis capturés vont en cellule
             CampaignBaseAttack.ApplyMission(state, report, story); // étape 56 : la base est sauvée ou perdue
             CampaignRespite.ApplyMission(state, report, story); // étape 88 : un désastre rassure l'ennemi

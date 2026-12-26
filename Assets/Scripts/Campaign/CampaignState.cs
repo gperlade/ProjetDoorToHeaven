@@ -76,6 +76,8 @@ namespace DoorToHeaven.Campaign
         public Units.SoldierTrauma trauma;
         public bool treating;
         public bool hardened;
+        /// <summary>Passages dans le sarcophage goa'uld (étape 115) depuis sa dernière cure.</summary>
+        public int sarcophagusUses;
         /// <summary>Qualités et défauts (étape 113, option Soldats inégaux).</summary>
         public SoldierTalent talent;
 
@@ -346,6 +348,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Spécialistes civils (étape 108).</summary>
         public StaffState staff = new StaffState();
 
+        /// <summary>Sarcophage goa'uld de l'infirmerie (étape 115).</summary>
+        public SarcophagusState sarcophagus = new SarcophagusState();
+
         /// <summary>Percée et inspiration en cours (étape 107).</summary>
         public InsightState insights = new InsightState();
 
@@ -421,6 +426,8 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Le planeur a été abattu et son épave récupérée (étape 99) : ses matériaux sont dans naquadah et trinium.</summary>
         public bool gliderWreck;
+        /// <summary>Un sarcophage goa'uld a été rapporté (étape 115).</summary>
+        public bool sarcophagusFound;
 
         /// <summary>Caches ennemies rapportées (étape 71), même après une mission ratée.</summary>
         public int cacheNaquadah;

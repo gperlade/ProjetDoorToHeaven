@@ -153,6 +153,7 @@ namespace DoorToHeaven.UI
             SetText(titleLabel, "FICHE — " + CampaignProgression.FormatRankedName(soldier, rules).ToUpperInvariant());
             SetText(infoLabel, FormatInfo(soldier));
             RefreshTreatment(soldier); // étape 96
+            RefreshSarcophagus(soldier); // étape 115
             if (!RefreshAncients(soldier)) // étape 91
             {
                 BuildTree(soldier, tree, rules);

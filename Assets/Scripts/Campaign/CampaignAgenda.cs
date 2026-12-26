@@ -133,6 +133,10 @@ namespace DoorToHeaven.Campaign
                 result.Add(new AgendaItem(AgendaTarget.Personnel, ready == 0 ? "Aucun soldat prêt : recruter"
                     : ready == 1 ? "1 seul soldat prêt : recruter" : $"{ready} soldats prêts : recruter"));
             }
+            if (CountSarcophagusPatients(state, settings.MedicalRules) is int patients && patients > 0)
+            {
+                result.Add(new AgendaItem(AgendaTarget.Personnel, patients == 1 ? "Sarcophage prêt : 1 blessé" : $"Sarcophage prêt : {patients} blessés")); // étape 115
+            }
             if (traumas > 0)
             {
                 result.Add(new AgendaItem(AgendaTarget.Personnel, traumas == 1 ? "1 séquelle à soigner" : $"{traumas} séquelles à soigner"));
@@ -141,6 +145,19 @@ namespace DoorToHeaven.Campaign
             {
                 result.Add(new AgendaItem(AgendaTarget.Personnel, carriers == 1 ? "1 porteur du gène à éveiller" : $"{carriers} porteurs du gène à éveiller"));
             }
+        }
+
+        /// <summary>Blessés pour plusieurs jours que le sarcophage peut guérir sans risque.</summary>
+        private static int CountSarcophagusPatients(CampaignState state, MedicalRules medical)
+        {
+            int count = 0;
+            int beds = CampaignMedical.GetBeds(state, medical);
+            foreach (SoldierRecord soldier in state.soldiers)
+            {
+                count += CampaignSarcophagus.Check(state, soldier, medical) == SarcophagusCheck.Ok && CampaignSarcophagus.GetRisk(soldier, medical.Sarcophagus) == 0
+                    && CampaignMedical.GetRemainingHours(soldier, CampaignMedical.HasBed(state, soldier, beds), medical) > UrgentHours ? 1 : 0;
+            }
+            return count;
         }
 
         /// <summary>Vrai si un candidat peut être engagé tout de suite : un lit libre et de quoi le payer.</summary>

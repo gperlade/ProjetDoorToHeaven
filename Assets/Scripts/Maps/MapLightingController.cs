@@ -76,6 +76,37 @@ namespace DoorToHeaven.Maps
         }
 
         /// <summary>
+        /// Météo de la mission (étape 93), par-dessus l'éclairage déjà appliqué : brume plus épaisse et de la couleur du sable ou de la neige,
+        /// soleil voilé. Sans effet pour une condition qui n'est pas une météo.
+        /// </summary>
+        public void ApplyWeather(MissionCondition condition)
+        {
+            if (!MissionConditionRules.IsWeather(condition))
+            {
+                return;
+            }
+            Color veil = condition == MissionCondition.Sandstorm ? new Color(0.72f, 0.55f, 0.34f)
+                : condition == MissionCondition.Blizzard ? new Color(0.80f, 0.85f, 0.90f)
+                : condition == MissionCondition.Fog ? new Color(0.70f, 0.74f, 0.76f) : new Color(0.42f, 0.48f, 0.54f);
+            // La nuit, le voile garde la même teinte mais reste sombre.
+            float light = Mathf.Clamp(RenderSettings.fogColor.maxColorComponent * 1.15f, 0.12f, 1f);
+            RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, veil * light, 0.75f);
+            float density = condition == MissionCondition.Rain ? 0.6f : condition == MissionCondition.Blizzard ? 0.9f : 1.1f;
+            RenderSettings.fogDensity = Mathf.Max(RenderSettings.fogDensity, maxMistyFogDensity * density);
+            if (sun != null)
+            {
+                sun.intensity *= condition == MissionCondition.Rain ? 0.6f : 0.7f;
+                sun.shadowStrength *= 0.5f;
+            }
+            if (skyInstance != null)
+            {
+                SetColor("_SkyTint", RenderSettings.fogColor);
+                SetColor("_GroundColor", RenderSettings.fogColor);
+                SetFloat("_AtmosphereThickness", 0.6f);
+            }
+        }
+
+        /// <summary>
         /// Direction du soleil autour de la verticale : celle de la scène d'origine le jour et la nuit, soleil bas d'un côté
         /// de la carte à l'aube et de l'autre au crépuscule.
         /// </summary>

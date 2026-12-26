@@ -1339,6 +1339,15 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`UI/SquadPreparationHud.Quick`** : partie de la fenêtre qui crée les deux boutons au lancement (copies d'ANNULER). Aucune scène à reconstruire.
 - **Tests** : `SquadSetupTests` (EditMode), `SquadSetupPlayModeTests` (mode Play).
 
+### Étape 93 : météo et conditions de mission
+
+- **`Maps/MissionConditionRules`** (logique pure) : `Draw` (tirage d'après la graine), `IsPossible`, effets (`GetVisionFactor`, `GetNoticeFactor`, `GetMovementBonus`, `GetThrowBonus`, `GetShotPenalty`, `CutsTransmissions`, `GetCacheFactor`), `Apply` (garnison et caisses en plus, avant la génération de la carte ; la sonde fait le même calcul), textes. `MissionCondition` est sauvegardé : ne jamais changer ses nombres.
+- **`MissionPlan.condition`**, tirée par `MissionPlanner.CreateCampaignPlan` ; `MissionReport.condition` et `conditionMoney` pour la prime.
+- **`Maps/MissionConditions`** : la condition de la scène en cours, posée par `MissionMapBuilder` avant les personnages. `UnitMovement`, `GrenadeRules` et `ShotPrediction` la lisent.
+- **`Maps/WeatherView`** : particules et bruit de pluie créés par le code ; `MapLightingController.ApplyWeather` : brume et lumière.
+- **Essai hors campagne** : `Off Campaign Condition` de `MissionMapBuilder` (ignorée si elle est impossible sur la carte).
+- **Tests** : `MissionConditionTests` (EditMode), `MissionConditionPlayModeTests` (mode Play).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

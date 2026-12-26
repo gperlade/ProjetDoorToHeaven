@@ -170,6 +170,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 90 | Fumigène, leurre holographique et balise de détection : trois objets à lancer, sans bruit | Fait, à valider |
 | 91 | Le gène des Anciens : soldats porteurs, éveil, Onde de force, Bouclier et Guérison des Anciens | Fait, à valider |
 | 92 | Préparer l'équipe en deux clics : compléter ou relever l'équipe, meilleur équipement déjà possédé | Fait, à valider |
+| 93 | Météo et conditions de mission : neuf conditions tirées au départ, annoncées par la sonde | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -323,3 +324,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Étape 90 : fumigène, leurre holographique et balise de détection (FieldDevice, FieldDevices, EnemyTurnController.Decoy). 761 tests EditMode et 108 tests en mode Play réussis |
 | 2026-12-26 | Étape 91 : le gène des Anciens (CampaignAncients, UnitSkills.AncientSlot, UnitEnergyShield.Charge). 769 tests EditMode et 111 tests en mode Play réussis |
 | 2026-12-26 | Étape 92 : préparation rapide de l'équipe (CampaignSquadSetup, ArmoryOffer.Power). 776 tests EditMode et 112 tests en mode Play réussis |
+| 2026-12-26 | Étape 93 : une mission sur deux environ a une condition (pluie, brouillard, tempête de sable, blizzard, faible gravité, éruption solaire, dépôt de munitions, convoi, garnison renforcée), la même pour les deux camps. 788 tests EditMode et 116 tests PlayMode réussis ; robot : 2 campagnes gagnées sur 4, comme avant |

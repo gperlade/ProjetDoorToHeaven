@@ -58,6 +58,9 @@ namespace DoorToHeaven.Campaign
         public bool ashrak;
         public int ashrakTargetId;
 
+        /// <summary>Météo ou situation particulière (étape 93, MissionConditionRules).</summary>
+        public MissionCondition condition;
+
         // Étape 52 : effets de la difficulté de la campagne sur les ennemis (0 : aucun).
         public int enemyAimBonus;
         public int enemyHealthBonus;
@@ -118,6 +121,10 @@ namespace DoorToHeaven.Campaign
             CampaignStory.PreparePlan(state, settings != null ? settings.StoryRules : null, destination, plan);
             CampaignReplicators.PreparePlan(state, destination, plan); // étape 85
             CampaignAlliances.PreparePlan(state, settings != null ? settings.StoryRules : null, plan); // étape 83
+            if (settings != null && state != null && state.missionsWon + state.missionsLost > 0)
+            {
+                plan.condition = MissionConditionRules.Draw(plan, settings.ConditionChance); // étape 93, jamais à la première mission
+            }
             return plan;
         }
 

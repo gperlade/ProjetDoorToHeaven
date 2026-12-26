@@ -451,6 +451,7 @@ namespace DoorToHeaven.Campaign
                 destination = CampaignSession.PendingDestination,
                 missionType = mission.Type,
                 endReason = mission.EndReason,
+                condition = MissionConditions.Current,
                 baseGeneratorLost = mission.Type == MissionType.BaseDefense && mission.IsObjectiveFailed
             };
             report.sentSoldierIds.AddRange(sentIds);

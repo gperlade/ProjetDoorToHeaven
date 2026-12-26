@@ -66,6 +66,8 @@ namespace DoorToHeaven.Maps
         public SiteKind Site = SiteKind.None;
         /// <summary>Nombre d'éléments isolés (murets, caisses, colonnes) semés hors du site.</summary>
         public int IsolatedStructureCount = 4;
+        /// <summary>Tas de caisses et de fûts en plus (étape 93 : dépôt de munitions).</summary>
+        public int DepotClusterCount;
         /// <summary>
         /// Chances de chaque sorte de site (étape 40c), dans l'ordre de MissionMapRules.SiteKinds : village, temple en ruine,
         /// temple goa'uld, camp jaffa, avant-poste terrien. Null ou toutes égales : chances égales.

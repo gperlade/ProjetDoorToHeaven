@@ -520,6 +520,25 @@ namespace DoorToHeaven.Maps
             }
         }
 
+        /// <summary>Dépôt de munitions (étape 93) : des tas de 2 ou 3 caisses et fûts, la moitié près du site, les autres n'importe où.</summary>
+        public void PlaceDepot(int count)
+        {
+            for (int placed = 0, attempt = 0; placed < count && attempt < count * 60; attempt++)
+            {
+                var cell = new Vector2Int(random.Next(2, width - 2), random.Next(2, depth - 2));
+                if (keepClear[cell.x, cell.y] || IsNearSite(cell, 3) || !IsFreeGround(cell) || layout.IsPath(cell.x, cell.y)
+                    || (placed % 2 == 0 && attempt < count * 30 && !IsNearSite(cell, 14)))
+                {
+                    continue;
+                }
+                char symbol = random.Chance(0.5f) ? MapLayout.CrateSymbol : MapLayout.BarrelSymbol;
+                if (TryPlacePropCluster(cell, symbol, random.Next(2, 4), insideSite: false))
+                {
+                    placed++;
+                }
+            }
+        }
+
         private bool TryPlaceIsolatedWall(Vector2Int start, StructureStyle style)
         {
             bool alongX = random.Chance(0.5f);

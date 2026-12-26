@@ -116,6 +116,17 @@ namespace DoorToHeaven.AI
 
         private float visionFactor = 1f;
 
+        private float noticeFactor = 1f;
+
+        /// <summary>Multiplie la distance à laquelle un groupe au repos remarque une escouade dissimulée (étape 93 : 0,7 sous la pluie).</summary>
+        public void SetNoticeFactor(float factor)
+        {
+            noticeFactor = Mathf.Clamp(factor, 0.1f, 1f);
+        }
+
+        /// <summary>Transmissions coupées (étape 93, éruption solaire) : une sentinelle ne peut plus prévenir les autres groupes.</summary>
+        public bool IsRadioSilent { get; set; }
+
         /// <summary>Multiplie la distance de repérage des gardes (étape 40c : 0,7 la nuit). Réglé par la carte au lancement.</summary>
         public void SetVisionFactor(float factor)
         {
@@ -188,7 +199,7 @@ namespace DoorToHeaven.AI
         /// <summary>Distance de repérage d'un groupe au repos : réduite tant que l'escouade est dissimulée (étape 79).</summary>
         private float GetRestingRange(GroupState group, bool concealed)
         {
-            return VisionRangeInCells * (concealed ? ConcealmentRules.GetVisionFactor(behavior, group.Behavior) : 1f);
+            return VisionRangeInCells * (concealed ? ConcealmentRules.GetVisionFactor(behavior, group.Behavior) * noticeFactor : 1f);
         }
 
         /// <summary>
@@ -431,7 +442,7 @@ namespace DoorToHeaven.AI
             }
             foreach (GroupState caller in alertedBefore)
             {
-                if (caller.Behavior != EnemyGroupBehavior.Sentinel || caller.HasCalled || !caller.Members.Exists(CanCall))
+                if (IsRadioSilent || caller.Behavior != EnemyGroupBehavior.Sentinel || caller.HasCalled || !caller.Members.Exists(CanCall))
                 {
                     continue;
                 }

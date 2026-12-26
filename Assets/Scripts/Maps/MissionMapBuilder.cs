@@ -61,6 +61,8 @@ namespace DoorToHeaven.Maps
         [SerializeField] private bool offCampaignAshrak;
         [Tooltip("Les trois premiers soldats ont chacun un pouvoir des Anciens (étape 91), touche F.")]
         [SerializeField] private bool offCampaignAncients;
+        [Tooltip("Condition de la mission (étape 93). Une condition impossible sur cette carte (tempête de sable en forêt, par exemple) est ignorée.")]
+        [SerializeField] private MissionCondition offCampaignCondition = MissionCondition.None;
 
         [Header("Décor commun")]
         [SerializeField] private GameObject stargatePrefab;
@@ -325,9 +327,17 @@ namespace DoorToHeaven.Maps
                 GameObject instance = Instantiate(chest, MapWorldBuilder.CellCenter(Layout, cell.x, cell.y), Quaternion.Euler(0f, 35f + 90f * i, 0f), Caches.transform);
                 instance.name = "Cache_" + (i + 1);
                 var cache = instance.GetComponent<MissionCache>();
-                Caches.Add(cache, new GridPosition(cell.x, cell.y), CacheRules.GetTurnLimit(settings, distance), CacheRules.GetContent(settings, i, Plan.threatLevel));
+                Caches.Add(cache, new GridPosition(cell.x, cell.y), CacheRules.GetTurnLimit(settings, distance), GetCacheContent(settings, i));
                 interactions.Register(cache);
             }
+        }
+
+        /// <summary>Contenu d'une cache, doublé par un convoi de ravitaillement (étape 93).</summary>
+        private (int naquadah, int trinium) GetCacheContent(CacheSettings settings, int index)
+        {
+            (int naquadah, int trinium) = CacheRules.GetContent(settings, index, Plan.threatLevel);
+            int factor = MissionConditionRules.GetCacheFactor(Plan.condition);
+            return (naquadah * factor, trinium * factor);
         }
 
         /// <summary>Étape 79 : l'ennemi ne sait pas que l'escouade est là, sauf en défense, où c'est lui qui attaque.</summary>
@@ -366,7 +376,8 @@ namespace DoorToHeaven.Maps
         private void PrepareGlider()
         {
             EnemyAwareness awareness = enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>();
-            if (UsesTestMap || Plan.IsInsideShip || Plan.infested || awareness == null || !awareness.TryGetComponent(out GliderController glider))
+            if (UsesTestMap || Plan.IsInsideShip || Plan.infested || MissionConditionRules.CutsTransmissions(Plan.condition) || awareness == null
+                || !awareness.TryGetComponent(out GliderController glider))
             {
                 return;
             }
@@ -397,7 +408,8 @@ namespace DoorToHeaven.Maps
         {
             string name = Environment != null ? Environment.DisplayName : "?";
             string variant = Plan != null ? EnvironmentResolver.DescribeVariant(Plan.terrain, Plan.liquid, Plan.misty) : string.Empty;
-            return (variant.Length > 0 ? $"{name} ({variant})" : name) + ", " + TimeOfDayRules.DisplayName(TimeOfDay);
+            return (variant.Length > 0 ? $"{name} ({variant})" : name) + ", " + TimeOfDayRules.DisplayName(TimeOfDay)
+                + (Plan != null && Plan.condition != MissionCondition.None ? ", " + MissionConditionRules.GetName(Plan.condition) : string.Empty);
         }
 
         /// <summary>
@@ -406,13 +418,17 @@ namespace DoorToHeaven.Maps
         /// </summary>
         private void ApplyConditions()
         {
+            MissionCondition condition = Plan != null ? Plan.condition : MissionCondition.None;
+            MissionConditions.Set(gameObject, condition); // étape 93, avant la création des personnages
             MapLightingController lightingController = lighting != null ? lighting : FindAnyObjectByType<MapLightingController>();
             if (lightingController != null && Environment != null)
             {
                 lightingController.Apply(Environment.GetLighting(TimeOfDay), TimeOfDay, Plan != null && Plan.misty);
+                lightingController.ApplyWeather(condition);
             }
+            WeatherView.Create(condition, cameraRig);
 
-            float visionFactor = TimeOfDayRules.VisionFactor(TimeOfDay);
+            float visionFactor = MissionConditionRules.GetVisionFactor(condition, TimeOfDay);
             SquadVision vision = squadVision != null ? squadVision : FindAnyObjectByType<SquadVision>();
             if (vision != null)
             {
@@ -422,6 +438,8 @@ namespace DoorToHeaven.Maps
             if (awareness != null)
             {
                 awareness.SetVisionFactor(visionFactor);
+                awareness.SetNoticeFactor(MissionConditionRules.GetNoticeFactor(condition));
+                awareness.IsRadioSilent = MissionConditionRules.CutsTransmissions(condition);
             }
         }
 
@@ -442,7 +460,7 @@ namespace DoorToHeaven.Maps
         private void BuildStructures()
         {
             int obstacle = obstacleLayer != 0 ? obstacleLayer : Mathf.Max(0, LayerMask.NameToLayer("Obstacle"));
-            StructureBuilder.Build(Layout, structureKit, groundLayer, obstacle, Seed, Environment);
+            StructureBuilder.Build(Layout, structureKit, groundLayer, obstacle, Seed, Environment, Plan.condition == MissionCondition.AmmoDepot);
 
             if (structureKit == null || Layout.Structures.Count == 0)
             {
@@ -478,6 +496,7 @@ namespace DoorToHeaven.Maps
                 Plan.liquid = LiquidKind.None;
                 Plan.misty = false;
                 Plan.timeOfDay = TimeOfDay.Day;
+                Plan.condition = MissionCondition.None;
             }
             int seed = Plan.seed;
 
@@ -502,6 +521,7 @@ namespace DoorToHeaven.Maps
                             Mathf.Max(1, squadSize), Plan.threatLevel, enemyForces != null ? enemyForces.CreateTable() : null);
                         MissionMapRules.ApplyVariant(settings, Plan.terrain, Plan.liquid);
                         MissionMapRules.ApplyStory(settings, Plan.ImposedSite, Plan.siteGuards);
+                        MissionConditionRules.Apply(settings, Plan, enemyForces != null ? enemyForces.CreateTable() : null); // étape 93
                         if (Plan.infested)
                         {
                             InfestationRules.Apply(settings, seed, Plan.threatLevel, Plan.swarm); // étape 85
@@ -536,6 +556,7 @@ namespace DoorToHeaven.Maps
             Plan.type = MissionType.Elimination;
             Plan.timeOfDay = TimeOfDay.Day;
             Plan.misty = false;
+            Plan.condition = MissionCondition.None;
             Environment = FindEnvironment(MissionPlanner.DefaultEnvironment);
             return MapLayout.Parse(testMap.text, testMap.name);
         }
@@ -565,6 +586,7 @@ namespace DoorToHeaven.Maps
                 ? offCampaignThreat
                 : new MapRandom(unchecked(seed * 23 + 11)).Next(EnemyForceRules.MinLevel, EnemyForceRules.MaxLevel + 1);
             offCampaignPlan.ashrak = offCampaignAshrak && CampaignAshrak.CanCome(offCampaignPlan);
+            offCampaignPlan.condition = MissionConditionRules.IsPossible(offCampaignPlan, offCampaignCondition) ? offCampaignCondition : MissionCondition.None;
             offCampaignPlan.securityPost = type == MissionType.BaseDefense; // étape 72 : l'iris peut être essayé sans campagne
             return offCampaignPlan;
         }
@@ -901,7 +923,7 @@ namespace DoorToHeaven.Maps
         /// <summary>Étape 83 : les Asgard ramènent un soldat qui allait mourir, une fois dans la mission.</summary>
         private void PrepareEmergencyBeam()
         {
-            if (Plan.emergencyBeam && mission != null)
+            if (Plan.emergencyBeam && mission != null && !MissionConditionRules.CutsTransmissions(Plan.condition))
             {
                 GetOrAdd<EmergencyBeam>(mission.gameObject).Exclude(guards);
             }
@@ -999,7 +1021,7 @@ namespace DoorToHeaven.Maps
         private void CreateReserves(Transform staging, int squadSize)
         {
             EnemyAwareness awareness = enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>();
-            int waveCount = UsesTestMap ? 0 : Plan.infested ? InfestationRules.GetWaveCount(Plan.threatLevel, Plan.swarm)
+            int waveCount = UsesTestMap || MissionConditionRules.CutsTransmissions(Plan.condition) ? 0 : Plan.infested ? InfestationRules.GetWaveCount(Plan.threatLevel, Plan.swarm)
                 : ReinforcementRules.GetWaveCount(Plan.type, Plan.threatLevel);
             if (waveCount == 0 || enemiesRoot == null || awareness == null || !awareness.TryGetComponent(out ReinforcementController reinforcements))
             {

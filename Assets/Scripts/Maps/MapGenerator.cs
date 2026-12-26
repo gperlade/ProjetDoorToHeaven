@@ -271,6 +271,7 @@ namespace DoorToHeaven.Maps
                 }
                 sitePlanner.BuildSite();
                 sitePlanner.PlaceIsolatedStructures(Math.Max(0, settings.IsolatedStructureCount));
+                sitePlanner.PlaceDepot(settings.DepotClusterCount); // étape 93
                 (int x, int z) = GateCell(ZoneLastRow + 1, 0);
                 sitePlanner.CarveMainPath(new Vector2Int(x, z));
             }

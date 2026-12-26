@@ -493,6 +493,14 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("Conditions de mission (étape 93) : météo et situations particulières")]
+        [Tooltip("Chances sur 100 qu'une mission ait une condition particulière (0 : jamais). Jamais à la première mission.")]
+        [SerializeField, Range(0, 100)] private int conditionChance = 50;
+        [Tooltip("Prime pour une victoire contre une garnison renforcée, en dollars.")]
+        [SerializeField, Min(0)] private int garrisonReward = 40000;
+
+        public int ConditionChance => conditionChance;
+
         [Header("Gène des Anciens (étape 91) : quelques soldats ont un pouvoir à éveiller")]
         [Tooltip("Pouvoirs proposés à un porteur (Assets/Data/Skills/Skill_Ancient…). Vide : personne ne porte le gène.")]
         [SerializeField] private SkillData[] ancientPowers = Array.Empty<SkillData>();
@@ -760,7 +768,7 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Règles du budget (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
         /// <summary>Récompenses d'objectif (étape 40d).</summary>
-        public MissionRewardRules RewardRules => new MissionRewardRules(recoveryReward, sabotageReward, sabotageConfidence, captureReward, captureConfidence);
+        public MissionRewardRules RewardRules => new MissionRewardRules(recoveryReward, sabotageReward, sabotageConfidence, captureReward, captureConfidence, garrisonReward);
 
         public FundingRules FundingRules
         {

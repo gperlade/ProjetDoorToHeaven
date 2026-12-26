@@ -69,6 +69,9 @@ namespace DoorToHeaven.UI
             Mission("mission.shoot", "TIRER",
                 "Le pourcentage affiché est la vraie chance de toucher. Contournez l'ennemi : sa couverture ne protège que du côté où elle se trouve.\n"
                 + "{Tactical/NextTarget} : cible suivante. Échap : annuler."),
+            Mission("mission.condition", "CONDITIONS DE LA MISSION",
+                "Cette mission a une condition particulière, écrite en bleu sous l'objectif : une météo, une gravité faible, un dépôt de munitions… "
+                + "Elle vaut pour les deux camps. Une sonde envoyée avant le départ l'annonce."),
             Mission("mission.device", "OBJETS À LANCER",
                 "Ils se lancent comme une grenade ({Tactical/Grenade}), sans bruit. La fumée gêne tous ceux qui tirent sur quelqu'un dedans. "
                 + "Les ennemis tirent d'abord sur le leurre. La balise montre tout autour d'elle, même derrière les murs."),

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using DoorToHeaven.Combat;
+using DoorToHeaven.Maps;
 using DoorToHeaven.Skills;
 using UnityEngine;
 
@@ -329,18 +330,21 @@ namespace DoorToHeaven.UI
                 .Append(" dégâts</color>\n");
         }
 
+        /// <summary>Portée d'un lancer dans cette mission (étape 93 : plus loin en faible gravité).</summary>
+        private static float GetThrowRange(GrenadeData grenade) => grenade.ThrowRange + MissionConditionRules.GetThrowBonus(MissionConditions.Current);
+
         private static void AppendGrenade(StringBuilder text, GrenadeData grenade, int remaining)
         {
             if (grenade.IsDevice)
             {
                 text.Append("<b>").Append(grenade.DisplayName).Append("</b> × ").Append(remaining).Append(" : ").Append(grenade.FormatStats())
-                    .Append(", portée ").Append(FormatCells(grenade.ThrowRange)).Append('\n');
+                    .Append(", portée ").Append(FormatCells(GetThrowRange(grenade))).Append('\n');
                 return;
             }
             int zone = grenade.BlastRadius * 2 + 1;
             text.Append("<b>").Append(grenade.DisplayName).Append("</b> × ").Append(remaining).Append(" : ")
                 .Append(grenade.StunsVictims ? "assomme" : "dégâts " + grenade.Damage)
-                .Append(", zone ").Append(zone).Append(" × ").Append(zone).Append(", portée ").Append(FormatCells(grenade.ThrowRange)).Append('\n');
+                .Append(", zone ").Append(zone).Append(" × ").Append(zone).Append(", portée ").Append(FormatCells(GetThrowRange(grenade))).Append('\n');
         }
 
         /// <summary>Effet temporaire d'une compétence (étape 37) : « Bouclier personnel : +25 en défense ».</summary>

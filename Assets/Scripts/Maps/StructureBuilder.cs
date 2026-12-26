@@ -85,7 +85,7 @@ namespace DoorToHeaven.Maps
         /// environment (étape 40c, facultatif) : matériaux propres à l'environnement (tentes couleur sable au désert…).
         /// </summary>
         public static Transform Build(MapLayout layout, StructureKitData kit, int groundLayer, int obstacleLayer, int seed,
-            MapEnvironmentData environment = null)
+            MapEnvironmentData environment = null, bool ammoDepot = false)
         {
             var root = new GameObject("Structures").transform;
             if (layout == null || !HasAnythingToBuild(layout))
@@ -124,7 +124,7 @@ namespace DoorToHeaven.Maps
                 }
             }
             BuildCornerPosts(context);
-            BuildProps(context, seed);
+            BuildProps(context, seed, ammoDepot);
 
             if (Application.isPlaying)
             {
@@ -608,7 +608,7 @@ namespace DoorToHeaven.Maps
         // ------------------------------------------------------------------
 
         /// <summary>Caisses, tonneaux, colonnes, statues, braseros, foyer : prefab du kit au centre de leur case.</summary>
-        private static void BuildProps(Context context, int seed)
+        private static void BuildProps(Context context, int seed, bool ammoDepot)
         {
             MapLayout layout = context.Layout;
             Transform parent = null;
@@ -624,7 +624,8 @@ namespace DoorToHeaven.Maps
                     {
                         continue;
                     }
-                    GameObject prefab = context.Kit.GetProp(symbol, layout.Site, x, z, seed);
+                    GameObject prefab = ammoDepot ? context.Kit.GetDepotProp(symbol, layout.Site, x, z, seed) // étape 93
+                        : context.Kit.GetProp(symbol, layout.Site, x, z, seed);
                     if (prefab == null)
                     {
                         continue;

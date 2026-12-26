@@ -224,6 +224,11 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append('\n').Append(reward);
             }
+            string condition = MissionRewards.FormatCondition(report); // étape 93
+            if (condition.Length > 0)
+            {
+                builder.Append('\n').Append(condition);
+            }
             string materials = CampaignMaterials.Format(report.naquadah, report.trinium);
             if (materials.Length > 0)
             {

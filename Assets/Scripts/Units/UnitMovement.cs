@@ -62,7 +62,8 @@ namespace DoorToHeaven.Units
         public Unit Unit => unit;
         /// <summary>Cases parcourues avec une action : compétences de l'arbre comprises (étape 37), moins 2 s'il porte un blessé (étape 45).</summary>
         public int MovementRange => Mathf.Max(1, movementRange + Skills.UnitPerks.Get(this, Skills.PerkType.Mobility)
-            - (Unit != null && Unit.IsCarrying ? Unit.CarryMovementPenalty : 0));
+            - (Unit != null && Unit.IsCarrying ? Unit.CarryMovementPenalty : 0)
+            + Maps.MissionConditionRules.GetMovementBonus(Maps.MissionConditions.Current)); // étape 93 : gravité, blizzard
 
         /// <summary>Cases par action de déplacement (type d'ennemi, étape 38 ; outils d'éditeur et tests).</summary>
         public void SetMovementRange(int cells)

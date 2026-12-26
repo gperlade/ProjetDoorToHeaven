@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using DoorToHeaven.Grid;
+using DoorToHeaven.Maps;
 using UnityEngine;
 
 namespace DoorToHeaven.Combat
@@ -77,7 +78,7 @@ namespace DoorToHeaven.Combat
             {
                 return GrenadeTargetStatus.NoGround;
             }
-            if (!IsInThrowRange(grid, from, target, rangeInCells))
+            if (!IsInThrowRange(grid, from, target, rangeInCells + MissionConditionRules.GetThrowBonus(MissionConditions.Current))) // étape 93
             {
                 return GrenadeTargetStatus.OutOfRange;
             }

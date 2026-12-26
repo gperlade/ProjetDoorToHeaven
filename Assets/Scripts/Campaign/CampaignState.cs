@@ -461,6 +461,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Récompenses d'objectif données au retour (MissionRewards) : argent et adresse de la porte.</summary>
         public long rewardMoney;
         public string rewardAddress = string.Empty;
+        /// <summary>Condition de la mission (étape 93) et prime qu'elle a rapportée.</summary>
+        public MissionCondition condition;
+        public long conditionMoney;
 
         /// <summary>Ajoute un exemplaire récupéré (regroupé par objet).</summary>
         public void AddRecovered(string itemId, string displayName, int count = 1)

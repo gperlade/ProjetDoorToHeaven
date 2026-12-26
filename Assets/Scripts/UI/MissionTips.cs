@@ -79,6 +79,7 @@ namespace DoorToHeaven.UI
             Watch("mission.defense", () => IsPlaying && Objective is DefenseObjective defense && !defense.IsBase);
             Watch("mission.leader", () => IsPlaying && turns.TurnNumber > 1 && Objective is LeaderObjective leader && leader.IsTimed);
             Watch("mission.objective", () => IsPlaying && turns.TurnNumber > 1 && Objective != null && !(Objective is DefenseObjective) && !(Objective is LeaderObjective));
+            Watch("mission.condition", () => IsPlaying && MissionConditions.Current != MissionCondition.None);
             Watch("mission.device", () => IsPlaying && turns.TurnNumber > 1 && HasDevice(selection.SelectedUnit));
             Watch("mission.grenade", () => IsPlaying && visibleEnemies > 1 && turns.TurnNumber > 1 && !HasDevice(selection.SelectedUnit));
             Watch("mission.overwatch", () => IsPlaying && visibleEnemies == 0 && turns.TurnNumber > 1);

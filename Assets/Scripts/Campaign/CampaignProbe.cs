@@ -62,6 +62,9 @@ namespace DoorToHeaven.Campaign
     /// </summary>
     public static class CampaignProbe
     {
+        /// <summary>Couleur d'une condition de mission dans les textes (étape 93).</summary>
+        public const string ConditionColor = "#8FD0FF";
+
         /// <summary>Informations encore bonnes sur cette adresse (null : aucune).</summary>
         public static ProbeData Get(CampaignState state, string designation)
         {
@@ -149,6 +152,7 @@ namespace DoorToHeaven.Campaign
             {
                 InfestationRules.Apply(settings, plan.seed, plan.threatLevel, plan.swarm); // étape 85
             }
+            MissionConditionRules.Apply(settings, plan, forces); // étape 93
             width = settings.Width;
             depth = settings.Depth;
             var enemies = new List<string>();
@@ -189,7 +193,9 @@ namespace DoorToHeaven.Campaign
             }
             string enemies = FormatEnemies(probe, rules, out int width, out int depth);
             string night = probe.plan.timeOfDay == TimeOfDay.Night ? " (on y voit moins loin)" : string.Empty;
-            return $"<b>Sonde :</b> {enemies}, sans compter d'éventuels renforts. "
+            string condition = probe.plan.condition == MissionCondition.None ? string.Empty
+                : $"<color={ConditionColor}>{MissionConditionRules.Format(probe.plan.condition)}.</color> "; // étape 93
+            return $"<b>Sonde :</b> {enemies}, sans compter d'éventuels renforts. {condition}"
                 + $"Moment : {TimeOfDayRules.DisplayName(probe.plan.timeOfDay)}{night}. Carte de {width} × {depth} m. "
                 + $"Valable encore {CampaignMedical.FormatDuration(probe.hoursLeft)}.";
         }

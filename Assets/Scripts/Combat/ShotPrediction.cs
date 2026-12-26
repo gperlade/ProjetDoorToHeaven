@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DoorToHeaven.AI;
 using DoorToHeaven.Grid;
+using DoorToHeaven.Maps;
 using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
 using UnityEngine;
@@ -93,13 +94,15 @@ namespace DoorToHeaven.Combat
             WeaponData weapon = shooterCombat.Weapon;
             int weaponAimModifier = 0;
             int closeRangeBonus = 0;
+            float distance = 0f;
             if (weapon != null)
             {
                 weaponAimModifier = weapon.AimModifier;
                 // Distance à vol d'oiseau entre les centres des cases, en nombre de cases.
                 Vector3 offset = grid.GetFlatCellCenter(targetCell) - grid.GetFlatCellCenter(shooter.GridPosition);
                 offset.y = 0f;
-                closeRangeBonus = weapon.GetCloseRangeBonus(offset.magnitude / grid.CellSize);
+                distance = offset.magnitude / grid.CellSize;
+                closeRangeBonus = weapon.GetCloseRangeBonus(distance);
             }
 
             int bonusCritical = CollectSkillModifiers(shooter, target);
@@ -107,6 +110,11 @@ namespace DoorToHeaven.Combat
             if (smoke > 0)
             {
                 extraModifiers.Add(new HitModifier(FieldDeviceRules.SmokeLabel, -smoke));
+            }
+            int storm = MissionConditionRules.GetShotPenalty(MissionConditions.Current, distance); // étape 93
+            if (storm > 0)
+            {
+                extraModifiers.Add(new HitModifier(MissionConditionRules.GetName(MissionConditions.Current), -storm));
             }
             HitChance = HitChanceCalculator.Calculate(shooterCombat.Aim, TargetCover, heightAboveTarget, modifiers, reactionPenalty,
                 hunkerBonus, weaponAimModifier, weapon != null ? weapon.DisplayName : null, closeRangeBonus, UnitSuppression.GetPenalty(shooter),

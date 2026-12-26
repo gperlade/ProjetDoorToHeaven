@@ -2197,3 +2197,27 @@ Avec la fatigue, l'équipe change à chaque mission. Deux boutons, en haut de la
 - Quand l'équipe est pleine et que certains sont fatigués, le même bouton devient **RELEVER LES FATIGUÉS** : des soldats reposés prennent leur place.
 - **MEILLEUR ÉQUIPEMENT** donne à chaque membre de l'équipe une meilleure arme de la même catégorie, une meilleure armure, et une grenade à celui qui n'a aucun objet. Les objets viennent du stock, puis des soldats qui restent à la base : ils reçoivent l'ancien en échange. **Rien n'est acheté**, et une arme particulière (zat, perturbateur) n'est jamais remplacée.
 - Un message dit ce qui a changé ; un bouton gris n'a rien à améliorer. Tout reste modifiable à la main.
+
+## Météo et conditions de mission (étape 93, mis en place le 2026-12-26 ; à valider)
+
+Comme les « sitreps » de XCOM 2, une mission sur deux environ a **une condition particulière**, jamais la première de la campagne. Chacune a un seul effet marquant, **le même pour les deux camps**.
+
+| Condition | Où | Effet |
+|---|---|---|
+| **Pluie battante** | forêt | un garde au repos remarque l'équipe à 7 cases au lieu de 10 |
+| **Brouillard épais** | forêt, neige, surtout les mondes « brumeux » | personne ne voit à plus de 12 cases |
+| **Tempête de sable** | désert | vue à 15 cases, −15 pour toucher au-delà de 8 cases |
+| **Blizzard** | neige | vue à 15 cases, chaque déplacement perd 1 case |
+| **Faible gravité** | partout, rare | +2 cases par déplacement, +4 cases pour les grenades et objets lancés |
+| **Éruption solaire** | missions où l'ennemi a des renforts | transmissions coupées : ni renforts, ni planeur, ni sentinelle qui prévient les autres, mais pas de téléportation des Asgard |
+| **Dépôt de munitions** | partout | des tas de caisses en plus, et la plupart des caisses et des fûts explosent |
+| **Convoi de ravitaillement** | partout | les caches contiennent deux fois plus de naquadah et de trinium |
+| **Garnison renforcée** | menace 2 ou plus | 2 ou 3 ennemis de plus, prime de 40 000 $ en cas de victoire |
+
+- **La sonde annonce la condition** avant le départ, dans la fenêtre de la porte et dans la préparation de l'équipe. Sans sonde, l'équipe la découvre en arrivant.
+- En mission, elle est écrite en bleu sous l'objectif, avec son effet. Dans le panneau de visée, la tempête de sable a sa ligne.
+- Une nuit de tempête ne réduit jamais la vue à moins de 10 cases.
+- Jamais de météo dans la base ou à bord d'un vaisseau. Une mission de l'histoire garde ses propres gardes.
+- **Aspect provisoire**, fait par le code : pluie, neige, sable, brume plus épaisse, bruit de pluie.
+
+**Réglages** : `CampaignSettings`, partie « Conditions de mission (étape 93) » : `Condition Chance` (50 ; 0 pour n'en avoir jamais) et `Garrison Reward`.

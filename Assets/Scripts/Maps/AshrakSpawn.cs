@@ -22,14 +22,20 @@ namespace DoorToHeaven.Maps
             {
                 throw new ArgumentNullException(nameof(settings));
             }
+            AddGroup(settings, new[] { Key }, EnemyGroupBehavior.Assault);
+        }
+
+        /// <summary>Ajoute un groupe d'ennemis à la suite des autres (l'Ashrak ; une garnison renforcée, étape 93).</summary>
+        internal static void AddGroup(MapGenerationSettings settings, string[] members, EnemyGroupBehavior behavior)
+        {
             settings.EnemyGroups ??= new List<string[]>();
             settings.GroupBehaviors ??= new List<EnemyGroupBehavior>();
             while (settings.GroupBehaviors.Count < settings.EnemyGroups.Count)
             {
                 settings.GroupBehaviors.Add(EnemyGroupBehavior.Assault);
             }
-            settings.EnemyGroups.Add(new[] { Key });
-            settings.GroupBehaviors.Add(EnemyGroupBehavior.Assault);
+            settings.EnemyGroups.Add(members);
+            settings.GroupBehaviors.Add(behavior);
         }
     }
 }

@@ -10,8 +10,10 @@ namespace DoorToHeaven.Campaign
     {
         public static readonly MissionRewardRules Default = new MissionRewardRules(40000, 50000, 3);
 
-        public MissionRewardRules(long recoveryMoney, long sabotageMoney, int sabotageConfidence, long captureMoney = 60000, int captureConfidence = 3)
+        public MissionRewardRules(long recoveryMoney, long sabotageMoney, int sabotageConfidence, long captureMoney = 60000, int captureConfidence = 3,
+            long garrisonMoney = 40000)
         {
+            GarrisonMoney = garrisonMoney;
             CaptureMoney = captureMoney;
             CaptureConfidence = captureConfidence;
             RecoveryMoney = recoveryMoney;
@@ -27,6 +29,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Chef ennemi ramené vivant (étape 81) : prime et confiance. Éliminé : la moitié de la prime, sans la confiance.</summary>
         public long CaptureMoney { get; }
         public int CaptureConfidence { get; }
+        /// <summary>Prime en plus pour une victoire contre une garnison renforcée (étape 93).</summary>
+        public long GarrisonMoney { get; }
     }
 
     /// <summary>Prisonnier sauvé (étape 40d) : il rejoint la base.</summary>
@@ -89,7 +93,15 @@ namespace DoorToHeaven.Campaign
                     }
                     break;
             }
-            state.budget += report.rewardMoney;
+            report.conditionMoney = report.condition == MissionCondition.Garrison ? rules.GarrisonMoney : 0;
+            state.budget += report.rewardMoney + report.conditionMoney;
+        }
+
+        /// <summary>« Garnison renforcée vaincue : prime de 40 000 $ » (étape 93) ; vide sans prime.</summary>
+        public static string FormatCondition(MissionReport report)
+        {
+            return report != null && report.conditionMoney > 0
+                ? $"{MissionConditionRules.GetName(report.condition)} vaincue : prime de {CampaignRules.FormatBudget(report.conditionMoney)}" : string.Empty;
         }
 
         /// <summary>Ligne du rapport : « Artefact rapporté : adresse G4K-731, prime de 40 000 $ ». Vide sans récompense d'objectif.</summary>

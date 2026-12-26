@@ -239,6 +239,11 @@ namespace DoorToHeaven.UI
                 cacheTexts[i] = caches.Caches[i].GetMarkerText(turnManager != null ? turnManager.TurnNumber : 1);
             }
             string cacheText = caches != null ? CacheRules.FormatHud(caches.Remaining, caches.NextTurnsLeft) : string.Empty;
+            string condition = MissionConditionRules.Format(MissionConditions.Current); // étape 93
+            if (condition.Length > 0)
+            {
+                text += $"\n<color={Campaign.CampaignProbe.ConditionColor}>{condition}</color>";
+            }
             bodyLabel.text = text + warning + (turns.Length > 0 ? "\n" + turns : string.Empty) + (cacheText.Length > 0 ? "\n" + cacheText : string.Empty) + (gate.Length > 0 ? "\n" + gate : string.Empty);
             FitPanel();
         }

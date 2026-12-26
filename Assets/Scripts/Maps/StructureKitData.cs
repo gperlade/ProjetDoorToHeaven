@@ -125,6 +125,14 @@ namespace DoorToHeaven.Maps
                 ? naquadahContainer : GetProp(symbol, site);
         }
 
+        /// <summary>Même chose dans un dépôt de munitions (étape 93) : la plupart des caisses et des tonneaux explosent, sur tous les sites.</summary>
+        public GameObject GetDepotProp(char symbol, SiteKind site, int x, int z, int seed)
+        {
+            GameObject explosive = symbol == MapLayout.CrateSymbol && !IsMilitary(site) ? naquadahContainer
+                : symbol == MapLayout.CrateSymbol || symbol == MapLayout.BarrelSymbol ? fuelDrum : null;
+            return explosive != null && MapRandom.Hash01(x, z, seed, 93) < MissionConditionRules.AmmoDepotShare ? explosive : GetProp(symbol, site, x, z, seed);
+        }
+
         /// <summary>
         /// Prefab d'un objet de décor du plan, selon le site : caisses goa'uld au camp et aux temples, caisses militaires et fûts
         /// à l'avant-poste, colonnes dorées au temple intact.

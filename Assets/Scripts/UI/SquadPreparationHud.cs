@@ -296,7 +296,7 @@ namespace DoorToHeaven.UI
                 : $"Destination : <color={HighlightColor}>{destination.Designation}</color>     ";
             ProbeData probe = destination != null ? CampaignProbe.Get(state, destination.Designation) : null;
             string scouted = probe != null
-                ? $"\n<color={HighlightColor}>Sonde : {CampaignProbe.FormatEnemies(probe, settings.ProbeRules, out _, out _)}</color>" : string.Empty; // étape 51
+                ? $"\n<color={HighlightColor}>Sonde : {CampaignProbe.FormatEnemies(probe, settings.ProbeRules, out _, out _)}</color>{FormatCondition(probe)}" : string.Empty; // étape 51
             string ally = CampaignAlliances.IsWarriorReady(state, settings.StoryRules.Alliances) && !CampaignBaseAttack.IsUnderAttack(state)
                 ? $" <color={HighlightColor}>+ un guerrier des Jaffas libres</color>" : string.Empty; // étape 83
             SetText(infoLabel, $"{target}Budget : {CampaignRules.FormatBudget(state.budget)}     Équipe : {squad.Count} / {state.squadSlots.Count}{ally}{scouted}"
@@ -306,6 +306,13 @@ namespace DoorToHeaven.UI
             {
                 launchButton.interactable = squad.Count > 0 && gate;
             }
+        }
+
+        /// <summary>Condition vue par la sonde (étape 93) : « — Blizzard », assez court pour rester sur la ligne.</summary>
+        private static string FormatCondition(ProbeData probe)
+        {
+            return probe.plan.condition == Maps.MissionCondition.None ? string.Empty
+                : $" <color={CampaignProbe.ConditionColor}>— {Maps.MissionConditionRules.GetName(probe.plan.condition)}</color>";
         }
 
         /// <summary>Espace entre deux emplacements de l'équipe, en pixels.</summary>

@@ -19,7 +19,7 @@ namespace DoorToHeaven.Maps
     /// Étape 84 : à bord d'un vaisseau goa'uld, les étapes 1 à 5 sont remplacées par le plan des salles (ShipPlanner).
     /// La même graine et les mêmes réglages donnent toujours la même carte. Aucune dépendance à la scène : testable seul.
     /// </summary>
-    public static class MapGenerator
+    public static partial class MapGenerator
     {
         /// <summary>Distance entre la rangée de la porte et le bord de la carte derrière elle.</summary>
         public const int GateEdgeMargin = 4;
@@ -83,6 +83,7 @@ namespace DoorToHeaven.Maps
             generation.PlaceEnemies();
             generation.PlaceObjective();
             generation.PlaceDefenders();
+            generation.PlaceAmbush();
             generation.PlaceCaches();
             generation.PlaceVillagers();
 
@@ -104,7 +105,7 @@ namespace DoorToHeaven.Maps
         }
 
         /// <summary>Une génération en cours : le plan et les zones réservées.</summary>
-        private sealed class Generation
+        private sealed partial class Generation
         {
             private readonly MapGenerationSettings settings;
             private readonly MapRandom random;
@@ -1266,7 +1267,7 @@ namespace DoorToHeaven.Maps
             public void PlaceEnemies()
             {
                 List<string[]> groups = settings.EnemyGroups;
-                if (groups == null || groups.Count == 0)
+                if (groups == null || groups.Count == 0 || settings.Mission == MissionType.Ambush) // embuscade : placés d'après l'équipe (PlaceAmbush)
                 {
                     return;
                 }
@@ -1748,54 +1749,7 @@ namespace DoorToHeaven.Maps
                 {
                     return;
                 }
-                Vector2Int center = Layout.ObjectiveCell;
-                var steps = new Dictionary<Vector2Int, int> { [center] = 0 };
-                var cells = new List<Vector2Int>();
-                frontier.Clear();
-                frontier.Enqueue(center);
-                while (frontier.Count > 0)
-                {
-                    Vector2Int current = frontier.Dequeue();
-                    if (steps[current] >= DefenseRadius)
-                    {
-                        continue;
-                    }
-                    foreach ((int dx, int dz) in Directions)
-                    {
-                        var next = new Vector2Int(current.x + dx, current.y + dz);
-                        if (steps.ContainsKey(next) || !CanStep(current.x, current.y, next.x, next.y))
-                        {
-                            continue;
-                        }
-                        steps[next] = steps[current] + 1;
-                        frontier.Enqueue(next);
-                        if (Layout.GetRamp(next.x, next.y) == RampDirection.None)
-                        {
-                            cells.Add(next); // dans l'ordre de la distance à l'objectif
-                        }
-                    }
-                }
-
-                var starts = new List<Vector2Int>();
-                foreach (Vector2Int cell in cells)
-                {
-                    if (steps[cell] >= 2 && !IsTouching(starts, cell))
-                    {
-                        starts.Add(cell);
-                    }
-                }
-                foreach (Vector2Int cell in cells)
-                {
-                    if (!starts.Contains(cell))
-                    {
-                        starts.Add(cell);
-                    }
-                }
-                if (starts.Count < Layout.SoldierStarts.Count)
-                {
-                    throw new InvalidOperationException($"Pas assez de place autour de l'objectif défendu (graine {seed}).");
-                }
-                Layout.SetDefense(cells, starts);
+                SetStartZone(Layout.ObjectiveCell, DefenseRadius, false, 2);
             }
 
             /// <summary>Cases possibles pour l'objectif, la meilleure d'abord : dans le site, sinon loin de la zone d'arrivée.</summary>

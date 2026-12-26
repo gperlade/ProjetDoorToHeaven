@@ -146,7 +146,9 @@ namespace DoorToHeaven.Maps
             [InspectorName("Sabotage")] Sabotage = 4,
             [InspectorName("Défense")] Defense = 5,
             [InspectorName("Défense de la base")] BaseDefense = 6,
-            [InspectorName("Capture")] Capture = 7
+            [InspectorName("Capture")] Capture = 7,
+            [InspectorName("Évacuation")] Evacuation = 8,
+            [InspectorName("Embuscade")] Ambush = 9
         }
 
         /// <summary>Moment de la journée hors campagne (réglage de l'Inspector).</summary>
@@ -312,6 +314,7 @@ namespace DoorToHeaven.Maps
             PrepareAshrak();
             CreateLeaderObjective();
             CreateEvacuation();
+            CreateAmbush();
             CreateInfiltrators(staging.transform);
             CreateReserves(staging.transform, squadSize + (Vehicle != null ? 1 : 0));
             PrepareGlider();
@@ -367,7 +370,7 @@ namespace DoorToHeaven.Maps
         {
             EnemyAwareness awareness = enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>();
             MissionType type = Plan != null ? Plan.type : MissionType.Elimination;
-            if (awareness == null || MissionTypeRules.IsVillageCall(type) || type == MissionType.BaseDefense)
+            if (awareness == null || MissionTypeRules.IsEnemyAttack(type) && type != MissionType.Ambush) // embuscade : l'équipe l'a vue à temps
             {
                 return;
             }
@@ -685,9 +688,9 @@ namespace DoorToHeaven.Maps
                     center += new Vector3(cell.x + 0.5f, 0f, cell.y + 0.5f);
                 }
                 float yaw = MapWorldBuilder.FacingYaw(Layout.GateFacing);
-                if (Plan.type == MissionType.BaseDefense)
+                if (Plan.type == MissionType.BaseDefense || Plan.type == MissionType.Ambush)
                 {
-                    yaw += 180f; // l'ennemi vient de la porte : la caméra la regarde
+                    yaw += 180f; // la porte est devant : l'ennemi en vient, ou il faut l'atteindre
                 }
                 cameraRig.SetPositionAndRotation(center / Layout.StartCells.Count, Quaternion.Euler(0f, yaw, 0f));
             }
@@ -749,6 +752,10 @@ namespace DoorToHeaven.Maps
             }
             else if (stargate != null)
             {
+                if (Plan.type == MissionType.Ambush)
+                {
+                    stargate.KeepClosedAtStart(); // étape 122 : l'équipe est loin d'elle depuis plusieurs jours
+                }
                 GridPosition? dial = null;
                 Vector3 dialPosition = gate.transform.position;
                 if (Layout.HasDialDevice)
@@ -888,6 +895,19 @@ namespace DoorToHeaven.Maps
         }
 
         /// <summary>Étape 105, évacuation d'un village : les habitants, et l'ennemi qui vient les prendre.</summary>
+        /// <summary>Étape 122, embuscade : rien à prendre, il faut rentrer.</summary>
+        private void CreateAmbush()
+        {
+            if (Plan.type != MissionType.Ambush || UsesTestMap || mission == null || Layout.SoldierStarts.Count == 0)
+            {
+                return;
+            }
+            var ambush = new GameObject("Objective_" + Plan.type).AddComponent<AmbushObjective>();
+            ambush.Initialize(mission, turnManager, gridManager, extraction, new GridPosition(Layout.SoldierStarts[0].X, Layout.SoldierStarts[0].Z), 0);
+            ambush.Begin(enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>());
+            Objective = ambush;
+        }
+
         private void CreateEvacuation()
         {
             if (Plan.type != MissionType.Evacuation || UsesTestMap || mission == null)
@@ -1295,6 +1315,13 @@ namespace DoorToHeaven.Maps
                 {
                     enemyTurn.SetAssault(defended, assaulters);
                 }
+                return;
+            }
+            if (objective is AmbushObjective)
+            {
+                // Étape 122 : ils se posent autour du point de départ de l'équipe, derrière elle, jamais devant la porte.
+                reinforcements.SetWaves(waves, Layout.DeploymentCells, unchecked(Seed * 31 + 7),
+                    () => awareness.IsAlerted, AmbushRules.RestTurns, objective.Cell);
                 return;
             }
             reinforcements.SetWaves(waves, Layout.DeploymentCells, unchecked(Seed * 31 + 7), () => objective != null

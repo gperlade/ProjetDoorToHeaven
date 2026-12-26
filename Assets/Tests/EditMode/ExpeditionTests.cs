@@ -172,6 +172,7 @@ namespace DoorToHeaven.Tests
         public void Return_GivesExperience_AndTheAmbushWoundsOneSoldier()
         {
             ExpeditionRules rules = CreateRules();
+            rules.PlayableAmbush = false; // sans combat à jouer (étape 122 : AmbushTests)
             CampaignState state = OpenState(rules);
             string report = RunExpedition(state, rules, ExpeditionType.Naquadah);
             Assert.AreEqual(15, state.soldiers[0].xp);

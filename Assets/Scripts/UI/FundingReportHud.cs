@@ -9,7 +9,7 @@ namespace DoorToHeaven.UI
     /// <summary>
     /// Fenêtre du bilan mensuel (validé le 2026-12-22) : financement, entretien, solde, nouveau budget.
     /// Elle s'ouvre quand un bilan tombe (le temps est en pause) ou au retour de mission si un bilan est tombé pendant celle-ci.
-    /// CONTINUER marque le bilan comme lu. Elle montre ensuite, de la même façon, les nouvelles de l'histoire (étape 48).
+    /// CONTINUER marque le bilan comme lu. Une embuscade (étape 122) demande de choisir entre se battre et fuir. Elle montre ensuite, de la même façon, les nouvelles de l'histoire (étape 48).
     /// Si la campagne est terminée, la fenêtre devient « CAMPAGNE GAGNÉE » ou « CAMPAGNE PERDUE » et ne propose plus que le retour
     /// au menu principal.
     /// </summary>
@@ -173,6 +173,19 @@ namespace DoorToHeaven.UI
         private void RefreshOptions(CampaignState state)
         {
             bool isReport = state.pendingReports != null && state.pendingReports.Count > 0;
+            // Embuscade d'une expédition (étape 122) : se battre, ou fuir.
+            bool ambush = !isReport && optionButtons.Length > 1 && CampaignExpedition.IsAmbushDecision(state);
+            if (ambush)
+            {
+                continueButton?.gameObject.SetActive(false);
+                for (int i = 0; i < optionButtons.Length; i++)
+                {
+                    optionButtons[i].gameObject.SetActive(i < 2);
+                    optionButtons[i].interactable = true;
+                    optionButtons[i].GetComponentInChildren<Text>(true).text = i == 0 ? CampaignExpedition.FightLabel : CampaignExpedition.AbandonLabel;
+                }
+                return;
+            }
             CampaignDecisionData decision = isReport || optionButtons.Length == 0 ? null : CampaignDecisions.GetPending(state, settings.StoryRules);
             continueButton?.gameObject.SetActive(decision == null);
             for (int i = 0; i < optionButtons.Length; i++)
@@ -190,7 +203,23 @@ namespace DoorToHeaven.UI
         private void OnOption(int index)
         {
             CampaignState state = CampaignSession.Current;
-            if (state == null || !CampaignDecisions.Choose(state, index, settings.StoryRules))
+            if (state == null)
+            {
+                return;
+            }
+            if (CampaignExpedition.IsAmbushDecision(state))
+            {
+                if (index == 0)
+                {
+                    if (!CampaignExpedition.LaunchAmbush(settings))
+                    {
+                        Show();
+                    }
+                    return; // le combat se charge
+                }
+                CampaignExpedition.AbandonAmbush(state, settings.StoryRules);
+            }
+            else if (!CampaignDecisions.Choose(state, index, settings.StoryRules))
             {
                 return;
             }
@@ -213,6 +242,16 @@ namespace DoorToHeaven.UI
                 && CampaignDecisions.GetPending(state, settings.StoryRules) != null)
             {
                 return; // il faut choisir
+            }
+            if ((state.pendingReports == null || state.pendingReports.Count == 0) && CampaignExpedition.IsAmbushDecision(state))
+            {
+                if (optionButtons.Length > 1)
+                {
+                    return; // il faut choisir
+                }
+                CampaignExpedition.AbandonAmbush(state, settings.StoryRules); // fenêtre d'avant l'étape 65, sans boutons de choix
+                Show();
+                return;
             }
             bool isReport = state.pendingReports != null && state.pendingReports.Count > 0;
             if (isReport || (state.storyNews != null && state.storyNews.Count > 0))

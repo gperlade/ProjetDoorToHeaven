@@ -1581,6 +1581,15 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **Données** : `Assets/Data/Items/Grenade_C4.asset`, vendue à l'armurerie. `GrenadeData.OpensWalls` sert au texte et au conseil `mission.breach`.
 - **Tests** : `BreachPlayModeTests`, `CombatSavePlayModeTests` (la brèche est encore là après un chargement).
 
+### Étape 122 : l'embuscade d'une expédition
+
+- **`Maps/AmbushRules`** (logique pure) : distances, taille des deux groupes et nombre de vagues selon le niveau. `Apply` remplace les groupes d'ennemis tirés pour une mission ordinaire.
+- **`Maps/MapGenerator.Ambush`** (suite de `MapGenerator`) : `PlaceAmbush` choisit le départ de l'équipe d'après la distance **de marche** jusqu'à la zone d'arrivée, puis place un groupe sur le chemin et l'autre près de la porte. `SetStartZone` est partagé avec les missions de défense.
+- **`Objectives/AmbushObjective`** : objectif déjà rempli au départ (`Mission.RestoreObjective`), `ShouldLeave` toujours vrai. À l'ouverture de la porte (`ExtractionController.GateOpened`), il appelle tous les groupes. L'approche discrète (étape 79) est permise pour ce type, alors qu'elle ne l'est pas pour les autres attaques ennemies.
+- **`Campaign/CampaignExpedition.Ambush`** (suite de `CampaignExpedition`) : `StartAmbush` rend les soldats disponibles, `LaunchAmbush` sauvegarde puis charge la mission, `AbandonAmbush` les fait rentrer, `ApplyMission` donne ou non la récompense après le rapport. `ExpeditionState.ambushed` est sauvegardé : une partie rechargée retrouve le choix à faire.
+- **`UI/FundingReportHud`** : la nouvelle `ExpeditionAmbush` (n° 30) montre deux boutons, comme une décision.
+- `MissionType.Ambush` (n° 8) n'est jamais tiré par `MissionAssignment` et ne fait pas partie de `MissionTypeRules.All`. `MissionTypeRules.IsEnemyAttack` regroupe les missions où l'ennemi vient à l'équipe.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -21,7 +21,8 @@ namespace DoorToHeaven.Combat
             switch (reason)
             {
                 case MissionEndReason.SquadLost:
-                    return type == MissionType.BaseDefense ? "Les défenseurs de la base sont tombés" : "Toute l'escouade a été éliminée";
+                    return type == MissionType.BaseDefense ? "Les défenseurs de la base sont tombés"
+                        : type == MissionType.Ambush ? "L'équipe n'est pas rentrée" : "Toute l'escouade a été éliminée";
                 case MissionEndReason.Withdrawn:
                     return "L'escouade s'est repliée par la porte";
                 case MissionEndReason.ObjectiveFailed:
@@ -39,6 +40,7 @@ namespace DoorToHeaven.Combat
                         : type == MissionType.Capture ? "Le chef ennemi ne commandera plus, et l'escouade est rentrée"
                         : type == MissionType.Defense ? "Le bouclier du village est levé"
                         : type == MissionType.Evacuation ? "Le village est évacué et l'escouade est rentrée"
+                        : type == MissionType.Ambush ? "L'équipe a franchi la porte"
                         : "L'objectif est atteint";
                 case MissionEndReason.ZoneSecured:
                     return type == MissionType.Recovery ? "Zone sécurisée : l'artefact est à nous"
@@ -48,6 +50,7 @@ namespace DoorToHeaven.Combat
                         : type == MissionType.Defense ? "Toutes les vagues ont été repoussées"
                         : type == MissionType.Evacuation ? "La rafle est stoppée : le village est sauvé"
                         : type == MissionType.BaseDefense ? "L'attaque de la base est repoussée"
+                        : type == MissionType.Ambush ? "L'embuscade est brisée : tous les ennemis ont été éliminés"
                         : "Tous les ennemis ont été éliminés";
                 default:
                     return string.Empty;

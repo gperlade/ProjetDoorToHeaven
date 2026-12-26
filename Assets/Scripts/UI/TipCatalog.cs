@@ -96,6 +96,9 @@ namespace DoorToHeaven.UI
             Mission("mission.evacuation", "VILLAGEOIS EN DANGER",
                 "Presque à chaque tour, un ennemi va prendre l'habitant le plus proche. Un soldat qui passe à côté d'un villageois le sauve, sans dépenser de "
                 + "point. Écartez-vous les uns des autres pour en atteindre plusieurs, et pas d'explosion à côté d'eux."),
+            Mission("mission.ambush", "PRIS AU PIÈGE",
+                "L'équipe a vu l'embuscade à temps : personne ne sait encore où elle est. Contournez la patrouille ou frappez la première. Il suffit "
+                + "d'atteindre le DHD et de passer la porte, mais son ouverture attire tout le monde, et l'alerte fait venir des renforts."),
             Mission("mission.feat", "FAIT D'ARMES",
                 "Éliminer un ennemi en embuscade, de flanc, d'en haut, en réaction ou au contact rapporte un point de tactique. Chaque fait d'armes compte "
                 + "une fois par mission : variez les attaques."),

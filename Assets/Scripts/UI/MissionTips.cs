@@ -77,6 +77,7 @@ namespace DoorToHeaven.UI
             Watch("mission.vehicle", () => IsPlaying && selection.SelectedUnit != null && selection.SelectedUnit.IsVehicle);
             Watch("mission.ringpads", () => IsPlaying && turns.TurnNumber > 1 && map != null && map.Rings != null && map.Rings.IsSet);
             Watch("mission.replicators", () => IsPlaying && visibleSwarm);
+            Watch("mission.ambush", () => IsPlaying && Objective is AmbushObjective);
             Watch("mission.leave", () => IsPlaying && Objective != null && Objective.ShouldLeave && HasGate);
             Watch("mission.cover", () => IsPlaying && (turns.TurnNumber > 1 || HasSpentPoints()));
             Watch("mission.roof", () => IsPlaying && turns.TurnNumber > 1 && CanClimb());
@@ -87,7 +88,7 @@ namespace DoorToHeaven.UI
             Watch("mission.feat", () => IsPlaying && TacticalFeats.Active != null && TacticalFeats.Active.Done != TacticalFeat.None);
             Watch("mission.infiltrator", () => IsPlaying && Objective is EvacuationObjective village && (village.HasSuspect || village.HasUnmasked));
             Watch("mission.leader", () => IsPlaying && turns.TurnNumber > 1 && Objective is LeaderObjective leader && leader.IsTimed);
-            Watch("mission.objective", () => IsPlaying && turns.TurnNumber > 1 && Objective != null && !(Objective is DefenseObjective) && !(Objective is LeaderObjective) && !(Objective is EvacuationObjective));
+            Watch("mission.objective", () => IsPlaying && turns.TurnNumber > 1 && Objective != null && !(Objective is DefenseObjective) && !(Objective is LeaderObjective) && !(Objective is EvacuationObjective) && !(Objective is AmbushObjective));
             Watch("mission.condition", () => IsPlaying && MissionConditions.Current != MissionCondition.None);
             Watch("mission.veil", () => IsPlaying && HasVeil(selection.SelectedUnit));
             Watch("mission.breach", () => IsPlaying && turns.TurnNumber > 1 && HasBreachingCharge(selection.SelectedUnit));

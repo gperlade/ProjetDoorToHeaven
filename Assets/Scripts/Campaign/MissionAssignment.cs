@@ -36,6 +36,10 @@ namespace DoorToHeaven.Campaign
             {
                 return MissionType.BaseDefense; // étape 56 : l'ennemi arrive par notre porte
             }
+            if (destination is AmbushDestination)
+            {
+                return MissionType.Ambush; // étape 122 : une expédition doit se battre pour rentrer
+            }
             if (CampaignDistress.IsDistress(state, destination.Designation))
             {
                 return state.distress.raid ? MissionType.Evacuation : MissionType.Defense; // étapes 49 et 105 : village allié attaqué

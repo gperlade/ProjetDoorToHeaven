@@ -116,7 +116,7 @@ namespace DoorToHeaven.Campaign
             }
             if (CampaignExpedition.IsNews(news))
             {
-                return CampaignExpedition.FormatNewsBody(news, rules);
+                return CampaignExpedition.FormatNewsBody(news, state, rules);
             }
             if (CampaignCaptivity.IsNews(news))
             {

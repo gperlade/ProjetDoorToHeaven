@@ -38,6 +38,10 @@ namespace DoorToHeaven.AI
             {
                 return BaseDefenseRules.GetWaveCount(level); // étape 56 : ils entrent par notre porte
             }
+            if (type == MissionType.Ambush)
+            {
+                return AmbushRules.GetWaveCount(level); // étape 122 : ils arrivent derrière l'équipe
+            }
             if (type == MissionType.Elimination)
             {
                 return clamped >= HeavyMinLevel ? 1 : 0;
@@ -53,6 +57,10 @@ namespace DoorToHeaven.AI
         /// </summary>
         public static int GetMaxWaveSize(MissionType type, int level)
         {
+            if (type == MissionType.Ambush && EnemyForceRules.ClampLevel(level) <= AmbushRules.SingleWaveMaxLevel)
+            {
+                return 1;
+            }
             bool isDefense = type == MissionType.Defense || type == MissionType.BaseDefense;
             return !isDefense && EnemyForceRules.ClampLevel(level) <= SmallWaveMaxLevel ? 2 : int.MaxValue;
         }

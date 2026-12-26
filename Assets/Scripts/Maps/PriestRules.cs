@@ -27,8 +27,8 @@ namespace DoorToHeaven.Maps
         /// </summary>
         public static bool IsPossible(MissionPlan plan)
         {
-            return plan != null && plan.IsSet && !plan.testMap && !plan.infested && !MissionTypeRules.IsVillageCall(plan.type)
-                && plan.type != MissionType.BaseDefense && (plan.siteGuards == null || plan.siteGuards.Length == 0);
+            return plan != null && plan.IsSet && !plan.testMap && !plan.infested && !MissionTypeRules.IsEnemyAttack(plan.type)
+                && (plan.siteGuards == null || plan.siteGuards.Length == 0);
         }
 
         /// <summary>Un prêtre dans cette mission ? D'après sa graine. À appeler quand le reste du plan est prêt.</summary>

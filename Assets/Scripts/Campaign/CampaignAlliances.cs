@@ -365,9 +365,9 @@ namespace DoorToHeaven.Campaign
                 return;
             }
             plan.emergencyBeam = GetAbility(state, rules, AllianceAbility.EmergencyBeam) > 0;
-            if (plan.type == MissionType.BaseDefense)
+            if (plan.type == MissionType.BaseDefense || plan.type == MissionType.Ambush)
             {
-                return; // l'ennemi vient à nous, et la base a ses propres gardes
+                return; // l'ennemi vient à nous : la base a ses propres gardes, et personne n'accompagnait l'expédition
             }
             plan.guardsReported = GetAbility(state, rules, AllianceAbility.EnemyIntel) > 0 && !plan.infested; // pas d'agent chez les Réplicateurs
             plan.allyName = IsWarriorReady(state, rules) ? DrawWarriorName(state, plan.seed) : string.Empty;

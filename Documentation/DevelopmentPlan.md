@@ -199,6 +199,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 119 | Prêtre goa'uld et Nish'ta | Fait, à valider |
 | 120 | Munitions spéciales, protections et trousse de secours | Fait, à valider |
 | 121 | Ouvrir les murs, et la charge de C4 | Fait, à valider |
+| 122 | Embuscade d'une expédition, jouable (à valider) | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -381,3 +382,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-26 | Étape 119 : prêtre goa'uld, dont le Nish'ta retourne un soldat contre les siens ; on le libère au contact, au zat ou en abattant le prêtre. |
 | 2026-12-26 | Étape 120 : munitions perforantes et à fragmentation, antidote au Nish'ta, doublure isolante et trousse de secours, portés à la place d'une grenade. |
 | 2026-12-27 | Étape 121 : une explosion assez forte ouvre les murs, les portes et les fenêtres ; charge de C4 à l'armurerie. |
+| 2026-12-27 | **Étape 122** : une expédition prise dans une embuscade se joue. Deux soldats dissimulés, loin de la porte, avec l'équipement emporté ; ou bien TOUT ABANDONNER (récompense perdue, un blessé). Difficulté mesurée avec le robot (une embuscade sur deux gagnée par deux débutants). |

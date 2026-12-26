@@ -66,7 +66,8 @@ namespace DoorToHeaven.Campaign.Testing
             new TestTool("Tous porteurs du gène", GiveGene, 1),
             new TestTool("Faire capturer un soldat", CaptureSoldier, 1),
             new TestTool("Un prisonnier à interroger", GivePrisoner, 1),
-            new TestTool("Toutes les fiches d'ennemis", DefeatAll, 1)
+            new TestTool("Toutes les fiches d'ennemis", DefeatAll, 1),
+            new TestTool("Embuscade d'expédition", AmbushExpedition, 1)
         };
 
         public static readonly TestTool[] Events =
@@ -419,7 +420,36 @@ namespace DoorToHeaven.Campaign.Testing
             return "Le comptoir est ouvert, avec de nouvelles offres.";
         }
 
-        private static string AttackBase(CampaignState state, CampaignSettings settings)
+                /// <summary>Envoie deux soldats en expédition s'il n'y en a pas, et les fait tomber dans une embuscade une heure plus tard.</summary>
+        private static string AmbushExpedition(CampaignState state, CampaignSettings settings)
+        {
+            ExpeditionRules rules = settings.StoryRules.Expedition;
+            if (rules == null)
+            {
+                return "Les expéditions sont coupées dans CampaignSettings.";
+            }
+            state.expedition ??= new ExpeditionState();
+            if (!CampaignExpedition.IsActive(state))
+            {
+                state.expedition.open = true;
+                CampaignExpedition.FillOffers(state, rules, new System.Random());
+                List<int> team = state.soldiers.FindAll(soldier => soldier.IsAvailable).ConvertAll(soldier => soldier.id);
+                if (state.expedition.offers.Count == 0 || team.Count < rules.TeamSize)
+                {
+                    return "Il faut deux soldats disponibles.";
+                }
+                ExpeditionCheck check = CampaignExpedition.TryLaunch(state, state.expedition.offers[0], team.GetRange(0, rules.TeamSize), rules);
+                if (check != ExpeditionCheck.Ok)
+                {
+                    return CampaignExpedition.FormatCheck(check, rules);
+                }
+            }
+            state.expedition.hoursLeft = 1;
+            state.expedition.risk = 100;
+            return "L'expédition tombe dans une embuscade dans une heure.";
+        }
+
+private static string AttackBase(CampaignState state, CampaignSettings settings)
         {
             state.baseAttack ??= new BaseAttackState();
             state.baseAttack.hoursLeft = 1;

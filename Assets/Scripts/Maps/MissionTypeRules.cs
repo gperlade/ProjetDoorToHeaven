@@ -20,7 +20,9 @@ namespace DoorToHeaven.Maps
         /// <summary>Capturer le chef qui garde le site avant son départ, ou l'éliminer (étape 81).</summary>
         [UnityEngine.InspectorName("Capture")] Capture = 6,
         /// <summary>Sauver les habitants d'un village allié pendant une rafle ennemie (étape 105).</summary>
-        [UnityEngine.InspectorName("Évacuation")] Evacuation = 7
+        [UnityEngine.InspectorName("Évacuation")] Evacuation = 7,
+        /// <summary>Deux soldats surpris au retour d'une expédition doivent atteindre la porte (étape 122).</summary>
+        [UnityEngine.InspectorName("Embuscade")] Ambush = 8
     }
 
     /// <summary>
@@ -39,13 +41,19 @@ namespace DoorToHeaven.Maps
 
         /// <summary>
         /// Types proposés par les adresses ordinaires. La défense et l'évacuation n'en font pas partie : elles ne viennent que d'un appel à l'aide.
-        /// La défense de la base non plus : c'est l'ennemi qui vient.
+        /// La défense de la base et l'embuscade non plus : c'est l'ennemi qui vient.
         /// </summary>
         public static readonly MissionType[] All =
             { MissionType.Elimination, MissionType.Recovery, MissionType.Rescue, MissionType.Sabotage, MissionType.Capture };
 
         /// <summary>Mission proposée par un appel à l'aide : le village d'un monde allié est attaqué (étapes 49 et 105).</summary>
         public static bool IsVillageCall(MissionType type) => type == MissionType.Defense || type == MissionType.Evacuation;
+
+        /// <summary>
+        /// L'ennemi a choisi le moment : il attaque un village, la base ou une expédition. Ni caches, ni canon, ni planeur, ni Ashrak, ni
+        /// prêtre ; pas d'approche discrète non plus, sauf pour l'expédition, qui a vu le piège à temps.
+        /// </summary>
+        public static bool IsEnemyAttack(MissionType type) => IsVillageCall(type) || type == MissionType.BaseDefense || type == MissionType.Ambush;
 
         /// <summary>Nom affiché : « Récupération ».</summary>
         public static string GetName(MissionType type)
@@ -59,6 +67,7 @@ namespace DoorToHeaven.Maps
                 case MissionType.BaseDefense: return "Défense de la base";
                 case MissionType.Capture: return "Capture";
                 case MissionType.Evacuation: return "Évacuation";
+                case MissionType.Ambush: return "Embuscade";
                 default: return "Élimination";
             }
         }
@@ -80,6 +89,8 @@ namespace DoorToHeaven.Maps
                     return "Repousser toutes les vagues qui passent la porte et protéger le générateur de la base.";
                 case MissionType.Evacuation:
                     return $"Sauver au moins {Objectives.EvacuationRules.Needed} villageois avant que l'ennemi ne les emmène.";
+                case MissionType.Ambush:
+                    return "Rejoindre la porte des étoiles et rentrer à la base avant d'être submergés.";
                 case MissionType.Capture:
                     return "Capturer un chef ennemi avant son départ (assommé ou à bout de forces), ou à défaut l'éliminer.";
                 default:

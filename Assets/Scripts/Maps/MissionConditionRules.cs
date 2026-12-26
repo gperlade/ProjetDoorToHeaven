@@ -106,11 +106,11 @@ namespace DoorToHeaven.Maps
             {
                 return false;
             }
-            bool defense = plan.type == MissionType.Defense;
+            bool defense = plan.type == MissionType.Defense || plan.type == MissionType.Ambush;
             switch (condition)
             {
                 case MissionCondition.Rain:
-                    return plan.environmentId == EnvironmentChoice.Forest && !MissionTypeRules.IsVillageCall(plan.type); // en défense, personne n'approche en silence
+                    return plan.environmentId == EnvironmentChoice.Forest && !MissionTypeRules.IsEnemyAttack(plan.type); // en défense, personne n'approche en silence
                 case MissionCondition.Fog:
                     return plan.environmentId != EnvironmentChoice.Desert;
                 case MissionCondition.Sandstorm:
@@ -124,7 +124,7 @@ namespace DoorToHeaven.Maps
                 case MissionCondition.SolarFlare:
                     return !plan.infested && !defense && ReinforcementRules.GetWaveCount(plan.type, plan.threatLevel) > 0;
                 case MissionCondition.SupplyConvoy:
-                    return !plan.infested && !MissionTypeRules.IsVillageCall(plan.type); // il faut des caches
+                    return !plan.infested && !MissionTypeRules.IsEnemyAttack(plan.type); // il faut des caches
                 case MissionCondition.Garrison:
                     // Une mission de l'histoire choisit elle-même ses gardes.
                     return !plan.infested && !defense && plan.threatLevel >= GarrisonMinLevel && (plan.siteGuards == null || plan.siteGuards.Length == 0);

@@ -276,9 +276,9 @@ namespace DoorToHeaven.Campaign
             bool withdrawn = !report.victory && (report.endReason == MissionEndReason.Withdrawn || report.endReason == MissionEndReason.ObjectiveFailed);
             CampaignFunding.RecordMission(state, report.victory, deaths, funding, withdrawn);
             MissionRewards.Apply(state, report, rewards, discovery);
-            if (report.missionType == MissionType.BaseDefense)
+            if (report.missionType == MissionType.BaseDefense || report.missionType == MissionType.Ambush)
             {
-                durationDays = 0; // étape 56 : le combat a lieu à la base, personne n'est parti
+                durationDays = 0; // étape 56 : le combat a lieu à la base, personne n'est parti ; étape 122 : l'expédition rentrait déjà
             }
             else
             {
@@ -295,6 +295,7 @@ namespace DoorToHeaven.Campaign
             CampaignSarcophagus.ApplyMission(state, report, medical?.Sarcophagus); // étape 115, après les vaisseaux
             CampaignInterrogation.ApplyMission(state, report, story, technology); // étape 80 : les ennemis capturés vont en cellule
             CampaignBaseAttack.ApplyMission(state, report, story); // étape 56 : la base est sauvée ou perdue
+            CampaignExpedition.ApplyMission(state, report, story); // étape 122 : ce que l'expédition a pu ramener
             CampaignRespite.ApplyMission(state, report, story); // étape 88 : un désastre rassure l'ennemi
             CampaignAlliances.ApplyMission(state, report, story); // étape 83 : ce que nos alliés en pensent
             CampaignStory.ApplyMission(state, report, story); // étape 48, avant que le temps passe : la flotte peut être retenue au dernier moment

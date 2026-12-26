@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DoorToHeaven.BaseManagement;
+using DoorToHeaven.Maps;
 using DoorToHeaven.Units;
 
 namespace DoorToHeaven.Campaign
@@ -119,7 +120,7 @@ namespace DoorToHeaven.Campaign
         {
             if (plan != null)
             {
-                plan.vehicle = !plan.testMap && GetStatus(state) == VehicleStatus.Ready;
+                plan.vehicle = !plan.testMap && plan.type != MissionType.Ambush && GetStatus(state) == VehicleStatus.Ready;
             }
         }
 

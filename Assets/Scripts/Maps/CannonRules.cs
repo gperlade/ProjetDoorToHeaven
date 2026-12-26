@@ -25,7 +25,7 @@ namespace DoorToHeaven.Maps
         public static bool IsPossible(MissionPlan plan)
         {
             return plan != null && plan.IsSet && !plan.testMap && !plan.infested && !plan.IsInsideShip
-                && !MissionTypeRules.IsVillageCall(plan.type) && plan.type != MissionType.BaseDefense
+                && !MissionTypeRules.IsEnemyAttack(plan.type)
                 && (plan.siteGuards == null || plan.siteGuards.Length == 0);
         }
 

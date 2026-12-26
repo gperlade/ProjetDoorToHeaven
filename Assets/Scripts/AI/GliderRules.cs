@@ -47,7 +47,7 @@ namespace DoorToHeaven.AI
         /// <summary>Passages prévus dans cette mission (0 : pas de planeur). Toujours le même résultat pour la même carte.</summary>
         public static int GetPassCount(GliderSettings settings, MissionType type, int level, int seed)
         {
-            if (settings == null || MissionTypeRules.IsVillageCall(type) || type == MissionType.BaseDefense // les vagues suffisent ; la base est sous terre
+            if (settings == null || MissionTypeRules.IsEnemyAttack(type) // les vagues suffisent ; la base est sous terre
                 || EnemyForceRules.ClampLevel(level) < settings.minLevel)
             {
                 return 0;

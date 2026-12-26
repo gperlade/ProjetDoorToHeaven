@@ -2615,3 +2615,22 @@ Comme dans XCOM, le décor des bâtiments se détruit. Une explosion **assez for
 - La règle vaut pour les deux camps, et pour les réactions en chaîne.
 - Les murs de la **base** et des **vaisseaux** ne s'ouvrent jamais. Un toit reste en place même si ses murs tombent.
 - **Charge de C4** : nouvel objet d'armurerie, 8 000 $, une en stock au début de la campagne. 6 dégâts, zone 3 × 3, mais lancer de 4 cases seulement. Consommée, comme une grenade.
+
+## Embuscade d'une expédition, jouable (étape 122, mis en place le 2026-12-27 ; à valider)
+
+Comme les embuscades des opérations secrètes de XCOM 2. Une expédition garde le même risque d'embuscade qu'avant, mais l'embuscade n'est plus une simple ligne dans une nouvelle : **le temps s'arrête et le commandant choisit**.
+
+| Choix | Conséquence |
+|---|---|
+| **COMBATTRE** | petite mission avec les **deux soldats de l'expédition**, avec l'équipement qu'ils portaient au départ |
+| **TOUT ABANDONNER** | ils rentrent sans ce qu'ils étaient allés chercher, et l'un des deux est blessé |
+
+Le combat :
+
+- L'équipe commence à 22 à 30 cases de la porte, qui est fermée. Elle a **vu le piège à temps** : elle est dissimulée. Il faut **atteindre le DHD, ouvrir la porte et partir**. Il n'est pas nécessaire de battre tout le monde.
+- Une patrouille de deux ennemis la cherche sur le chemin. Un autre ennemi garde la porte (deux à partir du niveau 6).
+- On peut se faufiler ou frapper le premier (bonus d'embuscade). **L'ouverture de la porte alerte tout le monde.** Une fois l'alerte donnée, des renforts arrivent derrière l'équipe : une vague d'un ennemi, deux vagues à partir du niveau 3, de deux ennemis à partir du niveau 6.
+- Un seul soldat rentré suffit pour rapporter la récompense de l'expédition. Un soldat laissé sur place est perdu ou capturé, comme en mission.
+- Pas de cache, de canon, de planeur, d'Ashrak, de prêtre, d'anneaux, de guerrier allié ni de M.A.L.P. dans ces combats. Le rayon asgard fonctionne.
+- Le combat ne prend pas de journée au calendrier.
+- Réglage : `Expedition Ambush` dans CampaignSettings. Décoché, l'ancienne règle revient (un soldat blessé, récompense gardée).

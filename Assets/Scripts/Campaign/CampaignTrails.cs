@@ -118,7 +118,7 @@ namespace DoorToHeaven.Campaign
         /// <summary>Les missions qui ont déjà leur propre récompense ne donnent pas d'indice.</summary>
         private static bool CanStart(CampaignState state, MissionReport report, TrailRules rules)
         {
-            bool ordinary = !MissionTypeRules.IsVillageCall(report.missionType) && report.missionType != MissionType.BaseDefense
+            bool ordinary = !MissionTypeRules.IsEnemyAttack(report.missionType)
                 && string.IsNullOrEmpty(report.storyChapter) && string.IsNullOrEmpty(report.operationStopped) && report.captiveSoldierId == 0
                 && !string.IsNullOrEmpty(report.destination) && report.destination != rules.TestDesignation;
             return ordinary && state.day >= Math.Max(rules.FirstDay, state.trail.nextDay);

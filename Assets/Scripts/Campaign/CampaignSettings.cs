@@ -680,7 +680,7 @@ namespace DoorToHeaven.Campaign
             };
         }
 
-        [Header("Expéditions (étape 59) : une petite équipe part quelques jours, sans combat à jouer")]
+        [Header("Expéditions (étape 59) : une petite équipe part quelques jours")]
         [Tooltip("Les expéditions sont possibles.")]
         [SerializeField] private bool expeditions = true;
         [Tooltip("Jour de campagne où elles deviennent possibles.")]
@@ -692,11 +692,15 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Les sortes d'expéditions, avec leur durée, leur récompense et leur risque.")]
         [SerializeField] private ExpeditionTemplate[] expeditionTemplates = CampaignExpedition.CreateDefaultTemplates();
 
+        [Tooltip("Une embuscade au retour peut être jouée à deux soldats (étape 122). Décoché : un soldat rentre blessé, sans combat.")]
+        [SerializeField] private bool expeditionAmbush = true;
+
         private ExpeditionRules CreateExpeditionRules()
         {
             return !expeditions ? null : new ExpeditionRules
             {
                 OpeningDay = expeditionOpeningDay, TeamSize = expeditionTeamSize, OfferCount = expeditionOffers, Templates = expeditionTemplates,
+                PlayableAmbush = expeditionAmbush,
                 Progression = ProgressionRules, Medical = MedicalRules, Discovery = DiscoveryRules, Recruitment = RecruitmentRules,
                 VolunteerRank = state => CampaignSupport.GetVolunteerRank(CampaignThreat.GetLevel(state, this))
             };

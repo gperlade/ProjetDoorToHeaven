@@ -37,7 +37,7 @@ namespace DoorToHeaven.Campaign
         [Min(1)] public int days = 5;
         [Tooltip("Quantité rapportée : matériaux, points de confiance, crans d'invasion, expérience ou dollars. Sans effet pour une adresse ou un combattant.")]
         [Min(0)] public int amount;
-        [Tooltip("Risque d'embuscade, en pourcentage : un soldat rentre blessé.")]
+        [Tooltip("Risque d'embuscade, en pourcentage : il faut se battre pour rentrer, ou tout abandonner.")]
         [Range(0, 100)] public int risk = 15;
         [Tooltip("Nom du fichier de la classe adaptée (« Class_Scientifique ») : un soldat de cette classe divise le risque par deux.")]
         public string classId = string.Empty;
@@ -50,6 +50,8 @@ namespace DoorToHeaven.Campaign
         public ExpeditionType type;
         /// <summary>Monde visité (« G4K-731 »).</summary>
         public string world = string.Empty;
+        /// <summary>Son environnement, si l'équipe doit s'y battre (étape 122 ; vide pour une partie plus ancienne).</summary>
+        public string description = string.Empty;
     }
 
     /// <summary>Expéditions de la campagne (étape 59), sauvegardées dans la partie.</summary>
@@ -69,6 +71,9 @@ namespace DoorToHeaven.Campaign
         public List<int> team = new List<int>();
         public int risk;
         public int hoursLeft;
+
+        /// <summary>L'équipe est tombée dans une embuscade (étape 122) : le joueur doit choisir, ou le combat est en cours.</summary>
+        public bool ambushed;
     }
 
     /// <summary>Réglages des expéditions, créés par CampaignSettings.StoryRules.</summary>
@@ -83,6 +88,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Points de vie perdus dans une embuscade (tirés au hasard entre les deux).</summary>
         public int MinWound = 2;
         public int MaxWound = 4;
+        /// <summary>Une embuscade peut être jouée (étape 122). Sinon, comme avant : un blessé, et la récompense quand même.</summary>
+        public bool PlayableAmbush = true;
         public IReadOnlyList<ExpeditionTemplate> Templates = CampaignExpedition.CreateDefaultTemplates();
         public ProgressionRules Progression;
         public MedicalRules Medical;
@@ -118,17 +125,18 @@ namespace DoorToHeaven.Campaign
 
     /// <summary>
     /// Expéditions (étape 59), logique pure et testable. Comme les opérations secrètes de XCOM 2 et les petites équipes d'exploration de la
-    /// série : deux soldats passent la porte pour quelques jours, sans combat à jouer. Ils rapportent toujours quelque chose et gagnent de
-    /// l'expérience, mais une embuscade peut en blesser un, et ils ne peuvent pas partir en mission pendant ce temps.
+    /// série : deux soldats passent la porte pour quelques jours. Ils rapportent toujours quelque chose et gagnent de l'expérience, mais ils
+    /// ne peuvent pas partir en mission pendant ce temps, et une embuscade peut les attendre au retour (CampaignExpedition.Ambush).
     /// </summary>
-    public static class CampaignExpedition
+    public static partial class CampaignExpedition
     {
         /// <summary>Hasard par défaut (les tests passent le leur).</summary>
         private static readonly Random SharedRandom = new Random();
 
         public static bool IsOpen(CampaignState state) => state?.expedition != null && state.expedition.open;
 
-        public static bool IsActive(CampaignState state) => state?.expedition != null && state.expedition.hoursLeft > 0;
+        /// <summary>Une équipe est dehors, en route ou prise dans une embuscade.</summary>
+        public static bool IsActive(CampaignState state) => state?.expedition != null && (state.expedition.hoursLeft > 0 || state.expedition.ambushed);
 
         /// <summary>Les huit expéditions par défaut (réglables ensuite dans CampaignSettings).</summary>
         public static ExpeditionTemplate[] CreateDefaultTemplates()
@@ -172,13 +180,27 @@ namespace DoorToHeaven.Campaign
                 return;
             }
             random ??= SharedRandom;
+            if (IsAmbushed(state))
+            {
+                if (!state.missionInProgress && state.storyNews?.Exists(news => news.type == StoryNewsType.ExpeditionAmbush) != true)
+                {
+                    BeginAmbush(state); // jamais sans sa nouvelle : le joueur doit pouvoir choisir
+                }
+                return;
+            }
             if (IsActive(state))
             {
                 // Une équipe déjà partie rentre toujours, même si les expéditions sont désactivées depuis dans les réglages.
                 state.expedition.hoursLeft = Math.Max(0, state.expedition.hoursLeft - hours);
                 if (state.expedition.hoursLeft == 0)
                 {
-                    Return(state, rules ?? new ExpeditionRules(), story, random);
+                    bool ambush = state.expedition.team.Count > 0 && state.expedition.risk > 0 && random.Next(100) < state.expedition.risk;
+                    if (ambush && rules != null && rules.PlayableAmbush)
+                    {
+                        BeginAmbush(state);
+                        return;
+                    }
+                    Return(state, rules ?? new ExpeditionRules(), story, random, ambush ? ReturnKind.Wounded : ReturnKind.Safe);
                 }
             }
             if (rules == null || !state.storyInitialized || state.day < rules.OpeningDay)
@@ -219,10 +241,12 @@ namespace DoorToHeaven.Campaign
             while (offers.Count < rules.OfferCount && possible.Count > 0)
             {
                 int index = random.Next(possible.Count);
+                DiscoveredAddress address = rules.Discovery != null ? CampaignDiscovery.CreateAddress(state, rules.Discovery, random) : null;
                 offers.Add(new ExpeditionOffer
                 {
                     type = possible[index].type,
-                    world = rules.Discovery != null ? CampaignDiscovery.CreateAddress(state, rules.Discovery, random).designation : string.Empty
+                    world = address != null ? address.designation : string.Empty,
+                    description = address != null ? address.description : string.Empty
                 });
                 possible.RemoveAt(index);
             }
@@ -343,13 +367,21 @@ namespace DoorToHeaven.Campaign
         // Retour
         // ------------------------------------------------------------------
 
-        /// <summary>L'équipe rentre : récompense, expérience, embuscade éventuelle, puis le compte rendu à lire.</summary>
-        private static void Return(CampaignState state, ExpeditionRules rules, StoryRules story, Random random)
+        /// <summary>Comment l'équipe rentre.</summary>
+        private enum ReturnKind
         {
-            ExpeditionState expedition = state.expedition;
-            ExpeditionTemplate template = rules.Find(expedition.active.type);
+            Safe,
+            /// <summary>Embuscade qu'on ne peut pas jouer (réglage) : un blessé.</summary>
+            Wounded,
+            /// <summary>Embuscade fuie (étape 122) : un blessé, et rien de ce qu'ils rapportaient.</summary>
+            Fled
+        }
+
+        /// <summary>Les soldats partis sont de nouveau à la base.</summary>
+        private static List<SoldierRecord> TakeBackTeam(CampaignState state)
+        {
             var team = new List<SoldierRecord>();
-            foreach (int id in expedition.team)
+            foreach (int id in state.expedition.team)
             {
                 SoldierRecord soldier = state.FindSoldier(id);
                 if (soldier != null && soldier.status == SoldierStatus.Away)
@@ -358,29 +390,41 @@ namespace DoorToHeaven.Campaign
                     team.Add(soldier);
                 }
             }
+            return team;
+        }
+
+        private static void Clear(ExpeditionState expedition)
+        {
+            expedition.active = new ExpeditionOffer();
+            expedition.team = new List<int>();
+            expedition.risk = 0;
+            expedition.hoursLeft = 0;
+            expedition.ambushed = false;
+        }
+
+        /// <summary>L'équipe rentre : récompense, expérience, embuscade éventuelle, puis le compte rendu à lire.</summary>
+        private static void Return(CampaignState state, ExpeditionRules rules, StoryRules story, Random random, ReturnKind kind)
+        {
+            ExpeditionState expedition = state.expedition;
+            ExpeditionTemplate template = rules.Find(expedition.active.type);
+            List<SoldierRecord> team = TakeBackTeam(state);
+            bool fled = kind == ReturnKind.Fled;
 
             var report = new StringBuilder();
             string names = JoinNames(team);
             report.Append($"{names} {(team.Count > 1 ? "sont rentrés" : "est de retour")} de {expedition.active.world}.");
             if (template != null)
             {
-                report.Append($"\n\n<b>{template.title}</b> : {ApplyReward(state, template, rules, story, random)}");
+                report.Append(fled ? $"\n\n<b>{template.title}</b> : tout a été abandonné dans la fuite."
+                    : $"\n\n<b>{template.title}</b> : {ApplyReward(state, template, rules, story, random)}");
             }
 
             // Expérience : celle d'une mission réussie, sans ennemi éliminé ; plus pour un entraînement.
             if (rules.Progression != null)
             {
                 int xp = CampaignProgression.GetMissionXp(0, true, rules.Progression)
-                    + (template != null && template.type == ExpeditionType.Training ? template.amount : 0);
-                report.Append($"\nExpérience : +{xp} pour chacun");
-                foreach (SoldierRecord soldier in team)
-                {
-                    if (CampaignProgression.GrantExperience(soldier, xp, rules.Progression) > 0)
-                    {
-                        SoldierNicknames.GiveEarned(state, random);
-                        report.Append($"\n<color=#8CFF8C>Promotion : {CampaignProgression.FormatRankedName(soldier, rules.Progression)}</color>");
-                    }
-                }
+                    + (template != null && template.type == ExpeditionType.Training && !fled ? template.amount : 0);
+                AppendExperience(state, team, xp, rules, random, report);
             }
 
             // Quelques jours à deux, loin de la base : ils se connaissent mieux (étape 64).
@@ -390,7 +434,7 @@ namespace DoorToHeaven.Campaign
                 report.Append("\n<color=#8CFF8C>").Append(CampaignBonds.FormatNews(state, bonds, story?.Bonds)).Append("</color>");
             }
 
-            if (team.Count > 0 && random.Next(100) < expedition.risk)
+            if (team.Count > 0 && kind != ReturnKind.Safe)
             {
                 SoldierRecord wounded = team[random.Next(team.Count)];
                 int lost = random.Next(rules.MinWound, Math.Max(rules.MinWound, rules.MaxWound) + 1);
@@ -398,10 +442,22 @@ namespace DoorToHeaven.Campaign
                 report.Append($"\n\n<color=#FF7F6E>Embuscade sur le chemin du retour : {wounded.name}, blessure à soigner.</color>");
             }
 
-            expedition.active = new ExpeditionOffer();
-            expedition.team = new List<int>();
-            expedition.risk = 0;
+            Clear(expedition);
             AddNews(state, StoryNewsType.ExpeditionBack, report.ToString());
+        }
+
+        /// <summary>Expérience de chacun, et les promotions qu'elle donne.</summary>
+        private static void AppendExperience(CampaignState state, List<SoldierRecord> team, int xp, ExpeditionRules rules, Random random, StringBuilder report)
+        {
+            report.Append($"\nExpérience : +{xp} pour chacun");
+            foreach (SoldierRecord soldier in team)
+            {
+                if (CampaignProgression.GrantExperience(soldier, xp, rules.Progression) > 0)
+                {
+                    SoldierNicknames.GiveEarned(state, random);
+                    report.Append($"\n<color=#8CFF8C>Promotion : {CampaignProgression.FormatRankedName(soldier, rules.Progression)}</color>");
+                }
+            }
         }
 
         private static string ApplyReward(CampaignState state, ExpeditionTemplate template, ExpeditionRules rules, StoryRules story, Random random)
@@ -491,7 +547,7 @@ namespace DoorToHeaven.Campaign
             text.Append(template.description);
             text.Append($"\n\n<b>Durée :</b> {FormatDays(template.days)}");
             text.Append($"\n<b>Rapporte :</b> {FormatReward(template)}, et de l'expérience");
-            text.Append($"\n<b>Risque d'embuscade :</b> <color={(risk >= 20 ? "#FF7F6E" : risk >= 10 ? "#E0B45A" : "#8CFF8C")}>{risk} %</color> — un soldat rentrerait blessé");
+            text.Append($"\n<b>Risque d'embuscade :</b> <color={(risk >= 20 ? "#FF7F6E" : risk >= 10 ? "#E0B45A" : "#8CFF8C")}>{risk} %</color> — {(rules.PlayableAmbush ? "se battre pour rentrer, ou tout abandonner" : "un soldat rentrerait blessé")}");
             if (!string.IsNullOrEmpty(template.classId))
             {
                 text.Append($"\n<b>Classe adaptée :</b> {(className != null ? className(template.classId) : template.classId)} (risque divisé par deux)");
@@ -502,7 +558,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>« Expédition sur G4K-731 — 3 j 4 h », ou vide.</summary>
         public static string FormatProgressLine(CampaignState state)
         {
-            return IsActive(state) ? $"Expédition sur {state.expedition.active.world} — {CampaignMedical.FormatDuration(state.expedition.hoursLeft)}" : string.Empty;
+            return IsAmbushed(state) ? $"Expédition sur {state.expedition.active.world} — <color=#FF7F6E>EMBUSCADE</color>"
+                : IsActive(state) ? $"Expédition sur {state.expedition.active.world} — {CampaignMedical.FormatDuration(state.expedition.hoursLeft)}" : string.Empty;
         }
 
         /// <summary>Raison d'un refus.</summary>
@@ -520,15 +577,20 @@ namespace DoorToHeaven.Campaign
             }
         }
 
-        public static bool IsNews(StoryNews news) => news.type == StoryNewsType.Expeditions || news.type == StoryNewsType.ExpeditionBack;
+        public static bool IsNews(StoryNews news) => news.type == StoryNewsType.Expeditions || news.type == StoryNewsType.ExpeditionBack
+            || news.type == StoryNewsType.ExpeditionAmbush;
 
         public static string FormatNewsTitle(StoryNews news)
         {
-            return news.type == StoryNewsType.ExpeditionBack ? "RETOUR D'EXPÉDITION" : "DES MONDES À EXPLORER";
+            return news.type == StoryNewsType.ExpeditionAmbush ? "EMBUSCADE" : news.type == StoryNewsType.ExpeditionBack ? "RETOUR D'EXPÉDITION" : "DES MONDES À EXPLORER";
         }
 
-        public static string FormatNewsBody(StoryNews news, StoryRules story)
+        public static string FormatNewsBody(StoryNews news, CampaignState state, StoryRules story)
         {
+            if (news.type == StoryNewsType.ExpeditionAmbush)
+            {
+                return FormatAmbush(state, story);
+            }
             if (news.type == StoryNewsType.ExpeditionBack)
             {
                 return news.detail;
@@ -536,7 +598,7 @@ namespace DoorToHeaven.Campaign
             int size = story?.Expedition != null ? story.Expedition.TeamSize : 2;
             return "Toutes les portes ne mènent pas à un combat. Le commandement autorise les expéditions : "
                 + $"<b>{size} soldats</b> passent la porte pour quelques jours et rapportent des matériaux, une adresse ou une alliance.\n\n"
-                + "Ils gagnent de l'expérience, mais ils ne peuvent pas partir en mission pendant ce temps, et une embuscade peut en blesser un.\n\n"
+                + "Ils gagnent de l'expérience, mais ils ne peuvent pas partir en mission pendant ce temps, et une embuscade peut les attendre au retour.\n\n"
                 + "Bouton <b>EXPÉDITIONS</b>, en bas de l'écran.";
         }
     }

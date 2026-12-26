@@ -60,7 +60,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Le gouvernement envoie un spécialiste civil (étape 108).</summary>
         Specialist = 28,
         /// <summary>Un sarcophage goa'uld est installé à l'infirmerie (étape 115).</summary>
-        Sarcophagus = 29
+        Sarcophagus = 29,
+        /// <summary>Une expédition est tombée dans une embuscade : combattre ou fuir (étape 122).</summary>
+        ExpeditionAmbush = 30
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>

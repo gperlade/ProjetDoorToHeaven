@@ -36,7 +36,7 @@ namespace DoorToHeaven.Objectives
         /// <summary>Aucune cache quand l'escouade défend un lieu : elle ne doit pas en sortir.</summary>
         public static bool HasCaches(CacheSettings settings, MissionType type)
         {
-            return settings != null && settings.enabled && !MissionTypeRules.IsVillageCall(type) && type != MissionType.BaseDefense;
+            return settings != null && settings.enabled && !MissionTypeRules.IsEnemyAttack(type);
         }
 
         /// <summary>Dernier tour pour prendre une cache.</summary>

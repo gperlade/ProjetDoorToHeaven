@@ -67,6 +67,10 @@ namespace DoorToHeaven.Maps
                     settings.GroupBehaviors[i] = EnemyGroupBehavior.Assault;
                 }
             }
+            else if (type == MissionType.Ambush)
+            {
+                AmbushRules.Apply(settings, forces, threatLevel, seed); // étape 122 : peu d'ennemis, placés sur le chemin de la porte
+            }
             return settings;
         }
 

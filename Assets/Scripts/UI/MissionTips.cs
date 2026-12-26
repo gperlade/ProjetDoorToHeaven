@@ -68,6 +68,7 @@ namespace DoorToHeaven.UI
             Watch("mission.concealed", () => IsPlaying && visibleEnemies > 0 && awareness.IsSquadConcealed);
             Watch("mission.unaware", () => IsPlaying && visibleEnemies > 0 && !visibleEnemyAlerted && !awareness.IsSquadConcealed);
             Watch("mission.shoot", () => targeting != null && targeting.IsAiming && targeting.Purpose == AimPurpose.Shot);
+            Watch("mission.watched", () => IsPlaying && visibleEnemies > 0 && HasVisibleWatcher());
             Watch("mission.reload", () => IsPlaying && IsSelectedUnitEmpty());
             Watch("mission.rings", () => IsPlaying && reinforcements != null && reinforcements.IsIncoming && !reinforcements.UsesGate && !reinforcements.UsesSpawner);
             Watch("mission.ashrak", () => IsPlaying && isHunted);
@@ -159,6 +160,19 @@ namespace DoorToHeaven.UI
             foreach (Unit enemy in awareness.Enemies)
             {
                 if (UnitStun.IsStunned(enemy) && CaptureInteraction.CanBeCaptured(enemy))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Un ennemi repéré est-il en vigilance (étape 101) ?</summary>
+        private bool HasVisibleWatcher()
+        {
+            foreach (Unit enemy in awareness.Enemies)
+            {
+                if (TargetFinder.IsInPlay(enemy) && enemy.TryGetComponent(out UnitOverwatch overwatch) && overwatch.IsActive && UnitVisibility.IsVisibleToPlayer(enemy))
                 {
                     return true;
                 }

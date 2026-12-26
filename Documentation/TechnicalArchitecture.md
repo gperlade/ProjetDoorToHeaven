@@ -1408,6 +1408,12 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **Sauvegarde en mission** : `UnitSnapshot.moduleUses` (rechargements gratuits déjà faits).
 - **Tests** : `ModuleTests` (EditMode), `ModulePlayModeTests` (mode Play).
 
+### Étape 101 : trajet sous surveillance
+
+- **`ReactionFireController.CollectThreats`** : pour un soldat et un trajet, au plus un `ReactionThreat` par ennemi visible en vigilance (tireur, première case surveillée, chance de toucher). La condition `WouldReact` est la même que celle du vrai tir : l'avertissement et la règle ne peuvent pas se contredire.
+- **`UI/ReactionWarningHud`** (créé par `ObjectiveHud`) : texte et losanges, refaits seulement quand le trajet proposé change (`UnitMoveController.PreviewChanged`).
+- **Tests** : `ReactionWarningPlayModeTests`, à la souris simulée. Les outils de souris de `FloorPlayModeTests` sont maintenant dans `PointerPlayModeTestBase`, pour les deux.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

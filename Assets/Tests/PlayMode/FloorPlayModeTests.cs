@@ -9,7 +9,6 @@ using DoorToHeaven.Units;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -19,35 +18,12 @@ namespace DoorToHeaven.Tests
     /// Monter sur un toit à la souris (étape 77), avec une vraie souris simulée : le toit survolé reste là quand le soldat est
     /// près de l'échelle, l'échelle elle-même se clique, et Alt gauche montre l'autre étage.
     /// </summary>
-    public sealed class FloorPlayModeTests : MissionPlayModeTestBase
+    public sealed class FloorPlayModeTests : PointerPlayModeTestBase
     {
-        private InputSettings.BackgroundBehavior background;
-        private InputSettings.EditorInputBehaviorInPlayMode editorBehavior;
-        private Mouse mouse;
-        private Keyboard keyboard;
-        private UnitMoveController moves;
-        private Camera view;
-
-        [SetUp]
-        public void AcceptSimulatedInput()
-        {
-            // Sans fenêtre active, Unity ignore la souris et le clavier : les appuis simulés sont acceptés pendant ces tests.
-            background = InputSystem.settings.backgroundBehavior;
-            editorBehavior = InputSystem.settings.editorInputBehaviorInPlayMode;
-            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
-            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
-            mouse = InputSystem.AddDevice<Mouse>();
-            keyboard = InputSystem.AddDevice<Keyboard>();
-        }
-
         [TearDown]
-        public void RestoreInput()
+        public void RestoreSite()
         {
             MissionMapBuilder.SiteOverrideForTests = null;
-            InputSystem.RemoveDevice(mouse);
-            InputSystem.RemoveDevice(keyboard);
-            InputSystem.settings.backgroundBehavior = background;
-            InputSystem.settings.editorInputBehaviorInPlayMode = editorBehavior;
         }
 
         [UnityTest]
@@ -159,54 +135,6 @@ namespace DoorToHeaven.Tests
             yield return Frames();
             Assert.IsFalse(RoofSection.IsCellHidden(above), "Alt gauche : le toit revient");
             Press();
-        }
-
-        private GridPosition PreviewEnd()
-        {
-            Assert.Greater(moves.PreviewPath.Count, 1, "aucun trajet proposé sous la souris");
-            return moves.PreviewPath[moves.PreviewPath.Count - 1];
-        }
-
-        /// <summary>La zone accessible suit la sélection : on en change pour qu'elle soit recalculée depuis la nouvelle case.</summary>
-        private IEnumerator RefreshArea(Unit soldier)
-        {
-            selection.Select(SquadUnits()[1]);
-            yield return null;
-            selection.Select(soldier);
-            yield return Frames();
-        }
-
-        /// <summary>Caméra inclinée comme en jeu, ce point au centre de l'écran, et la souris dessus.</summary>
-        private IEnumerator PointAt(Vector3 point) => LookAt(point, new Vector3(0f, 1.2f, -1f));
-
-        private IEnumerator LookAt(Vector3 point, Vector3 from)
-        {
-            Vector3 eye = point + from.normalized * 12f;
-            view.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(point - eye));
-            InputSystem.QueueStateEvent(mouse, new MouseState { position = view.WorldToScreenPoint(point) });
-            yield return Frames();
-        }
-
-        private IEnumerator RightClick()
-        {
-            Vector2 position = mouse.position.ReadValue();
-            InputSystem.QueueStateEvent(mouse, new MouseState { position = position }.WithButton(MouseButton.Right));
-            yield return Frames();
-            InputSystem.QueueStateEvent(mouse, new MouseState { position = position });
-            yield return Frames();
-        }
-
-        private void Press(params Key[] keys)
-        {
-            InputSystem.QueueStateEvent(keyboard, new KeyboardState(keys));
-        }
-
-        private static IEnumerator Frames()
-        {
-            for (int i = 0; i < 4; i++)
-            {
-                yield return null;
-            }
         }
     }
 }

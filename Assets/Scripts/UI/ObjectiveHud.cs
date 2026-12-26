@@ -145,6 +145,14 @@ namespace DoorToHeaven.UI
             {
                 RingPadLabels.Create(objectiveMarker, map.Rings); // étape 97
             }
+            // Étape 101 : trajet proposé devant un ennemi en vigilance.
+            var reactions = FindAnyObjectByType<ReactionFireController>();
+            var moves = FindAnyObjectByType<UnitMoveController>();
+            var unitSelection = FindAnyObjectByType<UnitSelectionController>();
+            if (reactions != null && moves != null && unitSelection != null && objectiveMarker != null)
+            {
+                ReactionWarningHud.Create(objectiveMarker, reactions, moves, unitSelection);
+            }
             // Étape 79 : approche discrète.
             if (SquadConcealment.Active != null && SquadConcealment.Active.IsConcealed && objectiveMarker != null)
             {

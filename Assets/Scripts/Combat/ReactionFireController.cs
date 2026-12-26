@@ -43,6 +43,7 @@ namespace DoorToHeaven.Combat
         private readonly List<UnitMovement> watchedMovements = new List<UnitMovement>();
         private readonly List<UnitOverwatch> triggeredWatchers = new List<UnitOverwatch>();
         private readonly ShotPrediction prediction = new ShotPrediction();
+        private readonly ShotPrediction threatPrediction = new ShotPrediction();
         private SquadVision vision;
 
         /// <summary>Prévient que les tirs de réaction sur un personnage sont terminés (l'annonce peut disparaître).</summary>
@@ -192,18 +193,54 @@ namespace DoorToHeaven.Combat
             }
             for (int i = 0; i < watchers.Count; i++)
             {
-                UnitOverwatch overwatch = watchers[i];
-                if (overwatch != null && overwatch.IsActive && overwatch.Unit.Team != target.Team && TargetFinder.IsInPlay(overwatch.Unit) && UnitAmmo.HasAmmo(overwatch.Unit)
-                    && overwatch.TryGetComponent(out Combatant combatant) && combatant.Weapon != null
-                    && !UnitEnemyType.AbsorbsWeapon(target, combatant.Weapon) // étape 85 : il garde sa vigilance pour une cible qu'il peut blesser
-                    && OverwatchRules.IsCellWatched(grid, overwatch.Unit, overwatch.Direction,
-                        PassiveRules.GetOverwatchConeAngle(overwatch.Unit, Settings.ConeAngleDegrees), combatant.ShotRangeInCells,
-                        cell, sightBlockingLayers))
+                if (WouldReact(watchers[i], target, grid, cell))
                 {
-                    triggeredWatchers.Add(overwatch);
+                    triggeredWatchers.Add(watchers[i]);
                 }
             }
             return triggeredWatchers.Count > 0;
+        }
+
+        /// <summary>Vrai si ce personnage en vigilance tirerait sur la cible quand elle arrive sur cette case.</summary>
+        private bool WouldReact(UnitOverwatch overwatch, Unit target, TacticalGrid grid, GridPosition cell)
+        {
+            return overwatch != null && overwatch.IsActive && overwatch.Unit.Team != target.Team && TargetFinder.IsInPlay(overwatch.Unit) && UnitAmmo.HasAmmo(overwatch.Unit)
+                && overwatch.TryGetComponent(out Combatant combatant) && combatant.Weapon != null
+                && !UnitEnemyType.AbsorbsWeapon(target, combatant.Weapon) // étape 85 : il garde sa vigilance pour une cible qu'il peut blesser
+                && OverwatchRules.IsCellWatched(grid, overwatch.Unit, overwatch.Direction,
+                    PassiveRules.GetOverwatchConeAngle(overwatch.Unit, Settings.ConeAngleDegrees), combatant.ShotRangeInCells,
+                    cell, sightBlockingLayers);
+        }
+
+        /// <summary>
+        /// Tirs de réaction que ce trajet déclencherait (étape 101) : au plus un par ennemi, sur la première case qu'il surveille. Les ennemis
+        /// que le joueur ne voit pas n'y sont pas : l'avertissement ne les trahit jamais.
+        /// </summary>
+        public void CollectThreats(Unit unit, IReadOnlyList<GridPosition> path, List<ReactionThreat> results)
+        {
+            results.Clear();
+            TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
+            if (!enabled || grid == null || unit == null || path == null)
+            {
+                return;
+            }
+            foreach (UnitOverwatch overwatch in watchers)
+            {
+                if (overwatch == null || !overwatch.IsActive || !UnitVisibility.IsVisibleToPlayer(overwatch))
+                {
+                    continue;
+                }
+                for (int i = 1; i < path.Count; i++)
+                {
+                    if (WouldReact(overwatch, unit, grid, path[i]))
+                    {
+                        threatPrediction.ComputeAt(grid, overwatch.Unit, overwatch.GetComponent<Combatant>(), unit, path[i],
+                            PassiveRules.GetReactionPenalty(overwatch.Unit, Settings.ReactionShotPenalty));
+                        results.Add(new ReactionThreat(overwatch.Unit, path[i], threatPrediction.HitChance));
+                        break;
+                    }
+                }
+            }
         }
 
         /// <summary>Personnage arrêté en chemin : tirs de réaction, puis il repart s'il est encore en état de marcher.</summary>

@@ -2334,3 +2334,12 @@ Comme les accessoires d'armes de XCOM 2 : des pièces trouvées sur le terrain, 
 **À l'écran** : ligne « Pièce d'arme » de PRÉPARATION DE L'ÉQUIPE, de la fiche du soldat et de la fiche F1. MEILLEUR ÉQUIPEMENT monte les pièces libres. Le bouton RECHARGER indique « gratuit ».
 
 **Réglages** : `CampaignSettings.asset`, « Pièces d'armes » (`Module Officer Chance`, `Module Cache Chance`, `Module Value`) ; la force de chaque pièce dans `Assets/Data/Items/Module_….asset`.
+
+## Trajet sous surveillance (étape 101, mis en place le 2026-12-26 ; à valider)
+
+Comme dans XCOM 2, le jeu prévient avant un déplacement dangereux.
+
+- Quand le trajet proposé passe devant un ennemi **repéré** et en **vigilance**, un **losange rouge** marque la case où il tirerait.
+- Au-dessus de la souris : « TIR DE RÉACTION : Jaffa 2 (35 %) », ou « 2 TIRS DE RÉACTION (35 et 20 %) » s'ils sont plusieurs. La chance affichée est celle du tir qui part si le soldat y va.
+- Un ennemi que l'escouade ne voit pas n'est **jamais** annoncé : pas d'avertissement ne veut pas dire pas de danger.
+- Un nouveau conseil explique la vigilance ennemie la première fois qu'on en voit une.

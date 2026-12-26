@@ -101,8 +101,8 @@ namespace DoorToHeaven.UI
                 "Deux coffres de matériaux sont dans la zone, sous un repère qui tourne. Un soldat placé à côté peut en prendre un ({Tactical/Interact}). "
                 + "L'ennemi les évacue après quelques tours : à vous de voir si le détour vaut le risque."),
             Mission("mission.explosive", "DANGER D'EXPLOSION",
-                "Un bouclier orange signale une couverture qui peut exploser : fût de carburant ou conteneur de naquadah. Un tir raté ou une grenade "
-                + "suffit. N'y restez pas, et profitez-en si l'ennemi s'y cache."),
+                "Un bouclier orange signale une couverture qui peut exploser : fût de carburant ou conteneur de naquadah. N'y restez pas. "
+                + "Si l'ennemi s'y cache, visez ({Tactical/AimMode}) puis cliquez sur le fût : le tir touche toujours."),
             Mission("mission.downed", "SOLDAT À TERRE",
                 "Il mourra dans quelques tours si personne ne l'aide. Un soldat placé à côté peut le stabiliser ({Tactical/Stabilize}), "
                 + "ou le porter jusqu'à la porte ({Tactical/Interact})."),

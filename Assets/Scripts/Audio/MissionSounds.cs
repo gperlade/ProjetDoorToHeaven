@@ -80,6 +80,7 @@ namespace DoorToHeaven.Audio
             if (shots != null)
             {
                 if (on) shots.ShotResolved += OnShotResolved; else shots.ShotResolved -= OnShotResolved;
+                if (on) shots.CoverShot += OnCoverShot; else shots.CoverShot -= OnCoverShot;
             }
             if (grenades != null)
             {
@@ -182,6 +183,11 @@ namespace DoorToHeaven.Audio
             {
                 SoundPlayer.PlayAt(impact, target.transform.position, ImpactDelay);
             }
+        }
+
+        private static void OnCoverShot(Unit shooter, Vector3 point)
+        {
+            SoundPlayer.PlayAt(SoundRules.GetShotSound(shooter.TryGetComponent(out Combatant combatant) ? combatant.Weapon : null), shooter.transform.position);
         }
 
         private static void OnThrowStarted(Unit unit, Vector3 from, Vector3 to, float duration) => SoundPlayer.PlayAt(SoundId.GrenadeThrow, from);

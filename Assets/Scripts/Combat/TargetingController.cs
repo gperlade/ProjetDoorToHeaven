@@ -69,6 +69,9 @@ namespace DoorToHeaven.Combat
         /// <summary>Prévient qu'un tir est confirmé. Il est résolu par ShotController (tirage, dégâts).</summary>
         public event Action<ShotPrediction> ShotConfirmed;
 
+        /// <summary>Prévient qu'un tir sur un fût ou un conteneur est confirmé (étape 87). Il est exécuté par ShotController.</summary>
+        public event Action<Unit, ExplosiveCover> ExplosiveConfirmed;
+
         /// <summary>Prévient qu'un tir de suppression est confirmé (tireur, cible). L'effet est appliqué par SkillController.</summary>
         public event Action<Unit, Unit> SuppressionConfirmed;
 
@@ -86,6 +89,9 @@ namespace DoorToHeaven.Combat
 
         /// <summary>Deuxième valeur de cette compétence (critique en plus).</summary>
         public int AimSkillSecondary { get; private set; }
+
+        /// <summary>Tir sur les fûts et conteneurs explosifs (étape 87).</summary>
+        public ExplosiveTargeting Explosives { get; private set; }
 
         public bool IsAiming { get; private set; }
 
@@ -213,6 +219,10 @@ namespace DoorToHeaven.Combat
             IsRangeLimitedBySight = combatant.IsShotRangeLimitedBySight;
             CurrentTarget = null;
             FindVisibleTargets(WeaponRange);
+            if (purpose == AimPurpose.Shot)
+            {
+                Explosives.Begin(gridManager.Grid, Shooter, WeaponRange, sightBlockingLayers);
+            }
 
             IsAiming = true;
             modeState.SetMode(TacticalMode.Aim);
@@ -230,6 +240,7 @@ namespace DoorToHeaven.Combat
         {
             selection = GetComponent<UnitSelectionController>();
             modeState = GetComponent<TacticalModeState>();
+            Explosives = TryGetComponent(out ExplosiveTargeting existing) ? existing : gameObject.AddComponent<ExplosiveTargeting>();
 
             if (gridManager == null)
             {
@@ -350,6 +361,15 @@ namespace DoorToHeaven.Combat
             Ray ray = pointerCamera.ScreenPointToRay(pointerPositionAction.ReadValue<Vector2>());
             if (!Physics.Raycast(ray, out RaycastHit hit, maxPointerDistance, unitLayers, QueryTriggerInteraction.Ignore))
             {
+                ExplosiveCover cover = Explosives.Find(gridManager.Grid, ray, maxPointerDistance, sightBlockingLayers); // étape 87
+                if (cover != null && cover == Explosives.Current)
+                {
+                    ConfirmShot();
+                }
+                else if (cover != null)
+                {
+                    SelectExplosive(cover);
+                }
                 return;
             }
 
@@ -436,8 +456,24 @@ namespace DoorToHeaven.Combat
             }
         }
 
+        /// <summary>
+        /// Choisit un fût ou un conteneur explosif (étape 87) : l'explosion est prévue, le tir reste à confirmer.
+        /// Faux hors de la visée d'un tir normal, ou s'il est hors de portée ou de vue.
+        /// </summary>
+        public bool SelectExplosive(ExplosiveCover cover)
+        {
+            if (!IsAiming || !Explosives.Select(gridManager.Grid, cover))
+            {
+                return false;
+            }
+            CurrentTarget = null;
+            TargetChanged?.Invoke();
+            return true;
+        }
+
         private void SetTarget(Unit target, bool focusCamera)
         {
+            Explosives.Clear();
             CurrentTarget = target;
             prediction.Compute(gridManager.Grid, Shooter, Shooter.GetComponent<Combatant>(), target);
 
@@ -452,8 +488,16 @@ namespace DoorToHeaven.Combat
             TargetChanged?.Invoke();
         }
 
+        internal void ConfirmForTests() => ConfirmShot();
+
         private void ConfirmShot()
         {
+            if (Explosives.Current != null)
+            {
+                ExplosiveConfirmed?.Invoke(Shooter, Explosives.Current);
+                StopAiming();
+                return;
+            }
             if (CurrentTarget == null)
             {
                 return;
@@ -493,6 +537,7 @@ namespace DoorToHeaven.Combat
             IsRangeLimitedBySight = false;
             visibleTargets.Clear();
             targetHitChances.Clear();
+            Explosives.End();
             modeState.SetMode(TacticalMode.Move);
             AimEnded?.Invoke();
             Purpose = AimPurpose.Shot;

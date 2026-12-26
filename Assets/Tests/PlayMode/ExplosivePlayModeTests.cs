@@ -89,6 +89,53 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual(CoverLevel.None, CoverEvaluator.GetCover(grid, lane[5], lane[0]));
         }
 
+        [UnityTest]
+        public IEnumerator AimingAtAContainer_ShowsTheBlast_ThenBlowsItUp()
+        {
+            BeginCampaign(MissionType.Elimination, 4291);
+            yield return StartMission(MissionType.Elimination, 4291, 1, plan => plan.site = SiteKind.EarthOutpost);
+            RemoveEnemies(1);
+            List<GridPosition> lane = FindOpenLane(9);
+            Unit soldier = SquadUnits()[0], friend = SquadUnits()[1], enemy = Enemies()[0];
+            SetType(enemy, "jaffa");
+            GameObject prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<StructureKitData>("Assets/Data/Maps/StructureKit.asset")
+                .GetProp(MapLayout.BarrelSymbol, SiteKind.EarthOutpost);
+            ExplosiveCover drum = Place(prefab, lane[6]);
+            drum.Configure("Fût d'essai", 4, 1, 50);
+            Assert.IsTrue(soldier.PlaceAt(lane[0]) && friend.PlaceAt(lane[5]) && enemy.PlaceAt(lane[7]));
+            Object.FindAnyObjectByType<DoorToHeaven.Vision.SquadVision>().Refresh();
+            var targeting = Object.FindAnyObjectByType<TargetingController>();
+            selection.Select(soldier);
+            yield return null;
+            Assert.IsFalse(targeting.SelectExplosive(drum), "il faut d'abord viser");
+            Assert.IsTrue(targeting.TryStartAiming());
+            CollectionAssert.Contains(targeting.Explosives.Targets, drum);
+            var hud = Object.FindAnyObjectByType<DoorToHeaven.UI.TargetingHud>();
+            Assert.IsNotNull(hud);
+
+            Assert.IsTrue(targeting.SelectExplosive(drum));
+            Assert.IsNull(targeting.CurrentTarget);
+            CollectionAssert.AreEquivalent(new[] { friend, enemy }, targeting.Explosives.Victims);
+            string text = DoorToHeaven.UI.TargetingHud.FormatExplosion(drum, 2, targeting.Explosives.Victims);
+            StringAssert.Contains("4 dégâts, 3 × 3 cases", text);
+            StringAssert.Contains("Réaction en chaîne : 2", text);
+            StringAssert.Contains("ATTENTION : " + friend.DisplayName, text);
+            Assert.IsTrue(targeting.SelectTarget(enemy), "viser un ennemi oublie le fût");
+            Assert.IsNull(targeting.Explosives.Current);
+            Assert.IsTrue(targeting.SelectExplosive(drum));
+
+            var points = soldier.GetComponent<UnitActionPoints>();
+            int before = enemy.GetComponent<Health>().Current, left = points.Current, rounds = soldier.GetComponent<UnitAmmo>().Current;
+            targeting.ConfirmForTests();
+            yield return null;
+            Assert.IsTrue(drum == null, "il a explosé");
+            Assert.Less(enemy.GetComponent<Health>().Current, before);
+            Assert.AreEqual(left - 1, points.Current);
+            Assert.AreEqual(rounds - 1, soldier.GetComponent<UnitAmmo>().Current);
+            Assert.IsFalse(targeting.IsAiming);
+            Assert.IsEmpty(targeting.Explosives.Targets);
+        }
+
         private ExplosiveCover Place(GameObject prefab, GridPosition cell)
         {
             GameObject prop = Object.Instantiate(prefab, grid.GridToWorld(cell), Quaternion.identity);

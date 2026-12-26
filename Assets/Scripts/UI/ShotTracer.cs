@@ -54,6 +54,7 @@ namespace DoorToHeaven.UI
             if (shots != null)
             {
                 shots.ShotResolved += OnShotResolved;
+                shots.CoverShot += OnCoverShot;
             }
         }
 
@@ -62,6 +63,7 @@ namespace DoorToHeaven.UI
             if (shots != null)
             {
                 shots.ShotResolved -= OnShotResolved;
+                shots.CoverShot -= OnCoverShot;
             }
         }
 
@@ -95,9 +97,20 @@ namespace DoorToHeaven.UI
                 end += side * (missOffset * sideSign) + Vector3.up * 0.3f + direction * 3f;
             }
 
+            Show(start, end, result.IsCritical ? baseWidth * criticalWidthScale : baseWidth);
+        }
+
+        /// <summary>Tir sur un fût ou un conteneur (étape 87).</summary>
+        private void OnCoverShot(Unit shooter, Vector3 point)
+        {
+            Show(shooter.transform.position + Vector3.up * muzzleHeight, point, baseWidth);
+        }
+
+        private void Show(Vector3 start, Vector3 end, float width)
+        {
             line.SetPosition(0, start);
             line.SetPosition(1, end);
-            startWidth = result.IsCritical ? baseWidth * criticalWidthScale : baseWidth;
+            startWidth = width;
             line.widthMultiplier = startWidth;
             line.enabled = true;
             timeLeft = duration;

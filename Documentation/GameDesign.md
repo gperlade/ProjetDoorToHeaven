@@ -2092,3 +2092,15 @@ Comme la « volonté » de XCOM 2 : une équipe ne peut pas partir tous les jour
 **Pourquoi** : les remplaçants servent enfin à quelque chose, et une deuxième équipe se forme naturellement.
 
 **Réglages** : fichier CampaignSettings, partie « Fatigue (étape 86) ». « Fatigue Mission Days » à 0 supprime toute fatigue.
+
+## Tirer sur les conteneurs explosifs (étape 87, mis en place le 2026-12-26 ; à valider)
+
+Les fûts de carburant et les conteneurs de naquadah explosaient déjà quand une grenade ou un tir raté les touchait (étape 69). On peut maintenant **les viser exprès**.
+
+- En visée (touche 1), la case de chaque fût ou conteneur à portée et en vue s'éclaire. Un **clic** dessus montre toute la zone de l'explosion, réactions en chaîne comprises. Un second clic (ou Entrée) tire.
+- **Le tir touche toujours** : un fût ne bouge pas. Il coûte un tir normal (1 point d'action, 1 balle).
+- Le panneau de visée annonce les dégâts, la taille de la zone, les ennemis visibles qui seront touchés, et prévient en rouge si un soldat est dans la zone. Un ennemi caché par le brouillard n'est pas annoncé.
+- La couverture disparaît avec l'explosion : ceux qui survivent se retrouvent à découvert.
+- Les ennemis éliminés ainsi comptent pour le tireur. Une explosion qui touche un groupe au repos est une embuscade.
+
+**Limites** : les ennemis ne visent pas exprès les conteneurs. Une compétence de tir (Tir ajusté, Assaut éclair) ne peut pas viser un fût.

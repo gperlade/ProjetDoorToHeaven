@@ -1284,6 +1284,14 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`Units/UnitFatigue`** : composant posé en mission par `CampaignMissionBridge.ApplyFatigue`. Il ne change pas pendant le combat, il n'y a donc rien à ajouter à la sauvegarde de mission. `ShotPrediction` ajoute le malus à la liste affichée, `UnitMorale.GetChance` ajoute le risque d'être secoué.
 - **Tests** : `FatigueTests` (EditMode), `FatiguePlayModeTests` (PlayMode).
 
+### Étape 87 : tir volontaire sur les couvertures explosives
+
+- **`Combat/ExplosiveTargeting`** : ajouté au lancement par `TargetingController`, dont il est une partie séparée. Il cherche les `ExplosiveCover` à portée et en vue (`CanHit` : trois points de départ comme `LineOfSight`, la couverture ne se cache pas elle-même), garde celle qui est choisie et prévoit son explosion avec `GrenadeThrower.PreviewChain`.
+- **`TargetingController`** : `SelectExplosive` et l'événement `ExplosiveConfirmed`. Choisir un ennemi oublie le conteneur, et inversement.
+- **`ShotController.FireAtCover`** : paie le tir (`TryPay`, commun avec `Fire`), émet `CoverShot` (traînée, son, animation du tireur), puis appelle `GrenadeThrower.Trigger`.
+- **`UI/ExplosiveTargetView`** : cases éclairées, créé par `GrenadeTargetView` avec le même matériau. Aucune scène n'est à reconstruire.
+- **Tests** : `ExplosivePlayModeTests.AimingAtAContainer_ShowsTheBlast_ThenBlowsItUp`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -30,6 +30,9 @@ namespace DoorToHeaven.Combat
         /// <summary>Étape 85 : un petit Réplicateur détruit d'un tir a rendu son point d'action au tireur.</summary>
         public event Action<Unit> ShotChained;
 
+        /// <summary>Étape 87 : tir volontaire sur un fût ou un conteneur (tireur, point visé), juste avant l'explosion.</summary>
+        public event Action<Unit, Vector3> CoverShot;
+
         /// <summary>État des dés, enregistré avec la mission (étape 55).</summary>
         internal uint RandomState
         {
@@ -59,25 +62,9 @@ namespace DoorToHeaven.Combat
                 return false;
             }
 
-            // Chargeur vide (GameDesign, « Arsenal ») : le tir est refusé (le mode visée et l'IA le vérifient déjà).
-            if (!UnitAmmo.HasAmmo(shooter))
+            if (!TryPay(shooter, spendActionPoint, out UnitActionPoints points))
             {
-                Debug.LogWarning(LogPrefix + $"{shooter.DisplayName} a un chargeur vide : tir annulé.", this);
                 return false;
-            }
-
-            // Le tir coûte 1 point d'action. Sans point, le tir est refusé par sécurité
-            // (le mode visée et l'intelligence artificielle vérifient déjà qu'il en reste un).
-            shooter.TryGetComponent(out UnitActionPoints points);
-            if (spendActionPoint && points != null && !points.TrySpend(ShotActionCost))
-            {
-                Debug.LogWarning(LogPrefix + $"{shooter.DisplayName} n'a plus de point d'action : tir annulé.", this);
-                return false;
-            }
-
-            if (shooter.TryGetComponent(out UnitAmmo ammo))
-            {
-                ammo.TrySpend();
             }
 
             random ??= new CombatRandomSource();
@@ -139,6 +126,53 @@ namespace DoorToHeaven.Combat
             return true;
         }
 
+        /// <summary>
+        /// Tir volontaire sur une couverture explosive (étape 87) : même prix qu'un tir, et il touche toujours. Faux si le tir est impossible.
+        /// </summary>
+        public bool FireAtCover(Unit shooter, ExplosiveCover cover)
+        {
+            if (explosives == null)
+            {
+                explosives = FindAnyObjectByType<GrenadeThrower>();
+            }
+            if (shooter == null || cover == null || explosives == null || !TryPay(shooter, true, out _))
+            {
+                return false;
+            }
+            Debug.Log(LogPrefix + $"{shooter.DisplayName} tire sur : {cover.DisplayName}.", this);
+            CoverShot?.Invoke(shooter, cover.transform.position + Vector3.up * ExplosiveTargeting.AimHeight);
+            explosives.Trigger(shooter, cover);
+            return true;
+        }
+
+        /// <summary>Paie un tir : 1 munition, et 1 point d'action sauf si le tir est déjà payé. Faux, sans rien dépenser, si c'est impossible.</summary>
+        private bool TryPay(Unit shooter, bool spendActionPoint, out UnitActionPoints points)
+        {
+            points = null;
+            // Chargeur vide (GameDesign, « Arsenal ») : le tir est refusé (le mode visée et l'IA le vérifient déjà).
+            if (!UnitAmmo.HasAmmo(shooter))
+            {
+                Debug.LogWarning(LogPrefix + $"{shooter.DisplayName} a un chargeur vide : tir annulé.", this);
+                return false;
+            }
+
+            // Le tir coûte 1 point d'action. Sans point, le tir est refusé par sécurité
+            // (le mode visée et l'intelligence artificielle vérifient déjà qu'il en reste un).
+            shooter.TryGetComponent(out points);
+            if (spendActionPoint && points != null && !points.TrySpend(ShotActionCost))
+            {
+                Debug.LogWarning(LogPrefix + $"{shooter.DisplayName} n'a plus de point d'action : tir annulé.", this);
+                return false;
+            }
+
+            if (shooter.TryGetComponent(out UnitAmmo ammo))
+            {
+                ammo.TrySpend();
+            }
+
+            return true;
+        }
+
         /// <summary>Étape 69 : le tir raté finit dans la couverture de la cible ; un fût ou un conteneur peut exploser.</summary>
         private void HitExplosive(Unit shooter, ExplosiveCover cover)
         {
@@ -165,12 +199,16 @@ namespace DoorToHeaven.Combat
         private void OnEnable()
         {
             targeting.ShotConfirmed += OnShotConfirmed;
+            targeting.ExplosiveConfirmed += OnExplosiveConfirmed;
         }
 
         private void OnDisable()
         {
             targeting.ShotConfirmed -= OnShotConfirmed;
+            targeting.ExplosiveConfirmed -= OnExplosiveConfirmed;
         }
+
+        private void OnExplosiveConfirmed(Unit shooter, ExplosiveCover cover) => FireAtCover(shooter, cover);
 
         private void OnShotConfirmed(ShotPrediction prediction)
         {

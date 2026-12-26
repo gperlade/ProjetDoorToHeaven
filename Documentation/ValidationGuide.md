@@ -46,6 +46,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **82** | Élimination | touche X, ou bouton au-dessus du panneau du soldat : prendre l'arme de poing (gratuit), tirer, revenir à l'arme principale. À la base : préparation de l'équipe, ligne « Seconde arme » |
 | **84** | Celle de votre choix, et « Off Campaign Description » : `Vaisseau goa'uld en orbite.` | l'intérieur du vaisseau : soute de la porte, coursives, salle du trône ; avancer porte par porte. Remettre la description vide ensuite |
 | **85** | Élimination ou Sabotage, et « Off Campaign Description » : `Forêt tempérée. Réplicateurs.` (ou `Vaisseau goa'uld à la dérive. Réplicateurs à bord.`) | passer à l'arme de poing (X) avec un Jaffa ; enchaîner les tirs sur les petits ; trouver et détruire la Mère. Remettre la description vide ensuite |
+| **87** | Celle de votre choix, « Off Campaign Description » vide | touche 1 (TIRER), puis clic sur un fût rouge ou un conteneur éclairé : la zone de l'explosion et ses victimes s'affichent ; second clic pour tirer |
 | **83** | À la base, bouton ALLIANCES, puis une mission de campagne | bouton violet « +5 POINTS (TEST) » sous chaque peuple : l'annonce du palier. À 10 points chez les Tok'ra et les Jaffas libres, partir en mission : un guerrier jaffa en plus dans l'équipe, et des silhouettes grises à l'emplacement des gardes du site. À 18 points chez les Asgard : laisser un soldat à terre jusqu'au bout du compte à rebours |
 | **78** | La même, soldat dans un bâtiment | tourner la caméra : les murs de votre côté s'abaissent, les autres se relèvent |
 
@@ -77,7 +78,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 3. **Un soldat laissé à terre est capturé, pas tué** (étape 63). Réglage : « Captivity ».
 4. **Moral sans perte de contrôle** (étape 66). XCOM peut faire paniquer un soldat ; ici il perd seulement un point d'action et de la visée.
 5. **Le planeur ne peut pas être abattu** (étape 68).
-6. **On ne peut pas tirer directement sur un conteneur explosif** (étape 69). Il faut une grenade ou un tir raté.
+6. **Un tir volontaire sur un conteneur explosif touche toujours** (étape 87). Les ennemis, eux, ne le font pas exprès.
 7. **Aucune affectation à la main** des soldats aux salles (étape 75).
 8. **L'histoire** : le Goa'uld Montu, les sept chapitres, les six pistes et les quatorze décisions sont inventés. Tous les textes se modifient dans `Assets/Data`.
 

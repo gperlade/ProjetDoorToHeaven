@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
@@ -140,6 +141,11 @@ namespace DoorToHeaven.UI
 
             ShotPrediction prediction = targeting.Prediction;
             builder.Clear();
+            if (targeting.Explosives.Current != null)
+            {
+                ShowExplosive(targeting.Explosives);
+                return;
+            }
 
             AimPurpose purpose = targeting.Purpose;
             if (prediction == null)
@@ -160,6 +166,10 @@ namespace DoorToHeaven.UI
                 {
                     builder.Append(count).Append(count > 1 ? " ennemis en vue.\n" : " ennemi en vue.\n")
                         .Append("Cliquez sur un ennemi marqué en rouge.");
+                }
+                if (targeting.Explosives.Targets.Count > 0)
+                {
+                    builder.Append("\n").Append(ExplosiveHint);
                 }
                 SetText(detailsLabel, builder.ToString());
                 SetText(hintLabel, "Échap ou clic droit : annuler");
@@ -225,6 +235,53 @@ namespace DoorToHeaven.UI
 
         /// <summary>Arme à énergie contre un Réplicateur (étape 85).</summary>
         public const string AbsorbedText = "<color=#FF8A70>Aucun dégât : il absorbe les armes à énergie.\nTouche {Tactical/SwapWeapon} : changer d'arme</color>";
+
+        /// <summary>Rappel avant le choix d'une cible, quand un fût ou un conteneur est à portée (étape 87).</summary>
+        public const string ExplosiveHint = "<color=#FFB040>Clic sur un fût éclairé : le faire exploser.</color>";
+
+        /// <summary>Tir volontaire sur un fût ou un conteneur (étape 87) : ce que fera l'explosion.</summary>
+        private void ShowExplosive(ExplosiveTargeting explosives)
+        {
+            SetText(titleLabel, explosives.Current.DisplayName.ToUpperInvariant());
+            SetText(hitChanceLabel, "100 %");
+            SetText(detailsLabel, FormatExplosion(explosives.Current, explosives.ExplosionCount, explosives.Victims));
+            SetText(hintLabel, ControlsCatalog.Format("Nouveau clic ou {Tactical/Confirm} : tirer   ·   Échap ou clic droit : annuler"));
+        }
+
+        /// <summary>Détail d'une explosion prévue (public pour les tests) : dégâts, zone, réaction en chaîne, personnages touchés.</summary>
+        public static string FormatExplosion(ExplosiveCover cover, int explosions, IReadOnlyList<Unit> victims)
+        {
+            int side = cover.BlastRadius * 2 + 1;
+            var text = new StringBuilder();
+            text.Append("Le tir touche toujours.\nExplosion : ").Append(cover.Damage).Append(" dégâts, ").Append(side).Append(" × ").Append(side).Append(" cases\n");
+            if (explosions > 1)
+            {
+                text.Append("Réaction en chaîne : ").Append(explosions).Append(" explosions\n");
+            }
+            string enemies = JoinNames(victims, UnitTeam.Enemy), soldiers = JoinNames(victims, UnitTeam.Player);
+            text.Append(enemies.Length > 0 ? "Touchés : " + enemies : "Aucun ennemi dans la zone");
+            if (soldiers.Length > 0)
+            {
+                text.Append("\n<color=#FF8A70>ATTENTION : ").Append(soldiers).Append("</color>");
+            }
+            return text.ToString();
+        }
+
+        private static string JoinNames(IReadOnlyList<Unit> units, UnitTeam team)
+        {
+            string names = string.Empty;
+            int count = 0;
+            for (int i = 0; i < units.Count; i++)
+            {
+                if (units[i] != null && units[i].Team == team)
+                {
+                    count++;
+                    names += (names.Length > 0 ? ", " : string.Empty) + units[i].DisplayName;
+                }
+            }
+            // Plus de deux noms ne tiennent pas sur une ligne du panneau.
+            return count <= 2 ? names : count + (team == UnitTeam.Player ? " soldats" : " ennemis");
+        }
 
         /// <summary>La cible se cache derrière un fût ou un conteneur (étape 69).</summary>
         public static string FormatExplosive(ExplosiveCover cover)

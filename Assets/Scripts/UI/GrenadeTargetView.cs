@@ -59,6 +59,7 @@ namespace DoorToHeaven.UI
             meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             meshRenderer.receiveShadows = false;
             meshRenderer.enabled = false;
+            ExplosiveTargetView.Create(transform.parent, validMaterial); // étape 87
             if (coverMarkerTemplate != null)
             {
                 coverMarkerTemplate.SetActive(false);

@@ -163,6 +163,7 @@ namespace DoorToHeaven.Units
             if (shots != null)
             {
                 shots.ShotResolved += OnShotResolved;
+                shots.CoverShot += OnCoverShot;
             }
         }
 
@@ -182,6 +183,7 @@ namespace DoorToHeaven.Units
             if (shots != null)
             {
                 shots.ShotResolved -= OnShotResolved;
+                shots.CoverShot -= OnCoverShot;
             }
         }
 
@@ -295,12 +297,21 @@ namespace DoorToHeaven.Units
 
         private void OnShotResolved(Unit shooter, Unit target, ShotResult result)
         {
-            if (shooter != unit || !HasAnimatedModel || isDead || target == null)
+            if (target != null)
+            {
+                OnCoverShot(shooter, target.transform.position);
+            }
+        }
+
+        /// <summary>Le tireur se tourne vers le point visé et tire.</summary>
+        private void OnCoverShot(Unit shooter, Vector3 point)
+        {
+            if (shooter != unit || !HasAnimatedModel || isDead)
             {
                 return;
             }
 
-            Vector3 toTarget = target.transform.position - transform.position;
+            Vector3 toTarget = point - transform.position;
             toTarget.y = 0f;
             if (toTarget.sqrMagnitude > 0.0001f)
             {

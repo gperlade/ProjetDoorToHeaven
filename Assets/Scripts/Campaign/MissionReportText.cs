@@ -178,6 +178,11 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append("\nNos informateurs cherchent la trace ").Append(report.capturedSoldierIds.Count > 1 ? "des prisonniers." : "du prisonnier.");
             }
+            string respite = CampaignRespite.FormatReport(report); // étape 88
+            if (respite.Length > 0)
+            {
+                builder.Append('\n').Append(respite);
+            }
             string operation = CampaignOperations.FormatReport(report); // étape 67
             if (operation.Length > 0)
             {

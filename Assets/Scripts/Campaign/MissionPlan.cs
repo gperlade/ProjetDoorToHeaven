@@ -96,7 +96,7 @@ namespace DoorToHeaven.Campaign
         public static MissionPlan CreateCampaignPlan(CampaignState state, CampaignSettings settings, IGateDestination destination, Random random = null)
         {
             MissionPlan plan = CreatePlan(destination, UsesTestMap(destination), NewSeed(random), MissionAssignment.GetType(state, destination));
-            plan.threatLevel = CampaignThreat.GetLevel(state, settings);
+            plan.threatLevel = CampaignRespite.GetMissionLevel(state, settings); // répit compris (étape 88)
             if (settings != null && state != null)
             {
                 DifficultyLevel difficulty = settings.GetDifficulty(state.difficulty);

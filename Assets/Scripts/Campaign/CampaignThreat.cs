@@ -5,7 +5,7 @@ namespace DoorToHeaven.Campaign
 {
     /// <summary>
     /// Niveau de menace de la campagne (étape 40e), de 1 à 8 : il monte avec le temps qui passe et avec les missions gagnées, comme dans XCOM.
-    /// Il choisit les ennemis des missions et n'est pas montré au joueur. Une défaite ne le fait pas baisser.
+    /// Il choisit les ennemis des missions et n'est pas montré au joueur. Une défaite ne le fait pas baisser, mais un désastre donne un répit (CampaignRespite, étape 88).
     /// </summary>
     public static class CampaignThreat
     {

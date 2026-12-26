@@ -80,8 +80,10 @@ namespace DoorToHeaven.Campaign
             BaseAttackRules baseAttack = null, TradeRules trade = null, ExpeditionRules expedition = null,
             CaptivityRules captivity = null, BondRules bonds = null,
             DecisionRules decisions = null, OperationRules operations = null, TrailRules trails = null,
-            InterrogationRules interrogation = null, AllianceRules alliances = null, ShipRules ships = null, ReplicatorRules replicators = null)
+            InterrogationRules interrogation = null, AllianceRules alliances = null, ShipRules ships = null, ReplicatorRules replicators = null,
+            RespiteRules respite = null)
         {
+            Respite = respite;
             Replicators = replicators;
             Ships = ships;
             Alliances = alliances;
@@ -141,6 +143,8 @@ namespace DoorToHeaven.Campaign
         public ShipRules Ships { get; }
         /// <summary>Mondes envahis par les Réplicateurs (étape 85 ; null : aucun).</summary>
         public ReplicatorRules Replicators { get; }
+        /// <summary>Répit après un désastre (étape 88 ; null : jamais).</summary>
+        public RespiteRules Respite { get; }
         /// <summary>Pistes (étape 74 ; null : aucune).</summary>
         public TrailRules Trails { get; }
         /// <summary>Attaques de la base (étape 56 ; null : aucune).</summary>

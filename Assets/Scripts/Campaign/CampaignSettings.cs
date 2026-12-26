@@ -186,6 +186,16 @@ namespace DoorToHeaven.Campaign
         [SerializeField, Min(1)] private int supportDelayDays = 30;
         [Tooltip("Armure donnée avec chaque volontaire (vide : aucune).")]
         [SerializeField] private Combat.ArmorData supportArmor;
+        [Tooltip("Fonds d'urgence (étape 88) : quand un renfort arrive, le budget est ramené à cette somme s'il est plus bas. 0 : jamais.")]
+        [SerializeField, Min(0)] private int supportBudget = 100000;
+
+        [Header("Répit après un désastre (étape 88) : l'ennemi nous croit vaincus")]
+        [Tooltip("Défaite où l'équipe a perdu au moins cette part de ses soldats, en %.")]
+        [SerializeField, Range(1, 100)] private int respiteLossPercent = 50;
+        [Tooltip("Niveaux de menace en moins à chaque désastre (le maximum dépend de la difficulté). 0 : jamais.")]
+        [SerializeField, Range(0, 7)] private int respiteLevelsPerDisaster = 2;
+        [Tooltip("Durée du répit, en jours.")]
+        [SerializeField, Range(0, 120)] private int respiteDays = 30;
 
         [Header("Soldats capturés (étape 63) : un soldat laissé à terre est emmené par l'ennemi")]
         [Tooltip("Décoché : un soldat laissé derrière est mort.")]
@@ -392,7 +402,7 @@ namespace DoorToHeaven.Campaign
         private SupportRules CreateSupportRules(int soldiers)
         {
             return supportSoldiers <= 0 || soldiers <= 0 ? null : new SupportRules(soldiers, supportDelayDays, ArmoryCatalog.GetId(supportArmor), RecruitmentRules,
-                state => CampaignSupport.GetVolunteerRank(CampaignThreat.GetLevel(state, this)));
+                state => CampaignSupport.GetVolunteerRank(CampaignThreat.GetLevel(state, this)), supportBudget);
         }
 
         private DistressRules CreateDistressRules()
@@ -733,7 +743,8 @@ namespace DoorToHeaven.Campaign
                     invasionSegments, invasionCountdownDays, sabotageInvasionReduction, storyEpilogue, CreateDistressRules(),
                     CreateSupportRules(supportSoldiers + difficulty.supportSoldiers), CreateBaseAttackRules(), CreateTradeRules(),
                     CreateExpeditionRules(), CreateCaptivityRules(), CreateBondRules(), CreateDecisionRules(),
-                    CreateOperationRules(), CreateTrailRules(), CreateInterrogationRules(), GetAllianceRules(), CreateShipRules(), CreateReplicatorRules());
+                    CreateOperationRules(), CreateTrailRules(), CreateInterrogationRules(), GetAllianceRules(), CreateShipRules(), CreateReplicatorRules(),
+                    new RespiteRules(respiteLossPercent, respiteLevelsPerDisaster, difficulty.respiteLevels, respiteDays));
             }
         }
 

@@ -37,6 +37,8 @@ namespace DoorToHeaven.Campaign
         [Range(-3, 5)] public int enemyHealth;
         [Tooltip("Soldats garantis par le renfort du commandement, en plus ou en moins (-10 : aucun renfort).")]
         [Range(-10, 4)] public int supportSoldiers;
+        [Tooltip("Après un désastre (étape 88) : niveaux de menace en moins, au plus (0 : jamais de répit).")]
+        [Range(0, 7)] public int respiteLevels = 4;
 
         public static int Scale(int value, int percent) => Math.Max(1, (int)Math.Round(value * percent / 100.0, MidpointRounding.AwayFromZero));
 
@@ -56,7 +58,7 @@ namespace DoorToHeaven.Campaign
                     id = CampaignDifficulty.Rookie, name = "Recrue",
                     description = "Pour découvrir le jeu : ennemis moins précis et moins résistants, plus d'argent, invasion plus lente.",
                     startingBudgetPercent = 120, fundingPercent = 115, threatTimePercent = 130, invasionTimePercent = 125,
-                    enemyAim = -10, enemyHealth = -1, supportSoldiers = 1
+                    enemyAim = -10, enemyHealth = -1, supportSoldiers = 1, respiteLevels = 5
                 },
                 new DifficultyLevel
                 {
@@ -68,14 +70,14 @@ namespace DoorToHeaven.Campaign
                     id = CampaignDifficulty.Commander, name = "Commandant",
                     description = "Ennemis plus précis, qui se renforcent plus vite. Moins d'argent, et l'invasion presse.",
                     startingBudgetPercent = 90, fundingPercent = 90, threatTimePercent = 80, invasionTimePercent = 90,
-                    enemyAim = 5, supportSoldiers = -1
+                    enemyAim = 5, supportSoldiers = -1, respiteLevels = 2
                 },
                 new DifficultyLevel
                 {
                     id = CampaignDifficulty.Legend, name = "Légende",
                     description = "Ennemis précis et résistants, budget serré, aucun renfort du commandement. Chaque erreur se paie.",
                     startingBudgetPercent = 80, fundingPercent = 85, threatTimePercent = 65, invasionTimePercent = 80,
-                    enemyAim = 10, enemyHealth = 1, supportSoldiers = -10
+                    enemyAim = 10, enemyHealth = 1, supportSoldiers = -10, respiteLevels = 0
                 }
             };
         }

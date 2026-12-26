@@ -293,6 +293,10 @@ namespace DoorToHeaven.Campaign
         /// <summary>Heures avant que le commandement puisse envoyer d'autres volontaires (étape 50 ; 0 : tout de suite).</summary>
         public int supportDelay;
 
+        /// <summary>Répit après un désastre (étape 88) : niveaux de menace en moins, et heures qu'il reste. Voir CampaignRespite.</summary>
+        public int respiteLevels;
+        public int respiteHours;
+
         /// <summary>Comptoir d'échange : offres et demande du mois (étape 58).</summary>
         public TradeState trade = new TradeState();
 
@@ -421,6 +425,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Piste commencée, avancée ou terminée par cette mission (étape 74 ; vide : aucune).</summary>
         public string trailNews = string.Empty;
         public int captiveSoldierId;
+        /// <summary>Durée du répit gagné par ce désastre (étape 88 ; 0 : aucun).</summary>
+        public int respiteHours;
         public bool captiveKilled;
         public CaptiveOutcome captiveOutcome;
 

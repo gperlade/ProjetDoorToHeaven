@@ -1292,6 +1292,14 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`UI/ExplosiveTargetView`** : cases éclairées, créé par `GrenadeTargetView` avec le même matériau. Aucune scène n'est à reconstruire.
 - **Tests** : `ExplosivePlayModeTests.AimingAtAContainer_ShowsTheBlast_ThenBlowsItUp`.
 
+### Étape 88 : répit après un désastre
+
+- **`Campaign/CampaignRespite`** (logique pure) : `IsDisaster`, `ApplyMission`, `Progress` et `GetMissionLevel`, seul point d'entrée du niveau de menace d'une mission (`MissionPlanner.CreateCampaignPlan`). `CampaignThreat.GetLevel` reste la menace réelle : le grade des volontaires et des prisonniers en dépend.
+- **`CampaignState.respiteLevels` et `respiteHours`** : absents d'une ancienne sauvegarde, ils valent 0.
+- **`DifficultyLevel.respiteLevels`** : maximum par difficulté.
+- **`SupportRules.EmergencyBudget`** : la nouvelle « Renfort du commandement » enregistre « grade|somme » dans `detail` ; l'ancien format (« grade » seul) est toujours lu.
+- **Tests** : `RespiteTests` (EditMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

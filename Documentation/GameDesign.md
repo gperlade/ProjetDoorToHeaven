@@ -2104,3 +2104,16 @@ Les fûts de carburant et les conteneurs de naquadah explosaient déjà quand un
 - Les ennemis éliminés ainsi comptent pour le tireur. Une explosion qui touche un groupe au repos est une embuscade.
 
 **Limites** : les ennemis ne visent pas exprès les conteneurs. Une compétence de tir (Tir ajusté, Assaut éclair) ne peut pas viser un fût.
+
+## Se relever d'un désastre (étape 88, mis en place le 2026-12-26 ; à valider)
+
+Les campagnes jouées par le joueur automatique montraient toujours la même fin : une équipe anéantie vers le jour 90, puis de longs mois sans soldats ni argent, face à un ennemi de plus en plus fort. XCOM laisse toujours une chance de revenir ; le jeu en a maintenant une aussi.
+
+- **Répit** : après une défaite où au moins la moitié de l'équipe est morte ou capturée (3 soldats partis au minimum), l'ennemi nous croit vaincus et envoie ses meilleures troupes ailleurs. La menace des missions baisse de **2 niveaux pendant 30 jours**. Un nouveau désastre ajoute 2 niveaux et fait repartir le mois.
+- Le maximum dépend de la difficulté : 5 niveaux en Recrue, 4 en Vétéran, 2 en Commandant, **aucun répit en Légende**.
+- Le rapport de mission l'annonce en bleu.
+- **Fonds d'urgence** : quand le commandement envoie des volontaires (moins de 4 soldats, étape 50), il ramène aussi le budget à 100 000 $ s'il était plus bas.
+- **L'invasion ne ralentit pas** : perdre exprès ne sert à rien, le temps continue de jouer contre nous.
+- Une victoire coûteuse ne donne pas de répit. Les volontaires gardent le grade de la menace réelle.
+
+**Réglages** : fichier CampaignSettings, parties « Répit après un désastre » et « Renfort du commandement » (Support Budget), et « Respite Levels » dans chaque difficulté.

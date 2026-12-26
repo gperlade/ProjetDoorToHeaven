@@ -393,6 +393,7 @@ MonoBehaviour:
     enemyAim: -10
     enemyHealth: -1
     supportSoldiers: 1
+    respiteLevels: 5
   - id: 0
     name: "V\xE9t\xE9ran"
     description: "La difficult\xE9 normale."
@@ -403,6 +404,7 @@ MonoBehaviour:
     enemyAim: 0
     enemyHealth: 0
     supportSoldiers: 0
+    respiteLevels: 4
   - id: 2
     name: Commandant
     description: "Ennemis plus pr\xE9cis, qui se renforcent plus vite. Moins d'argent, et l'invasion presse."
@@ -413,6 +415,7 @@ MonoBehaviour:
     enemyAim: 5
     enemyHealth: 0
     supportSoldiers: -1
+    respiteLevels: 2
   - id: 3
     name: "L\xE9gende"
     description: "Ennemis pr\xE9cis et r\xE9sistants, budget serr\xE9, aucun renfort du commandement. Chaque erreur se paie."
@@ -423,6 +426,7 @@ MonoBehaviour:
     enemyAim: 10
     enemyHealth: 1
     supportSoldiers: -10
+    respiteLevels: 0
   recoveryReward: 40000
   sabotageReward: 50000
   sabotageConfidence: 3

@@ -63,6 +63,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **67** Opération ennemie | Operation First Day | 1 et 1 | une opération annoncée, à empêcher par un sabotage |
 | **85** Réplicateurs | First Replicator Days | 1 et 1 | les Asgard signalent un monde envahi (étiquette RÉPLICATEURS dans la fenêtre de la porte) |
 | **86** Fatigue | Fatigue Tired Days | 1 | après une mission, l'équipe est fatiguée : la préparation de l'équipe et la visée l'indiquent |
+| **88** Répit | Respite Loss Percent | 25 | une défaite avec un seul soldat perdu sur trois ou quatre suffit : le rapport annonce en bleu le répit, et la mission suivante a une menace plus basse (console Unity : « menace … ») |
 | **74** Pistes | Trail Chance / Trail Days | 100 / 0 et 0 | gagner sur G3X-219 (ni l'histoire, ni TEST) donne un indice |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
@@ -100,6 +101,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | Glider : Chance, Min Level | 30 et 3 |
 | First Replicator Days | 48 et 58 |
 | Fatigue Tired Days | 8 |
+| Respite Loss Percent | 50 |
 
 ## Si quelque chose ne va pas
 

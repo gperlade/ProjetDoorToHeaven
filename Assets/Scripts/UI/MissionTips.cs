@@ -57,6 +57,7 @@ namespace DoorToHeaven.UI
             Watch("mission.deploy", () => turns.IsDeployment);
             Watch("mission.glider", () => IsPlaying && glider != null && glider.IsIncoming);
             Watch("mission.downed", () => IsPlaying && HasDownedSoldier());
+            Watch("mission.capture", () => IsPlaying && HasStunnedEnemy());
             Watch("mission.morale", () => IsPlaying && (HasShaken(awareness.Soldiers) || HasShaken(awareness.Enemies)));
             Watch("mission.explosive", () => IsPlaying && HasSoldierNearExplosive());
             Watch("mission.retreat", () => IsPlaying && IsLosing());
@@ -123,6 +124,19 @@ namespace DoorToHeaven.UI
             foreach (Unit soldier in awareness.Soldiers)
             {
                 if (TargetFinder.IsInPlay(soldier) && ExplosiveCover.IsNear(awareness.Grid, soldier.GridPosition))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Un ennemi en vue est assommé : il peut être capturé (étape 80).</summary>
+        private bool HasStunnedEnemy()
+        {
+            foreach (Unit enemy in awareness.Enemies)
+            {
+                if (CaptureInteraction.CanBeCaptured(enemy))
                 {
                     return true;
                 }

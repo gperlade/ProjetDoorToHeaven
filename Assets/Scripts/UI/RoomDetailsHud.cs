@@ -187,6 +187,10 @@ namespace DoorToHeaven.UI
                 string production = WorkshopText.FormatProgressLine(CampaignSession.Current, settings.TechnologyRules);
                 details += "\n\n" + (production.Length > 0 ? production : "Rien en fabrication.");
             }
+            if (room.Data.Type == RoomType.SecurityPost && settings != null)
+            {
+                details += "\n\n" + CampaignInterrogation.FormatRoomStatus(CampaignSession.Current, settings.StoryRules, settings.TechnologyRules); // étape 80
+            }
             detailsLabel.text = details;
         }
 
@@ -194,7 +198,7 @@ namespace DoorToHeaven.UI
         private void OnTimeAdvanced()
         {
             if (shown != null && panel != null && panel.activeSelf && shown.Data != null
-                && (shown.Data.Type == RoomType.Supercomputer || TryGetBranch(shown, out _) || IsWorkshop(shown)))
+                && (shown.Data.Type == RoomType.Supercomputer || shown.Data.Type == RoomType.SecurityPost || TryGetBranch(shown, out _) || IsWorkshop(shown)))
             {
                 ShowDetails(shown);
             }

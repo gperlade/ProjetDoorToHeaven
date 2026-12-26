@@ -191,6 +191,7 @@ namespace DoorToHeaven.UI
                 AddLines(CampaignOperations.FormatProgressLine(state)); // étape 67
                 AddLines(CampaignExpedition.FormatProgressLine(state)); // étape 59
                 AddLines(CampaignTrails.FormatProgressLine(state)); // étape 74
+                AddLines(settings != null ? CampaignInterrogation.FormatProgressLine(state, settings.StoryRules, settings.TechnologyRules) : string.Empty); // étape 80
                 AddLines(noProject ? string.Empty : projects);
                 AddLines(ResearchText.FormatProgressLines(state, settings != null ? settings.TechnologyRules : null));
                 AddLines(WorkshopText.FormatProgressLine(state, settings != null ? settings.TechnologyRules : null));

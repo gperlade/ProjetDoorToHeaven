@@ -168,6 +168,10 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append('\n').Append(operation);
             }
+            if (!string.IsNullOrEmpty(report.prisonerNews))
+            {
+                builder.Append('\n').Append(report.prisonerNews); // étape 80
+            }
             if (!string.IsNullOrEmpty(report.trailNews))
             {
                 builder.Append('\n').Append(report.trailNews); // étape 74

@@ -40,7 +40,9 @@ namespace DoorToHeaven.Campaign
         OperationStarted = 16,
         /// <summary>Piste (étape 74) : une adresse à suivre (detail : son fichier, chapter : l'étape), puis la récompense (detail : titre, puis texte).</summary>
         TrailStep = 17,
-        TrailEnd = 18
+        TrailEnd = 18,
+        /// <summary>Un prisonnier a parlé (étape 80 ; detail : son type, puis le texte et ce qui a changé).</summary>
+        Interrogation = 19
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -70,8 +72,10 @@ namespace DoorToHeaven.Campaign
             int sabotageReduction, string epilogue = "", DistressRules distress = null, SupportRules support = null,
             BaseAttackRules baseAttack = null, TradeRules trade = null, ExpeditionRules expedition = null,
             CaptivityRules captivity = null, BondRules bonds = null,
-            DecisionRules decisions = null, OperationRules operations = null, TrailRules trails = null)
+            DecisionRules decisions = null, OperationRules operations = null, TrailRules trails = null,
+            InterrogationRules interrogation = null)
         {
+            Interrogation = interrogation;
             Trails = trails;
             Operations = operations;
             Decisions = decisions;
@@ -119,6 +123,8 @@ namespace DoorToHeaven.Campaign
         public BondRules Bonds { get; }
         /// <summary>Opérations ennemies (étape 67 ; null : aucune).</summary>
         public OperationRules Operations { get; }
+        /// <summary>Interrogatoire des ennemis capturés (étape 80 ; null : aucun).</summary>
+        public InterrogationRules Interrogation { get; }
         /// <summary>Pistes (étape 74 ; null : aucune).</summary>
         public TrailRules Trails { get; }
         /// <summary>Attaques de la base (étape 56 ; null : aucune).</summary>

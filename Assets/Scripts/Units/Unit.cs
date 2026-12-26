@@ -59,6 +59,12 @@ namespace DoorToHeaven.Units
         /// <summary>Prisonnier de cette mission, libéré ou non : l'ennemi veut le reprendre vivant et vise d'abord les autres (étape 76).</summary>
         public bool IsWantedAlive { get; private set; }
 
+        /// <summary>Ennemi capturé (étape 80) : hors du combat comme un éliminé, mais vivant. Il est interrogé à la base.</summary>
+        public bool IsDetained { get; private set; }
+
+        /// <summary>Soldat qui a capturé cet ennemi (null : aucun).</summary>
+        public Unit Captor { get; private set; }
+
         /// <summary>Vrai une fois rentré par la porte des étoiles (étape 40d) : hors de la carte, mais vivant.</summary>
         public bool IsEvacuated { get; private set; }
 
@@ -153,6 +159,13 @@ namespace DoorToHeaven.Units
                 carrier.CarryChanged?.Invoke(carrier);
             }
             Eliminated?.Invoke(this);
+        }
+
+        /// <summary>Capturé par ce soldat (étape 80) : à appeler juste avant de le retirer du combat (EliminationHandler.Eliminate).</summary>
+        public void MarkDetained(Unit captor)
+        {
+            IsDetained = true;
+            Captor = captor;
         }
 
         /// <summary>

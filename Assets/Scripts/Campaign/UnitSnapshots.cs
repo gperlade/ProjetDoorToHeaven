@@ -22,6 +22,8 @@ namespace DoorToHeaven.Campaign
                 cell = new SavedCell(unit.GridPosition),
                 placed = unit.IsPlacedOnGrid,
                 eliminated = unit.IsEliminated,
+                detained = unit.IsDetained,
+                captor = NameOf(unit.Captor),
                 downed = unit.IsDowned,
                 captive = unit.IsCaptive,
                 evacuated = unit.IsEvacuated,
@@ -143,6 +145,10 @@ namespace DoorToHeaven.Campaign
                 }
                 else
                 {
+                    if (saved.detained)
+                    {
+                        unit.MarkDetained(findUnit(saved.captor)); // étape 80
+                    }
                     unit.MarkEliminated();
                     unit.gameObject.SetActive(false);
                 }

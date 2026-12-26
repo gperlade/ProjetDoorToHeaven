@@ -253,6 +253,31 @@ namespace DoorToHeaven.Campaign
             }
         }
 
+        /// <summary>Hors du combat : mort, ou capturé (étape 80).</summary>
+        private static bool IsDefeated(Unit unit, out Health health)
+        {
+            return unit.TryGetComponent(out health) && unit.Team == UnitTeam.Enemy && (health.IsDead || unit.IsDetained);
+        }
+
+        /// <summary>
+        /// Ennemis capturés (étape 80) : tous si la zone est sécurisée ; sinon, un prisonnier suit le soldat qui l'a pris, et rentre avec lui.
+        /// </summary>
+        private void CollectCapturedEnemies(MissionReport report)
+        {
+            foreach (Unit unit in FindObjectsByType<Unit>(FindObjectsInactive.Include))
+            {
+                if (unit.Team != UnitTeam.Enemy || !unit.IsDetained || !(mission.IsZoneSecured || (unit.Captor != null && unit.Captor.IsEvacuated)))
+                {
+                    continue;
+                }
+                EnemyTypeData type = UnitEnemyType.GetData(unit);
+                if (type != null)
+                {
+                    report.capturedEnemies.Add(new EnemyPrisoner { typeKey = type.Key, typeName = type.DisplayName });
+                }
+            }
+        }
+
         /// <summary>
         /// Ennemis éliminés par chaque soldat : l'auteur du dernier coup reçu par chaque ennemi mort (Health.LastAttacker).
         /// Compté à la fin de la mission, une seule fois (les ennemis disparus sont inclus).
@@ -263,11 +288,11 @@ namespace DoorToHeaven.Campaign
             Unit[] units = FindObjectsByType<Unit>(FindObjectsInactive.Include);
             foreach (Unit unit in units)
             {
-                if (unit.Team != UnitTeam.Enemy || !unit.TryGetComponent(out Health health) || !health.IsDead)
+                if (!IsDefeated(unit, out Health health))
                 {
                     continue;
                 }
-                Unit killer = health.LastAttacker;
+                Unit killer = unit.IsDetained ? unit.Captor : health.LastAttacker; // une capture compte pour celui qui la fait
                 if (killer != null && soldierIds.ContainsKey(killer))
                 {
                     kills.TryGetValue(killer, out int count);
@@ -285,7 +310,7 @@ namespace DoorToHeaven.Campaign
         {
             foreach (Unit unit in FindObjectsByType<Unit>(FindObjectsInactive.Include))
             {
-                if (unit.Team != UnitTeam.Enemy || !unit.TryGetComponent(out Health health) || !health.IsDead)
+                if (!IsDefeated(unit, out _))
                 {
                     continue;
                 }
@@ -366,6 +391,7 @@ namespace DoorToHeaven.Campaign
             }
             CollectRescuedPrisoner(report);
             CollectCaches(report);
+            CollectCapturedEnemies(report);
             Dictionary<Unit, int> kills = CountKills();
             foreach (KeyValuePair<Unit, int> pair in soldierIds)
             {

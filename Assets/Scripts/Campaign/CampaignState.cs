@@ -260,6 +260,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Soldats aux mains de l'ennemi (étape 63).</summary>
         public List<CapturedSoldier> captives = new List<CapturedSoldier>();
 
+        /// <summary>Ennemis dans les cellules de la base (étape 80), dans l'ordre des interrogatoires.</summary>
+        public List<EnemyPrisoner> enemyPrisoners = new List<EnemyPrisoner>();
+
         /// <summary>Décisions du commandant (étape 65).</summary>
         public DecisionState decisions = new DecisionState();
 
@@ -388,6 +391,9 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Opération ennemie empêchée par cette mission (étape 67 ; vide : aucune).</summary>
         public string operationStopped = string.Empty;
+        /// <summary>Ennemis capturés et ramenés (étape 80), et ce qu'ils sont devenus au retour (ligne du rapport, vide : aucun).</summary>
+        public List<EnemyPrisoner> capturedEnemies = new List<EnemyPrisoner>();
+        public string prisonerNews = string.Empty;
         /// <summary>Piste commencée, avancée ou terminée par cette mission (étape 74 ; vide : aucune).</summary>
         public string trailNews = string.Empty;
         public int captiveSoldierId;

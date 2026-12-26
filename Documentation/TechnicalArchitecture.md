@@ -1194,6 +1194,19 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `MissionMapBuilder.PrepareConcealment` active la règle, sauf en défense. Pas de scène à reconstruire.
 - Tests : `ConcealmentTests` (EditMode), `ConcealmentPlayModeTests` (PlayMode).
 
+### Étape 80 : capture et interrogatoire
+
+| Script | Rôle |
+|---|---|
+| `Objectives/CaptureInteraction.cs` | Action de la touche 0, inscrite dans toutes les missions par `InteractController` ; événement `Captured` |
+| `Units/Unit.cs` | `IsDetained`, `Captor` : hors du combat comme un éliminé, mais vivant (`Health.IsDead` reste faux) |
+| `Campaign/CampaignMissionBridge.cs` | Qui est ramené (`CollectCapturedEnemies`) ; une capture compte comme un ennemi éliminé |
+| `Campaign/CampaignInterrogation.cs` | Règles, cellules, durée, tirage du résultat, textes. Les gains passent par `CampaignDecisions.Apply`, comme pour les décisions et les pistes |
+
+- Sauvegardes : `UnitSnapshot.detained` et `captor` en mission ; `CampaignState.enemyPrisoners` à la base. Les anciennes parties se chargent sans prisonnier.
+- `StoryNewsType.Interrogation = 19`.
+- Tests : `InterrogationTests` (EditMode), `CapturePlayModeTests` (PlayMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -104,6 +104,7 @@ namespace DoorToHeaven.UI
             UnitBond.PartnerFell += OnPartnerFell;
             UnitMorale.Shaken += OnShaken;
             CacheController.Taken += OnCacheTaken;
+            CaptureInteraction.Captured += OnEnemyCaptured;
             if (shots != null)
             {
                 shots.ShotResolved += OnShotResolved;
@@ -135,6 +136,7 @@ namespace DoorToHeaven.UI
             UnitBond.PartnerFell -= OnPartnerFell;
             UnitMorale.Shaken -= OnShaken;
             CacheController.Taken -= OnCacheTaken;
+            CaptureInteraction.Captured -= OnEnemyCaptured;
             if (shots != null)
             {
                 shots.ShotResolved -= OnShotResolved;
@@ -222,6 +224,11 @@ namespace DoorToHeaven.UI
         private void OnCacheTaken(MissionCache cache, Unit unit)
         {
             Show(CacheRules.FormatTaken(cache.Naquadah, cache.Trinium), unit.transform.position, skillColor); // étape 71
+        }
+
+        private void OnEnemyCaptured(Unit captor, Unit prisoner)
+        {
+            Show("CAPTURÉ", prisoner.transform.position, skillColor); // étape 80
         }
 
         /// <summary>Effet d'une compétence au-dessus de la cible : « +3 PV », « +1 PA », « SUPPRESSION ».</summary>

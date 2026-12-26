@@ -1928,3 +1928,29 @@ Comme dans XCOM 2, et comme une équipe SG qui sort de la porte : au début de l
 - Pas d'approche discrète pendant une défense de village ou une attaque de la base : c'est l'ennemi qui vient.
 - Un conseil « APPROCHE DISCRÈTE » l'explique la première fois.
 - Réglages : `Assets/Data/Enemies/EnemyBehavior_Guard.asset`, rubrique « Approche discrète ». Mettre « Concealed Vision Factor » à 1 rend l'ancienne règle.
+
+## Capturer un ennemi et l'interroger (étape 80, mis en place le 2026-12-26 ; à valider)
+
+Comme dans XCOM, un ennemi vaut plus cher vivant que mort. Le zat'nik'tel et la grenade étourdissante trouvent ici leur vraie utilité : un second tir tue, un soldat à côté capture.
+
+**En mission**
+- Un ennemi **assommé** et visible, sur une des 8 cases autour du soldat, peut être capturé : touche 0, bouton « CAPTURER L'ENNEMI », **1 point d'action**. Il se réveille au tour suivant : il faut donc deux soldats qui travaillent ensemble.
+- Il quitte le combat. La capture compte comme un ennemi éliminé pour l'expérience du soldat, l'arme, les matériaux et la fin de mission.
+- Les super-soldats et Montu ne peuvent pas être assommés, donc pas capturés.
+- **Zone sécurisée** : tous les prisonniers sont ramenés. **Départ par la porte** : un prisonnier suit le soldat qui l'a pris, et rentre avec lui.
+
+**À la base**
+- Il faut un **poste de sécurité** actif : **2 cellules** chacun. Sans cellule libre, le prisonnier est remis au commandement : **+20 000 $ et +1 de confiance**.
+- Les interrogatoires ont lieu l'un après l'autre. Une fenêtre annonce ce que le prisonnier a dit ou décidé.
+
+| Prisonnier | Durée | Ce qu'il peut apporter |
+|---|---|---|
+| Guerrier jaffa | 3 j | une adresse (45 %), naquadah +4 et trinium +3 (30 %), il rejoint la base (25 %) |
+| Garde au zat | 3 j | naquadah +5 et trinium +4 (45 %), une adresse (30 %), il rejoint la base (25 %) |
+| Officier jaffa | 5 j | invasion −1 cran (40 %), +10 XP pour chaque soldat disponible (35 %), deux adresses (25 %) |
+| Garde d'élite | 5 j | invasion −1 cran (40 %), naquadah +8 et trinium +4 (30 %), il rejoint la base (30 %) |
+| Unas | 4 j | naquadah +8 (60 %), trinium +9 (40 %) |
+| Goa'uld | 8 j | invasion −2 crans (50 %), naquadah +15 et trinium +8 (30 %), invasion −1 cran et deux adresses (20 %) ; confiance +3 dans tous les cas |
+
+- Le prisonnier en cours d'interrogatoire est affiché dans la liste des travaux et dans la fiche du poste de sécurité.
+- Réglages : `CampaignSettings`, rubrique « Ennemis capturés ».

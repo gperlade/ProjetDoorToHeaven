@@ -287,6 +287,23 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("Ennemis capturés (étape 80) : interrogés dans les cellules du poste de sécurité")]
+        [Tooltip("Cellules de chaque poste de sécurité.")]
+        [SerializeField, Range(1, 6)] private int cellsPerSecurityPost = 2;
+        [Tooltip("Prisonnier remis au commandement, faute de cellule : dollars (x) et confiance (y).")]
+        [SerializeField] private Vector2Int prisonerTransfer = new Vector2Int(20000, 1);
+        [Tooltip("Durée et résultats possibles pour chaque type d'ennemi. Liste vide : tous sont remis au commandement.")]
+        [SerializeField] private InterrogationProfile[] interrogations = InterrogationRules.CreateDefaults();
+
+        private InterrogationRules CreateInterrogationRules()
+        {
+            return new InterrogationRules
+            {
+                Profiles = interrogations ?? Array.Empty<InterrogationProfile>(), CellsPerPost = cellsPerSecurityPost,
+                TransferBudget = prisonerTransfer.x, TransferConfidence = prisonerTransfer.y, Rewards = CreateEffectRules()
+            };
+        }
+
         [Header("Opérations ennemies (étape 67) : ce que l'ennemi prépare, et qu'une mission peut empêcher")]
         [Tooltip("Décoché : aucune opération.")]
         [SerializeField] private bool enemyOperationsEnabled = true;
@@ -633,7 +650,7 @@ namespace DoorToHeaven.Campaign
                     invasionSegments, invasionCountdownDays, sabotageInvasionReduction, storyEpilogue, CreateDistressRules(),
                     CreateSupportRules(supportSoldiers + difficulty.supportSoldiers), CreateBaseAttackRules(), CreateTradeRules(),
                     CreateExpeditionRules(), CreateCaptivityRules(), CreateBondRules(), CreateDecisionRules(),
-                    CreateOperationRules(), CreateTrailRules());
+                    CreateOperationRules(), CreateTrailRules(), CreateInterrogationRules());
             }
         }
 

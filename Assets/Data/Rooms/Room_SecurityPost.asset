@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.BaseManagement.RoomData
   type: 10
   displayName: "Poste de s\xE9curit\xE9"
-  description: "Quand la base est vis\xE9e : date exacte de l'attaque, deux gardes de plus, et l'iris peut \xEAtre ferm\xE9 une fois sur une vague ennemie."
+  description: "Quand la base est vis\xE9e : date exacte de l'attaque, deux gardes de plus, et l'iris peut \xEAtre ferm\xE9 une fois sur une vague ennemie. Deux cellules : les ennemis captur\xE9s y sont interrog\xE9s."
   capacity: 0
   capacityLabel: 
   energy: -1

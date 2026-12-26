@@ -318,7 +318,10 @@ namespace DoorToHeaven.Units
             }
         }
 
-        private void OnDied(Health deadHealth)
+        private void OnDied(Health deadHealth) => Collapse();
+
+        /// <summary>Le personnage s'effondre et ne se relève plus : mort, à terre, ou assommé puis capturé (étape 80).</summary>
+        internal void Collapse()
         {
             isDead = true;
             if (HasAnimatedModel)

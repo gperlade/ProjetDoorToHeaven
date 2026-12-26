@@ -90,6 +90,9 @@ namespace DoorToHeaven.Campaign
         public SavedCell cell;
         public bool placed;
         public bool eliminated;
+        /// <summary>Ennemi capturé (étape 80), et le soldat qui l'a pris.</summary>
+        public bool detained;
+        public string captor = string.Empty;
         public bool downed;
         public bool captive;
         public bool evacuated;

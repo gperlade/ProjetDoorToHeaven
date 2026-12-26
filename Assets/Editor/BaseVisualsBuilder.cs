@@ -127,7 +127,8 @@ namespace DoorToHeaven.EditorTools
                     0, string.Empty, -2, 150000, 5, 15000, new Color(0.36f, 0.34f, 0.32f), root => BuildWorkshop(root, colors)),
                 // Étape 72.
                 GetOrCreateRoom(RoomType.SecurityPost, "Poste de sécurité",
-                    "Quand la base est visée : date exacte de l'attaque, deux gardes de plus, et l'iris peut être fermé une fois sur une vague ennemie.",
+                    "Quand la base est visée : date exacte de l'attaque, deux gardes de plus, et l'iris peut être fermé une fois sur une vague ennemie. "
+                    + "Deux cellules : les ennemis capturés y sont interrogés.",
                     0, string.Empty, -1, 120000, 5, 10000, new Color(0.30f, 0.32f, 0.36f), root => BuildSecurityPost(root, colors))
             };
         }

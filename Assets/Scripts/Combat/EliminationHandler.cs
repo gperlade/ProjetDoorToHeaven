@@ -125,6 +125,10 @@ namespace DoorToHeaven.Combat
             }
             else if (TryGetComponent(out UnitAnimator animated) && animated.HasAnimatedModel)
             {
+                if (unit.IsDetained)
+                {
+                    animated.Collapse(); // capturé vivant : sans l'événement de mort, il s'effondre quand même
+                }
                 StartCoroutine(PlayDeathAndDisappear(animated.DeathDuration));
             }
             else

@@ -41,6 +41,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **73**, **78** | Élimination, plusieurs fois jusqu'à tomber sur une forêt | les feuillages s'effacent devant vos soldats et les cases accessibles ; Alt gauche les garde affichés |
 | **77** | Mission dans un village ou un avant-poste | monter sur un toit plat par l'échelle (clic droit sur l'échelle, ou sur le toit), redescendre |
 | **79** | Élimination, de jour | « APPROCHE DISCRÈTE » sous le tour, yeux rouges sur les cases surveillées ; mettre trois soldats en vigilance, puis tirer avec le dernier : embuscade |
+| **80** | Élimination, « Off Campaign Threat » à 2 ou plus | assommer un ennemi (zat'nik'tel, grenade étourdissante), placer un soldat à côté, touche 0 : CAPTURER L'ENNEMI |
 | **78** | La même, soldat dans un bâtiment | tourner la caméra : les murs de votre côté s'abaissent, les autres se relèvent |
 
 ## 3. Événements à faire venir plus vite
@@ -55,6 +56,8 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 | **65** Décisions | Decision First Day / Decision Delay Days | 0 et 1 / 1 et 1 | une situation presque chaque jour |
 | **67** Opération ennemie | Operation First Day | 1 et 1 | une opération annoncée, à empêcher par un sabotage |
 | **74** Pistes | Trail Chance / Trail Days | 100 / 0 et 0 | gagner sur G3X-219 (ni l'histoire, ni TEST) donne un indice |
+
+**80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 
 **68** Planeur de la mort : dans `Assets/Data/Enemies/EnemyForces.asset`, rubrique « Glider », mettre « Chance » à 100 et « Min Level » à 1. Une bande rouge apparaît un tour avant le tir.
 

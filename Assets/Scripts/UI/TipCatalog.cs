@@ -56,6 +56,10 @@ namespace DoorToHeaven.UI
                 "L'ennemi ne sait pas que vous êtes là. Évitez les cases marquées d'un œil rouge, même au passage.\n"
                 + "Mettez des soldats en vigilance ({Tactical/Overwatch}), puis tirez. L'embuscade donne +10 de visée et +20 % de critique, "
                 + "aussi aux tirs de réaction."),
+            Mission("mission.capture", "CAPTURER UN ENNEMI",
+                "Cet ennemi est assommé : il se réveille au prochain tour. Amenez un soldat à côté de lui et appuyez sur {Tactical/Interact} : "
+                + "il est capturé, pour 1 point d'action.\n"
+                + "À la base, un poste de sécurité permet de l'interroger."),
             Mission("mission.unaware", "EFFET DE SURPRISE",
                 "Ces ennemis ne vous ont pas vus. Placez d'abord toute l'équipe à couvert : un tir, ou un soldat aperçu, "
                 + "alerte tout leur groupe."),

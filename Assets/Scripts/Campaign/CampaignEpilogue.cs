@@ -51,6 +51,11 @@ namespace DoorToHeaven.Campaign
             {
                 text.Append(CampaignOutpost.HasChair(state) ? "\nE2PZ des Anciens : il alimente le fauteuil et ses drones\n" : "\nE2PZ des Anciens : il alimente la base\n"); // étape 147
             }
+            string prometheus = CampaignPrometheus.FormatEpilogue(state); // étape 164
+            if (prometheus.Length > 0)
+            {
+                text.Append('\n').Append(prometheus).Append('\n');
+            }
             AppendEnemies(text, state, getEnemyName);
             return text.ToString().TrimEnd('\n');
         }

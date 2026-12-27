@@ -241,6 +241,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 161 | Décisions personnelles : neuf événements de la vie de la base | Fait, à valider |
 | 162 | Hôte de la Tok'ra : un soldat partage son corps avec un symbiote allié | Fait, à valider |
 | 163 | Tenues spéciales (éclaireur, assaut) et lance-roquettes | Fait, à valider |
+| 164 | Le Prométhée : premier vaisseau terrien, en trois étapes à l'atelier | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -465,3 +466,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-27 | Étape 161 : neuf nouvelles décisions du commandant, dont six parlent d'un soldat précis |
 | 2026-12-27 | Étape 162 : au palier 2 de la Tok'ra, un soldat volontaire peut accueillir un symbiote |
 | 2026-12-27 | Étape 163 : tenue d'éclaireur (rapide, discrète), armure d'assaut (épaisse, lente, une grenade de plus) et lance-roquettes ; MEILLEUR ÉQUIPEMENT ne touche pas à ces tenues |
+| 2026-12-27 | Étape 164 : le Prométhée, grand projet de fin de campagne ; il raccourcit les expéditions, coupe les renforts des vaisseaux abordés et peut repousser la flotte d'invasion |

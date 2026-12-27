@@ -22,6 +22,18 @@ namespace DoorToHeaven.Tests
         private static void Board(MissionPlan plan) => plan.environmentId = EnvironmentChoice.Ship;
 
         [UnityTest]
+        public IEnumerator TheArmedPrometheus_KeepsReinforcementsAway()
+        {
+            yield return StartMission(MissionType.Recovery, 4243, 5, plan =>
+            {
+                Board(plan);
+                plan.shipCover = true;
+            });
+            Assert.AreEqual(0, Object.FindAnyObjectByType<ReinforcementController>().WaveCount);
+            Assert.Greater(Enemies().Count, 0, "les gardes du vaisseau sont bien là");
+        }
+
+        [UnityTest]
         public IEnumerator Aboard_TheArtifactIsTaken_TheRingsWork_AndTheSquadComesBack()
         {
             yield return StartMission(MissionType.Recovery, 4243, 5, Board);

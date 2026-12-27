@@ -3202,3 +3202,21 @@ demandent maintenant un choix. Elles se fabriquent à l'atelier, après la reche
   portée de 18 cases, et elle ouvre les murs. Elle file tout droit, alors qu'une grenade vole en cloche. Elle suit sinon toutes les règles
   des grenades : il faut voir la case visée, et elle blesse aussi les amis.
 - La fiche des grenades écrit maintenant leur portée quand elle sort de l'ordinaire (C4 : 4 cases, roquette : 18).
+
+## Le Prométhée (étape 164, mis en place le 2026-12-27 ; à valider)
+
+Le grand projet de la fin de campagne : le premier vaisseau terrien. Il se construit à l'atelier en trois étapes, et chacune sert déjà.
+
+| Étape | Prix | Durée (un atelier) | Il faut | Ce qu'elle change |
+|---|---|---|---|---|
+| La coque | 120 000 $, 20 trinium | 10 j | recherches F-302 et alliages de trinium | confiance +5 |
+| Les moteurs | 100 000 $, 20 naquadah, 8 trinium | 8 j | réacteur au naquadah, et **l'hyperpropulsion d'un ha'tak abordé** | confiance +5 ; expéditions 25 % plus courtes ; 4 jours de plus pour aborder un ha'tak |
+| L'armement | 140 000 $, 14 naquadah, 14 trinium | 10 j | explosifs au naquadah | confiance +5 ; aucun renfort à bord des vaisseaux que nous abordons, celui du dernier chapitre compris ; **il peut repousser la flotte d'invasion** |
+
+- L'atelier ne montre que l'étape à faire. Une seule est commandée à la fois.
+- L'hyperpropulsion est récupérée au premier abordage réussi d'un ha'tak (étape 84), même si la coque n'est pas commencée.
+- **L'invasion** : quand le compte à rebours arrive à zéro, la campagne était perdue. Avec le Prométhée armé, une bataille a lieu : la flotte repart,
+  les préparatifs reviennent à la moitié et la confiance monte de 10. Le vaisseau perd son armement : cette étape est à refaire pour qu'il puisse
+  recommencer.
+- La porte annonce « Le Prométhée tient ce vaisseau sous son feu : aucun renfort n'arrivera » avant un abordage. Le bilan complet de la campagne en parle.
+- Les prix sont faits pour deux à trois mois de campagne : c'est un choix face aux armes et aux armures, pas un passage obligé.

@@ -119,6 +119,11 @@ namespace DoorToHeaven.Tests
             workshop.Open();
             Assert.IsTrue(workshop.IsOpen, "workshop");
             yield return Check("ATELIER");
+            foreach (WorkshopRecipe recipe in settings.TechnologyRules.Recipes)
+            {
+                workshop.Select(recipe);
+                yield return Check("ATELIER " + recipe.DisplayName);
+            }
             workshop.Close();
             var trade = Object.FindAnyObjectByType<TradeHud>();
             trade.Open();
@@ -157,6 +162,32 @@ namespace DoorToHeaven.Tests
             Press("SquadSlot2");
             yield return Check("ÉQUIPEMENT");
             preparation.Close();
+            CampaignSession.End();
+            Assert.IsEmpty(defects, string.Join("\n", defects));
+        }
+
+        [UnityTest]
+        public IEnumerator ThePrometheus_NewsHoldTheirTexts()
+        {
+            defects.Clear();
+            GameOptionsStore.UseForTests(new GameOptions { showTips = false });
+            CampaignSession.End();
+            yield return LoadBase();
+            CampaignState state = CampaignSession.Current;
+            var hud = Object.FindAnyObjectByType<FundingReportHud>();
+            foreach (StoryNews news in new[]
+            {
+                new StoryNews { type = StoryNewsType.Prometheus, chapter = CampaignPrometheus.Hull }, new StoryNews { type = StoryNewsType.Prometheus, chapter = CampaignPrometheus.Engines },
+                new StoryNews { type = StoryNewsType.Prometheus, chapter = CampaignPrometheus.Weapons }, new StoryNews { type = StoryNewsType.PrometheusBattle, chapter = 6 }
+            })
+            {
+                state.storyNews.Clear();
+                state.storyNews.Add(news);
+                hud.Show();
+                yield return Check("PROMÉTHÉE " + news.type + " " + news.chapter);
+                ContinueNews();
+                yield return null;
+            }
             CampaignSession.End();
             Assert.IsEmpty(defects, string.Join("\n", defects));
         }

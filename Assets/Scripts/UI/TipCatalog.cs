@@ -279,6 +279,9 @@ namespace DoorToHeaven.UI
             Base("base.hangar", "LES F-302",
                 "Vos F-302 attendent au hangar. Quand un al'kesh approche de la Terre, INTERCEPTER les envoie tous ensemble : à chaque passe, choisissez de "
                 + "tirer de loin, d'attaquer ou de passer au plus près.\n\nUn appareil touché reste quelques jours en réparation. En mission, un F-302 prêt peut aussi venir en appui, puis part en révision."),
+            Base("base.prometheus", "LE PROMÉTHÉE",
+                "L'atelier peut construire le premier vaisseau terrien, en trois étapes : la coque, les moteurs, l'armement. C'est long et cher, mais chaque étape "
+                + "sert déjà.\n\nPour les moteurs, il faudra copier ceux d'un ha'tak : abordez-en un en orbite. Une fois armé, le Prométhée peut repousser la flotte d'invasion."),
             Base("base.wounded", "SOLDAT BLESSÉ",
                 "Un blessé ne peut pas partir en mission. Il guérit deux fois plus vite dans un lit de l'infirmerie, et chaque infirmerie n'a que quelques lits.\n\n"
                 + "Le temps doit passer pour qu'il se remette."),

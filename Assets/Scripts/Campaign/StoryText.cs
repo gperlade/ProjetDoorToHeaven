@@ -112,6 +112,10 @@ namespace DoorToHeaven.Campaign
             {
                 return CampaignGoals.FormatNewsTitle(); // étape 157
             }
+            if (CampaignPrometheus.IsNews(news))
+            {
+                return CampaignPrometheus.FormatNewsTitle(news); // étape 164
+            }
             return news.type == StoryNewsType.FleetReady ? "LA FLOTTE D'INVASION EST PRÊTE" : FormatTitle(news.chapter, GetChapter(news, rules));
         }
 
@@ -218,12 +222,17 @@ namespace DoorToHeaven.Campaign
             {
                 return CampaignSarcophagus.FormatNewsBody(rules?.Sarcophagus); // étape 115
             }
+            if (CampaignPrometheus.IsNews(news))
+            {
+                return CampaignPrometheus.FormatNewsBody(news, state, rules); // étape 164
+            }
             if (news.type == StoryNewsType.FleetReady)
             {
                 return "Les vaisseaux de l'ennemi sont terminés. Il ne leur reste qu'à embarquer leurs troupes : ils partiront pour la Terre dans "
                     + $"<b>{FormatCountdown(state)}</b>.\n\n"
                     + "Pour les arrêter, faites reculer leurs préparatifs avant cette date : accomplissez l'objectif en cours, "
-                    + "ou réussissez une mission de sabotage.\n\nSi la flotte part, la campagne est perdue.";
+                    + "ou réussissez une mission de sabotage.\n\n"
+                    + (CampaignPrometheus.IsArmed(state) ? "Si la flotte part, le Prométhée ira à sa rencontre. Il peut la repousser une fois." : "Si la flotte part, la campagne est perdue.");
             }
             StoryChapterData chapter = GetChapter(news, rules);
             return chapter == null ? string.Empty : $"{chapter.Briefing}\n\n<b>Objectif :</b> {chapter.Goal}";

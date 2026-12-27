@@ -82,6 +82,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Jour où les expéditions deviennent possibles.</summary>
         public int OpeningDay = 6;
         public int TeamSize = 2;
+        /// <summary>Durée en moins quand le Prométhée dépose l'équipe, en % (étape 164).</summary>
+        public int FlightPercent = 25;
         public int OfferCount = 3;
         /// <summary>Points de risque retirés par promotion des soldats de l'équipe.</summary>
         public int RiskPerRank = 2;
@@ -354,7 +356,7 @@ namespace DoorToHeaven.Campaign
             expedition.risk = GetRisk(state, template, team, rules);
             expedition.active = offer;
             expedition.team = new List<int>(team);
-            expedition.hoursLeft = Math.Max(1, template != null ? template.days : 1) * BaseConstruction.HoursPerDay;
+            expedition.hoursLeft = CampaignPrometheus.GetExpeditionDays(state, Math.Max(1, template != null ? template.days : 1), rules.FlightPercent) * BaseConstruction.HoursPerDay;
             expedition.offers.Remove(offer);
             foreach (int id in team)
             {
@@ -526,10 +528,10 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>Ligne d'une proposition : « Filon de naquadah », puis « G4K-731 — 5 jours — +8 naquadah ».</summary>
-        public static string FormatOffer(ExpeditionOffer offer, ExpeditionRules rules)
+        public static string FormatOffer(CampaignState state, ExpeditionOffer offer, ExpeditionRules rules)
         {
             ExpeditionTemplate template = rules.Find(offer.type);
-            return template == null ? offer.world : $"<b>{template.title}</b>\n{offer.world} — {FormatDays(template.days)} — {FormatReward(template)}";
+            return template == null ? offer.world : $"<b>{template.title}</b>\n{offer.world} — {FormatDays(CampaignPrometheus.GetExpeditionDays(state, template.days, rules.FlightPercent))} — {FormatReward(template)}";
         }
 
         private static string FormatDays(int days) => $"{days} jour{(days > 1 ? "s" : string.Empty)}";
@@ -545,7 +547,8 @@ namespace DoorToHeaven.Campaign
             int risk = GetRisk(state, template, team, rules);
             var text = new StringBuilder();
             text.Append(template.description);
-            text.Append($"\n\n<b>Durée :</b> {FormatDays(template.days)}");
+            text.Append($"\n\n<b>Durée :</b> {FormatDays(CampaignPrometheus.GetExpeditionDays(state, template.days, rules.FlightPercent))}")
+                .Append(CampaignPrometheus.HasEngines(state) ? $" ({template.days} sans le {CampaignPrometheus.Name})" : string.Empty); // étape 164
             text.Append($"\n<b>Rapporte :</b> {FormatReward(template)}, et de l'expérience");
             text.Append($"\n<b>Risque d'embuscade :</b> <color={(risk >= 20 ? "#FF7F6E" : risk >= 10 ? "#E0B45A" : "#8CFF8C")}>{risk} %</color> — {(rules.PlayableAmbush ? "se battre pour rentrer, ou tout abandonner" : "un soldat rentrerait blessé")}");
             if (!string.IsNullOrEmpty(template.classId))

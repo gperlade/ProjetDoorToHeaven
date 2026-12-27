@@ -36,6 +36,8 @@ namespace DoorToHeaven.Campaign
         public StaffRules Staff { get; set; }
         /// <summary>Espace aérien (étape 138) : places du hangar et valeurs des F-302 (null : valeurs d'origine).</summary>
         public AirspaceRules Airspace { get; set; }
+        /// <summary>Le Prométhée (étape 164 ; null : ses étapes n'apparaissent pas à l'atelier).</summary>
+        public PrometheusRules Prometheus { get; set; }
         public int MaxFighters => Airspace != null ? Airspace.MaxFighters : new AirspaceRules().MaxFighters;
 
         public TechnologyRules(IReadOnlyList<ResearchData> projects, Func<RoomType, RoomData> findRoom, string researcherClassId = "",

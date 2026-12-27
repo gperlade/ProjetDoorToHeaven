@@ -156,7 +156,7 @@ namespace DoorToHeaven.UI
             IReadOnlyList<WorkshopRecipe> recipes = settings.TechnologyRules.Recipes;
             for (int i = 0; i < recipes.Count; i++)
             {
-                if (CampaignWorkshop.IsUnlocked(state, recipes[i]))
+                if (CampaignWorkshop.IsUnlocked(state, recipes[i]) && CampaignWorkshop.IsListed(state, recipes[i], settings.TechnologyRules))
                 {
                     return recipes[i];
                 }
@@ -239,7 +239,7 @@ namespace DoorToHeaven.UI
                 foreach (WorkshopRecipe recipe in rules.Recipes)
                 {
                     bool unlocked = CampaignWorkshop.IsUnlocked(state, recipe);
-                    if (unlocked != (pass == 0))
+                    if (unlocked != (pass == 0) || !CampaignWorkshop.IsListed(state, recipe, rules))
                     {
                         continue;
                     }

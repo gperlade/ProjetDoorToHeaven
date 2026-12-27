@@ -1401,7 +1401,7 @@ namespace DoorToHeaven.Maps
         {
             EnemyAwareness awareness = enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>();
             bool isSwarmAssault = Plan.infested && Plan.type == MissionType.BaseDefense; // étape 129 : l'essaim passe notre porte
-            int waveCount = UsesTestMap || MissionConditionRules.CutsTransmissions(Plan.condition) ? 0 : Plan.infested && !isSwarmAssault ? InfestationRules.GetWaveCount(Plan.threatLevel, Plan.swarm)
+            int waveCount = UsesTestMap || Plan.shipCover || MissionConditionRules.CutsTransmissions(Plan.condition) ? 0 : Plan.infested && !isSwarmAssault ? InfestationRules.GetWaveCount(Plan.threatLevel, Plan.swarm)
                 : ReinforcementRules.GetWaveCount(Plan.type, Plan.threatLevel);
             if (waveCount == 0 || enemiesRoot == null || awareness == null || !awareness.TryGetComponent(out ReinforcementController reinforcements))
             {

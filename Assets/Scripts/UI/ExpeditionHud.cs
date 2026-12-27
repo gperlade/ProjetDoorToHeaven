@@ -331,7 +331,7 @@ namespace DoorToHeaven.UI
 
         private void AddOffer(ExpeditionOffer offer, ExpeditionRules rules, string suffix)
         {
-            string text = CampaignExpedition.FormatOffer(offer, rules) + suffix;
+            string text = CampaignExpedition.FormatOffer(CampaignSession.Current, offer, rules) + suffix;
             bool isSelected = offer == selected && !showsAlphaSite;
             PersonnelRow row = UiList.AddRow(lines, rowTemplate, listContent, isSelected ? $"<color={HighlightColor}>{text}</color>" : text,
                 isSelected ? null : () => Select(offer), null);

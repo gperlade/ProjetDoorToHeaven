@@ -52,6 +52,7 @@ namespace DoorToHeaven.Campaign.Testing
             new TestTool("+1 spécialiste civil", GiveSpecialist),
             new TestTool("Percée scientifique", OfferBreakthrough),
             new TestTool("Avant-poste des Anciens", AdvanceOutpost),
+            new TestTool("Prométhée : étape suivante", BuildPrometheus),
             new TestTool("Toutes les recherches", FinishResearch, 1),
             new TestTool("Finir ce qui est en cours", FinishProjects, 1),
             new TestTool("Avancer de 5 jours", (state, settings) => "Le temps passe ; une nouvelle l'arrête.", 5 * BaseConstruction.HoursPerDay)
@@ -237,6 +238,19 @@ namespace DoorToHeaven.Campaign.Testing
             }
             soldier.trauma = (SoldierTrauma)SharedRandom.Next(1, TraumaEffects.Count + 1);
             return $"{soldier.FullName} garde une séquelle : voir sa fiche.";
+        }
+
+        /// <summary>Le Prométhée (étape 164) : l'étape suivante est terminée aussitôt.</summary>
+        private static string BuildPrometheus(CampaignState state, CampaignSettings settings)
+        {
+            int stage = CampaignPrometheus.GetStage(state) + 1;
+            if (stage > CampaignPrometheus.Stages)
+            {
+                return "Le Prométhée est déjà armé.";
+            }
+            CampaignPrometheus.TakeEngine(state);
+            CampaignPrometheus.Build(state, stage, settings.StoryRules.Prometheus);
+            return CampaignPrometheus.GetStageName(stage) + ", terminé.";
         }
 
         /// <summary>Premier clic : l'adresse, comme après la dernière dalle. Second clic : l'E2PZ, comme après la mission.</summary>

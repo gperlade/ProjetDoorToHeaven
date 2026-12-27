@@ -199,6 +199,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **161** Décisions personnelles | ESSAIS, « Décision du commandant » plusieurs fois (après une ou deux missions) | Certaines nomment un soldat de la base ; l'effet annoncé avant le choix est bien celui qui arrive (repos, expérience, blessure) |
 | **162** Hôte de la Tok'ra | ESSAIS : « +10 points » d'alliance, puis « Décision du commandant » avec un soldat d'au moins 3 missions | « Un corps pour deux » arrive en premier ; après l'accord, la fiche du soldat et la liste du personnel le disent, et il a 2 points de vie de plus en mission |
 | **163** Tenues spéciales et lance-roquettes | À la base, ESSAIS (TEST) : donnez-vous du budget et toutes les recherches, puis ATELIER : fabriquez une tenue d'éclaireur et une armure d'assaut. Préparez une équipe, CHANGER en face de « Armure », puis achetez un lance-roquettes en face de « Objet ». Lancez une mission | Sous chaque tenue, la ligne « Différence : » montre en vert ce qui est gagné et en rouge ce qui est perdu. En mission, l'éclaireur a moins de cases rouges autour des gardes que les autres ; le soldat en armure d'assaut a deux roquettes, qui partent tout droit et ouvrent les murs |
+| **164** Le Prométhée | À la base, ESSAIS (TEST) : +500 000 $, +30 naquadah et trinium, « Toutes les recherches ». ATELIER : la coque est tout en bas de la liste. Puis ESSAIS, « Prométhée : étape suivante », trois fois, et « Ha'tak en orbite » | Une nouvelle à chaque étape. Les moteurs demandent l'hyperpropulsion d'un ha'tak. Une fois armé, la porte annonce qu'aucun renfort n'arrivera à bord du ha'tak, et c'est vrai pendant la mission |
 
 ## 3. Événements à faire venir plus vite
 
@@ -245,6 +246,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **159** Comparer l'équipement | Fenêtre ESSAIS (TEST) : « Armes, armures : 2 de chaque », puis PRÉPARATION DE L'ÉQUIPE, un soldat, CHANGER sur son arme | — | Sous chaque arme : « Différence : +2 dégâts, portée −10 », en vert ce qui est mieux, en rouge ce qui l'est moins |
 | Tenues spéciales | `Assets/Data/Armors/Armor_Scout.asset` et `Armor_Assault.asset`, listes « Modifiers » | éclaireur : 1 armure, +1 case, 3 cases plus discret ; assaut : 4 armure, −1 case, +1 grenade | Le choix est-il intéressant, ou l'une des deux est-elle toujours meilleure ? |
 | Lance-roquettes | `Assets/Data/Items/Grenade_Rocket.asset`, prix dans `Assets/Data/Campaign/ArmoryCatalog.asset` | 5 dégâts, portée 18, 18 000 $ | Assez cher pour ne pas remplacer toutes les grenades ? |
+| Le Prométhée | `CampaignSettings`, partie « Le Prométhée » ; prix et durées dans `Assets/Data/Workshop/Recipe_Prometheus1` à `3` | 360 000 $, 34 naquadah et 42 trinium en tout, 28 jours avec un atelier | Arrive-t-on à le finir avant l'invasion sans négliger l'équipe ? |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 

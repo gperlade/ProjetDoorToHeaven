@@ -392,6 +392,8 @@ namespace DoorToHeaven.Campaign
         public OutpostState outpost = new OutpostState();
         /// <summary>Mondes sauvés qui ont signé un traité (étape 150).</summary>
         public List<Treaty> treaties = new List<Treaty>();
+        /// <summary>Le Prométhée, premier vaisseau terrien (étape 164).</summary>
+        public PrometheusState prometheus = new PrometheusState();
         /// <summary>F-302, éclaireurs ennemis et épave à fouiller (étape 138).</summary>
         public AirspaceState airspace = new AirspaceState();
 
@@ -526,6 +528,8 @@ namespace DoorToHeaven.Campaign
         public string goalNews = string.Empty;
         /// <summary>Un vaisseau goa'uld a été abordé avec succès (étape 84) ; ses matériaux sont dans giftNaquadah et giftTrinium.</summary>
         public bool shipTaken;
+        /// <summary>L'hyperpropulsion qui servira de modèle au Prométhée est rapportée (étape 164).</summary>
+        public bool engineTaken;
         /// <summary>L'épave d'un al'kesh a été vidée (étape 138) ; ses matériaux sont dans giftNaquadah et giftTrinium.</summary>
         public bool wreckSearched;
         /// <summary>Un F-302 a mitraillé une bande de terrain pour l'équipe (étape 140) ; son numéro et ses jours de révision.</summary>

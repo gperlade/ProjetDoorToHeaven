@@ -22,6 +22,8 @@ namespace DoorToHeaven.Campaign
         [SerializeField] private SoldierClassData vehicle;
         [Tooltip("Chasseur F-302 (étape 138) : il va au hangar de la base et sert à intercepter les al'kesh.")]
         [SerializeField] private bool fighter;
+        [Tooltip("Étape de construction du Prométhée (étape 164) : 1 la coque, 2 les moteurs, 3 l'armement (0 : autre chose).")]
+        [SerializeField, Range(0, 3)] private int shipStage;
         [Tooltip("Exemplaires fabriqués en une fois.")]
         [SerializeField, Min(1)] private int quantity = 1;
         [SerializeField, TextArea(2, 4)] private string description = string.Empty;
@@ -43,18 +45,21 @@ namespace DoorToHeaven.Campaign
         public string Id => name;
 
         /// <summary>Identifiant du produit au catalogue de l'armurerie, ou de la fiche du véhicule (vide : fabrication mal remplie).</summary>
-        public string ProductId => fighter ? CampaignAirspace.FighterId : ArmoryCatalog.GetId(weapon != null ? weapon : armor != null ? armor : item != null ? item : (UnityEngine.Object)vehicle);
+        public string ProductId => shipStage > 0 ? CampaignPrometheus.GetStageId(shipStage) : fighter ? CampaignAirspace.FighterId : ArmoryCatalog.GetId(weapon != null ? weapon : armor != null ? armor : item != null ? item : (UnityEngine.Object)vehicle);
 
         public string ProductName => weapon != null ? weapon.DisplayName : armor != null ? armor.DisplayName : item != null ? item.DisplayName
-            : vehicle != null ? vehicle.DisplayName : fighter ? CampaignAirspace.FighterName : name;
+            : vehicle != null ? vehicle.DisplayName : fighter ? CampaignAirspace.FighterName : shipStage > 0 ? CampaignPrometheus.GetStageName(shipStage) : name;
 
         /// <summary>Fiche du véhicule fabriqué (null : autre chose).</summary>
         public SoldierClassData Vehicle => vehicle;
         public bool IsVehicle => vehicle != null;
         /// <summary>Chasseur F-302, pour le hangar (étape 138).</summary>
         public bool IsFighter => fighter;
+        /// <summary>Étape du Prométhée (étape 164).</summary>
+        public int ShipStage => shipStage;
+        public bool IsShipStage => shipStage > 0;
         /// <summary>Où va le produit, pour les annonces : « M.A.L.P. armé (garage) ».</summary>
-        public string DoneText => DisplayName + (IsVehicle ? " (garage)" : IsFighter ? " (hangar)" : " (armurerie)");
+        public string DoneText => DisplayName + (IsVehicle ? " (garage)" : IsFighter ? " (hangar)" : IsShipStage ? " (terminé)" : " (armurerie)");
 
         /// <summary>« 2 × Grenade au naquadah », « Gilet au trinium ».</summary>
         public string DisplayName => quantity > 1 ? $"{quantity} × {ProductName}" : ProductName;
@@ -83,6 +88,13 @@ namespace DoorToHeaven.Campaign
         {
             ConfigureProduct(null, 1, text);
             fighter = true;
+        }
+
+        /// <summary>Outils d'éditeur et tests : une étape du Prométhée.</summary>
+        public void ConfigureShipStage(int stage, string text)
+        {
+            ConfigureProduct(null, 1, text);
+            shipStage = Mathf.Clamp(stage, 1, CampaignPrometheus.Stages);
         }
 
         /// <summary>Outils d'éditeur et tests : prix, durée et conditions.</summary>

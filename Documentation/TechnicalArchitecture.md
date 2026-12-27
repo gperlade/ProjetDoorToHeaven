@@ -1918,6 +1918,18 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `GrenadeData.fliesStraight` ne change que le dessin du vol (`GrenadeEffectView`). Le lance-roquettes est une `GrenadeData` ordinaire.
 - Tout est créé par `WorkshopBuilder.EnsureWorkshop`. Tests : `SpecialArmorTests`, `SpecialArmorPlayModeTests`.
 
+### Étape 164 : le Prométhée
+
+- `Campaign/CampaignPrometheus.cs` : `PrometheusState` (étape, hyperpropulsion, batailles) dans `CampaignState.prometheus`, `PrometheusRules` créées par
+  `CampaignSettings` (`StoryRules.Prometheus` et `TechnologyRules.Prometheus` ; null : il n'existe pas), et toute la logique, sans scène.
+- `WorkshopRecipe.shipStage` (1 à 3) : une étape est une fabrication ordinaire, avec sa file, son prix et son remboursement. `CampaignWorkshop.IsListed` ne montre
+  que la suivante ; `ProductionCheck` a deux réponses de plus, `MissingStage` (10) et `MissingEngine` (11).
+- `CampaignShips.ApplyMission` appelle `TakeEngine` ; `CampaignStory.Progress` appelle `TryRepel` avant de déclarer la défaite.
+- `MissionPlan.shipCover`, rempli par `CampaignPrometheus.PreparePlan` : `MissionMapBuilder.CreateReserves` ne crée alors aucune vague.
+- `GetExpeditionDays` sert au départ comme à l'affichage : la durée annoncée est toujours la vraie.
+- Nouvelles : `StoryNewsType.Prometheus` (42) et `PrometheusBattle` (43). Tests : `PrometheusTests`, `ShipPlayModeTests`, `TextFitPlayModeTests` (chaque fiche de
+  l'atelier est maintenant ouverte).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

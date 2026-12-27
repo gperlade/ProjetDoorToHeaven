@@ -17,7 +17,10 @@ namespace DoorToHeaven.Campaign
         NotEnoughMaterials = 7,
         AlreadyOwned = 8,
         /// <summary>Tous les F-302 que le hangar peut accueillir sont construits ou commandés (étape 138).</summary>
-        HangarFull = 9
+        HangarFull = 9,
+        /// <summary>Prométhée (étape 164) : l'étape d'avant n'est pas finie, ou il manque une hyperpropulsion à copier.</summary>
+        MissingStage = 10,
+        MissingEngine = 11
     }
 
     /// <summary>Une fabrication commandée (payée), telle qu'elle est sauvegardée.</summary>
@@ -57,6 +60,12 @@ namespace DoorToHeaven.Campaign
             return true;
         }
 
+        /// <summary>Faux pour une fabrication que l'atelier ne montre pas encore, ou plus : les étapes du Prométhée viennent l'une après l'autre.</summary>
+        public static bool IsListed(CampaignState state, WorkshopRecipe recipe, TechnologyRules rules)
+        {
+            return recipe != null && (!recipe.IsShipStage || CampaignPrometheus.IsListed(state, recipe.ShipStage, rules));
+        }
+
         public static ProductionCheck Check(CampaignState state, WorkshopRecipe recipe, TechnologyRules rules)
         {
             if (state == null || recipe == null || rules == null || rules.FindRecipe(recipe.Id) == null || recipe.ProductId.Length == 0)
@@ -74,6 +83,14 @@ namespace DoorToHeaven.Campaign
             if (recipe.IsFighter && CampaignAirspace.CountOwnedOrOrdered(state, rules) >= rules.MaxFighters)
             {
                 return ProductionCheck.HangarFull; // étape 138
+            }
+            if (recipe.IsShipStage)
+            {
+                ProductionCheck ship = CampaignPrometheus.Check(state, recipe.ShipStage, rules); // étape 164
+                if (ship != ProductionCheck.Ok)
+                {
+                    return ship;
+                }
             }
             if (GetRate(state, rules) <= 0)
             {
@@ -192,6 +209,10 @@ namespace DoorToHeaven.Campaign
                 else if (recipe.IsFighter)
                 {
                     CampaignAirspace.AddFighter(state); // étape 138
+                }
+                else if (recipe.IsShipStage)
+                {
+                    CampaignPrometheus.Build(state, recipe.ShipStage, rules.Prometheus); // étape 164
                 }
                 else
                 {

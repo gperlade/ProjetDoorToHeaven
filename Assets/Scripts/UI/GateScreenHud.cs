@@ -358,6 +358,8 @@ namespace DoorToHeaven.UI
                 {
                     message = $"<color={ErrorColor}>{CampaignReplicators.FormatDestination(state)}</color>\n" + message;
                 }
+                string cover = CampaignPrometheus.FormatCover(state, chosen.Description); // étape 164
+                message += cover.Length > 0 ? $"\n<color={HighlightColor}>{cover}</color>" : string.Empty;
             }
             SetText(messageLabel, message);
             if (confirmButton != null)

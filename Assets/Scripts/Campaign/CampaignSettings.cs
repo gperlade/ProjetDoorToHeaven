@@ -510,7 +510,7 @@ namespace DoorToHeaven.Campaign
             return !shipBoarding ? null : new ShipRules
             {
                 FirstMinDays = firstShipDays.x, FirstMaxDays = firstShipDays.y, MinDays = shipDays.x, MaxDays = shipDays.y,
-                StayDays = shipStayDays, Naquadah = shipCargo.x, Trinium = shipCargo.y, InvasionReduction = shipInvasionReduction
+                StayDays = shipStayDays, TrackedDays = prometheusShipDays, Naquadah = shipCargo.x, Trinium = shipCargo.y, InvasionReduction = shipInvasionReduction
             };
         }
 
@@ -776,6 +776,28 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("Le Prométhée (étape 164) : le premier vaisseau terrien, en trois étapes à l'atelier")]
+        [Tooltip("Il peut être construit.")]
+        [SerializeField] private bool prometheus = true;
+        [Tooltip("Confiance gagnée : X à chaque étape terminée, Y quand il repousse la flotte d'invasion.")]
+        [SerializeField] private Vector2Int prometheusConfidence = new Vector2Int(5, 10);
+        [Tooltip("Préparatifs de l'invasion qui restent à l'ennemi après la bataille, en %.")]
+        [SerializeField, Range(0, 90)] private int prometheusInvasionLeft = 50;
+        [Tooltip("Avec ses moteurs : durée des expéditions en moins, en %.")]
+        [SerializeField, Range(0, 90)] private int prometheusExpeditionPercent = 25;
+        [Tooltip("Avec ses moteurs : jours de plus pour aborder un ha'tak.")]
+        [SerializeField, Range(0, 30)] private int prometheusShipDays = 4;
+
+        /// <summary>Règles du Prométhée (null : il n'existe pas).</summary>
+        private PrometheusRules CreatePrometheusRules()
+        {
+            return !prometheus ? null : new PrometheusRules
+            {
+                StageConfidence = prometheusConfidence.x, BattleConfidence = prometheusConfidence.y, InvasionLeftPercent = prometheusInvasionLeft,
+                ExpeditionPercent = prometheusExpeditionPercent, ShipDays = prometheusShipDays
+            };
+        }
+
         [Header("L'avant-poste des Anciens (étape 147) : les dalles des missions d'exploration mènent à un E2PZ")]
         [Tooltip("L'avant-poste existe.")]
         [SerializeField] private bool ancientOutpost = true;
@@ -896,7 +918,7 @@ namespace DoorToHeaven.Campaign
         {
             return !expeditions ? null : new ExpeditionRules
             {
-                OpeningDay = expeditionOpeningDay, TeamSize = expeditionTeamSize, OfferCount = expeditionOffers, Templates = expeditionTemplates,
+                OpeningDay = expeditionOpeningDay, TeamSize = expeditionTeamSize, OfferCount = expeditionOffers, FlightPercent = prometheusExpeditionPercent, Templates = expeditionTemplates,
                 PlayableAmbush = expeditionAmbush,
                 Progression = ProgressionRules, Medical = MedicalRules, Discovery = DiscoveryRules, Recruitment = RecruitmentRules,
                 VolunteerRank = state => CampaignSupport.GetVolunteerRank(CampaignThreat.GetLevel(state, this))
@@ -1128,7 +1150,7 @@ namespace DoorToHeaven.Campaign
                     { Vehicle = CreateVehicleRules(), Staff = StaffRules, Sarcophagus = MedicalRules.Sarcophagus, AlphaSite = GetAlphaSiteRules(),
                         Airspace = CreateAirspaceRules(),
                         Medals = new MedalRules { PerMission = medalsPerMission, PerSoldier = medalsPerSoldier, MissionsForAir = medalAirMissions, KillsForStar = medalStarKills },
-                        Trust = CreateTrustRules(), Outpost = CreateOutpostRules(), Treaties = TreatyRules, Goals = goals };
+                        Trust = CreateTrustRules(), Outpost = CreateOutpostRules(), Treaties = TreatyRules, Goals = goals, Prometheus = CreatePrometheusRules() };
             }
         }
 
@@ -1201,6 +1223,7 @@ namespace DoorToHeaven.Campaign
             Alliances = alliances, // étape 83 : leurs bonus permanents
             Staff = StaffRules, // étape 108
             Airspace = CreateAirspaceRules(), // étape 138
+            Prometheus = CreatePrometheusRules(), // étape 164
             Insights = new InsightRules { BreakthroughChance = breakthroughChance, InspirationChance = inspirationChance, Days = insightDays } // étape 107
         };
 

@@ -15,6 +15,14 @@ namespace DoorToHeaven.Campaign
             {
                 return "à rechercher : " + FormatMissingResearch(state, recipe);
             }
+            if (recipe.IsShipStage && CampaignPrometheus.GetStage(state) >= recipe.ShipStage)
+            {
+                return "terminé"; // étape 164
+            }
+            if (recipe.ShipStage == CampaignPrometheus.Engines && !CampaignPrometheus.Ensure(state).engine)
+            {
+                return "il manque une hyperpropulsion : abordez un ha'tak";
+            }
             return $"{CampaignMaterials.FormatPrice(recipe.Cost, recipe.Naquadah, recipe.Trinium)} — {recipe.Days} j";
         }
 
@@ -64,6 +72,10 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append("\n\n<b>Caractéristiques :</b> ").Append(CampaignAirspace.FormatStats(state, rules?.Airspace));
             }
+            if (recipe.IsShipStage)
+            {
+                builder.Append("\n\n<b>Une fois terminé :</b> ").Append(CampaignPrometheus.FormatEffect(recipe.ShipStage, rules?.Prometheus)); // étape 164
+            }
             if (!string.IsNullOrEmpty(users))
             {
                 builder.Append("\n<b>Pour :</b> ").Append(users);
@@ -82,6 +94,11 @@ namespace DoorToHeaven.Campaign
             {
                 bool inStock = CampaignArmory.GetStock(state, ArmoryCatalog.GetId(recipe.UsedWeapon)) > 0;
                 builder.Append(", ").Append(ResearchText.Colored($"1 × {recipe.UsedWeapon.DisplayName} du stock", inStock));
+            }
+
+            if (recipe.ShipStage == CampaignPrometheus.Engines)
+            {
+                builder.Append(", ").Append(ResearchText.Colored("une hyperpropulsion de ha'tak", CampaignPrometheus.Ensure(state).engine));
             }
 
             builder.Append("\n<b>Durée :</b> ").Append(recipe.Days).Append(recipe.Days > 1 ? " jours" : " jour").Append(" avec un atelier");
@@ -129,6 +146,8 @@ namespace DoorToHeaven.Campaign
                 case ProductionCheck.NotEnoughMaterials: return "Matériaux insuffisants : ils se récupèrent sur les ennemis éliminés, zone sécurisée.";
                 case ProductionCheck.AlreadyOwned: return "Un seul à la fois : il est déjà construit, ou commandé.";
                 case ProductionCheck.HangarFull: return "Hangar plein : tous ses F-302 sont construits, ou commandés.";
+                case ProductionCheck.MissingStage: return "L'étape précédente du Prométhée doit être terminée avant.";
+                case ProductionCheck.MissingEngine: return "Il manque une hyperpropulsion à copier : abordez un ha'tak en orbite.";
                 default: return "Fabrication inconnue.";
             }
         }

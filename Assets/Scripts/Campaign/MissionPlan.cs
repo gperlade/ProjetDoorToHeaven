@@ -50,6 +50,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Un soldat à terre qui va mourir est ramené à la base, une fois (Asgard).</summary>
         public bool emergencyBeam;
 
+        /// <summary>À bord d'un vaisseau ennemi, le Prométhée armé l'occupe : aucun renfort (étape 164, CampaignPrometheus.PreparePlan).</summary>
+        public bool shipCover;
+
         /// <summary>Le M.A.L.P. armé accompagne l'équipe (étape 106, CampaignVehicles.PreparePlan).</summary>
         public bool vehicle;
 
@@ -170,6 +173,7 @@ namespace DoorToHeaven.Campaign
             CampaignOutpost.PreparePlan(state, destination, settings != null ? settings.StoryRules : null, plan); // étape 147
             CampaignAlliances.PreparePlan(state, settings != null ? settings.StoryRules : null, plan); // étape 83
             CampaignVehicles.PreparePlan(state, plan); // étape 106
+            CampaignPrometheus.PreparePlan(state, plan); // étape 164
             CampaignAlphaSite.PreparePlan(plan, settings != null ? settings.StoryRules : null); // étape 123
             if (settings != null && state != null && state.missionsWon + state.missionsLost > 0)
             {

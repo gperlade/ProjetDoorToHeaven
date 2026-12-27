@@ -81,7 +81,10 @@ namespace DoorToHeaven.Campaign
         OutpostTaken = 39,
         DronesFired = 40,
         /// <summary>L'objectif du mois est atteint entre deux missions (étape 157 ; chapter : GoalType ; detail : la prime).</summary>
-        GoalReached = 41
+        GoalReached = 41,
+        /// <summary>Le Prométhée (étape 164) : une étape est terminée (chapter : laquelle), puis il a repoussé la flotte (chapter : crans restants).</summary>
+        Prometheus = 42,
+        PrometheusBattle = 43
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -121,6 +124,8 @@ namespace DoorToHeaven.Campaign
         public OutpostRules Outpost { get; set; }
         /// <summary>Traités avec les mondes sauvés (étape 150 ; null : aucun).</summary>
         public TreatyRules Treaties { get; set; }
+        /// <summary>Le Prométhée (étape 164 ; null : il n'existe pas).</summary>
+        public PrometheusRules Prometheus { get; set; }
         /// <summary>Objectif du mois (étape 157 ; null : aucun).</summary>
         public GoalRules Goals { get; set; }
 
@@ -372,7 +377,7 @@ namespace DoorToHeaven.Campaign
             if (state.invasionCountdown > 0)
             {
                 state.invasionCountdown = Math.Max(0, state.invasionCountdown - hours);
-                if (state.invasionCountdown == 0)
+                if (state.invasionCountdown == 0 && !CampaignPrometheus.TryRepel(state, rules)) // étape 164
                 {
                     state.campaignLost = true;
                     state.lossReason = CampaignLossReason.Invasion;

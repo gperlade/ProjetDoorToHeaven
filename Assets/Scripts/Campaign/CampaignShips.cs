@@ -28,6 +28,8 @@ namespace DoorToHeaven.Campaign
         public int MaxDays = 42;
         /// <summary>Jours pendant lesquels il reste en orbite.</summary>
         public int StayDays = 8;
+        /// <summary>Jours de plus quand le Prométhée le suit de loin (étape 164).</summary>
+        public int TrackedDays = 4;
         /// <summary>Abordage réussi : matériaux récupérés à bord (en plus du reste), crans retirés à l'invasion.</summary>
         public int Naquadah = 12;
         public int Trinium = 12;
@@ -95,12 +97,18 @@ namespace DoorToHeaven.Campaign
             }
         }
 
+        /// <summary>Jours pendant lesquels un vaisseau peut être abordé.</summary>
+        public static int GetStayDays(CampaignState state, ShipRules rules)
+        {
+            return Math.Max(1, rules.StayDays + (CampaignPrometheus.HasEngines(state) ? rules.TrackedDays : 0));
+        }
+
         /// <summary>Un vaisseau s'arrête : son adresse, et une nouvelle à lire.</summary>
         public static void Sight(CampaignState state, ShipRules rules, DiscoveryRules discovery, Random random = null)
         {
             DiscoveredAddress address = CampaignDiscovery.CreateAddress(state, discovery, random ?? SharedRandom);
             address.description = Description;
-            state.ship = new ShipSighting { address = address, hoursLeft = Math.Max(1, rules.StayDays) * BaseConstruction.HoursPerDay };
+            state.ship = new ShipSighting { address = address, hoursLeft = GetStayDays(state, rules) * BaseConstruction.HoursPerDay };
             state.storyNews ??= new List<StoryNews>();
             state.storyNews.Add(new StoryNews { type = StoryNewsType.ShipSighted, detail = address.designation });
         }
@@ -119,6 +127,7 @@ namespace DoorToHeaven.Campaign
             if (report.victory)
             {
                 report.shipTaken = true;
+                report.engineTaken = story?.Prometheus != null && CampaignPrometheus.TakeEngine(state); // étape 164
                 report.giftNaquadah = rules.Naquadah;
                 report.giftTrinium = rules.Trinium;
                 state.naquadah += rules.Naquadah;
@@ -149,7 +158,7 @@ namespace DoorToHeaven.Campaign
         public static string FormatNewsBody(StoryNews news, CampaignState state, StoryRules story)
         {
             ShipRules rules = story?.Ships ?? new ShipRules();
-            string time = IsShip(state, news.detail) ? FormatTimeLeft(state) : $"{rules.StayDays} j";
+            string time = IsShip(state, news.detail) ? FormatTimeLeft(state) : $"{GetStayDays(state, rules)} j";
             string gift = CampaignMaterials.Format(rules.Naquadah, rules.Trinium);
             return $"Un vaisseau de la flotte de Montu s'est arrêté au-dessus de {news.detail} pour remplir ses soutes. Il transporte une porte des "
                 + "étoiles, et nos ordinateurs viennent d'en trouver l'adresse.\n\n"
@@ -158,6 +167,8 @@ namespace DoorToHeaven.Campaign
                 + $"<b>Temps avant son départ : {time}</b> (bouton COMPOSER LA PORTE).\n\n"
                 + $"Mission réussie : {gift} pris à bord"
                 + (rules.InvasionReduction > 0 ? ", et l'invasion retardée.\n" : ".\n")
+                + (story?.Prometheus != null && !CampaignPrometheus.Ensure(state).engine
+                    ? "Nos ingénieurs veulent aussi son hyperpropulsion : c'est le modèle qui manque au Prométhée.\n" : string.Empty)
                 + "S'il repart avant, nous n'aurons rien perdu.";
         }
 
@@ -177,6 +188,7 @@ namespace DoorToHeaven.Campaign
         {
             return report != null && report.shipTaken
                 ? "Abordage réussi, pris dans les soutes du vaisseau : " + CampaignMaterials.Format(report.giftNaquadah, report.giftTrinium)
+                    + (report.engineTaken ? "\nHyperpropulsion intacte : le modèle qu'il fallait pour les moteurs du Prométhée" : string.Empty)
                 : string.Empty;
         }
     }

@@ -209,6 +209,14 @@ namespace DoorToHeaven.EditorTools
                 recipe.ConfigureCost(70000, 5, 12, null, 7, fighterResearch);
             }));
 
+            // --- Le Prométhée (étape 164), en trois étapes : seule la suivante est montrée ---
+            recipes.Add(ShipStage(CampaignPrometheus.Hull, "Cent mètres de trinium, assemblés dans un hangar souterrain. La première coque terrienne faite pour les étoiles.",
+                120000, 0, 20, 10, "Research_F302", "Research_TriniumAlloys"));
+            recipes.Add(ShipStage(CampaignPrometheus.Engines, "Une hyperpropulsion copiée sur celle d'un ha'tak, et un réacteur au naquadah pour la nourrir.",
+                100000, 20, 8, 8, "Research_NaquadahGenerator"));
+            recipes.Add(ShipStage(CampaignPrometheus.Weapons, "Canons électromagnétiques, missiles au naquadah et boucliers. À refaire après chaque bataille.",
+                140000, 14, 14, 10, "Research_NaquadahExplosives"));
+
             // --- Accessoires vendus sur Terre ---
             GearData sight = GetOrCreate<GearData>(ItemsFolder, "Gear_LaserSight", asset =>
                 asset.Configure("Viseur laser", new SkillModifier(PerkType.Aim, 8)));
@@ -287,6 +295,17 @@ namespace DoorToHeaven.EditorTools
             {
                 recipe.ConfigureProduct(product, quantity, description);
                 recipe.ConfigureCost(cost, naquadah, trinium, usedWeapon, days, required);
+            });
+        }
+
+        /// <summary>Une étape du Prométhée (étape 164).</summary>
+        private static WorkshopRecipe ShipStage(int stage, string description, long cost, int naquadah, int trinium, int days, params string[] research)
+        {
+            ResearchData[] required = Array.ConvertAll(research, file => Load<ResearchData>(ResearchFolder, file));
+            return GetOrCreate<WorkshopRecipe>(RecipesFolder, "Recipe_Prometheus" + stage, recipe =>
+            {
+                recipe.ConfigureShipStage(stage, description);
+                recipe.ConfigureCost(cost, naquadah, trinium, null, days, required);
             });
         }
 

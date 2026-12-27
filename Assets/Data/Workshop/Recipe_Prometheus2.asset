@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08d0c2e2616f00e44aa664a00ca94bc2, type: 3}
+  m_Name: Recipe_Prometheus2
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.WorkshopRecipe
+  weapon: {fileID: 0}
+  armor: {fileID: 0}
+  item: {fileID: 0}
+  vehicle: {fileID: 0}
+  fighter: 0
+  shipStage: 2
+  quantity: 1
+  description: "Une hyperpropulsion copi\xE9e sur celle d'un ha'tak, et un r\xE9acteur au naquadah pour la nourrir."
+  cost: 100000
+  naquadah: 20
+  trinium: 8
+  usedWeapon: {fileID: 0}
+  days: 8
+  requiredResearch:
+  - {fileID: 11400000, guid: 5bd394a9497533a4fb6ad5155526a9e3, type: 2}

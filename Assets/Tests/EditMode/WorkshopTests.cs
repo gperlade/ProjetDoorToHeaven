@@ -244,10 +244,10 @@ namespace DoorToHeaven.Tests
         {
             var settings = AssetDatabase.LoadAssetAtPath<CampaignSettings>("Assets/Data/Campaign/CampaignSettings.asset");
             TechnologyRules rules = settings.TechnologyRules;
-            Assert.AreEqual(24, rules.Recipes.Count);
+            Assert.AreEqual(27, rules.Recipes.Count);
             foreach (WorkshopRecipe recipe in rules.Recipes)
             {
-                if (!recipe.IsVehicle && !recipe.IsFighter) // étapes 106 et 138 : au garage ou au hangar, pas à l'armurerie
+                if (!recipe.IsVehicle && !recipe.IsFighter && !recipe.IsShipStage) // étapes 106, 138 et 164 : pas à l'armurerie
                 {
                     ArmoryOffer offer = settings.ArmoryRules.Find(recipe.ProductId);
                     Assert.IsNotNull(offer, recipe.Id);
@@ -255,9 +255,12 @@ namespace DoorToHeaven.Tests
                     Assert.IsNotEmpty(offer.Stats, recipe.Id);
                 }
                 Assert.IsNotEmpty(recipe.Description, recipe.Id);
-                Assert.AreEqual(1, recipe.RequiredResearch.Count, recipe.Id);
-                Assert.IsNotNull(rules.Find(recipe.RequiredResearch[0].Id), recipe.Id);
-                StringAssert.Contains(recipe.ProductName, ResearchText.FormatEffects(recipe.RequiredResearch[0], rules));
+                Assert.IsNotEmpty(recipe.RequiredResearch, recipe.Id);
+                foreach (ResearchData research in recipe.RequiredResearch)
+                {
+                    Assert.IsNotNull(rules.Find(research.Id), recipe.Id);
+                    StringAssert.Contains(recipe.ProductName, ResearchText.FormatEffects(research, rules));
+                }
                 Assert.Greater(recipe.Naquadah + recipe.Trinium, 0, recipe.Id);
             }
             RoomData room = settings.FindRoom(RoomType.Workshop);

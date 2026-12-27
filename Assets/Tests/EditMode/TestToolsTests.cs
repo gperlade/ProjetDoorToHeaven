@@ -39,7 +39,7 @@ namespace DoorToHeaven.Tests
         {
             foreach (TestTool[] tools in new[] { CampaignTestTools.Resources, CampaignTestTools.Soldiers, CampaignTestTools.Events })
             {
-                Assert.LessOrEqual(tools.Length, 13, "place dans la fenêtre");
+                Assert.LessOrEqual(tools.Length, 14, "place dans la fenêtre");
                 foreach (TestTool tool in tools)
                 {
                     Assert.LessOrEqual(tool.Label.Length, 29, tool.Label);

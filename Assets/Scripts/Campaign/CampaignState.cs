@@ -375,6 +375,8 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Le Trust : ses vols, notre enquête, et sa base si elle est trouvée (étape 145).</summary>
         public TrustState trust = new TrustState();
+        /// <summary>Les dalles lues, l'avant-poste des Anciens et son E2PZ (étape 147).</summary>
+        public OutpostState outpost = new OutpostState();
         /// <summary>F-302, éclaireurs ennemis et épave à fouiller (étape 138).</summary>
         public AirspaceState airspace = new AirspaceState();
 
@@ -510,6 +512,10 @@ namespace DoorToHeaven.Campaign
         public bool trust;
         public bool trustHeadquarters;
         public long trustMoney;
+        /// <summary>Mission à l'avant-poste des Anciens (étape 147) ; sinon, dalles lues depuis le début, et combien il en faut.</summary>
+        public bool outpost;
+        public int outpostSlabs;
+        public int outpostNeeded;
         /// <summary>Ce que l'Ashrak est devenu pendant cette mission (étape 89), et la confiance gagnée s'il est vaincu.</summary>
         public AshrakOutcome ashrak;
         public int ashrakConfidence;

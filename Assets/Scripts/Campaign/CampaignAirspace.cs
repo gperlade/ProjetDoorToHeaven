@@ -267,13 +267,7 @@ namespace DoorToHeaven.Campaign
             }
             if (fight.Result == AirFightResult.ShotDown)
             {
-                state.airspace.scoutsShotDown++;
-                state.confidence = Math.Clamp(state.confidence + rules.ShotDownConfidence, 0, 100);
-                CloseScout(state);
-                DiscoveredAddress address = CampaignDiscovery.CreateAddress(state, discovery, random ?? SharedRandom);
-                address.description = CreateWreckDescription(address.description);
-                state.airspace.wreck = address;
-                state.airspace.wreckHours = Math.Max(1, rules.WreckDays) * BaseConstruction.HoursPerDay;
+                DiscoveredAddress address = ShootDown(state, rules, discovery, random);
                 text.Append("<b>Al'kesh abattu.</b> Il a sauté en hyperespace une dernière fois, en flammes, et s'est écrasé sur ")
                     .Append(address.designation).Append(", un monde qui a une porte des étoiles.\n\nSon épave est à fouiller pendant ")
                     .Append(rules.WreckDays).Append(" jours (COMPOSER LA PORTE).");
@@ -296,6 +290,19 @@ namespace DoorToHeaven.Campaign
             }
             AppendFighters(state, fight, rules, text);
             return text.ToString();
+        }
+
+        /// <summary>L'al'kesh est abattu, par un F-302 ou par les drones des Anciens (étape 147) : la confiance, et son épave. Retourne l'adresse.</summary>
+        internal static DiscoveredAddress ShootDown(CampaignState state, AirspaceRules rules, DiscoveryRules discovery, Random random)
+        {
+            Ensure(state).scoutsShotDown++;
+            state.confidence = Math.Clamp(state.confidence + rules.ShotDownConfidence, 0, 100);
+            CloseScout(state);
+            DiscoveredAddress address = CampaignDiscovery.CreateAddress(state, discovery, random ?? SharedRandom);
+            address.description = CreateWreckDescription(address.description);
+            state.airspace.wreck = address;
+            state.airspace.wreckHours = Math.Max(1, rules.WreckDays) * BaseConstruction.HoursPerDay;
+            return address;
         }
 
         private static void AppendFighters(CampaignState state, AirFight fight, AirspaceRules rules, StringBuilder text)

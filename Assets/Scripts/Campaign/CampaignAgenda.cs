@@ -99,6 +99,10 @@ namespace DoorToHeaven.Campaign
             {
                 AddDeadline("Base du Trust", state.trust.address, state.trust.hoursLeft, result); // étape 145
             }
+            if (CampaignOutpost.IsFound(state))
+            {
+                AddDeadline("Avant-poste des Anciens", state.outpost.address, state.outpost.hoursLeft, result); // étape 147
+            }
             if (CampaignReplicators.IsActive(state))
             {
                 AddDeadline("Réplicateurs", state.replicators.address, state.replicators.hoursLeft, result);

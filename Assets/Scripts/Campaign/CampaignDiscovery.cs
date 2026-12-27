@@ -295,7 +295,8 @@ namespace DoorToHeaven.Campaign
             return (state?.discoveredAddresses != null && state.discoveredAddresses.Exists(known => known.designation == designation))
                 || CampaignDistress.IsDistress(state, designation) || CampaignCaptivity.Find(state, designation) != null
                 || CampaignOperations.IsTarget(state, designation) || CampaignTrails.IsTarget(state, designation)
-                || CampaignShips.IsShip(state, designation) || CampaignAirspace.IsWreck(state, designation) || CampaignTrust.IsTarget(state, designation) || CampaignReplicators.IsTarget(state, designation);
+                || CampaignShips.IsShip(state, designation) || CampaignAirspace.IsWreck(state, designation) || CampaignTrust.IsTarget(state, designation)
+                || CampaignOutpost.IsTarget(state, designation) || CampaignReplicators.IsTarget(state, designation);
         }
 
         private static bool IsKnownAddress(CampaignState state, DiscoveryRules rules, int[] glyphs)

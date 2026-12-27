@@ -159,6 +159,7 @@ namespace DoorToHeaven.Campaign
             CampaignStory.PreparePlan(state, settings != null ? settings.StoryRules : null, destination, plan);
             CampaignReplicators.PreparePlan(state, destination, plan); // étape 85
             CampaignTrust.PreparePlan(state, destination, settings != null ? settings.StoryRules : null, plan); // étape 145
+            CampaignOutpost.PreparePlan(state, destination, settings != null ? settings.StoryRules : null, plan); // étape 147
             CampaignAlliances.PreparePlan(state, settings != null ? settings.StoryRules : null, plan); // étape 83
             CampaignVehicles.PreparePlan(state, plan); // étape 106
             CampaignAlphaSite.PreparePlan(plan, settings != null ? settings.StoryRules : null); // étape 123

@@ -74,7 +74,12 @@ namespace DoorToHeaven.Campaign
         /// général ; detail : son adresse), il est tombé.</summary>
         TrustStrike = 35,
         TrustFound = 36,
-        TrustFallen = 37
+        TrustFallen = 37,
+        /// <summary>L'avant-poste des Anciens (étape 147) : son adresse est trouvée (detail), l'E2PZ est à la base et attend un choix, les drones ont
+        /// abattu un al'kesh (detail : l'adresse de l'épave).</summary>
+        OutpostFound = 38,
+        OutpostTaken = 39,
+        DronesFired = 40
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -108,6 +113,8 @@ namespace DoorToHeaven.Campaign
         public MedalRules Medals { get; set; }
         /// <summary>Le Trust (étape 145 ; null : il n'existe pas).</summary>
         public TrustRules Trust { get; set; }
+        /// <summary>L'avant-poste des Anciens (étape 147 ; null : il n'existe pas).</summary>
+        public OutpostRules Outpost { get; set; }
 
         public StoryRules(IReadOnlyList<StoryChapterData> chapters, int daysPerSegment, int segmentCount, int countdownDays,
             int sabotageReduction, string epilogue = "", DistressRules distress = null, SupportRules support = null,
@@ -366,7 +373,7 @@ namespace DoorToHeaven.Campaign
             }
             int full = rules.HoursPerSegment * rules.SegmentCount;
             hours = CampaignOperations.ScaleHours(state, hours, Math.Max(0, 100 + CampaignOperations.GetEffects(state).invasionSpeed // étape 67
-                - CampaignDirectives.GetValue(state, DirectiveType.Invasion))); // étape 98
+                - CampaignDirectives.GetValue(state, DirectiveType.Invasion) - CampaignOutpost.GetInvasionPercent(state, rules.Outpost))); // étapes 98 et 147
             state.invasionPoints = Math.Min(full, state.invasionPoints + hours);
             if (state.invasionPoints >= full)
             {

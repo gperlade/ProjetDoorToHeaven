@@ -240,6 +240,9 @@ namespace DoorToHeaven.UI
                 "Des hommes de la Terre volent la base : argent, minerai, travaux du laboratoire. Une enquête trouve une de leurs cellules, et une "
                 + "équipe peut la prendre par la porte.\n\nAprès deux cellules, l'enquête mène à leur quartier général. Un de leurs hommes, capturé et "
                 + "interrogé, fait gagner une enquête."),
+            Base("base.outpost", "LES DALLES DES ANCIENS",
+                "Les dalles lues en mission d'exploration se répondent : quand l'équipe en a lu assez, elles donnent l'adresse d'un avant-poste "
+                + "des Anciens.\n\nUn E2PZ y fonctionne encore. Le compte des dalles est dans CHANTIERS, et chacune compte, même après un repli."),
             Base("base.medal", "LES DÉCORATIONS",
                 "Un exploit en mission vaut une décoration : trois ennemis vaincus d'un coup, un camarade relevé, un ennemi d'exception battu…\n\n"
                 + "Vous choisissez son effet parmi deux, et il est définitif. Un soldat en porte trois au plus ; sa fiche les rappelle."),

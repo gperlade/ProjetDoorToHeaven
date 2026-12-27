@@ -395,7 +395,7 @@ namespace DoorToHeaven.Campaign
             }
         }
 
-        /// <summary>Énergie en plus de chaque générateur : recherche (aussi pour ceux qui viennent d'être construits), spécialiste (étape 108) et générateur voisin (étape 141).</summary>
+        /// <summary>Énergie en plus de chaque générateur : recherche (aussi pour ceux qui viennent d'être construits), spécialiste (étape 108) et générateur voisin (étape 141). Le premier porte en plus l'E2PZ (étape 147).</summary>
         public static void RefreshGenerators(CampaignState state, TechnologyRules rules)
         {
             if (state?.facility?.rooms == null)
@@ -403,12 +403,14 @@ namespace DoorToHeaven.Campaign
                 return;
             }
             int extra = state.bonuses != null ? state.bonuses.generatorEnergy : 0;
+            int outpost = CampaignOutpost.GetEnergy(state, rules?.Staff);
             foreach (BaseRoomRecord room in state.facility.rooms)
             {
                 if (room != null && room.type == RoomType.Generator)
                 {
                     room.extraEnergy = extra + (room.specialist && rules?.Staff != null ? rules.Staff.GeneratorEnergy : 0)
-                        + (rules?.Staff != null && RoomNeighbors.HasPartner(state.facility.rooms, room) ? rules.Staff.NeighborEnergy : 0);
+                        + (rules?.Staff != null && RoomNeighbors.HasPartner(state.facility.rooms, room) ? rules.Staff.NeighborEnergy : 0) + outpost;
+                    outpost = 0; // un seul E2PZ
                 }
             }
         }

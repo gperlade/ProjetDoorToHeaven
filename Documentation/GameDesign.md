@@ -3005,3 +3005,13 @@ Dans XCOM, la hauteur se prend aussi dans les maisons : on tient une fenêtre de
   - **Alt gauche** montre l'autre étage ;
   - si elle cache quelqu'un derrière elle, elle s'efface.
 - **Corrigé au passage** : un soldat sur un toit voyait à travers le toit l'ennemi placé juste au-dessous de lui, et l'inverse.
+
+## L'avant-poste des Anciens (étape 147, mis en place le 2026-12-27 ; à valider)
+
+- **Les dalles** : chaque dalle lue en mission d'exploration compte, même après un repli. Le rapport de mission et les CHANTIERS donnent le compte (« 3 sur 4 »).
+- **L'adresse** : à la quatrième dalle, elles mènent à un avant-poste des Anciens pris dans la glace, pendant 14 jours. Perdu ou laissé passer, il faut lire deux dalles de plus pour trouver une autre adresse.
+- **La mission** : une récupération, dans des ruines sous la neige. Un Goa'uld, un officier et deux gardes tiennent la place (des gardes d'élite à partir du niveau de menace 5). Difficulté mesurée avec le robot : celle d'une mission ordinaire dans des ruines.
+- **L'E2PZ** : rapporté à la base, il donne 10 points de confiance. Il n'y en a qu'un, et le commandant choisit son usage pour toujours :
+  - **ALIMENTER LA BASE** : +20 énergie, et 15 % de vitesse en plus au laboratoire, à l'atelier, à l'entraînement, aux super-ordinateurs et à l'infirmerie ;
+  - **ALIMENTER LE FAUTEUIL** : l'invasion recule de 3 crans, puis se prépare 25 % moins vite. Les drones abattent chaque al'kesh sans combat : confiance, et une épave à fouiller.
+- **Pourquoi** : dans XCOM, une grande découverte change la fin de partie. Ici, les missions d'exploration gagnent un but à long terme, avec un vrai dilemme : une base plus forte, ou plus de temps.

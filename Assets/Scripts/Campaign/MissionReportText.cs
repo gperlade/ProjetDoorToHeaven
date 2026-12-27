@@ -197,6 +197,11 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append('\n').Append(trust);
             }
+            string outpost = CampaignOutpost.FormatReport(report); // étape 147
+            if (outpost.Length > 0)
+            {
+                builder.Append('\n').Append(outpost);
+            }
             string support = CampaignAirspace.FormatSupport(report); // étape 140
             if (support.Length > 0)
             {

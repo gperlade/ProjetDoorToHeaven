@@ -68,6 +68,10 @@ namespace DoorToHeaven.Campaign
             {
                 return MissionType.Recovery; // étape 138 : l'ordinateur de vol de l'épave
             }
+            if (CampaignOutpost.IsTarget(state, destination.Designation))
+            {
+                return MissionType.Recovery; // étape 147 : l'E2PZ
+            }
             if (CampaignTrust.IsTarget(state, destination.Designation))
             {
                 return CampaignTrust.GetMission(state); // étape 145

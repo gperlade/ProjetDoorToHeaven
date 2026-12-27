@@ -767,6 +767,35 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("L'avant-poste des Anciens (étape 147) : les dalles des missions d'exploration mènent à un E2PZ")]
+        [Tooltip("L'avant-poste existe.")]
+        [SerializeField] private bool ancientOutpost = true;
+        [Tooltip("Dalles à lire avant de trouver son adresse : X la première fois, Y de plus après un échec.")]
+        [SerializeField] private Vector2Int outpostSlabs = new Vector2Int(4, 2);
+        [Tooltip("Jours pour y aller avant que l'ennemi l'ait vidé.")]
+        [SerializeField, Range(1, 60)] private int outpostStayDays = 14;
+        [Tooltip("Confiance gagnée quand l'E2PZ est rapporté.")]
+        [SerializeField, Range(0, 50)] private int outpostConfidence = 10;
+        [Tooltip("Premier choix, la base : énergie en plus.")]
+        [SerializeField, Range(0, 100)] private int outpostEnergy = 20;
+        [Tooltip("Premier choix, la base : travail de chaque salle en plus, en %.")]
+        [SerializeField, Range(0, 100)] private int outpostSpeedPercent = 15;
+        [Tooltip("Second choix, le fauteuil : crans d'invasion retirés une fois.")]
+        [SerializeField, Range(0, 10)] private int outpostInvasionDrop = 3;
+        [Tooltip("Second choix, le fauteuil : ralentissement de l'invasion ensuite, en %.")]
+        [SerializeField, Range(0, 90)] private int outpostInvasionPercent = 25;
+
+        /// <summary>Règles de l'avant-poste (null : il n'existe pas).</summary>
+        private OutpostRules CreateOutpostRules()
+        {
+            return !ancientOutpost ? null : new OutpostRules
+            {
+                SlabsNeeded = Mathf.Max(1, outpostSlabs.x), SlabsAfterFailure = Mathf.Max(1, outpostSlabs.y), StayDays = outpostStayDays,
+                Confidence = outpostConfidence, Energy = outpostEnergy, SpeedPercent = outpostSpeedPercent,
+                InvasionDrop = outpostInvasionDrop, InvasionPercent = outpostInvasionPercent
+            };
+        }
+
         [Header("Comptoir d'échange (étape 58) : vendre les surplus, acheter ce que la Terre ne vend pas")]
         [Tooltip("Le comptoir existe.")]
         [SerializeField] private bool tradePost = true;
@@ -1055,7 +1084,7 @@ namespace DoorToHeaven.Campaign
                     { Vehicle = CreateVehicleRules(), Staff = StaffRules, Sarcophagus = MedicalRules.Sarcophagus, AlphaSite = GetAlphaSiteRules(),
                         Airspace = CreateAirspaceRules(),
                         Medals = new MedalRules { PerMission = medalsPerMission, PerSoldier = medalsPerSoldier, MissionsForAir = medalAirMissions, KillsForStar = medalStarKills },
-                        Trust = CreateTrustRules() };
+                        Trust = CreateTrustRules(), Outpost = CreateOutpostRules() };
             }
         }
 
@@ -1114,7 +1143,8 @@ namespace DoorToHeaven.Campaign
         {
             MaxCount = staffMaxCount, HireCost = staffHireCost, SpeedPercent = staffSpeedPercent, GeneratorEnergy = staffGeneratorEnergy,
             ReportConfidence = staffReportConfidence, SavedVillagers = staffSavedVillagers,
-            NeighborPercent = neighborPercent, NeighborEnergy = neighborEnergy // étape 141
+            NeighborPercent = neighborPercent, NeighborEnergy = neighborEnergy, // étape 141
+            OutpostPercent = outpostSpeedPercent, OutpostEnergy = outpostEnergy // étape 147
         };
 
         public ResearchData[] ResearchProjects => researchProjects;
@@ -1282,6 +1312,7 @@ namespace DoorToHeaven.Campaign
             CampaignShips.AddDestinations(state, result); // étape 84
             CampaignAirspace.AddDestinations(state, result); // étape 138
             CampaignTrust.AddDestinations(state, result); // étape 145
+            CampaignOutpost.AddDestinations(state, result); // étape 147
             CampaignReplicators.AddDestinations(state, result); // étape 85
             CampaignOperations.AddDestinations(state, result); // étape 67
             CampaignCaptivity.AddDestinations(state, result); // étape 63

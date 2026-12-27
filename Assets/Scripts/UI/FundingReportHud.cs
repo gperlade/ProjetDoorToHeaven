@@ -201,6 +201,11 @@ namespace DoorToHeaven.UI
                 optionButtons[0].interactable = CampaignTrust.CanInvestigate(state, settings.StoryRules.Trust);
                 return;
             }
+            if (!isReport && optionButtons.Length > 1 && CampaignOutpost.IsDecision(state)) // étape 147 : à quoi servira l'E2PZ
+            {
+                ShowTwoOptions(CampaignOutpost.BaseLabel, CampaignOutpost.ChairLabel);
+                return;
+            }
             CampaignDecisionData decision = isReport || optionButtons.Length == 0 ? null : CampaignDecisions.GetPending(state, settings.StoryRules);
             continueButton?.gameObject.SetActive(decision == null);
             for (int i = 0; i < optionButtons.Length; i++)
@@ -291,6 +296,10 @@ namespace DoorToHeaven.UI
                     return;
                 }
             }
+            else if (CampaignOutpost.IsDecision(state))
+            {
+                CampaignOutpost.Decide(state, index, settings.StoryRules, settings.TechnologyRules);
+            }
             else if (!CampaignDecisions.Choose(state, index, settings.StoryRules))
             {
                 return;
@@ -352,7 +361,7 @@ namespace DoorToHeaven.UI
                 Show();
                 return;
             }
-            if (!isReport && optionButtons.Length > 1 && CampaignTrust.IsDecision(state))
+            if (!isReport && optionButtons.Length > 1 && (CampaignTrust.IsDecision(state) || CampaignOutpost.IsDecision(state)))
             {
                 return; // il faut choisir
             }

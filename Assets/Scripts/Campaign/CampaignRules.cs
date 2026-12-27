@@ -144,6 +144,7 @@ namespace DoorToHeaven.Campaign
             CampaignInterrogation.Progress(state, hours, story, technology); // étape 80
             CampaignShips.Progress(state, hours, story, discovery); // étape 84
             CampaignAirspace.Progress(state, hours, story); // étape 138
+            CampaignOutpost.Progress(state, hours, story, discovery); // étape 147, juste après l'espace aérien : les drones n'attendent pas
             CampaignTrust.Progress(state, hours, story, discovery, technology); // étape 145
             CampaignReplicators.Progress(state, hours, story, discovery); // étape 85
             CampaignAshrak.Progress(state, hours, story); // étape 89
@@ -293,6 +294,7 @@ namespace DoorToHeaven.Campaign
             CampaignOperations.ApplyMission(state, report, story); // étape 67 : l'opération n'aura pas lieu
             CampaignShips.ApplyMission(state, report, story); // étape 84 : les soutes du vaisseau
             CampaignAirspace.ApplyMission(state, report, story); // étape 138 : l'épave est vidée
+            CampaignOutpost.ApplyMission(state, report, story, discovery); // étape 147, après les récompenses : les dalles, ou l'E2PZ
             CampaignTrust.ApplyMission(state, report, story); // étape 145, avant les alliances : une cellule de moins
             CampaignReplicators.ApplyMission(state, report, story); // étape 85, avant les alliances : le monde est nettoyé ou non
             CampaignAshrak.ApplyMission(state, report, story); // étape 89 : vaincu, ou toujours là

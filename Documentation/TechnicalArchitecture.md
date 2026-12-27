@@ -1785,6 +1785,14 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Réglages : `CampaignSettings`, « Maisons à étage », `Upper Floor Share`. Hors campagne : `Off Campaign Upper Floors` de `MissionMapBuilder`.
 - Tests : `EditMode/UpperFloorTests`, `PlayMode/UpperFloorPlayModeTests`.
 
+### Étape 147 : l'avant-poste des Anciens
+
+- `Campaign/CampaignOutpost.cs` : `OutpostState` (dalles, adresse, heures restantes, E2PZ et son usage), `OutpostRules` (réglages) et toute la logique, sans Unity. Même modèle que l'épave (étape 138) et le Trust (étape 145) : `Progress` et `ApplyMission` depuis `CampaignRules`, `PreparePlan` depuis `MissionPlanner`, `AddDestinations` depuis `CampaignSettings`.
+- **Dalles** : `ApplyMission` lit `MissionReport.slabsRead` (étape 125). `needed` monte après un échec, le compte ne redescend jamais.
+- **Base** : `CampaignStaff.GetExtraPercent` ajoute la vitesse, `CampaignResearch.RefreshGenerators` pose l'énergie sur le premier générateur.
+- **Fauteuil** : `CampaignStory.Progress` ralentit l'invasion. `CampaignOutpost.Progress` passe juste après l'espace aérien et appelle `CampaignAirspace.ShootDown`, la même fonction que le combat gagné.
+- **Choix** : `FundingReportHud` affiche les deux boutons tant que `IsDecision` est vrai.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

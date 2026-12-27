@@ -74,6 +74,7 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **144** Décorations | « Une décoration à remettre » (Soldats) | choisir un effet, puis ouvrir la fiche du soldat |
 | **145** Le Trust | « Le Trust : étape suivante » (Événements) | premier clic : un vol ; clics suivants : une cellule, puis le quartier général |
 | **146** Maisons à étage | décor « Village » (mission personnalisée) | toutes les maisons possibles ont un étage |
+| **147** L'avant-poste des Anciens | « Avant-poste des Anciens » (Ressources) | premier clic : l'adresse ; second clic : l'E2PZ et son choix |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -160,6 +161,10 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **145** Le quartier général | Le bouton d'essai compte la cellule trouvée comme détruite : cliquer jusqu'à lire « Quartier général trouvé », puis partir. | Le directeur a un bouclier bleu. Mission gagnée : LE TRUST EST TOMBÉ au retour. |
 | **146** Maisons à étage | ESSAIS, décor « Village » et partir (dans ces missions, toutes les maisons possibles ont un étage). Monter par l'échelle du dehors, ou entrer et monter par la trappe. | La maison s'ouvre à l'étage du soldat choisi : le toit et les murs devant la caméra s'effacent. |
 | **146** Alt gauche | Souris sur la maison, soldat près de l'échelle. Maintenir Alt gauche. | L'autre étage s'affiche, et le texte sous la souris le nomme. |
+| **147** Les dalles | Réussir une mission d'exploration (ESSAIS, mission personnalisée : type Exploration). | Le rapport dit « Dalles des Anciens déjà lues : 3 sur 4 ». Le même compte est dans CHANTIERS. |
+| **147** L'avant-poste | ESSAIS, colonne Ressources : « Avant-poste des Anciens ». Fermer la fenêtre, puis COMPOSER LA PORTE. | Une nouvelle annonce l'adresse et ses 14 jours. Elle est en tête de la liste, marquée AVANT-POSTE DES ANCIENS. Sur place : des ruines sous la neige, un Goa'uld, un officier et deux gardes. |
+| **147** L'E2PZ | Gagner la mission, ou cliquer une seconde fois sur le bouton d'essai. | Fenêtre UN E2PZ avec deux boutons. ALIMENTER LA BASE : l'énergie monte de 20 tout de suite. ALIMENTER LE FAUTEUIL : l'invasion recule de 3 crans. |
+| **147** Les drones | Après ALIMENTER LE FAUTEUIL : ESSAIS, « Al'kesh, et deux F-302 prêts ». | Nouvelle LES DRONES : al'kesh abattu, et l'adresse de son épave. |
 
 ## 3. Événements à faire venir plus vite
 
@@ -270,6 +275,11 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | Medals Per Mission (CampaignSettings) | 2 |
 | Trust (CampaignSettings) | coché |
 | Upper Floor Share (CampaignSettings) | 50 |
+| Ancient Outpost (CampaignSettings) | coché |
+| Outpost Slabs (CampaignSettings) | 4, puis 2 |
+| Outpost Stay Days (CampaignSettings) | 14 |
+| Outpost Energy, Outpost Speed Percent (CampaignSettings) | 20 et 15 |
+| Outpost Invasion Drop, Outpost Invasion Percent (CampaignSettings) | 3 et 25 |
 
 ## Si quelque chose ne va pas
 

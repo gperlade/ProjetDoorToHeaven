@@ -32,6 +32,9 @@ namespace DoorToHeaven.Campaign
         public int NeighborPercent = 10;
         /// <summary>Énergie en plus d'un générateur à côté d'un autre (étape 141).</summary>
         public int NeighborEnergy = 2;
+        /// <summary>E2PZ branché sur la base (étape 147, CampaignOutpost) : travail de chaque salle en plus, en %, et énergie en plus.</summary>
+        public int OutpostPercent = 15;
+        public int OutpostEnergy = 20;
         /// <summary>Confiance du gouvernement, au bilan du mois, à partir de laquelle il envoie un spécialiste.</summary>
         public int ReportConfidence = 70;
         /// <summary>Villageois sauvés d'une évacuation à partir desquels l'un d'eux nous rejoint.</summary>
@@ -134,11 +137,24 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>
-        /// Vitesses en plus des salles actives de ce type, ajoutées, en % d'une salle : spécialiste (étape 108) et bon voisinage (étape 141).
+        /// Vitesses en plus des salles actives de ce type, ajoutées, en % d'une salle : spécialiste (étape 108), bon voisinage (étape 141) et
+        /// E2PZ branché sur la base (étape 147).
         /// </summary>
         public static int GetExtraPercent(CampaignState state, RoomType type, StaffRules rules, Func<RoomType, RoomData> findRoom)
         {
-            return rules == null ? 0 : CountActive(state, type, findRoom) * rules.SpeedPercent + RoomNeighbors.CountActive(state, type, findRoom) * rules.NeighborPercent;
+            return rules == null ? 0 : CountActive(state, type, findRoom) * rules.SpeedPercent + RoomNeighbors.CountActive(state, type, findRoom) * rules.NeighborPercent
+                + GetOutpostPercent(state, type, rules, findRoom);
+        }
+
+        private static int GetOutpostPercent(CampaignState state, RoomType type, StaffRules rules, Func<RoomType, RoomData> findRoom)
+        {
+            int percent = CampaignOutpost.GetSpeedPercent(state, rules);
+            if (percent <= 0 || state.facility?.rooms == null || findRoom == null)
+            {
+                return 0;
+            }
+            BaseRules.GetDisabledRooms(state.facility.rooms, findRoom, DisabledBuffer);
+            return BaseRules.CountActiveRooms(state.facility.rooms, type, DisabledBuffer) * percent;
         }
 
         /// <summary>

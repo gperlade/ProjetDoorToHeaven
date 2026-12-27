@@ -42,6 +42,10 @@ namespace DoorToHeaven.Campaign
             AppendLine(text, "Mondes repris aux Réplicateurs", state.replicators != null ? state.replicators.cleansed : 0);
             AppendLine(text, "Al'kesh abattus", state.airspace != null ? state.airspace.scoutsShotDown : 0);
             AppendLine(text, "Cellules du Trust détruites", state.trust != null ? state.trust.cellsDestroyed : 0);
+            if (state.outpost != null && state.outpost.recovered)
+            {
+                text.Append(CampaignOutpost.HasChair(state) ? "\nE2PZ des Anciens : il alimente le fauteuil et ses drones\n" : "\nE2PZ des Anciens : il alimente la base\n"); // étape 147
+            }
             AppendEnemies(text, state, getEnemyName);
             return text.ToString().TrimEnd('\n');
         }

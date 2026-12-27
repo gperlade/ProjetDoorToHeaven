@@ -51,6 +51,7 @@ namespace DoorToHeaven.Campaign.Testing
             new TestTool("Sarcophage chargé", GiveSarcophagus),
             new TestTool("+1 spécialiste civil", GiveSpecialist),
             new TestTool("Percée scientifique", OfferBreakthrough),
+            new TestTool("Avant-poste des Anciens", AdvanceOutpost),
             new TestTool("Toutes les recherches", FinishResearch, 1),
             new TestTool("Finir ce qui est en cours", FinishProjects, 1),
             new TestTool("Avancer de 5 jours", (state, settings) => "Le temps passe ; une nouvelle l'arrête.", 5 * BaseConstruction.HoursPerDay)
@@ -255,6 +256,24 @@ namespace DoorToHeaven.Campaign.Testing
             return $"{soldier.FullName} garde une séquelle : voir sa fiche.";
         }
 
+        /// <summary>Premier clic : l'adresse, comme après la dernière dalle. Second clic : l'E2PZ, comme après la mission.</summary>
+        private static string AdvanceOutpost(CampaignState state, CampaignSettings settings)
+        {
+            OutpostRules rules = settings.StoryRules.Outpost;
+            OutpostState outpost = CampaignOutpost.Ensure(state);
+            if (rules == null || outpost.recovered)
+            {
+                return "L'E2PZ est déjà à la base.";
+            }
+            if (outpost.IsFound)
+            {
+                CampaignOutpost.Recover(state, rules);
+                return "E2PZ rapporté : fermez cette fenêtre pour choisir.";
+            }
+            CampaignOutpost.Find(state, rules, settings.DiscoveryRules);
+            return "Avant-poste trouvé : " + outpost.address.designation;
+        }
+
         /// <summary>Un vol, puis l'enquête terminée, puis la base suivante : quatre clics mènent au quartier général.</summary>
         private static string AdvanceTrust(CampaignState state, CampaignSettings settings)
         {
@@ -409,6 +428,10 @@ namespace DoorToHeaven.Campaign.Testing
             }
             airspace.fighters.ForEach(fighter => fighter.repairHours = 0);
             CampaignAirspace.Sight(state, settings.StoryRules.Airspace);
+            if (CampaignOutpost.FireDrones(state, settings.StoryRules, settings.DiscoveryRules)) // étape 147
+            {
+                return "Un al'kesh est arrivé : les drones des Anciens l'ont abattu.";
+            }
             return "Un al'kesh arrive, et les F-302 sont prêts.";
         }
 

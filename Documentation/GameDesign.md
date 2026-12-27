@@ -2037,7 +2037,7 @@ Comme les ovnis posés de XCOM, un vaisseau de la flotte de Montu s'arrête de t
 **À la base**
 
 - Le premier vaisseau est repéré entre le jour 30 et le jour 38, puis un autre tous les 28 à 42 jours. Une nouvelle l'annonce, et le panneau CHANTIERS compte le temps qui reste.
-- Il reste 8 jours. L'adresse est marquée HA'TAK EN ORBITE dans la fenêtre de la porte.
+- Il reste 8 jours. L'adresse est marquée HA'TAK (en doré) dans la fenêtre de la porte.
 - Mission réussie : 12 naquadah et 12 trinium pris à bord, en plus du butin ordinaire, et invasion −1 cran.
 - C'est une occasion, pas une urgence : s'il repart, la base ne perd rien.
 
@@ -3267,3 +3267,64 @@ Reprise d'une idée de XCOM 2 : un ennemi important peut laisser quelque chose d
 - Ce qui est ramassé rentre même après un repli, sauf si l'escouade entière est perdue. Le rapport de mission l'écrit.
 - Un ennemi capturé vivant ne laisse rien. Le tirage dépend de la mission : recharger une sauvegarde ne le change pas.
 - Pas de butin en simulation : rien n'y est rapporté.
+
+## Ce que rapporte une mission, avant de partir (étape 168, mis en place le 2026-12-27 ; à valider)
+
+La porte disait où l'on va et ce qu'il faut y faire, mais jamais ce qu'on y gagne. Comme dans XCOM, le choix d'une mission est aussi un choix de récompense : tout est maintenant écrit avant le départ.
+
+**Dans la liste des destinations**, chaque monde a une deuxième ligne :
+
+- un monde ordinaire : la mission et le décor (« Récupération · Désert ») ;
+- une destination à part : son étiquette et la mission (« HISTOIRE · Sabotage », « PISTE · Récupération », « HA'TAK · Sauvetage ») ; en rouge quand quelqu'un nous attend ou que l'ennemi agit.
+
+**Dans le détail**, une ligne verte « À gagner : » :
+
+| Mission | Ce qui est annoncé |
+|---|---|
+| Récupération | une nouvelle adresse, 40 000 $ |
+| Sauvetage | le prisonnier rejoint nos rangs (ou : notre soldat rentre à la base) |
+| Sabotage | 50 000 $, confiance +3, l'invasion prend du retard |
+| Capture | 60 000 $, confiance +3, la moitié de l'argent si le chef est tué |
+| Escorte | 60 000 $, l'amitié du peuple de l'émissaire |
+| Exploration | 15 000 $ et 2 j de laboratoire par dalle lue, même après un repli |
+| Élimination | les armes et les minerais de tous les ennemis |
+
+Les destinations à part ajoutent la leur : minerais et traité pour un appel à l'aide, minerais et hyperpropulseur à bord d'un ha'tak, argent volé repris au Trust, E2PZ de l'avant-poste, suite de la piste ou de l'histoire… La mission finale n'annonce que « la fin de la guerre ».
+
+Rien ne change dans les récompenses elles-mêmes : elles sont seulement montrées plus tôt. Les surprises restent des surprises (coffres, butin, sarcophage, premier indice d'une piste).
+
+**Dans PERSONNEL**, la ligne d'un soldat sans promotion en attente utilise la place du bouton PROMOTION : les noms longs tiennent sur une ligne.
+
+## Les conseils avant le départ (étape 169, mis en place le 2026-12-27 ; à valider)
+
+Sous le budget et le rapport de la sonde, la fenêtre de préparation donne un conseil quand il manque quelque chose d'utile **pour cette mission-là** :
+
+| Quand | Conseil |
+|---|---|
+| Une place vide et un soldat disponible | il reste une place |
+| Capture, sans rien pour assommer | un zat'nik'tel ou une grenade étourdissante |
+| Exploration, sans Archéologue | il déchiffre les dalles deux fois plus vite |
+| La sonde a vu un super-soldat | le Perturbateur est fait pour lui |
+| La sonde a vu un prêtre, et l'équipe n'a ni Jaffa ni antidote | l'antidote protège du Nish'ta |
+| Ni Scientifique ni trousse de secours | personne ne peut soigner |
+
+Un conseil n'apparaît que si on peut le suivre tout de suite : le soldat est libre, ou l'objet est en stock ou à vendre. Deux conseils au plus, le plus utile d'abord. Rien n'est obligatoire : on peut partir sans les suivre.
+
+Le nom de la mission est aussi écrit à côté de la destination.
+
+## Les demandes d'armes (étape 170, mis en place le 2026-12-27 ; à valider)
+
+Dans XCOM, le Conseil réclame parfois des objets pris à l'ennemi. Ici, ce sont des **décisions du commandant** (étape 65) : cinq nouvelles, où l'on vient nous demander des lances jaffas ou des zat'nik'tel.
+
+| Demande | On donne | On reçoit |
+|---|---|---|
+| La Zone 51 s'impatiente (dès le jour 12) | 2 zats | 45 000 $ et 3 jours de travail au laboratoire |
+| Des lances pour un village (15) | 3 lances | 10 naquadah, Jaffas libres +2 |
+| Une panoplie complète (20) | 2 lances | 75 % : Tok'ra +2 et l'invasion recule d'un cran ; 25 % : Tok'ra +1 |
+| L'autre équipe (24) | 1 zat | confiance +3 et un volontaire |
+| La forge du vieux Jaffa (28) | 4 lances | 12 naquadah, 8 trinium, Jaffas libres +1 |
+
+- Les armes sortent de la **réserve de l'armurerie**, jamais des mains d'un soldat.
+- La demande n'arrive que si la réserve en contient assez : on n'a jamais à regretter de ne pas pouvoir répondre.
+- Refuser est toujours possible, et gratuit (parfois un peu de confiance en moins).
+- Les armes récupérées ont donc un troisième usage, à côté de l'équipement des soldats et de la vente au comptoir.

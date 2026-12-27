@@ -111,7 +111,7 @@ namespace DoorToHeaven.Tests
             {
                 all += text.text + "\n";
             }
-            StringAssert.Contains("HA'TAK EN ORBITE", all);
+            StringAssert.Contains("HA'TAK<", all); // étiquette courte depuis l'étape 168
             StringAssert.Contains("il repart dans 8 j", all);
             StringAssert.Contains("Intérieur d'un vaisseau goa'uld", all);
             CampaignSession.End();

@@ -36,6 +36,10 @@ namespace DoorToHeaven.UI
                 Vector2 offset = row.Label.rectTransform.offsetMax;
                 row.Label.rectTransform.offsetMax = new Vector2(-16f, offset.y);
             }
+            else if (tertiary == null && row.TertiaryButton != null)
+            {
+                UseFreePlace(row); // étape 168 : PROMOTION absent, le nom du soldat tient sur une ligne
+            }
             lines.Add(row.gameObject);
             return row;
         }
@@ -70,7 +74,27 @@ namespace DoorToHeaven.UI
             lines.Clear();
         }
 
-        private static void SetupButton(Button button, UnityAction action)
+                /// <summary>Le texte va jusqu'au premier bouton visible : la place d'un bouton caché ne reste pas vide.</summary>
+        private static void UseFreePlace(PersonnelRow row)
+        {
+            if (row.Label == null)
+            {
+                return;
+            }
+            float left = 0f;
+            foreach (Button button in new[] { row.PrimaryButton, row.SecondaryButton, row.FourthButton })
+            {
+                if (button != null && button.gameObject.activeSelf)
+                {
+                    var rect = (RectTransform)button.transform;
+                    left = Mathf.Min(left, rect.anchoredPosition.x - rect.pivot.x * rect.sizeDelta.x);
+                }
+            }
+            RectTransform label = row.Label.rectTransform;
+            label.offsetMax = new Vector2(Mathf.Max(label.offsetMax.x, left - 10f), label.offsetMax.y);
+        }
+
+private static void SetupButton(Button button, UnityAction action)
         {
             if (button == null)
             {

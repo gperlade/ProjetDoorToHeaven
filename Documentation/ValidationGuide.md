@@ -206,6 +206,10 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **166** Mémorial | PERSONNEL, onglet HISTORIQUE, bouton PARCOURS à côté d'un soldat tombé ; appuyer sur Échap | Son histoire s'ouvre et finit par « Mort au combat » ; Échap ferme seulement cette fenêtre |
 | **167** Butin au sol | En mission, éliminer un officier jaffa, un garde d'élite ou un Goa'uld (une fois sur deux à une fois sur quatre) | « BUTIN AU SOL » est annoncé, un petit coffre apparaît avec son contenu et « 3 tours » |
 | **167** Ramasser | Faire passer un soldat sur le coffre ou juste à côté ; laisser un autre butin trois tours | Le premier est ramassé sans point d'action et le gain s'affiche ; l'autre disparaît avec une annonce ; le rapport de mission écrit « Butin ramassé » |
+| **168** Récompense annoncée par la porte | Base → COMPOSER LA PORTE ; lire la deuxième ligne de chaque monde, puis en choisir plusieurs | chaque ligne donne la mission et le décor ; le détail écrit « À gagner : » en vert, sans passer sur les symboles ; au retour, le rapport donne les mêmes montants |
+| **168** Lignes du personnel | Base → PERSONNEL | le nom d'un soldat sans PROMOTION va jusqu'au bouton FICHE |
+| **169** Conseils avant le départ | Base → COMPOSER LA PORTE → PRÉPARER L'ÉQUIPE ; retirer un soldat, puis le Scientifique ; essayer une mission de capture ou d'exploration | une ligne bleue « Conseil : … » en bas, qui disparaît quand on suit le conseil |
+| **170** Demandes d'armes | partie avec au moins 4 lances jaffas et 2 zats en réserve ; laisser passer le temps à la base (une décision tous les 12 à 20 jours) | la fenêtre propose de donner des armes, avec le nombre et la récompense ; la réserve de l'armurerie baisse d'autant |
 
 ## 3. Événements à faire venir plus vite
 

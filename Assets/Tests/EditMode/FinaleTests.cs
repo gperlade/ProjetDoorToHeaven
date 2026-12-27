@@ -48,6 +48,10 @@ namespace DoorToHeaven.Tests
             Assert.IsFalse(CampaignFinale.IsFinale(last, Story, "P3X-111"));
             Assert.IsFalse(CampaignFinale.IsLastChapter(NewState(0), Story));
             Assert.IsFalse(CampaignFinale.IsLastChapter(NewState(Story.Chapters.Count), Story), "campagne finie");
+            // Étape 168 : la porte annonce ce que la mission rapporte ; la dernière ne rapporte que la fin de la guerre.
+            Assert.AreEqual("la fin de la guerre", MissionOffer.Format(last, CampaignStory.GetDestination(last, Story), Settings.RewardRules, Story));
+            CampaignState earlier = NewState(Story.Chapters.Count - 2);
+            StringAssert.Contains("la suite de l'histoire", MissionOffer.Format(earlier, CampaignStory.GetDestination(earlier, Story), Settings.RewardRules, Story));
 
             // Le chapitre d'avant se termine : deux nouvelles, le chapitre puis les réponses des alliés.
             CampaignState before = NewState(Story.Chapters.Count - 2);

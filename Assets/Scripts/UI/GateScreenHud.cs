@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using DoorToHeaven.BaseManagement;
 using DoorToHeaven.Campaign;
+using DoorToHeaven.Maps;
+using DoorToHeaven.Objectives;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -22,6 +24,9 @@ namespace DoorToHeaven.UI
         private const string MutedColor = "#8A8A8A";
         private const string HighlightColor = "#E0B45A";
         private const string ErrorColor = "#FF7F6E";
+        private const string RewardColor = "#8CFF8C";
+        /// <summary>Haut de la zone du texte du bas, sous les noms des symboles (étape 168) : il rapetisse au lieu de monter dessus.</summary>
+        private const float MessageTop = 408f;
 
         [SerializeField] private CampaignSettings settings;
         [SerializeField] private BaseClock clock;
@@ -95,6 +100,11 @@ namespace DoorToHeaven.UI
         {
             panel?.SetActive(false);
             destinationTemplate?.gameObject.SetActive(false);
+            if (messageLabel != null)
+            {
+                messageLabel.rectTransform.offsetMax = new Vector2(messageLabel.rectTransform.offsetMax.x, -MessageTop);
+                RuntimeUi.ShrinkToFit(messageLabel, 15);
+            }
             if (destinationTemplate != null && destinationTemplate.PrimaryButton != null && destinationTemplate.Label != null)
             {
                 // Étape 158 : « OPÉRATION ENNEMIE » ou « HA'TAK EN ORBITE » tient sur une ligne ; le bouton cède un peu de place.
@@ -244,46 +254,7 @@ namespace DoorToHeaven.UI
                 bool selected = i == selectedIndex;
                 // Mission de l'histoire (étape 48) : signalée, en tête de liste.
                 string text = selected ? $"<color={HighlightColor}><b>{destination.Designation}</b> — choisie</color>" : $"<b>{destination.Designation}</b>";
-                if (CampaignStory.IsStoryDestination(state, settings.StoryRules, destination.Designation))
-                {
-                    text += $"\n<size=16><color={HighlightColor}>HISTOIRE</color></size>";
-                }
-                else if (CampaignDistress.IsDistress(state, destination.Designation))
-                {
-                    text += $"\n<size=16><color={ErrorColor}>APPEL À L'AIDE</color></size>"; // étape 49
-                }
-                else if (CampaignCaptivity.Find(state, destination.Designation) != null)
-                {
-                    text += $"\n<size=16><color={ErrorColor}>SOLDAT CAPTURÉ</color></size>"; // étape 63
-                }
-                else if (CampaignOperations.IsTarget(state, destination.Designation))
-                {
-                    text += $"\n<size=16><color={ErrorColor}>OPÉRATION ENNEMIE</color></size>"; // étape 67
-                }
-                else if (CampaignTrails.IsTarget(state, destination.Designation))
-                {
-                    text += $"\n<size=16><color={HighlightColor}>PISTE</color></size>"; // étape 74
-                }
-                else if (CampaignShips.IsShip(state, destination.Designation))
-                {
-                    text += $"\n<size=16><color={HighlightColor}>HA'TAK EN ORBITE</color></size>"; // étape 84
-                }
-                else if (CampaignAirspace.IsWreck(state, destination.Designation))
-                {
-                    text += $"\n<size=16><color={HighlightColor}>ÉPAVE D'AL'KESH</color></size>"; // étape 138
-                }
-                else if (CampaignOutpost.IsTarget(state, destination.Designation))
-                {
-                    text += $"\n<size=16><color={HighlightColor}>AVANT-POSTE ANCIEN</color></size>"; // étape 147
-                }
-                else if (CampaignTrust.IsTarget(state, destination.Designation))
-                {
-                    text += $"\n<size=16><color={HighlightColor}>LE TRUST</color></size>"; // étape 145
-                }
-                else if (CampaignReplicators.IsTarget(state, destination.Designation))
-                {
-                    text += $"\n<size=16><color={ErrorColor}>RÉPLICATEURS</color></size>"; // étape 85
-                }
+                text += "\n" + FormatSubtitle(state, destination); // étape 168 : ce qu'on va y faire, et pourquoi c'est à part
                 UiList.AddRow(destinationLines, destinationTemplate, destinationsContent, text, selected ? null : () => Select(index), null);
             }
 
@@ -317,7 +288,9 @@ namespace DoorToHeaven.UI
             RefreshProbe(state, chosen, gate && check == GateAddressCheck.Ok, ref message);
             if (chosen != null)
             {
-                message = MissionAssignment.FormatBriefing(state, chosen) + "\n\n" + message; // étape 40d : type de mission et environnement
+                string offer = MissionOffer.Format(state, chosen, settings.RewardRules, settings.StoryRules); // étape 168
+                message = MissionAssignment.FormatBriefing(state, chosen) // étape 40d : type de mission et environnement
+                    + (offer.Length > 0 ? $"\n<color={RewardColor}><b>À gagner :</b> {offer}</color>" : string.Empty) + "\n\n" + message;
                 if (CampaignFinale.IsFinale(state, settings.StoryRules, chosen.Designation))
                 {
                     message = $"<color={HighlightColor}>{CampaignFinale.FormatDestination(state, settings.StoryRules)}</color>\n" + message; // étape 165
@@ -392,6 +365,72 @@ namespace DoorToHeaven.UI
             {
                 message = $"<color={MutedColor}>{CampaignProbe.FormatCheck(check)}</color>";
             }
+        }
+
+        /// <summary>
+        /// Deuxième ligne d'une destination (étape 168) : « HISTOIRE · Sabotage », ou « Récupération · Désert » pour un monde ordinaire. Le type de
+        /// mission se lit donc sans ouvrir les destinations une à une.
+        /// </summary>
+        private string FormatSubtitle(CampaignState state, IGateDestination destination)
+        {
+            if (MissionPlanner.UsesTestMap(destination))
+            {
+                return $"<size=16><color={MutedColor}>Carte d'essai</color></size>";
+            }
+            MissionType type = MissionAssignment.GetType(state, destination);
+            string mission = MissionTypeRules.GetName(type);
+            string tag = GetTag(state, destination.Designation, out bool urgent);
+            // Un soldat à délivrer ou une opération à arrêter : l'étiquette dit déjà ce qu'on va y faire.
+            bool obvious = CampaignCaptivity.Find(state, destination.Designation) != null || CampaignOperations.IsTarget(state, destination.Designation);
+            return tag != null
+                ? $"<size=16><color={(urgent ? ErrorColor : HighlightColor)}>{tag}</color>" + (obvious ? string.Empty : $"<color={MutedColor}> · {mission}</color>") + "</size>"
+                : $"<size=16><color={MutedColor}>{mission} · {EnvironmentResolver.GetShortName(destination.Description)}</color></size>";
+        }
+
+        /// <summary>Ce qui met cette destination à part (null : un monde ordinaire). urgent : quelqu'un nous attend, ou l'ennemi agit.</summary>
+        private string GetTag(CampaignState state, string designation, out bool urgent)
+        {
+            urgent = false;
+            if (CampaignStory.IsStoryDestination(state, settings.StoryRules, designation))
+            {
+                return "HISTOIRE"; // étape 48
+            }
+            urgent = true;
+            if (CampaignDistress.IsDistress(state, designation))
+            {
+                return "APPEL À L'AIDE"; // étape 49
+            }
+            if (CampaignCaptivity.Find(state, designation) != null)
+            {
+                return "SOLDAT CAPTURÉ"; // étape 63
+            }
+            if (CampaignOperations.IsTarget(state, designation))
+            {
+                return "OPÉRATION ENNEMIE"; // étape 67
+            }
+            urgent = false;
+            if (CampaignTrails.IsTarget(state, designation))
+            {
+                return "PISTE"; // étape 74
+            }
+            if (CampaignShips.IsShip(state, designation))
+            {
+                return "HA'TAK"; // étape 84
+            }
+            if (CampaignAirspace.IsWreck(state, designation))
+            {
+                return "ÉPAVE"; // étape 138
+            }
+            if (CampaignOutpost.IsTarget(state, designation))
+            {
+                return "ANCIENS"; // étape 147
+            }
+            if (CampaignTrust.IsTarget(state, designation))
+            {
+                return "LE TRUST"; // étape 145
+            }
+            urgent = true;
+            return CampaignReplicators.IsTarget(state, designation) ? "RÉPLICATEURS" : null; // étape 85
         }
 
         private bool IsGateOperational(CampaignState state)

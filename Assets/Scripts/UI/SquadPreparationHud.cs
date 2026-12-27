@@ -23,6 +23,7 @@ namespace DoorToHeaven.UI
     {
         private const string LogPrefix = "[SquadPreparationHud] ";
         private const string MutedColor = "#8A8A8A";
+        private const string AdviceColor = "#9CC9FF";
         private const string HighlightColor = "#E0B45A";
         private const string SuccessColor = "#8CFF8C";
         private const string ErrorColor = "#FF7F6E";
@@ -121,6 +122,7 @@ namespace DoorToHeaven.UI
             soldiersLineTemplate?.gameObject.SetActive(false);
             equipmentTemplate?.gameObject.SetActive(false);
             equipmentLineTemplate?.gameObject.SetActive(false);
+            RuntimeUi.ShrinkToFit(infoLabel, 14); // étape 169 : la sonde, les conseils et un avertissement ensemble
             foreach (Text label in slotLabels)
             {
                 RuntimeUi.ShrinkToFit(label, 13); // soldat épuisé avec une séquelle : une ligne de plus, qui dépassait de la carte
@@ -315,7 +317,7 @@ namespace DoorToHeaven.UI
             bool gate = CanLeave(state);
             string target = destination == null ? string.Empty
                 : IsBaseDefense ? $"<color={ErrorColor}><b>{(destination is BaseRecaptureDestination ? "RECONQUÊTE DE LA BASE" : "DÉFENSE DE LA BASE")}</b></color>     " // étapes 56 et 123
-                : $"Destination : <color={HighlightColor}>{destination.Designation}</color>     ";
+                : $"Destination : <color={HighlightColor}>{destination.Designation}</color> ({Maps.MissionTypeRules.GetName(MissionAssignment.GetType(state, destination))})     "; // étape 168
             ProbeData probe = destination != null ? CampaignProbe.Get(state, destination.Designation) : null;
             string scouted = probe != null
                 ? $"\n<color={HighlightColor}>Sonde : {CampaignProbe.FormatEnemies(probe, settings.ProbeRules, out _, out _)}</color>{FormatCondition(probe)}" : string.Empty; // étape 51
@@ -323,12 +325,26 @@ namespace DoorToHeaven.UI
                 ? $" <color={HighlightColor}>+ un guerrier des Jaffas libres</color>" : string.Empty; // étape 83
             ally += CampaignVehicles.GetStatus(state) == VehicleStatus.Ready ? $" <color={HighlightColor}>+ M.A.L.P. armé</color>" : string.Empty; // étape 106
             SetText(infoLabel, $"{target}Budget : {CampaignRules.FormatBudget(state.budget)}     Équipe : {squad.Count} / {state.squadSlots.Count}{ally}{scouted}"
+                + FormatAdvice(state, rules, probe)
                 + (armoryActive ? string.Empty : $"\n<color={ErrorColor}>Armurerie absente ou désactivée : équipement et achats impossibles.</color>")
                 + (gate ? string.Empty : $"\n<color={ErrorColor}>Salle de la porte désactivée : départ impossible.</color>"));
             if (launchButton != null)
             {
                 launchButton.interactable = squad.Count > 0 && gate;
             }
+        }
+
+        /// <summary>Conseils avant le départ (étape 169), sur leur propre ligne ; vide quand il ne manque rien.</summary>
+        private string FormatAdvice(CampaignState state, ArmoryRules rules, ProbeData probe)
+        {
+            if (destination == null || MissionPlanner.UsesTestMap(destination))
+            {
+                return string.Empty;
+            }
+            bool waiting = CampaignSquadSetup.GetHelp(state, settings.MedicalRules.Fatigue, IsBaseDefense) == SquadHelp.Complete;
+            List<string> enemies = probe != null ? CampaignProbe.GetEnemies(probe, settings.ProbeRules) : null;
+            string text = SquadAdvice.Format(SquadAdvice.Collect(state, MissionAssignment.GetType(state, destination), rules, waiting, enemies));
+            return text.Length > 0 ? $"\n<color={AdviceColor}>{text}</color>" : string.Empty;
         }
 
         /// <summary>Condition vue par la sonde (étape 93) : « — Blizzard », assez court pour rester sur la ligne.</summary>

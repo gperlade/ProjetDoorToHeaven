@@ -98,11 +98,21 @@ namespace DoorToHeaven.Maps
         public static string Describe(string description)
         {
             EnvironmentChoice choice = Resolve(description);
-            string name = choice.EnvironmentId == EnvironmentChoice.Ship ? "Intérieur d'un vaisseau goa'uld"
-                : choice.EnvironmentId == EnvironmentChoice.Desert ? "Désert"
-                : choice.EnvironmentId == EnvironmentChoice.Snow ? "Neige" : "Forêt";
+            string name = choice.EnvironmentId == EnvironmentChoice.Ship ? "Intérieur d'un vaisseau goa'uld" : GetName(choice.EnvironmentId);
             string variant = DescribeVariant(choice.Terrain, choice.Liquid, choice.Misty);
             return variant.Length > 0 ? $"{name} ({variant})" : name;
+        }
+
+        /// <summary>« Désert », « Neige », « Forêt » ou « Vaisseau » : le décor en un mot, pour les listes (étape 168).</summary>
+        public static string GetShortName(string description)
+        {
+            string id = Resolve(description).EnvironmentId;
+            return id == EnvironmentChoice.Ship ? "Vaisseau" : GetName(id);
+        }
+
+        private static string GetName(string environmentId)
+        {
+            return environmentId == EnvironmentChoice.Desert ? "Désert" : environmentId == EnvironmentChoice.Snow ? "Neige" : "Forêt";
         }
 
         /// <summary>Nom affiché d'une particularité (Console, journal de mission) ; vide pour une carte sans particularité.</summary>

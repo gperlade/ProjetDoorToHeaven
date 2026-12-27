@@ -89,7 +89,7 @@ namespace DoorToHeaven.Tests
             Object.FindAnyObjectByType<GateScreenHud>().Open(designation);
             yield return null;
             string all = GetAllTexts();
-            StringAssert.Contains("ÉPAVE D'AL'KESH", all);
+            StringAssert.Contains("ÉPAVE<", all); // étiquette courte depuis l'étape 168
             StringAssert.Contains("ÉPAVE À FOUILLER", all);
             StringAssert.Contains("9 j", all);
             CampaignSession.End();

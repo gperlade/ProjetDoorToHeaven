@@ -1952,6 +1952,25 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `UI/LootLabels.cs` : repères à l'écran, créés par `ObjectiveHud`. Annonces dans `EnemyActionAnnouncer` et `FloatingTextView`.
 - `MissionSnapshot.loot` : cases, contenu et tours sont enregistrés. `MissionReport.loot…` : quantités rapportées, ajoutées à la campagne par `CampaignMaterials.Collect`.
 
+### Étape 168 : annonce des récompenses
+
+- `Campaign/MissionOffer.cs` (nouveau, logique pure) : `Format(state, destination, rewards, story)` rassemble ce que donnent l'objectif (mêmes réglages que `MissionRewards`) et la destination spéciale (mêmes réglages que `CampaignDistress`, `CampaignShips`, `CampaignTrust`…). Une nouvelle récompense de mission doit y être ajoutée : `MissionOfferTests` compare l'argent et la confiance annoncés à ceux que `MissionRewards.Apply` donne vraiment.
+- `UI/GateScreenHud.cs` : `FormatSubtitle` écrit la deuxième ligne d'une destination, `GetTag` son étiquette. Le texte du bas a une zone limitée (`MessageTop`) et rapetisse au lieu de monter sur les symboles.
+- `Maps/EnvironmentResolver.GetShortName` : le décor en un mot.
+- `UI/UiList.AddRow` : si le troisième bouton est caché, le texte va jusqu'au premier bouton visible (`UseFreePlace`).
+
+### Étape 169 : conseils avant le départ
+
+- `Campaign/SquadAdvice.cs` (nouveau, logique pure) : `Collect` rassemble les conseils pour l'équipe choisie, `Format` en fait une ligne. Pour en ajouter un : une condition de plus dans `Collect`, toujours avec « peut-on le suivre ? » (`IsClassFree`, `CanGet`).
+- `UI/SquadPreparationHud.FormatAdvice` l'affiche ; le texte du bas de la fenêtre rapetisse quand il y a beaucoup à dire.
+- `CampaignProbe.GetEnemies(probe, rules)` : les types vus par la sonde, sans reconstruire la table des ennemis à chaque appelant.
+
+### Étape 170 : demandes d'armes
+
+- `DecisionOption.costWeapon` et `costWeaponCount` : une arme donnée, prise dans la réserve. `CampaignDecisions.Collect` écarte une décision dont une arme manque ; `CanAfford` et `Choose` la vérifient et la retirent.
+- `DecisionEffects.labDays` : jours de travail offerts au laboratoire (`CampaignState.studyPoints`, comme une mission d'exploration).
+- `Assets/Editor/RequestDecisionsBuilder.cs` : contenu de départ des cinq fichiers `Decision_Area51`, `Decision_Village`, `Decision_Disguise`, `Decision_OtherTeam` et `Decision_Smith`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

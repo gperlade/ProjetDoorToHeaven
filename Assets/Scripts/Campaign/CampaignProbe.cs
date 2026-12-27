@@ -173,10 +173,18 @@ namespace DoorToHeaven.Campaign
         // Textes
         // ------------------------------------------------------------------
 
+        /// <summary>Les types vus par cette sonde, un par ennemi.</summary>
+        public static List<string> GetEnemies(ProbeData probe, ProbeRules rules) => GetEnemies(probe, rules, out _, out _);
+
+        private static List<string> GetEnemies(ProbeData probe, ProbeRules rules, out int width, out int depth)
+        {
+            return GetEnemies(probe.plan, probe.plan.trust ? rules.TrustForces ?? TrustForceRules.CreateDefault() : rules.Forces, out width, out depth);
+        }
+
         /// <summary>« 8 ennemis : officier jaffa, guerrier jaffa, garde au zat » : chaque type une fois.</summary>
         public static string FormatEnemies(ProbeData probe, ProbeRules rules, out int width, out int depth)
         {
-            List<string> enemies = GetEnemies(probe.plan, probe.plan.trust ? rules.TrustForces ?? TrustForceRules.CreateDefault() : rules.Forces, out width, out depth);
+            List<string> enemies = GetEnemies(probe, rules, out width, out depth);
             var names = new List<string>();
             foreach (string key in enemies)
             {

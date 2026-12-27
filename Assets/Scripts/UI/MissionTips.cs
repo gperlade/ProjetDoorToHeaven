@@ -59,6 +59,7 @@ namespace DoorToHeaven.UI
             // Les plus urgents d'abord : une seule fenêtre à la fois.
             Watch("mission.deploy", () => turns.IsDeployment);
             Watch("mission.glider", () => IsPlaying && glider != null && glider.IsIncoming);
+            Watch("mission.sniper", () => IsPlaying && UnitPreparedShot.Active.Count > 0); // étape 137
             Watch("mission.nishta", () => IsPlaying && HasControlledSoldier()); // étape 119
             Watch("mission.downed", () => IsPlaying && HasDownedSoldier());
             Watch("mission.capture", () => IsPlaying && HasStunnedEnemy());

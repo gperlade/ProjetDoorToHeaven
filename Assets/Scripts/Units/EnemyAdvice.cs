@@ -24,6 +24,8 @@ namespace DoorToHeaven.Units
             ["infiltre"] = "Un soldat jaffa ou une balise le sent parmi les villageois. Démasqué, abattez-le vite et de loin : il guérit à chaque tour.",
             ["pretre"] = "Abattez-le en premier : sa mort libère le soldat qu'il contrôle. Secouer ce soldat ou lui tirer dessus au zat le libère aussi. "
                 + "Un Jaffa y est insensible, et l'antidote en protège.",
+            ["tireur"] = "Il vise un tour, puis tire : mettez le soldat visé hors de sa vue, ou blessez le tireur. À moins de 7 cases, il ne vise plus. Un "
+                + "tir de suppression ou un zat l'arrêtent aussi.",
             ["replicateur"] = "Prenez des armes à balles, à fragmentation si possible. Chaque tir qui en détruit un rend le point d'action : commencez par eux, rechargez à temps.",
             ["mere"] = "Tant qu'elle est debout, l'essaim grandit. Foncez sur elle avant de nettoyer le reste : balles et grenades, pas d'armes à énergie."
         };

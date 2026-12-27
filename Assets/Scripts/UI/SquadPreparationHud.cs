@@ -121,6 +121,13 @@ namespace DoorToHeaven.UI
             soldiersLineTemplate?.gameObject.SetActive(false);
             equipmentTemplate?.gameObject.SetActive(false);
             equipmentLineTemplate?.gameObject.SetActive(false);
+            foreach (Text label in slotLabels)
+            {
+                // Soldat épuisé avec une séquelle : une ligne de plus, qui dépassait de la carte.
+                label.resizeTextMaxSize = label.fontSize;
+                label.resizeTextMinSize = 13;
+                label.resizeTextForBestFit = true;
+            }
         }
 
         private void OnEnable()

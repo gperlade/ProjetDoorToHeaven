@@ -2809,3 +2809,18 @@ Traverser une carte vide soldat par soldat demandait beaucoup de clics. Deux bou
 **VIGILANCE POUR TOUS (V)** : tous ceux qui le peuvent se mettent en vigilance, chacun vers l'ennemi en vue le plus proche ou, si personne n'est en vue, vers l'avant de la caméra. Comme cela dépense tous leurs points, il faut appuyer deux fois.
 
 Aucune règle ne change : mêmes coûts, mêmes tirs de réaction, même approche discrète.
+
+## Tireur d'élite (étape 137, mis en place le 2026-12-27 ; à valider)
+
+Équivalent du tir préparé du Chasseur de XCOM 2, avec un Jaffa armé d'une lance réglée pour le tir lointain.
+
+- **Quand** : à partir du niveau de menace 3, environ 35 missions sur 100 (55 à partir du niveau 6), quand l'ennemi tient un terrain ouvert (ni défense, ni vaisseau, ni monde des Réplicateurs, ni mission de l'histoire). Un seul par mission. Avant le niveau 6, jamais avec un prêtre.
+- **Où** : il remplace un garde ordinaire du site (pas un ennemi de plus) et monte sur un toit plat s'il y en a un.
+- **Fiche** : 5 PV, armure de jaffa, visée 60, lance de précision 4 à 6 dégâts, portée 30 cases, vue 1,5 fois plus longue, −20 à moins de 7 cases.
+- **Son tir** : il vise un soldat pendant tout son tour (trait rouge, « VISÉ · 90 % »). Au début du tour ennemi suivant, il tire avec +30 de visée, puis recommence.
+- **Comment y échapper** : sortir de sa ligne de vue ou de sa portée, le blesser, l'assommer, le mettre sous suppression, ou s'approcher (à moins de 7 cases il ne vise plus). L'abri et la fumée réduisent sa chance de toucher. Le voile d'invisibilité lui fait aussi perdre sa cible.
+- **Aides à l'écran** : au survol d'une case, un texte près de la souris dit « TOUJOURS VISÉ (45 %) » ou « HORS DE VUE DU TIREUR » ; « VISÉ » sur la vignette du soldat, bandeau, réplique et conseil.
+- Capturé, il s'interroge comme un guerrier jaffa.
+
+Réglage : `Sniper Chance` (CampaignSettings, 0 : jamais). Apparence provisoire : garde teinté de rouge sombre.
+

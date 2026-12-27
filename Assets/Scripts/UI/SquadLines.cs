@@ -47,6 +47,7 @@ namespace DoorToHeaven.UI
             ["contact.goauld#jaffa"] = new[] { "Un faux dieu. Il saigne comme les autres." },
             ["contact.montu"] = new[] { "C'est lui. C'est Montu. On le termine ici." },
             ["contact.montu#jaffa"] = new[] { "Montu. J'attends ce jour depuis longtemps." },
+            ["contact.tireur"] = new[] { "Tireur d'élite ! S'il vous vise, changez de place.", "Un tireur d'élite. De près, il ne vaut plus rien." },
             ["contact.pretre"] = new[] { "Un prêtre… Ne le regardez pas dans les yeux.", "S'il prend l'un de nous, il faudra abattre ce prêtre." },
             ["contact.ashrak"] = new[] { "Un Ashrak ! Il était là depuis le début !", "Assassin ! Touchez-le, il ne pourra plus disparaître." },
             ["contact.infiltre"] = new[] { "C'était un piège ! Il a un symbiote !", "Un Goa'uld parmi les villageois. J'aurais dû m'en douter." },
@@ -91,6 +92,9 @@ namespace DoorToHeaven.UI
             ["rescued"] = new[] { "Merci. Je te revaudrai ça.", "J'ai cru que c'était la fin. Merci.", "Toujours là. Où est mon arme ?" },
             ["rescued#jaffa"] = new[] { "Je te dois la vie. Je ne l'oublierai pas." },
             ["freed"] = new[] { "Vous en avez mis du temps !", "Je savais que vous viendriez.", "Donnez-moi une arme, et rentrons." },
+            ["aimed"] = new[] { "Un point rouge… sur moi. Je ne reste pas là !", "On me vise de loin. Il me faut un mur, et vite." },
+            ["aimed#scholar"] = new[] { "Il y a un point rouge sur mon gilet. C'est mauvais signe, non ?" },
+            ["aimed#jaffa"] = new[] { "Un tireur me tient dans sa ligne. Il ne tirera pas deux fois." },
             ["nishta"] = new[] { "{0} nous tire dessus ! C'est le Nish'ta !", "{0} est sous leur emprise. Ne tirez pas, il faut un choc !" },
 
             // Le combat change.

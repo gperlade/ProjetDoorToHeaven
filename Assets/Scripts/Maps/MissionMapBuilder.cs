@@ -73,6 +73,8 @@ namespace DoorToHeaven.Maps
         [SerializeField, Range(0, 2)] private int offCampaignInfiltrators = 1;
         [Tooltip("Hors campagne : un prêtre goa'uld et son Nish'ta remplacent un garde (étape 119).")]
         [SerializeField] private bool offCampaignPriest;
+        [Tooltip("Hors campagne : un tireur d'élite remplace un garde du site (étape 137).")]
+        [SerializeField] private bool offCampaignSniper;
 
         [Header("Décor commun")]
         [SerializeField] private GameObject stargatePrefab;
@@ -269,7 +271,7 @@ namespace DoorToHeaven.Maps
                 return;
             }
 
-            HasLookout = Plan.lookout && !UsesTestMap && LookoutRules.TryPlace(Layout, Seed); // étape 103
+            HasLookout = (Plan.lookout || Plan.sniper) && !UsesTestMap && LookoutRules.TryPlace(Layout, Seed); // étapes 103 et 137
             Terrain terrain = MapWorldBuilder.BuildTerrain(Layout, Environment, groundLayer);
             MapWorldBuilder.PaintPaths(terrain, Layout, Environment, structureKit);
             MapWorldBuilder.BuildRelief(Layout, Environment, groundLayer, structureKit);
@@ -561,6 +563,7 @@ namespace DoorToHeaven.Maps
                         MissionConditionRules.Apply(settings, Plan, enemyForces != null ? enemyForces.CreateTable() : null); // étape 93
                         CannonRules.Apply(settings, Plan); // étape 94
                         PriestRules.Apply(settings, Plan); // étape 119
+                        SniperRules.Apply(settings, Plan); // étape 137
                         if (Plan.infested)
                         {
                             InfestationRules.Apply(settings, seed, Plan.threatLevel, Plan.swarm); // étape 85
@@ -599,6 +602,7 @@ namespace DoorToHeaven.Maps
             Plan.rings = false;
             Plan.lookout = false;
             Plan.priest = false;
+            Plan.sniper = false;
             Environment = FindEnvironment(MissionPlanner.DefaultEnvironment);
             return MapLayout.Parse(testMap.text, testMap.name);
         }
@@ -634,6 +638,7 @@ namespace DoorToHeaven.Maps
             offCampaignPlan.lookout = offCampaignLookout && CannonRules.IsPossible(offCampaignPlan);
             offCampaignPlan.infiltrators = InfiltrationRules.IsPossible(offCampaignPlan) ? offCampaignInfiltrators : 0;
             offCampaignPlan.priest = offCampaignPriest && PriestRules.IsPossible(offCampaignPlan);
+            offCampaignPlan.sniper = offCampaignSniper && CannonRules.IsPossible(offCampaignPlan);
             offCampaignPlan.securityPost = type == MissionType.BaseDefense; // étape 72 : l'iris peut être essayé sans campagne
             return offCampaignPlan;
         }

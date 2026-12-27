@@ -124,6 +124,10 @@ namespace DoorToHeaven.Campaign
                 saved.suppression = suppression.AimPenalty;
                 saved.suppressedBy = NameOf(suppression.Source);
             }
+            if (unit.TryGetComponent(out UnitPreparedShot aim))
+            {
+                saved.aimsAt = NameOf(aim.Target); // étape 137
+            }
             if (unit.TryGetComponent(out UnitBuffs buffs))
             {
                 buffs.Capture(saved.buffs);
@@ -282,6 +286,11 @@ namespace DoorToHeaven.Campaign
             if (saved.buffs.Count > 0)
             {
                 UnitBuffs.GetOrAdd(unit).RestoreState(saved.buffs);
+            }
+            Unit aimedSoldier = findUnit(saved.aimsAt);
+            if (aimedSoldier != null)
+            {
+                UnitPreparedShot.GetOrAdd(unit).Begin(aimedSoldier); // étape 137
             }
             UnitVeil.Restore(unit, saved.veilLastTurn);
             UnitNishta.Restore(unit, saved.nishtaLastTurn, findUnit(saved.nishtaPriest), saved.nishtaRecovered);

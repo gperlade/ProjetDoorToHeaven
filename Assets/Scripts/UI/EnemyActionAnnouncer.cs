@@ -88,6 +88,8 @@ namespace DoorToHeaven.UI
                 enemyTurn.ExplosiveShotAnnounced += OnExplosiveShotAnnounced;
                 enemyTurn.HackedShotAnnounced += OnHackedShotAnnounced;
                 enemyTurn.ControlledShotAnnounced += OnControlledShotAnnounced;
+                enemyTurn.AimAnnounced += OnAimAnnounced; // étape 137
+                enemyTurn.AimLostAnnounced += OnAimLostAnnounced;
                 enemyTurn.StanceAnnounced += OnStanceAnnounced;
                 enemyTurn.ObjectiveStrikeAnnounced += OnObjectiveStrikeAnnounced;
                 enemyTurn.VillagerTakenAnnounced += OnVillagerTakenAnnounced;
@@ -142,6 +144,8 @@ namespace DoorToHeaven.UI
                 enemyTurn.ExplosiveShotAnnounced -= OnExplosiveShotAnnounced;
                 enemyTurn.HackedShotAnnounced -= OnHackedShotAnnounced;
                 enemyTurn.ControlledShotAnnounced -= OnControlledShotAnnounced;
+                enemyTurn.AimAnnounced -= OnAimAnnounced;
+                enemyTurn.AimLostAnnounced -= OnAimLostAnnounced;
                 enemyTurn.StanceAnnounced -= OnStanceAnnounced;
                 enemyTurn.ObjectiveStrikeAnnounced -= OnObjectiveStrikeAnnounced;
                 enemyTurn.VillagerTakenAnnounced -= OnVillagerTakenAnnounced;
@@ -226,6 +230,16 @@ namespace DoorToHeaven.UI
         public static string FormatHackedShot(string targetName, int hitChance) => $"Canon piraté : tir sur {targetName} ({hitChance} %)";
 
         private void OnHackedShotAnnounced(Unit cannon, Unit target, int hitChance) => Show(FormatHackedShot(target.DisplayName, hitChance));
+
+        /// <summary>Tireur d'élite (étape 137) : « Tireur d'élite A vise Bravo : il tirera au prochain tour ».</summary>
+        public static string FormatAim(string shooterName, string targetName) => $"{shooterName} vise {targetName} : il tirera au prochain tour";
+
+        /// <summary>« Tireur d'élite A a perdu Bravo de vue ».</summary>
+        public static string FormatAimLost(string shooterName, string targetName) => $"{shooterName} a perdu {targetName} de vue";
+
+        private void OnAimAnnounced(Unit shooter, Unit target) => Show(FormatAim(shooter.DisplayName, target.DisplayName));
+
+        private void OnAimLostAnnounced(Unit shooter, Unit target) => Show(FormatAimLost(shooter.DisplayName, target.DisplayName));
 
         /// <summary>Texte du tir d'un soldat contrôlé (étape 119) : « Bravo, sous Nish'ta, tire sur Alpha (65 %) ».</summary>
         public static string FormatControlledShot(string soldierName, string targetName, int hitChance)

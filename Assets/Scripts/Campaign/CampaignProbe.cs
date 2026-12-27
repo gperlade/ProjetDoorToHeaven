@@ -155,6 +155,7 @@ namespace DoorToHeaven.Campaign
             MissionConditionRules.Apply(settings, plan, forces); // étape 93
             CannonRules.Apply(settings, plan); // étape 94
             PriestRules.Apply(settings, plan); // étape 119
+            SniperRules.Apply(settings, plan); // étape 137
             width = settings.Width;
             depth = settings.Depth;
             var enemies = new List<string>();

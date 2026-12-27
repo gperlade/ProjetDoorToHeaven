@@ -166,6 +166,12 @@ namespace DoorToHeaven.UI
             {
                 ReactionWarningHud.Create(objectiveMarker, reactions, moves, unitSelection);
             }
+            // Étape 137 : soldat visé par un tireur d'élite.
+            var enemyTurn = FindAnyObjectByType<EnemyTurnController>();
+            if (enemyTurn != null && moves != null && unitSelection != null && objectiveMarker != null)
+            {
+                PreparedShotView.Create(objectiveMarker, enemyTurn, moves, unitSelection);
+            }
             // Étape 133 : chances de tir depuis la case survolée.
             var sightPreview = FindAnyObjectByType<LineOfSightPreviewView>();
             if (sightPreview != null && moves != null && objectiveMarker != null)

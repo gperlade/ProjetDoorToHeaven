@@ -46,7 +46,7 @@ namespace DoorToHeaven.Maps
             return true;
         }
 
-        /// <summary>Le dernier garde du site qui convient, jamais le premier (le chef).</summary>
+        /// <summary>Le tireur d'élite s'il y en a un (étape 137), sinon le dernier garde du site qui convient, jamais le premier (le chef).</summary>
         private static bool TryChooseGuard(MapLayout layout, out EnemyStart guard)
         {
             guard = default;
@@ -57,7 +57,13 @@ namespace DoorToHeaven.Maps
                 {
                     continue;
                 }
-                if (!first && System.Array.IndexOf(LookoutKeys, layout.GetEnemyTypeKey(start.Letter)) >= 0)
+                string key = layout.GetEnemyTypeKey(start.Letter);
+                if (key == SniperRules.Key)
+                {
+                    guard = start;
+                    return true;
+                }
+                if (!first && System.Array.IndexOf(LookoutKeys, key) >= 0)
                 {
                     guard = start;
                     found = true;

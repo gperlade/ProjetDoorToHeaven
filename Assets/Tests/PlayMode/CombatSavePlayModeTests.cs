@@ -231,6 +231,25 @@ namespace DoorToHeaven.Tests
             Assert.IsFalse(taken.IsControlled, "la mort du prêtre le libère toujours");
         }
 
+        /// <summary>Tireur d'élite (étape 137) : le soldat qu'il vise l'est toujours après un chargement.</summary>
+        [UnityTest]
+        public IEnumerator ASoldierAimedAt_IsStillAimedAt_AfterALoad()
+        {
+            BeginCampaign(MissionType.Recovery, Seed);
+            yield return OpenCampaignMission(true);
+            CampaignSaveSystem saves = CampaignSaveSystem.CreateDefault();
+            string shooterName = Enemies()[0].name, targetName = SquadUnits()[1].name;
+            UnitPreparedShot.GetOrAdd(Enemies()[0]).Begin(SquadUnits()[1]);
+            yield return null;
+            SaveHeader header = CampaignSession.QuickSave(saves);
+            Assert.IsNotNull(header);
+            Assert.IsTrue(CampaignSession.Load(saves, header.id));
+            yield return OpenCampaignMission(false);
+            yield return null;
+            Assert.AreSame(Find(targetName), Find(shooterName).GetComponent<UnitPreparedShot>().Target);
+            Assert.AreEqual(1, UnitPreparedShot.Active.Count);
+        }
+
         [UnityTest]
         public IEnumerator Combat_CannotBeSavedDuringAnAction()
         {

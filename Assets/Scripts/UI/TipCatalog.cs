@@ -137,6 +137,9 @@ namespace DoorToHeaven.UI
             Mission("mission.ashrak", "UN ASHRAK INVISIBLE",
                 "On ne le devine qu'à 4 cases ou moins. Restez groupés, et gardez des soldats en vigilance ({Tactical/Overwatch}). Dès qu'il frappe, il "
                 + "apparaît : tirez, car touché, il ne disparaît pas au tour suivant."),
+            Mission("mission.sniper", "TIREUR D'ÉLITE",
+                "Il vise le soldat relié par un trait rouge, et tirera au début du prochain tour ennemi. Mettez ce soldat hors de sa vue : au survol d'une "
+                + "case, le texte près de la souris le dit. Blesser le tireur lui fait aussi perdre sa visée."),
             Mission("mission.nishta", "NISH'TA",
                 "Un prêtre goa'uld a pris le contrôle d'un de vos soldats, qui va tirer sur les vôtres. Allez le secouer ({Tactical/Interact}), touchez-le au "
                 + "zat, ou abattez le prêtre. Il sera ensuite immunisé. Un Jaffa y est insensible."),

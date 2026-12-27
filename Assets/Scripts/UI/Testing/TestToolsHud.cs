@@ -174,7 +174,8 @@ namespace DoorToHeaven.UI.Testing
                 () => Current.Condition.HasValue, () => Mission.Condition = Next(Mission.Condition, (MissionCondition[])Enum.GetValues(typeof(MissionCondition))));
             AddToggle(window, model, "Canon de défense", () => Current.Cannon, () => Mission.Cannon = !Mission.Cannon);
             AddToggle(window, model, "Anneaux de transport", () => Current.Rings, () => Mission.Rings = !Mission.Rings);
-            AddToggle(window, model, "Guetteur sur un toit", () => Current.Lookout, () => Mission.Lookout = !Mission.Lookout);
+            AddCycle(window, model, "Roof", () => "Sur un toit : " + (Current.Sniper ? "tireur d'élite" : Current.Lookout ? "guetteur" : "au hasard"),
+                () => Current.Lookout || Current.Sniper, () => (Mission.Lookout, Mission.Sniper) = (!Mission.Lookout && !Mission.Sniper, Mission.Lookout));
             AddToggle(window, model, "Planeur de la mort", () => Current.Glider, () => Mission.Glider = !Mission.Glider);
             AddToggle(window, model, "Ashrak", () => Current.Ashrak, () => Mission.Ashrak = !Mission.Ashrak);
             AddToggle(window, model, "Goa'uld infiltré (évacuation)", () => Current.Infiltrator, () => Mission.Infiltrator = !Mission.Infiltrator);

@@ -67,6 +67,8 @@ namespace DoorToHeaven.Units
         [Tooltip("Fixé au sol (canon de défense, étape 94) : il ne se déplace jamais, tire une fois par tour puis surveille. Le Scientifique peut "
             + "le pirater.")]
         [SerializeField] private bool stationary;
+        [Tooltip("Tireur d'élite (étape 137) : de loin, il vise un soldat pendant un tour, et tire au suivant si le soldat est toujours en vue.")]
+        [SerializeField] private bool takesAim;
         [Tooltip("Bonus de précision donné aux autres ennemis proches (officier). 0 : aucun.")]
         [SerializeField, Range(0, 50)] private int auraAimBonus;
         [Tooltip("Distance de ce bonus, en cases (diagonales comprises).")]
@@ -119,6 +121,8 @@ namespace DoorToHeaven.Units
         public bool IsCloaked => cloaked;
         /// <summary>Fixé au sol : canon de défense (étape 94).</summary>
         public bool IsStationary => stationary;
+        /// <summary>Vise un tour entier avant de tirer de loin : tireur d'élite (étape 137, UnitPreparedShot).</summary>
+        public bool TakesAim => takesAim;
         public int AuraAimBonus => auraAimBonus;
         public int AuraRadius => auraRadius;
         public int EnergyShield => energyShield;
@@ -207,6 +211,12 @@ namespace DoorToHeaven.Units
         public void SetStationary(bool isFixed)
         {
             stationary = isFixed;
+        }
+
+        /// <summary>Tireur d'élite (étape 137) : outils d'éditeur, tests.</summary>
+        public void SetTakesAim(bool aims)
+        {
+            takesAim = aims;
         }
 
         /// <summary>Camouflage (étape 89) : outils d'éditeur, tests.</summary>

@@ -23,7 +23,7 @@ namespace DoorToHeaven.Tests
                 Assert.LessOrEqual(EnemyAdvice.Get(type.Key).Length, 200, type.Key);
                 count++;
             }
-            Assert.GreaterOrEqual(count, 13);
+            Assert.GreaterOrEqual(count, 15);
             Assert.IsEmpty(EnemyAdvice.Get("inconnu"));
             Assert.IsEmpty(EnemyAdvice.Get(null));
         }
@@ -34,7 +34,7 @@ namespace DoorToHeaven.Tests
             List<EnemyTypeData> types = Forces.GetAllTypes();
             CollectionAssert.AllItemsAreUnique(types);
             CollectionAssert.AllItemsAreNotNull(types);
-            foreach (string key in new[] { "jaffa", "officier", "zat", "unas", "goauld", "kull", "elite", "ashrak", "canon", "infiltre", "pretre", "replicateur", "mere" })
+            foreach (string key in new[] { "jaffa", "officier", "zat", "unas", "goauld", "kull", "elite", "ashrak", "canon", "infiltre", "pretre", "tireur", "replicateur", "mere" })
             {
                 Assert.IsNotNull(Forces.Find(key), key);
                 Assert.IsTrue(types.Contains(Forces.Find(key)), key);

@@ -56,6 +56,9 @@ namespace DoorToHeaven.Maps
         [Tooltip("Prêtre goa'uld (étape 119), mis à la place d'un garde dans certaines missions par PriestRules. Il ne figure dans aucun groupe.")]
         [SerializeField] private EnemyTypeData priest;
 
+        [Tooltip("Tireur d'élite (étape 137), mis à la place d'un garde du site dans certaines missions par SniperRules. Il ne figure dans aucun groupe.")]
+        [SerializeField] private EnemyTypeData sniper;
+
         public EnemyTypeData Ashrak => ashrak;
 
         /// <summary>Outils d'éditeur.</summary>
@@ -64,11 +67,12 @@ namespace DoorToHeaven.Maps
             ashrak = type;
         }
 
-        /// <summary>Fiche d'un ennemi que la scène de mission ne connaît pas elle-même : Réplicateur, Ashrak, canon, infiltré ou prêtre (null : inconnu).</summary>
+        /// <summary>Fiche d'un ennemi que la scène de mission ne connaît pas elle-même : Réplicateur, Ashrak, canon, infiltré, prêtre ou tireur d'élite (null : inconnu).</summary>
         public EnemyTypeData FindSpecial(string key)
         {
             return ashrak != null && ashrak.Key == key ? ashrak : cannon != null && cannon.Key == key ? cannon
-                : infiltrator != null && infiltrator.Key == key ? infiltrator : priest != null && priest.Key == key ? priest : infestation.Find(key);
+                : infiltrator != null && infiltrator.Key == key ? infiltrator : priest != null && priest.Key == key ? priest
+                : sniper != null && sniper.Key == key ? sniper : infestation.Find(key);
         }
 
         /// <summary>Fiche d'un ennemi, spécial ou membre d'un groupe (null : inconnu, par exemple Montu, que le plan de sa mission apporte).</summary>
@@ -101,6 +105,7 @@ namespace DoorToHeaven.Maps
                     }
                 }
             }
+            AddType(types, sniper);
             AddType(types, priest);
             AddType(types, cannon);
             AddType(types, ashrak);

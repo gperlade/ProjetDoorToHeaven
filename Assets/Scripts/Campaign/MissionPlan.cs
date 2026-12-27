@@ -79,6 +79,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Un prêtre goa'uld remplace un garde (étape 119, PriestRules).</summary>
         public bool priest;
 
+        /// <summary>Un tireur d'élite remplace un garde du site (étape 137, SniperRules).</summary>
+        public bool sniper;
+
         /// <summary>Options avancées de la campagne (étape 113), lues en combat par MissionConditions.</summary>
         public CampaignOption options;
 
@@ -155,6 +158,7 @@ namespace DoorToHeaven.Campaign
                 plan.lookout = LookoutRules.Draw(plan, settings.LookoutChance); // étape 103
                 plan.infiltrators = Objectives.InfiltrationRules.Draw(plan, settings.InfiltratorChance); // étape 112
                 plan.priest = PriestRules.Draw(plan, settings.PriestChance); // étape 119
+                plan.sniper = SniperRules.Draw(plan, settings.SniperChance); // étape 137, après le prêtre
             }
             return plan;
         }

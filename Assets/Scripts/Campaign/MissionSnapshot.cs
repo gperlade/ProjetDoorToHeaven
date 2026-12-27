@@ -151,6 +151,8 @@ namespace DoorToHeaven.Campaign
         public int nishtaLastTurn;
         public string nishtaPriest = string.Empty;
         public bool nishtaRecovered;
+        /// <summary>Soldat que ce tireur d'élite vise (étape 137) : son tir partira au prochain tour ennemi.</summary>
+        public string aimsAt = string.Empty;
         public List<BuffSnapshot> buffs = new List<BuffSnapshot>();
 
         // Compétences

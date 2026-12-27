@@ -596,6 +596,12 @@ namespace DoorToHeaven.Campaign
 
         public int PriestChance => priestChance;
 
+        [Header("Tireur d'élite (étape 137) : il vise un soldat pendant un tour, et tire au suivant")]
+        [Tooltip("Chances sur 100 qu'un tireur d'élite remplace un garde du site, à partir du niveau de menace 3 (20 de plus à partir du niveau 6). 0 : jamais.")]
+        [SerializeField, Range(0, 100)] private int sniperChance = 35;
+
+        public int SniperChance => sniperChance;
+
         [Header("Gène des Anciens (étape 91) : quelques soldats ont un pouvoir à éveiller")]
         [Tooltip("Pouvoirs proposés à un porteur (Assets/Data/Skills/Skill_Ancient…). Vide : personne ne porte le gène.")]
         [SerializeField] private SkillData[] ancientPowers = Array.Empty<SkillData>();

@@ -27,12 +27,12 @@ namespace DoorToHeaven.Campaign.Testing
         public TestSetting Setting;
         public TimeOfDay? Time;
         public MissionCondition? Condition;
-        public bool Cannon, Rings, Lookout, Glider, Ashrak, Infiltrator, Priest;
+        public bool Cannon, Rings, Lookout, Glider, Ashrak, Infiltrator, Priest, Sniper;
 
         /// <summary>Choix en attente du prochain départ (null : aucun).</summary>
         public static TestMission Next;
 
-        public bool NeedsThreat => Cannon || Glider || Infiltrator;
+        public bool NeedsThreat => Cannon || Glider || Infiltrator || Sniper;
 
         /// <summary>Départ de l'équipe : retourne le plan changé, et oublie les choix. Une mission particulière garde son plan, et les choix.</summary>
         public static MissionPlan Apply(CampaignState state, CampaignSettings settings, IGateDestination destination, IReadOnlyList<int> squad,
@@ -106,6 +106,7 @@ namespace DoorToHeaven.Campaign.Testing
             plan.lookout = LookoutRules.Draw(plan, Lookout ? 100 : settings.LookoutChance);
             plan.infiltrators = InfiltrationRules.Draw(plan, Infiltrator ? 100 : settings.InfiltratorChance);
             plan.priest = PriestRules.Draw(plan, Priest ? 100 : settings.PriestChance);
+            plan.sniper = SniperRules.Draw(plan, Sniper ? 100 : settings.SniperChance);
             plan.ashrak = CampaignAshrak.CanCome(plan) && (Ashrak || old.ashrak);
             plan.ashrakTargetId = plan.ashrak ? CampaignAshrak.ChooseTarget(state, squad) : 0;
             return plan;
@@ -187,6 +188,7 @@ namespace DoorToHeaven.Campaign.Testing
             if (Ashrak) parts.Add("Ashrak");
             if (Infiltrator) parts.Add("infiltré");
             if (Priest) parts.Add("prêtre");
+            if (Sniper) parts.Add("tireur d'élite");
             return string.Join(", ", parts);
         }
     }

@@ -100,6 +100,7 @@ namespace DoorToHeaven.UI
             if (objective != null) { objective.Changed += OnObjectiveChanged; }
             UnitMorale.Shaken += OnShaken;
             UnitNishta.Switched += OnNishtaSwitched;
+            UnitPreparedShot.Changed += OnPreparedShotChanged;
             foreach (Unit soldier in soldiers)
             {
                 Watch(soldier, true);
@@ -119,6 +120,7 @@ namespace DoorToHeaven.UI
             if (objective != null) { objective.Changed -= OnObjectiveChanged; }
             UnitMorale.Shaken -= OnShaken;
             UnitNishta.Switched -= OnNishtaSwitched;
+            UnitPreparedShot.Changed -= OnPreparedShotChanged;
             foreach (Unit soldier in soldiers)
             {
                 if (soldier != null)
@@ -284,6 +286,14 @@ namespace DoorToHeaven.UI
             {
                 var unit = nishta.GetComponent<Unit>();
                 Say("nishta", FindNearest(unit, unit), unit, SpeechPriority.Urgent);
+            }
+        }
+
+        private void OnPreparedShotChanged(UnitPreparedShot shot)
+        {
+            if (shot.IsActive)
+            {
+                Say("aimed", shot.Target, null, SpeechPriority.Urgent);
             }
         }
 

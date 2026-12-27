@@ -64,6 +64,7 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **134** Vignettes complètes | (aucun) | tirer, passer en vigilance, et regarder la colonne de gauche |
 | **135** Répliques des soldats | (aucun) | attendre trois secondes au début de la mission, puis se battre : les phrases sont à droite des vignettes |
 | **136** Ordres de groupe | (aucun) | G puis clic droit au début de la mission ; V deux fois pour la vigilance |
+| **137** Tireur d'élite | Sur un toit : tireur d'élite | rester en vue un tour : trait rouge et VISÉ ; survoler une case cachée : HORS DE VUE DU TIREUR |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -137,6 +138,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **134** Vignettes complètes | jouer un tour : tirer avec l'un, mettre l'autre en vigilance, recharger le troisième | chaque vignette de gauche suit son soldat : carrés dorés (points d'action), munitions, vie, et VIGILANCE à la place du nom |
 | **135** Répliques des soldats | jouer deux ou trois tours, se faire repérer, éliminer un ennemi | une phrase apparaît à droite de la vignette du soldat qui parle, jamais deux à la fois ; OPTIONS, onglet JEU, « Répliques des soldats » les coupe |
 | **136** Ordres de groupe | au début d'une mission, appuyer sur G, survoler le terrain, puis clic droit ; ensuite V deux fois | un repère par soldat (bleu ou jaune), tous avancent l'un après l'autre, puis tous sont en vigilance ; dès qu'un ennemi est en vue, GROUPE devient gris |
+| **137** Tireur d'élite | mission d'essai avec ESSAIS > Sur un toit : tireur d'élite ; se laisser voir, finir le tour, puis survoler des cases avec le soldat visé | trait rouge et VISÉ sur un soldat ; le texte près de la souris dit si la case est hors de sa vue ; resté en vue, le soldat subit le tir au début du tour ennemi | 
 
 ## 3. Événements à faire venir plus vite
 
@@ -236,6 +238,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | Grenade_Incendiary : Damage, Device Power, Device Turns | 2, 2, 2 |
 | CampaignSettings, partie Exploration : Money Per Slab, Lab Days Per Slab | 15000, 2 |
 | Replicator Base Swarm | 2 |
+| **137** Tireur d'élite | CampaignSettings : Sniper Chance | 100 | à partir du niveau de menace 3, chaque mission ordinaire en terrain ouvert a un tireur d'élite, sur un toit s'il y en a un |
 
 ## Si quelque chose ne va pas
 

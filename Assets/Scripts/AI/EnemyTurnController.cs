@@ -439,6 +439,16 @@ namespace DoorToHeaven.AI
                 combatant.Configure(combatant.Weapon, behavior.Aim);
             }
 
+            bool takesAim = type != null && type.TakesAim; // tireur d'élite (étape 137)
+            if (takesAim)
+            {
+                yield return FirePreparedShot(grid, enemy, combatant, points);
+                if (hasFiredPreparedShot || !IsEnemyPhase || !TargetFinder.IsInPlay(enemy))
+                {
+                    yield break;
+                }
+            }
+
             holdsPost = awareness.TryGetPost(enemy, out postCell);
             bool hasActed = false;
             bool hasMoved = false;
@@ -553,7 +563,7 @@ namespace DoorToHeaven.AI
                 }
 
                 // Fût ou conteneur explosif (étape 102) : à la place du tir, dans les mêmes conditions qu'une grenade.
-                if (action == EnemyActionKind.Shoot && !isCannon && TryChooseExplosive(grid, enemy, combatant, out ExplosiveCover explosive, out int explosiveSoldiers))
+                if (action == EnemyActionKind.Shoot && !isCannon && !takesAim && TryChooseExplosive(grid, enemy, combatant, out ExplosiveCover explosive, out int explosiveSoldiers))
                 {
                     hasActed = true;
                     yield return ShootExplosive(enemy, explosive, explosiveSoldiers, !cameraOnEnemy);
@@ -601,6 +611,20 @@ namespace DoorToHeaven.AI
                 if (isCannon && hasShot && action == EnemyActionKind.Shoot)
                 {
                     action = CanWatch(grid, enemy, suppressed) ? EnemyActionKind.Overwatch : EnemyActionKind.EndTurn;
+                }
+
+                // Tireur d'élite (étape 137) : de loin, il vise un tour entier avant de tirer. De près, un tir ordinaire, s'il a assez de points.
+                if (takesAim && action == EnemyActionKind.Shoot && bestShot != null)
+                {
+                    if (CanTakeAim(grid, enemy, bestShot.Target, suppressed))
+                    {
+                        yield return TakeAim(enemy, points, bestShot.Target);
+                        yield break;
+                    }
+                    if (points.Current < combatant.ShotCost)
+                    {
+                        action = EnemyActionKind.EndTurn;
+                    }
                 }
 
                 // Chargeur vide : il recharge au lieu de tirer (GameDesign, « Arsenal »).
@@ -761,7 +785,9 @@ namespace DoorToHeaven.AI
         /// <summary>Vrai si l'ennemi peut se mettre en vigilance : composant présent, pas sous suppression, direction connue.</summary>
         private bool CanWatch(TacticalGrid grid, Unit enemy, bool suppressed)
         {
-            return !suppressed && enemy.TryGetComponent(out UnitOverwatch _) && TryGetWatchDirection(grid, enemy, out _);
+            EnemyTypeData type = UnitEnemyType.GetData(enemy);
+            return !suppressed && !(type != null && type.TakesAim) // un tireur d'élite vise, il ne surveille pas (étape 137)
+                && enemy.TryGetComponent(out UnitOverwatch _) && TryGetWatchDirection(grid, enemy, out _);
         }
 
         /// <summary>Direction surveillée : vers la dernière position connue du soldat le plus proche.</summary>

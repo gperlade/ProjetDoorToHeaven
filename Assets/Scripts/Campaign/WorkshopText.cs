@@ -18,7 +18,7 @@ namespace DoorToHeaven.Campaign
             return $"{CampaignMaterials.FormatPrice(recipe.Cost, recipe.Naquadah, recipe.Trinium)} — {recipe.Days} j";
         }
 
-        /// <summary>Nom affiché dans la liste, avec le stock quand il y en a : « Gilet au trinium (en stock : 1) ».</summary>
+        /// <summary>Nom affiché dans la liste, avec le stock quand il y en a : « Gilet au trinium (stock : 1) ».</summary>
         public static string FormatName(CampaignState state, WorkshopRecipe recipe)
         {
             if (recipe.IsVehicle)
@@ -26,7 +26,7 @@ namespace DoorToHeaven.Campaign
                 return CampaignVehicles.GetStatus(state) != VehicleStatus.None ? recipe.DisplayName + " (construit)" : recipe.DisplayName; // étape 106
             }
             int stock = CampaignArmory.GetStock(state, recipe.ProductId);
-            return stock > 0 ? $"{recipe.DisplayName} (en stock : {stock})" : recipe.DisplayName;
+            return stock > 0 ? $"{recipe.DisplayName} (stock : {stock})" : recipe.DisplayName;
         }
 
         private static string FormatMissingResearch(CampaignState state, WorkshopRecipe recipe)

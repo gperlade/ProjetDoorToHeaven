@@ -1690,6 +1690,16 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `OverwatchController.WatchAll` et `CanWatchAll` : la règle « qui peut se mettre en vigilance » est maintenant dans une seule fonction (`CanWatch`).
 - `UI/SquadOrdersHud.cs` : les boutons, la confirmation et les repères. Nouvelles touches `Tactical/GroupMove` (G) et `Tactical/WatchAll` (V), modifiables dans les options.
 
+### Étape 137 : tireur d'élite
+
+- `Maps/SniperRules.cs` : logique pure (missions, garde remplacé). Appelé par `MissionPlan`, `CampaignProbe` et `MissionMapBuilder` après le prêtre ; `LookoutRules.TryPlace` choisit le tireur en premier.
+- `Combat/UnitPreparedShot.cs` : état « il vise ce soldat », ajouté au tireur la première fois. Liste statique `Active`, événement `Changed`. Il s'arrête seul si le tireur est blessé, assommé ou sous suppression, ou si le soldat n'est plus en jeu. `isAiming` est séparé de `target` : au changement de scène, le soldat peut être détruit avant le tireur.
+- `AI/EnemyTurnController.Sniper.cs` : le tir préparé part au début du tour du tireur ; sinon la boucle habituelle décide, et l'action « tirer » devient « viser » si le soldat est à plus de 6 cases. `GetPreparedShotChance` donne la chance de toucher sur n'importe quelle case (−1 : tir perdu).
+- `EnemyTypeData.TakesAim` : tout type d'ennemi peut utiliser ce comportement.
+- `UI/PreparedShotView.cs` (créé par ObjectiveHud) : trait, étiquette et texte de survol.
+- Sauvegarde : `UnitSnapshot.aimsAt`. Tests : `SniperTests`, `SniperPlayModeTests`, `CombatSavePlayModeTests`.
+
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

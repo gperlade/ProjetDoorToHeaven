@@ -181,3 +181,4 @@ MonoBehaviour:
   cannon: {fileID: 11400000, guid: 7ffb7b93fb7310f84cb54ff00bc6ce4b, type: 2}
   infiltrator: {fileID: 11400000, guid: 2ad5623b36bec64222fee2ea7b12b3b7, type: 2}
   priest: {fileID: 11400000, guid: 67373825f193cddf428d7a6b372922cd, type: 2}
+  sniper: {fileID: 11400000, guid: 248bfd55da447d796809205f269b7481, type: 2}

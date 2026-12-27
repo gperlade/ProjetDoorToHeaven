@@ -119,6 +119,10 @@ namespace DoorToHeaven.Tests
             MissionPlan nishta = TestMission.Apply(state, settings, ordinary, null, plan);
             Assert.IsTrue(nishta.priest);
             Assert.GreaterOrEqual(nishta.threatLevel, PriestRules.MinLevel);
+
+            TestMission.Next = new TestMission { Sniper = true, Type = MissionType.Sabotage };
+            Assert.AreEqual("sabotage, tireur d'élite", TestMission.Next.Format());
+            Assert.IsTrue(TestMission.Apply(state, settings, ordinary, null, plan).sniper);
         }
 
         [Test]

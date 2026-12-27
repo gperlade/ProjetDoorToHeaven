@@ -16,7 +16,7 @@ namespace DoorToHeaven.UI
     public sealed class SquadTileStatus : MonoBehaviour
     {
         /// <summary>Ce que la vignette écrit à la place du nom ; du plus urgent au moins urgent.</summary>
-        internal enum State { None, Stunned, Shaken, Suppressed, EmptyWeapon, Veiled, Overwatch, Hunkered }
+        internal enum State { None, Stunned, Aimed, Shaken, Suppressed, EmptyWeapon, Veiled, Overwatch, Hunkered }
 
         /// <summary>Valeurs affichées : la vignette n'est redessinée que si l'une d'elles change.</summary>
         internal readonly struct Summary : IEquatable<Summary>
@@ -110,6 +110,7 @@ namespace DoorToHeaven.UI
             switch (state)
             {
                 case State.Stunned: return "ASSOMMÉ";
+                case State.Aimed: return "VISÉ"; // étape 137
                 case State.Shaken: return "SECOUÉ";
                 case State.Suppressed: return "SOUS LE FEU";
                 case State.EmptyWeapon: return "ARME VIDE";
@@ -126,6 +127,10 @@ namespace DoorToHeaven.UI
             if (UnitStun.IsStunned(unit))
             {
                 return State.Stunned;
+            }
+            if (UnitPreparedShot.FindAgainst(unit) != null)
+            {
+                return State.Aimed;
             }
             if (unit.TryGetComponent(out UnitMorale morale) && morale.IsActive)
             {

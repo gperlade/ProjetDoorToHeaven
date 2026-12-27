@@ -16,13 +16,13 @@ namespace DoorToHeaven.Campaign
     /// Mission proposée par une adresse de la porte (étape 40d, logique pure testée). Elle ne dépend que de la désignation et du
     /// nombre de missions déjà faites là-bas : elle est donc connue avant le départ, ne change pas si l'on recharge la partie,
     /// et une nouvelle est proposée après chaque mission. La première mission d'une destination fixe est écrite dans son fichier.
-    /// Répartition : 3 éliminations sur 10, 2 récupérations, 2 sauvetages, 2 sabotages, 1 capture (étape 81).
+    /// Répartition : 2 éliminations sur 10, 2 récupérations, 2 sauvetages, 2 sabotages, 1 capture (étape 81), 1 exploration (étape 125).
     /// </summary>
     public static class MissionAssignment
     {
         private static readonly MissionType[] Draw =
         {
-            MissionType.Elimination, MissionType.Recovery, MissionType.Rescue, MissionType.Sabotage, MissionType.Elimination,
+            MissionType.Elimination, MissionType.Recovery, MissionType.Rescue, MissionType.Sabotage, MissionType.Study,
             MissionType.Recovery, MissionType.Rescue, MissionType.Sabotage, MissionType.Elimination, MissionType.Capture
         };
 
@@ -69,7 +69,9 @@ namespace DoorToHeaven.Campaign
             {
                 return fixedDestination.FirstMission;
             }
-            return Draw[Hash(destination.Designation, visits) % (uint)Draw.Length];
+            MissionType drawn = Draw[Hash(destination.Designation, visits) % (uint)Draw.Length];
+            // Étape 125 : pas de dalles des Anciens à bord d'un vaisseau goa'uld, mais un artefact volé.
+            return drawn == MissionType.Study && CampaignShips.IsShip(state, destination.Designation) ? MissionType.Recovery : drawn;
         }
 
         public static int GetVisits(CampaignState state, string designation)

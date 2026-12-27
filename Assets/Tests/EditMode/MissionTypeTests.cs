@@ -275,8 +275,9 @@ namespace DoorToHeaven.Tests
                 changed += MissionAssignment.GetType(state, address) != first ? 1 : 0;
             }
             Assert.Greater(changed, 150, "le type change le plus souvent après une mission");
-            Assert.That(counts[MissionType.Elimination], Is.InRange(66, 114), "3 sur 10");
+            Assert.That(counts[MissionType.Elimination], Is.InRange(36, 84), "2 sur 10");
             Assert.That(counts[MissionType.Capture], Is.InRange(16, 48), "1 sur 10");
+            Assert.That(counts[MissionType.Study], Is.InRange(16, 48), "exploration : 1 sur 10");
             foreach (MissionType type in ObjectiveTypes)
             {
                 Assert.That(counts[type], Is.InRange(36, 84), $"{type} : 2 sur 10");

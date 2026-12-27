@@ -782,7 +782,8 @@ namespace DoorToHeaven.Maps
 
             Vector2Int cell = Layout.ObjectiveCell;
             Vector3 position = MapWorldBuilder.CellCenter(Layout, cell.x, cell.y);
-            GameObject prefab = Plan.type == MissionType.Recovery ? artifactPrefab
+            GameObject prefab = Plan.type == MissionType.Study ? null // dalles faites par le code (étape 125)
+                : Plan.type == MissionType.Recovery ? artifactPrefab
                 : MissionTypeRules.GetObjectiveSymbol(Plan.type) == MapLayout.DeviceSymbol ? devicePrefab : cagePrefab;
             GameObject instance = prefab != null ? Instantiate(prefab, position, Quaternion.identity) : new GameObject();
             instance.name = "Objective_" + Plan.type;
@@ -814,6 +815,9 @@ namespace DoorToHeaven.Maps
                     }
                     Objective = defense;
                     break;
+                case MissionType.Study:
+                    Objective = CreateSlabs(instance);
+                    break;
                 default:
                     var rescue = GetOrAdd<CaptiveObjective>(instance);
                     CreateCaptive(rescue, staging, cell);
@@ -823,6 +827,24 @@ namespace DoorToHeaven.Maps
             Objective.Initialize(mission, turnManager, gridManager, extraction, new GridPosition(cell.x, cell.y),
                 CampaignOptionRules.ScaleTurns(Plan.options, MissionTypeRules.GetTurnLimit(Plan.type, Layout.ObjectiveDistance)));
             interactions.Register(Objective);
+        }
+
+        /// <summary>Étape 125 : une dalle dans le site, les autres dispersées (cases choisies par MapGenerator.PlaceSlabs).</summary>
+        private StudyObjective CreateSlabs(GameObject instance)
+        {
+            var study = GetOrAdd<StudyObjective>(instance);
+            Material stone = structureKit != null ? structureKit.GetStyle(StructureStyle.Stone)?.wall : null;
+            var cells = new List<Vector2Int> { Layout.ObjectiveCell };
+            foreach ((Vector2Int spot, int _) in Layout.CacheSpots)
+            {
+                cells.Add(spot);
+            }
+            for (int i = 0; i < cells.Count && i < StudyRules.SlabCount; i++)
+            {
+                Vector3 position = MapWorldBuilder.CellCenter(Layout, cells[i].x, cells[i].y);
+                study.AddSlab(new GridPosition(cells[i].x, cells[i].y), StoneSlab.Create(position, instance.transform, i + 1, stone));
+            }
+            return study;
         }
 
         /// <summary>Étape 123 : le générateur de la base à reprendre, simple décor à contourner.</summary>

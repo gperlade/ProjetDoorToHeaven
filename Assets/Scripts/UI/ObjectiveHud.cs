@@ -154,6 +154,10 @@ namespace DoorToHeaven.UI
             {
                 VillagerLabels.Create(objectiveMarker, evacuation); // étape 105
             }
+            if (objective is StudyObjective study && objectiveMarker != null)
+            {
+                SlabLabels.Create(objectiveMarker, study, mission); // étape 125
+            }
             // Étape 101 : trajet proposé devant un ennemi en vigilance.
             var reactions = FindAnyObjectByType<ReactionFireController>();
             var moves = FindAnyObjectByType<UnitMoveController>();

@@ -1627,6 +1627,11 @@ namespace DoorToHeaven.Maps
             /// </summary>
             public void PlaceCaches()
             {
+                if (settings.Mission == MissionType.Study)
+                {
+                    PlaceSlabs();
+                    return;
+                }
                 ComputeDistances();
                 var cacheRandom = new MapRandom(unchecked(seed * 73 + 911));
                 var options = new List<Vector2Int>();
@@ -1647,6 +1652,43 @@ namespace DoorToHeaven.Maps
                     {
                         Vector2Int cell = options[cacheRandom.Next(0, options.Count)];
                         Layout.AddCacheSpot(cell, distances[cell.x, cell.y]);
+                    }
+                }
+            }
+
+            /// <summary>
+            /// Exploration (étape 125) : les dalles isolées, dehors, loin de celle du site et l'une de l'autre. Sur une carte où la place manque,
+            /// la distance puis l'écart demandés diminuent : il y a toujours assez de dalles.
+            /// </summary>
+            private void PlaceSlabs()
+            {
+                ComputeDistances();
+                var slabRandom = new MapRandom(unchecked(seed * 73 + 911));
+                var options = new List<Vector2Int>();
+                foreach (Vector2Int range in Objectives.StudyRules.Distances)
+                {
+                    for (int gap = Objectives.StudyRules.MinGap; gap >= Objectives.StudyRules.SmallestGap; gap--)
+                    {
+                        int nearest = gap == Objectives.StudyRules.MinGap ? range.x : Objectives.StudyRules.Distances[0].x;
+                        int farthest = gap == Objectives.StudyRules.MinGap ? range.y : int.MaxValue;
+                        options.Clear();
+                        for (int z = 1; z < depth - 1; z++)
+                        {
+                            for (int x = 1; x < width - 1; x++)
+                            {
+                                var cell = new Vector2Int(x, z);
+                                if (distances[x, z] >= nearest && distances[x, z] <= farthest && CanHoldCache(cell, gap, gap) && CountOpenSides(x, z) >= 2)
+                                {
+                                    options.Add(cell);
+                                }
+                            }
+                        }
+                        if (options.Count > 0)
+                        {
+                            Vector2Int chosen = options[slabRandom.Next(0, options.Count)];
+                            Layout.AddCacheSpot(chosen, distances[chosen.x, chosen.y]);
+                            break;
+                        }
                     }
                 }
             }
@@ -1722,16 +1764,16 @@ namespace DoorToHeaven.Maps
                 return false;
             }
 
-            private bool CanHoldCache(Vector2Int cell)
+            private bool CanHoldCache(Vector2Int cell, int objectiveGap = Objectives.CacheRules.MinObjectiveGap, int gap = Objectives.CacheRules.MinGap)
             {
                 if (Layout.GetRamp(cell.x, cell.y) != RampDirection.None || Layout.IsUnderRoof(cell.x, cell.y) || enemyCells[cell.x, cell.y]
-                    || (Layout.HasObjective && Vector2Int.Distance(cell, Layout.ObjectiveCell) < Objectives.CacheRules.MinObjectiveGap))
+                    || (Layout.HasObjective && Vector2Int.Distance(cell, Layout.ObjectiveCell) < objectiveGap))
                 {
                     return false;
                 }
                 foreach ((Vector2Int other, int _) in Layout.CacheSpots)
                 {
-                    if (Vector2Int.Distance(cell, other) < Objectives.CacheRules.MinGap)
+                    if (Vector2Int.Distance(cell, other) < gap)
                     {
                         return false;
                     }

@@ -42,6 +42,7 @@ namespace DoorToHeaven.Combat
                         : type == MissionType.Defense ? "Le bouclier du village est levé"
                         : type == MissionType.Evacuation ? "Le village est évacué et l'escouade est rentrée"
                         : type == MissionType.Ambush ? "L'équipe a franchi la porte"
+                        : type == MissionType.Study ? "Les dalles des Anciens sont déchiffrées et l'escouade est rentrée"
                         : "L'objectif est atteint";
                 case MissionEndReason.ZoneSecured:
                     return type == MissionType.Recovery ? "Zone sécurisée : l'artefact est à nous"
@@ -53,6 +54,7 @@ namespace DoorToHeaven.Combat
                         : type == MissionType.BaseDefense ? "L'attaque de la base est repoussée"
                         : type == MissionType.Ambush ? "L'embuscade est brisée : tous les ennemis ont été éliminés"
                         : type == MissionType.Recapture ? "La base est reprise"
+                        : type == MissionType.Study ? "Zone sécurisée : toutes les dalles des Anciens sont déchiffrées"
                         : "Tous les ennemis ont été éliminés";
                 default:
                     return string.Empty;

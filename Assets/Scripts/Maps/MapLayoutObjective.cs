@@ -12,11 +12,13 @@ namespace DoorToHeaven.Maps
         public const char DeviceSymbol = 'N';
         /// <summary>Case du prisonnier (sauvetage) : occupée par un personnage, pas par un obstacle.</summary>
         public const char CaptiveSymbol = 'Q';
+        /// <summary>Dalle gravée des Anciens (exploration, étape 125) : posée à plat, on marche dessus.</summary>
+        public const char SlabSymbol = 'I';
 
         /// <summary>Vrai si la carte a un objectif posé dans le site (toutes les missions sauf l'élimination).</summary>
         public bool HasObjective { get; private set; }
         public Vector2Int ObjectiveCell { get; private set; }
-        /// <summary>'A', 'N' ou 'Q' ('.' sans objectif).</summary>
+        /// <summary>'A', 'N', 'Q' ou 'I' ('.' sans objectif).</summary>
         public char ObjectiveSymbol { get; private set; } = EmptySymbol;
         /// <summary>Distance de marche (en cases) entre la zone d'arrivée et l'objectif ; 0 pour une carte lue dans un fichier.</summary>
         public int ObjectiveDistance { get; private set; }
@@ -53,7 +55,10 @@ namespace DoorToHeaven.Maps
             guardStarts.Add(cell);
         }
 
-        /// <summary>Caches ennemies (étape 71) : cases et distances de marche depuis l'arrivée. Elles ne gênent pas les déplacements.</summary>
+        /// <summary>
+        /// Caches ennemies (étape 71) : cases et distances de marche depuis l'arrivée. Elles ne gênent pas les déplacements.
+        /// Exploration (étape 125) : les dalles isolées, en plus de celle du site ; il n'y a alors pas de cache.
+        /// </summary>
         public IReadOnlyList<(Vector2Int cell, int distance)> CacheSpots => cacheSpots;
 
         private readonly List<(Vector2Int cell, int distance)> cacheSpots = new List<(Vector2Int cell, int distance)>();
@@ -75,7 +80,7 @@ namespace DoorToHeaven.Maps
 
         public static bool IsObjectiveSymbol(char symbol)
         {
-            return symbol == ArtifactSymbol || symbol == DeviceSymbol || symbol == CaptiveSymbol;
+            return symbol == ArtifactSymbol || symbol == DeviceSymbol || symbol == CaptiveSymbol || symbol == SlabSymbol;
         }
 
         public void SetObjective(int x, int z, char symbol, int walkingDistance)

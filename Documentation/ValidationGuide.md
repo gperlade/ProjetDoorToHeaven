@@ -52,6 +52,7 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **122** Embuscade d'expédition | Embuscade d'expédition | lire la nouvelle EMBUSCADE, puis COMBATTRE ou TOUT ABANDONNER |
 | **123** Site Alpha, base perdue | Base perdue (Site Alpha) | lire la nouvelle, choisir l'équipe, REPRENDRE LA BASE |
 | **124** Grenade incendiaire | Objets : 3 de chaque | équiper une grenade incendiaire, viser un groupe ennemi ou une porte (touche 5) |
+| **125** Exploration | Prochaine mission : Exploration | amener l'Archéologue à côté d'une dalle, touche 0 ; deux dalles sur trois, puis rentrer |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -113,6 +114,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **122** Abandonner une expédition | même bouton, mais cliquer TOUT ABANDONNER | les deux soldats rentrent sans rien, l'un d'eux est à l'infirmerie |
 | **123** Reprendre la base | fenêtre ESSAIS, colonne ÉVÉNEMENTS, « Base perdue (Site Alpha) » ; lire la nouvelle, choisir l'équipe, partir | le bouton du bas devient REPRENDRE LA BASE ; combat dans notre base, l'équipe sort de la porte sans être vue ; victoire : la partie continue, réparations 150 000 $ |
 | **124** Grenade incendiaire | équiper une grenade incendiaire (armurerie, 7 000 $, ou fenêtre ESSAIS, « Objets : 3 de chaque ») ; touche 5, viser un groupe ennemi ou un passage étroit | « Puis feu 2 tours : 2 par tour, armure ignorée » pendant la visée ; « FEU · 2 tours » au-dessus des flammes ; les cases en feu ne sont plus accessibles ; les ennemis en sortent à leur tour, « FEU −2 » au-dessus d'eux |
+| **125** Exploration | fenêtre ESSAIS, mission « Exploration », puis partir ; amener l'Archéologue à côté d'une dalle, touche 0 ; recommencer avec un autre soldat | un repère bleu « DALLE » sur chacune des trois ; une action pour l'Archéologue, deux pour les autres (« DALLE 1/2 ») ; après deux dalles, l'objectif demande de rentrer ; le rapport annonce la prime et les jours d'avance au laboratoire |
 
 ## 3. Événements à faire venir plus vite
 
@@ -210,6 +212,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | Alpha Site : Cost, Naquadah, Trinium, Days | 120000, 4, 8, 10 |
 | Alpha Site : Garrison, Threat Reduction | 4, 2 |
 | Grenade_Incendiary : Damage, Device Power, Device Turns | 2, 2, 2 |
+| CampaignSettings, partie Exploration : Money Per Slab, Lab Days Per Slab | 15000, 2 |
 
 ## Si quelque chose ne va pas
 

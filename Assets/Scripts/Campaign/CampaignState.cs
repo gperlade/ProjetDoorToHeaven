@@ -255,6 +255,11 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Projet en cours au laboratoire et au centre d'entraînement (nom de fichier ; vide : aucun).</summary>
         public string activeResearch = string.Empty;
+        /// <summary>
+        /// Avance donnée par les dalles des Anciens déchiffrées (étape 125), en points de travail : le projet du laboratoire en prend ce qu'il lui
+        /// faut, le reste attend le suivant.
+        /// </summary>
+        public int studyPoints;
         public string activeTraining = string.Empty;
 
         /// <summary>Fabrications commandées à l'atelier (étape 47), dans l'ordre : la première avance.</summary>
@@ -456,6 +461,10 @@ namespace DoorToHeaven.Campaign
         /// <summary>Un villageois sauvé travaille maintenant à la base (étape 108).</summary>
         public bool specialistJoined;
         public int villagersTotal;
+
+        /// <summary>Exploration (étape 125) : dalles déchiffrées et rapportées, prime comprise dans rewardMoney, et jours d'avance au laboratoire.</summary>
+        public int slabsRead;
+        public int studyDays;
 
         /// <summary>
         /// Étape 63 : soldats laissés à terre et emmenés par l'ennemi ; puis, au retour d'une mission partie en libérer un : ce soldat, vrai

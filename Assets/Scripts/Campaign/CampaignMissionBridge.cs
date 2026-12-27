@@ -543,6 +543,10 @@ namespace DoorToHeaven.Campaign
                 report.villagersTotal = evacuation.RealTotal; // étape 105
                 report.villagersSaved = evacuation.GetFinalSaved(report.victory && mission.IsZoneSecured);
             }
+            if (FindAnyObjectByType<StudyObjective>() is StudyObjective study)
+            {
+                report.slabsRead = study.GetFinalRead(report.victory && mission.IsZoneSecured); // étape 125
+            }
             CollectCaches(report);
             CollectModule(report);
             CollectCapturedEnemies(report);

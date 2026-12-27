@@ -109,6 +109,7 @@ namespace DoorToHeaven.UI
             CacheController.Taken += OnCacheTaken;
             CaptureInteraction.Captured += OnEnemyCaptured;
             EvacuationObjective.VillagerLeft += OnVillagerLeft;
+            StudyObjective.Studied += OnSlabStudied;
             EvacuationObjective.InfiltratorSensed += OnInfiltratorSensed;
             EnemyTurnController.Regenerated += OnRegenerated;
             CannonInteraction.HackAttempted += OnHackAttempted;
@@ -151,6 +152,7 @@ namespace DoorToHeaven.UI
             CacheController.Taken -= OnCacheTaken;
             CaptureInteraction.Captured -= OnEnemyCaptured;
             EvacuationObjective.VillagerLeft -= OnVillagerLeft;
+            StudyObjective.Studied -= OnSlabStudied;
             EvacuationObjective.InfiltratorSensed -= OnInfiltratorSensed;
             EnemyTurnController.Regenerated -= OnRegenerated;
             CannonInteraction.HackAttempted -= OnHackAttempted;
@@ -254,6 +256,8 @@ namespace DoorToHeaven.UI
         }
 
         /// <summary>Étape 124 : « FEU −2 » au-dessus de celui qui est resté dans les flammes.</summary>
+        private void OnSlabStudied(Unit unit, int slab, bool read) => Show(read ? "DALLE DÉCHIFFRÉE" : "À MOITIÉ LUE", unit.transform.position, skillColor); // étape 125
+
         private void OnBurned(Unit unit, int lost)
         {
             if (UnitVisibility.IsVisibleToPlayer(unit))

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DoorToHeaven.BaseManagement;
+using DoorToHeaven.Objectives;
 using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
 using UnityEngine;
@@ -882,8 +883,14 @@ namespace DoorToHeaven.Campaign
 
         private FundingRules fundingRules;
 
+        [Header("Exploration (étape 125) : ce que rapportent les dalles des Anciens")]
+        [SerializeField] private StudySettings study = new StudySettings();
+
         /// <summary>Récompenses d'objectif (étape 40d).</summary>
-        public MissionRewardRules RewardRules => new MissionRewardRules(recoveryReward, sabotageReward, sabotageConfidence, captureReward, captureConfidence, garrisonReward);
+        public MissionRewardRules RewardRules => new MissionRewardRules(recoveryReward, sabotageReward, sabotageConfidence, captureReward, captureConfidence, garrisonReward)
+        {
+            Study = study ?? new StudySettings()
+        };
 
         /// <summary>Règles du budget (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
         public FundingRules FundingRules

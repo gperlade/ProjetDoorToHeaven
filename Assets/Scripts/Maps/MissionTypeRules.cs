@@ -24,7 +24,9 @@ namespace DoorToHeaven.Maps
         /// <summary>Deux soldats surpris au retour d'une expédition doivent atteindre la porte (étape 122).</summary>
         [UnityEngine.InspectorName("Embuscade")] Ambush = 8,
         /// <summary>La base est tombée : une équipe revient par la porte pour la reprendre (étape 123).</summary>
-        [UnityEngine.InspectorName("Reconquête de la base")] Recapture = 9
+        [UnityEngine.InspectorName("Reconquête de la base")] Recapture = 9,
+        /// <summary>Déchiffrer des dalles gravées par les Anciens, dispersées sur la carte, puis rentrer (étape 125).</summary>
+        [UnityEngine.InspectorName("Exploration")] Study = 10
     }
 
     /// <summary>
@@ -46,7 +48,7 @@ namespace DoorToHeaven.Maps
         /// La défense de la base et l'embuscade non plus : c'est l'ennemi qui vient.
         /// </summary>
         public static readonly MissionType[] All =
-            { MissionType.Elimination, MissionType.Recovery, MissionType.Rescue, MissionType.Sabotage, MissionType.Capture };
+            { MissionType.Elimination, MissionType.Recovery, MissionType.Rescue, MissionType.Sabotage, MissionType.Capture, MissionType.Study };
 
         /// <summary>Mission proposée par un appel à l'aide : le village d'un monde allié est attaqué (étapes 49 et 105).</summary>
         public static bool IsVillageCall(MissionType type) => type == MissionType.Defense || type == MissionType.Evacuation;
@@ -75,6 +77,7 @@ namespace DoorToHeaven.Maps
                 case MissionType.Evacuation: return "Évacuation";
                 case MissionType.Ambush: return "Embuscade";
                 case MissionType.Recapture: return "Reconquête de la base";
+                case MissionType.Study: return "Exploration";
                 default: return "Élimination";
             }
         }
@@ -100,6 +103,8 @@ namespace DoorToHeaven.Maps
                     return "Rejoindre la porte des étoiles et rentrer à la base avant d'être submergés.";
                 case MissionType.Recapture:
                     return "Reprendre la base : éliminer tous les ennemis qui l'occupent.";
+                case MissionType.Study:
+                    return $"Déchiffrer au moins {Objectives.StudyRules.Needed} des {Objectives.StudyRules.SlabCount} dalles des Anciens et rentrer par la porte. Un Archéologue va deux fois plus vite.";
                 case MissionType.Capture:
                     return "Capturer un chef ennemi avant son départ (assommé ou à bout de forces), ou à défaut l'éliminer.";
                 default:
@@ -117,6 +122,7 @@ namespace DoorToHeaven.Maps
                 case MissionType.Sabotage: return MapLayout.DeviceSymbol;
                 case MissionType.Defense: return MapLayout.DeviceSymbol;
                 case MissionType.BaseDefense: return MapLayout.DeviceSymbol;
+                case MissionType.Study: return MapLayout.SlabSymbol;
                 default: return MapLayout.EmptySymbol;
             }
         }
@@ -152,6 +158,7 @@ namespace DoorToHeaven.Maps
             switch (type)
             {
                 case MissionType.Recovery:
+                case MissionType.Study:
                     return site == SiteKind.RuinedTemple || site == SiteKind.Temple ? 4 : 1;
                 case MissionType.Rescue:
                     return site == SiteKind.JaffaCamp ? 4 : site == SiteKind.Village || site == SiteKind.Temple ? 2 : 1;

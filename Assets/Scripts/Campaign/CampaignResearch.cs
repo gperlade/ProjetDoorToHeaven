@@ -177,7 +177,24 @@ namespace DoorToHeaven.Campaign
             ResearchProgress progress = FindProgress(state, project.Id);
             int done = progress != null ? progress.points : CampaignInsights.IsInspired(state, project) ? GetRequiredPoints(project) / 2 : 0;
             int left = Math.Max(0, GetRequiredPoints(project) - done);
-            return (left + rate - 1) / rate;
+            int gift = project.Branch == ResearchBranch.Laboratory ? Math.Min(left, Math.Max(0, state.studyPoints)) : 0; // étape 125
+            return Math.Max(left > 0 ? 1 : 0, (left - gift + rate - 1) / rate);
+        }
+
+        /// <summary>Heures gagnées sur ce projet du laboratoire par les dalles déjà déchiffrées (étape 125) ; 0 sans avance.</summary>
+        public static int GetAdvanceHours(CampaignState state, ResearchData project, TechnologyRules rules)
+        {
+            int rate = project.Branch == ResearchBranch.Laboratory && state.studyPoints > 0 ? GetRate(state, project.Branch, rules) : 0;
+            int done = FindProgress(state, project.Id)?.points ?? 0;
+            return rate <= 0 || IsCompleted(state, project) ? 0 : Math.Min(state.studyPoints, Math.Max(0, GetRequiredPoints(project) - done)) / rate;
+        }
+
+        /// <summary>Étape 125 : ce que les dalles des Anciens ont appris au laboratoire, à hauteur de ce qui manque au projet en cours.</summary>
+        private static int TakeStudyPoints(CampaignState state, int missing)
+        {
+            int taken = Math.Min(Math.Max(0, missing), Math.Max(0, state.studyPoints));
+            state.studyPoints -= taken;
+            return taken;
         }
 
         // ------------------------------------------------------------------
@@ -315,7 +332,12 @@ namespace DoorToHeaven.Campaign
             {
                 return;
             }
-            progress.points += GetRate(state, branch, rules) * hours;
+            int work = GetRate(state, branch, rules) * hours;
+            progress.points += work;
+            if (branch == ResearchBranch.Laboratory && work > 0)
+            {
+                progress.points += TakeStudyPoints(state, GetRequiredPoints(project) - progress.points);
+            }
             if (progress.points < GetRequiredPoints(project))
             {
                 return;

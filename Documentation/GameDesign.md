@@ -2665,3 +2665,18 @@ L'équivalent des grenades incendiaires de XCOM 2, avec un usage tactique de plu
 - **Les machines ne brûlent pas** : Réplicateurs, canons de défense, M.A.L.P.
 - Le lancer donne l'alerte, comme une grenade. Les villageois pris dans l'explosion sont perdus.
 - Réglages : `Assets/Data/Items/Grenade_Incendiary` (Damage : impact, Device Power : dégâts par tour, Device Turns : durée).
+
+## Exploration : les dalles des Anciens (étape 125, mis en place le 2026-12-27 ; à valider)
+
+Un nouveau type de mission, où l'on ne vient pas se battre mais **lire**. Il donne enfin à l'Archéologue un rôle que personne d'autre ne tient.
+
+- **Objectif** : trois dalles gravées par les Anciens sont sur la carte, une dans le site ennemi, deux isolées dans la nature. Il faut en déchiffrer **deux** et rentrer par la porte. La troisième est facultative.
+- **Déchiffrer** : se placer sur la dalle ou à côté, touche 0. L'**Archéologue** en lit une en **une action**, un autre soldat en **deux** (deux soldats peuvent se relayer).
+- **Pas de limite de tours**, mais des renforts à partir du niveau de menace 2, comme dans les autres missions à objectif. L'escouade commence sans être vue : tout peut se faire en silence.
+- **Pas de caches ennemies** dans ces missions : les dalles éloignent déjà l'équipe de son chemin.
+- **Récompense, par dalle** : 15 000 $ et **2 jours de travail offerts au laboratoire**. Cette avance va au projet en cours. Ce qui dépasse, ou tout si le laboratoire ne fait rien, attend le projet suivant.
+- Une zone sécurisée donne les trois dalles : l'équipe a le temps de tout lire. Après un repli, les dalles déjà lues sont quand même payées, sauf si personne n'est rentré.
+- Une exploration réussie compte pour l'alliance avec les Asgards, comme une récupération.
+- **Répartition des missions** proposées par la porte : 2 éliminations sur 10 (3 avant), 2 récupérations, 2 sauvetages, 2 sabotages, 1 capture, 1 exploration. Jamais d'exploration à bord d'un vaisseau ni chez les Réplicateurs.
+- Réglages : `CampaignSettings`, partie « Exploration » (Money Per Slab, Lab Days Per Slab). La classe qui lit vite : case « Can Decipher » de `Class_Archeologue`.
+- Image provisoire : une pierre plate et des lignes lumineuses, bleues puis vertes.

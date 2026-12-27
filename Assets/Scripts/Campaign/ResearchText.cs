@@ -191,6 +191,11 @@ namespace DoorToHeaven.Campaign
                 string helpers = project.Branch == ResearchBranch.Laboratory ? "Scientifiques" : "Jaffas";
                 builder.Append($" ({helpers} disponibles : +{help} % de vitesse)");
             }
+            int advance = CampaignResearch.GetAdvanceHours(state, project, rules); // étape 125
+            if (advance > 0)
+            {
+                builder.Append($"\n{BaseConstruction.FormatDuration(advance)} de moins grâce aux dalles des Anciens.");
+            }
 
             string conditions = paid ? string.Empty : FormatConditions(state, project, rules);
             if (conditions.Length > 0)

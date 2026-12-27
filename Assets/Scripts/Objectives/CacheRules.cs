@@ -33,10 +33,12 @@ namespace DoorToHeaven.Objectives
         public const int MinTurns = 6;
         public const int MaxTurns = 12;
 
-        /// <summary>Aucune cache quand l'escouade défend un lieu : elle ne doit pas en sortir.</summary>
+        /// <summary>
+        /// Aucune cache quand l'escouade défend un lieu : elle ne doit pas en sortir. Ni en exploration (étape 125) : les dalles l'éloignent déjà.
+        /// </summary>
         public static bool HasCaches(CacheSettings settings, MissionType type)
         {
-            return settings != null && settings.enabled && !MissionTypeRules.IsEnemyAttack(type);
+            return settings != null && settings.enabled && !MissionTypeRules.IsEnemyAttack(type) && type != MissionType.Study;
         }
 
         /// <summary>Dernier tour pour prendre une cache.</summary>

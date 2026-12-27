@@ -245,6 +245,9 @@ namespace DoorToHeaven.Campaign
         public List<int> infiltrators = new List<int>();
         public List<int> suspects = new List<int>();
 
+        /// <summary>Travail fait sur chaque dalle des Anciens (étape 125), dans l'ordre de la carte.</summary>
+        public List<int> slabs = new List<int>();
+
         /// <summary>Générateur à défendre.</summary>
         public int health;
         public int repairsLeft;

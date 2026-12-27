@@ -73,7 +73,11 @@ namespace DoorToHeaven.Units
         [Tooltip("Sait pirater la technologie goa'uld (canon de défense, étape 94) : le Scientifique.")]
         [SerializeField] private bool canHack;
 
+        [Tooltip("Lit la langue des Anciens deux fois plus vite que les autres (exploration, étape 125) : l'Archéologue.")]
+        [SerializeField] private bool canDecipher;
+
         public bool CanHack => canHack;
+        public bool CanDecipher => canDecipher;
         public string DisplayName => displayName;
         public int MaxHealth => maxHealth;
         public WeaponData Weapon => weapon;

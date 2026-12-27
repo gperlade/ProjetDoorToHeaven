@@ -412,6 +412,7 @@ namespace DoorToHeaven.Campaign
                     case MissionType.Rescue: gains[(int)AllyFaction.FreeJaffa] += rules.rescue; break;
                     case MissionType.Defense:
                     case MissionType.Evacuation: gains[(int)AllyFaction.FreeJaffa] += rules.villageSaved; break;
+                    case MissionType.Study: // étape 125 : ce que disent les Anciens intéresse aussi les Asgards
                     case MissionType.Recovery: gains[(int)AllyFaction.Asgard] += rules.recovery; break;
                     case MissionType.BaseDefense: gains[(int)AllyFaction.Asgard] += rules.baseDefended; break;
                 }

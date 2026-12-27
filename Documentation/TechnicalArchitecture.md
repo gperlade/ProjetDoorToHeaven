@@ -1608,6 +1608,16 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **Conteneurs** : `GrenadeThrower.SetOnFire` fait sauter ceux de la zone. `PreviewChain(…, explosivesOnly)` les annonce pendant la visée.
 - **IA** : `EnemyTurnController.Fire` sort du feu avant toute autre action. `AddCellOptions` écarte les cases en feu.
 
+### Étape 125 : la mission d'exploration
+
+- **`MissionType.Study`** (n° 10) et **`StudyRules`** (logique pure) : nombre de dalles, travail par action, textes. `StudySettings` contient les deux réglages de récompense.
+- **Carte** : la première dalle est l'objet de l'objectif (`MapLayout.SlabSymbol`, `'I'`). Les deux autres utilisent `CacheSpots` (`MapGenerator.PlaceSlabs`). Quand la place manque, la distance puis l'écart demandés diminuent : il y a toujours trois dalles. `CacheRules.HasCaches` est faux pour ce type.
+- **`StudyObjective`** : une seule interaction pour les trois dalles. `CanInteract` cherche celle qui est à portée du soldat et change le texte du bouton. `Cell` désigne la prochaine dalle à lire. L'état est sauvegardé dans `ObjectiveSnapshot.slabs`.
+- **`StoneSlab`** : modèle provisoire sans collision. La case reste donc accessible.
+- **Affichage** : `SlabLabels` (un repère par dalle, gardé au bord de l'écran), créé par `ObjectiveHud`.
+- **Classe** : `SoldierClassData.CanDecipher`, sur le modèle de `CanHack`.
+- **Campagne** : `MissionReport.slabsRead` → `MissionRewards.ApplyStudy` → `CampaignState.studyPoints`. `CampaignResearch.ProgressBranch` y prend ce qui manque au projet en cours. `GetRemainingHours` en tient compte tout de suite.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

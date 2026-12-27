@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Maps;
+using DoorToHeaven.Objectives;
 
 namespace DoorToHeaven.Campaign
 {
@@ -31,6 +32,8 @@ namespace DoorToHeaven.Campaign
         public int CaptureConfidence { get; }
         /// <summary>Prime en plus pour une victoire contre une garnison renforcée (étape 93).</summary>
         public long GarrisonMoney { get; }
+        /// <summary>Ce que rapporte chaque dalle des Anciens déchiffrée (étape 125).</summary>
+        public StudySettings Study { get; set; } = new StudySettings();
     }
 
     /// <summary>Prisonnier sauvé (étape 40d) : il rejoint la base.</summary>
@@ -51,17 +54,26 @@ namespace DoorToHeaven.Campaign
     /// <summary>
     /// Récompenses d'une mission réussie selon son type (étape 40d, logique pure testée) :
     /// récupération — une nouvelle adresse de la porte et une prime ; sauvetage — le prisonnier devient un soldat de la base ;
-    /// sabotage — une prime et plus de confiance ; capture (étape 81) — une prime, plus forte si le chef est vivant. L'élimination garde les armes récupérées sur les ennemis (étape 38).
+    /// sabotage — une prime et plus de confiance ; capture (étape 81) — une prime, plus forte si le chef est vivant ; exploration (étape 125) — une
+    /// prime et du travail offert au laboratoire par dalle. L'élimination garde les armes récupérées sur les ennemis (étape 38).
     /// </summary>
     public static class MissionRewards
     {
         public static void Apply(CampaignState state, MissionReport report, MissionRewardRules rules, DiscoveryRules discovery, Random random = null)
         {
-            if (state == null || report == null || !report.victory)
+            if (state == null || report == null)
             {
                 return;
             }
             rules ??= MissionRewardRules.Default;
+            if (report.missionType == MissionType.Study)
+            {
+                ApplyStudy(state, report, rules.Study);
+            }
+            if (!report.victory)
+            {
+                return;
+            }
             switch (report.missionType)
             {
                 case MissionType.Recovery:
@@ -94,7 +106,23 @@ namespace DoorToHeaven.Campaign
                     break;
             }
             report.conditionMoney = report.condition == MissionCondition.Garrison ? rules.GarrisonMoney : 0;
-            state.budget += report.rewardMoney + report.conditionMoney;
+            state.budget += report.conditionMoney + (report.missionType == MissionType.Study ? 0 : report.rewardMoney);
+        }
+
+        /// <summary>
+        /// Exploration (étape 125) : chaque dalle déchiffrée est payée et fait avancer le laboratoire, même après un repli, tant que quelqu'un est
+        /// rentré pour raconter ce qu'il a lu.
+        /// </summary>
+        private static void ApplyStudy(CampaignState state, MissionReport report, StudySettings study)
+        {
+            if (study == null || report.slabsRead <= 0 || report.endReason == MissionEndReason.SquadLost)
+            {
+                return;
+            }
+            report.rewardMoney = (long)report.slabsRead * study.moneyPerSlab;
+            report.studyDays = report.slabsRead * study.labDaysPerSlab;
+            state.budget += report.rewardMoney;
+            state.studyPoints += report.studyDays * BaseManagement.BaseConstruction.HoursPerDay * CampaignResearch.PointsPerHour;
         }
 
         /// <summary>« Garnison renforcée vaincue : prime de 40 000 $ » (étape 93) ; vide sans prime.</summary>
@@ -107,6 +135,10 @@ namespace DoorToHeaven.Campaign
         /// <summary>Ligne du rapport : « Artefact rapporté : adresse G4K-731, prime de 40 000 $ ». Vide sans récompense d'objectif.</summary>
         public static string Format(MissionReport report)
         {
+            if (report != null && report.missionType == MissionType.Study && report.rewardMoney + report.studyDays > 0)
+            {
+                return StudyRules.FormatReport(report.slabsRead, report.rewardMoney, report.studyDays); // même après un repli
+            }
             if (report == null || !report.victory)
             {
                 return string.Empty;

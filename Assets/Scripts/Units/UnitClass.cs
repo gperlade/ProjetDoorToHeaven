@@ -39,6 +39,12 @@ namespace DoorToHeaven.Units
             return unit != null && unit.TryGetComponent(out UnitClass soldier) && soldier.classData != null && soldier.classData.CanHack;
         }
 
+        /// <summary>Vrai si ce soldat lit couramment la langue des Anciens (Archéologue, étape 125).</summary>
+        public static bool CanDecipher(Unit unit)
+        {
+            return unit != null && unit.TryGetComponent(out UnitClass soldier) && soldier.classData != null && soldier.classData.CanDecipher;
+        }
+
         /// <summary>Change la classe et l'applique tout de suite (outils d'éditeur, tests).</summary>
         public void Configure(SoldierClassData data)
         {

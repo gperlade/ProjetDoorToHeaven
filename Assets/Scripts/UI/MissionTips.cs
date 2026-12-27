@@ -88,7 +88,8 @@ namespace DoorToHeaven.UI
             Watch("mission.feat", () => IsPlaying && TacticalFeats.Active != null && TacticalFeats.Active.Done != TacticalFeat.None);
             Watch("mission.infiltrator", () => IsPlaying && Objective is EvacuationObjective village && (village.HasSuspect || village.HasUnmasked));
             Watch("mission.leader", () => IsPlaying && turns.TurnNumber > 1 && Objective is LeaderObjective leader && leader.IsTimed);
-            Watch("mission.objective", () => IsPlaying && turns.TurnNumber > 1 && Objective != null && !(Objective is DefenseObjective) && !(Objective is LeaderObjective) && !(Objective is EvacuationObjective) && !(Objective is AmbushObjective));
+            Watch("mission.objective", () => IsPlaying && turns.TurnNumber > 1 && Objective != null && !(Objective is DefenseObjective) && !(Objective is LeaderObjective) && !(Objective is EvacuationObjective) && !(Objective is AmbushObjective) && !(Objective is StudyObjective));
+            Watch("mission.study", () => IsPlaying && turns.TurnNumber > 1 && Objective is StudyObjective study && study.Read < study.Total);
             Watch("mission.condition", () => IsPlaying && MissionConditions.Current != MissionCondition.None);
             Watch("mission.veil", () => IsPlaying && HasVeil(selection.SelectedUnit));
             Watch("mission.breach", () => IsPlaying && turns.TurnNumber > 1 && HasBreachingCharge(selection.SelectedUnit));

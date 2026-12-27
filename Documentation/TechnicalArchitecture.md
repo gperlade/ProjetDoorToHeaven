@@ -1729,6 +1729,15 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Sauvegarde en mission : `AirSupportSnapshot`.
 - Tests : `EditMode/AirSupportTests`, `PlayMode/AirSupportPlayModeTests`.
 
+### Étape 141 : salles voisines
+
+- `Campaign/RoomNeighbors.cs` : qui est utile à qui, salles qui se touchent, textes ; logique pure testée.
+- `CampaignStaff.GetExtraPercent` ajoute les vitesses des spécialistes et du voisinage. La recherche, l'atelier, les soins et le calcul des adresses passent par elle ; les interrogatoires et `CampaignResearch.RefreshGenerators` font leur propre calcul.
+- Les valeurs sont dans `StaffRules` (`NeighborPercent`, `NeighborEnergy`), déjà connues de toutes ces règles.
+- `BaseManagement/PlacementBonusMarks.cs` : les « + » pendant la pose, calculés une fois par salle et par étage.
+- Rien n'est sauvegardé : tout se déduit du plan de la base.
+- Tests : `EditMode/RoomNeighborsTests`, `PlayMode/RoomNeighborsPlayModeTests`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

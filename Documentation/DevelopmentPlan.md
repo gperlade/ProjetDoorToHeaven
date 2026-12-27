@@ -218,6 +218,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 138 | Interception : des al'kesh à abattre avec des F-302, puis une épave à fouiller | Fait, à valider |
 | 139 | Sommation : demander à un ennemi blessé, isolé ou sans chef de se rendre | Fait, à valider |
 | 140 | Appui aérien : un F-302 mitraille une bande de terrain une fois par mission | Fait, à valider |
+| 141 | Salles voisines : une salle bien placée travaille un peu mieux | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -419,3 +420,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-27 | Étape 138 : interception d'un al'kesh par des F-302 (combat en cinq passes, manœuvres au choix), recherche et fabrication du F-302, épave à fouiller sur une nouvelle carte |
 | 2026-12-27 | Étape 139 : sommation. Un soldat peut demander à un ennemi en mauvaise posture de se rendre (touche 0). |
 | 2026-12-27 | Étape 140 : appui aérien. Un F-302 prêt au hangar peut mitrailler une bande de 12 × 3 cases, une fois par mission (touche B). |
+| 2026-12-27 | Étape 141 : salles voisines. Une salle à côté de celle qui lui est utile travaille 10 % plus vite ; deux générateurs voisins donnent plus d'énergie. |

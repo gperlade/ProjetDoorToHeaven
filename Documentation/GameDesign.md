@@ -2884,3 +2884,25 @@ Second usage des F-302 de l'étape 138 : les envoyer en mission, au risque de ne
 - **Pas d'appui** à bord d'un vaisseau, dans la base, sous une tempête de sable ou un blizzard, ni pendant une éruption solaire (la radio ne passe plus).
 
 Réglages : `Air Support Damage` (0 : pas d'appui) et `Air Support Rest Days`, partie « Espace aérien » de CampaignSettings.
+
+## Salles voisines (étape 141, mis en place le 2026-12-27 ; à valider)
+
+Comme dans XCOM, l'emplacement d'une salle compte : à côté de la salle qui lui est utile, elle travaille un peu mieux. « À côté » veut dire par un côté (pas un coin), au même étage. Une salle mal placée ne perd rien.
+
+| Salle | Voisine utile | Avantage |
+|---|---|---|
+| Laboratoire | Super-ordinateur | +10 % de vitesse |
+| Super-ordinateur | Générateur | +10 % de vitesse |
+| Atelier | Armurerie | +10 % de vitesse |
+| Entraînement | Caserne | +10 % de vitesse |
+| Infirmerie | Caserne | +10 % de soins au lit |
+| Poste de sécurité | Salle de commandement | +10 % de vitesse des interrogatoires |
+| Générateur | Générateur | +2 énergie pour chacun |
+
+- La voisine doit fonctionner : éteinte faute d'énergie, elle n'aide personne. Plusieurs voisines utiles ne s'ajoutent pas.
+- L'avantage s'ajoute à celui d'un spécialiste civil (étape 108).
+- Dans la base de départ, le super-ordinateur touche déjà le générateur : il a donc son avantage dès le premier jour, aussi dans les parties en cours.
+- **Pendant la pose d'une salle**, un « + » vert marque les bons emplacements déjà creusés de l'étage. Le texte sous la souris dit ce que la salle, ou sa voisine, y gagnerait.
+- La fiche d'une salle montre sa voisine utile, en vert si elle est là.
+
+Réglages : `Neighbor Percent` et `Neighbor Energy` (0 : aucun avantage), partie « Salles voisines » de CampaignSettings.

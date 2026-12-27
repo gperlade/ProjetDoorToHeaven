@@ -148,9 +148,10 @@ namespace DoorToHeaven.UI
             }
             if (hintLabel != null)
             {
-                hintLabel.text = placing
-                    ? "Clic gauche : construire — Clic droit ou Échap : annuler"
-                    : "Survolez la roche pour creuser";
+                string advice = placing && construction.PlacedRoom != null && settings != null
+                    ? RoomNeighbors.FormatAdvice(construction.PlacedRoom.Type, settings.StaffRules) : string.Empty; // étape 141
+                hintLabel.text = (advice.Length > 0 ? $"<color=#8FE08F>{advice}</color>\n" : string.Empty)
+                    + (placing ? "Clic gauche : construire — Clic droit ou Échap : annuler" : "Survolez la roche pour creuser");
             }
         }
     }

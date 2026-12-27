@@ -203,8 +203,7 @@ namespace DoorToHeaven.BaseManagement
 
             var builder = new StringBuilder();
             builder.Append(data.Description);
-            builder.Append($"\n\nTaille : {data.Size.x} × {data.Size.y}");
-            builder.Append($"\nÉtage : {room.floor + 1}");
+            builder.Append($"\n\nTaille : {data.Size.x} × {data.Size.y} — Étage : {room.floor + 1}");
             if (data.Capacity > 0)
             {
                 builder.Append($"\nCapacité : {data.Capacity} {data.CapacityLabel}");

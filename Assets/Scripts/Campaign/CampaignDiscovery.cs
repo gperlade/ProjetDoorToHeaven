@@ -174,7 +174,7 @@ namespace DoorToHeaven.Campaign
             }
             state.discoveredAddresses ??= new List<DiscoveredAddress>();
             state.discoveryPoints += computers * hours
-                + GetSpecialists(state, rules) * CampaignStaff.GetExtraHours(CampaignStaff.GetHour(state), hours, rules.Staff?.SpeedPercent ?? 0); // étape 108
+                + CampaignStaff.GetExtraHours(CampaignStaff.GetHour(state), hours, GetExtraPercent(state, rules)); // étapes 108 et 141
             int hoursPerAddress = GetHoursPerAddress(state, rules);
             while (state.discoveryPoints >= hoursPerAddress)
             {
@@ -212,14 +212,14 @@ namespace DoorToHeaven.Campaign
                 return -1;
             }
             int left = Math.Max(0, GetHoursPerAddress(state, rules) - state.discoveryPoints);
-            int speed = computers * 100 + GetSpecialists(state, rules) * (rules.Staff?.SpeedPercent ?? 0);
+            int speed = computers * 100 + GetExtraPercent(state, rules);
             return Math.Max(1, (left * 100 + speed - 1) / speed);
         }
 
-        /// <summary>Super-ordinateurs actifs avec un spécialiste (étape 108).</summary>
-        private static int GetSpecialists(CampaignState state, DiscoveryRules rules)
+        /// <summary>Vitesse en plus des super-ordinateurs actifs, en % d'un super-ordinateur : spécialistes (étape 108), générateur voisin (étape 141).</summary>
+        private static int GetExtraPercent(CampaignState state, DiscoveryRules rules)
         {
-            return rules.Staff == null ? 0 : CampaignStaff.CountActive(state, RoomType.Supercomputer, rules.FindRoom);
+            return CampaignStaff.GetExtraPercent(state, RoomType.Supercomputer, rules.Staff, rules.FindRoom);
         }
 
         /// <summary>
@@ -388,7 +388,7 @@ namespace DoorToHeaven.Campaign
             int help = GetHelpPercent(state, rules);
             if (active > 0 && help > 0)
             {
-                builder.Append($"\nScientifiques et archéologues : +{help} % de vitesse"); // étape 75
+                builder.Append($"\nAide des scientifiques : +{help} %"); // étape 75
             }
             int found = state.discoveredAddresses != null ? state.discoveredAddresses.Count : 0;
             builder.Append($"\nAdresses découvertes : {found}");

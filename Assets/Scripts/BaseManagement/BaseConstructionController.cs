@@ -59,6 +59,7 @@ namespace DoorToHeaven.BaseManagement
         private Transform pickaxe;
         private Renderer[] pickaxeRenderers;
         private BaseLabel hint;
+        private readonly PlacementBonusMarks bonusMarks = new PlacementBonusMarks(); // étape 141
         private Action pendingAction;
 
         public PlacementMode Mode { get; private set; }
@@ -237,9 +238,11 @@ namespace DoorToHeaven.BaseManagement
                 || !TryGetHoveredSlot(state.facility, pointerPositionAction.ReadValue<Vector2>(), out Vector2Int slot))
             {
                 HidePreview();
+                ShowBonusMarks(state, null);
                 return;
             }
 
+            ShowBonusMarks(state, slot);
             bool clicked = selectAction != null && selectAction.WasPressedThisFrame();
             switch (Mode)
             {
@@ -318,7 +321,8 @@ namespace DoorToHeaven.BaseManagement
             int floor = floors != null ? floors.CurrentFloor : 0;
             ConstructionCheck check = CampaignConstruction.CheckRoom(state, PlacedRoom, settings.FindRoom, floor, slot.x, slot.y);
             ShowPlacement(slot, PlacedRoom.Size, check, PlacedRoom.DisplayName.ToUpperInvariant(), PlacedRoom.BuildCost,
-                PlacedRoom.BuildDays * BaseConstruction.HoursPerDay);
+                PlacedRoom.BuildDays * BaseConstruction.HoursPerDay,
+                RoomNeighbors.FormatPlacement(state.facility, PlacedRoom.Type, floor, slot.x, slot.y, settings.StaffRules, settings.FindRoom)); // étape 141
             if (clicked && check == ConstructionCheck.Ok)
             {
                 RoomData room = PlacedRoom;
@@ -326,6 +330,18 @@ namespace DoorToHeaven.BaseManagement
                 Apply(CampaignConstruction.TryRoom(state, room, settings.FindRoom, floor, slot.x, slot.y));
             }
         }
+
+        /// <summary>Pendant la pose d'une salle : un « + » sur les emplacements où elle serait bien entourée (étape 141).</summary>
+        private void ShowBonusMarks(CampaignState state, Vector2Int? hovered)
+        {
+            if (Mode == PlacementMode.Room && PlacedRoom != null)
+            {
+                bonusMarks.Show(baseView, transform, state.facility, PlacedRoom, floors != null ? floors.CurrentFloor : 0, hovered, settings);
+            }
+        }
+
+        /// <summary>Emplacements marqués d'un « + » (étape 141).</summary>
+        internal System.Collections.Generic.IReadOnlyList<Vector2Int> BonusSlots => bonusMarks.Slots;
 
         /// <summary>Salle affichée d'une salle sauvegardée (null : pas construite).</summary>
         public BaseRoomView FindRoom(BaseRoomRecord room) => baseView.FindRoom(room);
@@ -383,6 +399,7 @@ namespace DoorToHeaven.BaseManagement
                 }
             }
             HidePreview();
+            bonusMarks.Hide();
             ModeChanged?.Invoke(Mode);
         }
 
@@ -424,7 +441,7 @@ namespace DoorToHeaven.BaseManagement
         // Affichage : cadre, pioche, texte d'aide
         // ------------------------------------------------------------------
 
-        private void ShowPlacement(Vector2Int slot, Vector2Int size, ConstructionCheck check, string title, long cost, int hours)
+        private void ShowPlacement(Vector2Int slot, Vector2Int size, ConstructionCheck check, string title, long cost, int hours, string bonus = "")
         {
             bool ok = check == ConstructionCheck.Ok;
             SetPickaxeVisible(false);
@@ -432,7 +449,7 @@ namespace DoorToHeaven.BaseManagement
             string details = ok
                 ? $"{CampaignRules.FormatBudget(cost)} · {BaseConstruction.FormatDuration(hours)}"
                 : BaseConstruction.FormatCheck(check);
-            ShowHint(slot, size, FloorTop + 2.6f, title + "\n" + details, ok ? validTextColor : invalidTextColor);
+            ShowHint(slot, size, FloorTop + 2.6f, title + "\n" + details + (bonus.Length > 0 && (ok || check == ConstructionCheck.NotEnoughMoney || check == ConstructionCheck.NotEnoughEnergy) ? "\n" + bonus : string.Empty), ok ? validTextColor : invalidTextColor);
         }
 
         private void ShowFrame(Vector2Int slot, Vector2Int size, bool ok)

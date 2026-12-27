@@ -68,6 +68,7 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **138** Interception | « Al'kesh, et deux F-302 prêts » (Soldats) | choisir INTERCEPTER ; abattu, son épave est proposée par la porte |
 | **139** Sommation | (aucun) | blesser un Jaffa à la moitié de sa vie, s'approcher à 8 cases, en vue, puis touche 0 |
 | **140** Appui d'un F-302 | « Al'kesh, et deux F-302 prêts » (Soldats) | LAISSER PASSER, partir en mission, puis B avec un ennemi en vue |
+| **141** Salles voisines | +500 000 $, puis « Finir ce qui est en cours » après avoir creusé (Ressources) | étage 2 : creuser à droite du super-ordinateur, puis poser un laboratoire |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -183,6 +184,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **116** Fiches des ennemis | gagner une mission en sécurisant la zone, puis bouton JOURNAL (n) du bandeau | — | onglet ENNEMIS : une fiche avec CONSEIL par type vaincu, « inconnus » pour les autres ; onglet BILAN |
 | **123** Site Alpha | fenêtre EXPÉDITIONS (à partir du 8e jour), ligne « Site Alpha », FONDER LE SITE ; puis fenêtre ESSAIS, « Finir ce qui est en cours » | — | 120 000 $ et des matériaux en moins, « Site Alpha : prêt dans 10 j » dans CHANTIERS, puis la nouvelle LE SITE ALPHA EST PRÊT |
 | **138** Interception d'un al'kesh | base, ESSAIS, « Al'kesh, et deux F-302 prêts » (Soldats) ; fermer ESSAIS, puis INTERCEPTER ; ou CampaignSettings : First Scout Days | 1 et 2 | une fenêtre de combat : quatre manœuvres avec leurs chances, puis le résultat ; si l'al'kesh est abattu, COMPOSER LA PORTE propose ÉPAVE D'AL'KESH |
+| **141** Salles voisines | base, étage 2 : creuser l'emplacement à droite du super-ordinateur, puis CONSTRUIRE, Laboratoire (il faut un second générateur) ; CampaignSettings : Neighbor Percent | 10 | un « + » vert sur cet emplacement ; sous la souris « +10 % de vitesse à côté d'un super-ordinateur » ; la fiche du super-ordinateur indique en vert « Salle voisine : générateur (+10 %) » |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 
@@ -247,6 +249,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | Sniper Chance | 35 |
 | First Scout Days ; Scout Days | 44 et 54 ; 26 et 40 |
 | Air Support Damage ; Air Support Rest Days | 4 ; 6 |
+| Neighbor Percent ; Neighbor Energy | 10 ; 2 |
 
 ## Si quelque chose ne va pas
 

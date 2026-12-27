@@ -28,6 +28,10 @@ namespace DoorToHeaven.Campaign
         public int SpeedPercent = 25;
         /// <summary>Énergie en plus d'un générateur.</summary>
         public int GeneratorEnergy = 3;
+        /// <summary>Salles voisines (étape 141, RoomNeighbors) : travail en plus d'une salle bien placée, en %.</summary>
+        public int NeighborPercent = 10;
+        /// <summary>Énergie en plus d'un générateur à côté d'un autre (étape 141).</summary>
+        public int NeighborEnergy = 2;
         /// <summary>Confiance du gouvernement, au bilan du mois, à partir de laquelle il envoie un spécialiste.</summary>
         public int ReportConfidence = 70;
         /// <summary>Villageois sauvés d'une évacuation à partir desquels l'un d'eux nous rejoint.</summary>
@@ -127,6 +131,14 @@ namespace DoorToHeaven.Campaign
                 count += room != null && room.type == type && room.specialist && !DisabledBuffer.Contains(room) ? 1 : 0;
             }
             return count;
+        }
+
+        /// <summary>
+        /// Vitesses en plus des salles actives de ce type, ajoutées, en % d'une salle : spécialiste (étape 108) et bon voisinage (étape 141).
+        /// </summary>
+        public static int GetExtraPercent(CampaignState state, RoomType type, StaffRules rules, Func<RoomType, RoomData> findRoom)
+        {
+            return rules == null ? 0 : CountActive(state, type, findRoom) * rules.SpeedPercent + RoomNeighbors.CountActive(state, type, findRoom) * rules.NeighborPercent;
         }
 
         /// <summary>

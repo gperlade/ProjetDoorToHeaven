@@ -243,6 +243,10 @@ namespace DoorToHeaven.UI
             Base("base.staff", "SPÉCIALISTES CIVILS",
                 "Un spécialiste civil fait travailler plus vite la salle où il est affecté : laboratoire, atelier, infirmerie, super-ordinateur… Cliquez sur une "
                 + "salle, puis sur AFFECTER UN SPÉCIALISTE.\n\nIl y en a peu : une grande confiance du gouvernement, un village évacué ou de l'argent en font venir d'autres."),
+            Base("base.neighbors", "LES SALLES VOISINES",
+                "Une salle travaille mieux à côté de celle qui lui est utile : laboratoire et super-ordinateur, atelier et armurerie, infirmerie ou "
+                + "entraînement et caserne, deux générateurs…\n\nPendant la pose, un + vert montre les bons emplacements de l'étage. Une salle mal placée "
+                + "ne perd rien."),
             Base("base.agenda", "LA LISTE À FAIRE",
                 "À droite, la base rappelle ce qui attend votre décision : promotion, laboratoire à l'arrêt, recrue à engager…\n\n"
                 + "Un clic ouvre la bonne fenêtre. En rouge : une adresse qui disparaît dans moins de trois jours."),

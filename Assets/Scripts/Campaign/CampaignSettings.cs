@@ -1041,13 +1041,20 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Villageois sauvés pendant une évacuation à partir desquels l'un d'eux devient spécialiste.")]
         [SerializeField, Range(1, 20)] private int staffSavedVillagers = 8;
 
+        [Header("Salles voisines (étape 141)")]
+        [Tooltip("Travail en plus d'une salle qui touche la salle qui lui est utile (laboratoire et super-ordinateur, atelier et armurerie…), en %. 0 : aucun.")]
+        [SerializeField, Range(0, 100)] private int neighborPercent = 10;
+        [Tooltip("Énergie en plus de chaque générateur qui en touche un autre. 0 : aucune.")]
+        [SerializeField, Range(0, 20)] private int neighborEnergy = 2;
+
         private StaffRules staffRules;
 
         /// <summary>Règles des spécialistes civils, partagées par la recherche, l'atelier, les soins et les adresses.</summary>
         public StaffRules StaffRules => staffRules ??= new StaffRules
         {
             MaxCount = staffMaxCount, HireCost = staffHireCost, SpeedPercent = staffSpeedPercent, GeneratorEnergy = staffGeneratorEnergy,
-            ReportConfidence = staffReportConfidence, SavedVillagers = staffSavedVillagers
+            ReportConfidence = staffReportConfidence, SavedVillagers = staffSavedVillagers,
+            NeighborPercent = neighborPercent, NeighborEnergy = neighborEnergy // étape 141
         };
 
         public ResearchData[] ResearchProjects => researchProjects;

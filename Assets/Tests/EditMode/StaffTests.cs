@@ -82,6 +82,7 @@ namespace DoorToHeaven.Tests
         [Test]
         public void Addresses_AreFoundFaster()
         {
+            Find(RoomType.Supercomputer).x = 0; // loin du générateur de départ (étape 141) : seul le spécialiste compte ici
             int before = CampaignDiscovery.GetRemainingHours(state, settings.DiscoveryRules);
             Assert.IsTrue(CampaignStaff.Assign(state, Find(RoomType.Supercomputer), technology));
             int after = CampaignDiscovery.GetRemainingHours(state, settings.DiscoveryRules);

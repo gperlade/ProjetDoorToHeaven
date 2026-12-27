@@ -221,10 +221,12 @@ namespace DoorToHeaven.Campaign
             }
         }
 
-        /// <summary>Vitesse en plus si un spécialiste travaille dans un poste de sécurité actif (étape 108), en %.</summary>
+        /// <summary>Vitesse en plus, en %, si un poste de sécurité actif a un spécialiste (étape 108) ou touche la salle de commandement (étape 141).</summary>
         private static int GetSpeedBonus(CampaignState state, TechnologyRules technology)
         {
-            return technology?.Staff != null && CampaignStaff.CountActive(state, RoomType.SecurityPost, technology.FindRoom) > 0 ? technology.Staff.SpeedPercent : 0;
+            StaffRules staff = technology?.Staff;
+            return staff == null ? 0 : (CampaignStaff.CountActive(state, RoomType.SecurityPost, technology.FindRoom) > 0 ? staff.SpeedPercent : 0)
+                + (RoomNeighbors.CountActive(state, RoomType.SecurityPost, technology.FindRoom) > 0 ? staff.NeighborPercent : 0);
         }
 
         private static void Finish(CampaignState state, EnemyPrisoner prisoner, StoryRules story, InterrogationRules rules, Random random)

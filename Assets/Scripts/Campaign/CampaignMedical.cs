@@ -101,7 +101,7 @@ namespace DoorToHeaven.Campaign
             return false;
         }
 
-        /// <summary>Vitesse des soins au lit en plus, en % : part des infirmeries actives où travaille un spécialiste (étape 108).</summary>
+        /// <summary>Vitesse des soins au lit en plus, en % : moyenne des infirmeries actives (spécialiste, étape 108 ; caserne voisine, étape 141).</summary>
         public static int GetBedSpeed(CampaignState state, MedicalRules rules)
         {
             if (state?.facility?.rooms == null || rules?.FindRoom == null || rules.Staff == null)
@@ -110,7 +110,7 @@ namespace DoorToHeaven.Campaign
             }
             BaseRules.GetDisabledRooms(state.facility.rooms, rules.FindRoom, SharedDisabledBuffer);
             int rooms = BaseRules.CountActiveRooms(state.facility.rooms, RoomType.Infirmary, SharedDisabledBuffer);
-            return rooms <= 0 ? 0 : CampaignStaff.CountActive(state, RoomType.Infirmary, rules.FindRoom) * rules.Staff.SpeedPercent / rooms;
+            return rooms <= 0 ? 0 : CampaignStaff.GetExtraPercent(state, RoomType.Infirmary, rules.Staff, rules.FindRoom) / rooms;
         }
 
         /// <summary>Durée raccourcie par une vitesse en plus, en % (arrondie au-dessus).</summary>

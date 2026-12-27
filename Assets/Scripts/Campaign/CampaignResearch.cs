@@ -148,10 +148,10 @@ namespace DoorToHeaven.Campaign
             return BaseRules.CountActiveRooms(state.facility.rooms, type, SharedDisabledBuffer);
         }
 
-        /// <summary>Points de travail en plus par heure, grâce aux spécialistes des salles actives de ce type (étape 108).</summary>
+        /// <summary>Points de travail en plus par heure des salles actives de ce type : spécialistes (étape 108) et salles voisines (étape 141).</summary>
         internal static int GetStaffRate(CampaignState state, RoomType type, TechnologyRules rules)
         {
-            return rules?.Staff == null ? 0 : CampaignStaff.CountActive(state, type, rules.FindRoom) * PointsPerHour * rules.Staff.SpeedPercent / 100;
+            return rules == null ? 0 : CampaignStaff.GetExtraPercent(state, type, rules.Staff, rules.FindRoom) * PointsPerHour / 100;
         }
 
         /// <summary>Points de travail par heure (0 : aucune salle active, le projet attend).</summary>
@@ -395,7 +395,7 @@ namespace DoorToHeaven.Campaign
             }
         }
 
-        /// <summary>Énergie en plus de chaque générateur : recherche (aussi pour ceux qui viennent d'être construits) et spécialiste (étape 108).</summary>
+        /// <summary>Énergie en plus de chaque générateur : recherche (aussi pour ceux qui viennent d'être construits), spécialiste (étape 108) et générateur voisin (étape 141).</summary>
         public static void RefreshGenerators(CampaignState state, TechnologyRules rules)
         {
             if (state?.facility?.rooms == null)
@@ -407,7 +407,8 @@ namespace DoorToHeaven.Campaign
             {
                 if (room != null && room.type == RoomType.Generator)
                 {
-                    room.extraEnergy = extra + (room.specialist && rules?.Staff != null ? rules.Staff.GeneratorEnergy : 0);
+                    room.extraEnergy = extra + (room.specialist && rules?.Staff != null ? rules.Staff.GeneratorEnergy : 0)
+                        + (rules?.Staff != null && RoomNeighbors.HasPartner(state.facility.rooms, room) ? rules.Staff.NeighborEnergy : 0);
                 }
             }
         }

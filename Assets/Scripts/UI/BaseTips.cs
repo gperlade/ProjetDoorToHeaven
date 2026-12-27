@@ -86,6 +86,7 @@ namespace DoorToHeaven.UI
             Watch("base.alliances", () => IsAllianceOpen);
             Watch("base.directive", () => IsDirectiveOpen);
             Watch("base.build", () => IsBuilding);
+            Watch("base.neighbors", () => construction != null && construction.Mode == BaseConstructionController.PlacementMode.Room); // étape 141
             // Sinon, l'état de la campagne.
             Watch("base.welcome", () => IsAtRest);
             Watch("base.debt", () => IsAtRest && State.budget < 0);

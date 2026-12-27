@@ -179,6 +179,12 @@ namespace DoorToHeaven.UI
             {
                 details += "\n" + specialist;
             }
+            string neighbor = settings == null ? string.Empty
+                : RoomNeighbors.FormatRoomStatus(CampaignSession.Current, room.Room, settings.StaffRules, settings.FindRoom); // étape 141
+            if (neighbor.Length > 0)
+            {
+                details += "\n" + neighbor;
+            }
             if (room.IsDisabled)
             {
                 details = "<color=#FF7F6E>DÉSACTIVÉE : énergie insuffisante.</color>\n" + details;

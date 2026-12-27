@@ -24,7 +24,7 @@ namespace DoorToHeaven.UI.Testing
         private const float RowStep = 52f;
         private const float RowHeight = 46f;
         private const float HeaderHeight = 124f;
-        private const int RowCount = 12;
+        private const int RowCount = 13;
         private const float FooterHeight = 104f;
         private static readonly Color TestColor = new Color(0.38f, 0.18f, 0.48f, 1f);
         private static readonly Color ToolColor = new Color(0.16f, 0.2f, 0.26f, 1f);

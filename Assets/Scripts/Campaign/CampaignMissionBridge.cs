@@ -244,6 +244,7 @@ namespace DoorToHeaven.Campaign
             var nodes = new List<SkillTreeNode>();
             CampaignProgression.CollectModifiers(record, rules, modifiers);
             CampaignTalents.CollectModifiers(record, modifiers); // étape 113
+            CampaignMedals.CollectModifiers(record, modifiers); // étape 144
             CampaignResearch.CollectSquadModifiers(CampaignSession.Current, settings.TechnologyRules, modifiers); // étape 46 : recherche et entraînement
             var gear = settings.ArmoryCatalog != null ? settings.ArmoryCatalog.FindItem(record.itemId) as GearData : null;
             if (gear != null)
@@ -346,7 +347,7 @@ namespace DoorToHeaven.Campaign
         /// Ennemis éliminés par chaque soldat : l'auteur du dernier coup reçu par chaque ennemi mort (Health.LastAttacker).
         /// Compté à la fin de la mission, une seule fois (les ennemis disparus sont inclus).
         /// </summary>
-        private Dictionary<Unit, int> CountKills()
+        private Dictionary<Unit, int> CountKills(HashSet<Unit> championWinners)
         {
             var kills = new Dictionary<Unit, int>();
             var swarm = new Dictionary<Unit, int>(); // étape 85 : deux petits Réplicateurs comptent pour un ennemi
@@ -367,6 +368,10 @@ namespace DoorToHeaven.Campaign
                     Dictionary<Unit, int> counts = UnitEnemyType.IsSwarm(unit) ? swarm : kills;
                     counts.TryGetValue(killer, out int count);
                     counts[killer] = count + 1;
+                    if (CampaignMedals.IsChampion(UnitEnemyType.GetData(unit)?.Key))
+                    {
+                        championWinners.Add(killer); // étape 144
+                    }
                 }
             }
             foreach (KeyValuePair<Unit, int> pair in swarm)
@@ -561,7 +566,8 @@ namespace DoorToHeaven.Campaign
             CollectAllies(report);
             CollectVehicle(report);
             CollectAshrak(report);
-            Dictionary<Unit, int> kills = CountKills();
+            var championWinners = new HashSet<Unit>();
+            Dictionary<Unit, int> kills = CountKills(championWinners);
             foreach (KeyValuePair<Unit, int> pair in soldierIds)
             {
                 var result = new SoldierMissionResult { soldierId = pair.Value };
@@ -573,6 +579,8 @@ namespace DoorToHeaven.Campaign
                 }
                 kills.TryGetValue(pair.Key, out result.kills);
                 result.downed = pair.Key.TryGetComponent(out UnitDowned downed) && downed.WasDowned;
+                result.savedComrade = downed != null && downed.HasSavedComrade;
+                result.defeatedChampion = championWinners.Contains(pair.Key);
                 if (pair.Key.IsEliminated)
                 {
                     // Laissé à terre, vivant : l'ennemi peut l'emmener (étape 63 ; CampaignCaptivity.ChooseCaptives décide).

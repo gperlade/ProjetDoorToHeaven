@@ -190,6 +190,11 @@ namespace DoorToHeaven.UI
                 ShowTwoOptions(CampaignAirspace.InterceptLabel, CampaignAirspace.LetPassLabel);
                 return;
             }
+            if (!isReport && optionButtons.Length > 1 && CampaignMedals.IsDecision(state)) // étape 144 : l'effet de la décoration
+            {
+                ShowTwoOptions(CampaignMedals.GetButton(state, 0), CampaignMedals.GetButton(state, 1));
+                return;
+            }
             CampaignDecisionData decision = isReport || optionButtons.Length == 0 ? null : CampaignDecisions.GetPending(state, settings.StoryRules);
             continueButton?.gameObject.SetActive(decision == null);
             for (int i = 0; i < optionButtons.Length; i++)
@@ -269,6 +274,10 @@ namespace DoorToHeaven.UI
                 AfterScout(state);
                 return;
             }
+            else if (CampaignMedals.IsDecision(state))
+            {
+                CampaignMedals.Decide(state, index);
+            }
             else if (!CampaignDecisions.Choose(state, index, settings.StoryRules))
             {
                 return;
@@ -320,6 +329,16 @@ namespace DoorToHeaven.UI
                 return;
             }
             bool isReport = state.pendingReports != null && state.pendingReports.Count > 0;
+            if (!isReport && CampaignMedals.IsDecision(state))
+            {
+                if (optionButtons.Length > 1)
+                {
+                    return; // il faut choisir
+                }
+                CampaignMedals.Decide(state, 0); // fenêtre d'avant l'étape 65, sans boutons de choix
+                Show();
+                return;
+            }
             if (isReport || (state.storyNews != null && state.storyNews.Count > 0))
             {
                 if (isReport)

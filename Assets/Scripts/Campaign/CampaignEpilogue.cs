@@ -95,6 +95,9 @@ namespace DoorToHeaven.Campaign
             SoldierRecord hardened = FindBest(state, soldier => soldier.hardened ? 1 + soldier.missions : 0);
             AppendHonour(text, "A surmonté ses blessures", hardened, hardened != null ? "séquelle vaincue" : null, progression);
 
+            SoldierRecord decorated = FindBest(state, soldier => soldier.medals != null ? soldier.medals.Count : 0);
+            AppendHonour(text, "Le plus décoré", decorated, decorated != null ? CampaignMedals.FormatNames(decorated) : null, progression); // étape 144
+
             SoldierBond bond = FindClosestPair(state);
             if (bond != null)
             {
@@ -172,7 +175,8 @@ namespace DoorToHeaven.Campaign
                 {
                     text.Append($" — {CampaignHistory.FormatDay(state, last.day)}{(string.IsNullOrEmpty(last.destination) ? string.Empty : ", " + last.destination)}");
                 }
-                text.Append("</color></size>");
+                string medals = CampaignMedals.FormatNames(fallen[i]); // étape 144
+                text.Append(medals.Length > 0 ? $"</color>\n<color={CampaignMedals.MedalColor}>{medals}</color></size>" : "</color></size>");
             }
             if (fallen.Count > MaxFallen)
             {

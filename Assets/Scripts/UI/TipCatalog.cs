@@ -233,6 +233,9 @@ namespace DoorToHeaven.UI
             Base("base.trauma", "SÉQUELLE",
                 "Un soldat revenu gravement blessé peut garder une séquelle : un petit malus, écrit sur sa fiche, avec lequel il peut toujours partir.\n\n"
                 + "Le bouton SOIGNER de sa fiche l'envoie à l'infirmerie. Il en revient endurci : il n'en aura plus."),
+            Base("base.medal", "LES DÉCORATIONS",
+                "Un exploit en mission vaut une décoration : trois ennemis vaincus d'un coup, un camarade relevé, un ennemi d'exception battu…\n\n"
+                + "Vous choisissez son effet parmi deux, et il est définitif. Un soldat en porte trois au plus ; sa fiche les rappelle."),
             Base("base.module", "PIÈCE D'ARME",
                 "Une pièce trouvée en mission attend à l'armurerie. Dans PRÉPARATION DE L'ÉQUIPE, montez-la sur l'arme d'un soldat, à la ligne « Pièce d'arme ».\n\n"
                 + "Une seule pièce par soldat. Elle se démonte quand vous voulez à la base."),

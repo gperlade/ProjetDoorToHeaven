@@ -43,6 +43,7 @@ namespace DoorToHeaven.Campaign
             if (unit.TryGetComponent(out UnitDowned downed))
             {
                 saved.wasDowned = downed.WasDowned;
+                saved.savedComrade = downed.HasSavedComrade;
                 saved.bleedOutTurns = downed.TurnsLeft;
             }
             if (unit.TryGetComponent(out UnitGrenades grenades))
@@ -169,7 +170,7 @@ namespace DoorToHeaven.Campaign
             {
                 if (unit.TryGetComponent(out UnitDowned lost))
                 {
-                    lost.RestoreState(saved.wasDowned, false, 0);
+                    lost.RestoreState(saved.wasDowned, false, 0, saved.savedComrade);
                 }
                 if (saved.evacuated)
                 {
@@ -261,7 +262,7 @@ namespace DoorToHeaven.Campaign
             }
             if (unit.TryGetComponent(out UnitDowned downed))
             {
-                downed.RestoreState(saved.wasDowned, saved.downed, saved.bleedOutTurns);
+                downed.RestoreState(saved.wasDowned, saved.downed, saved.bleedOutTurns, saved.savedComrade);
             }
             Unit carried = findUnit(saved.carried);
             if (carried != null)

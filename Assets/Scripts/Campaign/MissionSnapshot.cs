@@ -115,6 +115,8 @@ namespace DoorToHeaven.Campaign
         public int health;
         public string lastAttacker = string.Empty;
         public bool wasDowned;
+        /// <summary>Il a relevé un camarade (étape 144).</summary>
+        public bool savedComrade;
         public int bleedOutTurns;
         public int armor = -1;
         public int armorWear;

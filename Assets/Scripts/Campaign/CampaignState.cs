@@ -76,6 +76,8 @@ namespace DoorToHeaven.Campaign
         public Units.SoldierTrauma trauma;
         public bool treating;
         public bool hardened;
+        /// <summary>Décorations reçues (étape 144), dans l'ordre.</summary>
+        public List<SoldierMedal> medals = new List<SoldierMedal>();
         /// <summary>Passages dans le sarcophage goa'uld (étape 115) depuis sa dernière cure.</summary>
         public int sarcophagusUses;
         /// <summary>Qualités et défauts (étape 113, option Soldats inégaux).</summary>
@@ -511,6 +513,8 @@ namespace DoorToHeaven.Campaign
         public string ancientNews = string.Empty;
         /// <summary>Séquelle gardée par un soldat (étape 96 ; vide : aucune).</summary>
         public string traumaNews = string.Empty;
+        /// <summary>Décorations gagnées pendant cette mission (étape 144 ; vide : aucune).</summary>
+        public string medalNews = string.Empty;
         /// <summary>Faits d'armes de l'escouade (étape 114) : un point de tactique chacun.</summary>
         public TacticalFeat feats;
         /// <summary>M.A.L.P. armé (étape 106) : parti avec l'équipe, perdu, épave récupérée, points de vie à réparer, et ligne du rapport.</summary>
@@ -639,6 +643,9 @@ namespace DoorToHeaven.Campaign
         public int kills;
         /// <summary>Vrai s'il est tombé à terre pendant la mission (et a survécu).</summary>
         public bool downed;
+        /// <summary>Exploits, pour les décorations (étape 144) : il a relevé un camarade à terre ; il a vaincu un ennemi d'exception.</summary>
+        public bool savedComrade;
+        public bool defeatedChampion;
         /// <summary>Expérience gagnée pendant la mission (étape 34).</summary>
         public int xpGained;
         /// <summary>Grade avant et après la mission (promu s'ils diffèrent).</summary>

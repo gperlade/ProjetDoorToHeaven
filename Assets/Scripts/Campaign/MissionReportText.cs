@@ -153,6 +153,10 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append(report.traumaNews).Append('\n');
             }
+            if (!string.IsNullOrEmpty(report.medalNews)) // étape 144
+            {
+                builder.Append(report.medalNews).Append('\n');
+            }
             string sarcophagus = CampaignSarcophagus.FormatReport(report); // étape 115
             if (sarcophagus.Length > 0)
             {

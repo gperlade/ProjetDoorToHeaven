@@ -106,7 +106,7 @@ namespace DoorToHeaven.Tests
         {
             Down(unit);
             var downed = unit.GetComponent<UnitDowned>();
-            downed.RestoreState(true, true, 1);
+            downed.RestoreState(true, true, 1, false);
             Assert.IsTrue(downed.IsBleeding);
             yield return EndTurn();
         }

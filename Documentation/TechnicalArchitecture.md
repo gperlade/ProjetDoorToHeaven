@@ -1758,6 +1758,14 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `SquadChatter.LookForSite` : répliques `site.<lieu>`.
 - Tests : `EditMode/SiteVarietyTests` (dont chaque environnement avec eau, mer et lave) et `EditMode/StructureTests`, qui vérifie que toutes les cases sont accessibles.
 
+### Étape 144 : décorations
+
+- `Campaign/CampaignMedals.cs` : tout est là (logique pure testée) : `Deserves` et `Choose` (qui mérite quoi), `ApplyMission` (retour de mission), `Announce` et `Decide` (nouvelle à deux boutons), effets et textes. Chaque effet est un `SkillModifier`, comme une compétence : aucun code nouveau dans le combat.
+- `SoldierRecord.medals` est sauvegardé ; les numéros de `MedalType` ne changent jamais.
+- `SoldierMissionResult.savedComrade` et `defeatedChampion` sont remplis par `CampaignMissionBridge`. `UnitDowned.HasSavedComrade` est aussi dans la sauvegarde en plein combat.
+- `FundingReportHud` montre les deux choix, comme pour une décision. Réglages : `CampaignSettings`, « Décorations ».
+- Tests : `EditMode/MedalTests`, `PlayMode/MedalPlayModeTests`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

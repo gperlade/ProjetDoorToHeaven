@@ -62,6 +62,7 @@ namespace DoorToHeaven.Campaign.Testing
             new TestTool("Blesser un soldat", WoundOne),
             new TestTool("Épuiser l'équipe", TireSquad),
             new TestTool("Donner une séquelle", GiveTrauma),
+            new TestTool("Une décoration à remettre", AwardMedal, 1),
             new TestTool("Un grade de plus pour tous", PromoteAll),
             new TestTool("Former un binôme", BondPair),
             new TestTool("Tous porteurs du gène", GiveGene, 1),
@@ -251,6 +252,21 @@ namespace DoorToHeaven.Campaign.Testing
             }
             soldier.trauma = (SoldierTrauma)SharedRandom.Next(1, TraumaEffects.Count + 1);
             return $"{soldier.FullName} garde une séquelle : voir sa fiche.";
+        }
+
+        private static string AwardMedal(CampaignState state, CampaignSettings settings)
+        {
+            foreach (MedalType type in CampaignMedals.ByRarity)
+            {
+                SoldierRecord soldier = state.soldiers.Find(candidate => candidate.IsInService && !CampaignMedals.Has(candidate, type)
+                    && !state.storyNews.Exists(news => CampaignMedals.IsNews(news) && news.chapter == (int)type));
+                if (soldier != null)
+                {
+                    CampaignMedals.Announce(state, soldier, type);
+                    return $"{CampaignMedals.GetName(type)} pour {soldier.FullName}.";
+                }
+            }
+            return "Tous les soldats ont toutes les décorations.";
         }
 
         private static string PromoteAll(CampaignState state, CampaignSettings settings)

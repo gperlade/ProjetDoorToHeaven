@@ -142,6 +142,15 @@ namespace DoorToHeaven.Campaign
         [SerializeField, Min(0)] private int traumaTreatmentCost = 10000;
         [SerializeField, Range(1, 30)] private int traumaTreatmentDays = 6;
 
+        [Header("Décorations (étape 144) : un exploit en mission donne une médaille, et le choix d'un effet définitif")]
+        [Tooltip("Décorations au plus après une mission. 0 : jamais de décoration.")]
+        [SerializeField, Range(0, 6)] private int medalsPerMission = 2;
+        [Tooltip("Décorations au plus par soldat.")]
+        [SerializeField, Range(1, 6)] private int medalsPerSoldier = 3;
+        [Tooltip("Missions pour la Médaille de l'Air, puis ennemis éliminés dans une même mission pour l'Étoile de bronze.")]
+        [SerializeField, Range(1, 50)] private int medalAirMissions = 10;
+        [SerializeField, Range(1, 20)] private int medalStarKills = 3;
+
         [Header("Sarcophage goa'uld (étape 115) : un blessé guéri tout de suite, au risque de devenir dépendant")]
         [Tooltip("Chances sur 100 d'en trouver un en battant un seigneur goa'uld, puis en abordant un vaisseau (0 et 0 : jamais).")]
         [SerializeField, Range(0, 100)] private int sarcophagusLordChance = 25;
@@ -1001,7 +1010,8 @@ namespace DoorToHeaven.Campaign
                     CreateOperationRules(), CreateTrailRules(), CreateInterrogationRules(), GetAllianceRules(), CreateShipRules(), CreateReplicatorRules(),
                     new RespiteRules(respiteLossPercent, respiteLevelsPerDisaster, difficulty.respiteLevels, respiteDays), CreateAshrakRules(), CreateAncientRules(), directives)
                     { Vehicle = CreateVehicleRules(), Staff = StaffRules, Sarcophagus = MedicalRules.Sarcophagus, AlphaSite = GetAlphaSiteRules(),
-                        Airspace = CreateAirspaceRules() };
+                        Airspace = CreateAirspaceRules(),
+                        Medals = new MedalRules { PerMission = medalsPerMission, PerSoldier = medalsPerSoldier, MissionsForAir = medalAirMissions, KillsForStar = medalStarKills } };
             }
         }
 

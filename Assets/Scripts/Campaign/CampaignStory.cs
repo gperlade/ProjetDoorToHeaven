@@ -67,7 +67,9 @@ namespace DoorToHeaven.Campaign
         AlphaSite = 31,
         BaseFallen = 32,
         /// <summary>Un al'kesh photographie nos défenses (étape 138 ; chapter : combien sont déjà venus, celui-ci compris).</summary>
-        ScoutSighted = 33
+        ScoutSighted = 33,
+        /// <summary>Un soldat reçoit une décoration, au commandant d'en choisir l'effet (étape 144 ; chapter : MedalType ; detail : son numéro).</summary>
+        MedalEarned = 34
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -97,6 +99,8 @@ namespace DoorToHeaven.Campaign
         public StaffRules Staff { get; set; }
         /// <summary>Sarcophage goa'uld (étape 115), pour le texte de sa découverte.</summary>
         public SarcophagusRules Sarcophagus { get; set; }
+        /// <summary>Décorations (étape 144 ; null : aucune).</summary>
+        public MedalRules Medals { get; set; }
 
         public StoryRules(IReadOnlyList<StoryChapterData> chapters, int daysPerSegment, int segmentCount, int countdownDays,
             int sabotageReduction, string epilogue = "", DistressRules distress = null, SupportRules support = null,

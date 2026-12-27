@@ -425,7 +425,7 @@ namespace DoorToHeaven.UI
                 string gene = CampaignAncients.FormatMark(soldier); // étape 91
                 string trauma = CampaignTrauma.FormatMark(soldier); // étape 96
                 string text = CampaignRecruitment.FormatSoldier(soldier, GetClassName, wound, CampaignProgression.GetRankAbbreviation(soldier, progression))
-                    + JoinMarks(CampaignTeams.FormatMark(state, id), tired, gene, trauma)
+                    + JoinMarks(CampaignTeams.FormatMark(state, id), CampaignMedals.FormatMark(soldier), tired, gene, trauma)
                     + "\n" + FormatProgressLine(soldier, progression);
                 UiList.AddRow(soldierLines, soldierTemplate, soldiersContent, text,
                     () => RequestRename(id), () => RequestDismiss(id), promotion ? () => OpenPromotion(id) : null,
@@ -495,7 +495,7 @@ namespace DoorToHeaven.UI
             UiList.AddLine(historyLines, historyLineTemplate, historyContent, text);
         }
 
-        /// <summary>Ligne des états d'un soldat (fatigue, gène, séquelle), sous son nom ; vide s'il n'en a aucun.</summary>
+        /// <summary>Ligne des états d'un soldat (équipe, décorations, fatigue, gène, séquelle), sous son nom ; vide s'il n'en a aucun.</summary>
         private static string JoinMarks(params string[] marks)
         {
             string line = string.Join(" — ", System.Array.FindAll(marks, mark => mark.Length > 0));

@@ -352,6 +352,7 @@ namespace DoorToHeaven.Campaign
                 }
             }
             SoldierNicknames.GiveEarned(state, null, report.soldierResults); // étape 61
+            CampaignMedals.ApplyMission(state, report, story?.Medals); // étape 144, une fois les missions et les ennemis comptés
             BondRules bonds = story?.Bonds; // étape 64
             report.bondNews = CampaignBonds.AddShared(state, report.sentSoldierIds,
                 bonds != null ? bonds.MissionPoints + (report.victory ? bonds.VictoryPoints : 0) : 0, bonds);

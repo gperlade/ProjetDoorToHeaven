@@ -46,6 +46,9 @@ namespace DoorToHeaven.Combat
         /// <summary>Vrai si le soldat est tombé à terre pendant la mission (même s'il a été secouru ensuite).</summary>
         public bool WasDowned { get; private set; }
 
+        /// <summary>Vrai s'il a relevé un camarade à terre pendant la mission (étape 144 : Étoile d'argent).</summary>
+        public bool HasSavedComrade { get; private set; }
+
         /// <summary>
         /// Vrai s'il vivait encore, à terre, quand la mission s'est terminée sans lui : dans une campagne, l'ennemi peut l'emmener (étape 63).
         /// </summary>
@@ -92,9 +95,10 @@ namespace DoorToHeaven.Combat
         /// <summary>
         /// Reprise d'une mission sauvegardée (étape 55), sans chute ni message. turnsLeft : tours restants s'il est à terre et saigne.
         /// </summary>
-        internal void RestoreState(bool wasDowned, bool isDowned, int turnsLeft)
+        internal void RestoreState(bool wasDowned, bool isDowned, int turnsLeft, bool hasSavedComrade)
         {
             WasDowned = wasDowned;
+            HasSavedComrade = hasSavedComrade;
             if (!isDowned)
             {
                 return;
@@ -120,6 +124,10 @@ namespace DoorToHeaven.Combat
             }
             timer.Stop();
             unit.SetDowned(false);
+            if (rescuer != null && rescuer != unit && rescuer.TryGetComponent(out UnitDowned savior))
+            {
+                savior.HasSavedComrade = true;
+            }
             if (TryGetComponent(out UnitActionPoints points))
             {
                 points.SpendAll(); // il reprend le combat au tour suivant

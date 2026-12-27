@@ -194,6 +194,11 @@ namespace DoorToHeaven.UI
             {
                 text.Append(trauma).Append('\n');
             }
+            string medals = CampaignMedals.FormatSheet(soldier); // étape 144
+            if (medals.Length > 0)
+            {
+                text.Append(medals).Append('\n');
+            }
             string bond = CampaignBonds.FormatSheet(CampaignSession.Current, soldier.id, settings.StoryRules?.Bonds); // étape 64
             if (bond.Length > 0)
             {
@@ -203,11 +208,12 @@ namespace DoorToHeaven.UI
             AppendSection(text, "CARACTÉRISTIQUES");
             int health = (classData != null ? classData.MaxHealth : 0) + CampaignProgression.GetHealthBonus(soldier, rules) + soldier.talent.health;
             CampaignProgression.CollectModifiers(soldier, rules, scratchModifiers);
+            CampaignMedals.CollectModifiers(soldier, scratchModifiers); // étape 144
             health += SkillTreeRules.Sum(scratchModifiers, PerkType.Health);
             int aim = CampaignProgression.GetAimBonus(soldier, rules) + SkillTreeRules.Sum(scratchModifiers, PerkType.Aim) + soldier.talent.aim;
             CampaignOption options = CampaignSession.Current != null ? CampaignSession.Current.options : CampaignOption.None; // étape 113
             text.Append("Points de vie : ").Append(CampaignOptionRules.ScaleHealth(options, Mathf.Max(1, health))).Append('\n');
-            text.Append("Précision : ").Append(aim >= 0 ? "+" : "−").Append(Mathf.Abs(aim)).Append(" % (grade et compétences)\n");
+            text.Append("Précision : ").Append(aim >= 0 ? "+" : "−").Append(Mathf.Abs(aim)).Append(" % (grade, compétences, décorations)\n");
             string talent = CampaignTalents.Format(soldier.talent);
             if (talent.Length > 0)
             {
@@ -216,7 +222,7 @@ namespace DoorToHeaven.UI
             string summary = SkillTreeText.FormatSummary(scratchModifiers);
             if (summary.Length > 0)
             {
-                text.Append("<color=").Append(NoteColor).Append(">Compétences : ").Append(summary).Append("</color>\n");
+                text.Append("<color=").Append(NoteColor).Append(">En tout : ").Append(summary).Append("</color>\n");
             }
 
             AppendSection(text, "ÉQUIPEMENT");

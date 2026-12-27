@@ -2941,3 +2941,22 @@ Un prisonnier est plus souvent dans une mine ou une forteresse que sur une pyram
 - Pas de changement pour l'histoire, les défenses, les vaisseaux, les mondes envahis et les embuscades. Une mission déjà commencée garde sa carte.
 
 Réglage : `New Site Chance` (40) dans CampaignSettings ; 0 : jamais.
+
+## Les décorations (étape 144, mises en place le 2026-12-27 ; à valider)
+
+Comme les médailles de XCOM : Enemy Within, avec de vraies décorations américaines. C'est le pendant heureux des séquelles : un exploit marque aussi un soldat pour toujours.
+
+| Décoration | Exploit | Premier effet au choix | Second effet au choix |
+| --- | --- | --- | --- |
+| Médaille de l'Air | 10 missions | 1 case de plus par déplacement | +10 % en tir de réaction |
+| Étoile de bronze | 3 ennemis vaincus dans la même mission | +10 % de coup critique | +5 % de précision |
+| Étoile d'argent | a relevé un camarade à terre | jamais secoué, insensible au Nish'ta | 5 % plus dur à toucher |
+| Cœur violet | revenu après être tombé, ou avec la moitié de ses points de vie en moins | 1 point de vie de plus | 3 tours de plus pour être secouru |
+| Croix de l'Air Force | a vaincu un Goa'uld, l'Ashrak, la Mère, Montu ou un super-soldat | +10 % de précision | 1 dégât de plus par tir réussi |
+| Médaille d'honneur | victoire avec la moitié de l'équipe tombée, sans être tombé lui-même et avec au moins un ennemi vaincu (équipe de 3 ou plus) | récupère 1 point de vie par tour | 2 points de vie de plus |
+
+- **Remise** : au retour, une fenêtre annonce la décoration. Le commandant choisit l'effet parmi deux ; il est définitif.
+- **Limites** : deux décorations par mission au plus, une par soldat et par mission, trois par soldat, jamais deux fois la même. Quand un soldat en mérite plusieurs, il reçoit la plus rare.
+- **À titre posthume** : un mort reçoit la sienne sans choix ; elle est écrite au mémorial.
+- **Où les voir** : fiche du soldat, liste du personnel, rapport de mission, bilan de campagne (« Le plus décoré »).
+- **Parties en cours** : les exploits passés ne comptent pas, sauf les 10 missions de la Médaille de l'Air.

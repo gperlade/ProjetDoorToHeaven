@@ -122,6 +122,9 @@ namespace DoorToHeaven.Maps
                 case SiteKind.JaffaCamp: baseSize = 21; break;
                 case SiteKind.Temple: baseSize = 21; break;
                 case SiteKind.RuinedTemple: baseSize = 19; break;
+                case SiteKind.NaquadahMine: baseSize = 22; break;
+                case SiteKind.Pyramid: baseSize = 21; break;
+                case SiteKind.Fortress: baseSize = 24; break;
                 default: baseSize = 19; break;
             }
             int limit = Math.Min(width, depth) - 2 * SiteMargin - 18;
@@ -188,6 +191,9 @@ namespace DoorToHeaven.Maps
                 case SiteKind.JaffaCamp: BuildJaffaCamp(); break;
                 case SiteKind.EarthOutpost: BuildEarthOutpost(); break;
                 case SiteKind.CrashedShip: BuildCrashedShip(); break;
+                case SiteKind.NaquadahMine: BuildMine(); break;
+                case SiteKind.Pyramid: BuildPyramid(); break;
+                case SiteKind.Fortress: BuildFortress(); break;
             }
         }
 
@@ -581,6 +587,7 @@ namespace DoorToHeaven.Maps
             {
                 case SiteKind.RuinedTemple:
                 case SiteKind.Temple:
+                case SiteKind.Pyramid:
                     return StructureStyle.Sandstone;
                 case SiteKind.CrashedShip:
                     return StructureStyle.Metal; // des morceaux de coque
@@ -597,9 +604,12 @@ namespace DoorToHeaven.Maps
             {
                 case SiteKind.RuinedTemple:
                 case SiteKind.Temple:
+                case SiteKind.Pyramid:
                     return MapLayout.ColumnSymbol;
                 case SiteKind.JaffaCamp:
                 case SiteKind.CrashedShip:
+                case SiteKind.NaquadahMine:
+                case SiteKind.Fortress:
                     return MapLayout.CrateSymbol;
                 default:
                     return MapLayout.BarrelSymbol;

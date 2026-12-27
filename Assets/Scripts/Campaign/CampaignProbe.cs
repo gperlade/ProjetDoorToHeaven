@@ -198,7 +198,8 @@ namespace DoorToHeaven.Campaign
             string night = probe.plan.timeOfDay == TimeOfDay.Night ? " (on y voit moins loin)" : string.Empty;
             string condition = probe.plan.condition == MissionCondition.None ? string.Empty
                 : $"<color={ConditionColor}>{MissionConditionRules.Format(probe.plan.condition)}.</color> "; // étape 93
-            return $"<b>Sonde :</b> {enemies}, sans compter d'éventuels renforts. {condition}"
+            string place = probe.plan.ImposedSite == SiteKind.None ? string.Empty : $"Lieu : {SiteKindNames.Get(probe.plan.ImposedSite)}. "; // étape 143
+            return $"<b>Sonde :</b> {enemies}, sans compter d'éventuels renforts. {place}{condition}"
                 + $"Moment : {TimeOfDayRules.DisplayName(probe.plan.timeOfDay)}{night}. Carte de {width} × {depth} m. "
                 + $"Valable encore {CampaignMedical.FormatDuration(probe.hoursLeft)}.";
         }

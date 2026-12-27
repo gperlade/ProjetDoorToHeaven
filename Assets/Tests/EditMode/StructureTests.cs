@@ -18,7 +18,8 @@ namespace DoorToHeaven.Tests
     public sealed class StructureTests
     {
         private static readonly SiteKind[] AllSites =
-            { SiteKind.Village, SiteKind.RuinedTemple, SiteKind.Temple, SiteKind.JaffaCamp, SiteKind.EarthOutpost };
+            { SiteKind.Village, SiteKind.RuinedTemple, SiteKind.Temple, SiteKind.JaffaCamp, SiteKind.EarthOutpost,
+              SiteKind.NaquadahMine, SiteKind.Pyramid, SiteKind.Fortress };
 
         private static readonly CardinalDirection[] Sides =
             { CardinalDirection.North, CardinalDirection.East, CardinalDirection.South, CardinalDirection.West };
@@ -454,6 +455,21 @@ namespace DoorToHeaven.Tests
                             Assert.AreEqual(1, enclosures, context + " : palissade");
                             Assert.GreaterOrEqual(tents, 3, context + " : tentes");
                             break;
+                        case SiteKind.NaquadahMine:
+                            Assert.GreaterOrEqual(flatRoofs, 1, context + " : baraque");
+                            Assert.Greater(CountCells(layout, MapLayout.CrateSymbol), 5, context + " : minerai");
+                            AssertHeights(layout, context, 60, 30, 5);
+                            break;
+                        case SiteKind.Pyramid:
+                            Assert.AreEqual(1, flatRoofs, context + " : sanctuaire");
+                            Assert.AreEqual(2, doors, context + " : portes du sanctuaire");
+                            AssertHeights(layout, context, 80, 40, 9);
+                            break;
+                        case SiteKind.Fortress:
+                            Assert.AreEqual(1, enclosures, context + " : enceinte");
+                            Assert.GreaterOrEqual(flatRoofs, 4, context + " : tours et donjon");
+                            Assert.GreaterOrEqual(ladders, 3, context);
+                            break;
                         case SiteKind.EarthOutpost:
                             Assert.GreaterOrEqual(flatRoofs, 2, context);
                             Assert.GreaterOrEqual(ladders, 2, context);
@@ -462,6 +478,34 @@ namespace DoorToHeaven.Tests
                     }
                 }
             }
+        }
+
+        /// <summary>Étape 143 : le relief du site lui-même (cases de niveau 1, de niveau 2, rampes).</summary>
+        private static void AssertHeights(MapLayout layout, string context, int firstLevel, int secondLevel, int ramps)
+        {
+            int first = 0, second = 0, slopes = 0;
+            foreach (Vector2Int cell in layout.SiteArea.allPositionsWithin)
+            {
+                first += layout.GetLevel(cell.x, cell.y) == 1 ? 1 : 0;
+                second += layout.GetLevel(cell.x, cell.y) == 2 ? 1 : 0;
+                slopes += layout.GetRamp(cell.x, cell.y) != RampDirection.None ? 1 : 0;
+            }
+            Assert.GreaterOrEqual(first, firstLevel, context + " : première terrasse\n" + layout.ToText());
+            Assert.GreaterOrEqual(second, secondLevel, context + " : seconde terrasse\n" + layout.ToText());
+            Assert.GreaterOrEqual(slopes, ramps, context + " : rampes\n" + layout.ToText());
+        }
+
+        private static int CountCells(MapLayout layout, char symbol)
+        {
+            int count = 0;
+            for (int z = 0; z < layout.Depth; z++)
+            {
+                for (int x = 0; x < layout.Width; x++)
+                {
+                    count += layout.GetObject(x, z) == symbol ? 1 : 0;
+                }
+            }
+            return count;
         }
 
         [Test]
@@ -590,7 +634,7 @@ namespace DoorToHeaven.Tests
                 Assert.That(settings.IsolatedStructureCount, Is.InRange(3, 6));
                 seen.Add(settings.Site);
             }
-            CollectionAssert.IsSubsetOf(AllSites, seen, "les 5 sortes de sites sortent");
+            CollectionAssert.AreEquivalent(MissionMapRules.SiteKinds, seen, "les 5 sortes de sites ordinaires sortent, et elles seules");
         }
 
         private static Vector2Int Closest(HashSet<Vector2Int> cells, IReadOnlyList<Vector2Int> targets)

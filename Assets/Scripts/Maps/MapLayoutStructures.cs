@@ -23,7 +23,13 @@ namespace DoorToHeaven.Maps
         /// <summary>L'intérieur d'un vaisseau goa'uld (étape 84) : voir ShipPlanner.</summary>
         GoauldShip,
         /// <summary>L'épave d'un al'kesh abattu (étape 138) : coque brisée en deux, caisses éparpillées, feux.</summary>
-        CrashedShip
+        CrashedShip,
+        /// <summary>Mine de naquadah à ciel ouvert (étape 143) : terrasses autour d'un fond rempli de minerai.</summary>
+        NaquadahMine,
+        /// <summary>Pyramide à degrés (étape 143) : deux terrasses et un sanctuaire au sommet.</summary>
+        Pyramid,
+        /// <summary>Forteresse goa'uld (étape 143) : enceinte de pierre, tours d'angle, donjon.</summary>
+        Fortress
     }
 
     /// <summary>Noms des sites en français (message de la Console au lancement de la mission).</summary>
@@ -41,9 +47,23 @@ namespace DoorToHeaven.Maps
                 case SiteKind.StargateBase: return "base";
                 case SiteKind.GoauldShip: return "vaisseau goa'uld";
                 case SiteKind.CrashedShip: return "épave d'al'kesh";
+                case SiteKind.NaquadahMine: return "mine de naquadah";
+                case SiteKind.Pyramid: return "pyramide à degrés";
+                case SiteKind.Fortress: return "forteresse goa'uld";
                 default: return "aucun";
             }
         }
+    }
+
+    /// <summary>Aspect du sol d'une case (étape 143). Ne change aucune règle.</summary>
+    public enum GroundCover
+    {
+        /// <summary>Le sol de l'environnement : herbe, sable, neige.</summary>
+        Natural,
+        /// <summary>Terre nue : les chemins, le fond d'une mine.</summary>
+        Dirt,
+        /// <summary>Pierre taillée : les degrés d'une pyramide.</summary>
+        Stone
     }
 
     /// <summary>Matériau d'un mur, d'un muret ou d'un bâtiment.</summary>
@@ -151,6 +171,7 @@ namespace DoorToHeaven.Maps
         private MapEdge[,] northEdges;
         private MapEdge[,] eastEdges;
         private bool[,] paths;
+        private GroundCover[,] grounds;
         private readonly List<MapStructure> structures = new List<MapStructure>();
 
         /// <summary>Sorte du site principal (None : pas de site, comme sur la carte ForestTest).</summary>
@@ -179,6 +200,7 @@ namespace DoorToHeaven.Maps
             northEdges = new MapEdge[width, depth];
             eastEdges = new MapEdge[width, depth];
             paths = new bool[width, depth];
+            grounds = new GroundCover[width, depth];
         }
 
         public void SetSite(SiteKind kind, RectInt area)
@@ -214,6 +236,20 @@ namespace DoorToHeaven.Maps
             if (IsInside(x, z))
             {
                 paths[x, z] = isPath;
+            }
+        }
+
+        /// <summary>Aspect du sol (étape 143) ; un chemin est toujours en terre, sauf sur la pierre.</summary>
+        public GroundCover GetGround(int x, int z)
+        {
+            return !IsInside(x, z) ? GroundCover.Natural : grounds[x, z] == GroundCover.Natural && paths[x, z] ? GroundCover.Dirt : grounds[x, z];
+        }
+
+        public void SetGround(int x, int z, GroundCover ground)
+        {
+            if (IsInside(x, z))
+            {
+                grounds[x, z] = ground;
             }
         }
 

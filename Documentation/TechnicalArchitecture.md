@@ -1749,6 +1749,15 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `UnitDowned.DieAtOnce` : perte sans secours. Rien de nouveau à sauvegarder.
 - Tests : `EditMode/VortexTests`, `PlayMode/VortexPlayModeTests`.
 
+### Étape 143 : mine, pyramide et forteresse
+
+- `Maps/SiteVarietyRules.cs` : quand un de ces lieux remplace le lieu ordinaire. Le résultat va dans `MissionPlan.site`, déjà sauvegardé et déjà lu par la carte : les tirages d'avant ne changent pas.
+- `Maps/SitePlanner.Strongholds.cs` : `BuildMine`, `BuildPyramid`, `BuildFortress`, et les outils de relief (`Raise`, `PlaceStairs`, `TrySetRamp`). Le relief est posé après celui de la carte, sur le terrain plat gardé pour le site ; chaque hauteur reçoit donc ses rampes ici.
+- `MapLayout.GetGround` (`GroundCover`) : aspect du sol d'une case, sans effet sur les règles ; lu par `MapWorldBuilder`.
+- `StructureKitData` : 60 % de conteneurs parmi les caisses d'une mine.
+- `SquadChatter.LookForSite` : répliques `site.<lieu>`.
+- Tests : `EditMode/SiteVarietyTests` (dont chaque environnement avec eau, mer et lave) et `EditMode/StructureTests`, qui vérifie que toutes les cases sont accessibles.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

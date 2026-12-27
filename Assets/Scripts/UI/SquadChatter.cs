@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using DoorToHeaven.AI;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
+using DoorToHeaven.Grid;
 using DoorToHeaven.Maps;
 using DoorToHeaven.Objectives;
 using DoorToHeaven.Units;
@@ -20,6 +21,9 @@ namespace DoorToHeaven.UI
     public sealed class SquadChatter : MonoBehaviour
     {
         private const float ArrivalDelay = 2.5f;
+        /// <summary>Distance, en cases, d'où l'on reconnaît le lieu de la mission.</summary>
+        private const int SiteDistance = 9;
+        private const float SiteCheckDelay = 0.5f;
         private const int SureShot = 75;
         private const int LuckyShot = 35;
         private const int KillChance = 60;
@@ -58,6 +62,8 @@ namespace DoorToHeaven.UI
         private int aimedChance;
         private bool wasLeaving;
         private float arrivalTime = -1f;
+        private bool siteSeen;
+        private float nextSiteCheck;
 
         private RectTransform bubble;
         private Text bubbleText;
@@ -169,6 +175,40 @@ namespace DoorToHeaven.UI
         {
             string place = map != null && map.Environment != null ? map.Environment.name.Replace(EnvironmentPrefix, string.Empty) : string.Empty;
             Say("arrival." + place, Pick(soldiers), null, SpeechPriority.Ambience);
+        }
+
+        /// <summary>Étape 143 : le premier soldat qui approche du lieu de la mission en parle, une fois. Il ne le découvre pas avant d'en être assez près.</summary>
+        private void LookForSite()
+        {
+            if (siteSeen || arrivalTime != 0f || Time.unscaledTime < nextSiteCheck)
+            {
+                return;
+            }
+            nextSiteCheck = Time.unscaledTime + SiteCheckDelay;
+            Unit scout = FindSoldierNearSite();
+            siteSeen = scout != null && Say("site." + map.Layout.Site, scout, null, SpeechPriority.Ambience); // un autre parlait : plus tard
+        }
+
+        private Unit FindSoldierNearSite()
+        {
+            if (map != null && map.Layout != null && map.Layout.Site != SiteKind.None)
+            {
+                foreach (Unit soldier in soldiers)
+                {
+                    if (soldier != null && CanSpeak(soldier) && GetDistance(soldier.GridPosition, map.Layout.SiteArea) <= SiteDistance)
+                    {
+                        return soldier;
+                    }
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Cases entre un soldat et le bord du site (0 : il est dedans).</summary>
+        internal static int GetDistance(GridPosition cell, RectInt area)
+        {
+            int dx = Mathf.Max(area.xMin - cell.X, cell.X - (area.xMax - 1), 0), dz = Mathf.Max(area.yMin - cell.Z, cell.Z - (area.yMax - 1), 0);
+            return Mathf.Max(dx, dz);
         }
 
         /// <summary>Un type d'ennemi jamais vu dans cette mission : le soldat le plus proche le signale. Le plus rare passe d'abord.</summary>
@@ -391,17 +431,18 @@ namespace DoorToHeaven.UI
             return best;
         }
 
-        private void Say(string key, Unit speaker, Unit about, SpeechPriority priority)
+        /// <summary>Vrai si la phrase sera dite (faux : personne pour la dire, ou un autre parle déjà).</summary>
+        private bool Say(string key, Unit speaker, Unit about, SpeechPriority priority)
         {
             if (speaker == null || !CanSpeak(speaker) || !GameOptionsStore.Current.squadLines || turns == null || turns.IsRestoring || turns.IsDeployment
                 || (mission != null && mission.Outcome != MissionOutcome.InProgress))
             {
-                return;
+                return false;
             }
             string[] lines = SquadLines.Get(key, GetVoice(speaker));
             if (lines == null)
             {
-                return;
+                return false;
             }
             // Jamais deux fois de suite la même phrase.
             int index = random.Next(lines.Length);
@@ -415,7 +456,9 @@ namespace DoorToHeaven.UI
                 lastLines[lines] = index;
                 LastKey = key;
                 LastText = text;
+                return true;
             }
+            return false;
         }
 
         // ───────────── Affichage ─────────────
@@ -439,6 +482,10 @@ namespace DoorToHeaven.UI
                 {
                     Arrive();
                 }
+                else
+                {
+                    siteSeen = FindSoldierNearSite() != null; // partie reprise : cela a déjà été dit
+                }
             }
             if (mission != null && mission.Outcome != MissionOutcome.InProgress)
             {
@@ -446,6 +493,7 @@ namespace DoorToHeaven.UI
                 Show(null);
                 return;
             }
+            LookForSite();
             if (queue.Tick(now, actionCamera != null && actionCamera.IsPlaying))
             {
                 Show(queue.Current);

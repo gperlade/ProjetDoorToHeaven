@@ -70,6 +70,7 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **140** Appui d'un F-302 | « Al'kesh, et deux F-302 prêts » (Soldats) | LAISSER PASSER, partir en mission, puis B avec un ennemi en vue |
 | **141** Salles voisines | +500 000 $, puis « Finir ce qui est en cours » après avoir creusé (Ressources) | étage 2 : creuser à droite du super-ordinateur, puis poser un laboratoire |
 | **142** Vortex de la porte | mission « Défense de la base » (colonne des missions) | laisser un soldat devant la porte quand les chevrons s'allument, puis FIN DE TOUR |
+| **143** Trois nouveaux lieux | bouton « Décor » (colonne des missions) | choisir mine de naquadah, pyramide ou forteresse, puis partir |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -148,6 +149,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **140** Appui d'un F-302 | À la base, ESSAIS, « Al'kesh, et deux F-302 prêts », puis LAISSER PASSER et partir vers une adresse ordinaire. En mission, appuyer sur B avec un ennemi en vue, viser, cliquer, puis FIN DE TOUR. | Une bande dorée suit la souris et tourne avec B ; un texte compte ceux qui s'y trouvent. En fin de tour, le F-302 passe et mitraille la bande. Le bouton indique ensuite F-302 RENTRÉ, et la liste des chantiers montre l'appareil en révision 6 jours. |
 | **142** Vortex : nous ouvrons la porte | Laisser un soldat devant l'anneau et en placer un autre à côté du DHD. Puis dégager la porte et composer (touche 0). | Cases orange devant la porte. Bouton DÉGAGEZ LA PORTE tant que quelqu'un y est, puis COMPOSER LA PORTE ; à l'ouverture, un vortex bleu jaillit et emporte les ennemis qui s'y trouvent. |
 | **142** Vortex : l'ennemi ouvre la nôtre | ESSAIS, mission « Défense de la base ». Quand les chevrons s'allument, laisser un soldat devant la porte et finir le tour. | Cases orange, puis « VORTEX ! » sur le bouton FIN DE TOUR au premier appui. Au second, le soldat est perdu. |
+| **143** Trois nouveaux lieux | ESSAIS, bouton « Décor » : mine de naquadah, pyramide, puis forteresse. Une mission chaque fois. | Mine : terrasses autour d'un fond en terre, beaucoup de caisses qui explosent. Pyramide : deux étages de pierre et un sanctuaire en haut. Forteresse : enceinte, tours avec échelles, donjon ; une charge de C4 au pied du mur ouvre une brèche. |
 
 ## 3. Événements à faire venir plus vite
 
@@ -254,6 +256,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | Air Support Damage ; Air Support Rest Days | 4 ; 6 |
 | Neighbor Percent ; Neighbor Energy | 10 ; 2 |
 | Gate Vortex (MissionMapBuilder, scène de mission) | coché |
+| New Site Chance (CampaignSettings) | 40 |
 
 ## Si quelque chose ne va pas
 

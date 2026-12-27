@@ -7,7 +7,7 @@ using DoorToHeaven.Objectives;
 namespace DoorToHeaven.Campaign.Testing
 {
     /// <summary>Décor imposé à la prochaine mission d'essai.</summary>
-    public enum TestSetting { Address, Forest, Desert, Snow, Volcano, Ship, Replicators }
+    public enum TestSetting { Address, Forest, Desert, Snow, Volcano, Ship, Replicators, Mine, Pyramid, Fortress }
 
     /// <summary>
     /// OUTIL DE TEST (étape 117, à retirer avec le dossier Testing à la fin du développement) : ce que le Game Director veut voir dans la
@@ -107,6 +107,8 @@ namespace DoorToHeaven.Campaign.Testing
             plan.infiltrators = InfiltrationRules.Draw(plan, Infiltrator ? 100 : settings.InfiltratorChance);
             plan.priest = PriestRules.Draw(plan, Priest ? 100 : settings.PriestChance);
             plan.sniper = SniperRules.Draw(plan, Sniper ? 100 : settings.SniperChance);
+            plan.site = SiteKind.None; // étape 143 : le lieu demandé, sinon le tirage habituel
+            plan.site = !SiteVarietyRules.IsPossible(plan) ? SiteKind.None : GetSite() != SiteKind.None ? GetSite() : SiteVarietyRules.Draw(plan, settings.NewSiteChance);
             plan.ashrak = CampaignAshrak.CanCome(plan) && (Ashrak || old.ashrak);
             plan.ashrakTargetId = plan.ashrak ? CampaignAshrak.ChooseTarget(state, squad) : 0;
             return plan;
@@ -142,6 +144,17 @@ namespace DoorToHeaven.Campaign.Testing
             }
         }
 
+        private SiteKind GetSite()
+        {
+            switch (Setting)
+            {
+                case TestSetting.Mine: return SiteKind.NaquadahMine;
+                case TestSetting.Pyramid: return SiteKind.Pyramid;
+                case TestSetting.Fortress: return SiteKind.Fortress;
+                default: return SiteKind.None;
+            }
+        }
+
         // ------------------------------------------------------------------
         // Textes
         // ------------------------------------------------------------------
@@ -156,6 +169,9 @@ namespace DoorToHeaven.Campaign.Testing
                 case TestSetting.Volcano: return "volcan";
                 case TestSetting.Ship: return "vaisseau goa'uld";
                 case TestSetting.Replicators: return "Réplicateurs";
+                case TestSetting.Mine: return "mine de naquadah";
+                case TestSetting.Pyramid: return "pyramide";
+                case TestSetting.Fortress: return "forteresse";
                 default: return "celui de l'adresse";
             }
         }

@@ -602,6 +602,12 @@ namespace DoorToHeaven.Campaign
 
         public int SniperChance => sniperChance;
 
+        [Header("Lieux de mission (étape 143) : mine de naquadah, pyramide, forteresse")]
+        [Tooltip("Chances sur 100 qu'une mission se passe dans un de ces lieux au lieu d'un village, d'un temple, d'un camp ou d'un avant-poste. 0 : jamais.")]
+        [SerializeField, Range(0, 100)] private int newSiteChance = 40;
+
+        public int NewSiteChance => newSiteChance;
+
         [Header("Gène des Anciens (étape 91) : quelques soldats ont un pouvoir à éveiller")]
         [Tooltip("Pouvoirs proposés à un porteur (Assets/Data/Skills/Skill_Ancient…). Vide : personne ne porte le gène.")]
         [SerializeField] private SkillData[] ancientPowers = Array.Empty<SkillData>();

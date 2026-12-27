@@ -100,7 +100,7 @@ namespace DoorToHeaven.Campaign
         public bool IsInsideBase => environmentId == EnvironmentChoice.Base;
 
         /// <summary>
-        /// Site imposé à la carte : le vaisseau, sinon celui de l'histoire, sinon un village ou des ruines pour les Réplicateurs
+        /// Site imposé à la carte : le vaisseau, sinon celui de l'histoire ou de l'étape 143, sinon un village ou des ruines pour les Réplicateurs
         /// (None : tiré d'après la graine).
         /// </summary>
         public SiteKind ImposedSite => IsInsideShip ? SiteKind.GoauldShip : infested && site == SiteKind.None ? InfestationRules.GetSite(seed) : site;
@@ -163,6 +163,7 @@ namespace DoorToHeaven.Campaign
                 plan.infiltrators = Objectives.InfiltrationRules.Draw(plan, settings.InfiltratorChance); // étape 112
                 plan.priest = PriestRules.Draw(plan, settings.PriestChance); // étape 119
                 plan.sniper = SniperRules.Draw(plan, settings.SniperChance); // étape 137, après le prêtre
+                plan.site = SiteVarietyRules.IsPossible(plan) ? SiteVarietyRules.Draw(plan, settings.NewSiteChance) : plan.site; // étape 143
             }
             return plan;
         }

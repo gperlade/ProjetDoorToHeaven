@@ -220,6 +220,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 140 | Appui aérien : un F-302 mitraille une bande de terrain une fois par mission | Fait, à valider |
 | 141 | Salles voisines : une salle bien placée travaille un peu mieux | Fait, à valider |
 | 142 | Vortex de la porte : il emporte tout ce qui se tient devant l'anneau à l'ouverture | Fait, à valider |
+| 143 | Mine de naquadah, pyramide à degrés et forteresse : trois nouveaux lieux de mission | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -423,3 +424,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-27 | Étape 140 : appui aérien. Un F-302 prêt au hangar peut mitrailler une bande de 12 × 3 cases, une fois par mission (touche B). |
 | 2026-12-27 | Étape 141 : salles voisines. Une salle à côté de celle qui lui est utile travaille 10 % plus vite ; deux générateurs voisins donnent plus d'énergie. |
 | 2026-12-27 | Étape 142 : le vortex de la porte emporte tout personnage qui se tient dans les 3 × 3 cases devant l'anneau quand elle s'ouvre, que ce soit nous ou l'ennemi qui compose l'adresse. |
+| 2026-12-27 | Étape 143 : mine de naquadah, pyramide à degrés et forteresse goa'uld dans 40 % des missions où l'ennemi tient le terrain ; la sonde annonce le lieu, les soldats le commentent en approchant |

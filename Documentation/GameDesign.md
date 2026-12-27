@@ -2925,3 +2925,19 @@ Dans la série, une porte qui s'ouvre crache un vortex instable qui détruit tou
 - La porte ouverte pendant le déploiement ne fait de mal à personne.
 
 Réglage : `Gate Vortex` sur MissionMapBuilder (décoché : la règle disparaît).
+
+## Trois nouveaux lieux (étape 143, mis en place le 2026-12-27 ; à valider)
+
+Quatre missions sur dix, là où l'ennemi tient le terrain, se passent maintenant dans un de ces lieux au lieu d'un village, d'un temple, d'un camp ou d'un avant-poste.
+
+- **Mine de naquadah** : une carrière en U, ouverte vers nous. On tire du bord vers le fond, où six caisses sur dix explosent. On monte par l'intérieur, ou par l'extérieur sur les flancs. Plus fréquente pour un sabotage.
+- **Pyramide à degrés** : deux terrasses de pierre et un sanctuaire au sommet, où se trouve l'objectif. Grand escalier de face, accès plus étroits sur les autres côtés. Plus fréquente pour une récupération ou une exploration.
+- **Forteresse** : une enceinte de pierre, une grande porte, une poterne, trois ou quatre tours où l'on monte, un donjon. Une charge de C4 ou une grenade au naquadah ouvre le mur. Plus fréquente pour une capture.
+
+Un prisonnier est plus souvent dans une mine ou une forteresse que sur une pyramide.
+
+- La sonde annonce ces trois lieux : « Lieu : forteresse goa'uld. »
+- Le premier soldat qui approche du lieu en dit un mot, dans tous les lieux du jeu.
+- Pas de changement pour l'histoire, les défenses, les vaisseaux, les mondes envahis et les embuscades. Une mission déjà commencée garde sa carte.
+
+Réglage : `New Site Chance` (40) dans CampaignSettings ; 0 : jamais.

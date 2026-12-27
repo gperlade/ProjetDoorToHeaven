@@ -82,6 +82,7 @@ namespace DoorToHeaven.Maps
             var relief = new GameObject("Relief") { layer = groundLayer }.transform;
             // Étape 40c : l'environnement peut teinter les chemins (sable au désert, neige tassée…).
             Material pathTopMaterial = environment != null ? environment.GetPathTop(kit) : kit != null ? kit.PathTop : null;
+            StructureKitData.StyleMaterials stone = kit != null ? kit.GetStyle(StructureStyle.Sandstone) : null; // étape 143 : les degrés d'une pyramide
             for (int z = 0; z < layout.Depth; z++)
             {
                 for (int x = 0; x < layout.Width; x++)
@@ -91,11 +92,13 @@ namespace DoorToHeaven.Maps
                     if (level > 0)
                     {
                         bool withTop = ramp == RampDirection.None && !HasBuildingFloor(layout, kit, environment, x, z);
-                        bool pathTop = withTop && kit != null && pathTopMaterial != null && layout.IsPath(x, z);
-                        CreateBlockColumn(layout, x, z, level, withTop && !pathTop, relief, groundLayer, environment);
-                        if (pathTop)
+                        GroundCover ground = layout.GetGround(x, z);
+                        Material ownTop = ground == GroundCover.Natural || kit == null ? null : ground == GroundCover.Stone && stone != null ? stone.floor : pathTopMaterial;
+                        CreateBlockColumn(layout, x, z, level, withTop && ownTop == null, relief, groundLayer, environment,
+                            ground == GroundCover.Stone && stone != null ? stone.wall : null);
+                        if (withTop && ownTop != null)
                         {
-                            CreateTop($"PathTop_{x}_{z}", relief, groundLayer, x, z, level * LevelHeight, pathTopMaterial);
+                            CreateTop($"PathTop_{x}_{z}", relief, groundLayer, x, z, level * LevelHeight, ownTop);
                         }
                     }
                     if (ramp != RampDirection.None)
@@ -117,13 +120,13 @@ namespace DoorToHeaven.Maps
         /// Une fine couche d'herbe (sans collider) est posée dessus, sauf sous une rampe.
         /// </summary>
         private static void CreateBlockColumn(MapLayout layout, int x, int z, int level, bool withTop, Transform parent, int groundLayer,
-            MapEnvironmentData environment)
+            MapEnvironmentData environment, Material sides = null)
         {
             float height = level * LevelHeight;
             var size = new Vector3(1f, height, 1f);
             // Le maillage est fait pour cette case : la texture de roche continue d'un bloc à l'autre, sans être étirée.
             GameObject column = CreateBox($"Block_{x}_{z}", parent, groundLayer, new Vector3(x + 0.5f, height / 2f, z + 0.5f), size,
-                environment != null ? environment.CliffMaterial : null);
+                sides != null ? sides : environment != null ? environment.CliffMaterial : null);
             column.AddComponent<BoxCollider>().size = size;
 
             if (withTop)
@@ -207,7 +210,7 @@ namespace DoorToHeaven.Maps
             {
                 for (int x = 0; x < layout.Width; x++)
                 {
-                    if (layout.IsPath(x, z))
+                    if (layout.GetGround(x, z) != GroundCover.Natural)
                     {
                         return true;
                     }
@@ -228,7 +231,7 @@ namespace DoorToHeaven.Maps
             return Mathf.Lerp(bottom, top, tz);
         }
 
-        private static float PathValue(MapLayout layout, int x, int z) => layout.IsPath(x, z) ? 1f : 0f;
+        private static float PathValue(MapLayout layout, int x, int z) => layout.GetGround(x, z) != GroundCover.Natural ? 1f : 0f;
 
         private static void CreateRamp(MapLayout layout, int x, int z, RampDirection direction, Transform parent, int groundLayer,
             MapEnvironmentData environment)

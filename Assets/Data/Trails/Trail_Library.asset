@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d83c428de429304095557ac7130c8a0, type: 3}
+  m_Name: Trail_Library
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.TrailData
+  title: "La biblioth\xE8que engloutie"
+  minDay: 18
+  steps:
+  - mission: 10
+    place: "Toundra glac\xE9e. Un cercle de pierres que la neige ne recouvre jamais."
+    clue: "Une tablette mentionne une biblioth\xE8que des Anciens, \xAB l\xE0 o\xF9 la mer a gard\xE9 ce que la terre voulait oublier \xBB. Un cercle de pierres en donnerait la direction, \xE0 qui sait le lire."
+    extraThreat: 0
+  - mission: 6
+    place: "For\xEAt dense. Le camp d'un chef goa'uld qui collectionne les ruines."
+    clue: "Les pierres sont lisibles, mais il en manque une : un chef ennemi l'a fait desceller pour l'offrir \xE0 son ma\xEEtre. Il sait o\xF9 elle est. Vivant, il nous le dira."
+    extraThreat: 0
+  - mission: 10
+    place: Littoral battu par les vents. Des marches de pierre qui descendent dans la mer.
+    clue: "La pierre manquante parle d'un escalier, d'une mar\xE9e, et d'une porte qui ne s'ouvre qu'une fois par an. C'est cette semaine. L'ennemi a lu la m\xEAme chose."
+    extraThreat: 1
+  reward:
+    budget: 0
+    confidence: 2
+    naquadah: 0
+    trinium: 0
+    invasion: 0
+    tokra: 0
+    freeJaffa: 0
+    asgard: 2
+    volunteers: 0
+    volunteerClassId: 
+    addresses: 0
+    wounded: 0
+    experience: 0
+    weapon: {fileID: 0}
+    weaponCount: 0
+    restDays: 0
+    labDays: 10
+    soldierRestDays: 0
+    soldierExperience: 0
+    soldierHardened: 0
+    soldierWounded: 0
+    soldierHost: 0
+  ending: "Les rayonnages descendent plus bas que nos lampes. Pas un livre : des pierres, ti\xE8des au toucher, qui murmurent quand on s'approche. Notre laboratoire a demand\xE9 dix lits de camp et du caf\xE9."

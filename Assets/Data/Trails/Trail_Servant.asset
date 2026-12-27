@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d83c428de429304095557ac7130c8a0, type: 3}
+  m_Name: Trail_Servant
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.TrailData
+  title: "Le serviteur infid\xE8le"
+  minDay: 22
+  steps:
+  - mission: 11
+    place: "For\xEAt temp\xE9r\xE9e. Un pavillon de chasse, et des anneaux derri\xE8re la colline."
+    clue: "Un message pli\xE9 dans la doublure d'un manteau : dans l'entourage d'un seigneur ennemi, quelqu'un veut changer de camp. L'alli\xE9 qui a re\xE7u ce message est poursuivi. Il faut le mettre \xE0 l'abri, avec ce qu'il sait."
+    extraThreat: 0
+  - mission: 6
+    place: "D\xE9sert de sable rouge. Le palais d'\xE9t\xE9, mal gard\xE9 pour une fois."
+    clue: "Notre alli\xE9 est formel : le serviteur ne partira que si son ma\xEEtre tombe d'abord. Le palais d'\xE9t\xE9 sera presque vide dans trois jours. Presque."
+    extraThreat: 1
+  reward:
+    budget: 0
+    confidence: 0
+    naquadah: 0
+    trinium: 0
+    invasion: -2
+    tokra: 3
+    freeJaffa: 0
+    asgard: 0
+    volunteers: 0
+    volunteerClassId: 
+    addresses: 1
+    wounded: 0
+    experience: 0
+    weapon: {fileID: 0}
+    weaponCount: 0
+    restDays: 0
+    labDays: 0
+    soldierRestDays: 0
+    soldierExperience: 0
+    soldierHardened: 0
+    soldierWounded: 0
+    soldierHost: 0
+  ending: "Trente ans \xE0 verser le vin et \xE0 baisser les yeux. Il a tout retenu : les routes, les codes, les col\xE8res. Il a parl\xE9 deux jours, puis il a demand\xE9 \xE0 dormir sans qu'on le r\xE9veille."

@@ -83,6 +83,7 @@ namespace DoorToHeaven.Campaign
             if (plan != null && destination != null && IsTarget(state, destination.Designation))
             {
                 plan.threatLevel = EnemyForceRules.ClampLevel(plan.threatLevel + state.trail.extraThreat);
+                plan.envoy = Objectives.EscortRules.Draw(plan.seed, false); // étape 171 : l'adresse d'une piste est provisoire, elle ne signe pas de traité
             }
         }
 

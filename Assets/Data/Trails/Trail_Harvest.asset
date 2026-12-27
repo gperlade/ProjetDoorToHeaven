@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d83c428de429304095557ac7130c8a0, type: 3}
+  m_Name: Trail_Harvest
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.TrailData
+  title: "La r\xE9colte noire"
+  minDay: 14
+  steps:
+  - mission: 2
+    place: "Plaine herbeuse. Des champs \xE0 perte de vue, et des gardes entre les rangs."
+    clue: "Un \xE9pi de ma\xEFs trop dor\xE9, dans la poche d'un prisonnier. Nos m\xE9decins sont formels : ceux qui en mangent ne peuvent plus s'en passer. Un paysan a tent\xE9 de pr\xE9venir les mondes voisins. Il est enferm\xE9."
+    extraThreat: 0
+  - mission: 11
+    place: Marais brumeux. Un sentier que seuls les passeurs connaissent.
+    clue: "Le paysan a donn\xE9 un nom : un de nos alli\xE9s, infiltr\xE9 parmi les passeurs, conna\xEEt toute la route des semences. L'ennemi vient de le comprendre. Il faut le conduire vivant jusqu'aux anneaux."
+    extraThreat: 0
+  - mission: 3
+    place: Savane aride. Le grenier central, et la machine qui trafique le grain.
+    clue: "Tout part d'un seul grenier. Une machine y traite chaque semence avant l'envoi. Sans elle, ce n'est plus que du ma\xEFs."
+    extraThreat: 1
+  reward:
+    budget: 0
+    confidence: 4
+    naquadah: 8
+    trinium: 0
+    invasion: 0
+    tokra: 0
+    freeJaffa: 2
+    asgard: 0
+    volunteers: 1
+    volunteerClassId: 
+    addresses: 0
+    wounded: 0
+    experience: 0
+    weapon: {fileID: 0}
+    weaponCount: 0
+    restDays: 0
+    labDays: 0
+    soldierRestDays: 0
+    soldierExperience: 0
+    soldierHardened: 0
+    soldierWounded: 0
+    soldierHost: 0
+  ending: "Le grenier a br\xFBl\xE9 toute la nuit, avec une odeur de sucre. Au matin, les paysans ont sem\xE9 du bl\xE9 ordinaire. L'un d'eux a rang\xE9 sa faux et demand\xE9 o\xF9 l'on signait."

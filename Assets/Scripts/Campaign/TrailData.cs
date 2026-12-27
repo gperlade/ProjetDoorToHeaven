@@ -8,7 +8,7 @@ namespace DoorToHeaven.Campaign
     [Serializable]
     public sealed class TrailStep
     {
-        [Tooltip("Élimination, récupération, sauvetage ou sabotage (les défenses ont leurs propres règles).")]
+        [Tooltip("Élimination, récupération, sauvetage, sabotage, exploration, capture ou escorte (les défenses ont leurs propres règles). Ni exploration ni escorte à bord d'un vaisseau.")]
         public MissionType mission = MissionType.Recovery;
         [Tooltip("Description de l'adresse. Elle choisit l'environnement : « désert », « jungle », « neige »…")]
         public string place = string.Empty;

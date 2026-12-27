@@ -90,18 +90,19 @@ namespace DoorToHeaven.EditorTools
                         "Les colonnes parlent d'un observatoire bâti avant les Goa'uld, où l'on gravait la position de chaque monde. "
                         + "L'ennemi vient d'y envoyer des ouvriers, avec des masses."))
             };
+            trails.AddRange(LateTrailsBuilder.CreateAll()); // étape 171
             settings.SetTrails(trails.ToArray());
             EditorUtility.SetDirty(settings);
             AssetDatabase.SaveAssets();
             Debug.Log(LogPrefix + $"Pistes ajoutées aux réglages de campagne : {trails.Count}.");
         }
 
-        private static TrailStep Step(MissionType mission, string place, string clue, int extraThreat = 0)
+        internal static TrailStep Step(MissionType mission, string place, string clue, int extraThreat = 0)
         {
             return new TrailStep { mission = mission, place = place, clue = clue, extraThreat = extraThreat };
         }
 
-        private static TrailData Create(string file, string title, int minDay, DecisionEffects reward, string ending, params TrailStep[] steps)
+        internal static TrailData Create(string file, string title, int minDay, DecisionEffects reward, string ending, params TrailStep[] steps)
         {
             string path = $"{Folder}/{file}.asset";
             var asset = AssetDatabase.LoadAssetAtPath<TrailData>(path);

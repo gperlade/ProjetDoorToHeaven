@@ -3,6 +3,7 @@ using System.Linq;
 using DoorToHeaven.Campaign;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Maps;
+using DoorToHeaven.Objectives;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -228,7 +229,7 @@ namespace DoorToHeaven.Tests
         {
             string[] files = AssetDatabase.FindAssets("t:CampaignSettings");
             var settings = AssetDatabase.LoadAssetAtPath<CampaignSettings>(AssetDatabase.GUIDToAssetPath(files[0]));
-            Assert.GreaterOrEqual(settings.Trails.Length, 6);
+            Assert.GreaterOrEqual(settings.Trails.Length, 10);
             Assert.IsNotNull(settings.StoryRules.Trails);
             Assert.AreEqual(settings.TestDestination.Designation, settings.StoryRules.Trails.TestDesignation);
             foreach (TrailData trail in settings.Trails)
@@ -244,7 +245,12 @@ namespace DoorToHeaven.Tests
                     Assert.IsNotEmpty(step.clue, trail.name);
                     Assert.IsNotEmpty(step.place, trail.name);
                     Assert.IsTrue(step.mission == MissionType.Elimination || step.mission == MissionType.Recovery
-                        || step.mission == MissionType.Rescue || step.mission == MissionType.Sabotage, trail.name);
+                        || step.mission == MissionType.Rescue || step.mission == MissionType.Sabotage
+                        || step.mission == MissionType.Study || step.mission == MissionType.Capture || step.mission == MissionType.Escort, trail.name);
+                    Assert.That(step.clue.Length, Is.LessThan(330), trail.name);
+                    // Étape 171 : les Anciens n'ont rien gravé à bord d'un vaisseau goa'uld, et un émissaire n'y trouverait pas d'anneaux.
+                    bool ship = EnvironmentResolver.Resolve(step.place).EnvironmentId == EnvironmentChoice.Ship;
+                    Assert.IsFalse(ship && (step.mission == MissionType.Study || step.mission == MissionType.Escort), trail.name);
                 }
 
                 // Suivie du début à la fin avec les vrais réglages.
@@ -253,6 +259,14 @@ namespace DoorToHeaven.Tests
                 for (int i = 0; i < trail.Steps.Length; i++)
                 {
                     Assert.AreEqual(trail.Steps[i].mission, MissionAssignment.GetType(state, state.trail.address));
+                    StringAssert.Contains(i + 1 < trail.Steps.Length ? "la suite de la piste" : "la récompense de la piste",
+                        MissionOffer.Format(state, state.trail.address, settings.RewardRules, settings.StoryRules));
+                    for (int seed = 1; seed < 6; seed++)
+                    {
+                        MissionPlan plan = MissionPlanner.CreateCampaignPlan(state, settings, state.trail.address, new Random(seed));
+                        Assert.AreNotEqual(EnvoyKind.World, plan.envoy, "une adresse provisoire ne signe pas de traité");
+                        Assert.AreEqual(trail.Steps[i].mission, plan.type, trail.name);
+                    }
                     CampaignTrails.ApplyMission(state, Report(state.trail.address.designation, trail.Steps[i].mission), settings.StoryRules,
                         settings.DiscoveryRules, new Random(2));
                 }

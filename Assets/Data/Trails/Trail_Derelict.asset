@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d83c428de429304095557ac7130c8a0, type: 3}
+  m_Name: Trail_Derelict
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.TrailData
+  title: Le vaisseau muet
+  minDay: 26
+  steps:
+  - mission: 1
+    place: "Canyon rocheux. Une balise de d\xE9tresse que personne n'est venu couper."
+    clue: "Une balise ennemie r\xE9p\xE8te le m\xEAme appel depuis onze ans. Aucun vaisseau n'a r\xE9pondu. Son enregistrement donnerait la position de celui qui l'a lanc\xE9e."
+    extraThreat: 0
+  - mission: 0
+    place: "Vaisseau goa'uld \xE0 la d\xE9rive. Aucune lumi\xE8re, mais la porte du hangar r\xE9pond."
+    clue: "Un ha'tak entier, intact, \xE9teint. Il d\xE9rive autour d'une \xE9toile morte. Montu vient de le retrouver aussi, et ses hommes sont d\xE9j\xE0 \xE0 bord."
+    extraThreat: 1
+  reward:
+    budget: 0
+    confidence: 0
+    naquadah: 14
+    trinium: 14
+    invasion: -1
+    tokra: 0
+    freeJaffa: 0
+    asgard: 0
+    volunteers: 0
+    volunteerClassId: 
+    addresses: 0
+    wounded: 0
+    experience: 0
+    weapon: {fileID: 11400000, guid: 85be41be7b3cf3a448d50d5382aca707, type: 2}
+    weaponCount: 2
+    restDays: 0
+    labDays: 0
+    soldierRestDays: 0
+    soldierExperience: 0
+    soldierHardened: 0
+    soldierWounded: 0
+    soldierHost: 0
+  ending: "Le journal du bord s'arr\xEAte au milieu d'un mot. Personne ne saura ce qui a vid\xE9 ce vaisseau. Nos \xE9quipes ont d\xE9mont\xE9 tout ce qui pouvait l'\xEAtre, vite, et sans jamais se s\xE9parer."

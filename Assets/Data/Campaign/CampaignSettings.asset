@@ -208,6 +208,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9a076fd96a7fb62428846210e00376b6, type: 2}
   - {fileID: 11400000, guid: 9e3b387519a13ff47bdd3b94b7344d6a, type: 2}
   - {fileID: 11400000, guid: 9c41361f8b59ad3408ae76ce6f5192b5, type: 2}
+  - {fileID: 11400000, guid: 59eda6a2d3069a941877c0fe66e4ce36, type: 2}
+  - {fileID: 11400000, guid: 377c350e2670dfc42a3cfc518d61da86, type: 2}
+  - {fileID: 11400000, guid: 933b5a4e346bdb8438d2877e9d486a38, type: 2}
+  - {fileID: 11400000, guid: 2fe91894f2bc27845b26946667759e84, type: 2}
   trailChance: 40
   trailDays: {x: 8, y: 12}
   enemyOperationsEnabled: 1

@@ -232,6 +232,43 @@ namespace DoorToHeaven.Tests
             Assert.IsEmpty(defects, string.Join("\n", defects));
         }
 
+        /// <summary>Étape 171 : chaque étape de chaque piste, dans la fenêtre des nouvelles puis dans celle de la porte.</summary>
+        [UnityTest]
+        public IEnumerator TheTrails_HoldTheirTexts()
+        {
+            defects.Clear();
+            GameOptionsStore.UseForTests(new GameOptions { showTips = false });
+            CampaignSession.End();
+            yield return LoadBase();
+            var settings = Resources.FindObjectsOfTypeAll<CampaignSettings>()[0];
+            CampaignState state = CampaignSession.Current;
+            var hud = Object.FindAnyObjectByType<FundingReportHud>();
+            var gate = Object.FindAnyObjectByType<GateScreenHud>();
+            foreach (TrailData trail in settings.Trails)
+            {
+                state.storyNews.Clear();
+                CampaignTrails.Begin(state, trail, settings.DiscoveryRules, new System.Random(3));
+                for (int i = 0; i < trail.Steps.Length; i++)
+                {
+                    state.storyNews.Clear();
+                    state.trail.step = i;
+                    state.trail.mission = trail.Steps[i].mission;
+                    state.trail.extraThreat = trail.Steps[i].extraThreat;
+                    state.trail.address.description = trail.Steps[i].place;
+                    state.storyNews.Add(new StoryNews { type = StoryNewsType.TrailStep, detail = trail.name, chapter = i });
+                    hud.Show();
+                    yield return Check($"{trail.name}, étape {i + 1}");
+                    ContinueNews();
+                    yield return null;
+                    gate.Open(state.trail.address.designation);
+                    yield return Check($"PORTE, {trail.name}, étape {i + 1}");
+                    gate.Close();
+                }
+            }
+            CampaignSession.End();
+            Assert.IsEmpty(defects, string.Join("\n", defects));
+        }
+
         [UnityTest]
         public IEnumerator TheReports_HoldTheirTexts()
         {

@@ -94,7 +94,7 @@ namespace DoorToHeaven.Campaign
             }
             else if (CampaignTrails.IsTarget(state, designation))
             {
-                parts.Add("la suite de la piste");
+                parts.Add(state.trail.step + 1 < state.trail.stepCount ? "la suite de la piste" : "la récompense de la piste");
             }
             else if (CampaignShips.IsShip(state, designation))
             {

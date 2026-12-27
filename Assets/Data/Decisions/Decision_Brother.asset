@@ -1,0 +1,117 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 677fee7b6c02ef84c80506dd06105126, type: 3}
+  m_Name: Decision_Brother
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.CampaignDecisionData
+  title: "Le fr\xE8re d'armes"
+  text: "Un message est arriv\xE9 pour {soldat}. Son ancien fr\xE8re d'armes sert toujours un Goa'uld, et veut partir. Il propose un rendez-vous, de nuit, sur un monde d\xE9sert. C'est peut-\xEAtre un homme qui cherche la libert\xE9. C'est peut-\xEAtre un pi\xE8ge."
+  minDay: 25
+  subject: 5
+  options:
+  - label: ALLER AU RENDEZ-VOUS
+    costBudget: 0
+    costNaquadah: 0
+    costTrinium: 0
+    riskPercent: 35
+    success:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      tokra: 0
+      freeJaffa: 1
+      asgard: 0
+      volunteers: 1
+      volunteerClassId: Class_Jaffa
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+      restDays: 0
+      soldierRestDays: 0
+      soldierExperience: 0
+      soldierHardened: 0
+      soldierWounded: 0
+    successText: "Il attendait dans le noir, sans arme, les mains ouvertes. {soldat} l'a d\xE9li\xE9 de son serment d'un seul mot. Ils sont rentr\xE9s \xE0 deux."
+    failure:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      tokra: 0
+      freeJaffa: 0
+      asgard: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+      restDays: 0
+      soldierRestDays: 0
+      soldierExperience: 0
+      soldierHardened: 0
+      soldierWounded: 1
+    failureText: "Quatre lances attendaient dans le noir. {soldat} a repass\xE9 la porte de justesse, et n'a plus parl\xE9 de cette nuit."
+  - label: "TROP RISQU\xC9"
+    costBudget: 0
+    costNaquadah: 0
+    costTrinium: 0
+    riskPercent: 0
+    success:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      tokra: 0
+      freeJaffa: 0
+      asgard: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+      restDays: 0
+      soldierRestDays: 2
+      soldierExperience: 0
+      soldierHardened: 0
+      soldierWounded: 0
+    successText: "Le message est rest\xE9 sans r\xE9ponse. {soldat} l'a gard\xE9."
+    failure:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      tokra: 0
+      freeJaffa: 0
+      asgard: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+      restDays: 0
+      soldierRestDays: 0
+      soldierExperience: 0
+      soldierHardened: 0
+      soldierWounded: 0
+    failureText: 

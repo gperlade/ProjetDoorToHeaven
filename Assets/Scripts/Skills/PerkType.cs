@@ -50,7 +50,9 @@ namespace DoorToHeaven.Skills
         /// <summary>Antidote (étape 120) : insensible au Nish'ta, et jamais secoué par la chute d'un camarade.</summary>
         ClearMind = 19,
         /// <summary>Doublure isolante (étape 120) : ni zat'nik'tel, ni grenade étourdissante, ni onde de choc ne l'assomment.</summary>
-        StunProof = 20
+        StunProof = 20,
+        /// <summary>Hôte de la Tok'ra (étape 162) : sent un symbiote caché parmi des villageois, comme un Jaffa.</summary>
+        SymbioteSense = 21
     }
 
     /// <summary>Un effet permanent : type, valeur et, pour les effets « Skill… », la compétence concernée.</summary>

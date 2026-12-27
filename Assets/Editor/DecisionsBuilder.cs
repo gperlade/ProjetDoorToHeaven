@@ -13,7 +13,7 @@ namespace DoorToHeaven.EditorTools
     internal static class DecisionsBuilder
     {
         private const string LogPrefix = "[DecisionsBuilder] ";
-        private const string Folder = "Assets/Data/Decisions";
+        internal const string Folder = "Assets/Data/Decisions";
 
         internal static void EnsureDecisions(CampaignSettings settings)
         {
@@ -255,6 +255,7 @@ namespace DoorToHeaven.EditorTools
                         successText = "Deux jours d'infirmerie, puis la porte. Il a compris. Il n'a pas souri."
                     })
             };
+            decisions.AddRange(SoldierDecisionsBuilder.CreateAll()); // étape 161
             settings.SetDecisions(decisions.ToArray());
             EditorUtility.SetDirty(settings);
             AssetDatabase.SaveAssets();

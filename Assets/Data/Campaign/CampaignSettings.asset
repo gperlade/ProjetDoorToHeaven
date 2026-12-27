@@ -183,6 +183,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 72b31c20ab137f44caa6b23f24214b6e, type: 2}
   - {fileID: 11400000, guid: 2956896fd07d413ead1d434818655a37, type: 2}
   - {fileID: 11400000, guid: 5beacbec4b8591346a3680186a2cd75c, type: 2}
+  - {fileID: 11400000, guid: d84de22635cd2804db0b74f454299e0f, type: 2}
+  - {fileID: 11400000, guid: b00a95ae4c950d349a0adef7d8bf0926, type: 2}
+  - {fileID: 11400000, guid: e7b23ff84b2eef345b8ac8a4bf6f52f7, type: 2}
+  - {fileID: 11400000, guid: 8e751ed62a4bee84e9651064c433ffbc, type: 2}
+  - {fileID: 11400000, guid: ab79b2a1726617d4a8df86e9d22b5404, type: 2}
+  - {fileID: 11400000, guid: 1448814f9b9d47040b6b22c1c1fe1319, type: 2}
+  - {fileID: 11400000, guid: 91a10b7b0f63d364786ea95dabd7f424, type: 2}
+  - {fileID: 11400000, guid: afc30e7f8ae0a7b4a988ba475014d762, type: 2}
+  - {fileID: 11400000, guid: 7e1fdec60ec5b784ead90a7d2a48b809, type: 2}
+  - {fileID: 11400000, guid: 023d492198c20c24aa5b67ba783108ca, type: 2}
   decisionFirstDay: {x: 8, y: 12}
   decisionDelayDays: {x: 12, y: 20}
   decisionWound: 3

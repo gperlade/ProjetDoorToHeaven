@@ -1,0 +1,117 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 677fee7b6c02ef84c80506dd06105126, type: 3}
+  m_Name: Decision_Lessons
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.CampaignDecisionData
+  title: Le cours du soir
+  text: "Depuis une semaine, {soldat} r\xE9unit les plus jeunes apr\xE8s le d\xEEner et raconte ses missions, erreurs comprises. La salle est pleine. On vous demande d'en faire un vrai cours : une semaine enti\xE8re, du matin au soir."
+  minDay: 35
+  subject: 3
+  options:
+  - label: OUVRIR LA CLASSE
+    costBudget: 0
+    costNaquadah: 0
+    costTrinium: 0
+    riskPercent: 0
+    success:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      tokra: 0
+      freeJaffa: 0
+      asgard: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 12
+      weapon: {fileID: 0}
+      weaponCount: 0
+      restDays: 0
+      soldierRestDays: 8
+      soldierExperience: 0
+      soldierHardened: 0
+      soldierWounded: 0
+    successText: "Une seule phrase est rest\xE9e au tableau toute la semaine : \xAB Regardez d'abord qui est derri\xE8re vous. \xBB"
+    failure:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      tokra: 0
+      freeJaffa: 0
+      asgard: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+      restDays: 0
+      soldierRestDays: 0
+      soldierExperience: 0
+      soldierHardened: 0
+      soldierWounded: 0
+    failureText: 
+  - label: "GARDER LES SOIR\xC9ES"
+    costBudget: 0
+    costNaquadah: 0
+    costTrinium: 0
+    riskPercent: 0
+    success:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      tokra: 0
+      freeJaffa: 0
+      asgard: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+      restDays: -2
+      soldierRestDays: 0
+      soldierExperience: 0
+      soldierHardened: 0
+      soldierWounded: 0
+    successText: Les histoires continuent, sans note ni horaire. C'est sans doute pour cela qu'elles plaisent.
+    failure:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      tokra: 0
+      freeJaffa: 0
+      asgard: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+      restDays: 0
+      soldierRestDays: 0
+      soldierExperience: 0
+      soldierHardened: 0
+      soldierWounded: 0
+    failureText: 

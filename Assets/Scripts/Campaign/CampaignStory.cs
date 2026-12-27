@@ -91,6 +91,8 @@ namespace DoorToHeaven.Campaign
         public StoryNewsType type;
         public int chapter;
         public string detail = string.Empty;
+        /// <summary>Soldat dont parle une décision (étape 161 ; 0 : personne).</summary>
+        public int soldierId;
     }
 
     /// <summary>Pourquoi la campagne est perdue. L'ordre est sauvegardé : ne jamais renuméroter.</summary>

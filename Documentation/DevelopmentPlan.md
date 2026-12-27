@@ -238,6 +238,8 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 158 | Textes qui débordent : bilans, cases de l'équipe, adresses et listes tiennent dans leur cadre ; un test ouvre toutes les fenêtres | Fait, à valider |
 | 159 | Comparer l'équipement : ce qu'une arme ou une armure change, en vert et en rouge, avant de la choisir | Fait, à valider |
 | 160 | Tableau d'honneur : campagnes terminées dans le menu principal | Fait, à valider |
+| 161 | Décisions personnelles : neuf événements de la vie de la base | Fait, à valider |
+| 162 | Hôte de la Tok'ra : un soldat partage son corps avec un symbiote allié | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -459,3 +461,5 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-27 | Étape 158 : textes trop longs corrigés dans les fenêtres de la base, test permanent TextFitPlayModeTests |
 | 2026-12-27 | Étape 159 : comparaison avec l'équipement porté dans la préparation de l'équipe |
 | 2026-12-27 | Étape 160 : tableau d'honneur dans le menu principal, une ligne par campagne terminée, avec son bilan complet |
+| 2026-12-27 | Étape 161 : neuf nouvelles décisions du commandant, dont six parlent d'un soldat précis |
+| 2026-12-27 | Étape 162 : au palier 2 de la Tok'ra, un soldat volontaire peut accueillir un symbiote |

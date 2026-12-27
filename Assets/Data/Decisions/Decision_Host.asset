@@ -1,0 +1,123 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 677fee7b6c02ef84c80506dd06105126, type: 3}
+  m_Name: Decision_Host
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.CampaignDecisionData
+  title: Un corps pour deux
+  text: "Un agent de la Tok'ra a pass\xE9 la porte, port\xE9 par deux des siens. L'h\xF4te ne verra pas le matin. Le symbiote, lui, peut vivre si quelqu'un l'accueille : un seul corps, deux esprits, et aucun retour en arri\xE8re. {soldat} a d\xE9j\xE0 lev\xE9 la main."
+  minDay: 0
+  subject: 6
+  allianceLevel: 2
+  ally: 0
+  options:
+  - label: ACCEPTER L'UNION
+    costBudget: 0
+    costNaquadah: 0
+    costTrinium: 0
+    riskPercent: 0
+    success:
+      budget: 0
+      confidence: -3
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      tokra: 2
+      freeJaffa: 0
+      asgard: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+      restDays: 0
+      soldierRestDays: 10
+      soldierExperience: 0
+      soldierHardened: 0
+      soldierWounded: 0
+      soldierHost: 1
+    successText: "La salle s'est tue. Quand {soldat} a rouvert les yeux, la voix \xE9tait plus grave, et le sourire, le m\xEAme. \xAB Nous allons bien. \xBB"
+    failure:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      tokra: 0
+      freeJaffa: 0
+      asgard: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+      restDays: 0
+      soldierRestDays: 0
+      soldierExperience: 0
+      soldierHardened: 0
+      soldierWounded: 0
+      soldierHost: 0
+    failureText: 
+  - label: REFUSER
+    costBudget: 0
+    costNaquadah: 0
+    costTrinium: 0
+    riskPercent: 0
+    success:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      tokra: -1
+      freeJaffa: 0
+      asgard: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+      restDays: 0
+      soldierRestDays: 0
+      soldierExperience: 0
+      soldierHardened: 0
+      soldierWounded: 0
+      soldierHost: 0
+    successText: "L'agent s'est \xE9teint avant l'aube, et son symbiote avec lui. La Tok'ra dit comprendre. {soldat} ne dit rien."
+    failure:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      tokra: 0
+      freeJaffa: 0
+      asgard: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+      restDays: 0
+      soldierRestDays: 0
+      soldierExperience: 0
+      soldierHardened: 0
+      soldierWounded: 0
+      soldierHost: 0
+    failureText: 

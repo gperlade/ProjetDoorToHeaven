@@ -441,6 +441,7 @@ namespace DoorToHeaven.Campaign
                 gains[(int)AllyFaction.FreeJaffa] += report.allyLost ? rules.warriorLost : 0;
             }
 
+            gains[(int)AllyFaction.Tokra] += CampaignHosts.GetLoss(state, report); // étape 162
             var parts = new List<string>();
             for (int i = 0; i < FactionCount; i++)
             {

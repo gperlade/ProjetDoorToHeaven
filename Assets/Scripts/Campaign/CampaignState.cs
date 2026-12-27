@@ -82,6 +82,8 @@ namespace DoorToHeaven.Campaign
         public List<SoldierMedal> medals = new List<SoldierMedal>();
         /// <summary>Passages dans le sarcophage goa'uld (étape 115) depuis sa dernière cure.</summary>
         public int sarcophagusUses;
+        /// <summary>Nom du symbiote tok'ra qui partage son corps (étape 162 ; vide : aucun).</summary>
+        public string symbiote = string.Empty;
         /// <summary>Qualités et défauts (étape 113, option Soldats inégaux).</summary>
         public SoldierTalent talent;
 

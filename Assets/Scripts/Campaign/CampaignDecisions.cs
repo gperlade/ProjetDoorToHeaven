@@ -98,7 +98,8 @@ namespace DoorToHeaven.Campaign
             state.decisions.seen.Add(decision.name);
             state.decisions.hoursLeft = random.Next(rules.DelayMin, Math.Max(rules.DelayMin, rules.DelayMax) + 1) * BaseConstruction.HoursPerDay;
             state.storyNews ??= new List<StoryNews>();
-            state.storyNews.Add(new StoryNews { type = StoryNewsType.Decision, detail = decision.name });
+            SoldierRecord subject = DecisionSubjects.Find(state, decision.Subject, random); // étape 161
+            state.storyNews.Add(new StoryNews { type = StoryNewsType.Decision, detail = decision.name, soldierId = subject != null ? subject.id : 0 });
         }
 
         private static bool IsWaiting(CampaignState state)
@@ -108,22 +109,26 @@ namespace DoorToHeaven.Campaign
 
         private static CampaignDecisionData Draw(CampaignState state, DecisionRules rules, Random random)
         {
-            List<CampaignDecisionData> possible = Collect(state, rules);
+            List<CampaignDecisionData> possible = Collect(state, rules, random);
             if (possible.Count == 0 && state.decisions.seen.Count > 0)
             {
                 // Toutes vues : on recommence, sans reprendre tout de suite la dernière.
                 state.decisions.seen.RemoveRange(0, state.decisions.seen.Count - 1);
-                possible = Collect(state, rules);
+                possible = Collect(state, rules, random);
             }
+            List<CampaignDecisionData> first = possible.FindAll(decision => decision.AllianceLevel > 0); // étape 162 : un allié n'attend pas son tour
+            possible = first.Count > 0 ? first : possible;
             return possible.Count > 0 ? possible[random.Next(possible.Count)] : null;
         }
 
-        private static List<CampaignDecisionData> Collect(CampaignState state, DecisionRules rules)
+        private static List<CampaignDecisionData> Collect(CampaignState state, DecisionRules rules, Random random)
         {
             var possible = new List<CampaignDecisionData>();
             foreach (CampaignDecisionData decision in rules.Decisions)
             {
-                if (decision != null && decision.Options.Length > 0 && state.day >= decision.MinDay && !state.decisions.seen.Contains(decision.name))
+                if (decision != null && decision.Options.Length > 0 && state.day >= decision.MinDay && !state.decisions.seen.Contains(decision.name)
+                    && (decision.AllianceLevel <= 0 || CampaignAlliances.GetLevel(state, decision.Ally) >= decision.AllianceLevel)
+                    && (decision.Subject == DecisionSubject.None || DecisionSubjects.Find(state, decision.Subject, random) != null))
                 {
                     possible.Add(decision);
                 }
@@ -158,8 +163,9 @@ namespace DoorToHeaven.Campaign
             state.naquadah -= option.costNaquadah;
             state.trinium -= option.costTrinium;
             bool failed = option.riskPercent > 0 && random.Next(100) < option.riskPercent;
-            string changes = Apply(state, failed ? option.failure : option.success, story, story.Decisions, random);
-            string text = failed ? option.failureText : option.successText;
+            SoldierRecord subject = state.FindSoldier(state.storyNews[0].soldierId);
+            string text = DecisionSubjects.Fill(failed ? option.failureText : option.successText, subject, story.Decisions.Progression); // avant une promotion
+            string changes = Apply(state, failed ? option.failure : option.success, story, story.Decisions, random, subject);
             state.storyNews[0] = new StoryNews
             {
                 type = StoryNewsType.DecisionResult,
@@ -169,7 +175,8 @@ namespace DoorToHeaven.Campaign
         }
 
         /// <summary>Applique les effets (aussi la récompense d'une piste, étape 74) ; retourne ce qui a changé, une ligne par effet.</summary>
-        internal static string Apply(CampaignState state, DecisionEffects effects, StoryRules story, DecisionRules rules, Random random)
+        internal static string Apply(CampaignState state, DecisionEffects effects, StoryRules story, DecisionRules rules, Random random,
+            SoldierRecord subject = null)
         {
             var lines = new List<string>();
             state.budget += effects.budget;
@@ -201,6 +208,7 @@ namespace DoorToHeaven.Campaign
                 lines.Add($"Nouvelle adresse : {address.designation} (fenêtre de la porte)");
             }
             ApplyWounds(state, effects.wounded, rules, random, lines);
+            DecisionSubjects.Apply(state, subject, effects, rules, random, lines); // étape 161
             if (effects.experience > 0 && rules.Progression != null)
             {
                 lines.Add($"Expérience : +{effects.experience} pour chaque soldat disponible");
@@ -258,16 +266,18 @@ namespace DoorToHeaven.Campaign
             {
                 return "La situation s'est réglée sans nous.";
             }
-            var text = new StringBuilder(decision.Text);
+            SoldierRecord subject = state?.FindSoldier(news.soldierId);
+            string name = DecisionSubjects.Fill(DecisionSubjects.Placeholder, subject, story.Decisions.Progression);
+            var text = new StringBuilder(DecisionSubjects.Fill(decision.Text, subject, story.Decisions.Progression));
             foreach (DecisionOption option in decision.Options)
             {
-                text.Append("\n\n").Append(FormatOption(state, option));
+                text.Append("\n\n").Append(FormatOption(state, option, name));
             }
             return text.ToString();
         }
 
         /// <summary>« ACCUEILLIR — coût : 50 000 $. Confiance +6, 1 volontaire. », avec les chances s'il y a un risque.</summary>
-        public static string FormatOption(CampaignState state, DecisionOption option)
+        public static string FormatOption(CampaignState state, DecisionOption option, string soldierName = "")
         {
             var text = new StringBuilder($"<b><color=#FFD060>{option.label}</color></b> — ");
             string cost = option.costBudget > 0 ? CampaignMaterials.FormatPrice(option.costBudget, option.costNaquadah, option.costTrinium)
@@ -276,20 +286,20 @@ namespace DoorToHeaven.Campaign
             {
                 text.Append("coût : ").Append(cost).Append(CanAfford(state, option) ? ". " : " (moyens insuffisants). ");
             }
-            string success = Capitalize(FormatEffects(option.success));
+            string success = Capitalize(FormatEffects(option.success, soldierName));
             if (option.riskPercent <= 0)
             {
                 text.Append(success).Append('.');
             }
             else
             {
-                text.Append($"{100 - option.riskPercent} % : {FormatEffects(option.success)} ; {option.riskPercent} % : {FormatEffects(option.failure)}.");
+                text.Append($"{100 - option.riskPercent} % : {FormatEffects(option.success, soldierName)} ; {option.riskPercent} % : {FormatEffects(option.failure, soldierName)}.");
             }
             return text.ToString();
         }
 
         /// <summary>« confiance +6, 1 volontaire » ; « rien ne change » sans effet.</summary>
-        internal static string FormatEffects(DecisionEffects effects)
+        internal static string FormatEffects(DecisionEffects effects, string soldierName = "")
         {
             var parts = new List<string>();
             string sums = FormatSums(effects);
@@ -308,6 +318,7 @@ namespace DoorToHeaven.Campaign
             {
                 parts.Add($"+{effects.experience} XP pour chaque soldat disponible");
             }
+            DecisionSubjects.AddParts(parts, effects, soldierName); // étape 161
             string allies = FormatAlliances(effects);
             if (allies.Length > 0)
             {

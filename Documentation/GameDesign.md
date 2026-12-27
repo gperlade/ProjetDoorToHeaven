@@ -3162,3 +3162,25 @@ Dans PRÉPARATION DE L'ÉQUIPE, en choisissant une arme ou une armure, une ligne
 - En haut, le nombre de campagnes gagnées et la victoire la plus rapide.
 - Une campagne n'a qu'une ligne : la finir une seconde fois depuis une ancienne sauvegarde remplace la première fin. Les simulations ne comptent pas. Les cinquante dernières campagnes sont gardées.
 - Aucun avantage dans les campagnes suivantes : c'est un souvenir, pas un bonus.
+
+## La vie de la base (étape 161, mis en place le 2026-12-27 ; à valider)
+
+- Neuf nouvelles **décisions du commandant** (25 en tout). Six parlent d'un soldat précis, choisi quand la décision arrive et nommé dans les textes ; elles n'arrivent pas si personne ne convient.
+- Décisions personnelles :
+  - *Une lettre de la maison* (le Terrien le plus fatigué) : permission à 10 000 $, 14 jours de repos rattrapés ; ou 3 jours de repos en plus à prendre.
+  - *Des nuits trop courtes* (au moins 4 missions, pas encore endurci) : spécialiste à 20 000 $, le soldat est **endurci** (plus jamais de séquelle) ; ou 6 jours de repos rattrapés.
+  - *Le maître d'armes* (un soldat qui a déjà combattu) : +40 XP, ou 30 % de risque : +15 XP et une blessure.
+  - *Le frère d'armes* (un Jaffa) : un volontaire jaffa et +1 point avec les Jaffas libres, ou 35 % de risque d'une blessure ; refuser : 2 jours de repos en plus à prendre.
+  - *Le cours du soir* (le plus aguerri, au moins 6 missions) : +12 XP pour tous les disponibles, 8 jours de repos en plus à prendre pour lui ; ou 2 jours de repos rattrapés pour tous.
+  - *Le passager clandestin* (un soldat qui a déjà combattu) : 4 jours de repos rattrapés pour tous, ou 25 % de risque : −20 000 $ ; ou confiance +1.
+- Décisions générales : *Un soir sans alerte* (15 000 $, 4 jours de repos rattrapés pour tous), *Une série télévisée* (+50 000 $ et confiance +2, ou 30 % de risque : confiance −5), *De l'eau contre du métal* (20 000 $ contre 9 trinium et confiance +1).
+- Comme avant : la seconde option est toujours gratuite, les effets sont écrits avant le choix, et une décision n'arrive qu'une fois tant qu'il en reste d'autres.
+
+## L'hôte de la Tok'ra (étape 162, mis en place le 2026-12-27 ; à valider)
+
+- Au **palier 2** de l'alliance avec la Tok'ra, une décision passe avant les autres : *Un corps pour deux*. Un symbiote allié a perdu son hôte, et le Terrien le plus aguerri de la base (au moins 3 missions) se porte volontaire. Un Jaffa ne peut pas : il porte déjà un symbiote.
+- **Accepter** : le soldat devient hôte pour toute la campagne. +2 points de vie, 1 point de vie récupéré par tour, insensible au Nish'ta et jamais secoué, sent un Goa'uld caché parmi des villageois à 6 cases (comme un Jaffa), et ses blessures se soignent deux fois plus vite à la base. En échange : 10 jours de repos à prendre, confiance −3. La Tok'ra gagne 2 points.
+- **Refuser** : la Tok'ra perd 1 point.
+- Un hôte refuse le sarcophage goa'uld.
+- Si l'hôte meurt, son symbiote meurt avec lui : −2 points avec la Tok'ra.
+- Un seul hôte par campagne. Son nom de symbiote est écrit sur sa fiche, dans la liste du personnel et dans le bilan de campagne.

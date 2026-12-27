@@ -196,6 +196,8 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **156** Fin de mission | Jouer une mission jusqu'au bout (une simulation suffit) | Sous les boutons, jusqu'à quatre noms en jaune avec leurs chiffres |
 | **156** Fiche du soldat | Après une mission de campagne, PERSONNEL puis un soldat qui a tiré | Une ligne « Précision : … % sur … tirs — … dégâts » |
 | **160** Tableau d'honneur | Finir une campagne (fenêtre ESSAIS, ou une partie perdue), revenir au menu principal, TABLEAU D'HONNEUR, puis cliquer sur la ligne | L'issue, la date, la durée, la difficulté, les morts et le meilleur tireur ; le bilan complet s'ouvre et Échap revient à la liste |
+| **161** Décisions personnelles | ESSAIS, « Décision du commandant » plusieurs fois (après une ou deux missions) | Certaines nomment un soldat de la base ; l'effet annoncé avant le choix est bien celui qui arrive (repos, expérience, blessure) |
+| **162** Hôte de la Tok'ra | ESSAIS : « +10 points » d'alliance, puis « Décision du commandant » avec un soldat d'au moins 3 missions | « Un corps pour deux » arrive en premier ; après l'accord, la fiche du soldat et la liste du personnel le disent, et il a 2 points de vie de plus en mission |
 
 ## 3. Événements à faire venir plus vite
 

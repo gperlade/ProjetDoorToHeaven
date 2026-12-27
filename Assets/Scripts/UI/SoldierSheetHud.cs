@@ -205,6 +205,11 @@ namespace DoorToHeaven.UI
             {
                 text.Append(medals).Append('\n');
             }
+            string host = CampaignHosts.FormatSheet(soldier); // étape 162
+            if (host.Length > 0)
+            {
+                text.Append(host).Append('\n');
+            }
             string bond = CampaignBonds.FormatSheet(CampaignSession.Current, soldier.id, settings.StoryRules?.Bonds); // étape 64
             if (bond.Length > 0)
             {
@@ -215,6 +220,7 @@ namespace DoorToHeaven.UI
             int health = (classData != null ? classData.MaxHealth : 0) + CampaignProgression.GetHealthBonus(soldier, rules) + soldier.talent.health;
             CampaignProgression.CollectModifiers(soldier, rules, scratchModifiers);
             CampaignMedals.CollectModifiers(soldier, scratchModifiers); // étape 144
+            CampaignHosts.CollectModifiers(soldier, scratchModifiers); // étape 162
             health += SkillTreeRules.Sum(scratchModifiers, PerkType.Health);
             int aim = CampaignProgression.GetAimBonus(soldier, rules) + SkillTreeRules.Sum(scratchModifiers, PerkType.Aim) + soldier.talent.aim;
             CampaignOption options = CampaignSession.Current != null ? CampaignSession.Current.options : CampaignOption.None; // étape 113

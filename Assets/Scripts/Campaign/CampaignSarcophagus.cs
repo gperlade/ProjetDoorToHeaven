@@ -31,7 +31,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Pas de sarcophage, ou ce soldat n'est pas blessé : rien à proposer.</summary>
         NotOffered = 1,
         Recharging = 2,
-        NoInfirmary = 3
+        NoInfirmary = 3,
+        /// <summary>Hôte de la Tok'ra (étape 162) : son symbiote ne se servirait jamais d'une telle machine.</summary>
+        Refused = 4
     }
 
     /// <summary>
@@ -94,6 +96,10 @@ namespace DoorToHeaven.Campaign
             {
                 return SarcophagusCheck.NotOffered;
             }
+            if (CampaignHosts.IsHost(soldier))
+            {
+                return SarcophagusCheck.Refused; // étape 162
+            }
             if (state.sarcophagus.rechargeHours > 0)
             {
                 return SarcophagusCheck.Recharging;
@@ -139,6 +145,7 @@ namespace DoorToHeaven.Campaign
             {
                 case SarcophagusCheck.Recharging: return "SARCOPHAGE\n<size=16>recharge : " + CampaignMedical.FormatDuration(state.sarcophagus.rechargeHours) + "</size>";
                 case SarcophagusCheck.NoInfirmary: return "SARCOPHAGE\n<size=16>infirmerie arrêtée</size>";
+                case SarcophagusCheck.Refused: return "SARCOPHAGE\n<size=16>un Tok'ra refuse</size>";
                 default:
                     int risk = GetRisk(soldier, medical?.Sarcophagus);
                     return "SARCOPHAGE\n<size=16>" + (risk > 0 ? $"guéri ; dépendance {risk} %" : "guéri tout de suite") + "</size>";

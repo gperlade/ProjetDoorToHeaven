@@ -245,6 +245,7 @@ namespace DoorToHeaven.Campaign
             CampaignProgression.CollectModifiers(record, rules, modifiers);
             CampaignTalents.CollectModifiers(record, modifiers); // étape 113
             CampaignMedals.CollectModifiers(record, modifiers); // étape 144
+            CampaignHosts.CollectModifiers(record, modifiers); // étape 162
             CampaignResearch.CollectSquadModifiers(CampaignSession.Current, settings.TechnologyRules, modifiers); // étape 46 : recherche et entraînement
             var gear = settings.ArmoryCatalog != null ? settings.ArmoryCatalog.FindItem(record.itemId) as GearData : null;
             if (gear != null)
@@ -259,6 +260,10 @@ namespace DoorToHeaven.Campaign
             foreach (SkillTreeNode node in nodes)
             {
                 names.Add(node.displayName);
+            }
+            if (CampaignHosts.IsHost(record))
+            {
+                names.Add("Hôte de la Tok'ra");
             }
             UnitPerks perks = unit.TryGetComponent(out UnitPerks existing) ? existing : unit.gameObject.AddComponent<UnitPerks>();
             perks.Configure(modifiers, names, CampaignProgression.GetSpecializationName(record, rules));

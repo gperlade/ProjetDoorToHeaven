@@ -1,0 +1,117 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 677fee7b6c02ef84c80506dd06105126, type: 3}
+  m_Name: Decision_Master
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.CampaignDecisionData
+  title: "Le ma\xEEtre d'armes"
+  text: "{soldat} demande \xE0 suivre l'enseignement d'un vieux ma\xEEtre d'armes jaffa. Le vieil homme accepte, mais il pr\xE9vient : il ne conna\xEEt pas les entra\xEEnements sans risque, et il ne retient pas ses coups."
+  minDay: 18
+  subject: 1
+  options:
+  - label: DONNER VOTRE ACCORD
+    costBudget: 0
+    costNaquadah: 0
+    costTrinium: 0
+    riskPercent: 30
+    success:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      tokra: 0
+      freeJaffa: 0
+      asgard: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+      restDays: 0
+      soldierRestDays: 0
+      soldierExperience: 40
+      soldierHardened: 0
+      soldierWounded: 0
+    successText: "Trois jours plus tard, le ma\xEEtre a salu\xE9 le premier. C'est, para\xEEt-il, la plus haute note."
+    failure:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      tokra: 0
+      freeJaffa: 0
+      asgard: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+      restDays: 0
+      soldierRestDays: 0
+      soldierExperience: 15
+      soldierHardened: 0
+      soldierWounded: 1
+    failureText: "Une \xE9paule d\xE9mise, deux c\xF4tes f\xEAl\xE9es, et un sourire jusqu'aux oreilles : {soldat} veut recommencer."
+  - label: REFUSER
+    costBudget: 0
+    costNaquadah: 0
+    costTrinium: 0
+    riskPercent: 0
+    success:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      tokra: 0
+      freeJaffa: 0
+      asgard: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+      restDays: 0
+      soldierRestDays: 0
+      soldierExperience: 0
+      soldierHardened: 0
+      soldierWounded: 0
+    successText: "Le ma\xEEtre hausse les \xE9paules. \xAB Quand vos soldats seront pr\xEAts \xBB, dit-il. Il n'a pas pr\xE9cis\xE9 \xE0 quoi."
+    failure:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      tokra: 0
+      freeJaffa: 0
+      asgard: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+      restDays: 0
+      soldierRestDays: 0
+      soldierExperience: 0
+      soldierHardened: 0
+      soldierWounded: 0
+    failureText: 

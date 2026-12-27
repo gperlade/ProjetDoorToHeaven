@@ -427,7 +427,7 @@ namespace DoorToHeaven.UI
                 string gene = CampaignAncients.FormatMark(soldier); // étape 91
                 string trauma = CampaignTrauma.FormatMark(soldier); // étape 96
                 string text = CampaignRecruitment.FormatSoldier(soldier, GetClassName, wound, CampaignProgression.GetRankAbbreviation(soldier, progression))
-                    + JoinMarks(CampaignTeams.FormatMark(state, id), CampaignMedals.FormatMark(soldier), tired, gene, trauma)
+                    + JoinMarks(CampaignTeams.FormatMark(state, id), CampaignMedals.FormatMark(soldier), CampaignHosts.FormatMark(soldier), tired, gene, trauma)
                     + "\n" + FormatProgressLine(soldier, progression);
                 UiList.AddRow(soldierLines, soldierTemplate, soldiersContent, text,
                     () => RequestRename(id), () => RequestDismiss(id), promotion ? () => OpenPromotion(id) : null,

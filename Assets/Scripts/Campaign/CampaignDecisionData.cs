@@ -33,6 +33,19 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Arme ajoutée à l'armurerie, et leur nombre.")]
         public WeaponData weapon;
         [Range(0, 6)] public int weaponCount;
+        [Tooltip("Repos de chaque soldat disponible, en jours (étape 161) : négatif, du repos rattrapé ; positif, du repos en plus à prendre.")]
+        [Range(-20, 20)] public int restDays;
+        [Header("Le soldat dont parle la décision (étape 161)")]
+        [Tooltip("Son repos, en jours : négatif, rattrapé ; positif, à prendre en plus.")]
+        [Range(-20, 20)] public int soldierRestDays;
+        [Tooltip("Son expérience.")]
+        [Min(0)] public int soldierExperience;
+        [Tooltip("Endurci : il ne gardera plus jamais de séquelle.")]
+        public bool soldierHardened;
+        [Tooltip("Il est blessé.")]
+        public bool soldierWounded;
+        [Tooltip("Il devient l'hôte d'un symbiote tok'ra (étape 162).")]
+        public bool soldierHost;
     }
 
     /// <summary>Un des choix d'une décision.</summary>
@@ -68,12 +81,22 @@ namespace DoorToHeaven.Campaign
         [SerializeField, TextArea(4, 10)] private string text = string.Empty;
         [Tooltip("Jour de campagne avant lequel elle n'arrive pas.")]
         [SerializeField, Min(0)] private int minDay;
+        [Tooltip("Soldat de la base dont elle parle (étape 161) : « {soldat} » devient son nom dans les textes. Elle n'arrive pas si personne ne convient.")]
+        [SerializeField] private DecisionSubject subject;
+        [Header("Alliance demandée (étape 162)")]
+        [Tooltip("Palier d'alliance à avoir atteint. 0 : aucun. Avec un palier, la décision passe avant les autres.")]
+        [SerializeField, Range(0, 3)] private int allianceLevel;
+        [Tooltip("Avec quel peuple.")]
+        [SerializeField] private AllyFaction ally;
         [Tooltip("Deux choix.")]
         [SerializeField] private DecisionOption[] options = Array.Empty<DecisionOption>();
 
         public string Title => title;
         public string Text => text;
         public int MinDay => minDay;
+        public DecisionSubject Subject => subject;
+        public int AllianceLevel => allianceLevel;
+        public AllyFaction Ally => ally;
         public DecisionOption[] Options => options ?? Array.Empty<DecisionOption>();
 
         /// <summary>Contenu (outils d'éditeur, tests).</summary>
@@ -83,6 +106,16 @@ namespace DoorToHeaven.Campaign
             text = decisionText ?? string.Empty;
             minDay = Math.Max(0, firstDay);
             options = choices ?? Array.Empty<DecisionOption>();
+        }
+
+        /// <summary>Soldat dont parle la décision (outils d'éditeur, tests).</summary>
+        public void ConfigureSubject(DecisionSubject decisionSubject) => subject = decisionSubject;
+
+        /// <summary>Palier d'alliance demandé (outils d'éditeur, tests).</summary>
+        public void ConfigureAlliance(AllyFaction faction, int level)
+        {
+            ally = faction;
+            allianceLevel = Math.Max(0, level);
         }
     }
 }

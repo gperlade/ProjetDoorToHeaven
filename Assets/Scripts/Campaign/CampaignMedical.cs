@@ -59,6 +59,7 @@ namespace DoorToHeaven.Campaign
                 return;
             }
             rules ??= MedicalRules.Default;
+            speedPercent += CampaignHosts.IsHost(soldier) ? CampaignHosts.HealingSpeed : 0; // étape 162
             soldier.status = SoldierStatus.Wounded;
             soldier.woundPoints += Math.Max(1, missingHealth * rules.HoursPerMissingHealth * rules.NoBedSlowdown * 100 / Math.Max(10, 100 + speedPercent));
         }

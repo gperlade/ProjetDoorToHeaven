@@ -204,7 +204,7 @@ namespace DoorToHeaven.Objectives
 
         internal void SenseFrom(Unit soldier, GridPosition cell)
         {
-            if (PassiveRules.TryGetPassive(soldier, PassiveKind.Symbiote, out _))
+            if (PassiveRules.TryGetPassive(soldier, PassiveKind.Symbiote, out _) || UnitPerks.Get(soldier, PerkType.SymbioteSense) > 0)
             {
                 Sense(villager => InfiltrationRules.CanSense(cell, villager.Cell));
             }

@@ -113,6 +113,9 @@ namespace DoorToHeaven.Campaign
             SoldierRecord decorated = FindBest(state, soldier => soldier.medals != null ? soldier.medals.Count : 0);
             AppendHonour(text, "Le plus décoré", decorated, decorated != null ? CampaignMedals.FormatNames(decorated) : null, progression); // étape 144
 
+            SoldierRecord host = CampaignHosts.Find(state); // étape 162
+            AppendHonour(text, "Hôte de la Tok'ra", host, host != null ? "avec " + host.symbiote : null, progression);
+
             SoldierBond bond = FindClosestPair(state);
             if (bond != null)
             {

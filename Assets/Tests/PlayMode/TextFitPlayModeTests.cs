@@ -162,6 +162,28 @@ namespace DoorToHeaven.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheDecisions_HoldTheirTexts()
+        {
+            defects.Clear();
+            GameOptionsStore.UseForTests(new GameOptions { showTips = false });
+            CampaignSession.End();
+            yield return LoadBase();
+            var settings = Resources.FindObjectsOfTypeAll<CampaignSettings>()[0];
+            CampaignState state = CampaignSession.Current;
+            state.soldiers[0].name = "Maximilien Vandenberghe-Delacroix";
+            var hud = Object.FindAnyObjectByType<FundingReportHud>();
+            foreach (CampaignDecisionData decision in settings.Decisions)
+            {
+                state.storyNews.Clear();
+                state.storyNews.Add(new StoryNews { type = StoryNewsType.Decision, detail = decision.name, soldierId = state.soldiers[0].id });
+                hud.Show();
+                yield return Check(decision.name);
+            }
+            CampaignSession.End();
+            Assert.IsEmpty(defects, string.Join("\n", defects));
+        }
+
+        [UnityTest]
         public IEnumerator TheReports_HoldTheirTexts()
         {
             defects.Clear();

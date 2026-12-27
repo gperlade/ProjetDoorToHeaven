@@ -1890,6 +1890,22 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `UI/HallOfFameWindow.cs` : sept lignes par page, créée par `MainMenuView`. Le bilan s'ouvre avec `CampaignEpilogueHud.Open(campaign, honours, memorial)`, la même fenêtre qu'à la base.
 - Pendant les tests, le fichier va dans le dossier de sauvegarde des tests (`CampaignSaveSystem.DefaultFolderForTests`).
 
+### Étape 161 : décisions personnelles
+
+- `Campaign/DecisionSubjects.cs` : `DecisionSubject` (de qui parle la décision ; ordre enregistré dans les fichiers), choix du soldat (`Find`), remplacement de « {soldat} » (`Fill`), effets sur lui ou sur le repos de toute la base (`Apply`, `AddParts`).
+- `CampaignDecisionData.subject` et cinq effets de plus dans `DecisionEffects` : `restDays`, `soldierRestDays`, `soldierExperience`, `soldierHardened`, `soldierWounded`. Le soldat choisi est gardé dans `StoryNews.soldierId`.
+- `CampaignDecisions.Collect` écarte une décision personnelle quand personne ne convient ; `Apply` reçoit le soldat (null pour les récompenses de pistes, d'alliances et d'interrogatoires, qui utilisent les mêmes effets).
+- `Assets/Editor/SoldierDecisionsBuilder.cs` contient les textes de départ ; ensuite tout se modifie dans `Assets/Data/Decisions/`. Pour écrire une décision personnelle : choisir **Subject** et mettre « {soldat} » dans les textes.
+- `TextFitPlayModeTests.TheDecisions_HoldTheirTexts` ouvre toutes les décisions du projet avec un nom très long.
+
+### Étape 162 : l'hôte de la Tok'ra
+
+- `Campaign/CampaignHosts.cs` : valeurs, effets au combat (`CollectModifiers`), perte d'alliance (`GetLoss`) et textes. L'état est `SoldierRecord.symbiote` (nom du symbiote ; vide : aucun).
+- C'est une décision ordinaire (`Assets/Data/Decisions/Decision_Host.asset`) avec un effet de plus, `DecisionEffects.soldierHost`, et le sujet `DecisionSubject.Volunteer`.
+- `CampaignDecisionData.allianceLevel` et `ally` : palier d'alliance demandé. Une décision qui en demande un passe avant les autres dès qu'il est atteint.
+- `PerkType.SymbioteSense` : lu par `EvacuationObjective.SenseFrom`. Les autres effets utilisent des compétences existantes (`Health`, `Regeneration`, `ClearMind`).
+- `CampaignMedical.ApplyWound` double la vitesse de soins d'un hôte ; `SarcophagusCheck.Refused` grise le bouton du sarcophage.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

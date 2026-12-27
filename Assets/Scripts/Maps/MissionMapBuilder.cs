@@ -484,6 +484,7 @@ namespace DoorToHeaven.Maps
             MissionCondition condition = Plan != null ? Plan.condition : MissionCondition.None;
             MissionConditions.Set(gameObject, condition, Plan != null ? Plan.options : CampaignOption.None); // étape 93, avant la création des personnages
             GetOrAdd<TacticalFeats>(gameObject); // étape 114
+            GetOrAdd<CombatStats>(gameObject); // étape 156
             MapLightingController lightingController = lighting != null ? lighting : FindAnyObjectByType<MapLightingController>();
             if (lightingController != null && Environment != null)
             {

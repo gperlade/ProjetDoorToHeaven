@@ -118,6 +118,8 @@ namespace DoorToHeaven.Campaign
         public bool wasDowned;
         /// <summary>Il a relevé un camarade (étape 144).</summary>
         public bool savedComrade;
+        /// <summary>Tirs, dégâts et cases parcourues (étape 156) ; vide pour un ennemi.</summary>
+        public CombatRecord record = new CombatRecord();
         public int bleedOutTurns;
         public int armor = -1;
         public int armorWear;

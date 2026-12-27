@@ -72,7 +72,8 @@ namespace DoorToHeaven.Tests
 
             // Un second, laissé passer ; puis l'épave d'un troisième est proposée par la porte.
             CampaignAirspace.Sight(state, settings.StoryRules.Airspace);
-            state.airspace.fighters.ForEach(fighter => fighter.repairHours = 0);
+            state.airspace.fighters.Clear(); // le premier combat a pu coûter les deux appareils
+            state.airspace.fighters.Add(new FighterRecord { number = 1 });
             int confidence = state.confidence;
             news.Show();
             Click("DecisionButton_2");

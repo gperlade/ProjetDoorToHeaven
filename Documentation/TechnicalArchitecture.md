@@ -1852,6 +1852,13 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `SavePolicy.CanSaveManually` refuse une simulation ; `CampaignMissionBridge.FinishSimulation` remplace le bilan de campagne par une phrase.
 - `CampaignResearch.CompleteAll` : termine toutes les recherches (élite, fenêtre ESSAIS).
 
+### Étape 156 : statistiques de combat
+
+- `Combat/CombatRecord.cs` : les compteurs d'un soldat (tirs, réussites, dégâts, tirs essuyés, cases) et `CombatHonours`, qui choisit les distinctions (logique pure).
+- `Combat/CombatStats.cs` : écoute la mission et remplit les compteurs. Créé par `MissionMapBuilder` à côté de `TacticalFeats`.
+- `Health.AnyDamaged` et `UnitMovement.AnyCellReached` : événements communs à tous les personnages, pour ne pas s'abonner à chacun.
+- Compteurs enregistrés dans `UnitSnapshot.record` pendant une mission, dans `SoldierRecord.combat` pour la carrière.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

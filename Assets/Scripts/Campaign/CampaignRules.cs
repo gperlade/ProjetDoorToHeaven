@@ -349,6 +349,7 @@ namespace DoorToHeaven.Campaign
                     continue;
                 }
                 soldier.kills += Math.Max(0, result.kills);
+                (soldier.combat ??= new Combat.CombatRecord()).Add(result.combat); // étape 156
                 if (soldier.IsInService)
                 {
                     CampaignMedical.ApplyWound(soldier, CampaignOptionRules.UnscaleWound(state.options, result.missingHealth), medical, CampaignMedical.GetHealingSpeed(state));

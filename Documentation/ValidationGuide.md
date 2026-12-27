@@ -193,6 +193,8 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **155** Recommencer | Finir la mission (victoire ou défaite), puis RECOMMENCER | La même carte et la même équipe |
 | **155** Retour au menu | À la fin de la mission, MENU PRINCIPAL | La fenêtre SIMULATION s'ouvre avec le résultat en jaune ; aucune sauvegarde n'a été ajoutée dans CHARGER |
 | **155** Exercice du jour | Cliquer deux fois sur EXERCICE DU JOUR | Les mêmes choix à chaque fois, et la date à droite |
+| **156** Fin de mission | Jouer une mission jusqu'au bout (une simulation suffit) | Sous les boutons, jusqu'à quatre noms en jaune avec leurs chiffres |
+| **156** Fiche du soldat | Après une mission de campagne, PERSONNEL puis un soldat qui a tiré | Une ligne « Précision : … % sur … tirs — … dégâts » |
 
 ## 3. Événements à faire venir plus vite
 

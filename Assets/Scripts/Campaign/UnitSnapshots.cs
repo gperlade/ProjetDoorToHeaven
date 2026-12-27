@@ -46,6 +46,7 @@ namespace DoorToHeaven.Campaign
                 saved.savedComrade = downed.HasSavedComrade;
                 saved.bleedOutTurns = downed.TurnsLeft;
             }
+            saved.record = CombatStats.Active != null ? CombatStats.Active.Find(unit)?.Clone() ?? new CombatRecord() : new CombatRecord(); // étape 156
             if (unit.TryGetComponent(out UnitGrenades grenades))
             {
                 saved.grenadesThrown = grenades.SavedThrown; // compté dans le bilan, même pour un soldat déjà rentré
@@ -162,6 +163,7 @@ namespace DoorToHeaven.Campaign
             {
                 health.RestoreState(saved.health, findUnit(saved.lastAttacker));
             }
+            CombatStats.Active?.RestoreState(unit, saved.record);
             if (unit.TryGetComponent(out UnitGrenades grenades))
             {
                 grenades.RestoreState(saved.grenadesThrown);

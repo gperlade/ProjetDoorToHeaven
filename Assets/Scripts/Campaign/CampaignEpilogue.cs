@@ -91,11 +91,16 @@ namespace DoorToHeaven.Campaign
         // Deuxième colonne : les distinctions
         // ------------------------------------------------------------------
 
+        /// <summary>Tirs qu'il faut avoir faits dans la campagne pour être le plus précis (étape 156).</summary>
+        private const int CareerShots = 15;
+
         public static string FormatHonours(CampaignState state, ProgressionRules progression)
         {
             var text = new StringBuilder();
             SoldierRecord shooter = FindBest(state, soldier => soldier.kills);
             AppendHonour(text, "Meilleur tireur", shooter, shooter != null ? MissionReportText.FormatKills(shooter.kills) : null, progression);
+            SoldierRecord precise = FindBest(state, soldier => soldier.combat != null && soldier.combat.shots >= CareerShots ? soldier.combat.Accuracy : 0); // étape 156
+            AppendHonour(text, "Le plus précis", precise, precise != null ? $"{precise.combat.Accuracy} % sur {precise.combat.shots} tirs" : null, progression);
             SoldierRecord veteran = FindBest(state, soldier => soldier.missions);
             AppendHonour(text, "Le plus aguerri", veteran, veteran != null ? CampaignRecruitment.FormatMissions(veteran.missions) : null, progression);
             SoldierRecord hardened = FindBest(state, soldier => soldier.hardened ? 1 + soldier.missions : 0);

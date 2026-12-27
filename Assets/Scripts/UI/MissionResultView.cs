@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using DoorToHeaven.Campaign;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
+using DoorToHeaven.Units;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -17,6 +19,10 @@ namespace DoorToHeaven.UI
     {
         private const string LogPrefix = "[MissionResultView] ";
         private const float ButtonGap = 30f;
+        private const float HonourWidth = 400f;
+        private const float HonourTop = -240f;
+        private static readonly Color HonourTitleColor = new Color(0.72f, 0.75f, 0.80f);
+        private static readonly Color HonourNameColor = new Color(1f, 0.84f, 0.45f);
 
         [Tooltip("Gestion de la mission. Si vide, elle est recherchée.")]
         [SerializeField] private MissionController mission;
@@ -127,10 +133,40 @@ namespace DoorToHeaven.UI
             {
                 ShowSimulation();
             }
+            ShowHonours();
             if (panel != null)
             {
                 panel.SetActive(true);
             }
+        }
+
+        /// <summary>Distinctions de la mission sous les boutons (étape 156) : au plus quatre, côte à côte.</summary>
+        private void ShowHonours()
+        {
+            var squad = FindAnyObjectByType<UnitSelectionController>();
+            if (CombatStats.Active == null || squad == null || panel == null || titleLabel == null)
+            {
+                return;
+            }
+            List<CombatHonour> honours = CombatStats.Active.GetHonours(squad.Units);
+            for (int i = 0; i < honours.Count; i++)
+            {
+                float x = (i - (honours.Count - 1) / 2f) * HonourWidth;
+                AddHonourLine("HonourTitle_" + i, honours[i].Title, 20, FontStyle.Normal, HonourTitleColor, new Vector2(x, HonourTop));
+                AddHonourLine("HonourName_" + i, honours[i].Name, 30, FontStyle.Bold, HonourNameColor, new Vector2(x, HonourTop - 38f));
+                AddHonourLine("HonourDetail_" + i, honours[i].Detail, 24, FontStyle.Normal, Color.white, new Vector2(x, HonourTop - 74f));
+            }
+        }
+
+        private void AddHonourLine(string objectName, string value, int size, FontStyle style, Color color, Vector2 position)
+        {
+            Text text = RuntimeUi.CreateText(objectName, panel.transform, titleLabel.font, size, style, TextAnchor.MiddleCenter, Vector2.zero, Vector2.zero);
+            RectTransform rect = text.rectTransform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = new Vector2(HonourWidth - 20f, 40f);
+            text.color = color;
+            text.text = value;
         }
 
         /// <summary>Simulation (étape 155) : recommencer la même mission, ou revenir au menu principal.</summary>

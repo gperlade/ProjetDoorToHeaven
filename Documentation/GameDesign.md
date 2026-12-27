@@ -3110,3 +3110,13 @@ L'équivalent du mode Escarmouche de XCOM 2 : une mission libre, lancée du menu
 - **EXERCICE DU JOUR** : une mission choisie d'après la date, la même toute la journée. **TOUT AU HASARD** en propose une autre à chaque clic.
 - **Fin** : RECOMMENCER relance exactement la même mission ; MENU PRINCIPAL rouvre la fenêtre avec le résultat.
 - **Rien n'est sauvegardé**, ni la mission, ni les soldats, et aucune campagne n'est touchée. Pas de caches ennemies : elles ne rapporteraient rien.
+
+## Statistiques de combat (étape 156, mis en place le 2026-12-27 ; à valider)
+
+Comme à la fin des missions de XCOM 2 : on voit qui s'est distingué, et chaque soldat garde ses chiffres.
+
+- **Écran de fin de mission** : jusqu'à quatre distinctions sous les boutons. Le plus de dégâts, le plus précis (trois tirs au moins), le plus visé par l'ennemi, le plus mobile. À égalité, c'est le premier de l'escouade.
+- **Fiche du soldat** : « Précision : 64 % sur 41 tirs — 87 dégâts », pour toute sa carrière.
+- **Bilan de campagne** : « Le plus précis », à partir de 15 tirs.
+- Ces chiffres ne changent aucune règle : ni l'expérience, ni les décorations.
+- Les soldats d'une campagne déjà commencée partent de zéro : leurs anciens tirs n'avaient pas été comptés.

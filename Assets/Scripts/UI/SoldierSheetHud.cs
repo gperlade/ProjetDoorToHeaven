@@ -189,6 +189,11 @@ namespace DoorToHeaven.UI
             }
             text.Append("État : ").Append(FormatStatus(soldier)).Append('\n');
             text.Append(CampaignRecruitment.FormatMissions(soldier.missions)).Append(" — ").Append(MissionReportText.FormatKills(soldier.kills)).Append('\n');
+            string career = Combat.CombatHonours.FormatCareer(soldier.combat); // étape 156
+            if (career.Length > 0)
+            {
+                text.Append(career).Append('\n');
+            }
             text.Append(CampaignProgression.FormatProgress(soldier, rules)).Append('\n');
             string trauma = CampaignTrauma.FormatSheet(soldier); // étape 96
             if (trauma.Length > 0)

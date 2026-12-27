@@ -617,6 +617,7 @@ namespace DoorToHeaven.Campaign
                     continue;
                 }
                 kills.TryGetValue(pair.Key, out result.kills);
+                result.combat = CombatStats.Active != null ? CombatStats.Active.Find(pair.Key)?.Clone() ?? new CombatRecord() : new CombatRecord(); // étape 156
                 result.downed = pair.Key.TryGetComponent(out UnitDowned downed) && downed.WasDowned;
                 result.savedComrade = downed != null && downed.HasSavedComrade;
                 result.defeatedChampion = championWinners.Contains(pair.Key);

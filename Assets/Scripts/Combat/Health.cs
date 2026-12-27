@@ -22,6 +22,9 @@ namespace DoorToHeaven.Combat
         /// <summary>Prévient qu'un personnage a subi des dégâts (le deuxième paramètre est la quantité).</summary>
         public event Action<Health, int> Damaged;
 
+        /// <summary>Comme Damaged, pour tous les personnages à la fois (statistiques, étape 156).</summary>
+        public static event Action<Health, int> AnyDamaged;
+
         /// <summary>Prévient qu'un personnage vient d'être éliminé.</summary>
         public event Action<Health> Died;
 
@@ -121,6 +124,7 @@ namespace DoorToHeaven.Combat
 
             int taken = Points.ApplyDamage(amount);
             Damaged?.Invoke(this, taken);
+            AnyDamaged?.Invoke(this, taken);
             if (IsDead)
             {
                 Died?.Invoke(this);

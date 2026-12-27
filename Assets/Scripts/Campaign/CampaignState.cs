@@ -58,6 +58,8 @@ namespace DoorToHeaven.Campaign
         public int fatigueHours;
         /// <summary>Ennemis éliminés depuis son arrivée à la base (étape 33).</summary>
         public int kills;
+        /// <summary>Tirs et dégâts de toute la carrière (étape 156 ; vide pour une sauvegarde plus ancienne).</summary>
+        public Combat.CombatRecord combat = new Combat.CombatRecord();
         /// <summary>Expérience totale (étape 34).</summary>
         public int xp;
         /// <summary>Grade atteint : 0 = premier grade (Recrue, Novice) … 5 = dernier (Capitaine, Prima).</summary>
@@ -673,6 +675,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Exploits, pour les décorations (étape 144) : il a relevé un camarade à terre ; il a vaincu un ennemi d'exception.</summary>
         public bool savedComrade;
         public bool defeatedChampion;
+        /// <summary>Tirs, dégâts et cases parcourues (étape 156).</summary>
+        public Combat.CombatRecord combat = new Combat.CombatRecord();
         /// <summary>Expérience gagnée pendant la mission (étape 34).</summary>
         public int xpGained;
         /// <summary>Grade avant et après la mission (promu s'ils diffèrent).</summary>

@@ -59,6 +59,9 @@ namespace DoorToHeaven.Units
         /// </summary>
         public event Action<UnitMovement, GridPosition> CellReached;
 
+        /// <summary>Comme CellReached, pour tous les personnages à la fois (statistiques, étape 156).</summary>
+        public static event Action<UnitMovement> AnyCellReached;
+
         public Unit Unit => unit;
         /// <summary>Cases parcourues avec une action : compétences de l'arbre comprises (étape 37), moins 2 s'il porte un blessé (étape 45).</summary>
         public int MovementRange => IsFixed ? 0 : Mathf.Max(1, movementRange + Skills.UnitPerks.Get(this, Skills.PerkType.Mobility)
@@ -239,6 +242,7 @@ namespace DoorToHeaven.Units
                 }
 
                 lastCell = waypoint.Cell;
+                AnyCellReached?.Invoke(this); // d'abord : un abonné de CellReached peut arrêter le soldat ici
                 CellReached?.Invoke(this, waypoint.Cell);
                 if (IsPaused || !IsMoving)
                 {

@@ -10,7 +10,7 @@ namespace DoorToHeaven.UI
     /// Liste des personnages, en haut à gauche (GameDesign, section « Interface ») : une vignette par soldat de l'escouade,
     /// dans l'ordre de la touche Tab. Un clic sélectionne le soldat (la caméra se centre sur lui, comme pour un clic sur
     /// son modèle). Les vignettes sont copiées d'un modèle au démarrage ; elles ne sont mises à jour qu'aux changements
-    /// de sélection et aux éliminations. Le portrait viendra plus tard (Unit.Portrait) : en attendant, l'initiale du nom.
+    /// de sélection et aux éliminations ; SquadTileStatus y ajoute la vie, les points d'action, les munitions et l'état. Le portrait viendra plus tard (Unit.Portrait) : en attendant, l'initiale du nom.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class SquadListHud : MonoBehaviour
@@ -99,6 +99,7 @@ namespace DoorToHeaven.UI
                 {
                     tile.SetStatus(unit.IsCaptive ? CaptiveText : ControlledText);
                 }
+                SquadTileStatus.Attach(tile, unit, tile.Font);
             }
 
             selection.SelectionChanged += OnSelectionChanged;

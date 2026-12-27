@@ -30,6 +30,25 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
+        public void ShortName_FitsTheTile()
+        {
+            Assert.AreEqual("Alpha", SquadTileStatus.FormatName(" Alpha "));
+            Assert.AreEqual("Vandenbroucke", SquadTileStatus.FormatName("Maximilien Vandenbroucke"), "le nom de famille si le nom entier est trop long");
+            Assert.AreEqual(string.Empty, SquadTileStatus.FormatName(null));
+        }
+
+        [Test]
+        public void EveryState_HasItsWord()
+        {
+            foreach (SquadTileStatus.State state in System.Enum.GetValues(typeof(SquadTileStatus.State)))
+            {
+                string text = SquadTileStatus.FormatState(state);
+                Assert.AreEqual(state == SquadTileStatus.State.None, text.Length == 0, state.ToString());
+                Assert.LessOrEqual(text.Length, 12, text);
+            }
+        }
+
+        [Test]
         public void Tile_PortraitSelectionAndElimination()
         {
             tileObject = new GameObject("Tile", typeof(RectTransform), typeof(Image), typeof(Button));

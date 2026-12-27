@@ -1670,6 +1670,12 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `Combat/ShotPrediction.ComputeFrom(grid, tireur, case du tireur, …)` : même calcul que la visée, avec un tireur placé ailleurs. `Skills/UnitBond.GetAimBonus` reçoit donc la case du tireur.
 - Test : `PlayMode/MoveShotPreviewPlayModeTests.cs` (la chance annoncée est celle de la visée après le déplacement).
 
+### Étape 134 : vignettes complètes
+
+- `UI/SquadTileStatus.cs` : ajouté par `SquadListHud` à chaque vignette (jamais au modèle). Il relit le soldat dix fois par seconde et compare un `Summary` au précédent ; la vignette n'est redessinée que s'il a changé. Lire plutôt qu'écouter : le voile et le bouclier sont des composants ajoutés pendant la mission, il n'y aurait rien à écouter au départ.
+- `GetState(unit)` : ordre des états. Pour en ajouter un : une valeur dans `State`, son mot dans `FormatState` (12 caractères au plus, un test le vérifie) et sa condition au bon rang.
+- `SquadListTile.PlaceUnderOverlay` range l'état sous le voile et remonte l'initiale ; `HasOverlay` cache l'état quand le voile est là.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

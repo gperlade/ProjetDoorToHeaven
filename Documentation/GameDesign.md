@@ -2772,3 +2772,13 @@ Au survol d'une case, des traits blancs montraient déjà les ennemis visibles d
 - **En gris** : le soldat n'aura plus de quoi tirer en arrivant (zone jaune, chargeur vide, fusil de précision après un déplacement).
 - **« sans effet »** : arme à énergie contre un Réplicateur.
 - Seuls les ennemis déjà en vue de l'escouade sont indiqués. Si le trajet passe sur une case remarquée (l'œil rouge), le bonus d'embuscade n'est pas compté : l'escouade serait repérée avant de tirer.
+
+## Vignettes complètes (étape 134, mis en place le 2026-12-27 ; à valider)
+
+La colonne de gauche dit maintenant l'état de toute l'escouade, sans sélectionner chaque soldat :
+
+- en haut à gauche, les **points d'action** (carré doré : disponible ; gris : dépensé), puis les **munitions** de l'arme en main, en rouge à la dernière balle ; rien pour une arme sans munitions ;
+- en bas, la **vie** (verte, jaune sous la moitié, rouge sous le quart) et, en bleu, les points d'un bouclier ;
+- au milieu, le **nom** du soldat, remplacé par ce qui lui arrive. Du plus urgent au moins urgent : ASSOMMÉ, SECOUÉ, SOUS LE FEU, ARME VIDE, INVISIBLE, VIGILANCE, À L'ABRI.
+
+Le voile « ÉLIMINÉ », « À TERRE », « PRISONNIER », « RENTRÉ » ou « NISH'TA » prend toujours toute la vignette. Quand les portraits existeront, ils prendront la place de l'initiale.

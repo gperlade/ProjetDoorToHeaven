@@ -26,6 +26,9 @@ namespace DoorToHeaven.UI
         private string eliminatedText;
 
         public Button Button => GetComponent<Button>();
+        /// <summary>Vrai si le voile est affiché : éliminé, à terre, prisonnier, rentré ou sous l'emprise du Nish'ta.</summary>
+        internal bool HasOverlay => eliminatedOverlay != null && eliminatedOverlay.activeSelf;
+        internal Font Font => initialLabel != null ? initialLabel.font : null;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(Image portrait, Text initial, Outline outline, GameObject eliminated, RankInsignia insignia = null)
@@ -50,6 +53,20 @@ namespace DoorToHeaven.UI
             {
                 initialLabel.text = SquadListHud.FormatInitial(unitName);
                 initialLabel.enabled = !hasPortrait;
+            }
+        }
+
+        /// <summary>Place l'état du soldat (étape 134) sous le voile, et remonte un peu l'initiale pour lui laisser le bas de la vignette.</summary>
+        internal void PlaceUnderOverlay(RectTransform status)
+        {
+            if (eliminatedOverlay != null)
+            {
+                status.SetSiblingIndex(eliminatedOverlay.transform.GetSiblingIndex());
+            }
+            if (initialLabel != null)
+            {
+                initialLabel.rectTransform.anchoredPosition += new Vector2(0f, 10f);
+                initialLabel.fontSize = 40;
             }
         }
 

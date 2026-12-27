@@ -2680,3 +2680,16 @@ Un nouveau type de mission, où l'on ne vient pas se battre mais **lire**. Il do
 - **Répartition des missions** proposées par la porte : 2 éliminations sur 10 (3 avant), 2 récupérations, 2 sauvetages, 2 sabotages, 1 capture, 1 exploration. Jamais d'exploration à bord d'un vaisseau ni chez les Réplicateurs.
 - Réglages : `CampaignSettings`, partie « Exploration » (Money Per Slab, Lab Days Per Slab). La classe qui lit vite : case « Can Decipher » de `Class_Archeologue`.
 - Image provisoire : une pierre plate et des lignes lumineuses, bleues puis vertes.
+
+## Équipes SG (étape 126, mis en place le 2026-12-27 ; à valider)
+
+Comme les équipes SG de la série : la fatigue oblige à faire tourner les soldats, et deux équipes qui se relaient évitent de tout recomposer à chaque départ.
+
+- **Où** : PRÉPARATION DE L'ÉQUIPE, bouton **ÉQUIPES SG** au-dessus de la liste des soldats. SG-1 à SG-4 s'affichent à la place de l'équipement.
+- **ENREGISTRER** : les soldats choisis en haut deviennent cette équipe. Un soldat n'appartient qu'à une équipe : il quitte la précédente.
+- **APPELER** : ses membres disponibles prennent les emplacements. La liste annonce les fatigués et les absents (blessé, en expédition, prisonnier). Les places libres se remplissent avec COMPLÉTER L'ÉQUIPE.
+- **Au premier départ de la campagne**, l'équipe choisie devient SG-1 toute seule. Ensuite, rien n'est automatique.
+- **Le nom de l'équipe** apparaît devant chaque soldat dans la liste, dans PERSONNEL, dans le titre du rapport de mission et dans l'HISTORIQUE. Il faut que plus de la moitié des soldats partis (deux au moins) en fassent partie.
+- **Palmarès** : chaque équipe garde son nombre de missions et de victoires.
+- Un mort ou un soldat renvoyé quitte son équipe ; un prisonnier y garde sa place.
+- **Aucun bonus de combat** : c'est un confort. Les liens entre soldats qui partent ensemble existent déjà (binômes).

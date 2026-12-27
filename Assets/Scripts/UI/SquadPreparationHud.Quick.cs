@@ -42,6 +42,7 @@ namespace DoorToHeaven.UI
             vehicleButton = CreateQuickButton("VehicleButton", string.Empty, right, VehicleWidth);
             vehicleLabel = vehicleButton.GetComponentInChildren<Text>(true);
             vehicleButton.onClick.AddListener(ToggleVehicle);
+            CreateTeamsButton(); // étape 126
         }
 
         private Button CreateQuickButton(string buttonName, string text, float right, float width)
@@ -71,6 +72,7 @@ namespace DoorToHeaven.UI
 
         private void HelpSquad()
         {
+            showingTeams = false;
             CampaignState state = CampaignSession.Current;
             if (state == null)
             {
@@ -93,6 +95,7 @@ namespace DoorToHeaven.UI
 
         private void EquipBest()
         {
+            showingTeams = false;
             CampaignState state = CampaignSession.Current;
             if (state == null)
             {

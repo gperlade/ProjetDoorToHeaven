@@ -187,6 +187,9 @@ namespace DoorToHeaven.UI
             Base("base.squad", "PRÉPARER L'ÉQUIPE",
                 "Équipez chaque soldat avant le départ : arme, gilet et objet. Mélangez les classes : elles se complètent.\n\n"
                 + "Un soldat qui ne part pas peut se reposer, ou partir en expédition."),
+            Base("base.teams", "ÉQUIPES SG",
+                "La base a maintenant assez de soldats pour deux équipes. ÉQUIPES SG, au-dessus de la liste, garde quatre compositions : ENREGISTRER une "
+                + "équipe, puis l'APPELER d'un clic avant un départ.\n\nPendant que SG-1 se repose, SG-2 peut partir."),
             Base("base.technology", "RECHERCHE ET ENTRAÎNEMENT",
                 "Le laboratoire étudie les technologies récupérées en mission et ouvre de meilleures armes. Le centre d'entraînement améliore toute l'équipe.\n\n"
                 + "Chaque salle mène un seul projet à la fois. On peut en changer : le travail déjà fait est gardé."),

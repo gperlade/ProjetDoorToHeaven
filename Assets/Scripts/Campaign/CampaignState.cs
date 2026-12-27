@@ -187,6 +187,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Vrai une fois l'équipe remplie la première fois.</summary>
         public bool squadInitialized;
 
+        /// <summary>Équipes SG-1 à SG-4 (étape 126), dans l'ordre ; vide dans les sauvegardes d'avant.</summary>
+        public List<SquadTeam> teams = new List<SquadTeam>();
+
         /// <summary>Bilan de la dernière mission (vide avant la première).</summary>
         public MissionReport lastMission;
 
@@ -465,6 +468,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Exploration (étape 125) : dalles déchiffrées et rapportées, prime comprise dans rewardMoney, et jours d'avance au laboratoire.</summary>
         public int slabsRead;
         public int studyDays;
+
+        /// <summary>Équipe SG qui a fait cette mission (étape 126 ; 0 : une équipe de circonstance).</summary>
+        public int teamNumber;
 
         /// <summary>
         /// Étape 63 : soldats laissés à terre et emmenés par l'ennemi ; puis, au retour d'une mission partie en libérer un : ce soldat, vrai

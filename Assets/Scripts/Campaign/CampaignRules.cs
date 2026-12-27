@@ -212,6 +212,7 @@ namespace DoorToHeaven.Campaign
                 return;
             }
             int missionDay = state.day;
+            CampaignTeams.ApplyMission(state, report); // étape 126, avant les pertes : l'équipe qui est partie
             CampaignCaptivity.ChooseCaptives(state, report, story?.Captivity); // étape 63 : qui est emmené, qui est mort
 
             foreach (int id in report.sentSoldierIds)

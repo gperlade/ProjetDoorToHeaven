@@ -191,6 +191,7 @@ namespace DoorToHeaven.UI
             int freeSlot = state.squadSlots.IndexOf(0);
             selectedSlot = freeSlot >= 0 ? freeSlot : 0; // premier emplacement libre, sinon le premier
             choosing = false;
+            showingTeams = false;
             lastMessage = string.Empty;
             panel.SetActive(true);
             panel.transform.SetAsLastSibling();
@@ -221,6 +222,7 @@ namespace DoorToHeaven.UI
             {
                 return;
             }
+            CampaignTeams.NameFirstTeam(state, squad); // étape 126
             // Départ : la partie est sauvegardée avec la mission en cours (charger cette sauvegarde relance la mission).
             string designation = destination != null ? destination.Designation : string.Empty;
             string scene = settings.GetMissionScene(destination);
@@ -248,6 +250,7 @@ namespace DoorToHeaven.UI
         {
             selectedSlot = slot;
             choosing = false;
+            showingTeams = false;
             lastMessage = string.Empty;
             Refresh();
         }
@@ -260,7 +263,11 @@ namespace DoorToHeaven.UI
             {
                 return;
             }
-            if (choosing)
+            if (showingTeams)
+            {
+                showingTeams = false;
+            }
+            else if (choosing)
             {
                 choosing = false;
             }
@@ -288,7 +295,14 @@ namespace DoorToHeaven.UI
             bool armoryActive = IsArmoryActive(state);
             RefreshSlots(state, rules);
             RefreshSoldiers(state);
-            RefreshEquipment(state, rules, armoryActive);
+            if (showingTeams)
+            {
+                RefreshTeams(state); // étape 126
+            }
+            else
+            {
+                RefreshEquipment(state, rules, armoryActive);
+            }
             RefreshQuickButtons(state, rules, armoryActive); // étape 92
 
             CampaignArmory.GetSquad(state, squad);
@@ -395,10 +409,15 @@ namespace DoorToHeaven.UI
                 {
                     line += " — " + trauma;
                 }
+                string team = CampaignTeams.FormatMark(state, soldier.id); // étape 126
+                if (team.Length > 0)
+                {
+                    line = team + " — " + line;
+                }
                 int slot = CampaignArmory.FindSlot(state, soldier.id);
                 if (!soldier.IsAvailable)
                 {
-                    UiList.AddRow(soldierLines, soldierTemplate, soldiersContent, $"<color={MutedColor}>{line} — {(soldier.status == SoldierStatus.Away ? "en expédition" : soldier.status == SoldierStatus.Captured ? "aux mains de l'ennemi" : "blessé")}</color>", null, null);
+                    UiList.AddRow(soldierLines, soldierTemplate, soldiersContent, $"<color={MutedColor}>{line} — {CampaignTeams.FormatAbsence(soldier)}</color>", null, null);
                 }
                 else if (slot >= 0)
                 {
@@ -515,6 +534,7 @@ namespace DoorToHeaven.UI
             if (state != null && CampaignArmory.AssignToSlot(state, selectedSlot, soldierId))
             {
                 choosing = false;
+                showingTeams = false;
                 lastMessage = string.Empty;
                 NotifyChanged();
             }

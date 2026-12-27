@@ -12,12 +12,13 @@ namespace DoorToHeaven.Campaign
     /// </summary>
     public static class MissionReportText
     {
-        /// <summary>« RAPPORT DE MISSION — G3X-219 » (sans désignation : « RAPPORT DE MISSION »).</summary>
+        /// <summary>« RAPPORT DE MISSION — G3X-219 — SG-1 » (sans désignation ni équipe : « RAPPORT DE MISSION »).</summary>
         public static string FormatTitle(MissionReport report)
         {
-            return report != null && !string.IsNullOrEmpty(report.destination)
+            string team = report != null && report.teamNumber > 0 ? " — " + CampaignTeams.GetName(report.teamNumber) : string.Empty; // étape 126
+            return (report != null && !string.IsNullOrEmpty(report.destination)
                 ? $"RAPPORT DE MISSION — {report.destination}"
-                : "RAPPORT DE MISSION";
+                : "RAPPORT DE MISSION") + team;
         }
 
         /// <summary>« aucun ennemi éliminé », « 1 ennemi éliminé », « 3 ennemis éliminés ».</summary>

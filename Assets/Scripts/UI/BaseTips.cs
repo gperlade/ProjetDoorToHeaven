@@ -34,6 +34,9 @@ namespace DoorToHeaven.UI
             buildList = buildListPanel;
         }
 
+        /// <summary>Soldats vivants à partir desquels deux équipes peuvent se relayer (conseil des équipes SG, étape 126).</summary>
+        private const int SoldiersForTwoTeams = 7;
+
         private static CampaignState State => CampaignSession.Current;
 
         private AgendaHud agenda; // créée au lancement par BaseScreenView (étape 95)
@@ -73,6 +76,7 @@ namespace DoorToHeaven.UI
 
             // Une fenêtre ouverte par le joueur : le conseil qui parle d'elle.
             Watch("base.squad", () => squad.IsOpen);
+            Watch("base.teams", () => squad.IsOpen && State.LivingSoldierCount >= SoldiersForTwoTeams); // étape 126
             Watch("base.gate", () => gate.IsOpen && !squad.IsOpen);
             Watch("base.personnel", () => personnel.IsOpen);
             Watch("base.technology", () => technology.IsOpen);

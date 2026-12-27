@@ -1618,6 +1618,12 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **Classe** : `SoldierClassData.CanDecipher`, sur le modèle de `CanHack`.
 - **Campagne** : `MissionReport.slabsRead` → `MissionRewards.ApplyStudy` → `CampaignState.studyPoints`. `CampaignResearch.ProgressBranch` y prend ce qui manque au projet en cours. `GetRemainingHours` en tient compte tout de suite.
 
+### Étape 126 : les équipes SG
+
+- **`CampaignTeams`** (logique pure) et `SquadTeam`, dans `CampaignState.teams` : `Save` (équipe choisie → équipe SG), `Call` (équipe SG → emplacements), `FindTogether` (qui porte le nom en mission), `ApplyMission` (palmarès, `MissionReport.teamNumber`), textes. Une sauvegarde plus ancienne reçoit quatre équipes vides à la première lecture.
+- **Ordre** : `ApplyMission` passe avant les pertes, dans `CampaignRules.ApplyMissionResult` : une équipe décimée garde son nom dans le rapport. `Get` retire ensuite les morts.
+- **Interface** : `SquadPreparationHud.Teams` réutilise les lignes et la colonne de l'équipement (`showingTeams`, sur le modèle de `choosing`). Le bouton est créé au lancement : aucune scène à reconstruire.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

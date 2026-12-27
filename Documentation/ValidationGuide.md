@@ -53,6 +53,7 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **123** Site Alpha, base perdue | Base perdue (Site Alpha) | lire la nouvelle, choisir l'équipe, REPRENDRE LA BASE |
 | **124** Grenade incendiaire | Objets : 3 de chaque | équiper une grenade incendiaire, viser un groupe ennemi ou une porte (touche 5) |
 | **125** Exploration | Prochaine mission : Exploration | amener l'Archéologue à côté d'une dalle, touche 0 ; deux dalles sur trois, puis rentrer |
+| **126** Équipes SG | (aucun) | PRÉPARATION DE L'ÉQUIPE, bouton ÉQUIPES SG : ENREGISTRER puis APPELER |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -115,6 +116,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **123** Reprendre la base | fenêtre ESSAIS, colonne ÉVÉNEMENTS, « Base perdue (Site Alpha) » ; lire la nouvelle, choisir l'équipe, partir | le bouton du bas devient REPRENDRE LA BASE ; combat dans notre base, l'équipe sort de la porte sans être vue ; victoire : la partie continue, réparations 150 000 $ |
 | **124** Grenade incendiaire | équiper une grenade incendiaire (armurerie, 7 000 $, ou fenêtre ESSAIS, « Objets : 3 de chaque ») ; touche 5, viser un groupe ennemi ou un passage étroit | « Puis feu 2 tours : 2 par tour, armure ignorée » pendant la visée ; « FEU · 2 tours » au-dessus des flammes ; les cases en feu ne sont plus accessibles ; les ennemis en sortent à leur tour, « FEU −2 » au-dessus d'eux |
 | **125** Exploration | fenêtre ESSAIS, mission « Exploration », puis partir ; amener l'Archéologue à côté d'une dalle, touche 0 ; recommencer avec un autre soldat | un repère bleu « DALLE » sur chacune des trois ; une action pour l'Archéologue, deux pour les autres (« DALLE 1/2 ») ; après deux dalles, l'objectif demande de rentrer ; le rapport annonce la prime et les jours d'avance au laboratoire |
+| **126** Équipes SG | PRÉPARATION DE L'ÉQUIPE, ÉQUIPES SG ; ENREGISTRER sur SG-2 avec quelques soldats, en choisir d'autres, puis APPELER SG-2 ; faire une mission | les soldats de SG-2 reviennent dans les emplacements ; « SG-2 » devant leur nom, dans le titre du rapport et dans l'HISTORIQUE ; le palmarès de l'équipe augmente |
 
 ## 3. Événements à faire venir plus vite
 

@@ -24,6 +24,8 @@ namespace DoorToHeaven.Campaign
         public List<int> capturedIds = new List<int>();
         /// <summary>Villageois sauvés (évacuation, étape 105), pour le bilan de fin de campagne.</summary>
         public int villagersSaved;
+        /// <summary>Équipe SG qui l'a faite (étape 126 ; 0 : une équipe de circonstance).</summary>
+        public int teamNumber;
     }
 
     /// <summary>
@@ -48,6 +50,7 @@ namespace DoorToHeaven.Campaign
                 endReason = report.endReason,
                 turns = report.turns,
                 villagersSaved = report.villagersSaved,
+                teamNumber = report.teamNumber,
                 soldierIds = new List<int>(report.sentSoldierIds),
                 deadIds = new List<int>(report.deadSoldierIds),
                 capturedIds = new List<int>(report.capturedSoldierIds)
@@ -123,7 +126,7 @@ namespace DoorToHeaven.Campaign
             {
                 text.Append($" en {entry.turns} tour{(entry.turns > 1 ? "s" : string.Empty)}");
             }
-            text.Append(" — ").Append(MissionReportText.FormatKills(entry.kills)).Append("\n<size=18>Équipe : ");
+            text.Append(" — ").Append(MissionReportText.FormatKills(entry.kills)).Append(entry.teamNumber > 0 ? $"\n<size=18>{CampaignTeams.GetName(entry.teamNumber)} : " : "\n<size=18>Équipe : ");
             for (int i = 0; i < entry.soldierIds.Count; i++)
             {
                 SoldierRecord soldier = state.FindSoldier(entry.soldierIds[i]);

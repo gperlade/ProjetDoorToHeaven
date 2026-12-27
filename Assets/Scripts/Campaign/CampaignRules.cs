@@ -165,6 +165,7 @@ namespace DoorToHeaven.Campaign
             CampaignDirectives.Progress(state, story); // étape 98, après le bilan : la directive du mois écoulé y a compté
             CampaignGoals.Progress(state, story); // étape 157, après le bilan : le nouvel objectif y est écrit
             CampaignTalents.Ensure(state); // étape 113 : recrues, prisonniers libérés, volontaires…
+            SoldierDiaries.Update(state); // étape 166, en dernier
         }
 
         public static SoldierRecord AddSoldier(CampaignState state, string name, string classId, string nationality = "", string formerGod = "")
@@ -216,6 +217,7 @@ namespace DoorToHeaven.Campaign
                 return;
             }
             int missionDay = state.day;
+            SoldierDiaries.Update(state); // étape 166 : l'état d'avant la mission
             CampaignTeams.ApplyMission(state, report); // étape 126, avant les pertes : l'équipe qui est partie
             CampaignCaptivity.ChooseCaptives(state, report, story?.Captivity); // étape 63 : qui est emmené, qui est mort
 
@@ -314,6 +316,7 @@ namespace DoorToHeaven.Campaign
             CampaignTrails.ApplyMission(state, report, story, discovery); // étape 74, en dernier : une mission ordinaire peut donner un indice
             CampaignGoals.ApplyMission(state, report, story); // étape 157, une fois tous les matériaux comptés
             report.confidenceAfter = state.confidence;
+            SoldierDiaries.Update(state, report); // étape 166, avant que le temps passe : le jour de la mission
 
             // Les chantiers (et les soins des blessés restés à la base) continuent pendant la mission ;
             // un bilan mensuel peut tomber pendant ce temps.
@@ -366,6 +369,7 @@ namespace DoorToHeaven.Campaign
             report.bondNews = CampaignBonds.AddShared(state, report.sentSoldierIds,
                 bonds != null ? bonds.MissionPoints + (report.victory ? bonds.VictoryPoints : 0) : 0, bonds);
             CampaignHistory.Record(state, report, missionDay);
+            SoldierDiaries.Update(state, report); // étape 166 : blessures, grades et décorations du retour
             if (report.victory)
             {
                 state.missionsWon++;

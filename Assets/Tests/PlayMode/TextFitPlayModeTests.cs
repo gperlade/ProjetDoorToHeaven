@@ -105,6 +105,16 @@ namespace DoorToHeaven.Tests
                 sheet.Open(state.soldiers[i].id);
                 yield return Check("FICHE " + (i + 1));
             }
+            // Parcours (étape 166) : une longue carrière, ouverte depuis la fiche.
+            for (int i = 0; i < 40; i++)
+            {
+                state.soldiers[0].diary.events.Add(new SoldierEvent { type = SoldierEventType.Paired, day = i * 9, detail = "Emiliano « Boomerang » Hernández" });
+            }
+            sheet.Open(state.soldiers[0].id);
+            sheet.StoryButton.onClick.Invoke();
+            Assert.IsTrue(personnel.StoryWindow.IsOpen, "parcours");
+            yield return Check("PARCOURS");
+            personnel.StoryWindow.Close();
             sheet.Close();
             personnel.Close();
 

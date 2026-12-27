@@ -3238,3 +3238,13 @@ La mission finale ne dépendait que de l'escouade. Elle dépend maintenant aussi
 - Quand l'avant-dernier chapitre est accompli, la nouvelle **LE DERNIER ASSAUT** montre la liste : en vert ce qui est acquis, en gris ce qui manque et combien il en faut. La liste reste visible dans le JOURNAL et dans la préparation de l'équipe.
 - La porte prévient : « DERNIÈRE MISSION — réussie, elle termine la campagne ». Le joueur ne finit plus sa campagne par surprise.
 - Les aides sont comptées au départ de la mission : une alliance qui progresse la veille compte.
+
+## Le parcours des soldats (étape 166, mis en place le 2026-12-27 ; à valider)
+
+Comme dans XCOM, perdre un soldat doit compter. Chaque soldat a maintenant une histoire, avant la base et depuis son arrivée.
+
+- **Biographie** : trois phrases, d'où vient le soldat, ce qu'il faisait avant, un trait de caractère. Elles dépendent de sa nationalité et de sa classe ; un Jaffa parle du faux dieu qu'il a servi. Un soldat renommé garde sa biographie.
+- **Parcours** : une ligne datée pour chaque moment important, écrite toute seule. Arrivée à la base, première mission, 10e, 25e, 50e et 100e ennemi éliminé, promotions, blessures, capture et retour, décorations, séquelles, pouvoir des Anciens, union avec un symbiote de la Tok'ra, binôme formé ou perdu, surnom, mort au combat. Le nom de la planète est noté.
+- **Où le lire** : bouton **BIOGRAPHIE ET PARCOURS** en bas à gauche de la fiche d'un soldat ; bouton **PARCOURS** à côté de chaque nom du mémorial (PERSONNEL, onglet HISTORIQUE).
+- Une partie commencée avant cette étape n'invente rien : le parcours s'écrit à partir du chargement.
+- Aucun effet sur les règles du jeu.

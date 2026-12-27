@@ -1937,6 +1937,14 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `StoryNewsType.Finale = 44` : la nouvelle est ajoutée par `CampaignStory.CompleteChapter` juste après celle du dernier chapitre.
 - Le contrôle des textes qui débordent (étape 158) couvre maintenant aussi les menus et la mission : `TextFitMenusPlayModeTests` ouvre le menu principal, les options, la simulation, la nouvelle campagne et ses options avancées, puis en mission la fiche d'un personnage, le journal de combat et la pause.
 
+### Étape 166 : le parcours des soldats
+
+- `Campaign/SoldierDiary.cs` : `SoldierDiary` (dans `SoldierRecord.diary`) garde les lignes et le dernier état connu du soldat. `SoldierDiaries.Update` compare cet état à l'état actuel et écrit ce qui a changé. Les autres systèmes n'ont donc rien à signaler, et un nouveau système n'a qu'une comparaison à ajouter ici.
+- Appels dans `CampaignRules` : à la fin de `AdvanceHours`, et trois fois dans `ApplyMissionResult` (avant la mission, au jour de la mission, puis au retour une fois les blessures et les grades connus). Les deux derniers donnent le rapport, d'où viennent le lieu et les blessures.
+- `Campaign/SoldierBiography.cs` : phrases choisies par `SoldierDiary.seed`, un nombre calculé une seule fois à partir du nom. Phrases sans accord, car le jeu ne connaît pas le genre des soldats. Une nouvelle nationalité doit y recevoir ses villes (un test le vérifie).
+- `UI/SoldierStoryWindow.cs` : la fenêtre, créée au premier usage par `PersonnelHud.Story.cs`. Le bouton de la fiche est dans `SoldierSheetHud.Story.cs`, qui prévient par l'événement `StoryAsked`.
+- `SoldierEventType` est enregistré par numéro : prochain numéro libre 17.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -87,6 +87,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Qualités et défauts (étape 113, option Soldats inégaux).</summary>
         public SoldierTalent talent;
 
+        /// <summary>Parcours daté (étape 166), tenu à jour par SoldierDiaries.</summary>
+        public SoldierDiary diary = new SoldierDiary();
+
         /// <summary>« Ren « Faucon » Nakamura », ou le nom seul sans surnom.</summary>
         public string FullName => SoldierNicknames.Format(name, nickname);
 

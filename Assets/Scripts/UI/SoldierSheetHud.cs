@@ -122,6 +122,7 @@ namespace DoorToHeaven.UI
             selectedPower = null;
             showsAncients = false;
             confirmsRetraining = false;
+            CreateStoryButton(); // étape 166
             panel.SetActive(true);
             panel.transform.SetAsLastSibling();
             Refresh();

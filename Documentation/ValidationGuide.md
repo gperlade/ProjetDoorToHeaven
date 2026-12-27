@@ -202,6 +202,8 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **164** Le Prométhée | À la base, ESSAIS (TEST) : +500 000 $, +30 naquadah et trinium, « Toutes les recherches ». ATELIER : la coque est tout en bas de la liste. Puis ESSAIS, « Prométhée : étape suivante », trois fois, et « Ha'tak en orbite » | Une nouvelle à chaque étape. Les moteurs demandent l'hyperpropulsion d'un ha'tak. Une fois armé, la porte annonce qu'aucun renfort n'arrivera à bord du ha'tak, et c'est vrai pendant la mission |
 | **165** Le dernier assaut | À la base, ouvrir ESSAIS et accomplir les chapitres jusqu'au dernier. Lire la nouvelle, ouvrir le JOURNAL, puis COMPOSER LA PORTE et choisir la destination HISTOIRE | La nouvelle « LE DERNIER ASSAUT » liste les cinq alliés, en vert ou en gris avec ce qui manque ; la même liste est dans le JOURNAL ; la porte prévient que la mission termine la campagne |
 | **165** Aides en mission | Avec ESSAIS, monter une alliance au palier 2 avant de partir pour la mission finale | L'aide choisie se voit : bouclier de Montu à moitié vide, un groupe en moins, une armure ou une grenade de plus |
+| **166** Parcours d'un soldat | À la base : PERSONNEL, FICHE, puis BIOGRAPHIE ET PARCOURS. Jouer une mission et rouvrir la fenêtre | Une biographie à gauche, des lignes datées à droite ; la première mission, une blessure ou une promotion s'ajoutent toutes seules avec le nom de la planète |
+| **166** Mémorial | PERSONNEL, onglet HISTORIQUE, bouton PARCOURS à côté d'un soldat tombé ; appuyer sur Échap | Son histoire s'ouvre et finit par « Mort au combat » ; Échap ferme seulement cette fenêtre |
 
 ## 3. Événements à faire venir plus vite
 

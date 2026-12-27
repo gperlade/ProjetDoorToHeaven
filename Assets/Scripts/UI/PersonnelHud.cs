@@ -19,7 +19,7 @@ namespace DoorToHeaven.UI
     /// Le temps est en pause tant que la fenêtre est ouverte ; il reprend à sa vitesse d'avant à la fermeture.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class PersonnelHud : MonoBehaviour
+    public sealed partial class PersonnelHud : MonoBehaviour
     {
         private const string LogPrefix = "[PersonnelHud] ";
         private const string HeadingColor = "#E0B45A";
@@ -213,6 +213,7 @@ namespace DoorToHeaven.UI
             if (sheet != null)
             {
                 sheet.SoldierChanged += OnSheetSoldierChanged;
+                sheet.StoryAsked += OpenStory;
             }
             if (clock != null)
             {
@@ -237,6 +238,7 @@ namespace DoorToHeaven.UI
             if (sheet != null)
             {
                 sheet.SoldierChanged -= OnSheetSoldierChanged;
+                sheet.StoryAsked -= OpenStory;
             }
             if (clock != null)
             {
@@ -260,7 +262,11 @@ namespace DoorToHeaven.UI
             else if (Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 DoorToHeaven.Core.UiEscape.Consume(); // Échap a servi : le menu pause ne s'ouvre pas
-                if (promotionPanel != null && promotionPanel.activeSelf)
+                if (IsStoryOpen)
+                {
+                    story.Close(); // étape 166 : ouverte par-dessus tout le reste
+                }
+                else if (promotionPanel != null && promotionPanel.activeSelf)
                 {
                     ClosePromotion();
                 }
@@ -304,6 +310,7 @@ namespace DoorToHeaven.UI
             dialogPanel?.SetActive(false);
             promotionPanel?.SetActive(false);
             sheet?.Close();
+            story?.Close();
             dialogMode = DialogMode.None;
             panel?.SetActive(false);
             if (clock != null && resumeSpeed > 0)
@@ -495,7 +502,7 @@ namespace DoorToHeaven.UI
                     continue;
                 }
                 fallen++;
-                AddHistoryLine($"{CampaignRecruitment.FormatMemorial(state, soldier, GetClassName, CampaignProgression.GetRankAbbreviation(soldier, progression))}"
+                AddMemorialLine(soldier.id, $"{CampaignRecruitment.FormatMemorial(state, soldier, GetClassName, CampaignProgression.GetRankAbbreviation(soldier, progression))}"
                     + $"\n<size=18><color={MemorialColor}>{MissionReportText.FormatKills(soldier.kills)}</color></size>");
             }
             if (fallen == 0)

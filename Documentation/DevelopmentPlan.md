@@ -243,6 +243,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 163 | Tenues spéciales (éclaireur, assaut) et lance-roquettes | Fait, à valider |
 | 164 | Le Prométhée : premier vaisseau terrien, en trois étapes à l'atelier | Fait, à valider |
 | 165 | Le dernier assaut : les alliés comptent dans la mission finale | Fait, à valider |
+| 166 | Le parcours des soldats : biographie et moments datés | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -469,3 +470,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-27 | Étape 163 : tenue d'éclaireur (rapide, discrète), armure d'assaut (épaisse, lente, une grenade de plus) et lance-roquettes ; MEILLEUR ÉQUIPEMENT ne touche pas à ces tenues |
 | 2026-12-27 | Étape 164 : le Prométhée, grand projet de fin de campagne ; il raccourcit les expéditions, coupe les renforts des vaisseaux abordés et peut repousser la flotte d'invasion |
 | 2026-12-27 | Étape 165 : la mission finale reçoit l'aide des alliés gagnés pendant la campagne (Tok'ra, Jaffas libres, Asgard, mondes alliés, Prométhée) ; contrôle des textes étendu aux menus et à la mission. |
+| 2026-12-27 | Étape 166 : chaque soldat a une biographie et un parcours daté, écrit tout seul, lisible depuis sa fiche et depuis le mémorial. |

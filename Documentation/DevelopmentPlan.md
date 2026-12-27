@@ -213,6 +213,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 133 | Chances de tir au survol : chaque ennemi montre la chance de le toucher depuis la case survolée | Fait, à valider |
 | 134 | Vignettes complètes | Fait, à valider |
 | 135 | Répliques des soldats | Fait, à valider |
+| 136 | Ordres de groupe | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -409,3 +410,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-27 | Étape 133 : au survol d'une case, la chance de toucher chaque ennemi visible de là-bas s'affiche au-dessus de lui, en jaune s'il serait pris de flanc, en gris si le soldat n'aurait plus de quoi tirer |
 | 2026-12-27 | Étape 134 : les vignettes de l'escouade montrent la vie, les points d'action, les munitions et l'état de chaque soldat |
 | 2026-12-27 | Étape 135 : en mission, les soldats commentent ce qui arrive à côté de leur vignette ; trois façons de parler, réglage dans les options |
+| 2026-12-27 | Étape 136 : ordres de groupe, déplacer toute l'escouade d'un clic tant qu'aucun ennemi n'est en vue, et mettre tout le monde en vigilance |

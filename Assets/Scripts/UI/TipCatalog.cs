@@ -102,6 +102,9 @@ namespace DoorToHeaven.UI
             Mission("mission.waypoint", "CHOISIR SON TRAJET",
                 "Le soldat prend toujours le chemin le plus court. Pour l'obliger à faire un détour, maintenez {Tactical/Waypoint} et faites "
                 + "{Tactical/MoveOrder} sur une case : il passera par là. Répétez au besoin, puis {Tactical/MoveOrder} seul sur la destination."),
+            Mission("mission.group", "AVANCER ENSEMBLE",
+                "Tant qu'aucun ennemi n'est en vue, GROUPE ({Tactical/GroupMove}) envoie toute l'escouade vers une case d'un seul {Tactical/MoveOrder}. "
+                + "Les repères montrent la place de chacun. VIGILANCE POUR TOUS ({Tactical/WatchAll}, deux fois) couvre ensuite l'arrivée."),
             Mission("mission.evacuation", "VILLAGEOIS EN DANGER",
                 "Presque à chaque tour, un ennemi va prendre l'habitant le plus proche. Un soldat qui passe à côté d'un villageois le sauve, sans dépenser de "
                 + "point. Écartez-vous les uns des autres pour en atteindre plusieurs, et pas d'explosion à côté d'eux."),

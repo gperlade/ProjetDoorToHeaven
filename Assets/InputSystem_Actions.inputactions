@@ -1325,6 +1325,24 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "GroupMove",
+                    "type": "Button",
+                    "id": "3e9b7c14-60d2-4a85-b1f7-8c2d4e05a963",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "WatchAll",
+                    "type": "Button",
+                    "id": "a71f0d58-93c6-4e2b-8d0a-5b64e7c21f39",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "CombatLog",
                     "type": "Button",
                     "id": "7d3f51c8-2a96-4be0-9c47-51e8a0b6d2f4",
@@ -1609,6 +1627,28 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "Waypoint",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "d4602ab9-1f7e-4c38-9e5b-70a3c8f61d24",
+                    "path": "<Keyboard>/g",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "GroupMove",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "58c1e3f7-b20d-4966-a3d8-e91f47b06c5a",
+                    "path": "<Keyboard>/v",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "WatchAll",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

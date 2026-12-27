@@ -2794,3 +2794,18 @@ Pendant une mission, les soldats commentent ce qui arrive. La phrase s'affiche e
 - **Réglage** : OPTIONS, onglet JEU, « Répliques des soldats » (activé au départ).
 
 Des voix pourront être ajoutées plus tard : chaque moment a déjà son nom.
+
+## Ordres de groupe (étape 136, mis en place le 2026-12-27 ; à valider)
+
+Traverser une carte vide soldat par soldat demandait beaucoup de clics. Deux boutons sous les vignettes de l'escouade, chacun avec sa touche :
+
+**GROUPE (G)** : un clic droit envoie toute l'escouade autour de la case visée.
+
+- Possible **seulement si aucun ennemi n'est en vue** : dès qu'il y a un combat, chaque soldat se commande à part, comme dans XCOM.
+- Avant de cliquer, un repère avec l'initiale de chaque soldat montre sa place : bleu pour un point d'action, jaune pour deux. Chacun s'approche le plus possible, préfère une case à couvert, garde une case d'écart avec les autres, et ne dépense son second point que s'il y gagne plus de trois cases.
+- Les soldats partent l'un après l'autre, un peu plus vite qu'à l'ordinaire. Si un ennemi apparaît ou si l'alerte est donnée, ceux qui ne sont pas partis restent où ils sont, avec leurs points.
+- Le mode reste actif au tour suivant jusqu'à ce qu'on l'arrête (G ou Échap) ou qu'un ennemi soit en vue. Les autres actions restent possibles en même temps.
+
+**VIGILANCE POUR TOUS (V)** : tous ceux qui le peuvent se mettent en vigilance, chacun vers l'ennemi en vue le plus proche ou, si personne n'est en vue, vers l'avant de la caméra. Comme cela dépense tous leurs points, il faut appuyer deux fois.
+
+Aucune règle ne change : mêmes coûts, mêmes tirs de réaction, même approche discrète.

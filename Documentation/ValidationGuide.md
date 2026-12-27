@@ -63,6 +63,7 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **133** Chances de tir au survol | (aucun) | survoler une case d'où l'on voit un ennemi |
 | **134** Vignettes complètes | (aucun) | tirer, passer en vigilance, et regarder la colonne de gauche |
 | **135** Répliques des soldats | (aucun) | attendre trois secondes au début de la mission, puis se battre : les phrases sont à droite des vignettes |
+| **136** Ordres de groupe | (aucun) | G puis clic droit au début de la mission ; V deux fois pour la vigilance |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -135,6 +136,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **133** Chances de tir au survol | survoler des cases d'où l'on voit un ennemi, dans la zone bleue puis la zone jaune | un pourcentage au-dessus de l'ennemi, gris dans la zone jaune ; « flanc » en jaune quand sa couverture ne le protège plus ; après le déplacement, le panneau de visée donne le même chiffre |
 | **134** Vignettes complètes | jouer un tour : tirer avec l'un, mettre l'autre en vigilance, recharger le troisième | chaque vignette de gauche suit son soldat : carrés dorés (points d'action), munitions, vie, et VIGILANCE à la place du nom |
 | **135** Répliques des soldats | jouer deux ou trois tours, se faire repérer, éliminer un ennemi | une phrase apparaît à droite de la vignette du soldat qui parle, jamais deux à la fois ; OPTIONS, onglet JEU, « Répliques des soldats » les coupe |
+| **136** Ordres de groupe | au début d'une mission, appuyer sur G, survoler le terrain, puis clic droit ; ensuite V deux fois | un repère par soldat (bleu ou jaune), tous avancent l'un après l'autre, puis tous sont en vigilance ; dès qu'un ennemi est en vue, GROUPE devient gris |
 
 ## 3. Événements à faire venir plus vite
 

@@ -103,6 +103,19 @@ namespace DoorToHeaven.Units
         /// <summary>Vrai en mode Assaut éclair : zone bleue seulement, déplacement payé par la compétence.</summary>
         internal bool IsAssaultMove => modeState != null && modeState.Current == TacticalMode.AssaultMove;
 
+        // Déplacement de groupe (étape 136) : SquadMoveController prend le clic droit, la zone de ce soldat disparaît.
+        private bool isGroupMove;
+
+        /// <summary>Laisse (vrai) ou reprend (faux) le clic droit au déplacement de groupe.</summary>
+        internal void SetGroupMove(bool value)
+        {
+            if (isGroupMove != value)
+            {
+                isGroupMove = value;
+                areaDirty = true;
+            }
+        }
+
         // Déplacement permis pendant le choix d'un allié (Soins) : zone bleue seulement, réglé par la compétence.
         private bool skillMoveAllowed;
         private bool IsSkillMove => skillMoveAllowed && modeState != null && modeState.Current == TacticalMode.SkillTarget;
@@ -382,6 +395,7 @@ namespace DoorToHeaven.Units
             // Assaut éclair : zone bleue seulement (une action de déplacement).
             bool canGiveOrders = (turnManager == null || turnManager.IsPlayerTurn)
                 && (modeState == null || modeState.Current == TacticalMode.Move || IsAssaultMove || IsSkillMove);
+            canGiveOrders &= !isGroupMove;
             // Étape 42 : un soldat sous suppression (garde d'élite) ne peut pas se déplacer, comme un garde.
             canGiveOrders &= Combat.UnitSuppression.GetPenalty(unit) <= 0;
             movementActions = canGiveOrders ? (IsAssaultMove || IsSkillMove ? 1 : GetAvailableMovementActions(unit)) : 0;
@@ -506,6 +520,13 @@ namespace DoorToHeaven.Units
             PreviewChanged?.Invoke();
         }
 
+        /// <summary>Case désignée par la souris ; faux si elle est hors du terrain ou sur l'interface (déplacement de groupe).</summary>
+        internal bool TryGetPointedCell(out GridPosition cell)
+        {
+            cell = default;
+            return !UiPointerGuard.IsPointerOverUi() && TryGetCellUnderPointer(out cell);
+        }
+
         /// <summary>Case de la grille sous la souris (rayon depuis la caméra vers les calques du sol).</summary>
         private bool TryGetCellUnderPointer(out GridPosition cell)
         {
@@ -518,7 +539,7 @@ namespace DoorToHeaven.Units
 
             Ray ray = pointerCamera.ScreenPointToRay(pointerPositionAction.ReadValue<Vector2>());
             bool hasGround = PointerRaycast.Raycast(ray, out RaycastHit hit, maxPointerDistance, groundLayers);
-            if (GridLadder.TryPick(ray, hasGround ? hit.distance : maxPointerDistance, out GridLadder ladder)
+            if (!isGroupMove && GridLadder.TryPick(ray, hasGround ? hit.distance : maxPointerDistance, out GridLadder ladder)
                 && TryGetLadderEnd(grid, ladder, out cell))
             {
                 return true;

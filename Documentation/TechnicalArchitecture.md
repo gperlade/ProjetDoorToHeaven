@@ -1683,6 +1683,13 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `UI/SquadChatter.cs` : créé par `SquadListHud`, il écoute les événements du combat, choisit celui qui parle (le plus proche, ou un soldat au hasard) et place la bulle. Il a son propre tirage au sort (`System.Random`) : celui du combat n'est pas décalé.
 - `SquadVision.Enemies` et `SquadListHud.FindTile` : les deux seules ouvertures faites dans l'existant. Réglage : `GameOptions.squadLines`.
 
+### Étape 136 : ordres de groupe
+
+- `Units/SquadMovePlanner.cs` : choisit la place de chacun, sans scène. Les distances sont comptées à pied **depuis la case visée** (un seul calcul de zone, dans l'autre sens), puis chaque soldat prend la meilleure case de sa propre zone. Les poids sont en haut du fichier : une case de trajet vaut 2, le second point d'action 6, un voisin 3, un couvert 4.
+- `Units/SquadMoveController.cs` : à côté de `UnitMoveController`, créé au début de la mission. Il ne crée pas de nouveau `TacticalMode` : il reste en mode `Move`, donc toutes les autres actions marchent, et `UnitMoveController.SetGroupMove` lui laisse le clic droit. Les départs sont **l'un après l'autre** : les tirs de réaction, l'alerte et le repérage arrêtent un seul soldat à la fois. Les places sont recalculées à chaque départ. `ITurnEndBlocker` empêche de finir le tour pendant la marche.
+- `OverwatchController.WatchAll` et `CanWatchAll` : la règle « qui peut se mettre en vigilance » est maintenant dans une seule fonction (`CanWatch`).
+- `UI/SquadOrdersHud.cs` : les boutons, la confirmation et les repères. Nouvelles touches `Tactical/GroupMove` (G) et `Tactical/WatchAll` (V), modifiables dans les options.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

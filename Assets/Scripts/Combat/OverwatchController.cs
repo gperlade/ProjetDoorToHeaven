@@ -92,21 +92,84 @@ namespace DoorToHeaven.Combat
         /// Vrai si le soldat sélectionné peut se mettre en vigilance : tour du joueur, mode déplacement,
         /// de quoi payer un tir, une arme, au moins une munition, pas déjà en vigilance, et aucun soldat en train de se déplacer.
         /// </summary>
-        public bool CanStartOverwatch
+        public bool CanStartOverwatch => CanGiveOrder && CanWatch(selection != null ? selection.SelectedUnit : null);
+
+        private bool CanGiveOrder => !IsChoosing && (turnManager == null || turnManager.IsPlayerTurn) && modeState.Current == TacticalMode.Move
+            && !IsAnySquadMemberMoving();
+
+        /// <summary>De quoi payer un tir, une arme, une munition, et pas déjà en vigilance.</summary>
+        private static bool CanWatch(Unit unit)
+        {
+            return unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid && !unit.IsCarrying
+                && unit.TryGetComponent(out Combatant combatant) && combatant.Weapon != null
+                && unit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(combatant.ShotCost)
+                && unit.TryGetComponent(out UnitOverwatch overwatch) && !overwatch.IsActive
+                && UnitAmmo.HasAmmo(unit);
+        }
+
+        /// <summary>Vrai si au moins un soldat peut se mettre en vigilance (étape 136).</summary>
+        public bool CanWatchAll
         {
             get
             {
-                Unit unit = selection != null ? selection.SelectedUnit : null;
-                return !IsChoosing
-                    && (turnManager == null || turnManager.IsPlayerTurn)
-                    && modeState.Current == TacticalMode.Move
-                    && unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid && !unit.IsCarrying
-                    && unit.TryGetComponent(out Combatant combatant) && combatant.Weapon != null
-                    && unit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(combatant.ShotCost)
-                    && unit.TryGetComponent(out UnitOverwatch overwatch) && !overwatch.IsActive
-                    && UnitAmmo.HasAmmo(unit)
-                    && !IsAnySquadMemberMoving();
+                if (!CanGiveOrder)
+                {
+                    return false;
+                }
+                foreach (Unit soldier in selection.Units)
+                {
+                    if (TargetFinder.IsInPlay(soldier) && CanWatch(soldier))
+                    {
+                        return true;
+                    }
+                }
+                return false;
             }
+        }
+
+        /// <summary>
+        /// Met en vigilance tous ceux qui le peuvent (étape 136) : chacun vers l'ennemi vu le plus proche ou, si personne n'est en vue, vers
+        /// l'avant de la caméra. Retourne leur nombre.
+        /// </summary>
+        public int WatchAll()
+        {
+            if (!CanWatchAll)
+            {
+                return 0;
+            }
+            int count = 0;
+            foreach (Unit soldier in selection.Units)
+            {
+                if (TargetFinder.IsInPlay(soldier) && CanWatch(soldier))
+                {
+                    soldier.GetComponent<UnitActionPoints>().SpendAll();
+                    soldier.GetComponent<UnitOverwatch>().Activate(GetWatchDirection(soldier));
+                    count++;
+                }
+            }
+            Debug.Log(LogPrefix + $"Vigilance pour tous : {count} soldat(s).", this);
+            return count;
+        }
+
+        private Vector3 GetWatchDirection(Unit soldier)
+        {
+            Vector3 best = pointerCamera != null ? pointerCamera.transform.forward : Vector3.forward;
+            float bestDistance = float.MaxValue;
+            foreach (Unit enemy in enemies)
+            {
+                if (!TargetFinder.IsInPlay(enemy) || !UnitVisibility.IsVisibleToPlayer(enemy))
+                {
+                    continue;
+                }
+                Vector3 offset = enemy.transform.position - soldier.transform.position;
+                if (offset.sqrMagnitude < bestDistance)
+                {
+                    bestDistance = offset.sqrMagnitude;
+                    best = offset;
+                }
+            }
+            best.y = 0f;
+            return best.sqrMagnitude > 0.0001f ? best.normalized : Vector3.forward;
         }
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>

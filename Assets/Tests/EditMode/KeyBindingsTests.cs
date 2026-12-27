@@ -66,11 +66,11 @@ namespace DoorToHeaven.Tests
         public void ANewKey_ReplacesTheOldOne_AndTheNumpadStopsAnswering()
         {
             KeyCommand reload = KeyBindings.Find("Tactical/Reload");
-            Assert.AreEqual(RebindResult.Changed, KeyBindings.Rebind(reload, "<Keyboard>/g", options, actions, out KeyCommand swapped));
+            Assert.AreEqual(RebindResult.Changed, KeyBindings.Rebind(reload, "<Keyboard>/k", options, actions, out KeyCommand swapped));
             Assert.IsNull(swapped);
-            CollectionAssert.AreEqual(new[] { "<Keyboard>/g", "" }, Paths("Tactical/Reload"));
+            CollectionAssert.AreEqual(new[] { "<Keyboard>/k", "" }, Paths("Tactical/Reload"));
             Assert.AreEqual(1, options.keys.Count);
-            Assert.AreEqual(RebindResult.SameKey, KeyBindings.Rebind(reload, "<Keyboard>/g", options, actions, out _));
+            Assert.AreEqual(RebindResult.SameKey, KeyBindings.Rebind(reload, "<Keyboard>/k", options, actions, out _));
 
             // Revenir à la touche de départ ne laisse aucune trace dans les préférences.
             KeyBindings.Rebind(reload, "<Keyboard>/4", options, actions, out _);
@@ -112,7 +112,7 @@ namespace DoorToHeaven.Tests
             {
                 Assert.AreEqual(RebindResult.Reserved, KeyBindings.Rebind(reload, path, options, actions, out _), path);
             }
-            Assert.AreEqual(RebindResult.Reserved, KeyBindings.Rebind(KeyBindings.Find("Tactical/Select"), "<Keyboard>/g", options, actions, out _));
+            Assert.AreEqual(RebindResult.Reserved, KeyBindings.Rebind(KeyBindings.Find("Tactical/Select"), "<Keyboard>/k", options, actions, out _));
             Assert.AreEqual(0, options.keys.Count);
             Assert.IsFalse(KeyBindings.IsReserved("<Keyboard>/numpadPlus"));
         }
@@ -124,15 +124,15 @@ namespace DoorToHeaven.Tests
             string path = Path.Combine(folder, "options.json");
             try
             {
-                KeyBindings.Rebind(KeyBindings.Find("Tactical/Reload"), "<Keyboard>/g", options, actions, out _);
-                options.keys.Add(new KeyOverride { command = "Tactical/Grenade", path = "<Keyboard>/g" }); // en double
+                KeyBindings.Rebind(KeyBindings.Find("Tactical/Reload"), "<Keyboard>/k", options, actions, out _);
+                options.keys.Add(new KeyOverride { command = "Tactical/Grenade", path = "<Keyboard>/k" }); // en double
                 options.keys.Add(new KeyOverride { command = "Tactical/Disparue", path = "<Keyboard>/h" });
                 options.keys.Add(new KeyOverride { command = "Tactical/Melee", path = "<Keyboard>/escape" });
                 Assert.IsTrue(GameOptionsStore.Write(options, path));
                 GameOptions read = GameOptionsStore.Read(path);
                 Assert.AreEqual(1, read.keys.Count);
                 KeyBindings.Apply(read, actions);
-                Assert.AreEqual("<Keyboard>/g", Paths("Tactical/Reload")[0]);
+                Assert.AreEqual("<Keyboard>/k", Paths("Tactical/Reload")[0]);
 
                 KeyBindings.Apply(new GameOptions(), actions);
                 Assert.AreEqual("<Keyboard>/4", Paths("Tactical/Reload")[0]);

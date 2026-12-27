@@ -105,6 +105,7 @@ namespace DoorToHeaven.UI
             selection.SelectionChanged += OnSelectionChanged;
             OnSelectionChanged(selection.SelectedUnit);
             SquadChatter.Create(this, tileUnits); // étape 135
+            SquadOrdersHud.Create(this, tileTemplate.transform.parent, tileTemplate.Font); // étape 136
         }
 
         /// <summary>Vignette de ce soldat (null s'il n'en a pas).</summary>

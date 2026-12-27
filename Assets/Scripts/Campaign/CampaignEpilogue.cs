@@ -38,6 +38,7 @@ namespace DoorToHeaven.Campaign
             AppendLine(text, "Mondes visités", CountWorlds(state));
             AppendLine(text, "Projets de recherche menés à bien", CountResearch(state));
             AppendLine(text, "Villageois évacués", CountVillagers(state));
+            AppendLine(text, "Mondes alliés par traité", CampaignTreaties.Count(state)); // étape 150
             AppendLine(text, "Ashraks vaincus", state.ashrak != null ? state.ashrak.beaten : 0);
             AppendLine(text, "Mondes repris aux Réplicateurs", state.replicators != null ? state.replicators.cleansed : 0);
             AppendLine(text, "Al'kesh abattus", state.airspace != null ? state.airspace.scoutsShotDown : 0);

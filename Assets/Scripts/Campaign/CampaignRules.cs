@@ -290,6 +290,7 @@ namespace DoorToHeaven.Campaign
             {
                 MissionAssignment.RecordVisit(state, report.destination);
             }
+            CampaignTreaties.ApplyMission(state, report, story, discovery); // étape 150, avant la fin de l'appel à l'aide
             CampaignDistress.ApplyMission(state, report, story); // étape 49 : le monde allié est sauvé ou perdu
             CampaignCaptivity.ApplyMission(state, report, story, medical); // étape 63 : le prisonnier est libre, mort ou emmené ailleurs
             CampaignOperations.ApplyMission(state, report, story); // étape 67 : l'opération n'aura pas lieu

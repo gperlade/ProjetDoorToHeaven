@@ -39,6 +39,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Nombre de bilans négatifs d'affilée qui mettent fin à la campagne.</summary>
         public int NegativeReportsForDefeat { get; }
         public Func<RoomType, RoomData> RoomData { get; }
+        /// <summary>Traités avec nos alliés (étape 150 ; null : aucun).</summary>
+        public TreatyRules Treaties { get; set; }
     }
 
     /// <summary>Entretien d'un type de salle dans un bilan : nombre de salles et coût total.</summary>
@@ -77,6 +79,10 @@ namespace DoorToHeaven.Campaign
         /// <summary>Bilans négatifs d'affilée, celui-ci compris (0 si le budget est positif).</summary>
         public int negativeReports;
         public bool campaignLost;
+        /// <summary>Mondes alliés, et matériaux qu'ils ont envoyés ce mois-ci (étape 150).</summary>
+        public int treaties;
+        public int treatyNaquadah;
+        public int treatyTrinium;
 
         public long UpkeepTotal
         {
@@ -186,6 +192,7 @@ namespace DoorToHeaven.Campaign
             report.pay = report.soldiers * rules.SoldierPay;
             AddUpkeep(report, state.facility != null ? state.facility.rooms : null, rules.RoomData);
 
+            CampaignTreaties.ApplyMonth(state, report, rules.Treaties); // étape 150
             state.budget += report.Balance;
             report.budgetAfter = state.budget;
             state.negativeReports = state.budget < 0 ? state.negativeReports + 1 : 0;
@@ -297,6 +304,12 @@ namespace DoorToHeaven.Campaign
             string color = balance >= 0 ? "#8CFF8C" : "#FF7F6E";
             builder.Append($"<color={color}>Bilan du mois : {(balance >= 0 ? "+" : "−")}{CampaignRules.FormatBudget(Math.Abs(balance))}</color>\n");
             builder.Append($"Budget : {CampaignRules.FormatBudget(report.budgetBefore)} → {CampaignRules.FormatBudget(report.budgetAfter)}");
+
+            string allies = CampaignTreaties.FormatMonth(report); // étape 150
+            if (allies.Length > 0)
+            {
+                builder.Append("\n<color=#8CFF8C>").Append(allies).Append("</color>");
+            }
 
             if (report.campaignLost)
             {

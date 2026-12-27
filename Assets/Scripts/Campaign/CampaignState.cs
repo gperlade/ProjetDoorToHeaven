@@ -379,6 +379,8 @@ namespace DoorToHeaven.Campaign
         public TrustState trust = new TrustState();
         /// <summary>Les dalles lues, l'avant-poste des Anciens et son E2PZ (étape 147).</summary>
         public OutpostState outpost = new OutpostState();
+        /// <summary>Mondes sauvés qui ont signé un traité (étape 150).</summary>
+        public List<Treaty> treaties = new List<Treaty>();
         /// <summary>F-302, éclaireurs ennemis et épave à fouiller (étape 138).</summary>
         public AirspaceState airspace = new AirspaceState();
 
@@ -503,6 +505,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Soldat ramené par le rayon des Asgard (vide : aucun).</summary>
         public string beamedName = string.Empty;
         public string allianceNews = string.Empty;
+        /// <summary>Traité signé, scellé ou rompu par cette mission (étape 150 ; vide : aucun changement).</summary>
+        public string treatyNews = string.Empty;
         /// <summary>Un vaisseau goa'uld a été abordé avec succès (étape 84) ; ses matériaux sont dans giftNaquadah et giftTrinium.</summary>
         public bool shipTaken;
         /// <summary>L'épave d'un al'kesh a été vidée (étape 138) ; ses matériaux sont dans giftNaquadah et giftTrinium.</summary>

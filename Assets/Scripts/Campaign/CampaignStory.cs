@@ -115,6 +115,8 @@ namespace DoorToHeaven.Campaign
         public TrustRules Trust { get; set; }
         /// <summary>L'avant-poste des Anciens (étape 147 ; null : il n'existe pas).</summary>
         public OutpostRules Outpost { get; set; }
+        /// <summary>Traités avec les mondes sauvés (étape 150 ; null : aucun).</summary>
+        public TreatyRules Treaties { get; set; }
 
         public StoryRules(IReadOnlyList<StoryChapterData> chapters, int daysPerSegment, int segmentCount, int countdownDays,
             int sabotageReduction, string epilogue = "", DistressRules distress = null, SupportRules support = null,
@@ -373,7 +375,8 @@ namespace DoorToHeaven.Campaign
             }
             int full = rules.HoursPerSegment * rules.SegmentCount;
             hours = CampaignOperations.ScaleHours(state, hours, Math.Max(0, 100 + CampaignOperations.GetEffects(state).invasionSpeed // étape 67
-                - CampaignDirectives.GetValue(state, DirectiveType.Invasion) - CampaignOutpost.GetInvasionPercent(state, rules.Outpost))); // étapes 98 et 147
+                - CampaignDirectives.GetValue(state, DirectiveType.Invasion) - CampaignOutpost.GetInvasionPercent(state, rules.Outpost) // étapes 98 et 147
+                - CampaignTreaties.GetTotal(state, TreatyGift.Watch, rules.Treaties))); // étape 150
             state.invasionPoints = Math.Min(full, state.invasionPoints + hours);
             if (state.invasionPoints >= full)
             {

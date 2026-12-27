@@ -182,6 +182,10 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append('\n').Append(distress);
             }
+            if (!string.IsNullOrEmpty(report.treatyNews))
+            {
+                builder.Append('\n').Append(report.treatyNews); // étape 150
+            }
             string ship = CampaignShips.FormatReport(report); // étape 84
             if (ship.Length > 0)
             {

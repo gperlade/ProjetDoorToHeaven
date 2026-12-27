@@ -3037,3 +3037,21 @@ Dans XCOM, la hauteur se prend aussi dans les maisons : on tient une fenêtre de
 - **Explosions** : elles tuent les habitants déjà trouvés. L'aperçu d'une grenade ou d'un fût prévient. Chaque habitant tué par nous coûte 2 de confiance ; tué par l'ennemi, il ne coûte rien.
 - **Zone sécurisée** : ceux qui restent sortent de leur cachette et aident aussi. Si personne n'a été tué par nous, le lieu est libéré : confiance +2.
 - **Pourquoi** : dans la série, l'équipe parle aux gens avant de tirer. Dans XCOM 2, un détour rapporte aussi quelque chose, au prix de quelques points d'action.
+
+## Les mondes alliés (étape 150, mis en place le 2026-12-27 ; à valider)
+
+- **Signer un traité** : un monde signe quand on répond à son appel à l'aide, ou quand on libère son village ou sa mine (zone sécurisée, aucun habitant tué par nous). Six traités au plus.
+- **Ce qu'il apporte** dépend du monde, et commence par ce qu'aucun autre allié n'apporte encore. Une mine donne toujours du naquadah :
+
+| Habitants | Apport |
+| --- | --- |
+| Mineurs | 3 naquadah par mois |
+| Forgerons | 5 trinium par mois |
+| Guérisseurs | soins à l'infirmerie +8 % |
+| Érudits | chaque laboratoire +5 % |
+| Guetteurs | invasion ralentie de 5 % |
+
+- **L'ennemi s'en prend à nos alliés** : 60 % des appels à l'aide viennent d'un monde allié, s'il y en a. Le défendre scelle l'alliance et **double** son apport. Perdre la mission ou ne pas répondre rompt le traité, en plus des pertes habituelles.
+- **Où le voir** : fenêtre ALLIANCES, bouton MONDES ALLIÉS. Les matériaux reçus sont dans le bilan mensuel, et le rapport de mission dit si un traité est signé, scellé ou rompu.
+- **Pourquoi** : c'est le rôle des régions dans XCOM (chacune rapporte, et l'ennemi peut la reprendre), avec les traités que l'équipe négocie dans la série.
+- **Provisoire** : le bouton violet « +1 TRAITÉ (TEST) ».

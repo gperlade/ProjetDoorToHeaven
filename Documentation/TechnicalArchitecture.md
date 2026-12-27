@@ -1807,6 +1807,14 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - L'événement `EnemiesShown` est écouté par `EnemyGhostView`, qui pose les silhouettes : la logique ne connaît pas l'interface.
 - `Campaign/CampaignInhabitants.cs` : `InhabitantReport` (dans `MissionReport`), effets sur la campagne et texte du rapport. Sauvegarde en mission : `InhabitantSnapshot`. Aucune scène à reconstruire.
 
+### Étape 150 : les mondes alliés
+
+- `Campaign/CampaignTreaties.cs` : toute la logique et les textes (`Treaty`, `TreatyRules`, `Sign`, `Break`, `ApplyMission`, `ApplyMonth`, `GetTotal`). La liste est dans `CampaignState.treaties`. Le don est choisi d'après la désignation : recharger la partie ne le change pas.
+- Branchements : `CampaignRules.ApplyMission` (avant `CampaignDistress`, qui termine l'appel), `CampaignFunding.ApplyMonth` (matériaux), `CampaignStaff.GetSharedPercent` (infirmerie et laboratoire), `CampaignStory` (vitesse de l'invasion), `CampaignDistress.StartCall` et `Lose`.
+- `StoryRules`, `FundingRules` et `StaffRules` partagent le même objet `TreatyRules`, créé par `CampaignSettings`.
+- Un allié attaqué garde son adresse : `CampaignSettings.GetGateDestinations` retire l'entrée ordinaire pendant l'appel, pour ne pas la montrer deux fois.
+- `UI/AllianceHud.cs` a une seconde page. Aucune scène à reconstruire.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

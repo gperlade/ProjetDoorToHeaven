@@ -474,7 +474,7 @@ namespace DoorToHeaven.Campaign
                 FirstMinDays = firstDistressDays.x, FirstMaxDays = firstDistressDays.y, MinDays = distressDays.x, MaxDays = distressDays.y,
                 AnswerDays = distressAnswerDays, EvacuationChance = evacuationChance, SavedConfidence = distressSavedConfidence, GiftNaquadah = distressGift.x,
                 GiftTrinium = distressGift.y, InvasionReduction = distressInvasionReduction, LostConfidence = distressLostConfidence,
-                InvasionAdvance = distressInvasionAdvance
+                InvasionAdvance = distressInvasionAdvance, AlliedChance = treatyMaxWorlds > 0 ? treatyAttackChance : 0
             };
         }
 
@@ -802,6 +802,29 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("Traités (étape 150) : un monde sauvé apporte quelque chose à la base")]
+        [Tooltip("Traités signés au plus. 0 : aucun traité.")]
+        [SerializeField, Range(0, 12)] private int treatyMaxWorlds = 6;
+        [Tooltip("Naquadah (X) d'un monde de mineurs et trinium (Y) d'un monde de forgerons, chaque mois. Doublé pour une alliance scellée, comme tout le reste.")]
+        [SerializeField] private Vector2Int treatyMaterials = new Vector2Int(3, 5);
+        [Tooltip("Guérisseurs : soins à l'infirmerie, en % de plus.")]
+        [SerializeField, Range(0, 50)] private int treatyHealingPercent = 8;
+        [Tooltip("Érudits : vitesse de chaque laboratoire, en % de plus.")]
+        [SerializeField, Range(0, 50)] private int treatyResearchPercent = 5;
+        [Tooltip("Guetteurs : ralentissement de l'invasion, en %.")]
+        [SerializeField, Range(0, 30)] private int treatyWatchPercent = 5;
+        [Tooltip("Chances sur 100 qu'un appel à l'aide vienne d'un monde allié, s'il y en a.")]
+        [SerializeField, Range(0, 100)] private int treatyAttackChance = 60;
+
+        private TreatyRules treatyRules;
+
+        /// <summary>Règles des traités, partagées par l'histoire, le budget et les salles (null : aucun traité).</summary>
+        private TreatyRules TreatyRules => treatyMaxWorlds <= 0 ? null : treatyRules ??= new TreatyRules
+        {
+            MaxWorlds = treatyMaxWorlds, Naquadah = Mathf.Max(0, treatyMaterials.x), Trinium = Mathf.Max(0, treatyMaterials.y),
+            HealingPercent = treatyHealingPercent, ResearchPercent = treatyResearchPercent, WatchPercent = treatyWatchPercent
+        };
+
         [Header("Réentraînement (étape 148) : un soldat oublie ses compétences et les choisit à nouveau, au centre d'entraînement")]
         [Tooltip("Prix d'un réentraînement, en dollars.")]
         [SerializeField, Min(0)] private int retrainCost = 20000;
@@ -1059,7 +1082,8 @@ namespace DoorToHeaven.Campaign
             {
                 DifficultyLevel difficulty = CurrentDifficulty;
                 return fundingRules ??= new FundingRules(DifficultyLevel.Scale(baseFunding, difficulty.fundingPercent), startingConfidence,
-                    victoryConfidence, defeatConfidence, deathConfidence, soldierPay, negativeReportsForDefeat, FindRoom, minFundingPercent);
+                    victoryConfidence, defeatConfidence, deathConfidence, soldierPay, negativeReportsForDefeat, FindRoom, minFundingPercent)
+                    { Treaties = TreatyRules };
             }
         }
 
@@ -1098,7 +1122,7 @@ namespace DoorToHeaven.Campaign
                     { Vehicle = CreateVehicleRules(), Staff = StaffRules, Sarcophagus = MedicalRules.Sarcophagus, AlphaSite = GetAlphaSiteRules(),
                         Airspace = CreateAirspaceRules(),
                         Medals = new MedalRules { PerMission = medalsPerMission, PerSoldier = medalsPerSoldier, MissionsForAir = medalAirMissions, KillsForStar = medalStarKills },
-                        Trust = CreateTrustRules(), Outpost = CreateOutpostRules() };
+                        Trust = CreateTrustRules(), Outpost = CreateOutpostRules(), Treaties = TreatyRules };
             }
         }
 
@@ -1158,7 +1182,8 @@ namespace DoorToHeaven.Campaign
             MaxCount = staffMaxCount, HireCost = staffHireCost, SpeedPercent = staffSpeedPercent, GeneratorEnergy = staffGeneratorEnergy,
             ReportConfidence = staffReportConfidence, SavedVillagers = staffSavedVillagers,
             NeighborPercent = neighborPercent, NeighborEnergy = neighborEnergy, // étape 141
-            OutpostPercent = outpostSpeedPercent, OutpostEnergy = outpostEnergy // étape 147
+            OutpostPercent = outpostSpeedPercent, OutpostEnergy = outpostEnergy, // étape 147
+            Treaties = TreatyRules // étape 150
         };
 
         public ResearchData[] ResearchProjects => researchProjects;
@@ -1332,6 +1357,7 @@ namespace DoorToHeaven.Campaign
             CampaignCaptivity.AddDestinations(state, result); // étape 63
             if (CampaignDistress.GetDestination(state) is IGateDestination distress)
             {
+                result.RemoveAll(destination => destination.Designation == distress.Designation); // étape 150 : un allié attaqué, déjà dans la liste
                 result.Insert(0, distress); // étape 49 : l'urgence d'abord
             }
             if (ShowTestDestination)
@@ -1420,6 +1446,7 @@ namespace DoorToHeaven.Campaign
             recruitmentRules = null;
             armoryRules = null;
             staffRules = null;
+            treatyRules = null;
             medicalRules = null;
             discoveryRules = null;
             progressionRules = null;

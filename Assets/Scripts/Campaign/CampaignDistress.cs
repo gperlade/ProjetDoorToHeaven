@@ -14,6 +14,8 @@ namespace DoorToHeaven.Campaign
         public int hoursLeft;
         /// <summary>Rafle (étape 105) : évacuer les habitants, au lieu de défendre le générateur du bouclier.</summary>
         public bool raid;
+        /// <summary>Ce monde a signé un traité avec nous (étape 150).</summary>
+        public bool allied;
 
         /// <summary>JsonUtility recrée un objet vide à la place de null.</summary>
         public bool IsActive => hoursLeft > 0 && address != null && !string.IsNullOrEmpty(address.designation);
@@ -31,6 +33,8 @@ namespace DoorToHeaven.Campaign
         public int AnswerDays = 5;
         /// <summary>Chances sur 100 que l'appel soit une rafle, à la place d'une défense (étape 105).</summary>
         public int EvacuationChance;
+        /// <summary>Chances sur 100 que l'appel vienne d'un monde allié, s'il y en a (étape 150).</summary>
+        public int AlliedChance;
         /// <summary>Monde sauvé : confiance en plus de celle d'une victoire, matériaux offerts, crans retirés à l'invasion.</summary>
         public int SavedConfidence = 3;
         public int GiftNaquadah = 8;
@@ -48,7 +52,7 @@ namespace DoorToHeaven.Campaign
     /// </summary>
     public static class CampaignDistress
     {
-        public const string Detail = "Village allié attaqué par les troupes de Montu.";
+        public const string Detail = "Village attaqué par les troupes de Montu.";
 
         /// <summary>Hasard par défaut (les tests passent le leur).</summary>
         private static readonly Random SharedRandom = new Random();
@@ -83,7 +87,7 @@ namespace DoorToHeaven.Campaign
                     state.distress.hoursLeft--;
                     if (state.distress.hoursLeft <= 0)
                     {
-                        AddNews(state, StoryNewsType.DistressLost, state.distress.address.designation);
+                        AddNews(state, StoryNewsType.DistressLost, state.distress.address.designation, CampaignTreaties.Find(state, state.distress.address.designation) != null ? 1 : 0);
                         Lose(state, story);
                     }
                     continue;
@@ -101,16 +105,20 @@ namespace DoorToHeaven.Campaign
             }
         }
 
-        /// <summary>Un appel arrive : adresse au hasard, dans un des environnements des adresses découvertes.</summary>
+        /// <summary>Un appel arrive : d'un de nos alliés (étape 150), ou d'une adresse au hasard, dans un des environnements des adresses découvertes.</summary>
         public static void StartCall(CampaignState state, DistressRules rules, DiscoveryRules discovery, Random random = null)
         {
             random ??= SharedRandom;
-            DiscoveredAddress address = CampaignDiscovery.CreateAddress(state, discovery, random);
-            address.description = $"{discovery.Environments[random.Next(discovery.Environments.Count)]}. {Detail}";
+            Treaty ally = CampaignTreaties.DrawAttacked(state, rules.AlliedChance, random);
+            DiscoveredAddress address = ally != null ? CampaignTreaties.CreateAddress(ally, Detail, state.day) : CampaignDiscovery.CreateAddress(state, discovery, random);
+            if (ally == null)
+            {
+                address.description = $"{discovery.Environments[random.Next(discovery.Environments.Count)]}. {Detail}";
+            }
             state.distress = new DistressCall
             {
                 address = address, hoursLeft = Math.Max(1, rules.AnswerDays) * BaseConstruction.HoursPerDay,
-                raid = rules.EvacuationChance > 0 && random.Next(100) < rules.EvacuationChance
+                allied = ally != null, raid = rules.EvacuationChance > 0 && random.Next(100) < rules.EvacuationChance
             };
             AddNews(state, StoryNewsType.DistressCall, address.designation);
         }
@@ -151,6 +159,7 @@ namespace DoorToHeaven.Campaign
             DistressRules rules = story?.Distress ?? new DistressRules();
             state.confidence = Math.Clamp(state.confidence - rules.LostConfidence, 0, 100);
             CampaignStory.AdvanceInvasion(state, story, rules.InvasionAdvance);
+            CampaignTreaties.Break(state, state.distress?.address?.designation); // étape 150
             EndCall(state, rules, random);
         }
 
@@ -166,10 +175,10 @@ namespace DoorToHeaven.Campaign
             return random.Next(min, Math.Max(min, maxDays * BaseConstruction.HoursPerDay) + 1);
         }
 
-        private static void AddNews(CampaignState state, StoryNewsType type, string designation)
+        private static void AddNews(CampaignState state, StoryNewsType type, string designation, int brokenTreaty = 0)
         {
             state.storyNews ??= new List<StoryNews>();
-            state.storyNews.Add(new StoryNews { type = type, detail = designation });
+            state.storyNews.Add(new StoryNews { type = type, detail = designation, chapter = brokenTreaty });
         }
 
         // ------------------------------------------------------------------
@@ -199,25 +208,31 @@ namespace DoorToHeaven.Campaign
             {
                 return $"Personne n'a répondu à l'appel de {news.detail}. La porte de la planète ne répond plus : les Jaffas de Montu y sont maîtres, "
                     + $"et ses habitants travaillent pour sa flotte.\n\nConfiance du gouvernement : −{rules.LostConfidence}\n"
-                    + $"Préparatifs de l'invasion : +{rules.InvasionAdvance}";
+                    + $"Préparatifs de l'invasion : +{rules.InvasionAdvance}" + (news.chapter > 0 ? "\nNotre traité avec ce monde est rompu." : string.Empty);
             }
             string time = IsDistress(state, news.detail) ? FormatTimeLeft(state) : $"{rules.AnswerDays} j";
+            // Étape 150 : un monde qui a signé avec nous a plus à perdre, et plus à donner.
+            bool isAlly = IsDistress(state, news.detail) && state.distress.allied;
+            string village = isAlly ? "village allié" : "village";
+            Treaty treaty = isAlly ? CampaignTreaties.Find(state, news.detail) : null;
+            string gain = treaty != null && treaty.level < TreatyRules.MaxLevel ? "sauvé, il double ce qu'il nous apporte ; " : string.Empty; // déjà scellé : rien de plus à gagner
+            string ally = isAlly ? $"\n\n<color=#FFD35A>Ce monde est notre allié : {gain}perdu, le traité est rompu.</color>" : string.Empty;
             if (IsDistress(state, news.detail) && state.distress.raid)
             {
-                return $"Les Jaffas de Montu encerclent un village allié de {news.detail}. Ils emmènent ses habitants par les anneaux, un par un, pour en "
+                return $"Les Jaffas de Montu encerclent un {village} de {news.detail}. Ils emmènent ses habitants par les anneaux, un par un, pour en "
                     + "faire des esclaves ou des hôtes.\n\n"
                     + $"Envoyez une équipe : un soldat qui passe à côté d'un villageois l'envoie vers la porte. Il faut en sauver au moins {EvacuationRules.Needed} "
                     + $"sur {EvacuationRules.VillagerCount}. L'ennemi vous attend : pas d'approche discrète.\n\n"
                     + $"<b>Temps pour répondre : {time}</b> (bouton COMPOSER LA PORTE).\n\n"
                     + $"Village évacué : confiance, {rules.GiftNaquadah} naquadah (plus pour chaque habitant de plus) et {rules.GiftTrinium} trinium, invasion retardée.\n"
-                    + "Village perdu ou appel sans réponse : confiance en baisse, invasion avancée.";
+                    + "Village perdu ou appel sans réponse : confiance en baisse, invasion avancée." + ally;
             }
-            return $"Un village allié de {news.detail} nous appelle. Les troupes de Montu se posent autour de lui, et le générateur de son bouclier "
+            return $"Un {village} de {news.detail} nous appelle. Les troupes de Montu se posent autour de lui, et le générateur de son bouclier "
                 + "n'est pas encore prêt.\n\n"
                 + "Envoyez une équipe pour protéger ce générateur jusqu'à ce que le bouclier se lève. Les ennemis arriveront en vagues, par des "
                 + $"anneaux de transport.\n\n<b>Temps pour répondre : {time}</b> (bouton COMPOSER LA PORTE).\n\n"
                 + $"Village sauvé : confiance, {rules.GiftNaquadah} naquadah et {rules.GiftTrinium} trinium, invasion retardée.\n"
-                + "Village perdu ou appel sans réponse : confiance en baisse, invasion avancée.";
+                + "Village perdu ou appel sans réponse : confiance en baisse, invasion avancée." + ally;
         }
 
         /// <summary>Ligne du rapport de mission : « Village sauvé : 8 naquadah et 4 trinium offerts » (vide hors défense).</summary>

@@ -9,8 +9,8 @@ using UnityEngine.UI;
 namespace DoorToHeaven.UI
 {
     /// <summary>
-    /// Fenêtre ALLIANCES de la base (étape 83) : une colonne par peuple, avec ses paliers et ce qui le rapproche de nous. Rien à acheter
-    /// ici : la fenêtre dit où nous en sommes. Créée au lancement par BaseScreenView, avec son bouton à droite d'EXPÉDITIONS.
+    /// Fenêtre ALLIANCES de la base (étape 83) : une colonne par peuple, avec ses paliers et ce qui le rapproche de nous ; sur une seconde page, les
+    /// mondes qui ont signé un traité (étape 150). Rien à acheter ici : la fenêtre dit où nous en sommes. Créée au lancement par BaseScreenView, avec son bouton à droite d'EXPÉDITIONS.
     /// Le temps est en pause tant qu'elle est ouverte.
     /// </summary>
     [DisallowMultipleComponent]
@@ -33,6 +33,12 @@ namespace DoorToHeaven.UI
         private BaseClock clock;
         private GameObject panel;
         private Text[] columns = Array.Empty<Text>();
+        private Text info;
+        private GameObject treatyPage;
+        private Text treatyText;
+        private Button pageButton;
+        private Button treatyTestButton;
+        private bool showsTreaties;
         private int resumeSpeed = -1;
 
         /// <summary>Bouton ALLIANCES de l'écran de la base.</summary>
@@ -73,8 +79,7 @@ namespace DoorToHeaven.UI
             RectTransform window = RuntimeUi.CreatePanel("AllianceWindow", shade, center, Vector2.zero,
                 new Vector2(width, HeaderHeight + ColumnHeight + FooterHeight), WindowColor);
             RuntimeUi.CreateText("AllianceTitle", window, font, 36, FontStyle.Bold, TextAnchor.UpperCenter, Vector2.zero, new Vector2(0f, -16f)).text = "ALLIANCES";
-            RuntimeUi.CreateText("AllianceInfo", window, font, 20, FontStyle.Normal, TextAnchor.UpperCenter, new Vector2(30f, 0f), new Vector2(-30f, -68f)).text =
-                "Trois peuples observent nos missions. Un palier atteint reste acquis, même si des points sont perdus ensuite.";
+            info = RuntimeUi.CreateText("AllianceInfo", window, font, 20, FontStyle.Normal, TextAnchor.UpperCenter, new Vector2(30f, 0f), new Vector2(-30f, -62f));
             columns = new Text[count];
             for (int i = 0; i < count; i++)
             {
@@ -88,9 +93,56 @@ namespace DoorToHeaven.UI
                 test.GetComponentInChildren<Text>(true).fontSize = 20;
                 test.image.color = TestButtonColor;
             }
+            BuildTreatyPage(window, model, font, width);
             Button close = RuntimeUi.CloneButton(model, window, "AllianceCloseButton", "FERMER (Échap)");
             RuntimeUi.PlaceAtBottom(close, new Vector2(0f, 20f), new Vector2(320f, 66f), Close);
             panel.SetActive(false);
+        }
+
+        /// <summary>Seconde page (étape 150) : les mondes alliés, à la place des colonnes.</summary>
+        private void BuildTreatyPage(RectTransform window, Button model, Font font, float width)
+        {
+            if (settings.StoryRules.Treaties == null)
+            {
+                return;
+            }
+            RectTransform page = RuntimeUi.CreatePanel("TreatyPage", window, new Vector2(0f, 1f), new Vector2(ColumnGap, -HeaderHeight),
+                new Vector2(width - 2f * ColumnGap, ColumnHeight), ColumnColor);
+            treatyPage = page.gameObject;
+            treatyText = RuntimeUi.CreateText("TreatyText", page, font, 23, FontStyle.Normal, TextAnchor.UpperLeft, new Vector2(30f, 20f), new Vector2(-30f, -24f));
+            pageButton = RuntimeUi.CloneButton(model, window, "AlliancePageButton", "MONDES ALLIÉS");
+            RuntimeUi.PlaceAtBottom(pageButton, new Vector2(-420f, 20f), new Vector2(360f, 66f), () => ShowPage(!showsTreaties));
+            treatyTestButton = RuntimeUi.CloneButton(model, window, "TreatyTestButton", "+1 TRAITÉ (TEST)");
+            RuntimeUi.PlaceAtBottom(treatyTestButton, new Vector2(420f, 26f), new Vector2(260f, 48f), AddTestTreaty);
+            treatyTestButton.GetComponentInChildren<Text>(true).fontSize = 20;
+            treatyTestButton.image.color = TestButtonColor;
+        }
+
+        private void ShowPage(bool treaties)
+        {
+            showsTreaties = treaties && treatyPage != null;
+            Refresh(CampaignSession.Current);
+        }
+
+        /// <summary>OUTIL DE TEST PROVISOIRE : signe avec une adresse connue ; quand il n'y en a plus, scelle un traité.</summary>
+        private void AddTestTreaty()
+        {
+            CampaignState state = CampaignSession.Current;
+            TreatyRules rules = settings.StoryRules.Treaties;
+            var worlds = new System.Collections.Generic.List<IGateDestination>();
+            settings.GetGateDestinations(state, worlds);
+            foreach (bool defended in new[] { false, true })
+            {
+                foreach (IGateDestination world in worlds)
+                {
+                    if (!MissionPlanner.UsesTestMap(world) && CampaignTreaties.Sign(state, world, false, rules, defended) != TreatyChange.None)
+                    {
+                        CampaignSession.MarkDirty();
+                        Refresh(state);
+                        return;
+                    }
+                }
+            }
         }
 
         /// <summary>Outil de test : des points tout de suite. Un palier atteint ferme la fenêtre et montre son annonce.</summary>
@@ -129,6 +181,7 @@ namespace DoorToHeaven.UI
                 resumeSpeed = clock.SpeedIndex;
                 clock.Pause();
             }
+            showsTreaties = false;
             Refresh(state);
             panel.SetActive(true);
             panel.transform.SetAsLastSibling();
@@ -136,6 +189,20 @@ namespace DoorToHeaven.UI
 
         private void Refresh(CampaignState state)
         {
+            TreatyRules treaties = settings.StoryRules.Treaties;
+            info.text = showsTreaties ? CampaignTreaties.FormatInfo(state, treaties)
+                : "Trois peuples observent nos missions. Un palier atteint reste acquis, même si des points sont perdus ensuite.";
+            foreach (Text column in columns)
+            {
+                column.transform.parent.gameObject.SetActive(!showsTreaties);
+            }
+            if (treatyPage != null)
+            {
+                treatyPage.SetActive(showsTreaties);
+                treatyTestButton.gameObject.SetActive(showsTreaties);
+                treatyText.text = CampaignTreaties.FormatList(state, treaties);
+                pageButton.GetComponentInChildren<Text>(true).text = showsTreaties ? "PEUPLES" : $"MONDES ALLIÉS ({CampaignTreaties.Count(state)})";
+            }
             AllianceProfile[] profiles = settings.StoryRules.Alliances.profiles;
             for (int i = 0; i < columns.Length && i < profiles.Length; i++)
             {

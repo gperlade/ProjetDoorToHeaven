@@ -246,6 +246,10 @@ namespace DoorToHeaven.UI
             Base("base.outpost", "LES DALLES DES ANCIENS",
                 "Les dalles lues en mission d'exploration se répondent : quand l'équipe en a lu assez, elles donnent l'adresse d'un avant-poste "
                 + "des Anciens.\n\nUn E2PZ y fonctionne encore. Le compte des dalles est dans CHANTIERS, et chacune compte, même après un repli."),
+            Base("base.treaty", "NOS MONDES ALLIÉS",
+                "Un monde que l'on sauve signe un traité : il envoie du minerai, soigne nos blessés, aide nos laboratoires ou gêne l'invasion.\n\n"
+                + "L'ennemi s'en prendra à lui. Répondre à son appel double son apport, l'ignorer rompt le traité. La liste est dans ALLIANCES, "
+                + "bouton MONDES ALLIÉS."),
             Base("base.medal", "LES DÉCORATIONS",
                 "Un exploit en mission vaut une décoration : trois ennemis vaincus d'un coup, un camarade relevé, un ennemi d'exception battu…\n\n"
                 + "Vous choisissez son effet parmi deux, et il est définitif. Un soldat en porte trois au plus ; sa fiche les rappelle."),

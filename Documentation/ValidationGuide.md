@@ -76,6 +76,7 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **146** Maisons à étage | décor « Village » (mission personnalisée) | toutes les maisons possibles ont un étage |
 | **147** L'avant-poste des Anciens | « Avant-poste des Anciens » (Ressources) | premier clic : l'adresse ; second clic : l'E2PZ et son choix |
 | **149** Les habitants | décor « village » ou « mine de naquadah » (mission personnalisée) | entrer dans les maisons, puis touche 0 à côté d'un habitant |
+| **150** Les mondes alliés | « Village à défendre » (Événements) ; bouton « +1 TRAITÉ (TEST) » dans ALLIANCES > MONDES ALLIÉS | la liste des traités s'allonge, puis les alliances sont scellées |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -172,6 +173,10 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **149** Avec un Archéologue | Le faire parler à un habitant | Deux aides d'un coup |
 | **149** Explosion | Viser avec une grenade la case d'un habitant déjà trouvé | « ATTENTION : 1 habitant serait tué » |
 | **149** Fin de mission | Éliminer tous les ennemis sans tuer d'habitant | « Village libéré : 3 habitants nous ont aidés… confiance +2 » dans le rapport |
+| **150** Signer | ESSAIS « Village à défendre » ou « Village à évacuer », puis réussir la mission | « Traité signé avec… » dans le rapport, et ce que ce monde apporte |
+| **150** Mondes alliés | ALLIANCES, puis MONDES ALLIÉS ; « +1 TRAITÉ (TEST) » plusieurs fois | La liste s'allonge jusqu'à 6, puis les alliances sont scellées (apport doublé) |
+| **150** Bilan du mois | Avec des mineurs ou des forgerons, avancer jusqu'au 1er du mois | Ligne verte « Mondes alliés » dans le bilan |
+| **150** Allié attaqué | Avec des traités, ESSAIS « Village à défendre » (six fois sur dix, c'est un allié) | La nouvelle prévient que ce monde est notre allié ; dans la liste, ATTAQUÉ en rouge |
 
 ## 3. Événements à faire venir plus vite
 
@@ -290,6 +295,10 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | Retrain Cost (CampaignSettings) | 20000 |
 | Retrain Rest Days (CampaignSettings) | 5 |
 | `Inhabitants` (CampaignSettings, « Habitants cachés ») | 3 ; 0 : aucun |
+| Treaty Max Worlds (CampaignSettings, « Traités ») | 6 ; 0 : aucun traité |
+| Treaty Materials | 3 naquadah, 5 trinium |
+| Treaty Healing / Research / Watch Percent | 8 / 5 / 5 |
+| Treaty Attack Chance | 60 |
 
 ## Si quelque chose ne va pas
 

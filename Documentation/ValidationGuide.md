@@ -54,6 +54,8 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **124** Grenade incendiaire | Objets : 3 de chaque | équiper une grenade incendiaire, viser un groupe ennemi ou une porte (touche 5) |
 | **125** Exploration | Prochaine mission : Exploration | amener l'Archéologue à côté d'une dalle, touche 0 ; deux dalles sur trois, puis rentrer |
 | **126** Équipes SG | (aucun) | PRÉPARATION DE L'ÉQUIPE, bouton ÉQUIPES SG : ENREGISTRER puis APPELER |
+| **127** Formats d'écran | (aucun) | fenêtre Game de Unity, menu du format : 16:10 puis 21:9 |
+| **128** Journal du combat | (aucun) | en mission, touche J |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -117,6 +119,8 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **124** Grenade incendiaire | équiper une grenade incendiaire (armurerie, 7 000 $, ou fenêtre ESSAIS, « Objets : 3 de chaque ») ; touche 5, viser un groupe ennemi ou un passage étroit | « Puis feu 2 tours : 2 par tour, armure ignorée » pendant la visée ; « FEU · 2 tours » au-dessus des flammes ; les cases en feu ne sont plus accessibles ; les ennemis en sortent à leur tour, « FEU −2 » au-dessus d'eux |
 | **125** Exploration | fenêtre ESSAIS, mission « Exploration », puis partir ; amener l'Archéologue à côté d'une dalle, touche 0 ; recommencer avec un autre soldat | un repère bleu « DALLE » sur chacune des trois ; une action pour l'Archéologue, deux pour les autres (« DALLE 1/2 ») ; après deux dalles, l'objectif demande de rentrer ; le rapport annonce la prime et les jours d'avance au laboratoire |
 | **126** Équipes SG | PRÉPARATION DE L'ÉQUIPE, ÉQUIPES SG ; ENREGISTRER sur SG-2 avec quelques soldats, en choisir d'autres, puis APPELER SG-2 ; faire une mission | les soldats de SG-2 reviennent dans les emplacements ; « SG-2 » devant leur nom, dans le titre du rapport et dans l'HISTORIQUE ; le palmarès de l'équipe augmente |
+| **127** Formats d'écran | fenêtre Game de Unity : choisir 16:10, puis 21:9 (menu « Free Aspect ») ; ouvrir la base, la préparation et une mission | aucun panneau coupé, aucun bouton l'un sur l'autre |
+| **128** Journal du combat | en mission, tirer, finir le tour, puis J (ou JOURNAL à gauche de MENU) | un titre par tour, chaque tir avec les deux noms, la chance et le résultat ; J ou Échap ferme ; la fenêtre se ferme à la fin de la mission |
 
 ## 3. Événements à faire venir plus vite
 

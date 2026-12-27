@@ -1316,6 +1316,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "CombatLog",
+                    "type": "Button",
+                    "id": "7d3f51c8-2a96-4be0-9c47-51e8a0b6d2f4",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Grenade",
                     "type": "Button",
                     "id": "a31576d1-b830-4cb9-ab59-66866a8287c8",
@@ -1580,6 +1589,17 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "SwapWeapon",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "2c8e6a17-f4b3-4d59-8a0e-93d7c15b64fe",
+                    "path": "<Keyboard>/j",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "CombatLog",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

@@ -74,6 +74,7 @@ namespace DoorToHeaven.Core
             Key("Étage en dessous", null, "Camera/FloorDown"),
             Key("Soldat suivant", null, "Tactical/NextUnit"),
             Key("Fiche du personnage", null, "Tactical/UnitDetails"),
+            Key("Journal du combat", null, "Tactical/CombatLog"),
             Key("Confirmer, fin de tour", null, "Tactical/EndTurn", "Tactical/Confirm"),
             Fixed("Choisir un soldat", "Tactical/Select"),
             Fixed("Se déplacer", "Tactical/MoveOrder"),

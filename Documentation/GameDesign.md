@@ -2693,3 +2693,21 @@ Comme les équipes SG de la série : la fatigue oblige à faire tourner les sold
 - **Palmarès** : chaque équipe garde son nombre de missions et de victoires.
 - Un mort ou un soldat renvoyé quitte son équipe ; un prisonnier y garde sa place.
 - **Aucun bonus de combat** : c'est un confort. Les liens entre soldats qui partent ensemble existent déjà (binômes).
+
+## Formats d'écran (étape 127, mis en place le 2026-12-27 ; à valider)
+
+L'interface est dessinée pour un écran 16:9. Sur un autre format, des panneaux pouvaient se toucher ou sortir de l'écran.
+
+- **Écran large (21:9)** : les panneaux des bords restent aux bords, les fenêtres restent au centre, à leur taille.
+- **Écran moins large (16:10, 4:3)** : toute l'interface est un peu plus petite et rien ne dépasse.
+- **En 16:9, rien ne change.**
+
+## Journal du combat (étape 128, mis en place le 2026-12-27 ; à valider)
+
+Pendant le tour ennemi, tout va vite : le journal permet de relire ce qui s'est passé.
+
+- **Où** : en mission, bouton **JOURNAL** à gauche de MENU, ou touche **J** (modifiable dans OPTIONS). Le jeu continue derrière la fenêtre ; molette pour remonter, J ou Échap pour fermer.
+- **Ce qu'on y lit** : un titre par tour où il s'est passé quelque chose, puis chaque tir (qui, sur qui, chance, résultat), les blessures, les états, les annonces ennemies et les pertes. Nos soldats sont en bleu, les ennemis en rouge.
+- **Seulement ce que vous avez vu** : un ennemi caché dans le brouillard n'y apparaît pas.
+- Il garde les 160 dernières lignes de la mission. Il n'est pas sauvegardé : après un chargement, il repart d'une page blanche.
+- Nouvelle astuce à partir du tour 3.

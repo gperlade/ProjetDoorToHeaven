@@ -1624,6 +1624,17 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **Ordre** : `ApplyMission` passe avant les pertes, dans `CampaignRules.ApplyMissionResult` : une équipe décimée garde son nom dans le rapport. `Get` retire ensuite les morts.
 - **Interface** : `SquadPreparationHud.Teams` réutilise les lignes et la colonne de l'équipement (`showingTeams`, sur le modèle de `choosing`). Le bouton est créé au lancement : aucune scène à reconstruire.
 
+### Étape 127 : les formats d'écran
+
+- **`CanvasFit`** se branche au lancement du jeu sur le chargement des scènes et passe chaque `CanvasScaler` en mode `Expand` : le cadre de dessin de 1920 × 1080 tient toujours entier dans l'écran, et la place en plus va aux bords. Avant (`MatchWidthOrHeight`), le cadre était rogné dans un sens dès que l'écran n'était pas en 16:9.
+- Les scènes existantes n'ont pas besoin d'être reconstruites ; les deux constructeurs de scènes écrivent maintenant `Expand` directement.
+
+### Étape 128 : le journal du combat
+
+- **`CombatLog`** (statique, sans objet de scène) garde les lignes. Il ne lit aucune règle de jeu : ce sont `EnemyActionAnnouncer.Show` et `FloatingTextView.Show` qui y écrivent quand ils affichent quelque chose. Le brouillard de guerre est donc respecté sans code en plus, et un nouvel effet affiché à l'écran arrive tout seul dans le journal.
+- Le titre d'un tour attend la première ligne (`BeginTurn`), pour ne pas aligner des titres vides. Une explosion s'écrit en une ligne par victime.
+- **`CombatLogHud`** (bouton, fenêtre, touche `Tactical/CombatLog`) est créé par `PauseMenuHud` au lancement ; le texte n'est refait qu'une fois par image, et seulement si la fenêtre est ouverte.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

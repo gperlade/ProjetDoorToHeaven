@@ -1380,8 +1380,7 @@ namespace DoorToHeaven.EditorTools
             var scaler = canvasObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = CombatTestSceneBuilder.HudReferenceResolution;
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand; // étape 127 : tout tient à l'écran, quel que soit son format
             canvasObject.AddComponent<GraphicRaycaster>();
             return canvasObject.transform;
         }

@@ -120,6 +120,14 @@ namespace DoorToHeaven.UI
             if (shots != null)
             {
                 shots.ShotResolved += OnShotResolved;
+                if (targeting == null)
+                {
+                    targeting = FindAnyObjectByType<TargetingController>();
+                }
+                if (targeting != null)
+                {
+                    targeting.ShotConfirmed += OnShotConfirmed;
+                }
                 shots.ShotChained += OnShotChained;
             }
             if (grenades != null)
@@ -163,6 +171,10 @@ namespace DoorToHeaven.UI
             if (shots != null)
             {
                 shots.ShotResolved -= OnShotResolved;
+                if (targeting != null)
+                {
+                    targeting.ShotConfirmed -= OnShotConfirmed;
+                }
                 shots.ShotChained -= OnShotChained;
             }
             if (grenades != null)
@@ -222,19 +234,33 @@ namespace DoorToHeaven.UI
             return healthDamage <= 0 && totalDamage > 0 ? "Absorbé" : "\u2212" + healthDamage;
         }
 
+        /// <summary>Tir du joueur (étape 128) : sa chance de toucher va dans le journal. Celle des ennemis est déjà annoncée.</summary>
+        private void OnShotConfirmed(ShotPrediction prediction)
+        {
+            confirmedShooter = prediction.Shooter;
+            confirmedChance = prediction.HitChance;
+        }
+
+        private Unit confirmedShooter;
+        private int confirmedChance;
+        private TargetingController targeting;
+
         private void OnShotResolved(Unit shooter, Unit target, ShotResult result)
         {
+            CombatLog.AddShot(shooter, target, FormatShotText(result), shooter == confirmedShooter ? confirmedChance : -1); // étape 128
+            confirmedShooter = null;
             Show(FormatShotText(result), target.transform.position,
                 result.IsCritical ? criticalColor : result.IsFullyAbsorbed ? absorbedColor : result.IsHit ? damageColor : missColor);
         }
 
         /// <summary>Petit Réplicateur détruit d'un tir (étape 85) : le tireur récupère son point d'action.</summary>
-        private void OnShotChained(Unit shooter) => Show(ChainText, shooter.transform.position, skillColor);
+        private void OnShotChained(Unit shooter) => Show(ChainText, shooter, skillColor);
 
         public const string ChainText = "ENCHAÎNE +1 PA";
 
         private void OnGrenadeExploded(GrenadeExplosion explosion)
         {
+            var log = new List<string>(); // étape 128 : une seule ligne pour toute l'explosion
             for (int i = 0; i < explosion.Victims.Count; i++)
             {
                 Unit victim = explosion.Victims[i];
@@ -246,40 +272,47 @@ namespace DoorToHeaven.UI
                         Show(stunText.Length > 0 ? stunText : "Bouclier", victim.transform.position, skillColor);
                         if (explosion.Damage <= 0)
                         {
+                            log.Add($"{CombatLog.Name(victim)} {(stunText.Length > 0 ? stunText : "Bouclier")}");
                             continue;
                         }
                     }
                     int healthDamage = explosion.GetHealthDamage(i);
                     Show(FormatDamageText(healthDamage, explosion.Damage), victim.transform.position, healthDamage > 0 ? damageColor : absorbedColor);
+                    log.Add($"{CombatLog.Name(victim)} {FormatDamageText(healthDamage, explosion.Damage)}{CombatLog.FormatFall(victim)}");
                 }
+            }
+            if (log.Count > 0)
+            {
+                CombatLog.Add($"Explosion{(explosion.Thrower != null ? $" ({CombatLog.Name(explosion.Thrower)})" : string.Empty)} : {string.Join(", ", log)}");
             }
         }
 
-        /// <summary>Étape 124 : « FEU −2 » au-dessus de celui qui est resté dans les flammes.</summary>
-        private void OnSlabStudied(Unit unit, int slab, bool read) => Show(read ? "DALLE DÉCHIFFRÉE" : "À MOITIÉ LUE", unit.transform.position, skillColor); // étape 125
+        /// <summary>Dalle des Anciens (étape 125), au-dessus de celui qui la lit.</summary>
+        private void OnSlabStudied(Unit unit, int slab, bool read) => Show(read ? "DALLE DÉCHIFFRÉE" : "À MOITIÉ LUE", unit, skillColor);
 
+        /// <summary>Étape 124 : « FEU −2 » au-dessus de celui qui est resté dans les flammes.</summary>
         private void OnBurned(Unit unit, int lost)
         {
             if (UnitVisibility.IsVisibleToPlayer(unit))
             {
-                Show("FEU \u2212" + lost, unit.transform.position, damageColor);
+                Show("FEU \u2212" + lost, unit, damageColor);
             }
         }
 
         private void OnCacheTaken(MissionCache cache, Unit unit)
         {
-            Show(CacheRules.FormatTaken(cache.Naquadah, cache.Trinium), unit.transform.position, skillColor); // étape 71
+            Show(CacheRules.FormatTaken(cache.Naquadah, cache.Trinium), unit, skillColor); // étape 71
         }
 
         private void OnEnemyCaptured(Unit captor, Unit prisoner)
         {
-            Show("CAPTURÉ", prisoner.transform.position, skillColor); // étape 80
+            Show("CAPTURÉ", prisoner, skillColor); // étape 80
         }
 
         /// <summary>Canon de défense (étape 94).</summary>
         private void OnHackAttempted(Unit hacker, Unit cannon, bool success)
         {
-            Show(success ? "PIRATÉ" : "PIRATAGE RATÉ", cannon.transform.position, success ? skillColor : missColor);
+            Show(success ? "PIRATÉ" : "PIRATAGE RATÉ", cannon, success ? skillColor : missColor);
         }
 
         /// <summary>Effet d'une compétence au-dessus de la cible : « +3 PV », « +1 PA », « SUPPRESSION ».</summary>
@@ -290,7 +323,13 @@ namespace DoorToHeaven.UI
             Unit anchor = target != null ? target : user;
             if (anchor != null && !string.IsNullOrEmpty(text))
             {
-                Show(text, anchor.transform.position, skillColor);
+                if (target != null && target != user && user != null)
+                {
+                    CombatLog.Add($"{CombatLog.Name(user)} → {CombatLog.Name(target)} : {skill.DisplayName}, {text}");
+                    Show(text, target.transform.position, skillColor);
+                    return;
+                }
+                Show(text, anchor, skillColor);
             }
         }
 
@@ -300,7 +339,7 @@ namespace DoorToHeaven.UI
             string text = FormatEnemySkillEffect(skill, effect);
             if (target != null && text.Length > 0)
             {
-                Show(text, target.transform.position, skill.Kind == SkillKind.Nishta ? skillColor : damageColor);
+                Show(text, target, skill.Kind == SkillKind.Nishta ? skillColor : damageColor);
             }
         }
 
@@ -326,7 +365,7 @@ namespace DoorToHeaven.UI
         {
             if (unit != null && effect > 0)
             {
-                Show("+" + effect + " PV", unit.transform.position, skillColor);
+                Show("+" + effect + " PV", unit, skillColor);
             }
         }
 
@@ -359,11 +398,15 @@ namespace DoorToHeaven.UI
         /// <summary>« Pour Boussole ! » : son binôme vient de tomber (étape 64).</summary>
         private void OnPartnerFell(Unit unit, string text)
         {
-            Show(text, unit.transform.position, skillColor);
+            Show(text, unit, skillColor);
         }
 
         /// <summary>Villageois sauvé ou perdu (étape 105).</summary>
-        private void OnVillagerLeft(bool saved, Vector3 position) => Show(saved ? "SAUVÉ" : "PERDU", position, saved ? skillColor : damageColor);
+        private void OnVillagerLeft(bool saved, Vector3 position)
+        {
+            CombatLog.Add(saved ? "Un villageois est sauvé" : "Un villageois est perdu");
+            Show(saved ? "SAUVÉ" : "PERDU", position, saved ? skillColor : damageColor);
+        }
 
         /// <summary>Un Jaffa ou une balise repère un Goa'uld parmi les villageois (étape 112).</summary>
         private void OnInfiltratorSensed(Vector3 position) => Show("SYMBIOTE", position, damageColor);
@@ -371,19 +414,19 @@ namespace DoorToHeaven.UI
         /// <summary>Fait d'armes (étape 114) : « EMBUSCADE, PRISE DE FLANC +2 ».</summary>
         private void OnFeatEarned(Unit soldier, TacticalFeat feats)
         {
-            Show($"{FeatRules.FormatList(feats).ToUpperInvariant()} +{FeatRules.Count(feats)}", soldier.transform.position, FeatColor);
+            Show($"{FeatRules.FormatList(feats).ToUpperInvariant()} +{FeatRules.Count(feats)}", soldier, FeatColor);
         }
 
         /// <summary>Voile d'un Ashrak (étape 118) : allumé, ou éteint.</summary>
-        private void OnVeilSwitched(UnitVeil veil, bool on) => Show(on ? "VOILÉ" : "VOILE ÉTEINT", veil.transform.position, on ? absorbedColor : missColor);
+        private void OnVeilSwitched(UnitVeil veil, bool on) => Show(on ? "VOILÉ" : "VOILE ÉTEINT", veil.GetComponent<Unit>(), on ? absorbedColor : missColor);
 
         /// <summary>Trousse de secours (étape 120).</summary>
-        private void OnTreated(Unit user, Unit patient, int healed) => Show("+" + healed + " PV", patient.transform.position, skillColor);
+        private void OnTreated(Unit user, Unit patient, int healed) => Show("+" + healed + " PV", patient, skillColor);
 
         /// <summary>Nish'ta (étape 119) : le soldat change de camp, ou revient à lui.</summary>
         private void OnNishtaSwitched(UnitNishta state, bool on)
         {
-            Show(on ? "SOUS CONTRÔLE" : "LIBÉRÉ", state.transform.position, on ? NishtaView.LabelColor : skillColor);
+            Show(on ? "SOUS CONTRÔLE" : "LIBÉRÉ", state.GetComponent<Unit>(), on ? NishtaView.LabelColor : skillColor);
         }
 
         private static readonly Color FeatColor = new Color(1f, 0.8f, 0.35f);
@@ -392,7 +435,7 @@ namespace DoorToHeaven.UI
         {
             if (UnitVisibility.IsVisibleToPlayer(enemy))
             {
-                Show("+" + healed + " PV", enemy.transform.position, damageColor);
+                Show("+" + healed + " PV", enemy, damageColor);
             }
         }
 
@@ -401,8 +444,15 @@ namespace DoorToHeaven.UI
         {
             if (UnitVisibility.IsVisibleToPlayer(unit)) // brouillard de guerre
             {
-                Show(UnitMorale.Label.ToUpperInvariant(), unit.transform.position, shakenColor);
+                Show(UnitMorale.Label.ToUpperInvariant(), unit, shakenColor);
             }
+        }
+
+        /// <summary>Texte au-dessus d'un personnage, écrit aussi dans le journal du combat (étape 128).</summary>
+        private void Show(string text, Unit unit, Color color)
+        {
+            CombatLog.AddEffect(unit, text);
+            Show(text, unit.transform.position, color);
         }
 
         private void Show(string text, Vector3 worldPosition, Color color)

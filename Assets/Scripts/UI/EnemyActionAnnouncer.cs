@@ -468,6 +468,7 @@ namespace DoorToHeaven.UI
 
         private void Show(string text)
         {
+            CombatLog.Add(text); // étape 128
             if (panel == null || label == null)
             {
                 return;

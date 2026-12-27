@@ -98,6 +98,7 @@ namespace DoorToHeaven.UI
             Watch("mission.device", () => IsPlaying && turns.TurnNumber > 1 && HasDevice(selection.SelectedUnit));
             Watch("mission.grenade", () => IsPlaying && visibleEnemies > 1 && turns.TurnNumber > 1 && !HasDevice(selection.SelectedUnit) && !HasVeil(selection.SelectedUnit));
             Watch("mission.overwatch", () => IsPlaying && visibleEnemies == 0 && turns.TurnNumber > 1);
+            Watch("mission.log", () => IsPlaying && turns.TurnNumber > 2 && CombatLog.Lines.Count > 8);
             Watch("mission.skill", () => IsPlaying && turns.TurnNumber > 2);
         }
 

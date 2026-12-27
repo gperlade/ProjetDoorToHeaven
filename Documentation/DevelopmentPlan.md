@@ -204,6 +204,8 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 124 | Grenade incendiaire | Fait, à valider |
 | 125 | Exploration : les dalles des Anciens | Fait, à valider |
 | 126 | Équipes SG à rappeler avant un départ | Fait, à valider |
+| 127 | Formats d'écran : l'interface tient entière en 21:9, 16:10 et 4:3 | Fait, à valider |
+| 128 | Journal du combat : bouton JOURNAL et touche J, tout ce que le joueur a vu, tour par tour | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -391,3 +393,5 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-27 | Étape 124 : grenade incendiaire, qui barre un passage pendant deux tours et brûle ceux qui y restent |
 | 2026-12-27 | Étape 125 (décidée seul, session autonome) : nouvelle mission Exploration (1 sur 10, à la place d'une élimination). Trois dalles des Anciens, deux à déchiffrer ; l'Archéologue va deux fois plus vite. Par dalle : 15 000 $ et 2 jours de travail offerts au laboratoire. |
 | 2026-12-27 | Étape 126 (décidée seul, session autonome) : SG-1 à SG-4, à enregistrer et à rappeler dans la préparation de l'équipe ; nom dans le rapport et l'historique, palmarès par équipe ; pas de bonus de combat. |
+| 2026-12-27 | Formats d'écran (étape 127) : le cadre de l'interface tient entier dans l'écran quel que soit son format ; inchangé en 16:9 |
+| 2026-12-27 | Journal du combat (étape 128) : chaque tir avec ses noms, sa chance et son résultat, un titre par tour, 160 lignes |

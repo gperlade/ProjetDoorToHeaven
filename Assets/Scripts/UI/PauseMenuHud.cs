@@ -114,6 +114,7 @@ namespace DoorToHeaven.UI
             if (missionContext)
             {
                 Testing.MissionTestHud.Create(panel, resumeButton, Close); // OUTIL DE TEST (étape 117)
+                CombatLogHud.Create(this, FindAnyObjectByType<TurnManager>(), openButton); // étape 128
             }
         }
 

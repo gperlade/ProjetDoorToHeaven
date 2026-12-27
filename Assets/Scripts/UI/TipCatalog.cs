@@ -87,6 +87,9 @@ namespace DoorToHeaven.UI
             Mission("mission.fire", "GRENADE INCENDIAIRE",
                 "Elle met le feu à 3 × 3 cases ({Tactical/Grenade}). Personne n'entre dans les flammes : de quoi barrer un couloir ou une porte pendant "
                 + "deux tours. Qui commence son tour dedans perd des points de vie, même en armure."),
+            Mission("mission.log", "JOURNAL DU COMBAT",
+                "Un tir est passé trop vite ? {Tactical/CombatLog} rouvre tout ce que vous avez vu, tour par tour : qui a tiré sur qui, avec quelle chance "
+                + "et avec quel résultat. Le jeu continue derrière la fenêtre."),
             Mission("mission.grenade", "GRENADES",
                 "Une grenade ({Tactical/Grenade}) touche toujours, ignore les couvertures et détruit les rochers, dans un carré de 3 cases sur 3. "
                 + "Attention : elle blesse aussi vos soldats."),

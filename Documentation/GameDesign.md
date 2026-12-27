@@ -3369,4 +3369,5 @@ et prévient avant l'erreur.
 - **Mêmes règles que le vrai tir** : ligne de vue, portée de l'arme ennemie, couverture de face et de flanc.
 - **L'aide ne trahit personne** : seuls les ennemis que l'on voit comptent. Un ennemi caché peut toujours surprendre.
 - **Rien pendant l'approche discrète**, sauf si le trajet ferait repérer l'équipe. Ennemis assommés, canons piratés et soldats voilés ne comptent pas.
+- **Un conseil l'explique** la première fois qu'un soldat choisi se trouve à découvert (à partir du tour 2).
 - Au passage, à la base : la ligne de l'expédition en cours est plus courte (elle débordait de quelques pixels).

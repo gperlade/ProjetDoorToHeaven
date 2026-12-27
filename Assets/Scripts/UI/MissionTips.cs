@@ -77,6 +77,7 @@ namespace DoorToHeaven.UI
             Watch("mission.move", () => IsPlaying && selection.SelectedUnit != null);
             Watch("mission.concealed", () => IsPlaying && visibleEnemies > 0 && awareness.IsSquadConcealed);
             Watch("mission.unaware", () => IsPlaying && visibleEnemies > 0 && !visibleEnemyAlerted && !awareness.IsSquadConcealed);
+            Watch("mission.exposed", () => IsPlaying && turns.TurnNumber > 1 && selection.SelectedUnit != null && SquadExposure.IsExposed(selection.SelectedUnit)); // étape 173
             Watch("mission.shoot", () => targeting != null && targeting.IsAiming && targeting.Purpose == AimPurpose.Shot);
             Watch("mission.watched", () => IsPlaying && visibleEnemies > 0 && HasVisibleWatcher());
             Watch("mission.reload", () => IsPlaying && IsSelectedUnitEmpty());

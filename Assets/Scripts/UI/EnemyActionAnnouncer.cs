@@ -34,6 +34,7 @@ namespace DoorToHeaven.UI
         private EnemySkillController enemySkills;
         private ReinforcementController reinforcements;
         private GliderController glider;
+        private AirSupportController airSupport;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(EnemyTurnController enemyTurnController, TurnManager turns, GameObject panelRoot, Text text,
@@ -56,6 +57,7 @@ namespace DoorToHeaven.UI
             enemySkills = FindAnyObjectByType<EnemySkillController>(); // étape 42 (facultatif)
             reinforcements = FindAnyObjectByType<ReinforcementController>(); // étape 43 (facultatif)
             glider = FindAnyObjectByType<GliderController>(); // étape 68 (facultatif)
+            airSupport = FindAnyObjectByType<AirSupportController>(); // étape 140 (facultatif)
             if (reactionFire == null)
             {
                 reactionFire = FindAnyObjectByType<ReactionFireController>();
@@ -107,6 +109,10 @@ namespace DoorToHeaven.UI
             {
                 glider.Announced += OnGliderAnnounced;
                 glider.FiredUpon += OnGliderFiredUpon;
+            }
+            if (airSupport != null)
+            {
+                airSupport.Announced += OnAirSupportAnnounced; // étape 140
             }
             CacheController.Evacuated += OnCacheEvacuated;
             IrisConsole.Closed += OnIrisClosed;
@@ -163,6 +169,10 @@ namespace DoorToHeaven.UI
             {
                 glider.Announced -= OnGliderAnnounced;
                 glider.FiredUpon -= OnGliderFiredUpon;
+            }
+            if (airSupport != null)
+            {
+                airSupport.Announced -= OnAirSupportAnnounced;
             }
             CacheController.Evacuated -= OnCacheEvacuated;
             IrisConsole.Closed -= OnIrisClosed;
@@ -383,6 +393,12 @@ namespace DoorToHeaven.UI
         /// <summary>Planeur de la mort (étape 68) : bande marquée, puis passage.</summary>
         public const string GliderWarningText = "PLANEUR DE LA MORT : il mitraillera la zone rouge au prochain tour";
         public const string GliderStrikeText = "Le planeur ouvre le feu";
+
+        /// <summary>Appui aérien de la base (étape 140).</summary>
+        public const string AirSupportCalledText = "F-302 EN ROUTE : il mitraillera la bande dorée à la fin du tour";
+        public const string AirSupportStrikeText = "Le F-302 ouvre le feu";
+
+        private void OnAirSupportAnnounced(bool isCall) => Show(isCall ? AirSupportCalledText : AirSupportStrikeText);
 
         /// <summary>Iris fermé sur une vague (étape 72).</summary>
         public const string IrisText = "L'iris se ferme : la vague ennemie s'écrase dessus";

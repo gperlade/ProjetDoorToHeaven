@@ -477,6 +477,13 @@ namespace DoorToHeaven.Campaign
             SceneManager.LoadScene(settings.BaseScene);
         }
 
+        /// <summary>Étape 140 : le F-302 appelé pendant la mission.</summary>
+        private static void NoteAirSupport(MissionReport report)
+        {
+            var support = FindAnyObjectByType<AirSupportController>();
+            report.airSupportUsed = support != null && support.IsUsed;
+        }
+
         /// <summary>Étape 99 : épave du planeur abattu, ramassée quand la zone est sécurisée.</summary>
         private static void CollectWreck(MissionReport report)
         {
@@ -537,6 +544,7 @@ namespace DoorToHeaven.Campaign
                 CollectRecoveredItems(report); // rentrés par la porte sous le feu : personne n'a rien ramassé
                 CollectWreck(report);
             }
+            NoteAirSupport(report);
             CollectRescuedPrisoner(report);
             if (FindAnyObjectByType<EvacuationObjective>() is EvacuationObjective evacuation)
             {

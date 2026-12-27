@@ -34,6 +34,21 @@ namespace DoorToHeaven.AI
         private LineRenderer bolt;
         private float boltUntil;
 
+        private static readonly Color FriendlyZoneColor = new Color(1f, 0.78f, 0.2f, 0.45f);
+        private static readonly Color FriendlyHullColor = new Color(0.42f, 0.45f, 0.5f);
+        private bool isFriendly;
+
+        /// <summary>Copie pour un F-302 de la base (étape 140) : bande dorée, et un autre appareil. À appeler avant tout passage du modèle.</summary>
+        public static GliderView CreateFriendly(GliderView model)
+        {
+            GliderView copy = Instantiate(model, model.transform.parent);
+            copy.name = "AirSupportView";
+            copy.isFriendly = true;
+            copy.EnsureZone();
+            copy.zoneColor = FriendlyZoneColor;
+            return copy;
+        }
+
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(Material hull, Material bolts)
         {
@@ -190,8 +205,39 @@ namespace DoorToHeaven.AI
             {
                 return;
             }
-            glider = new GameObject("DeathGlider").transform;
+            glider = new GameObject(isFriendly ? "F302" : "DeathGlider").transform;
             glider.SetParent(transform, false);
+            if (isFriendly)
+            {
+                AddFighterParts();
+            }
+            else
+            {
+                AddGliderParts();
+            }
+            AddBolt();
+        }
+
+        /// <summary>F-302 : fuselage pointu, ailes en flèche tournées vers l'avant, deux dérives.</summary>
+        private void AddFighterParts()
+        {
+            AddPart(PrimitiveType.Sphere, Vector3.zero, Vector3.zero, new Vector3(1.3f, 0.9f, 5.6f));
+            AddPart(PrimitiveType.Cube, new Vector3(0f, 0.1f, -1.4f), Vector3.zero, new Vector3(2.6f, 0.6f, 2.4f));
+            for (int side = -1; side <= 1; side += 2)
+            {
+                AddPart(PrimitiveType.Cube, new Vector3(2.6f * side, 0f, -0.7f), new Vector3(0f, -28f * side, -4f * side), new Vector3(3.8f, 0.16f, 1.5f));
+                AddPart(PrimitiveType.Cube, new Vector3(1f * side, 0.8f, -2.2f), new Vector3(-20f, 0f, -14f * side), new Vector3(0.14f, 1.3f, 1.1f));
+            }
+            var tint = new MaterialPropertyBlock();
+            tint.SetColor("_BaseColor", FriendlyHullColor);
+            foreach (MeshRenderer part in glider.GetComponentsInChildren<MeshRenderer>())
+            {
+                part.SetPropertyBlock(tint);
+            }
+        }
+
+        private void AddGliderParts()
+        {
             AddPart(PrimitiveType.Sphere, Vector3.zero, Vector3.zero, new Vector3(1.7f, 1.1f, 3f));
             for (int side = -1; side <= 1; side += 2)
             {
@@ -199,6 +245,10 @@ namespace DoorToHeaven.AI
                 AddPart(PrimitiveType.Cube, new Vector3(3.6f * side, -0.45f, 0.1f), new Vector3(0f, 0f, -30f * side), new Vector3(2f, 0.2f, 1.5f));
                 AddPart(PrimitiveType.Cube, new Vector3(4.8f * side, -1.5f, 0.5f), new Vector3(0f, 0f, -58f * side), new Vector3(1.7f, 0.16f, 1f));
             }
+        }
+
+        private void AddBolt()
+        {
             var boltObject = new GameObject("GliderBolt");
             boltObject.transform.SetParent(transform, false);
             bolt = boltObject.AddComponent<LineRenderer>();

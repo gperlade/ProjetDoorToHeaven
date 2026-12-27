@@ -2870,3 +2870,17 @@ Dans l'univers de Stargate, un Jaffa peut renier son dieu ; dans XCOM Chimera Sq
 - **Il refuse** : on ne peut plus le lui demander de toute la mission.
 - **Qui peut se rendre** : guerrier jaffa, garde au zat, tireur d'élite, garde d'élite, officier. Jamais les Goa'uld, prêtres, Unas, super-soldats, Ashraks, machines et Réplicateurs.
 - « Aucun camarade » ne compte que ceux que l'escouade voit : le pourcentage n'apprend rien sur les ennemis cachés.
+
+## Appui aérien d'un F-302 (étape 140, mis en place le 2026-12-27 ; à valider)
+
+Second usage des F-302 de l'étape 138 : les envoyer en mission, au risque de ne plus en avoir pour le prochain al'kesh.
+
+- **Condition** : au départ de la mission, au moins un F-302 est prêt au hangar. L'appui sert une fois par mission.
+- **Commande** : touche B (modifiable) ou bouton APPUI F-302, à droite de VIGILANCE POUR TOUS. Une bande dorée de 12 × 3 cases suit la souris ; B la tourne ; clic gauche la désigne ; Échap ou clic droit annule sans rien dépenser.
+- **Désigner** coûte 1 point d'action au soldat sélectionné, qui doit voir le milieu de la bande (30 cases au plus).
+- **Le passage** a lieu à FIN DE TOUR, avant que l'ennemi ne joue : 4 dégâts à tous ceux qui se trouvent dans la bande, **les nôtres aussi**. L'armure en absorbe une partie. Les couvertures fragiles sont détruites et les conteneurs explosent. Un toit protège.
+- Les victimes comptent pour le soldat qui a désigné la bande. Pendant la visée, un texte compte les ennemis en vue et les nôtres dans la bande.
+- **Après la mission**, l'appareil part en révision 6 jours : il ne peut ni intercepter un al'kesh, ni revenir en appui.
+- **Pas d'appui** à bord d'un vaisseau, dans la base, sous une tempête de sable ou un blizzard, ni pendant une éruption solaire (la radio ne passe plus).
+
+Réglages : `Air Support Damage` (0 : pas d'appui) et `Air Support Rest Days`, partie « Espace aérien » de CampaignSettings.

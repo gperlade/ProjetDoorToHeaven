@@ -149,6 +149,9 @@ namespace DoorToHeaven.UI
             Mission("mission.cannon", "CANON DE DÉFENSE",
                 "Fixé au sol, il tire une fois par tour, puis surveille. Le Scientifique peut le pirater à 8 cases ({Tactical/Interact}), ou à coup sûr au "
                 + "contact : il tire alors pour vous. Un autre soldat, au contact, peut le mettre hors service."),
+            Mission("mission.airsupport", "APPUI D'UN F-302",
+                "Un appareil est prêt : {Tactical/AirSupport} (ou le bouton APPUI) montre une bande dorée. Un soldat qui en voit le milieu la désigne, pour 1 "
+                + "action. En fin de tour, tous ceux qui s'y trouvent sont touchés, les vôtres aussi. Une fois par mission."),
             Mission("mission.vehicle", "M.A.L.P. ARMÉ",
                 "Il roule, tire et surveille. Rien ne le protège, mais vos soldats peuvent s'abriter derrière lui. Le Scientifique le répare au contact "
                 + "({Tactical/Interact}). Ramenez-le par la porte : laissé sur place, il est perdu."),
@@ -245,7 +248,7 @@ namespace DoorToHeaven.UI
                 + "Un clic ouvre la bonne fenêtre. En rouge : une adresse qui disparaît dans moins de trois jours."),
             Base("base.hangar", "LES F-302",
                 "Vos F-302 attendent au hangar. Quand un al'kesh approche de la Terre, INTERCEPTER les envoie tous ensemble : à chaque passe, choisissez de "
-                + "tirer de loin, d'attaquer ou de passer au plus près.\n\nUn appareil touché reste quelques jours en réparation. Un al'kesh abattu laisse une épave à fouiller."),
+                + "tirer de loin, d'attaquer ou de passer au plus près.\n\nUn appareil touché reste quelques jours en réparation. En mission, un F-302 prêt peut aussi venir en appui, puis part en révision."),
             Base("base.wounded", "SOLDAT BLESSÉ",
                 "Un blessé ne peut pas partir en mission. Il guérit deux fois plus vite dans un lit de l'infirmerie, et chaque infirmerie n'a que quelques lits.\n\n"
                 + "Le temps doit passer pour qu'il se remette."),

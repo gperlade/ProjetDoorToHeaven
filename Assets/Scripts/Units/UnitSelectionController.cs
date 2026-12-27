@@ -106,7 +106,7 @@ namespace DoorToHeaven.Units
         /// <summary>Modes où le clic gauche désigne une cible (case de la grenade, allié d'une compétence) au lieu de sélectionner.</summary>
         private static bool IsClickTargetMode(TacticalMode mode)
         {
-            return mode == TacticalMode.Grenade || mode == TacticalMode.SkillTarget;
+            return mode == TacticalMode.Grenade || mode == TacticalMode.SkillTarget || mode == TacticalMode.AirSupport;
         }
 
         /// <summary>Un soldat éliminé (ou désactivé) ne peut plus être sélectionné.</summary>

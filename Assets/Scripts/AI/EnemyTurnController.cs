@@ -81,6 +81,7 @@ namespace DoorToHeaven.AI
         private EnemySkillController enemySkills;
         private ReinforcementController reinforcements;
         private GliderController glider;
+        private AirSupportController airSupport;
         // Ordre de jeu : les officiers d'abord, pour que leur désignation profite aux autres.
         private readonly List<Unit> turnOrder = new List<Unit>();
         private int alliesStillToPlay;
@@ -242,6 +243,18 @@ namespace DoorToHeaven.AI
 
         private IEnumerator RunEnemyPhase()
         {
+            if (airSupport == null)
+            {
+                airSupport = FindAnyObjectByType<AirSupportController>(); // créé avec la carte, après ce script
+            }
+            if (airSupport != null)
+            {
+                yield return airSupport.PlayPhaseStart(behavior); // étape 140 : le F-302 passe avant que l'ennemi ne joue
+                if (!IsEnemyPhase)
+                {
+                    yield break;
+                }
+            }
             yield return PlayHackedCannons(); // étape 94 : avant tout le monde
             if (!IsEnemyPhase)
             {

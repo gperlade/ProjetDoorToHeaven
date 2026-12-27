@@ -79,6 +79,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Un prêtre goa'uld remplace un garde (étape 119, PriestRules).</summary>
         public bool priest;
 
+        /// <summary>Dégâts de chaque tir d'un F-302 en appui (étape 140, AirSupportRules) ; 0 : aucun appareil prêt.</summary>
+        public int airSupport;
         /// <summary>Un tireur d'élite remplace un garde du site (étape 137, SniperRules).</summary>
         public bool sniper;
 
@@ -146,6 +148,7 @@ namespace DoorToHeaven.Campaign
             CampaignCaptivity.PreparePlan(state, destination, plan); // étape 63
             CampaignTrails.PreparePlan(state, destination, plan); // étape 74
             CampaignAirspace.PreparePlan(state, destination, plan); // étape 138
+            CampaignAirspace.PrepareSupport(state, settings != null ? settings.StoryRules : null, plan); // étape 140
             CampaignStory.PreparePlan(state, settings != null ? settings.StoryRules : null, destination, plan);
             CampaignReplicators.PreparePlan(state, destination, plan); // étape 85
             CampaignAlliances.PreparePlan(state, settings != null ? settings.StoryRules : null, plan); // étape 83

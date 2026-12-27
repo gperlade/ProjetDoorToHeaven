@@ -22,7 +22,10 @@ namespace DoorToHeaven.Units
         AssaultMove,
 
         /// <summary>Choix d'un allié pour une compétence (Soins, Coordination) : clic gauche sur un allié entouré en vert.</summary>
-        SkillTarget
+        SkillTarget,
+
+        /// <summary>Appui aérien d'un F-302 (étape 140) : la bande suit la souris, clic gauche pour la désigner, Échap ou clic droit pour annuler.</summary>
+        AirSupport
     }
 
     /// <summary>

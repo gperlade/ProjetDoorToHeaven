@@ -496,6 +496,10 @@ namespace DoorToHeaven.Campaign
         public bool shipTaken;
         /// <summary>L'épave d'un al'kesh a été vidée (étape 138) ; ses matériaux sont dans giftNaquadah et giftTrinium.</summary>
         public bool wreckSearched;
+        /// <summary>Un F-302 a mitraillé une bande de terrain pour l'équipe (étape 140) ; son numéro et ses jours de révision.</summary>
+        public bool airSupportUsed;
+        public int airSupportFighter;
+        public int airSupportRestDays;
         /// <summary>Mission sur un monde envahi par les Réplicateurs (étape 85).</summary>
         public bool infested;
         /// <summary>Ce que l'Ashrak est devenu pendant cette mission (étape 89), et la confiance gagnée s'il est vaincu.</summary>

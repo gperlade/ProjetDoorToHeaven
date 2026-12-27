@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DoorToHeaven.AI;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
 using DoorToHeaven.Units;
@@ -104,6 +105,13 @@ namespace DoorToHeaven.UI
             watchButton = CreateButton("WatchAllButton", column, out watchLabel);
             watchLabel.Configure(WatchText);
             watchButton.onClick.AddListener(() => { RequestWatchAll(); Release(); });
+
+            // Appui aérien (étape 140) : à droite, sans allonger la colonne.
+            var support = FindAnyObjectByType<AirSupportController>();
+            if (support != null)
+            {
+                AirSupportHud.Create((RectTransform)watchButton.transform, font, support);
+            }
 
             hint = RuntimeUi.CreatePanel("SquadMoveHint", groupButton.transform, new Vector2(0f, 0.5f), new Vector2(ButtonSize.x + 12f, 0f), HintSize, HintColor);
             hint.GetComponent<Image>().raycastTarget = false;

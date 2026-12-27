@@ -188,6 +188,11 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append('\n').Append(wreck);
             }
+            string support = CampaignAirspace.FormatSupport(report); // étape 140
+            if (support.Length > 0)
+            {
+                builder.Append('\n').Append(support);
+            }
             string replicators = CampaignReplicators.FormatReport(report); // étape 85
             if (replicators.Length > 0)
             {

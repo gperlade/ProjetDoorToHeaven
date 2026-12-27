@@ -1343,6 +1343,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "AirSupport",
+                    "type": "Button",
+                    "id": "5c2e9b74-0d81-4f3a-9e67-b1a8d4c60f2e",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "CombatLog",
                     "type": "Button",
                     "id": "7d3f51c8-2a96-4be0-9c47-51e8a0b6d2f4",
@@ -1649,6 +1658,17 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "WatchAll",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e80b3d16-7a42-4c95-b6f1-29d5c70e8a43",
+                    "path": "<Keyboard>/b",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "AirSupport",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

@@ -47,6 +47,7 @@ namespace DoorToHeaven.Campaign
         public ObjectiveSnapshot objective = new ObjectiveSnapshot();
         public ReinforcementSnapshot reinforcements = new ReinforcementSnapshot();
         public GliderSnapshot glider = new GliderSnapshot();
+        public AirSupportSnapshot airSupport = new AirSupportSnapshot(); // étape 140
         public List<CacheSnapshot> caches = new List<CacheSnapshot>();
         public List<DeviceSnapshot> devices = new List<DeviceSnapshot>();
         public RingSnapshot rings = new RingSnapshot();
@@ -301,6 +302,16 @@ namespace DoorToHeaven.Campaign
         /// <summary>Dégâts déjà reçus par sa coque, et vrai s'il a été abattu (étape 99).</summary>
         public int hullDamage;
         public bool shotDown;
+    }
+
+    /// <summary>Appui aérien d'un F-302 (AirSupportController, étape 140).</summary>
+    [Serializable]
+    public sealed class AirSupportSnapshot
+    {
+        public DoorToHeaven.AI.AirSupportPhase phase;
+        public RectInt strip;
+        /// <summary>Soldat qui a désigné la bande.</summary>
+        public string caller = string.Empty;
     }
 
     /// <summary>Renforts par les anneaux (ReinforcementController).</summary>

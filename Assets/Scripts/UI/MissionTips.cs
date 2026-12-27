@@ -27,6 +27,7 @@ namespace DoorToHeaven.UI
         private GliderController glider;
         private ExtractionController extraction;
         private InteractController interactions;
+        private AirSupportController airSupport;
 
         private int visibleEnemies;
         private bool visibleEnemyAlerted;
@@ -51,6 +52,7 @@ namespace DoorToHeaven.UI
             glider = FindAnyObjectByType<GliderController>();
             extraction = FindAnyObjectByType<ExtractionController>();
             interactions = FindAnyObjectByType<InteractController>();
+            airSupport = FindAnyObjectByType<AirSupportController>();
             if (turns == null || selection == null || mission == null || awareness == null)
             {
                 Debug.LogWarning("[MissionTips] Scène incomplète : pas de conseils pendant cette mission.", this);
@@ -65,6 +67,7 @@ namespace DoorToHeaven.UI
             Watch("mission.nishta", () => IsPlaying && HasControlledSoldier()); // étape 119
             Watch("mission.downed", () => IsPlaying && HasDownedSoldier());
             Watch("mission.capture", () => IsPlaying && HasStunnedEnemy());
+            Watch("mission.airsupport", () => IsPlaying && airSupport != null && airSupport.CanCall && visibleEnemies > 1); // étape 140
             Watch("mission.surrender", () => IsPlaying && interactions != null && interactions.Available is SurrenderInteraction); // étape 139
             Watch("mission.morale", () => IsPlaying && (HasShaken(awareness.Soldiers) || HasShaken(awareness.Enemies)));
             Watch("mission.explosive", () => IsPlaying && HasSoldierNearExplosive());

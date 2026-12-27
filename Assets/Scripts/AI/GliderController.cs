@@ -314,7 +314,7 @@ namespace DoorToHeaven.AI
         }
 
         /// <summary>Vrai si un toit (praticable ou non) couvre cette colonne.</summary>
-        private static bool IsCovered(TacticalGrid grid, int x, int z)
+        internal static bool IsCovered(TacticalGrid grid, int x, int z)
         {
             if (grid.HasUpperLevel(x, z))
             {
@@ -330,7 +330,7 @@ namespace DoorToHeaven.AI
             return false;
         }
 
-        private static Vector3 GetCenter(TacticalGrid grid, RectInt area)
+        internal static Vector3 GetCenter(TacticalGrid grid, RectInt area)
         {
             var cell = new GridPosition(area.xMin + area.width / 2, area.yMin + area.height / 2);
             return grid.IsInside(cell) ? grid.GridToWorld(cell) : grid.GetFlatCellCenter(cell);

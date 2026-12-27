@@ -75,6 +75,11 @@ namespace DoorToHeaven.Campaign
         /// <summary>Jours de travail offerts au laboratoire par les machines de l'épave.</summary>
         public int WreckLabDays = 3;
 
+        // Appui aérien en mission (étape 140).
+        /// <summary>Dégâts de chaque tir (0 : pas d'appui), puis jours de révision de l'appareil.</summary>
+        public int SupportDamage = 4;
+        public int SupportRestDays = 6;
+
         /// <summary>Niveau de menace d'une partie (null : 1).</summary>
         public Func<CampaignState, int> ThreatLevel;
 
@@ -353,9 +358,37 @@ namespace DoorToHeaven.Campaign
             }
         }
 
-        /// <summary>Retour de mission : réussie, l'épave est vidée. Dans tous les cas, il n'en reste rien ensuite.</summary>
+        /// <summary>Étape 140 : un F-302 prêt peut appuyer l'équipe (le ciel de la mission décidera : AirSupportRules.CanFly).</summary>
+        public static void PrepareSupport(CampaignState state, StoryRules story, MissionPlan plan)
+        {
+            if (plan != null)
+            {
+                plan.airSupport = story?.Airspace != null && CountReady(state) > 0 ? story.Airspace.SupportDamage : 0;
+            }
+        }
+
+        /// <summary>Étape 140 : le F-302 demandé pendant la mission part en révision.</summary>
+        private static void ApplySupport(CampaignState state, MissionReport report, AirspaceRules rules)
+        {
+            FighterRecord fighter = report.airSupportUsed ? Ensure(state).fighters.Find(candidate => candidate.repairHours <= 0) : null;
+            if (fighter != null)
+            {
+                fighter.repairHours = Math.Max(0, rules.SupportRestDays) * BaseConstruction.HoursPerDay;
+                report.airSupportFighter = fighter.number;
+                report.airSupportRestDays = Math.Max(0, rules.SupportRestDays);
+            }
+        }
+
+        /// <summary>
+        /// Retour de mission : l'appareil venu en appui part en révision. Mission sur l'épave : réussie, elle est vidée ; dans tous les cas, il n'en
+        /// reste rien ensuite.
+        /// </summary>
         public static void ApplyMission(CampaignState state, MissionReport report, StoryRules story)
         {
+            if (state != null && report != null)
+            {
+                ApplySupport(state, report, story?.Airspace ?? new AirspaceRules());
+            }
             if (state == null || report == null || !IsWreck(state, report.destination))
             {
                 return;
@@ -441,6 +474,13 @@ namespace DoorToHeaven.Campaign
         {
             rules ??= new AirspaceRules();
             return $"coque {rules.FighterHull}, {rules.FighterMinDamage} à {rules.FighterMaxDamage} dégâts. Hangar : {CountFighters(state)} sur {rules.MaxFighters}";
+        }
+
+        /// <summary>Ligne du rapport de mission : l'appareil venu en appui (vide s'il n'est pas sorti, étape 140).</summary>
+        public static string FormatSupport(MissionReport report)
+        {
+            return report == null || !report.airSupportUsed || report.airSupportFighter <= 0 ? string.Empty
+                : $"Appui aérien : le F-302 n°\u00A0{report.airSupportFighter} est en révision pour {report.airSupportRestDays} jours";
         }
 
         /// <summary>Ligne du rapport de mission (vide si la mission n'était pas une épave fouillée).</summary>

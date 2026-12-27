@@ -399,13 +399,14 @@ namespace DoorToHeaven.Combat
         }
 
         /// <summary>
-        /// Tir d'un planeur (étape 68) : explosion au sol qui ne blesse que les personnages choisis par isHit, et détruit les couvertures.
+        /// Tir d'un planeur (étape 68) ou d'un F-302 (étape 140) : explosion au sol qui ne blesse que les personnages choisis par isHit, et détruit
+        /// les couvertures. source : le soldat qui l'a demandé (ses victimes comptent pour lui).
         /// </summary>
-        public void Strafe(GridPosition center, int damage, int radius, Predicate<Unit> isHit)
+        public void Strafe(GridPosition center, int damage, int radius, Predicate<Unit> isHit, Unit source = null)
         {
             if (gridManager != null && gridManager.Grid != null && gridManager.Grid.IsInside(center))
             {
-                Explode(null, center, gridManager.Grid.GridToWorld(center), damage, radius, isHit: isHit);
+                Explode(source, center, gridManager.Grid.GridToWorld(center), damage, radius, isHit: isHit);
             }
         }
 

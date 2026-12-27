@@ -67,6 +67,7 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **137** Tireur d'élite | Sur un toit : tireur d'élite | rester en vue un tour : trait rouge et VISÉ ; survoler une case cachée : HORS DE VUE DU TIREUR |
 | **138** Interception | « Al'kesh, et deux F-302 prêts » (Soldats) | choisir INTERCEPTER ; abattu, son épave est proposée par la porte |
 | **139** Sommation | (aucun) | blesser un Jaffa à la moitié de sa vie, s'approcher à 8 cases, en vue, puis touche 0 |
+| **140** Appui d'un F-302 | « Al'kesh, et deux F-302 prêts » (Soldats) | LAISSER PASSER, partir en mission, puis B avec un ennemi en vue |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -142,6 +143,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **136** Ordres de groupe | au début d'une mission, appuyer sur G, survoler le terrain, puis clic droit ; ensuite V deux fois | un repère par soldat (bleu ou jaune), tous avancent l'un après l'autre, puis tous sont en vigilance ; dès qu'un ennemi est en vue, GROUPE devient gris |
 | **137** Tireur d'élite | mission d'essai avec ESSAIS > Sur un toit : tireur d'élite ; se laisser voir, finir le tour, puis survoler des cases avec le soldat visé | trait rouge et VISÉ sur un soldat ; le texte près de la souris dit si la case est hors de sa vue ; resté en vue, le soldat subit le tir au début du tour ennemi | 
 | **139** Sommation | Blesser un Jaffa à la moitié de ses points de vie ou moins, puis se placer à 8 cases ou moins de lui, en vue. Appuyer sur 0. | « SE RENDRE ? 25 % » au-dessus de lui (45 % pour un soldat jaffa, 20 de plus s'il est isolé) et le bouton SOMMER L'ENNEMI. Il accepte : « CAPTURÉ ». Il refuse : « REFUSE DE SE RENDRE », et le bouton ne revient plus pour lui. |
+| **140** Appui d'un F-302 | À la base, ESSAIS, « Al'kesh, et deux F-302 prêts », puis LAISSER PASSER et partir vers une adresse ordinaire. En mission, appuyer sur B avec un ennemi en vue, viser, cliquer, puis FIN DE TOUR. | Une bande dorée suit la souris et tourne avec B ; un texte compte ceux qui s'y trouvent. En fin de tour, le F-302 passe et mitraille la bande. Le bouton indique ensuite F-302 RENTRÉ, et la liste des chantiers montre l'appareil en révision 6 jours. |
 
 ## 3. Événements à faire venir plus vite
 
@@ -244,6 +246,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | Replicator Base Swarm | 2 |
 | Sniper Chance | 35 |
 | First Scout Days ; Scout Days | 44 et 54 ; 26 et 40 |
+| Air Support Damage ; Air Support Rest Days | 4 ; 6 |
 
 ## Si quelque chose ne va pas
 

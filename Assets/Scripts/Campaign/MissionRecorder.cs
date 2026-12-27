@@ -290,6 +290,10 @@ namespace DoorToHeaven.Campaign
             {
                 saved.glider = glider.Capture();
             }
+            if (map != null && map.AirSupport != null)
+            {
+                saved.airSupport = map.AirSupport.Capture(); // étape 140
+            }
             FieldDevices.Active?.Capture(saved.devices);
             saved.feats = TacticalFeats.Active != null ? TacticalFeats.Active.Done : TacticalFeat.None; // étape 114
             if (map != null && map.Rings != null)
@@ -389,6 +393,10 @@ namespace DoorToHeaven.Campaign
             }
             reinforcements?.RestoreState(saved.reinforcements);
             glider?.RestoreState(saved.glider);
+            if (map != null && map.AirSupport != null)
+            {
+                map.AirSupport.RestoreState(saved.airSupport, FindUnit);
+            }
 
             // Toutes les cases de départ sont libérées d'abord : un soldat peut se trouver sur l'ancienne case d'un autre.
             foreach (Unit unit in units)

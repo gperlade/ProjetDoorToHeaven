@@ -320,6 +320,7 @@ namespace DoorToHeaven.Maps
             CreateInfiltrators(staging.transform);
             CreateReserves(staging.transform, squadSize + (Vehicle != null ? 1 : 0));
             PrepareGlider();
+            PrepareAirSupport();
             PrepareConcealment();
             PrepareSidearms();
             Destroy(staging);
@@ -413,6 +414,22 @@ namespace DoorToHeaven.Maps
                 settings.restTurns, unchecked(Seed * 71 + 307), explosives);
             glider.SetHull(GliderRules.GetHull(settings, Plan.threatLevel), settings.aimPenalty, settings.wreck); // étape 99
         }
+
+        /// <summary>Étape 140 : un F-302 de la base peut mitrailler une bande de terrain, une fois, si le ciel le permet.</summary>
+        private void PrepareAirSupport()
+        {
+            var turns = FindAnyObjectByType<TurnManager>();
+            if (UsesTestMap || Plan.airSupport <= 0 || !AirSupportRules.CanFly(Plan) || squadRoot == null || turns == null || explosives == null
+                || squadRoot.GetComponent<UnitSelectionController>() == null || squadRoot.GetComponent<TacticalModeState>() == null)
+            {
+                return;
+            }
+            AirSupport = AirSupportController.Create(squadRoot.gameObject, gridManager, turns, explosives,
+                FindAnyObjectByType<GliderView>(FindObjectsInactive.Include), Plan.airSupport);
+        }
+
+        /// <summary>Appui aérien de la mission (étape 140) ; null sans F-302 prêt.</summary>
+        public AirSupportController AirSupport { get; private set; }
 
         /// <summary>Étape 41 : trajets des patrouilles tirés d'après la graine, loin de la zone d'arrivée.</summary>
         private void PreparePatrols()

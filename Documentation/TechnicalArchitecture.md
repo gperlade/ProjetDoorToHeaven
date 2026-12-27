@@ -1718,6 +1718,17 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `UI/SurrenderLabel.cs` : le repère au-dessus de l'ennemi désigné, créé par `ObjectiveHud`.
 - Tests : `EditMode/SurrenderTests`, `PlayMode/SurrenderPlayModeTests`.
 
+### Étape 140 : appui aérien d'un F-302
+
+- `AI/AirSupportRules.cs` : missions possibles et bande visée, logique pure testée. Les quatre tirs du passage sont ceux du planeur (`GliderRules.GetShot`).
+- `AI/AirSupportController.cs` : visée, désignation, passage et sauvegarde. Ajouté à "Squad" par `MissionMapBuilder.PrepareAirSupport` quand `MissionPlan.airSupport` (dégâts) n'est pas nul et que le ciel le permet. `EnemyTurnController` lui donne la main au tout début de la phase ennemie.
+- `GliderView.CreateFriendly` : une copie de la vue du planeur, avec une bande dorée et une silhouette de F-302 faite de formes simples (provisoire).
+- `TacticalMode.AirSupport` : nouveau mode de clic ; les autres commandes attendent.
+- `UI/AirSupportHud.cs` : le bouton et son texte d'aide, créés par `SquadOrdersHud`.
+- Campagne : `CampaignAirspace.PrepareSupport` au départ, `ApplySupport` au retour (révision), `MissionReport.airSupportUsed`.
+- Sauvegarde en mission : `AirSupportSnapshot`.
+- Tests : `EditMode/AirSupportTests`, `PlayMode/AirSupportPlayModeTests`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

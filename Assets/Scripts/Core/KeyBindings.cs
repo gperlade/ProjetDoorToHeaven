@@ -90,6 +90,7 @@ namespace DoorToHeaven.Core
             Key("Recharger", null, "Tactical/Reload"),
             Key("Changer d'arme", null, "Tactical/SwapWeapon"),
             Key("Grenade", null, "Tactical/Grenade"),
+            Key("Appui d'un F-302", null, "Tactical/AirSupport"),
             Key("Compétence de la classe", null, "Tactical/Skill"),
             Key("Compétence de spécialisation", null, "Tactical/Skill2"),
             Key("Pouvoir des Anciens", null, "Tactical/Ancient"),

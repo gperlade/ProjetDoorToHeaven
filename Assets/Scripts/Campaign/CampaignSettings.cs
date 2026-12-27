@@ -689,6 +689,11 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Épave fouillée : jours de travail offerts au laboratoire.")]
         [SerializeField, Range(0, 20)] private int wreckLabDays = 3;
 
+        [Tooltip("Étape 140 : dégâts de chaque tir d'un F-302 en appui pendant une mission. 0 : pas d'appui.")]
+        [SerializeField, Range(0, 10)] private int airSupportDamage = 4;
+        [Tooltip("Jours de révision du F-302 après un appui.")]
+        [SerializeField, Range(0, 30)] private int airSupportRestDays = 6;
+
         /// <summary>Règles de l'espace aérien (null : aucun éclaireur).</summary>
         private AirspaceRules CreateAirspaceRules()
         {
@@ -699,6 +704,7 @@ namespace DoorToHeaven.Campaign
                 FighterHull = fighterHull, RepairDaysPerPoint = fighterRepairDays, Rounds = interceptionRounds, MissileNaquadah = missileNaquadah,
                 ScoutHulls = new[] { Mathf.Max(1, scoutHulls.x), Mathf.Max(1, scoutHulls.y), Mathf.Max(1, scoutHulls.z) },
                 WreckDays = wreckDays, WreckNaquadah = wreckMaterials.x, WreckTrinium = wreckMaterials.y, WreckLabDays = wreckLabDays,
+                SupportDamage = airSupportDamage, SupportRestDays = airSupportRestDays,
                 ThreatLevel = state => CampaignThreat.GetLevel(state, this)
             };
         }

@@ -36,6 +36,7 @@ namespace DoorToHeaven.Audio
         private EnemyAwareness awareness;
         private ReinforcementController reinforcements;
         private GliderController glider;
+        private AirSupportController airSupport;
         private TurnManager turns;
         private MissionController mission;
         private GridManager gridManager;
@@ -58,6 +59,7 @@ namespace DoorToHeaven.Audio
             awareness = FindAnyObjectByType<EnemyAwareness>();
             reinforcements = FindAnyObjectByType<ReinforcementController>();
             glider = FindAnyObjectByType<GliderController>();
+            airSupport = FindAnyObjectByType<AirSupportController>(); // étape 140
             turns = FindAnyObjectByType<TurnManager>();
             mission = FindAnyObjectByType<MissionController>();
             gridManager = FindAnyObjectByType<GridManager>();
@@ -128,6 +130,10 @@ namespace DoorToHeaven.Audio
                     glider.ShotLanded -= OnGliderShot;
                     glider.Crashed -= OnGliderCrashed;
                 }
+            }
+            if (airSupport != null)
+            {
+                if (on) airSupport.ShotLanded += OnGliderShot; else airSupport.ShotLanded -= OnGliderShot;
             }
             if (reinforcements != null)
             {

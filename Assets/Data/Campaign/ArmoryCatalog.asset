@@ -80,6 +80,12 @@ MonoBehaviour:
   - armor: {fileID: 11400000, guid: 09283501359e053458cdebc8ce201840, type: 2}
     price: 0
     startingStock: 0
+  - armor: {fileID: 11400000, guid: 208b8949cddd3404e8efb684cb093664, type: 2}
+    price: 0
+    startingStock: 0
+  - armor: {fileID: 11400000, guid: 8dab5d466ba551d488fb3b1c9f87b8bd, type: 2}
+    price: 0
+    startingStock: 0
   items:
   - item: {fileID: 11400000, guid: 8dbd918cb8af7ad4fbee142fc4f44093, type: 2}
     price: 5000
@@ -150,4 +156,7 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 16001cbcdb65bc07663083b2bee898ae, type: 2}
     price: 7000
     startingStock: 1
+  - item: {fileID: 11400000, guid: 767e804f48520a4408cc0d7c1f9bad0d, type: 2}
+    price: 18000
+    startingStock: 0
   startingItem: {fileID: 11400000, guid: 8dbd918cb8af7ad4fbee142fc4f44093, type: 2}

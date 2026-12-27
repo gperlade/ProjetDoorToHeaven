@@ -244,7 +244,7 @@ namespace DoorToHeaven.Tests
         {
             var settings = AssetDatabase.LoadAssetAtPath<CampaignSettings>("Assets/Data/Campaign/CampaignSettings.asset");
             TechnologyRules rules = settings.TechnologyRules;
-            Assert.AreEqual(22, rules.Recipes.Count);
+            Assert.AreEqual(24, rules.Recipes.Count);
             foreach (WorkshopRecipe recipe in rules.Recipes)
             {
                 if (!recipe.IsVehicle && !recipe.IsFighter) // étapes 106 et 138 : au garage ou au hangar, pas à l'armurerie
@@ -267,7 +267,7 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual("+8 % de précision", settings.ArmoryRules.Find("Gear_LaserSight").Stats);
             Assert.AreEqual("assomme, zone 3 × 3", settings.ArmoryRules.Find("Grenade_Stun").Stats);
             Assert.AreEqual("3 dégâts, zone 3 × 3", settings.ArmoryRules.Find("Grenade").Stats);
-            Assert.AreEqual("6 dégâts, zone 3 × 3, ouvre les murs", settings.ArmoryRules.Find("Grenade_C4").Stats);
+            Assert.AreEqual("6 dégâts, zone 3 × 3, portée 4 cases, ouvre les murs", settings.ArmoryRules.Find("Grenade_C4").Stats);
             Assert.AreEqual(8000, settings.ArmoryRules.Find("Grenade_C4").Price);
             StringAssert.Contains("+5 contre les super-soldats", settings.ArmoryRules.Find("Weapon_KullDisruptor").Stats);
         }

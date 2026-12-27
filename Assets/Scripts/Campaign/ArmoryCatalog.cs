@@ -113,7 +113,7 @@ namespace DoorToHeaven.Campaign
                 if (entry.armor != null)
                 {
                     offers.Add(new ArmoryOffer(GetId(entry.armor), EquipmentSlot.Armor, entry.armor.DisplayName, entry.price, entry.startingStock,
-                        WeaponCategory.Rifle, $"{entry.armor.ArmorPoints} point{(entry.armor.ArmorPoints > 1 ? "s" : string.Empty)} d'armure", entry.armor.ArmorPoints));
+                        WeaponCategory.Rifle, entry.armor.FormatStats(), entry.armor.IsSpecial ? 0 : entry.armor.ArmorPoints));
                 }
             }
             foreach (ItemEntry entry in items)

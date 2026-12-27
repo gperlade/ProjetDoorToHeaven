@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DoorToHeaven.Combat;
+using DoorToHeaven.Skills;
 
 namespace DoorToHeaven.Campaign
 {
@@ -52,6 +53,12 @@ namespace DoorToHeaven.Campaign
             return Format(parts);
         }
 
+        /// <summary>Effets que peut avoir une tenue spéciale ; un nouvel effet s'ajoute ici.</summary>
+        private static readonly (PerkType type, string label, string unit)[] ArmorEffects =
+        {
+            (PerkType.Mobility, "déplacement", string.Empty), (PerkType.Stealth, "discrétion", " cases"), (PerkType.Grenades, "grenade", string.Empty)
+        };
+
         /// <summary>« Différence : armure +1 ».</summary>
         public static string FormatArmor(ArmorData current, ArmorData offered)
         {
@@ -61,6 +68,10 @@ namespace DoorToHeaven.Campaign
             }
             var parts = new List<string>();
             Add(parts, "armure", offered.ArmorPoints - current.ArmorPoints, string.Empty);
+            foreach ((PerkType type, string label, string unit) in ArmorEffects) // tenues spéciales (étape 163)
+            {
+                Add(parts, label, SkillTreeRules.Sum(offered.Modifiers, type) - SkillTreeRules.Sum(current.Modifiers, type), unit);
+            }
             return Format(parts);
         }
 

@@ -198,6 +198,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **160** Tableau d'honneur | Finir une campagne (fenêtre ESSAIS, ou une partie perdue), revenir au menu principal, TABLEAU D'HONNEUR, puis cliquer sur la ligne | L'issue, la date, la durée, la difficulté, les morts et le meilleur tireur ; le bilan complet s'ouvre et Échap revient à la liste |
 | **161** Décisions personnelles | ESSAIS, « Décision du commandant » plusieurs fois (après une ou deux missions) | Certaines nomment un soldat de la base ; l'effet annoncé avant le choix est bien celui qui arrive (repos, expérience, blessure) |
 | **162** Hôte de la Tok'ra | ESSAIS : « +10 points » d'alliance, puis « Décision du commandant » avec un soldat d'au moins 3 missions | « Un corps pour deux » arrive en premier ; après l'accord, la fiche du soldat et la liste du personnel le disent, et il a 2 points de vie de plus en mission |
+| **163** Tenues spéciales et lance-roquettes | À la base, ESSAIS (TEST) : donnez-vous du budget et toutes les recherches, puis ATELIER : fabriquez une tenue d'éclaireur et une armure d'assaut. Préparez une équipe, CHANGER en face de « Armure », puis achetez un lance-roquettes en face de « Objet ». Lancez une mission | Sous chaque tenue, la ligne « Différence : » montre en vert ce qui est gagné et en rouge ce qui est perdu. En mission, l'éclaireur a moins de cases rouges autour des gardes que les autres ; le soldat en armure d'assaut a deux roquettes, qui partent tout droit et ouvrent les murs |
 
 ## 3. Événements à faire venir plus vite
 
@@ -242,6 +243,8 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **157** Objectif du mois | Campaign Settings, « Objectif du mois » > Enabled, et les nombres de « Profiles » | Décoché : le gouvernement ne demande rien | Au premier bilan (1er février) : deux lignes jaunes, l'objectif et sa prime ; puis la même demande dans CHANTIERS |
 | **158** Textes longs | Fenêtre ESSAIS (TEST) à la base : « Épuiser l'équipe », « Donner une séquelle », « Ha'tak en orbite », « Opération ennemie » | — | PRÉPARATION DE L'ÉQUIPE et COMPOSER LA PORTE : chaque texte reste dans sa case |
 | **159** Comparer l'équipement | Fenêtre ESSAIS (TEST) : « Armes, armures : 2 de chaque », puis PRÉPARATION DE L'ÉQUIPE, un soldat, CHANGER sur son arme | — | Sous chaque arme : « Différence : +2 dégâts, portée −10 », en vert ce qui est mieux, en rouge ce qui l'est moins |
+| Tenues spéciales | `Assets/Data/Armors/Armor_Scout.asset` et `Armor_Assault.asset`, listes « Modifiers » | éclaireur : 1 armure, +1 case, 3 cases plus discret ; assaut : 4 armure, −1 case, +1 grenade | Le choix est-il intéressant, ou l'une des deux est-elle toujours meilleure ? |
+| Lance-roquettes | `Assets/Data/Items/Grenade_Rocket.asset`, prix dans `Assets/Data/Campaign/ArmoryCatalog.asset` | 5 dégâts, portée 18, 18 000 $ | Assez cher pour ne pas remplacer toutes les grenades ? |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 

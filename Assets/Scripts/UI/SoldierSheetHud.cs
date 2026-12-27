@@ -252,7 +252,7 @@ namespace DoorToHeaven.UI
                 }
                 WeaponData sidearm = catalog.FindWeapon(soldier.sidearmId);
                 text.Append("Seconde arme : ").Append(sidearm != null ? sidearm.DisplayName : "aucune").Append('\n');
-                text.Append("Armure : ").Append(armor != null ? armor.DisplayName : "aucune").Append('\n');
+                text.Append("Armure : ").Append(armor == null ? "aucune" : armor.IsSpecial ? $"{armor.DisplayName} ({armor.FormatStats()})" : armor.DisplayName).Append('\n');
                 text.Append("Objet : ").Append(item != null ? $"{item.DisplayName} ({item.FormatStats()})" : "aucun").Append('\n');
             }
 

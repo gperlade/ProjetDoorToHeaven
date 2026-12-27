@@ -1906,6 +1906,18 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `PerkType.SymbioteSense` : lu par `EvacuationObjective.SenseFrom`. Les autres effets utilisent des compétences existantes (`Health`, `Regeneration`, `ClearMind`).
 - `CampaignMedical.ApplyWound` double la vitesse de soins d'un hôte ; `SarcophagusCheck.Refused` grise le bouton du sarcophage.
 
+### Étape 163 : tenues spéciales et lance-roquettes
+
+- `Combat/ArmorData.modifiers` : une armure peut donner des `SkillModifier`, les mêmes effets que les talents et les accessoires.
+  `IsSpecial` = au moins un effet ; `FormatStats()` sert à l'armurerie et à la fiche du soldat.
+- `CampaignMissionBridge.ApplySkills` ajoute les effets de l'armure à `UnitPerks` : déplacement et grenades marchent sans autre code.
+- `PerkType.Stealth` (22) est lu par `ConcealmentRules.GetNoticeRange(range, soldier)`, utilisé partout où `EnemyAwareness` compare une distance
+  en approche discrète (début de tour, passage case par case, cases rouges). Une fois l'alerte donnée, il n'a plus d'effet.
+- `ArmoryCatalog` donne une puissance de 0 aux tenues spéciales : `CampaignSquadSetup.EquipBest` ne les compare donc pas.
+- `EquipmentComparison.ArmorEffects` : liste des effets d'armure à comparer ; un nouvel effet s'y ajoute.
+- `GrenadeData.fliesStraight` ne change que le dessin du vol (`GrenadeEffectView`). Le lance-roquettes est une `GrenadeData` ordinaire.
+- Tout est créé par `WorkshopBuilder.EnsureWorkshop`. Tests : `SpecialArmorTests`, `SpecialArmorPlayModeTests`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -54,6 +54,7 @@ namespace DoorToHeaven.Skills
                 case PerkType.ClearMind: return "insensible au Nish'ta, jamais secoué";
                 case PerkType.StunProof: return "ne peut pas être assommé";
                 case PerkType.SymbioteSense: return "sent les symbiotes cachés";
+                case PerkType.Stealth: return "remarqué " + System.Math.Abs(value) + (plural ? " cases" : " case") + (value >= 0 ? " moins loin" : " plus loin") + " en approche discrète";
                 case PerkType.SkillPower: return GetKindName(modifier.skill) + " : " + signed + " de puissance";
                 case PerkType.SkillCooldown:
                     return GetKindName(modifier.skill) + " : repos " + (value >= 0 ? "−" : "+") + System.Math.Abs(value) + (plural ? " tours" : " tour");

@@ -35,6 +35,7 @@ namespace DoorToHeaven.UI
         private Vector3 flightEnd;
         private float flightDuration;
         private float flightTime = -1f;
+        private bool fliesStraight;
 
         /// <summary>Une explosion en cours. Plusieurs à la fois pendant une réaction en chaîne (étape 69).</summary>
         private sealed class Blast
@@ -91,6 +92,7 @@ namespace DoorToHeaven.UI
             flightEnd = to;
             flightDuration = Mathf.Max(0.01f, duration);
             flightTime = 0f;
+            fliesStraight = unit != null && unit.TryGetComponent(out UnitGrenades grenades) && grenades.Data.FliesStraight; // étape 163
             SetActive(projectile, true);
             UpdateProjectile();
         }
@@ -166,7 +168,7 @@ namespace DoorToHeaven.UI
 
             float t = Mathf.Clamp01(flightTime / flightDuration);
             float peak = Mathf.Max(flightStart.y, flightEnd.y) + arcHeight - Mathf.Lerp(flightStart.y, flightEnd.y, 0.5f);
-            Vector3 position = Vector3.Lerp(flightStart, flightEnd, t) + Vector3.up * (4f * peak * t * (1f - t));
+            Vector3 position = Vector3.Lerp(flightStart, flightEnd, t) + (fliesStraight ? Vector3.zero : Vector3.up * (4f * peak * t * (1f - t)));
             projectile.position = position;
         }
 

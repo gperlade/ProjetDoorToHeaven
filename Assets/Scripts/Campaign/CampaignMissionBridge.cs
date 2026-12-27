@@ -252,6 +252,11 @@ namespace DoorToHeaven.Campaign
             {
                 modifiers.AddRange(gear.Modifiers); // accessoire porté (étape 47)
             }
+            ArmorData armor = settings.ArmoryCatalog != null ? settings.ArmoryCatalog.FindArmor(record.armorId) : null;
+            if (armor != null)
+            {
+                modifiers.AddRange(armor.Modifiers); // tenue spéciale (étape 163)
+            }
             AncientRules ancients = settings.StoryRules?.Ancients; // étape 91
             SkillData ancientPower = CampaignAncients.GetPower(record, ancients);
             CampaignAncients.CollectModifiers(ancientPower, CampaignAncients.GetLevel(record, ancients), modifiers);
@@ -267,7 +272,13 @@ namespace DoorToHeaven.Campaign
             }
             UnitPerks perks = unit.TryGetComponent(out UnitPerks existing) ? existing : unit.gameObject.AddComponent<UnitPerks>();
             perks.Configure(modifiers, names, CampaignProgression.GetSpecializationName(record, rules));
-            perks.SetGear(gear != null ? "<b>" + gear.DisplayName + "</b> : " + gear.FormatStats() : string.Empty);
+            string worn = gear != null ? "<b>" + gear.DisplayName + "</b> : " + gear.FormatStats() : string.Empty;
+            if (armor != null && armor.IsSpecial)
+            {
+                worn = "<b>" + armor.DisplayName + "</b> : " + SkillTreeText.FormatSummary(armor.Modifiers) + (worn.Length > 0 ? "\n" + worn : string.Empty);
+            }
+            perks.SetGear(worn);
+
             if (unit.TryGetComponent(out UnitSkills skills))
             {
                 skills.SetSpecialSkill(CampaignProgression.GetSpecialSkill(record, rules));

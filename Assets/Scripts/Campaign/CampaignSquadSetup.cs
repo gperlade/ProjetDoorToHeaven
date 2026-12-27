@@ -254,6 +254,10 @@ namespace DoorToHeaven.Campaign
             {
                 return null; // pas d'arme à comparer, ou une arme particulière que le joueur a choisie
             }
+            if (!isWeapon && current != null && current.Power <= 0)
+            {
+                return null; // tenue spéciale (étape 163) : le joueur l'a choisie
+            }
             ArmoryOffer best = null;
             int bestPower = current != null ? current.Power : 0;
             foreach (ArmoryOffer offer in rules.Offers)

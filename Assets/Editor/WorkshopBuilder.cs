@@ -50,6 +50,22 @@ namespace DoorToHeaven.EditorTools
             recipes.Add(Recipe("Recipe_TriniumPlates", plates, 1, "Des plaques cousues dans l'uniforme. Elles prennent la place de la grenade.",
                 12000, 0, 5, null, 3, "Research_TriniumAlloys"));
 
+            // --- Tenues spéciales (étape 163) : un choix, pas seulement plus de protection ---
+            ArmorData scoutSuit = GetOrCreate<ArmorData>(ArmorsFolder, "Armor_Scout", asset =>
+            {
+                asset.Configure("Tenue d'éclaireur", 1, "Légère, silencieuse, sans une pièce de métal qui brille.");
+                asset.ConfigureEffects(new SkillModifier(PerkType.Mobility, 1), new SkillModifier(PerkType.Stealth, 3));
+            });
+            ArmorData assaultSuit = GetOrCreate<ArmorData>(ArmorsFolder, "Armor_Assault", asset =>
+            {
+                asset.Configure("Armure d'assaut", 4, "Des plaques partout, et un harnais pour une charge de plus. On avance moins vite, mais on avance.");
+                asset.ConfigureEffects(new SkillModifier(PerkType.Mobility, -1), new SkillModifier(PerkType.Grenades, 1));
+            });
+            recipes.Add(Recipe("Recipe_ScoutSuit", scoutSuit, 1, "Une tenue légère pour celui qui passe devant. Les gardes au repos le remarquent plus tard que les autres.",
+                18000, 0, 5, null, 3, "Research_TriniumAlloys"));
+            recipes.Add(Recipe("Recipe_AssaultSuit", assaultSuit, 1, "La plus épaisse de nos armures. Son harnais porte une grenade, ou une roquette, de plus.",
+                40000, 2, 16, null, 6, "Research_TriniumAlloys"));
+
             // --- Grenades ---
             GrenadeData naquadahGrenade = GetOrCreate<GrenadeData>(ItemsFolder, "Grenade_Naquadah", asset =>
                 asset.Configure("Grenade au naquadah", 5, 1, 10f, false, true));
@@ -97,6 +113,13 @@ namespace DoorToHeaven.EditorTools
             // --- Charge de C4 (étape 121), vendue sur Terre : lancée de près, elle ouvre les murs ---
             GrenadeData charge = GetOrCreate<GrenadeData>(ItemsFolder, "Grenade_C4", asset =>
                 asset.Configure("Charge de C4", 6, 1, 4f, false, true));
+
+            // --- Lance-roquettes (étape 163), vendu sur Terre : une grenade puissante, tirée de loin ---
+            GrenadeData rocket = GetOrCreate<GrenadeData>(ItemsFolder, "Grenade_Rocket", asset =>
+            {
+                asset.Configure("Lance-roquettes", 5, 1, 18f, false, true);
+                asset.SetFliesStraight(true);
+            });
 
             // --- Grenade incendiaire (étape 124), vendue sur Terre : la zone brûle deux tours, personne n'y entre ---
             GrenadeData incendiary = GetOrCreate<GrenadeData>(ItemsFolder, "Grenade_Incendiary", asset =>
@@ -194,6 +217,8 @@ namespace DoorToHeaven.EditorTools
 
             bool catalogChanged = catalog.AddArmorIfMissing(vest, 0, 0);
             catalogChanged |= catalog.AddArmorIfMissing(reinforced, 0, 0);
+            catalogChanged |= catalog.AddArmorIfMissing(scoutSuit, 0, 0);
+            catalogChanged |= catalog.AddArmorIfMissing(assaultSuit, 0, 0);
             foreach (WeaponData weapon in new[] { assault, rifle, sidearm, eliteStaff, disruptor, naquadahP90, naquadahSniper, naquadahShotgun, naquadahMachineGun })
             {
                 catalogChanged |= catalog.AddWeaponIfMissing(weapon, 0, 0);
@@ -209,6 +234,7 @@ namespace DoorToHeaven.EditorTools
             catalogChanged |= catalog.AddItemIfMissing(medkit, 6000, 1);
             catalogChanged |= catalog.AddItemIfMissing(charge, 8000, 1);
             catalogChanged |= catalog.AddItemIfMissing(incendiary, 7000, 1);
+            catalogChanged |= catalog.AddItemIfMissing(rocket, 18000, 0);
             foreach (ItemData item in new ItemData[] { plates, naquadahGrenade, stunGrenade, decoy, veil, piercing, fragment, antidote, lining })
             {
                 catalogChanged |= catalog.AddItemIfMissing(item, 0, 0);

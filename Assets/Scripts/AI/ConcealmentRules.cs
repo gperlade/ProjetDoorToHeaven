@@ -31,5 +31,15 @@ namespace DoorToHeaven.AI
             float sentinel = behavior != null ? behavior.SentinelVisionFactor : DefaultSentinelFactor;
             return group == EnemyGroupBehavior.Sentinel && sentinel > normal ? sentinel : normal;
         }
+
+        /// <summary>Personne ne passe à moins de tant de cases d'un garde sans être vu, même bien équipé.</summary>
+        public const float MinNoticeRange = 4f;
+
+        /// <summary>Distance à laquelle ce soldat est remarqué, avec sa tenue (étape 163) ; range : celle des autres.</summary>
+        public static float GetNoticeRange(float range, UnityEngine.Component soldier)
+        {
+            int stealth = soldier != null ? Skills.UnitPerks.Get(soldier, Skills.PerkType.Stealth) : 0;
+            return stealth <= 0 ? range : UnityEngine.Mathf.Max(UnityEngine.Mathf.Min(range, MinNoticeRange), range - stealth);
+        }
     }
 }

@@ -192,7 +192,7 @@ namespace DoorToHeaven.AI
                 {
                     continue;
                 }
-                if (TryFindSpottedSoldier(grid, group, GetRestingRange(group, concealed), out Unit spotter, out Unit soldier))
+                if (TryFindSpottedSoldier(grid, group, concealed, out Unit spotter, out Unit soldier))
                 {
                     AlertGroup(group, $"{spotter.DisplayName} a repéré {soldier.DisplayName}", AlertCause.Spotted);
                 }
@@ -224,7 +224,7 @@ namespace DoorToHeaven.AI
                 {
                     continue;
                 }
-                float range = GetRestingRange(group, true);
+                float range = ConcealmentRules.GetNoticeRange(GetRestingRange(group, true), walker);
                 foreach (Unit member in group.Members)
                 {
                     if (!TargetFinder.IsInPlay(member) || UnitStun.IsStunned(member) || !UnitVisibility.IsVisibleToPlayer(member))
@@ -257,7 +257,7 @@ namespace DoorToHeaven.AI
                 {
                     continue; // il a vu l'équipe depuis longtemps
                 }
-                float range = GetRestingRange(group, true);
+                float range = ConcealmentRules.GetNoticeRange(GetRestingRange(group, true), movement);
                 foreach (Unit member in group.Members)
                 {
                     if (!TargetFinder.IsInPlay(member) || UnitStun.IsStunned(member) || UnitVeil.Hides(movement, cell, member.GridPosition)
@@ -592,8 +592,9 @@ namespace DoorToHeaven.AI
             }
         }
 
-        private bool TryFindSpottedSoldier(TacticalGrid grid, GroupState group, float range, out Unit spotter, out Unit spotted)
+        private bool TryFindSpottedSoldier(TacticalGrid grid, GroupState group, bool concealed, out Unit spotter, out Unit spotted)
         {
+            float range = GetRestingRange(group, concealed);
             for (int m = 0; m < group.Members.Count; m++)
             {
                 Unit member = group.Members[m];
@@ -603,7 +604,8 @@ namespace DoorToHeaven.AI
                 }
                 for (int s = 0; s < soldiers.Count; s++)
                 {
-                    if (TargetFinder.IsInPlay(soldiers[s]) && TargetFinder.CanSee(grid, member, soldiers[s], range, sightBlockingLayers))
+                    if (TargetFinder.IsInPlay(soldiers[s]) && TargetFinder.CanSee(grid, member, soldiers[s],
+                        concealed ? ConcealmentRules.GetNoticeRange(range, soldiers[s]) : range, sightBlockingLayers))
                     {
                         spotter = member;
                         spotted = soldiers[s];

@@ -3184,3 +3184,21 @@ Dans PRÉPARATION DE L'ÉQUIPE, en choisissant une arme ou une armure, une ligne
 - Un hôte refuse le sarcophage goa'uld.
 - Si l'hôte meurt, son symbiote meurt avec lui : −2 points avec la Tok'ra.
 - Un seul hôte par campagne. Son nom de symbiote est écrit sur sa fiche, dans la liste du personnel et dans le bilan de campagne.
+
+## Tenues spéciales et lance-roquettes (étape 163, mis en place le 2026-12-27 ; à valider)
+
+Jusqu'ici, une armure ne faisait que protéger de plus en plus : la plus chère était toujours la bonne. Comme dans XCOM 2, deux tenues
+demandent maintenant un choix. Elles se fabriquent à l'atelier, après la recherche des alliages de trinium.
+
+| Tenue | Armure | Ce qu'elle apporte | Ce qu'elle coûte |
+|---|---|---|---|
+| Tenue d'éclaireur | 1 | +1 case de déplacement ; en approche discrète, les gardes remarquent ce soldat 3 cases plus tard (7 cases au lieu de 10) | peu de protection |
+| Armure d'assaut | 4 (la plus épaisse) | une grenade ou une roquette de plus | −1 case de déplacement |
+
+- Personne ne passe à moins de 4 cases d'un garde sans être vu, même en tenue d'éclaireur. Les cases rouges, qui montrent où l'on serait
+  remarqué, tiennent compte de la tenue du soldat sélectionné.
+- **MEILLEUR ÉQUIPEMENT ne touche jamais à une tenue spéciale** : il n'en donne pas et n'en remplace pas. C'est au joueur de choisir.
+- Le **lance-roquettes** se vend à l'armurerie (18 000 $) et prend la place de l'objet. Une seule roquette : 5 dégâts, zone de 3 × 3 cases,
+  portée de 18 cases, et elle ouvre les murs. Elle file tout droit, alors qu'une grenade vole en cloche. Elle suit sinon toutes les règles
+  des grenades : il faut voir la case visée, et elle blesse aussi les amis.
+- La fiche des grenades écrit maintenant leur portée quand elle sort de l'ordinaire (C4 : 4 cases, roquette : 18).

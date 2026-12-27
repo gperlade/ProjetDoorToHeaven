@@ -52,7 +52,9 @@ namespace DoorToHeaven.Skills
         /// <summary>Doublure isolante (étape 120) : ni zat'nik'tel, ni grenade étourdissante, ni onde de choc ne l'assomment.</summary>
         StunProof = 20,
         /// <summary>Hôte de la Tok'ra (étape 162) : sent un symbiote caché parmi des villageois, comme un Jaffa.</summary>
-        SymbioteSense = 21
+        SymbioteSense = 21,
+        /// <summary>Tenue d'éclaireur (étape 163) : pendant l'approche discrète, les gardes le remarquent de quelques cases moins loin.</summary>
+        Stealth = 22
     }
 
     /// <summary>Un effet permanent : type, valeur et, pour les effets « Skill… », la compétence concernée.</summary>

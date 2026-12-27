@@ -24,6 +24,8 @@ namespace DoorToHeaven.Combat
         [SerializeField] private bool stunsVictims;
         [Tooltip("Détruit les rochers, caisses et murets de la zone.")]
         [SerializeField] private bool destroysCovers = true;
+        [Tooltip("Lance-roquettes (étape 163) : le projectile part tout droit au lieu de monter en cloche. Aucun effet sur les règles.")]
+        [SerializeField] private bool fliesStraight;
 
         [Header("Objet posé (étape 90)")]
         [Tooltip("Ce que l'objet laisse sur le terrain au lieu d'exploser : fumée, leurre holographique, balise de détection. Voile : le soldat devient invisible. Trousse : il soigne. Feu : la grenade explose, puis la zone brûle.")]
@@ -39,6 +41,7 @@ namespace DoorToHeaven.Combat
         public int GrenadesPerUnit => grenadesPerUnit;
         public bool StunsVictims => stunsVictims;
         public bool DestroysCovers => destroysCovers;
+        public bool FliesStraight => fliesStraight;
         public FieldDeviceKind Deploys => deploys;
         public int DeviceTurns => Mathf.Max(1, deviceTurns);
         public int DevicePower => devicePower;
@@ -61,6 +64,9 @@ namespace DoorToHeaven.Combat
         /// <summary>Vrai si son explosion ouvre les murs d'un bâtiment (étape 121).</summary>
         public bool OpensWalls => !IsDevice && destroysCovers && damage >= Grid.DestructibleCover.WallStrength;
 
+        /// <summary>Portée d'une grenade ordinaire : les fiches n'écrivent la portée que si elle est différente (étape 163).</summary>
+        public const float UsualRange = 10f;
+
         /// <summary>« 3 dégâts, zone 3 × 3 », « assomme, zone 3 × 3 ».</summary>
         public override string FormatStats()
         {
@@ -70,7 +76,8 @@ namespace DoorToHeaven.Combat
             }
             int zone = blastRadius * 2 + 1;
             string effect = !stunsVictims ? $"{damage} dégâts" : damage > 0 ? $"{damage} dégâts et assomme" : "assomme";
-            return $"{effect}, zone {zone} × {zone}" + (OpensWalls ? ", ouvre les murs" : string.Empty) + (LeavesFire ? ", puis " + FormatFire() : string.Empty);
+            string range = Mathf.Approximately(throwRange, UsualRange) ? string.Empty : $", portée {Mathf.RoundToInt(throwRange)} cases"; // étape 163
+            return $"{effect}, zone {zone} × {zone}{range}" + (OpensWalls ? ", ouvre les murs" : string.Empty) + (LeavesFire ? ", puis " + FormatFire() : string.Empty);
         }
 
         /// <summary>« feu 2 tours (2 dégâts par tour, armure ignorée) ».</summary>
@@ -86,6 +93,9 @@ namespace DoorToHeaven.Combat
             stunsVictims = stuns;
             destroysCovers = breaksCovers;
         }
+
+        /// <summary>Lance-roquettes (étape 163) : trajectoire tendue.</summary>
+        public void SetFliesStraight(bool straight) => fliesStraight = straight;
 
         /// <summary>Objet posé (étape 90) : réglages appliqués par les outils d'éditeur et les tests.</summary>
         public void ConfigureDevice(string deviceName, FieldDeviceKind kind, int radius, float rangeInCells, int power, int turns)

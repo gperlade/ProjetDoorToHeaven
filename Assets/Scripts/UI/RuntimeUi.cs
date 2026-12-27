@@ -19,6 +19,10 @@ namespace DoorToHeaven.UI
             {
                 Object.DestroyImmediate(key); // sinon il remettrait le texte du bouton copié
             }
+            if (copy.TryGetComponent(out HoverTip tip))
+            {
+                Object.DestroyImmediate(tip); // l'info-bulle parlait du bouton copié (étape 152)
+            }
             Text label = copy.GetComponentInChildren<Text>(true);
             if (label != null)
             {

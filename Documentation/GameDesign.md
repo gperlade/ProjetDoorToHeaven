@@ -3062,3 +3062,13 @@ Dans XCOM, la hauteur se prend aussi dans les maisons : on tient une fenêtre de
 - **La balise de détection** voit toujours à travers les planchers.
 - **Depuis le ciel** (planeur, F-302), un tir touche ce qui est au grand air : le sol dégagé et les toits plats. Un tireur posté sur un toit devient une bonne cible pour l'appui aérien, et un soldat sur un toit n'est plus à l'abri du planeur.
 - **Villageois et habitants** : un toit les protège des tirs venus du ciel. Ceux que tue le planeur ennemi ne nous sont pas reprochés.
+
+## Info-bulles (étape 152, mis en place le 2026-12-27 ; à valider)
+
+La souris s'arrête une demi-seconde sur un bouton : une petite bulle l'explique. En passant au bouton voisin, la bulle suit aussitôt.
+
+- **En mission** : chaque action dit ce qu'elle fait, sa touche et son coût. Si le bouton est grisé, la dernière ligne, en orange, dit pourquoi (« le chargeur est plein », « il est sous le feu, il ne peut pas se déplacer »…).
+- **Vignettes de l'escouade et panneau du soldat** : vie, armure, arme, objet, et ce que veut dire son état (SECOUÉ, VISÉ, SOUS LE FEU…), sans le sélectionner.
+- **À la base** : à quoi sert chaque bouton du bas, la porte, le menu et les vitesses du temps.
+- **Budget** : le prochain bilan comme s'il tombait aujourd'hui (financement, entretien, solde des soldats, total).
+- **Énergie, lits, matériaux, confiance** : une ligne chacun, avec ce que vaut un point de confiance.

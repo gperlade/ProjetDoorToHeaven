@@ -1821,6 +1821,13 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Tir venu du ciel : `GrenadeThrower.Strafe` reçoit la liste des cases exposées (`Predicate<GridPosition>`), calculée par `GliderRules.GetZone` : la case la plus haute de chaque colonne, si `GliderController.IsOutside` l'accepte.
 - `GrenadeExplosion.Reaches(case)` : la seule question à poser pour savoir si une explosion touche quelque chose (villageois, habitants, générateur à saboter).
 
+### Étape 152 : info-bulles
+
+- `UI/HoverTip.cs` : `HoverTip.Attach(élément, () => texte)` suffit pour donner une info-bulle à n'importe quel élément d'interface. Le texte est demandé au moment de l'afficher, puis 4 fois par seconde. `HoverTipBubble` est la bulle, une par Canvas, au-dessus de tout et transparente aux clics.
+- `UI/ActionHints.cs` : les textes de mission et les raisons d'un bouton grisé (logique pure, testée). Ces raisons suivent les conditions des contrôleurs : une nouvelle condition dans un contrôleur demande sa phrase ici.
+- `UI/MissionHints.cs` (créé par TacticalHud) et `UI/BaseHints.cs` (appelé par BaseScreenView) les accrochent aux boutons, par leur nom.
+- `CampaignFunding.CreateForecast` : le calcul du bilan, sorti de `ApplyMonth`, sans rien changer à la partie.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

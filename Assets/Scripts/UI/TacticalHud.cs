@@ -141,6 +141,7 @@ namespace DoorToHeaven.UI
             {
                 SidearmHud.Create(unitPanel, endTurnButton, selection); // étape 82
                 ActionCameraHud.Create(this); // étape 110
+                MissionHints.Create(this, turnManager, selection, unitPanel); // étape 152
                 flow = TurnFlowHud.Create(this, turnManager, selection, endTurnButton); // étape 104
                 SkillHud skillHud = FindAnyObjectByType<SkillHud>();
                 ActionBarFit.Create(skillHud != null ? skillHud.ActionBar : null, unitPanel, (RectTransform)endTurnButton.transform); // étape 91

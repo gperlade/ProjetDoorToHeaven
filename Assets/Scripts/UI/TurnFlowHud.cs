@@ -100,16 +100,17 @@ namespace DoorToHeaven.UI
         }
 
         /// <summary>Un soldat au moins peut-il encore agir ?</summary>
-        public static bool CanAnyoneAct(IReadOnlyList<Unit> soldiers)
+        public static bool CanAnyoneAct(IReadOnlyList<Unit> soldiers) => CountActive(soldiers) > 0;
+
+        /// <summary>Soldats qui peuvent encore agir.</summary>
+        public static int CountActive(IReadOnlyList<Unit> soldiers)
         {
+            int count = 0;
             for (int i = 0; i < soldiers.Count; i++)
             {
-                if (CanAct(soldiers[i], out _))
-                {
-                    return true;
-                }
+                count += CanAct(soldiers[i], out _) ? 1 : 0;
             }
-            return false;
+            return count;
         }
 
         private static bool CanAct(Unit soldier, out UnitActionPoints points)

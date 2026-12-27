@@ -228,6 +228,25 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
+        public void Forecast_AnnouncesTheNextReport_AndChangesNothing()
+        {
+            FundingRules rules = Rules();
+            CampaignState state = NewState(1000000, rules);
+            state.periodVictories = 2;
+            FundingReport forecast = CampaignFunding.CreateForecast(state, rules);
+            Assert.AreEqual(1000000, state.budget);
+            Assert.AreEqual(2, state.periodVictories);
+            Assert.IsEmpty(state.pendingReports);
+            StringAssert.Contains("Prochain bilan : 1 février 2027", CampaignFunding.FormatForecast(state, rules));
+
+            AdvanceDays(state, 31, rules);
+            FundingReport report = state.pendingReports[0];
+            Assert.AreEqual(report.Balance, forecast.Balance);
+            Assert.AreEqual(report.funding, forecast.funding);
+            Assert.AreEqual(report.pay, forecast.pay);
+        }
+
+        [Test]
         public void Texts_ReportAndCampaignLost()
         {
             FundingRules rules = Rules();

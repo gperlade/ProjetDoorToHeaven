@@ -164,8 +164,45 @@ namespace DoorToHeaven.Campaign
             return count;
         }
 
+        /// <summary>Prochain bilan si rien ne changeait d'ici là (info-bulle du budget, étape 152). Ne change rien à la partie.</summary>
+        public static FundingReport CreateForecast(CampaignState state, FundingRules rules)
+        {
+            return CreateReport(state, rules, GetMonthIndex(state.CurrentDate));
+        }
+
+        /// <summary>« Financement +400 000 $ », « Entretien des salles −60 000 $ », « Solde de 8 soldats −40 000 $ », puis le total.</summary>
+        public static string FormatForecast(CampaignState state, FundingRules rules)
+        {
+            FundingReport report = CreateForecast(state, rules);
+            string total = (report.Balance < 0 ? "−" : "+") + CampaignRules.FormatBudget(Math.Abs(report.Balance));
+            return $"Prochain bilan : {CampaignRules.FormatDate(GetNextFundingDate(state))}\nFinancement : +{CampaignRules.FormatBudget(report.funding)} (confiance {state.confidence} %)\n"
+                + $"Entretien des salles : −{CampaignRules.FormatBudget(report.UpkeepTotal)}\nSolde de {report.soldiers} soldat{(report.soldiers > 1 ? "s" : string.Empty)} : −{CampaignRules.FormatBudget(report.pay)}\n"
+                + $"<b>Au total : <color={(report.Balance < 0 ? "#FF7F6E" : "#8CFF8C")}>{total}</color></b>";
+        }
+
         /// <summary>Bilan d'un mois : financement, entretien, solde, puis budget négatif et fin de campagne.</summary>
         private static FundingReport ApplyMonth(CampaignState state, FundingRules rules, int monthIndex)
+        {
+            FundingReport report = CreateReport(state, rules, monthIndex);
+            CampaignTreaties.ApplyMonth(state, report, rules.Treaties); // étape 150
+            state.budget += report.Balance;
+            report.budgetAfter = state.budget;
+            state.negativeReports = state.budget < 0 ? state.negativeReports + 1 : 0;
+            report.negativeReports = state.negativeReports;
+            if (state.negativeReports >= Math.Max(1, rules.NegativeReportsForDefeat))
+            {
+                state.campaignLost = true;
+                report.campaignLost = true;
+            }
+
+            state.periodVictories = 0;
+            state.periodDefeats = 0;
+            state.periodDeaths = 0;
+            return report;
+        }
+
+        /// <summary>Ce que le mois rapporte et coûte, sans rien changer à la partie.</summary>
+        private static FundingReport CreateReport(CampaignState state, FundingRules rules, int monthIndex)
         {
             var report = new FundingReport
             {
@@ -191,21 +228,6 @@ namespace DoorToHeaven.Campaign
             report.funding = report.funding * (100 + report.directiveBonus) / 100;
             report.pay = report.soldiers * rules.SoldierPay;
             AddUpkeep(report, state.facility != null ? state.facility.rooms : null, rules.RoomData);
-
-            CampaignTreaties.ApplyMonth(state, report, rules.Treaties); // étape 150
-            state.budget += report.Balance;
-            report.budgetAfter = state.budget;
-            state.negativeReports = state.budget < 0 ? state.negativeReports + 1 : 0;
-            report.negativeReports = state.negativeReports;
-            if (state.negativeReports >= Math.Max(1, rules.NegativeReportsForDefeat))
-            {
-                state.campaignLost = true;
-                report.campaignLost = true;
-            }
-
-            state.periodVictories = 0;
-            state.periodDefeats = 0;
-            state.periodDeaths = 0;
             return report;
         }
 

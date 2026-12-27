@@ -13,7 +13,9 @@ namespace DoorToHeaven.Campaign
         Workshop,
         Expedition,
         Directive,
-        Staff
+        Staff,
+        /// <summary>L'al'kesh au-dessus de la Terre (étape 174) : la fenêtre INTERCEPTION.</summary>
+        Interception
     }
 
     /// <summary>Une ligne de la liste « À FAIRE ».</summary>
@@ -55,6 +57,7 @@ namespace DoorToHeaven.Campaign
             {
                 return; // base attaquée : il n'y a qu'une chose à faire, et l'écran le dit déjà
             }
+            AddScout(state, settings, result);
             AddDeadlines(state, result);
             if (CampaignDirectives.IsPending(state))
             {
@@ -66,6 +69,37 @@ namespace DoorToHeaven.Campaign
             if (free > 0 && CampaignStaff.SuggestRoom(state, settings.TechnologyRules) != null)
             {
                 result.Add(new AgendaItem(AgendaTarget.Staff, free == 1 ? "1 spécialiste sans poste" : $"{free} spécialistes sans poste"));
+            }
+        }
+
+        /// <summary>
+        /// Al'kesh au-dessus de la Terre (étape 174) : l'intercepter si un F-302 est prêt, sinon en construire un s'il peut être fini à temps.
+        /// </summary>
+        private static void AddScout(CampaignState state, CampaignSettings settings, List<AgendaItem> result)
+        {
+            AirspaceRules rules = settings.StoryRules?.Airspace;
+            int hours = rules != null ? CampaignAirspace.GetScoutHours(state, rules) : 0;
+            if (hours <= 0)
+            {
+                return;
+            }
+            if (CampaignAirspace.CanIntercept(state))
+            {
+                result.Add(new AgendaItem(AgendaTarget.Interception, $"Al'kesh à intercepter : encore {CampaignMedical.FormatDuration(hours)}", true));
+                return;
+            }
+            TechnologyRules technology = settings.TechnologyRules;
+            if (technology == null || CampaignAirspace.CountOwnedOrOrdered(state, technology) > 0)
+            {
+                return; // en réparation ou déjà commandé : il n'y a qu'à attendre
+            }
+            foreach (WorkshopRecipe recipe in technology.Recipes)
+            {
+                if (recipe.IsFighter && recipe.Days * BaseConstruction.HoursPerDay <= hours && CampaignWorkshop.Check(state, recipe, technology) == ProductionCheck.Ok)
+                {
+                    result.Add(new AgendaItem(AgendaTarget.Workshop, $"Al'kesh : construire un F-302 ({recipe.Days} j)", true));
+                    return;
+                }
             }
         }
 

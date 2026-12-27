@@ -281,10 +281,10 @@ namespace DoorToHeaven.UI
                 + "ne perd rien."),
             Base("base.agenda", "LA LISTE À FAIRE",
                 "À droite, la base rappelle ce qui attend votre décision : promotion, laboratoire à l'arrêt, recrue à engager…\n\n"
-                + "Un clic ouvre la bonne fenêtre. En rouge : une adresse qui disparaît dans moins de trois jours."),
+                + "Un clic ouvre la bonne fenêtre. En rouge : ce qui presse, comme une adresse qui va disparaître ou un al'kesh à intercepter."),
             Base("base.hangar", "LES F-302",
-                "Vos F-302 attendent au hangar. Quand un al'kesh approche de la Terre, INTERCEPTER les envoie tous ensemble : à chaque passe, choisissez de "
-                + "tirer de loin, d'attaquer ou de passer au plus près.\n\nUn appareil touché reste quelques jours en réparation. En mission, un F-302 prêt peut aussi venir en appui, puis part en révision."),
+                "Vos F-302 attendent au hangar. Tant qu'un al'kesh est au-dessus de la Terre, la liste À FAIRE permet de l'INTERCEPTER : à chaque passe, choisissez de "
+                + "tirer de loin, d'attaquer ou de passer au plus près.\n\nUn appareil touché reste quelques jours en réparation. Un F-302 prêt peut aussi appuyer une mission. Il ne va pas jusqu'aux ha'tak : on les aborde par la porte."),
             Base("base.prometheus", "LE PROMÉTHÉE",
                 "L'atelier peut construire le premier vaisseau terrien, en trois étapes : la coque, les moteurs, l'armement. C'est long et cher, mais chaque étape "
                 + "sert déjà.\n\nPour les moteurs, il faudra copier ceux d'un ha'tak : abordez-en un en orbite. Une fois armé, le Prométhée peut repousser la flotte d'invasion."),

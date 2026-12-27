@@ -159,7 +159,7 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual(1, state.storyNews.Count);
             string designation = state.ship.address.designation;
             StringAssert.Contains(designation, StoryText.FormatNewsBody(state.storyNews[0], state, story));
-            Assert.AreEqual("HA'TAK EN ORBITE", StoryText.FormatNewsTitle(state.storyNews[0], story));
+            Assert.AreEqual("HA'TAK À ABORDER", StoryText.FormatNewsTitle(state.storyNews[0], story));
             Assert.IsTrue(CampaignShips.IsShip(state, designation));
             var destinations = new List<IGateDestination>();
             CampaignShips.AddDestinations(state, destinations);

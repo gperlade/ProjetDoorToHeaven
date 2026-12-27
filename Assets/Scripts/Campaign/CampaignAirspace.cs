@@ -23,8 +23,12 @@ namespace DoorToHeaven.Campaign
         public int nextNumber = 1;
         /// <summary>Heures avant le prochain éclaireur (0 : pas encore tiré).</summary>
         public int hoursToNext;
-        /// <summary>Un al'kesh est au-dessus de la Terre : le joueur doit décider.</summary>
+        /// <summary>Un al'kesh est au-dessus de la Terre : il peut être intercepté.</summary>
         public bool scoutPending;
+        /// <summary>Heures avant qu'il reparte avec ses images (étape 174).</summary>
+        public int scoutHours;
+        /// <summary>Le tout premier, arrivé au-dessus d'une base sans F-302 : son départ ne coûte rien.</summary>
+        public bool scoutExcused;
         /// <summary>Hasard de ce combat, tiré à l'arrivée : recharger la partie ne change pas la chance.</summary>
         public int fightSeed;
         public int scoutsSeen;
@@ -45,6 +49,8 @@ namespace DoorToHeaven.Campaign
         public int FirstMaxDays = 54;
         public int MinDays = 26;
         public int MaxDays = 40;
+        /// <summary>Jours qu'il passe au-dessus de la Terre (étape 174) : assez pour construire un F-302 après son arrivée.</summary>
+        public int StayDays = 10;
 
         public int MaxFighters = 3;
         public int RepairDaysPerPoint = 2;
@@ -92,16 +98,18 @@ namespace DoorToHeaven.Campaign
 
     /// <summary>
     /// Espace aérien (étape 138), logique pure et testable, sur le modèle des ovnis de XCOM : de temps en temps, un al'kesh vient photographier
-    /// nos défenses. Avec des F-302 prêts, le joueur peut l'intercepter (AirFight) ; abattu, il s'écrase sur un monde que nous pouvons fouiller.
-    /// S'il repart, le commandement perd un peu confiance.
+    /// nos défenses pendant quelques jours. Avec des F-302 prêts, le joueur l'intercepte quand il veut (AirFight), même construits après son
+    /// arrivée (étape 174) ; abattu, il s'écrase sur un monde que nous pouvons fouiller. S'il repart, le commandement perd un peu confiance.
     /// </summary>
     public static class CampaignAirspace
     {
         public const string FighterId = "F302";
         public const string FighterName = "Chasseur F-302";
         public const string InterceptLabel = "INTERCEPTER";
-        public const string LetPassLabel = "LAISSER PASSER";
+        public const string LaterLabel = "PLUS TARD";
         private const string WreckText = " Un al'kesh abattu au-dessus de la Terre y a fini sa course.";
+        /// <summary>« Chapitre » de la nouvelle quand il est là depuis un moment et qu'un F-302 vient d'être prêt ; à l'arrivée, c'est son numéro.</summary>
+        private const int StillThere = 0;
 
         private static readonly Random SharedRandom = new Random();
 
@@ -140,8 +148,24 @@ namespace DoorToHeaven.Campaign
         public static void AddFighter(CampaignState state)
         {
             AirspaceState airspace = Ensure(state);
+            int readyBefore = CountReady(state);
             airspace.fighters.Add(new FighterRecord { number = Math.Max(1, airspace.nextNumber) });
             airspace.nextNumber = Math.Max(1, airspace.nextNumber) + 1;
+            AnnounceReady(state, readyBefore);
+        }
+
+        /// <summary>Un premier F-302 devient prêt alors que l'al'kesh est encore là (étape 174) : la question est posée de nouveau.</summary>
+        private static void AnnounceReady(CampaignState state, int readyBefore)
+        {
+            if (readyBefore > 0 || !CanIntercept(state))
+            {
+                return;
+            }
+            state.storyNews ??= new List<StoryNews>();
+            if (!state.storyNews.Exists(news => news.type == StoryNewsType.ScoutSighted))
+            {
+                state.storyNews.Add(new StoryNews { type = StoryNewsType.ScoutSighted, chapter = StillThere });
+            }
         }
 
         // ------------------------------------------------------------------
@@ -157,6 +181,7 @@ namespace DoorToHeaven.Campaign
             }
             random ??= SharedRandom;
             AirspaceState airspace = Ensure(state);
+            int readyBefore = CountReady(state);
             foreach (FighterRecord fighter in airspace.fighters)
             {
                 fighter.repairHours = Math.Max(0, fighter.repairHours - hours);
@@ -164,7 +189,12 @@ namespace DoorToHeaven.Campaign
             airspace.wreckHours = Math.Max(0, airspace.wreckHours - hours);
             if (airspace.scoutPending)
             {
-                LetPass(state, rules, random); // la nouvelle a été fermée sans décision : il est reparti
+                airspace.scoutHours = GetScoutHours(state, rules) - hours;
+                if (airspace.scoutHours <= 0)
+                {
+                    Depart(state, rules);
+                }
+                AnnounceReady(state, readyBefore);
             }
             if (airspace.hoursToNext <= 0)
             {
@@ -186,6 +216,8 @@ namespace DoorToHeaven.Campaign
             AirspaceState airspace = Ensure(state);
             airspace.scoutPending = true;
             airspace.scoutsSeen++;
+            airspace.scoutHours = Math.Max(1, rules.StayDays) * BaseConstruction.HoursPerDay;
+            airspace.scoutExcused = airspace.scoutsSeen <= 1 && airspace.fighters.Count == 0;
             airspace.fightSeed = random.Next(1, int.MaxValue);
             airspace.hoursToNext = DrawHours(rules.MinDays, rules.MaxDays, random);
             state.storyNews ??= new List<StoryNews>();
@@ -202,15 +234,40 @@ namespace DoorToHeaven.Campaign
                 && Ensure(state).scoutPending;
         }
 
+        /// <summary>Vrai si un al'kesh est au-dessus de la Terre et qu'un F-302 peut décoller, nouvelle lue ou non.</summary>
+        public static bool CanIntercept(CampaignState state) => state != null && Ensure(state).scoutPending && CountReady(state) > 0;
+
+        /// <summary>Heures avant son départ (0 : il n'y a personne). Une partie sauvegardée avant l'étape 174 lui donne le temps normal.</summary>
+        public static int GetScoutHours(CampaignState state, AirspaceRules rules)
+        {
+            return state == null || !Ensure(state).scoutPending ? 0
+                : state.airspace.scoutHours > 0 ? state.airspace.scoutHours : Math.Max(1, rules.StayDays) * BaseConstruction.HoursPerDay;
+        }
+
+        /// <summary>PLUS TARD : la nouvelle est lue, il reste là. L'interception se lance ensuite depuis la liste « À FAIRE ».</summary>
+        public static bool Postpone(CampaignState state)
+        {
+            return IsScoutNews(state) && state.storyNews.RemoveAll(news => news.type == StoryNewsType.ScoutSighted) > 0;
+        }
+
         /// <summary>
         /// Confiance perdue si celui-ci repart. Le tout premier ne coûte rien à une base sans F-302 : personne ne pouvait le prévoir.
         /// </summary>
         public static int GetPassedCost(CampaignState state, AirspaceRules rules)
         {
-            return Ensure(state).scoutsSeen <= 1 && CountFighters(state) == 0 ? 0 : Math.Max(0, rules.PassedConfidence);
+            return Ensure(state).scoutExcused ? 0 : Math.Max(0, rules.PassedConfidence);
         }
 
-        /// <summary>Il repart avec ses images.</summary>
+        /// <summary>Son temps est écoulé : il repart, et une nouvelle le dit (la confiance ne baisse jamais sans explication).</summary>
+        private static void Depart(CampaignState state, AirspaceRules rules)
+        {
+            int before = state.confidence;
+            LetPass(state, rules);
+            state.storyNews ??= new List<StoryNews>();
+            state.storyNews.Add(new StoryNews { type = StoryNewsType.ScoutLeft, chapter = before - state.confidence });
+        }
+
+        /// <summary>Il repart tout de suite avec ses images.</summary>
         public static bool LetPass(CampaignState state, AirspaceRules rules, Random random = null)
         {
             if (state == null || rules == null || !Ensure(state).scoutPending)
@@ -225,6 +282,7 @@ namespace DoorToHeaven.Campaign
         private static void CloseScout(CampaignState state)
         {
             state.airspace.scoutPending = false;
+            state.airspace.scoutHours = 0;
             state.storyNews?.RemoveAll(news => news.type == StoryNewsType.ScoutSighted);
         }
 
@@ -425,27 +483,36 @@ namespace DoorToHeaven.Campaign
         // Textes
         // ------------------------------------------------------------------
 
-        public static bool IsNews(StoryNews news) => news.type == StoryNewsType.ScoutSighted;
+        public static bool IsNews(StoryNews news) => news.type == StoryNewsType.ScoutSighted || news.type == StoryNewsType.ScoutLeft;
 
-        public static string FormatNewsTitle() => "AL'KESH AU-DESSUS DE LA TERRE";
+        public static string FormatNewsTitle(StoryNews news) => news.type == StoryNewsType.ScoutLeft ? "L'AL'KESH EST REPARTI"
+            : news.chapter == StillThere ? "F-302 PRÊT : L'AL'KESH EST ENCORE LÀ" : "AL'KESH AU-DESSUS DE LA TERRE";
 
-        public static string FormatNewsBody(CampaignState state, StoryRules story)
+        public static string FormatNewsBody(StoryNews news, CampaignState state, StoryRules story)
         {
+            if (news.type == StoryNewsType.ScoutLeft)
+            {
+                return "L'al'kesh a sauté en hyperespace. La flotte de Montu connaît maintenant une partie de nos défenses.\n\n"
+                    + (news.chapter > 0 ? $"<b>Confiance −{news.chapter}.</b> " : "Cette fois, personne d'autre que nous ne l'a vu. ")
+                    + "Il en viendra d'autres : gardez des F-302 prêts au hangar.";
+            }
             AirspaceRules rules = story?.Airspace ?? new AirspaceRules();
             int owned = CountFighters(state), ready = CountReady(state), cost = GetPassedCost(state, rules);
-            string text = "Un al'kesh, un bombardier goa'uld, vient de sortir de l'hyperespace. Il ne tire pas : il photographie nos défenses pour la "
-                + "flotte de Montu, puis il repartira.\n\n";
+            string text = (news.chapter == StillThere ? "L'al'kesh photographie toujours nos défenses, et le hangar annonce un F-302 en état de voler."
+                : "Un al'kesh, un bombardier goa'uld, vient de sortir de l'hyperespace. Il ne tire pas : il photographie nos défenses pour la flotte de Montu.")
+                + "\n\n<b>Il repartira dans " + CampaignMedical.FormatDuration(GetScoutHours(state, rules)) + ".</b> ";
             if (ready > 0)
             {
                 return text + $"<b>{FormatCount(ready)} prêt{Plural(ready)} à décoller.</b> S'il tient {rules.Rounds} passes, il s'échappe ; abattu, il laisse une "
                     + $"épave à fouiller.\n\n{InterceptLabel} : tous nos F-302 prêts l'attaquent, vous choisissez leurs manœuvres.\n"
-                    + $"{LetPassLabel} : confiance −{cost}.";
+                    + $"{LaterLabel} : l'interception reste possible jusqu'à son départ, dans la liste À FAIRE.\n"
+                    + (cost > 0 ? $"S'il repart avec ses images : confiance −{cost}." : "S'il repart avec ses images, nous n'aurons rien perdu cette fois.");
             }
-            text += owned > 0 ? "Aucun F-302 n'est prêt : ils sont tous en réparation.\n\n"
-                : "Rien, sur Terre, ne peut le rejoindre à cette altitude.\n\n";
-            text += cost > 0 ? $"Il repart avec ses images : <b>confiance −{cost}</b>."
-                : "Cette fois, personne d'autre que nous ne l'a vu. Il en viendra d'autres, et le commandement comptera sur nous.";
-            return owned > 0 ? text : text + "\n\nPour l'intercepter : rechercher le « Chasseur F-302 » au laboratoire, puis en construire à l'atelier.";
+            text += owned > 0 ? "Aucun F-302 n'est prêt : ils sont tous en réparation. Le premier réparé pourra encore l'attaquer (liste À FAIRE).\n\n"
+                : "Rien, sur Terre, ne peut encore le rejoindre. Un « Chasseur F-302 » construit à l'atelier avant son départ pourra l'attaquer (liste À FAIRE) ; "
+                    + "il faut d'abord l'avoir étudié au laboratoire.\n\n";
+            return text + (cost > 0 ? $"S'il repart avec ses images : <b>confiance −{cost}</b>."
+                : "S'il repart, nous n'aurons rien perdu cette fois. Il en viendra d'autres, et le commandement comptera sur nous.");
         }
 
         private static string FormatCount(int count) => count == 1 ? "1 F-302" : $"{count} F-302";
@@ -453,7 +520,7 @@ namespace DoorToHeaven.Campaign
 
         public static string FormatTimeLeft(CampaignState state) => HasWreck(state) ? CampaignMedical.FormatDuration(state.airspace.wreckHours) : string.Empty;
 
-        /// <summary>Lignes de la liste des chantiers : l'épave à fouiller, et les F-302 en réparation.</summary>
+        /// <summary>Lignes de la liste des chantiers : l'al'kesh au-dessus de la Terre, l'épave à fouiller, et les F-302 en réparation.</summary>
         public static string FormatProgressLines(CampaignState state)
         {
             if (state?.airspace == null)
@@ -461,9 +528,13 @@ namespace DoorToHeaven.Campaign
                 return string.Empty;
             }
             var text = new StringBuilder();
+            if (state.airspace.scoutPending)
+            {
+                text.Append("Al'kesh au-dessus de la Terre : repart dans ").Append(CampaignMedical.FormatDuration(Math.Max(1, state.airspace.scoutHours)));
+            }
             if (HasWreck(state))
             {
-                text.Append("Épave d'al'kesh : ").Append(state.airspace.wreck.designation).Append(" — ").Append(FormatTimeLeft(state));
+                text.Append(text.Length > 0 ? "\n" : string.Empty).Append("Épave d'al'kesh : ").Append(state.airspace.wreck.designation).Append(" — ").Append(FormatTimeLeft(state));
             }
             foreach (FighterRecord fighter in Ensure(state).fighters)
             {

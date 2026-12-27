@@ -107,7 +107,7 @@ namespace DoorToHeaven.UI
             }
             if (destinationTemplate != null && destinationTemplate.PrimaryButton != null && destinationTemplate.Label != null)
             {
-                // Étape 158 : « OPÉRATION ENNEMIE » ou « HA'TAK EN ORBITE » tient sur une ligne ; le bouton cède un peu de place.
+                // Étape 158 : « OPÉRATION ENNEMIE » ou « HA'TAK À ABORDER » tient sur une ligne ; le bouton cède un peu de place.
                 var button = (RectTransform)destinationTemplate.PrimaryButton.transform;
                 float freed = button.sizeDelta.x - ChooseButtonWidth;
                 button.sizeDelta = new Vector2(ChooseButtonWidth, button.sizeDelta.y);

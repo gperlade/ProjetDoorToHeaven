@@ -2828,8 +2828,8 @@ Réglage : `Sniper Chance` (CampaignSettings, 0 : jamais). Apparence provisoire 
 
 Équivalent des ovnis de XCOM, avec les F-302 de l'univers Stargate.
 
-- **L'événement** : entre le 44e et le 54e jour, puis tous les 26 à 40 jours, un al'kesh vient photographier nos défenses. Le temps s'arrête.
-- **INTERCEPTER** (au moins un F-302 prêt) : tous les F-302 prêts l'attaquent. **LAISSER PASSER** : confiance −4. Le tout premier ne coûte rien à une base sans F-302.
+- **L'événement** : entre le 44e et le 54e jour, puis tous les 26 à 40 jours, un al'kesh vient photographier nos défenses pendant 10 jours. Le temps s'arrête à son arrivée.
+- **INTERCEPTER** (au moins un F-302 prêt) : tous les F-302 prêts l'attaquent. **PLUS TARD** (étape 174) : l'interception reste possible jusqu'à son départ, depuis la liste À FAIRE. S'il repart avec ses images : confiance −4. Le tout premier ne coûte rien à une base sans F-302.
 - **Le combat** : 5 passes au plus, puis l'al'kesh saute en hyperespace. À chaque passe, une manœuvre pour toute l'escadrille :
 
 | Manœuvre | Chacun de nos tirs | Tir de l'al'kesh |
@@ -3371,3 +3371,23 @@ et prévient avant l'erreur.
 - **Rien pendant l'approche discrète**, sauf si le trajet ferait repérer l'équipe. Ennemis assommés, canons piratés et soldats voilés ne comptent pas.
 - **Un conseil l'explique** la première fois qu'un soldat choisi se trouve à découvert (à partir du tour 2).
 - Au passage, à la base : la ligne de l'expédition en cours est plus courte (elle débordait de quelques pixels).
+
+## L'al'kesh reste à portée (étape 174, mis en place le 2026-12-27 ; à valider)
+
+Deux problèmes signalés par le Game Director.
+
+- **Éveiller un pouvoir des Anciens** : dans la fiche d'un soldat, RÉENTRAÎNER (étape 148) et APPRENDRE (étape 114) restaient affichés par-dessus
+  ÉVEILLER. Ils sont maintenant cachés tant que la fiche montre les pouvoirs, et reviennent avec l'arbre de la classe.
+- **Envoyer des F-302 construits après l'arrivée de l'al'kesh** : il repartait dès que la nouvelle était fermée, donc c'était impossible.
+  - Il reste maintenant **10 jours** au-dessus de la Terre. Un F-302 demande 7 jours d'atelier, une fois la recherche faite.
+  - **PLUS TARD** remplace LAISSER PASSER : la nouvelle se ferme, l'al'kesh reste, rien n'est perdu.
+  - **Quand un premier F-302 est prêt** (sorti de l'atelier ou réparé), le temps s'arrête et la question INTERCEPTER est posée de nouveau.
+  - **Liste À FAIRE** : « Al'kesh à intercepter : encore 6 j », en rouge, ouvre le combat. Sans F-302, la ligne propose d'en construire un s'il peut
+    être fini à temps.
+  - **À la fin des 10 jours**, une nouvelle dit qu'il est reparti et ce que cela coûte (confiance −4 ; rien pour le tout premier s'il est arrivé
+    au-dessus d'une base sans F-302).
+- **Al'kesh et ha'tak ne sont pas la même menace.** L'al'kesh vient au-dessus de la Terre : ce sont les F-302 qui l'arrêtent. Le ha'tak est en orbite
+  d'un autre monde : c'est une équipe qui l'aborde, par COMPOSER LA PORTE. La recherche « Chasseur F-302 » laissait croire le contraire ; son texte
+  et la nouvelle du ha'tak (« HA'TAK À ABORDER ») sont corrigés.
+
+Réglage : `Scout Stay Days` (10) dans CampaignSettings, partie « Espace aérien ».

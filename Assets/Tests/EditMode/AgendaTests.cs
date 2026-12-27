@@ -98,6 +98,32 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
+        public void AnAlkeshAbove_AsksForAFighter_ThenForTheInterception()
+        {
+            CampaignAirspace.Sight(state, settings.StoryRules.Airspace, new System.Random(1));
+            Assert.IsFalse(Has(AgendaTarget.Interception), "aucun F-302, et rien pour en construire");
+            Assert.IsFalse(items.Any(item => item.Text.Contains("F-302")));
+
+            WorkshopRecipe fighter = settings.TechnologyRules.Recipes.First(recipe => recipe.IsFighter);
+            AddRoom(RoomType.Workshop);
+            state.research.AddRange(settings.TechnologyRules.Projects.Select(project => new ResearchProgress { id = project.Id, completed = true }));
+            state.naquadah = state.trinium = 500;
+            Assert.AreEqual(ProductionCheck.Ok, CampaignWorkshop.Check(state, fighter, settings.TechnologyRules));
+            Assert.IsTrue(Has(AgendaTarget.Workshop));
+            StringAssert.Contains("construire un F-302", items[0].Text);
+            Assert.IsTrue(items[0].IsUrgent);
+            state.airspace.scoutHours = fighter.Days * Day - 1;
+            CampaignAgenda.Collect(state, settings, items);
+            Assert.IsFalse(items.Any(item => item.Text.Contains("construire un F-302")), "il ne serait pas fini à temps");
+
+            CampaignAirspace.AddFighter(state);
+            Assert.IsTrue(Has(AgendaTarget.Interception));
+            Assert.AreEqual(AgendaTarget.Interception, items[0].Target);
+            state.airspace.fighters[0].repairHours = 5;
+            Assert.IsFalse(Has(AgendaTarget.Interception), "en réparation");
+        }
+
+        [Test]
         public void ABaseUnderAttack_OrAFinishedCampaign_HasAnEmptyList()
         {
             AddRoom(RoomType.Laboratory);

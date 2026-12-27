@@ -110,6 +110,16 @@ namespace DoorToHeaven.Tests
             {
                 state.soldiers[0].diary.events.Add(new SoldierEvent { type = SoldierEventType.Paired, day = i * 9, detail = "Emiliano « Boomerang » Hernández" });
             }
+            // Gène des Anciens (étape 132) : la même fiche montre les pouvoirs ; le soldat a aussi de quoi être réentraîné.
+            SoldierRecord carrier = state.soldiers[1];
+            Assert.AreEqual(AncientGeneStatus.Carrier, carrier.gene);
+            while (CampaignProgression.TryChooseSkill(carrier, true, settings.ProgressionRules))
+            {
+            }
+            sheet.Open(carrier.id);
+            yield return Check("FICHE RÉENTRAÎNEMENT");
+            sheet.AncientToggle.onClick.Invoke();
+            yield return Check("FICHE ANCIENS");
             sheet.Open(state.soldiers[0].id);
             sheet.StoryButton.onClick.Invoke();
             Assert.IsTrue(personnel.StoryWindow.IsOpen, "parcours");

@@ -228,6 +228,10 @@ namespace DoorToHeaven.UI
                     directive.Changed += projects.Refresh; // la directive y est écrite
                 }
             }
+            if (news != null && TryGetComponent(out ProjectsHud list))
+            {
+                news.Changed += list.Refresh; // étape 174 : al'kesh intercepté, délai choisi, etc. sans attendre l'heure suivante
+            }
             agenda = AgendaHud.Create(settings, expedition != null ? expedition.OpenButton : null, OpenAgendaItem); // étape 95
             Testing.TestToolsHud.Create(settings, clock, expedition != null ? expedition.OpenButton : null, () => gate?.Open(null)); // OUTIL DE TEST (étape 117)
             RuntimeUi.MakeWindowsOpaque(); // étape 116
@@ -263,6 +267,9 @@ namespace DoorToHeaven.UI
                     break;
                 case AgendaTarget.Staff:
                     ShowSuggestedRoom();
+                    break;
+                case AgendaTarget.Interception:
+                    news?.TryIntercept();
                     break;
             }
         }

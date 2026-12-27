@@ -137,10 +137,72 @@ namespace DoorToHeaven.Tests
 
             CampaignAirspace.Sight(state, rules, new Random(5));
             StringAssert.Contains("confiance −4", StoryText.FormatNewsBody(state.storyNews[0], state, story));
-            state.storyNews.Clear(); // nouvelle fermée sans décision
+            Assert.IsTrue(CampaignAirspace.Postpone(state), "nouvelle lue");
+            Assert.IsFalse(BaseClock.IsBlocked(state));
+            CampaignAirspace.Progress(state, rules.StayDays * Day - 1, story, new Random(5));
+            Assert.AreEqual(50, state.confidence, "encore là");
+            StringAssert.Contains("repart dans 1 h", CampaignAirspace.FormatProgressLines(state));
             CampaignAirspace.Progress(state, 1, story, new Random(5));
             Assert.AreEqual(46, state.confidence);
             Assert.IsFalse(state.airspace.scoutPending);
+            Assert.AreEqual(StoryNewsType.ScoutLeft, state.storyNews.Single().type);
+            StringAssert.Contains("Confiance −4", StoryText.FormatNewsBody(state.storyNews[0], state, story));
+        }
+
+        [Test]
+        public void AFighterBuiltAfterItsArrival_AsksTheQuestionAgain_AndCanTakeOff()
+        {
+            CampaignState state = NewState();
+            var rules = new AirspaceRules();
+            StoryRules story = CreateStory(rules);
+            CampaignAirspace.Sight(state, rules, new Random(5));
+            Assert.IsFalse(CampaignAirspace.IsDecision(state) || CampaignAirspace.CanIntercept(state));
+            CampaignAirspace.Postpone(state);
+            CampaignAirspace.Progress(state, 7 * Day, story, new Random(5));
+            Assert.IsEmpty(state.storyNews);
+
+            CampaignAirspace.AddFighter(state); // l'atelier vient de le finir
+            Assert.IsTrue(CampaignAirspace.IsDecision(state), "la fenêtre se rouvre avec INTERCEPTER");
+            StringAssert.Contains("ENCORE LÀ", StoryText.FormatNewsTitle(state.storyNews[0], story));
+            StringAssert.Contains("3 j", StoryText.FormatNewsBody(state.storyNews[0], state, story));
+            CampaignAirspace.AddFighter(state);
+            Assert.AreEqual(1, state.storyNews.Count, "une seule question");
+            Assert.IsTrue(CampaignAirspace.Postpone(state));
+            Assert.IsTrue(CampaignAirspace.CanIntercept(state), "toujours possible depuis la liste À FAIRE");
+            Assert.AreEqual(2, CampaignAirspace.CreateFight(state, rules).Fighters.Count);
+
+            // Le premier, venu au-dessus d'une base sans F-302, repart sans rien nous coûter, même si un F-302 a été construit depuis.
+            CampaignAirspace.Progress(state, 3 * Day, story, new Random(5));
+            Assert.AreEqual(50, state.confidence);
+            Assert.IsFalse(CampaignAirspace.CanIntercept(state));
+        }
+
+        [Test]
+        public void AFighterRepairedInTime_AsksTheQuestionAgain()
+        {
+            CampaignState state = NewState(fighters: 1);
+            var rules = new AirspaceRules();
+            state.airspace.fighters[0].repairHours = 2 * Day;
+            CampaignAirspace.Sight(state, rules, new Random(5));
+            StringAssert.Contains("en réparation", StoryText.FormatNewsBody(state.storyNews[0], state, CreateStory(rules)));
+            CampaignAirspace.Postpone(state);
+            CampaignAirspace.Progress(state, 2 * Day - 1, CreateStory(rules), new Random(5));
+            Assert.IsEmpty(state.storyNews);
+            CampaignAirspace.Progress(state, 1, CreateStory(rules), new Random(5));
+            Assert.IsTrue(CampaignAirspace.IsDecision(state));
+        }
+
+        [Test]
+        public void AnOldSave_WithAScoutAbove_GivesItTheNormalStay()
+        {
+            CampaignState state = NewState(fighters: 1);
+            var rules = new AirspaceRules();
+            state.airspace.scoutPending = true; // sauvegardé avant l'étape 174 : pas de durée
+            state.airspace.scoutsSeen = 2;
+            Assert.AreEqual(rules.StayDays * Day, CampaignAirspace.GetScoutHours(state, rules));
+            CampaignAirspace.Progress(state, Day, CreateStory(rules), new Random(5));
+            Assert.AreEqual((rules.StayDays - 1) * Day, state.airspace.scoutHours);
+            Assert.IsTrue(CampaignAirspace.CanIntercept(state));
         }
 
         [Test]

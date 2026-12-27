@@ -10,7 +10,7 @@ namespace DoorToHeaven.UI
     /// Fenêtre du bilan mensuel (validé le 2026-12-22) : financement, entretien, solde, nouveau budget.
     /// Elle s'ouvre quand un bilan tombe (le temps est en pause) ou au retour de mission si un bilan est tombé pendant celle-ci.
     /// CONTINUER marque le bilan comme lu. Une embuscade (étape 122) demande de choisir entre se battre et fuir, un al'kesh (étape 138) entre
-    /// l'intercepter et le laisser passer. Elle montre ensuite, de la même façon, les nouvelles de l'histoire (étape 48).
+    /// l'intercepter tout de suite et plus tard. Elle montre ensuite, de la même façon, les nouvelles de l'histoire (étape 48).
     /// Si la campagne est terminée, la fenêtre devient « CAMPAGNE GAGNÉE » ou « CAMPAGNE PERDUE » et ne propose plus que le retour
     /// au menu principal.
     /// </summary>
@@ -181,7 +181,7 @@ namespace DoorToHeaven.UI
         private void RefreshOptions(CampaignState state)
         {
             bool isReport = state.pendingReports != null && state.pendingReports.Count > 0;
-            // Embuscade d'une expédition (étape 122) : se battre, ou fuir. Al'kesh (étape 138) : intercepter, ou laisser passer.
+            // Embuscade d'une expédition (étape 122) : se battre, ou fuir. Al'kesh (étape 138) : intercepter, ou plus tard.
             if (!isReport && optionButtons.Length > 1 && CampaignExpedition.IsAmbushDecision(state))
             {
                 ShowTwoOptions(CampaignExpedition.FightLabel, CampaignExpedition.AbandonLabel);
@@ -189,7 +189,7 @@ namespace DoorToHeaven.UI
             }
             if (!isReport && optionButtons.Length > 1 && CampaignAirspace.IsDecision(state))
             {
-                ShowTwoOptions(CampaignAirspace.InterceptLabel, CampaignAirspace.LetPassLabel);
+                ShowTwoOptions(CampaignAirspace.InterceptLabel, CampaignAirspace.LaterLabel);
                 return;
             }
             if (!isReport && optionButtons.Length > 1 && CampaignMedals.IsDecision(state)) // étape 144 : l'effet de la décoration
@@ -247,6 +247,19 @@ namespace DoorToHeaven.UI
             }
         }
 
+        /// <summary>Depuis la liste « À FAIRE » (étape 174) : l'al'kesh est encore là, et un F-302 est prêt. Faux s'il n'y a rien à lancer.</summary>
+        public bool TryIntercept()
+        {
+            CampaignState state = CampaignSession.Current;
+            if (state == null || settings == null || panel == null || IsOpen || BaseClock.IsBlocked(state) || !CampaignAirspace.CanIntercept(state))
+            {
+                return false;
+            }
+            clock?.Pause();
+            OpenInterception();
+            return IsOpen;
+        }
+
         private void OnInterceptionClosed()
         {
             Show();
@@ -283,7 +296,7 @@ namespace DoorToHeaven.UI
                     OpenInterception();
                     return;
                 }
-                CampaignAirspace.LetPass(state, settings.StoryRules.Airspace);
+                CampaignAirspace.Postpone(state);
                 AfterScout(state);
                 return;
             }
@@ -314,7 +327,7 @@ namespace DoorToHeaven.UI
             Changed?.Invoke();
         }
 
-        /// <summary>L'al'kesh est reparti : sauvegarde, puis la nouvelle suivante.</summary>
+        /// <summary>La nouvelle de l'al'kesh est lue : sauvegarde, puis la nouvelle suivante.</summary>
         private void AfterScout(CampaignState state)
         {
             if (!CampaignSession.Checkpoint(SaveTrigger.Change, settings))
@@ -333,7 +346,7 @@ namespace DoorToHeaven.UI
             }
             if ((state.pendingReports == null || state.pendingReports.Count == 0) && CampaignAirspace.IsScoutNews(state))
             {
-                CampaignAirspace.LetPass(state, settings.StoryRules.Airspace); // aucun F-302 prêt (ou fenêtre sans boutons de choix)
+                CampaignAirspace.Postpone(state); // aucun F-302 prêt (ou fenêtre sans boutons de choix) : il reste là quelques jours
                 AfterScout(state);
                 return;
             }

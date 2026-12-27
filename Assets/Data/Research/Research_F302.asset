@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.ResearchData
   branch: 0
   displayName: "Chasseur F-302"
-  description: "Un appareil terrien, un moteur de planeur de la mort et une coque en trinium. Le premier chasseur humain capable de rejoindre un vaisseau goa'uld en orbite."
+  description: "Un appareil terrien, un moteur de planeur de la mort et une coque en trinium. Il intercepte les al'kesh qui viennent au-dessus de la Terre, et appuie nos \xE9quipes en mission."
   cost: 45000
   naquadah: 6
   trinium: 6

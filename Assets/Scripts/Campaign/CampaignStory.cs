@@ -86,7 +86,9 @@ namespace DoorToHeaven.Campaign
         Prometheus = 42,
         PrometheusBattle = 43,
         /// <summary>Le dernier chapitre commence (étape 165) : les alliés qui répondent à l'appel.</summary>
-        Finale = 44
+        Finale = 44,
+        /// <summary>L'al'kesh est reparti sans être intercepté (étape 174 ; chapter : la confiance perdue).</summary>
+        ScoutLeft = 45
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>

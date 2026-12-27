@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using DoorToHeaven.AI;
+using DoorToHeaven.BaseManagement;
 using DoorToHeaven.Campaign;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Grid;
@@ -11,6 +12,7 @@ using DoorToHeaven.Units;
 using DoorToHeaven.Vision;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -204,6 +206,61 @@ namespace DoorToHeaven.Tests
             yield return null;
             Assert.IsNull(GameObject.Find("Power_Skill_AncientWave"), "retour à l'arbre de la classe");
             CampaignSession.End();
+        }
+
+        /// <summary>Étape 174 : RÉENTRAÎNER restait affiché par-dessus ÉVEILLER.</summary>
+        [UnityTest]
+        public IEnumerator ASoldierWhoCanRetrain_CanStillAwakenAPower()
+        {
+            yield return LoadBase();
+            CampaignState state = CampaignSession.Current;
+            CampaignSettings settings = Resources.FindObjectsOfTypeAll<CampaignSettings>()[0];
+            state.budget = 100000;
+            SoldierRecord soldier = state.soldiers[0];
+            soldier.gene = AncientGeneStatus.Carrier;
+            soldier.rank = 2;
+            while (CampaignProgression.TryChooseSkill(soldier, true, settings.ProgressionRules))
+            {
+            }
+            state.facility.rooms.RemoveAll(room => room.type == RoomType.Laboratory); // de quoi alimenter le centre d'entraînement
+            state.facility.rooms.Add(new BaseRoomRecord(RoomType.TrainingCenter, 2, 3, 1));
+            Object.FindAnyObjectByType<PersonnelHud>().Open();
+            var sheet = Object.FindAnyObjectByType<SoldierSheetHud>();
+            sheet.Open(soldier.id);
+            Assert.IsTrue(sheet.RetrainButton.isActiveAndEnabled, "l'arbre de la classe propose de réentraîner");
+            sheet.RetrainButton.onClick.Invoke(); // la confirmation est demandée, puis le joueur change d'avis
+            sheet.AncientToggle.onClick.Invoke();
+            yield return null;
+            GameObject.Find("Power_Skill_AncientHealing").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            Assert.IsTrue(sheet.AwakenButton.isActiveAndEnabled && sheet.AwakenButton.interactable);
+            Assert.IsFalse(sheet.RetrainButton.gameObject.activeSelf, "rien par-dessus ÉVEILLER");
+            Assert.AreSame(sheet.AwakenButton, FindClicked(sheet.AwakenButton), "le clic de la souris arrive au bon bouton");
+            var defects = new List<string>();
+            TextFitChecker.Collect("FICHE ANCIENS", defects);
+            Assert.IsEmpty(defects);
+
+            sheet.AncientToggle.onClick.Invoke();
+            yield return null;
+            Assert.IsTrue(sheet.RetrainButton.isActiveAndEnabled, "de retour dans l'arbre");
+            StringAssert.DoesNotContain("CONFIRMER", sheet.RetrainButton.GetComponentInChildren<Text>().text);
+            sheet.AncientToggle.onClick.Invoke();
+            yield return null;
+            GameObject.Find("Power_Skill_AncientHealing").GetComponent<Button>().onClick.Invoke();
+            sheet.AwakenButton.onClick.Invoke();
+            Assert.AreEqual("Skill_AncientHealing", soldier.ancientPower);
+            CampaignSession.End();
+        }
+
+        /// <summary>Le bouton que la souris toucherait au centre de celui-ci.</summary>
+        private static Button FindClicked(Button button)
+        {
+            Canvas.ForceUpdateCanvases();
+            var rect = (RectTransform)button.transform;
+            var pointer = new PointerEventData(EventSystem.current) { position = RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center)) };
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(pointer, hits);
+            return hits.Count > 0 ? hits[0].gameObject.GetComponentInParent<Button>() : null;
         }
     }
 }

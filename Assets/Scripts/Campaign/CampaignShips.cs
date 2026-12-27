@@ -153,7 +153,7 @@ namespace DoorToHeaven.Campaign
 
         public static bool IsNews(StoryNews news) => news.type == StoryNewsType.ShipSighted;
 
-        public static string FormatNewsTitle() => "HA'TAK EN ORBITE";
+        public static string FormatNewsTitle() => "HA'TAK À ABORDER";
 
         public static string FormatNewsBody(StoryNews news, CampaignState state, StoryRules story)
         {
@@ -162,7 +162,8 @@ namespace DoorToHeaven.Campaign
             string gift = CampaignMaterials.Format(rules.Naquadah, rules.Trinium);
             return $"Un vaisseau de la flotte de Montu s'est arrêté au-dessus de {news.detail} pour remplir ses soutes. Il transporte une porte des "
                 + "étoiles, et nos ordinateurs viennent d'en trouver l'adresse.\n\n"
-                + "Ses boucliers arrêtent les missiles, pas une équipe qui arrive par la porte. À bord : des salles fermées, des coursives "
+                + "Ce monde est bien trop loin de la Terre pour nos F-302, et ses boucliers arrêtent les missiles. Mais pas une équipe qui arrive par "
+                + "la porte. À bord : des salles fermées, des coursives "
                 + "étroites, et une garde autour de la salle du trône.\n\n"
                 + $"<b>Temps avant son départ : {time}</b> (bouton COMPOSER LA PORTE).\n\n"
                 + $"Mission réussie : {gift} pris à bord"

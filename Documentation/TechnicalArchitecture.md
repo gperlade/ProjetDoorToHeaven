@@ -1704,7 +1704,7 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 
 - `Campaign/AirFight.cs` : le combat seul, logique pure (manœuvres, tirs, résultat). Il ne touche pas à la campagne et reçoit son hasard de l'extérieur : les tests le jouent des milliers de fois.
 - `Campaign/CampaignAirspace.cs` : `AirspaceState` (sauvegardé : F-302, prochain éclaireur, graine du combat, épave), `AirspaceRules` (réglages), et les règles : `Progress`, `Sight`, `LetPass`, `CreateFight`, `ApplyFight` (tout ce que le combat change, d'un seul coup), `ApplyMission` (épave), textes.
-- `UI/InterceptionHud.cs` : la fenêtre du combat, créée au lancement par `FundingReportHud`, qui montre d'abord la nouvelle et ses deux boutons. Si la nouvelle est retirée sans décision, `Progress` considère que l'al'kesh est passé.
+- `UI/InterceptionHud.cs` : la fenêtre du combat, créée au lancement par `FundingReportHud`, qui montre d'abord la nouvelle et ses deux boutons. Depuis l'étape 174, fermer la nouvelle ne fait pas partir l'al'kesh.
 - `WorkshopRecipe.fighter` : troisième sorte de produit, après l'équipement et le véhicule ; il va au hangar (`CampaignAirspace.AddFighter`). `ProductionCheck.HangarFull`.
 - `SiteKind.CrashedShip` : la carte de l'épave, dessinée par `SitePlanner.BuildCrashedShip` avec les outils des autres sites (`RuinWalls`, `CarveAvenue`, `ScatterInSite`). Le décor (forêt, désert, neige) reste celui de l'adresse tirée.
 - Tests : `EditMode/AirspaceTests`, `PlayMode/InterceptionPlayModeTests`.
@@ -1995,6 +1995,17 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `UI/MoveShotPreviewHud.cs` : étiquette au-dessus de la case survolée. `UI/SquadTileStatus.cs` : nouvel état `Exposed`, le moins prioritaire.
 - `Campaign/CampaignExpedition.FormatActive` : texte court de l'expédition en cours, vérifié par `TextFitPlayModeTests`.
 - Rien de nouveau dans les sauvegardes. Tests : `ExposurePlayModeTests`.
+
+### Étape 174 : l'al'kesh reste à portée, boutons superposés
+
+- `UI/SoldierSheetHud.Ancients.cs` : `HideSkillButtons` cache les trois boutons de l'arbre de la classe, créés au même endroit que ÉVEILLER.
+- `Campaign/CampaignAirspace.cs` : `AirspaceState.scoutHours` (temps avant le départ) et `scoutExcused` (le premier ne coûte rien), sauvegardés.
+  `Postpone` ferme la nouvelle sans décider, `CanIntercept` dit si un combat est possible, `Depart` fait partir l'al'kesh et ajoute la nouvelle
+  `ScoutLeft`. `AnnounceReady` repose la question quand le premier F-302 devient prêt. Une sauvegarde plus ancienne, sans durée, reçoit le séjour normal.
+- `Campaign/CampaignAgenda.cs` : `AddScout` et `AgendaTarget.Interception`. La ligne ouvre le combat par `FundingReportHud.TryIntercept`.
+- `Tests/PlayMode/ButtonOverlapChecker.cs` : cherche les boutons affichés l'un sur l'autre. Appelé par `TextFitChecker`, il surveille donc toutes les
+  fenêtres déjà parcourues par les tests. Un bouton caché derrière une fenêtre opaque n'est pas un défaut.
+- Tests : `AirspaceTests`, `AgendaTests`, `InterceptionPlayModeTests`, `AncientPlayModeTests` (le clic de la souris arrive bien à ÉVEILLER).
 
 ### Assemblies et tests automatiques
 

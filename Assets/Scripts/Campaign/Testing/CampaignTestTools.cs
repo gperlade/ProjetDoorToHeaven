@@ -36,6 +36,7 @@ namespace DoorToHeaven.Campaign.Testing
         private const int TacticsPoints = 10;
         private const int WoundHealth = 4;
         private const int ExhaustedDays = 20;
+        private const int ShortRepairDays = 2;
         /// <summary>Missions calmes comptées à l'Ashrak : il est alors sûr de venir à la prochaine mission possible.</summary>
         private const int CertainAshrakMissions = 10;
         private static readonly Random SharedRandom = new Random();
@@ -80,6 +81,7 @@ namespace DoorToHeaven.Campaign.Testing
             new TestTool("Village à défendre", (state, settings) => CallForHelp(state, settings, false)),
             new TestTool("Village à évacuer", (state, settings) => CallForHelp(state, settings, true)),
             new TestTool("Ha'tak en orbite", SightShip),
+            new TestTool("Al'kesh, aucun F-302 prêt", SightScoutAlone),
             new TestTool("Monde des Réplicateurs", InvadeWorld),
             new TestTool("Ashrak à nos trousses", SendAshrak, 1),
             new TestTool("Opération ennemie", PrepareOperation),
@@ -89,7 +91,7 @@ namespace DoorToHeaven.Campaign.Testing
             new TestTool("Ouvrir le comptoir", OpenTrade),
             new TestTool("Attaque de la base", AttackBase, 1),
             new TestTool("Réplicateurs dans la base", SendSwarm, 1),
-            new TestTool("Base perdue (Site Alpha)", LoseBase, 1)
+            new TestTool("Base perdue (Site Alpha)", LoseBase, 1) // toujours en dernier : ensuite, plus d'essais
         };
 
         // ------------------------------------------------------------------
@@ -415,21 +417,42 @@ namespace DoorToHeaven.Campaign.Testing
                 return "Les éclaireurs sont désactivés (Campaign Settings : Enemy Scouts).";
             }
             AirspaceState airspace = CampaignAirspace.Ensure(state);
-            if (airspace.scoutPending)
-            {
-                return "Un al'kesh est déjà là.";
-            }
             while (airspace.fighters.Count < 2)
             {
                 CampaignAirspace.AddFighter(state);
             }
             airspace.fighters.ForEach(fighter => fighter.repairHours = 0);
+            if (airspace.scoutPending)
+            {
+                return "Un al'kesh est déjà là : les F-302 sont prêts (liste À FAIRE).";
+            }
             CampaignAirspace.Sight(state, settings.StoryRules.Airspace);
             if (CampaignOutpost.FireDrones(state, settings.StoryRules, settings.DiscoveryRules)) // étape 147
             {
                 return "Un al'kesh est arrivé : les drones des Anciens l'ont abattu.";
             }
             return "Un al'kesh arrive, et les F-302 sont prêts.";
+        }
+
+        /// <summary>Étape 174 : l'al'kesh arrive et personne ne peut décoller ; un F-302 fini ou réparé avant son départ pourra l'attaquer.</summary>
+        private static string SightScoutAlone(CampaignState state, CampaignSettings settings)
+        {
+            AirspaceRules rules = settings.StoryRules.Airspace;
+            if (rules == null)
+            {
+                return "Les éclaireurs sont désactivés (Campaign Settings : Enemy Scouts).";
+            }
+            AirspaceState airspace = CampaignAirspace.Ensure(state);
+            foreach (FighterRecord fighter in airspace.fighters)
+            {
+                fighter.repairHours = Math.Max(fighter.repairHours, ShortRepairDays * BaseConstruction.HoursPerDay);
+            }
+            if (!airspace.scoutPending)
+            {
+                CampaignAirspace.Sight(state, rules);
+            }
+            return airspace.fighters.Count > 0 ? $"Un al'kesh est là ; nos F-302 sont en réparation pour {ShortRepairDays} jours."
+                : "Un al'kesh est là : construisez un F-302 à l'atelier avant son départ.";
         }
 
         private static string InvadeWorld(CampaignState state, CampaignSettings settings)

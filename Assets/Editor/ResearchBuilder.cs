@@ -148,7 +148,7 @@ namespace DoorToHeaven.EditorTools
             ResearchData fighter = GetOrCreate("Research_F302", project =>
             {
                 project.Configure(ResearchBranch.Laboratory, "Chasseur F-302",
-                    "Un appareil terrien, un moteur de planeur de la mort et une coque en trinium. Le premier chasseur humain capable de rejoindre un vaisseau goa'uld en orbite.",
+                    "Un appareil terrien, un moteur de planeur de la mort et une coque en trinium. Il intercepte les al'kesh qui viennent au-dessus de la Terre, et appuie nos équipes en mission.",
                     45000, 6, 6, 8);
                 project.ConfigureConditions(0, null, alloys);
             });

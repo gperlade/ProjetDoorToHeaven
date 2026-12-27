@@ -76,7 +76,7 @@ namespace DoorToHeaven.UI
             {
                 return false;
             }
-            chooseButton.gameObject.SetActive(false);
+            HideSkillButtons();
             if (CampaignAncients.IsAwakened(soldier))
             {
                 selectedPower = soldier.ancientPower;
@@ -88,6 +88,22 @@ namespace DoorToHeaven.UI
             BuildPowers(soldier, rules);
             RefreshPowerDetails(soldier, rules);
             return true;
+        }
+
+        /// <summary>
+        /// CHOISIR, APPRENDRE et RÉENTRAÎNER concernent les compétences de la classe et sont au même endroit qu'ÉVEILLER : ils laissent leur place
+        /// (étape 174 ; RÉENTRAÎNER recouvrait ÉVEILLER). RefreshDetails les remontre au retour à l'arbre.
+        /// </summary>
+        private void HideSkillButtons()
+        {
+            confirmsRetraining = false;
+            foreach (Button button in new[] { chooseButton, learnButton, retrainButton })
+            {
+                if (button != null)
+                {
+                    button.gameObject.SetActive(false);
+                }
+            }
         }
 
         /// <summary>Une phrase, puis les pouvoirs côte à côte dans la zone de l'arbre.</summary>

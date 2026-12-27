@@ -696,6 +696,8 @@ namespace DoorToHeaven.Campaign
         [SerializeField] private Vector2Int firstScoutDays = new Vector2Int(44, 54);
         [Tooltip("Éclaireurs suivants : entre X et Y jours après le précédent.")]
         [SerializeField] private Vector2Int scoutDays = new Vector2Int(26, 40);
+        [Tooltip("Jours que l'al'kesh passe au-dessus de la Terre (étape 174) : un F-302 dure 7 jours à construire.")]
+        [SerializeField, Range(1, 25)] private int scoutStayDays = 10;
         [Tooltip("Confiance perdue quand il repart avec ses images (rien pour le tout premier, si la base n'a pas de F-302).")]
         [SerializeField, Range(0, 30)] private int scoutPassedConfidence = 4;
         [Tooltip("Confiance gagnée quand il est abattu.")]
@@ -729,7 +731,7 @@ namespace DoorToHeaven.Campaign
         {
             return !enemyScouts ? null : new AirspaceRules
             {
-                FirstMinDays = firstScoutDays.x, FirstMaxDays = firstScoutDays.y, MinDays = scoutDays.x, MaxDays = scoutDays.y,
+                FirstMinDays = firstScoutDays.x, FirstMaxDays = firstScoutDays.y, MinDays = scoutDays.x, MaxDays = scoutDays.y, StayDays = scoutStayDays,
                 PassedConfidence = scoutPassedConfidence, ShotDownConfidence = scoutShotDownConfidence, MaxFighters = maxFighters,
                 FighterHull = fighterHull, RepairDaysPerPoint = fighterRepairDays, Rounds = interceptionRounds, MissileNaquadah = missileNaquadah,
                 ScoutHulls = new[] { Mathf.Max(1, scoutHulls.x), Mathf.Max(1, scoutHulls.y), Mathf.Max(1, scoutHulls.z) },

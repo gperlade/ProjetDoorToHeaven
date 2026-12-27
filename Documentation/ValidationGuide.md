@@ -228,6 +228,8 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **171** Nouvelles pistes | gagner des missions ordinaires (4 chances sur 10 d'un indice, à partir du jour 8) ; suivre une piste nouvelle | la porte marque l'adresse PISTE, avec le type de mission, l'étape et la récompense au bout |
 | **172** Bilan du tour ennemi | En mission, laisser l'ennemi blesser un soldat pendant son tour | En reprenant la main, une ligne en haut dit qui a été touché, puis s'efface ; rien après un tour calme |
 | **173** À découvert | En mission, survoler une case face à un ennemi en vue, puis une case derrière un muret | « À DÉCOUVERT » au-dessus de la première, rien au-dessus de la seconde ; la vignette du soldat le dit aussi une fois sur place |
+| **174** Éveiller un pouvoir | Base, ESSAIS : « Tous porteurs du gène », « +500 000 $ » ; fiche d'un soldat qui a déjà des compétences, GÈNE DES ANCIENS, choisir un pouvoir | ÉVEILLER est seul à sa place et répond ; RÉENTRAÎNER revient avec l'arbre de la classe |
+| **174** F-302 après l'arrivée | Base, ESSAIS : « Al'kesh, aucun F-302 prêt » ; fermer, CONTINUER ; ESSAIS : « Al'kesh, et deux F-302 prêts » | la question INTERCEPTER revient d'elle-même ; après PLUS TARD, la ligne rouge « Al'kesh à intercepter » de la liste À FAIRE ouvre le combat |
 
 ## 3. Événements à faire venir plus vite
 
@@ -362,6 +364,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | Treaty Attack Chance | 60 |
 | `Escort Reward` | 60000 |
 | Objectif du mois > Money, Naquadah, Trinium, Confidence | 80 000 ; 8 ; 12 ; 3 |
+| Scout Stay Days | 10 |
 
 ## Si quelque chose ne va pas
 

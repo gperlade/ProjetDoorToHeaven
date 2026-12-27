@@ -20,6 +20,7 @@ namespace DoorToHeaven.Tests
         public static void Collect(string where, List<string> result)
         {
             Button[] buttons = Object.FindObjectsByType<Button>();
+            ButtonOverlapChecker.Collect(where, buttons, result); // étape 174
             foreach (Text text in Object.FindObjectsByType<Text>())
             {
                 // Six caractères visibles au moins : un symbole seul (croix, flèche) remplit volontiers son bouton.
@@ -138,7 +139,7 @@ namespace DoorToHeaven.Tests
         }
 
         /// <summary>Partie d'un bouton qui n'est pas cachée par sa liste déroulante.</summary>
-        private static Rect GetVisibleRect(Transform root, RectTransform rect)
+        internal static Rect GetVisibleRect(Transform root, RectTransform rect)
         {
             Rect visible = GetRect(root, rect);
             for (Transform parent = rect.parent; parent != null; parent = parent.parent)

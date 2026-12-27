@@ -209,6 +209,8 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 129 | Les Réplicateurs attaquent la base quand l'essaim a trouvé l'adresse de la Terre | Fait, à valider |
 | 130 | Points de passage : Maj + clic droit pour choisir le trajet d'un soldat | Fait, à valider |
 | 131 | Dégâts prévus : la barre de vie de la cible montre ce que l'attaque lui ferait perdre | Fait, à valider |
+| 132 | Une arme par rôle : P90, fusil de précision, fusil à pompe, mitrailleuse M249, et leurs versions au naquadah | Fait, à valider |
+| 133 | Chances de tir au survol : chaque ennemi montre la chance de le toucher depuis la case survolée | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -401,3 +403,5 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-27 | Réplicateurs dans la base (étape 129) : au deuxième monde abandonné, l'essaim passe notre porte ; repoussé, il est détruit en entier |
 | 2026-12-27 | Points de passage (étape 130) : le joueur choisit le trajet, case par case, avec le coût et les avertissements à jour |
 | 2026-12-27 | Dégâts prévus (étape 131) : segments qui clignotent sur la barre de vie, MORTEL ou peut suffire dans le panneau de visée |
+| 2026-12-27 | Étape 132 : quatre armes de plus à l'armurerie, chacune avec sa façon de jouer (P90 léger, fusil de précision à un tir par tour et 30 cases, fusil à pompe, mitrailleuse qui use les armures), et leurs versions au naquadah à l'atelier. Équilibrées en faisant jouer les mêmes missions à un robot : le P90 et le fusil à pompe, trop faibles, ont été renforcés |
+| 2026-12-27 | Étape 133 : au survol d'une case, la chance de toucher chaque ennemi visible de là-bas s'affiche au-dessus de lui, en jaune s'il serait pris de flanc, en gris si le soldat n'aurait plus de quoi tirer |

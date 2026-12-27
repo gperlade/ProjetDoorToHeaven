@@ -49,6 +49,13 @@ namespace DoorToHeaven.Tests
             Assert.Less(Vector3.Angle(view.forward, target.transform.position - view.position), 25f, "vers la cible");
             Assert.IsTrue(UiPointerGuard.IsPointerOverUi() || Application.isBatchMode, "les clics n'atteignent pas la carte");
 
+            // Un soldat tombe pendant le plan : son étiquette, copiée d'un modèle caché, doit rester lisible ensuite.
+            Transform canvas = tactical.GetComponentInParent<Canvas>().rootCanvas.transform;
+            CanvasGroup model = System.Array.Find(canvas.GetComponentsInChildren<CanvasGroup>(true),
+                group => group.TryGetComponent(out UnityEngine.UI.Text _));
+            CanvasGroup copy = Object.Instantiate(model, canvas);
+            Assert.AreEqual(0f, copy.alpha);
+
             yield return WaitUntil(() => !hud.IsPlaying, "le plan ne finit pas");
             yield return new WaitForSecondsRealtime(0.6f);
             Assert.IsFalse(range.forceRenderingOff);
@@ -58,6 +65,9 @@ namespace DoorToHeaven.Tests
             {
                 Assert.Greater(group.alpha, 0f, group.name + " est resté caché");
             }
+
+            Assert.AreEqual(1f, copy.alpha);
+            Object.Destroy(copy.gameObject);
 
             // Moments forts : un tir ordinaire garde la vue tactique.
             GameOptionsStore.Current.actionCamera = (int)ActionCameraMode.Highlights;

@@ -101,7 +101,7 @@ namespace DoorToHeaven.Units
         public TacticalGrid Grid => gridManager != null ? gridManager.Grid : null;
 
         /// <summary>Vrai en mode Assaut éclair : zone bleue seulement, déplacement payé par la compétence.</summary>
-        private bool IsAssaultMove => modeState != null && modeState.Current == TacticalMode.AssaultMove;
+        internal bool IsAssaultMove => modeState != null && modeState.Current == TacticalMode.AssaultMove;
 
         // Déplacement permis pendant le choix d'un allié (Soins) : zone bleue seulement, réglé par la compétence.
         private bool skillMoveAllowed;

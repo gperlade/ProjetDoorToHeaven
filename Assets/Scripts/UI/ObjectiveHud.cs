@@ -166,6 +166,12 @@ namespace DoorToHeaven.UI
             {
                 ReactionWarningHud.Create(objectiveMarker, reactions, moves, unitSelection);
             }
+            // Étape 133 : chances de tir depuis la case survolée.
+            var sightPreview = FindAnyObjectByType<LineOfSightPreviewView>();
+            if (sightPreview != null && moves != null && objectiveMarker != null)
+            {
+                MoveShotPreviewHud.Create(objectiveMarker, sightPreview, moves);
+            }
             // Étape 79 : approche discrète.
             if (SquadConcealment.Active != null && SquadConcealment.Active.IsConcealed && objectiveMarker != null)
             {

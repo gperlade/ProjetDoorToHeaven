@@ -547,7 +547,7 @@ Une compétence active et une passive par classe. Chaque compétence active a so
 ## Brouillard de guerre (validé le 2026-12-22)
 
 - Distance de vue des soldats : 20 cases (comme la portée des fusils et la vue des gardes), avec la même ligne de vue que pour le tir. La nuit : 14 cases, pour les soldats et les gardes (étape 40c).
-- Vision partagée : un garde vu par un soldat est montré à toute l'escouade. Pour lui tirer dessus, le tireur doit toujours le voir lui-même. La nuit, un tir ne dépasse donc pas 14 cases.
+- Vision partagée : un garde vu par un soldat est montré à toute l'escouade. Pour lui tirer dessus, le tireur doit toujours le voir lui-même. La nuit, un tir ne dépasse donc pas 14 cases. Seule exception : la lunette du fusil de précision (étape 132).
 - Au départ de la mission, tous les gardes sont cachés jusqu'à ce qu'un soldat les voie.
 - Un garde caché garde son modèle, sa barre de vie et ses marqueurs invisibles ; il existe et agit normalement.
 - La vue est recalculée à chaque case atteinte pendant un déplacement (soldat ou garde), à chaque élimination et quand un rocher est détruit : un garde apparaît dès qu'il entre dans le champ de vision.
@@ -683,7 +683,7 @@ Au départ : 360 000 $ − 145 000 $ d'entretien − 30 000 $ de solde = **+185 
 - **1 à 4 soldats** partent en mission (5 puis 6 avec les programmes du centre d'entraînement, étape 46). En haut, 4 emplacements à la manière de XCOM (nom, classe, équipement) : on clique sur un emplacement, puis on choisit un soldat dans la liste de gauche (**CHOISIR**). Un soldat déjà dans un autre emplacement change de place ; celui qui occupait l'emplacement en sort. **RETIRER DE L'ÉQUIPE** vide l'emplacement. À la première ouverture, l'équipe est formée des 4 premiers soldats disponibles ; ensuite, elle est gardée d'une mission à l'autre (un soldat mort, blessé ou renvoyé libère sa place).
 - Statut **Blessé** : le soldat est grisé et ne peut pas partir. Les blessures (qui les donne, durée, infirmerie) sont décrites dans « Retour de mission, blessures et soldats à terre » (étape 33).
 - **Équipement** de chaque soldat : une **arme**, une **armure** (ou aucune) et un **objet** (une grenade, un accessoire permanent depuis l'étape 47, ou rien). À droite de la fenêtre, **CHANGER** propose les articles de l'armurerie pour cet emplacement, avec leurs caractéristiques et le stock : **ÉQUIPER** (si un exemplaire est en stock) et **ACHETER** (ajoute un exemplaire au stock, payé sur le budget). L'objet retiré retourne en stock. Un soldat garde toujours une arme.
-- **Armes autorisées par classe** (catégories) : Soldat — fusil d'assaut, fusil, arme de poing ; Scientifique — fusil, arme de poing ; Archéologue — arme de poing, fusil ; Jaffa — lance jaffa, fusil d'assaut, fusil. Les armes d'une autre catégorie ne sont pas proposées. Les armures ne dépendent pas de la classe.
+- **Armes autorisées par classe** (catégories) : Soldat — fusil d'assaut, fusil, arme de poing ; Scientifique — fusil, arme de poing ; Archéologue — arme de poing, fusil ; Jaffa — lance jaffa, fusil d'assaut, fusil. Quatre autres catégories depuis l'étape 132 (voir « Une arme par rôle »). Les armes d'une autre catégorie ne sont pas proposées. Les armures ne dépendent pas de la classe.
 - **Armurerie** : stock limité, achats avec le budget. Changer d'équipement ou acheter demande une **armurerie active** (construite et alimentée en énergie) ; sans elle, l'équipe peut quand même partir avec l'équipement actuel.
 
 | Article | Prix | Stock de départ |
@@ -2742,3 +2742,33 @@ L'armure et le bouclier obligeaient à calculer de tête ce qu'un tir ferait vra
 - **Panneau de visée**, après « Dégâts : 3 à 5 » : **MORTEL**, « peut suffire », « −1 à −3 PV » quand l'armure en arrête une partie, ou « arrêtés, sauf critique ».
 - **Grenades et conteneurs** : chaque personnage touché est annoncé avec sa perte (« −2 PV », « éliminé », « à terre » pour un soldat).
 - Le bouclier, l'armure déjà usée, les munitions perforantes et le second tir de zat sont comptés. Le coup critique et les pièces d'arme ne le sont pas.
+
+## Une arme par rôle (étape 132, mis en place le 2026-12-27 ; à valider)
+
+L'escouade n'avait que trois armes terrestres, presque semblables. Comme dans XCOM 2, chaque nouvelle arme demande maintenant une façon de jouer. Le P90 est l'arme des équipes SG.
+
+| Arme | Dégâts | Portée | Chargeur | Critique | Particularité | Prix | Pour |
+|---|---|---|---|---|---|---|---|
+| **P90** | 3 à 4 | 16 | 6 | 15 % | +10 % à 6 cases ou moins ; **+1 case par déplacement** | 35 000 $ (1 en stock) | Soldat, Scientifique, Archéologue |
+| **Fusil de précision** | 6 à 8 | **30** | 3 | 30 % (+3) | **Un tir prend les 2 points d'action** ; −20 % à 6 cases ou moins | 60 000 $ | Soldat |
+| **Fusil à pompe** | 5 à 7 | 10 | 4 | 20 % | +15 % à 4 cases ou moins | 30 000 $ | Soldat |
+| **Mitrailleuse M249** | 3 à 4 | 18 | 8 | 5 % | **Use les armures** comme une lance ; −5 % ; **−1 case par déplacement** | 50 000 $ | Soldat, Jaffa |
+
+- **La lunette** : le tireur au fusil de précision voit 1,5 fois plus loin quand il vise (30 cases le jour, 21 la nuit), mais seulement les ennemis déjà en vue de l'escouade. Un camarade avancé lui sert donc d'éclaireur.
+- **Tir posé** : avec un seul point d'action, il ne tire pas. Il peut prendre son arme de poing, comme le tireur d'élite de XCOM 2. La vigilance demande aussi ses 2 points, et ne surveille que ce qu'il voit à l'œil nu (20 cases). Tir ajusté et Tir de suppression coûtent alors 2 points ; Assaut éclair est impossible.
+- **Poids** : le bonus ou le malus de déplacement vient de l'arme principale, même rangée dans le dos.
+- **Versions au naquadah** (atelier, après « Armes au naquadah ») : chacune se fabrique à partir de l'arme achetée, qui est utilisée. P90 : 4 à 5 ; précision : 7 à 10 ; pompe : 6 à 9 ; M249 : 4 à 5.
+- MEILLEUR ÉQUIPEMENT ne change jamais de catégorie : il ne remplacera pas un fusil d'assaut par un fusil de précision.
+- Nouvelle astuce après la deuxième mission.
+- La fiche d'un soldat (F1) et le panneau de visée disent maintenant pourquoi la vue est courte : nuit, brouillard, tempête de sable ou blizzard. Avant, ils disaient toujours « la nuit ».
+- Provisoire : l'apparence des soldats et les sons sont ceux des armes existantes.
+
+## Chances de tir depuis la case survolée (étape 133, mis en place le 2026-12-27 ; à valider)
+
+Au survol d'une case, des traits blancs montraient déjà les ennemis visibles de là-bas. Il fallait encore y aller pour connaître ses chances de toucher.
+
+- **Au-dessus de chaque ennemi** relié par un trait : la chance de le toucher depuis la case survolée. Couverture, hauteur, portée courte, pièces d'arme, binôme et météo sont comptés, comme dans le panneau de visée.
+- **En jaune, « 80 % · flanc »** : de cette case, sa couverture ne le protège plus.
+- **En gris** : le soldat n'aura plus de quoi tirer en arrivant (zone jaune, chargeur vide, fusil de précision après un déplacement).
+- **« sans effet »** : arme à énergie contre un Réplicateur.
+- Seuls les ennemis déjà en vue de l'escouade sont indiqués. Si le trajet passe sur une case remarquée (l'œil rouge), le bonus d'embuscade n'est pas compté : l'escouade serait repérée avant de tirer.

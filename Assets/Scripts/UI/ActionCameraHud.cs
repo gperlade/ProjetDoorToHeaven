@@ -24,7 +24,7 @@ namespace DoorToHeaven.UI
         private const float ClearRadius = 0.4f;
         private const float ClearPart = 0.6f;
 
-        private readonly List<CanvasGroup> hidden = new List<CanvasGroup>();
+        private readonly List<CanvasGroup> groups = new List<CanvasGroup>();
         private readonly List<Renderer> marks = new List<Renderer>();
         private ShotController shots;
         private CameraController view;
@@ -181,11 +181,7 @@ namespace DoorToHeaven.UI
                 {
                     group = child.gameObject.AddComponent<CanvasGroup>();
                 }
-                if (group.alpha >= 1f)
-                {
-                    group.alpha = 0f;
-                    hidden.Add(group);
-                }
+                group.alpha = 0f;
             }
             frame.SetAsLastSibling();
             frame.gameObject.SetActive(true);
@@ -201,14 +197,14 @@ namespace DoorToHeaven.UI
             IsPlaying = false;
             view.EndShot();
             frame.gameObject.SetActive(false);
-            foreach (CanvasGroup group in hidden)
+            // Toute l'interface, pas seulement ce qui a été caché : une étiquette copiée pendant le plan (« À TERRE », une chance de tir…)
+            // garde la transparence de son modèle.
+            frame.parent.GetComponentsInChildren(true, groups);
+            foreach (CanvasGroup group in groups)
             {
-                if (group != null)
-                {
-                    group.alpha = 1f;
-                }
+                group.alpha = 1f;
             }
-            hidden.Clear();
+            groups.Clear();
             ShowMarks();
         }
 

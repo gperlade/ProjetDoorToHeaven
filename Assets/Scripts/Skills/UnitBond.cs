@@ -1,5 +1,6 @@
 using System;
 using DoorToHeaven.Combat;
+using DoorToHeaven.Grid;
 using DoorToHeaven.Units;
 using UnityEngine;
 
@@ -29,8 +30,11 @@ namespace DoorToHeaven.Skills
         public int Radius { get; private set; }
 
         /// <summary>Vrai si les deux soldats sont en jeu et assez proches.</summary>
-        public bool IsActive => Partner != null && TargetFinder.IsInPlay(Unit) && TargetFinder.IsInPlay(Partner)
-            && UnitEnemyType.IsWithinRadius(Partner.GridPosition, Unit.GridPosition, Radius);
+        public bool IsActive => IsActiveAt(Unit.GridPosition);
+
+        /// <summary>Même question si ce soldat se trouvait sur cette case.</summary>
+        private bool IsActiveAt(GridPosition cell) => Partner != null && TargetFinder.IsInPlay(Unit) && TargetFinder.IsInPlay(Partner)
+            && UnitEnemyType.IsWithinRadius(Partner.GridPosition, cell, Radius);
 
         private Unit Unit => unit != null ? unit : unit = GetComponent<Unit>();
 
@@ -85,16 +89,16 @@ namespace DoorToHeaven.Skills
             PartnerFell?.Invoke(Unit, label + " !");
         }
 
-        /// <summary>Bonus de visée du tireur grâce à son binôme (0 : aucun, ou trop loin).</summary>
-        public static int GetAimBonus(Unit shooter, out string label) => Get(shooter, true, out label);
+        /// <summary>Bonus de visée du tireur, placé sur cette case, grâce à son binôme (0 : aucun, ou trop loin).</summary>
+        public static int GetAimBonus(Unit shooter, GridPosition cell, out string label) => Get(shooter, cell, true, out label);
 
         /// <summary>Malus des tirs contre cette cible grâce à son binôme (0 : aucun, ou trop loin).</summary>
-        public static int GetDefense(Unit target, out string label) => Get(target, false, out label);
+        public static int GetDefense(Unit target, out string label) => Get(target, target != null ? target.GridPosition : default, false, out label);
 
-        private static int Get(Unit owner, bool aim, out string label)
+        private static int Get(Unit owner, GridPosition cell, bool aim, out string label)
         {
             label = null;
-            if (owner == null || !owner.TryGetComponent(out UnitBond bond) || !bond.IsActive)
+            if (owner == null || !owner.TryGetComponent(out UnitBond bond) || !bond.IsActiveAt(cell))
             {
                 return 0;
             }

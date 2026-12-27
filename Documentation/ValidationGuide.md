@@ -59,6 +59,8 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **129** Réplicateurs dans la base | « Réplicateurs dans la base » | choisir l'équipe et défendre |
 | **130** Points de passage | (aucun) | en mission, Maj + clic droit sur une case, puis clic droit sur la destination |
 | **131** Dégâts prévus | (aucun) | viser un ennemi en armure |
+| **132** Une arme par rôle | « Armes, armures : 2 de chaque » (Ressources) | ou les acheter à l'armurerie |
+| **133** Chances de tir au survol | (aucun) | survoler une case d'où l'on voit un ennemi |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -127,6 +129,8 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **129** Réplicateurs dans la base | ESSAIS, ÉVÉNEMENTS, « Réplicateurs dans la base » ; choisir l'équipe et défendre | la nouvelle parle des Réplicateurs ; ils passent la porte sans grenade assommante, la Mère vient en dernier ; après la victoire, « L'essaim entier est détruit » dans le rapport |
 | **130** Points de passage | en mission, tenir Maj et faire un clic droit sur une case, déplacer la souris, puis clic droit seul | un petit repère sur le point, la zone repart de lui ; le soldat passe par le point ; Échap annule sans ouvrir le menu |
 | **131** Dégâts prévus | viser un ennemi en armure, puis viser avec une grenade | des segments jaunes clignotent sur sa barre de vie ; le panneau dit « peut suffire », « MORTEL » ou « arrêtés, sauf critique » ; la perte annoncée est celle du tir (hors critique) |
+| **132** Une arme par rôle | ESSAIS, « Armes, armures : 2 de chaque » ; donner un fusil de précision et un P90 à deux Soldats, partir en mission | le porteur du P90 va une case plus loin ; le fusil de précision vise jusqu'à 30 cases ce que l'escouade voit, un tir prend les 2 points ; après un déplacement, TIRER est grisé mais X prend le pistolet |
+| **133** Chances de tir au survol | survoler des cases d'où l'on voit un ennemi, dans la zone bleue puis la zone jaune | un pourcentage au-dessus de l'ennemi, gris dans la zone jaune ; « flanc » en jaune quand sa couverture ne le protège plus ; après le déplacement, le panneau de visée donne le même chiffre |
 
 ## 3. Événements à faire venir plus vite
 

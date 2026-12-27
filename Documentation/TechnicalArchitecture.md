@@ -1653,6 +1653,23 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **`DamageForecast`** (logique pure) refait le calcul de `DamageRules` sans toucher à la cible : bouclier, puis `ArmorRules.Apply`, puis points de vie. Un test en mode Play compare la prévision aux vrais dégâts pour toutes les combinaisons : si une règle change d'un seul côté, il échoue.
 - **`DamageForecastView`** (créé par `TargetingHud`) écoute la visée, les conteneurs et les grenades, et appelle `HealthBar.ShowForecast`. La barre ne se redessine à chaque image que pendant qu'elle clignote.
 
+### Étape 132 : une arme par rôle
+
+- `Combat/WeaponData.cs` : catégories 4 à 7 (`SubmachineGun`, `SniperRifle`, `Shotgun`, `MachineGun`) et trois réglages « Maniement » : `shotCost` (points d'action par tir), `movementModifier` (cases par déplacement), `sightMultiplier` (lunette). `closeRangeBonus` peut être négatif. Les armes plus anciennes gardent les valeurs neutres (1, 0, 1).
+- `Combat/Combatant.cs` : `ShotRangeInCells` tient compte de la lunette ; `WatchRangeInCells` (vigilance, éventail, tirs de réaction) jamais ; `ShotCost`.
+- `Combat/ShotController.GetShotCost(unit)` remplace la constante `ShotActionCost`. Le mode visée, la vigilance, les leurres et les remboursements (détente sensible, Réplicateurs) l'utilisent. `Skills/SkillController.GetActionCost(unit, skill)` : une compétence de tir ne coûte jamais moins qu'un tir.
+- `Combat/TargetingController.cs` retire des cibles les ennemis que l'escouade ne voit pas (`UnitVisibility`) : la lunette porte plus loin que la vue, sans rien révéler.
+- `Combat/UnitSidearm.GetMovementModifier` : poids de l'arme principale, lu par `UnitMovement.MovementRange`.
+- `Maps/MissionConditionRules.GetDarkness` : ce qui raccourcit la vue, pour les textes.
+- Données : 8 armes (`Assets/Data/Weapons`), 4 fabrications (`Assets/Data/Workshop`), catalogue, armes autorisées des classes ; `Assets/Editor/WorkshopBuilder.cs` les recrée si elles manquent.
+- Tests : `EditMode/WeaponRoleTests.cs`, `PlayMode/WeaponRolePlayModeTests.cs`.
+
+### Étape 133 : chances de tir au survol
+
+- `UI/MoveShotPreviewHud.cs` (créé par `ObjectiveHud`) : une étiquette par ennemi de `LineOfSightPreviewView.VisibleEnemies`, recalculée à son événement `Changed` (nouvelle case, autre soldat, terrain modifié), puis seulement replacée à l'écran.
+- `Combat/ShotPrediction.ComputeFrom(grid, tireur, case du tireur, …)` : même calcul que la visée, avec un tireur placé ailleurs. `Skills/UnitBond.GetAimBonus` reçoit donc la case du tireur.
+- Test : `PlayMode/MoveShotPreviewPlayModeTests.cs` (la chance annoncée est celle de la visée après le déplacement).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

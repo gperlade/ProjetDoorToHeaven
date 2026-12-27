@@ -37,6 +37,13 @@ namespace DoorToHeaven.UI
         /// <summary>Gardes reliés par un trait en ce moment (lecture seule).</summary>
         public IReadOnlyList<Unit> VisibleEnemies => visibleEnemies;
 
+        /// <summary>Case d'où partent les traits, et soldat concerné (étape 133).</summary>
+        public GridPosition ShownCell => shownCell;
+        public Unit ShownUnit => shownUnit;
+
+        /// <summary>Les traits viennent d'être recalculés.</summary>
+        public event System.Action Changed;
+
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(UnitMoveController controller, UnitSelectionController unitSelection, LineRenderer template, LayerMask sightBlockers)
         {
@@ -104,6 +111,8 @@ namespace DoorToHeaven.UI
                 gridManager.CellChanged -= OnCellChanged;
             }
             HideLines(0);
+            visibleEnemies.Clear();
+            Changed?.Invoke();
         }
 
         private void MarkDirty()
@@ -131,6 +140,7 @@ namespace DoorToHeaven.UI
             shownCell = cell;
             shownUnit = unit;
             Refresh(unit, hasCell, cell);
+            Changed?.Invoke();
         }
 
         /// <summary>Dernière case du trajet en aperçu (aucune si la souris n'est pas sur une case accessible).</summary>

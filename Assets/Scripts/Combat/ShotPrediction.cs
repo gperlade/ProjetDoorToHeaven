@@ -62,6 +62,9 @@ namespace DoorToHeaven.Combat
             shotBonusLabel = label;
         }
 
+        /// <summary>Vrai pour un aperçu où l'escouade serait repérée avant de tirer (étape 133) : pas de bonus d'embuscade.</summary>
+        internal bool IgnoresAmbush { get; set; }
+
         /// <summary>Retire le bonus de la compétence de tir.</summary>
         internal void ClearShotBonus()
         {
@@ -76,21 +79,33 @@ namespace DoorToHeaven.Combat
             ComputeAt(grid, shooter, shooterCombat, target, target.GridPosition, 0);
         }
 
+        /// <summary>Prévision du tir si le tireur se trouvait sur cette case (étape 133 : aperçu d'un déplacement).</summary>
+        internal void ComputeFrom(TacticalGrid grid, Unit shooter, GridPosition shooterCell, Combatant shooterCombat, Unit target)
+        {
+            Compute(grid, shooter, shooterCell, shooterCombat, target, target.GridPosition, 0);
+        }
+
         /// <summary>
         /// Recalcule la prévision pour une cible qui se trouve sur une case donnée (par exemple un garde en plein
         /// déplacement, dont la case réservée est la destination), avec un éventuel malus de tir de réaction.
         /// </summary>
         internal void ComputeAt(TacticalGrid grid, Unit shooter, Combatant shooterCombat, Unit target, GridPosition targetCell, int reactionPenalty)
         {
+            Compute(grid, shooter, shooter.GridPosition, shooterCombat, target, targetCell, reactionPenalty);
+        }
+
+        private void Compute(TacticalGrid grid, Unit shooter, GridPosition shooterCell, Combatant shooterCombat, Unit target, GridPosition targetCell,
+            int reactionPenalty)
+        {
             Shooter = shooter;
             Target = target;
-            TargetCover = target.IsVehicle ? CoverLevel.None : CoverEvaluator.GetCover(grid, targetCell, shooter.GridPosition); // étape 106
-            TargetExplosive = ExplosiveCover.FindProtecting(grid, targetCell, shooter.GridPosition);
+            TargetCover = target.IsVehicle ? CoverLevel.None : CoverEvaluator.GetCover(grid, targetCell, shooterCell); // étape 106
+            TargetExplosive = ExplosiveCover.FindProtecting(grid, targetCell, shooterCell);
             IsTargetFlanked = !target.IsVehicle && TargetCover == CoverLevel.None && CoverEvaluator.HasAnyCover(grid, targetCell);
             IsTargetHunkered = target.TryGetComponent(out UnitHunker hunker) && hunker.IsActive;
             int hunkerBonus = IsTargetHunkered ? hunker.DefenseBonus : 0;
 
-            float heightAboveTarget = grid.GetCell(shooter.GridPosition).SurfaceHeight - grid.GetCell(targetCell).SurfaceHeight;
+            float heightAboveTarget = grid.GetCell(shooterCell).SurfaceHeight - grid.GetCell(targetCell).SurfaceHeight;
             WeaponData weapon = shooterCombat.Weapon;
             int weaponAimModifier = 0;
             int closeRangeBonus = 0;
@@ -99,13 +114,13 @@ namespace DoorToHeaven.Combat
             {
                 weaponAimModifier = weapon.AimModifier;
                 // Distance à vol d'oiseau entre les centres des cases, en nombre de cases.
-                Vector3 offset = grid.GetFlatCellCenter(targetCell) - grid.GetFlatCellCenter(shooter.GridPosition);
+                Vector3 offset = grid.GetFlatCellCenter(targetCell) - grid.GetFlatCellCenter(shooterCell);
                 offset.y = 0f;
                 distance = offset.magnitude / grid.CellSize;
                 closeRangeBonus = weapon.GetCloseRangeBonus(distance);
             }
 
-            int bonusCritical = CollectSkillModifiers(shooter, target);
+            int bonusCritical = CollectSkillModifiers(shooter, shooterCell, target);
             int smoke = FieldDevices.GetSmokePenalty(targetCell); // étape 90
             if (smoke > 0)
             {
@@ -158,7 +173,7 @@ namespace DoorToHeaven.Combat
         /// Analyse tactique sur la cible, défense de la cible (arbre, Bouclier personnel, Kel'no'reem).
         /// Retourne le critique en plus (arbre du tireur, flanc, Tir ajusté, Analyse tactique).
         /// </summary>
-        private int CollectSkillModifiers(Unit shooter, Unit target)
+        private int CollectSkillModifiers(Unit shooter, GridPosition shooterCell, Unit target)
         {
             extraModifiers.Clear();
             int critical = UnitPerks.Get(shooter, PerkType.CriticalChance) + shotBonusCritical + UnitWeaponModule.Get(shooter, ModuleEffect.Critical);
@@ -186,12 +201,12 @@ namespace DoorToHeaven.Combat
             {
                 extraModifiers.Add(new HitModifier(tiredLabel, -tired));
             }
-            if (SquadConcealment.IsAmbush(shooter, target)) // étape 79
+            if (!IgnoresAmbush && SquadConcealment.IsAmbush(shooter, target)) // étape 79
             {
                 extraModifiers.Add(new HitModifier(ConcealmentRules.AmbushLabel, SquadConcealment.Active.AmbushAim));
                 critical += SquadConcealment.Active.AmbushCritical;
             }
-            int bondAim = UnitBond.GetAimBonus(shooter, out string bondLabel); // étape 64
+            int bondAim = UnitBond.GetAimBonus(shooter, shooterCell, out string bondLabel); // étape 64
             if (bondAim != 0)
             {
                 extraModifiers.Add(new HitModifier(bondLabel, bondAim));

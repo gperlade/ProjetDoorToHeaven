@@ -143,6 +143,19 @@ namespace DoorToHeaven.Campaign
             {
                 stats += ", munitions infinies";
             }
+            // Étape 132 : ce qui change la façon de s'en servir.
+            if (weapon.ShotCost > 1)
+            {
+                stats += ", un tir par tour";
+            }
+            if (weapon.CloseRangeBonus != 0)
+            {
+                stats += $", {(weapon.CloseRangeBonus > 0 ? "+" : "−")}{Mathf.Abs(weapon.CloseRangeBonus)} % à {weapon.CloseRangeCells:0} cases";
+            }
+            if (weapon.MovementModifier != 0)
+            {
+                stats += $", déplacement {(weapon.MovementModifier > 0 ? "+" : "−")}{Mathf.Abs(weapon.MovementModifier)}";
+            }
             if (weapon.DestroysArmor)
             {
                 stats += ", destructrice d'armure";

@@ -11,7 +11,15 @@ namespace DoorToHeaven.Combat
         Rifle = 0,
         AssaultRifle = 1,
         Sidearm = 2,
-        StaffWeapon = 3
+        StaffWeapon = 3,
+        /// <summary>P90 (étape 132) : léger, de près.</summary>
+        SubmachineGun = 4,
+        /// <summary>Fusil de précision (étape 132) : un tir par tour, de très loin.</summary>
+        SniperRifle = 5,
+        /// <summary>Fusil à pompe (étape 132) : à bout portant.</summary>
+        Shotgun = 6,
+        /// <summary>Mitrailleuse (étape 132) : lourde, elle use les armures.</summary>
+        MachineGun = 7
     }
 
     /// <summary>Noms affichés des catégories d'armes.</summary>
@@ -25,6 +33,10 @@ namespace DoorToHeaven.Combat
                 case WeaponCategory.AssaultRifle: return "Fusil d'assaut";
                 case WeaponCategory.Sidearm: return "Arme de poing";
                 case WeaponCategory.StaffWeapon: return "Lance Jaffa";
+                case WeaponCategory.SubmachineGun: return "Pistolet-mitrailleur";
+                case WeaponCategory.SniperRifle: return "Fusil de précision";
+                case WeaponCategory.Shotgun: return "Fusil à pompe";
+                case WeaponCategory.MachineGun: return "Mitrailleuse";
                 default: return category.ToString();
             }
         }
@@ -56,8 +68,8 @@ namespace DoorToHeaven.Combat
         [SerializeField] private bool infiniteAmmo;
         [Tooltip("Modificateur de précision propre à l'arme, en points (négatif = moins précise).")]
         [SerializeField, Range(-50, 50)] private int aimModifier;
-        [Tooltip("Bonus pour toucher à courte portée, en points (0 = aucun).")]
-        [SerializeField, Range(0, 50)] private int closeRangeBonus;
+        [Tooltip("Bonus pour toucher à courte portée, en points (0 = aucun ; négatif = malus de près, comme le fusil de précision).")]
+        [SerializeField, Range(-50, 50)] private int closeRangeBonus;
         [Tooltip("Distance maximale, en cases, pour le bonus à courte portée.")]
         [SerializeField, Min(0f)] private float closeRangeCells = 6f;
         [Tooltip("Arme destructrice d'armure (lance Jaffa) : chaque dégât absorbé détruit 1 point d'armure, au lieu de 1 pour 3 dégâts.")]
@@ -66,6 +78,14 @@ namespace DoorToHeaven.Combat
         [SerializeField] private bool stunsTarget;
         [Tooltip("Perturbateur (étape 47) : dégâts en plus contre les super-soldats (0 : arme ordinaire).")]
         [SerializeField, Min(0)] private int superSoldierBonus;
+
+        [Header("Maniement (étape 132)")]
+        [Tooltip("Points d'action dépensés par un tir (2 : le fusil de précision, qui prend tout le tour).")]
+        [SerializeField, Range(1, 2)] private int shotCost = 1;
+        [Tooltip("Cases de plus ou de moins par déplacement quand cette arme est portée.")]
+        [SerializeField, Range(-3, 3)] private int movementModifier;
+        [Tooltip("Lunette : le tireur voit autant de fois plus loin en visant (1 = sans lunette). La cible doit être en vue de l'escouade.")]
+        [SerializeField, Range(1f, 2f)] private float sightMultiplier = 1f;
 
         [Header("Corps à corps (étape 38)")]
         [Tooltip("Nom de l'attaque au corps à corps avec cette arme (vide : « Coup de crosse »).")]
@@ -93,6 +113,12 @@ namespace DoorToHeaven.Combat
         public int CloseRangeBonus => closeRangeBonus;
         public float CloseRangeCells => closeRangeCells;
         public bool DestroysArmor => destroysArmor;
+        /// <summary>Points d'action dépensés par un tir : 1, ou 2 pour un fusil de précision (étape 132).</summary>
+        public int ShotCost => Mathf.Max(1, shotCost);
+        /// <summary>Cases de plus ou de moins par déplacement (P90 : +1, mitrailleuse : −1).</summary>
+        public int MovementModifier => movementModifier;
+        /// <summary>Distance de vue multipliée par la lunette quand il vise (1 : pas de lunette).</summary>
+        public float SightMultiplier => Mathf.Max(1f, sightMultiplier);
         public bool StunsTarget => stunsTarget;
         /// <summary>Dégâts en plus contre un super-soldat (perturbateur, étape 47).</summary>
         public int SuperSoldierBonus => superSoldierBonus;
@@ -105,10 +131,10 @@ namespace DoorToHeaven.Combat
         /// <summary>Vrai si l'arme a ses propres dégâts au corps à corps (sinon : coup de crosse par défaut).</summary>
         public bool HasMeleeDamage => meleeMaxDamage > 0;
 
-        /// <summary>Bonus pour toucher selon la distance (en cases) : CloseRangeBonus jusqu'à CloseRangeCells, 0 au-delà.</summary>
+        /// <summary>Bonus (ou malus) pour toucher selon la distance (en cases) : CloseRangeBonus jusqu'à CloseRangeCells, 0 au-delà.</summary>
         public int GetCloseRangeBonus(float distanceInCells)
         {
-            return closeRangeBonus > 0 && distanceInCells <= closeRangeCells + 0.01f ? closeRangeBonus : 0;
+            return distanceInCells <= closeRangeCells + 0.01f ? closeRangeBonus : 0;
         }
 
         /// <summary>Réglages appliqués par les outils d'éditeur (création automatique des fichiers d'armes).</summary>
@@ -121,14 +147,23 @@ namespace DoorToHeaven.Combat
         }
 
         /// <summary>Particularités appliquées par les outils d'éditeur (armes des classes).</summary>
-        public void ConfigureTraits(int magazine, int criticalChancePercent, bool infinite, int aimBonus, int closeBonus, float closeCells)
+        public void ConfigureTraits(int magazine, int criticalChancePercent, bool infinite, int aimBonus, int closeBonus, float closeCells, int criticalBonus = 2)
         {
+            criticalBonusDamage = Mathf.Max(0, criticalBonus);
             magazineSize = Mathf.Max(1, magazine);
             criticalChance = Mathf.Clamp(criticalChancePercent, 0, 100);
             infiniteAmmo = infinite;
             aimModifier = Mathf.Clamp(aimBonus, -50, 50);
-            closeRangeBonus = Mathf.Clamp(closeBonus, 0, 50);
+            closeRangeBonus = Mathf.Clamp(closeBonus, -50, 50);
             closeRangeCells = Mathf.Max(0f, closeCells);
+        }
+
+        /// <summary>Maniement de l'arme (étape 132), appliqué par les outils d'éditeur et les tests.</summary>
+        public void ConfigureHandling(int actionPointsPerShot, int movementCells, float sightFactor)
+        {
+            shotCost = Mathf.Clamp(actionPointsPerShot, 1, 2);
+            movementModifier = Mathf.Clamp(movementCells, -3, 3);
+            sightMultiplier = Mathf.Clamp(sightFactor, 1f, 2f);
         }
 
         /// <summary>Arme destructrice d'armure ou non (appliqué par les outils d'éditeur et les tests).</summary>

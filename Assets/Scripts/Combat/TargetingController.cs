@@ -4,6 +4,7 @@ using DoorToHeaven.CameraSystem;
 using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Units;
+using DoorToHeaven.Vision;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -117,12 +118,12 @@ namespace DoorToHeaven.Combat
         /// 0 hors du mode visée.</summary>
         public float WeaponRange { get; private set; }
 
-        /// <summary>Vrai si l'arme du tireur porte plus loin que sa vue (la nuit).</summary>
+        /// <summary>Vrai si l'arme du tireur porte plus loin que sa vue (la nuit, dans le brouillard).</summary>
         public bool IsRangeLimitedBySight { get; private set; }
 
         /// <summary>
         /// Vrai si le soldat sélectionné peut passer en mode visée : tour du joueur, mode déplacement,
-        /// au moins 1 point d'action, une arme, au moins une munition, et aucun soldat en train de se déplacer.
+        /// de quoi payer un tir, une arme, au moins une munition, et aucun soldat en train de se déplacer.
         /// </summary>
         public bool CanStartAiming
         {
@@ -134,7 +135,7 @@ namespace DoorToHeaven.Combat
                     && modeState.Current == TacticalMode.Move
                     && unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid && !unit.IsCarrying
                     && unit.TryGetComponent(out Combatant combatant) && combatant.Weapon != null
-                    && unit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(1)
+                    && unit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(combatant.ShotCost)
                     && UnitAmmo.HasAmmo(unit)
                     && !IsAnySquadMemberMoving();
             }
@@ -554,6 +555,7 @@ namespace DoorToHeaven.Combat
         private void FindVisibleTargets(float rangeInCells)
         {
             TargetFinder.FindVisibleTargets(gridManager.Grid, Shooter, enemies, rangeInCells, sightBlockingLayers, visibleTargets);
+            visibleTargets.RemoveAll(IsHiddenFromPlayer); // étape 132 : une lunette porte plus loin que la vue de l'escouade, sans rien révéler
 
             // Chance de toucher de chaque cible, puis tri de la meilleure à la moins bonne (ciblage rapide).
             targetHitChances.Clear();
@@ -565,6 +567,8 @@ namespace DoorToHeaven.Combat
             }
             SortByHitChance(visibleTargets, targetHitChances);
         }
+
+        private static readonly System.Predicate<Unit> IsHiddenFromPlayer = target => !UnitVisibility.IsVisibleToPlayer(target);
 
         private bool IsAnySquadMemberMoving()
         {

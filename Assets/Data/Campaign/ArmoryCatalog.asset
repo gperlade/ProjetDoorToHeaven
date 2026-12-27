@@ -43,6 +43,30 @@ MonoBehaviour:
   - weapon: {fileID: 11400000, guid: 2e0f1a49f6e22704da38f27df5528f98, type: 2}
     price: 0
     startingStock: 0
+  - weapon: {fileID: 11400000, guid: 1f524231635e1f78370d562224996ac1, type: 2}
+    price: 35000
+    startingStock: 1
+  - weapon: {fileID: 11400000, guid: 66a0b9786555baac346ae4d1cbbe307b, type: 2}
+    price: 60000
+    startingStock: 0
+  - weapon: {fileID: 11400000, guid: 00df4d59454340f5ab621c93607400ad, type: 2}
+    price: 30000
+    startingStock: 0
+  - weapon: {fileID: 11400000, guid: 57f33f2ea0bbcb59a472aa31e79f5cb7, type: 2}
+    price: 50000
+    startingStock: 0
+  - weapon: {fileID: 11400000, guid: c7173f5f03d0714f9c3dddab7c9f1a09, type: 2}
+    price: 0
+    startingStock: 0
+  - weapon: {fileID: 11400000, guid: 7f74765c527f4bf77450d14e6edf7278, type: 2}
+    price: 0
+    startingStock: 0
+  - weapon: {fileID: 11400000, guid: 0a392399eb8fd4a7500919f03a251d41, type: 2}
+    price: 0
+    startingStock: 0
+  - weapon: {fileID: 11400000, guid: a2aa50849bad08acb48e1a2d1a2eb905, type: 2}
+    price: 0
+    startingStock: 0
   armors:
   - armor: {fileID: 11400000, guid: ec65aac7f18c6fd4abfe7769be38d11e, type: 2}
     price: 30000

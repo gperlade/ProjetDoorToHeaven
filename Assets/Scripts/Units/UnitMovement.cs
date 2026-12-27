@@ -64,6 +64,7 @@ namespace DoorToHeaven.Units
         public int MovementRange => IsFixed ? 0 : Mathf.Max(1, movementRange + Skills.UnitPerks.Get(this, Skills.PerkType.Mobility)
             - (Unit != null && Unit.IsCarrying ? Unit.CarryMovementPenalty : 0)
             - UnitTrauma.GetMovePenalty(this) // étape 96
+            + Combat.UnitSidearm.GetMovementModifier(this) // étape 132 : arme légère ou lourde
             + Maps.MissionConditionRules.GetMovementBonus(Maps.MissionConditions.Current)); // étape 93 : gravité, blizzard
 
         /// <summary>Fixé au sol (canon de défense, étape 94) : aucun déplacement.</summary>

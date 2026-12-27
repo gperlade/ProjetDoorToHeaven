@@ -18,8 +18,13 @@ namespace DoorToHeaven.Combat
     {
         private const string LogPrefix = "[ShotController] ";
 
-        /// <summary>Coût d'un tir en points d'action (GameDesign) : 1 sur 2, soit jusqu'à 2 tirs par tour.</summary>
-        public const int ShotActionCost = 1;
+        /// <summary>
+        /// Coût d'un tir en points d'action : 1 sur 2, soit jusqu'à 2 tirs par tour (GameDesign) ; 2 pour un fusil de précision (étape 132).
+        /// </summary>
+        public static int GetShotCost(Unit shooter)
+        {
+            return shooter != null && shooter.TryGetComponent(out Combatant combatant) ? combatant.ShotCost : 1;
+        }
 
         private TargetingController targeting;
         private IRandomSource random;
@@ -141,12 +146,12 @@ namespace DoorToHeaven.Combat
             {
                 TargetEliminated?.Invoke(prediction);
             }
-            if (spendActionPoint && target.IsEliminated && UnitEnemyType.IsSwarm(target) && points != null && points.Restore(ShotActionCost) > 0)
+            if (spendActionPoint && target.IsEliminated && UnitEnemyType.IsSwarm(target) && points != null && points.Restore(GetShotCost(shooter)) > 0)
             {
                 Debug.Log(LogPrefix + $"{shooter.DisplayName} enchaîne : son point d'action lui est rendu.", this);
                 ShotChained?.Invoke(shooter);
             }
-            else if (spendActionPoint && points != null && IsLucky(UnitWeaponModule.Get(shooter, ModuleEffect.FreeShot)) && points.Restore(ShotActionCost) > 0)
+            else if (spendActionPoint && points != null && IsLucky(UnitWeaponModule.Get(shooter, ModuleEffect.FreeShot)) && points.Restore(GetShotCost(shooter)) > 0)
             {
                 Debug.Log(LogPrefix + $"{shooter.DisplayName} : détente sensible, le tir ne coûte rien.", this);
                 ShotChained?.Invoke(shooter);
@@ -229,7 +234,7 @@ namespace DoorToHeaven.Combat
         private const float FlyerMissOffset = 3f;
         private const float DecoyAimHeight = 1.1f;
 
-        /// <summary>Paie un tir : 1 munition, et 1 point d'action sauf si le tir est déjà payé. Faux, sans rien dépenser, si c'est impossible.</summary>
+        /// <summary>Paie un tir : 1 munition, et ses points d'action sauf si le tir est déjà payé. Faux, sans rien dépenser, si c'est impossible.</summary>
         private bool TryPay(Unit shooter, bool spendActionPoint, out UnitActionPoints points)
         {
             points = null;
@@ -240,10 +245,10 @@ namespace DoorToHeaven.Combat
                 return false;
             }
 
-            // Le tir coûte 1 point d'action. Sans point, le tir est refusé par sécurité
+            // Le tir coûte 1 point d'action (2 au fusil de précision). Sans point, le tir est refusé par sécurité
             // (le mode visée et l'intelligence artificielle vérifient déjà qu'il en reste un).
             shooter.TryGetComponent(out points);
-            if (spendActionPoint && points != null && !points.TrySpend(ShotActionCost))
+            if (spendActionPoint && points != null && !points.TrySpend(GetShotCost(shooter)))
             {
                 Debug.LogWarning(LogPrefix + $"{shooter.DisplayName} n'a plus de point d'action : tir annulé.", this);
                 return false;

@@ -3,6 +3,7 @@ using System.Text;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
+using DoorToHeaven.Maps;
 using DoorToHeaven.Objectives;
 using DoorToHeaven.Skills;
 using DoorToHeaven.Units;
@@ -162,7 +163,8 @@ namespace DoorToHeaven.UI
                 if (count == 0)
                 {
                     builder.Append("Aucun ennemi en vue.\n(portée : ").Append(Mathf.RoundToInt(targeting.WeaponRange))
-                        .Append(targeting.IsRangeLimitedBySight ? " cases la nuit)" : " cases)");
+                        .Append(targeting.IsRangeLimitedBySight
+                            ? $" cases : {MissionConditionRules.GetDarkness(MissionConditions.Current)})" : " cases)");
                     if (purpose == AimPurpose.AssaultShot)
                     {
                         builder.Append("\nLe tir de l'Assaut éclair est perdu.");
@@ -243,7 +245,9 @@ namespace DoorToHeaven.UI
                 ? "Tir déjà payé par l'Assaut éclair   ·   Clic sur la cible ou {Tactical/Confirm} : tirer   ·   Échap : renoncer"
                 : purpose == AimPurpose.AimedShot
                     ? "Tir payé par la compétence   ·   Clic sur la cible ou {Tactical/Confirm} : tirer   ·   Échap : annuler"
-                    : "Clic sur la cible ou {Tactical/Confirm} : tirer   ·   Échap ou clic droit : annuler"));
+                    : ShotController.GetShotCost(prediction.Shooter) > 1 // étape 132 : fusil de précision
+                        ? "Ce tir prend tout le tour   ·   Clic sur la cible ou {Tactical/Confirm} : tirer   ·   Échap : annuler"
+                        : "Clic sur la cible ou {Tactical/Confirm} : tirer   ·   Échap ou clic droit : annuler"));
         }
 
         /// <summary>Arme à énergie contre un Réplicateur (étape 85).</summary>
@@ -327,7 +331,7 @@ namespace DoorToHeaven.UI
             builder.Append(skill != null ? skill.DisplayName : "Tir de suppression").Append(" : ses tirs ont −").Append(penalty)
                 .Append(" % pour toucher jusqu'à la fin de son prochain tour.\n")
                 .Append("Effet assuré, sans dégâts.");
-            AppendCost(skill, cooldown);
+            AppendCost(prediction.Shooter, skill, cooldown);
             SetText(detailsLabel, builder.ToString());
             SetText(hintLabel, ControlsCatalog.Format("Clic sur la cible ou {Tactical/Confirm} : appliquer   ·   Échap ou clic droit : annuler"));
         }
@@ -348,7 +352,7 @@ namespace DoorToHeaven.UI
                 builder.Append(" et +").Append(critical).Append(" % de critique");
             }
             builder.Append(duration > 1 ? $", pendant {duration} tours.\n" : " jusqu'au prochain tour.\n").Append("Effet assuré, sans tir.");
-            AppendCost(skill, cooldown);
+            AppendCost(prediction.Shooter, skill, cooldown);
             SetText(detailsLabel, builder.ToString());
             SetText(hintLabel, ControlsCatalog.Format("Clic sur la cible ou {Tactical/Confirm} : analyser   ·   Échap ou clic droit : annuler"));
         }
@@ -364,7 +368,7 @@ namespace DoorToHeaven.UI
             builder.Append(UnitEnergyShield.IsUp(target) ? "<color=#FF8A70>Son bouclier l'arrête : pas assommé.</color>"
                 : UnitStun.IsImmune(target) ? "<color=#FF8A70>Il ne peut pas être assommé.</color>"
                 : "Assommé : il perd son prochain tour.");
-            AppendCost(skill, cooldown);
+            AppendCost(prediction.Shooter, skill, cooldown);
             SetText(detailsLabel, builder.ToString());
             SetText(hintLabel, ControlsCatalog.Format("Clic sur la cible ou {Tactical/Confirm} : frapper   ·   Échap ou clic droit : annuler"));
         }
@@ -384,13 +388,14 @@ namespace DoorToHeaven.UI
             return skill;
         }
 
-        private void AppendCost(SkillData skill, int cooldown)
+        private void AppendCost(Unit shooter, SkillData skill, int cooldown)
         {
             if (skill == null)
             {
                 return;
             }
-            builder.Append("\nCoût : ").Append(skill.ActionPointCost).Append(skill.ActionPointCost > 1 ? " points" : " point")
+            int cost = SkillController.GetActionCost(shooter, skill);
+            builder.Append("\nCoût : ").Append(cost).Append(cost > 1 ? " points" : " point")
                 .Append("   ·   Repos : ").Append(cooldown).Append(cooldown > 1 ? " tours" : " tour");
         }
 

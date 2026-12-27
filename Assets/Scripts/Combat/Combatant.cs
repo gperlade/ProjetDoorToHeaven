@@ -37,11 +37,21 @@ namespace DoorToHeaven.Combat
         /// <summary>
         /// Portée de ses tirs, en cases : celle de son arme, sans dépasser sa vue (un tireur doit toujours voir sa cible lui-même,
         /// GameDesign, « Brouillard de guerre »). Le jour, c'est la portée de l'arme ; la nuit, 14 cases au plus. 0 sans arme.
+        /// Une lunette porte sa vue plus loin quand il vise (fusil de précision, étape 132).
         /// </summary>
-        public float ShotRangeInCells => weapon != null ? Mathf.Min(weapon.Range, SightRangeInCells) : 0f;
+        public float ShotRangeInCells => weapon != null ? Mathf.Min(weapon.Range, SightRangeInCells * weapon.SightMultiplier) : 0f;
 
-        /// <summary>Vrai si son arme porte plus loin que sa vue (la nuit).</summary>
-        public bool IsShotRangeLimitedBySight => weapon != null && SightRangeInCells < weapon.Range;
+        /// <summary>
+        /// Distance surveillée en vigilance : celle de ses tirs, mais jamais au-delà de sa vue. On ne guette pas tout un éventail à travers
+        /// une lunette (étape 132).
+        /// </summary>
+        public float WatchRangeInCells => weapon != null ? Mathf.Min(weapon.Range, SightRangeInCells) : 0f;
+
+        /// <summary>Points d'action d'un tir avec l'arme en main (1 sans arme).</summary>
+        public int ShotCost => weapon != null ? weapon.ShotCost : 1;
+
+        /// <summary>Vrai si son arme porte plus loin que sa vue (la nuit, dans le brouillard).</summary>
+        public bool IsShotRangeLimitedBySight => weapon != null && SightRangeInCells * weapon.SightMultiplier < weapon.Range;
 
         /// <summary>Règle la distance de vue du personnage, en cases (étape 40c).</summary>
         public void SetSightRange(float rangeInCells)

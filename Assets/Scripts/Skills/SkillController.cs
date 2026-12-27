@@ -156,8 +156,8 @@ namespace DoorToHeaven.Skills
                 return false;
             }
 
-            if (skill.ActionPointCost > 0
-                && !(unit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(skill.ActionPointCost)))
+            int cost = GetActionCost(unit, skill);
+            if (cost > 0 && !(unit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(cost)))
             {
                 return false;
             }
@@ -166,7 +166,8 @@ namespace DoorToHeaven.Skills
             {
                 case SkillKind.AssaultMove:
                     return moveController != null && unit.GetComponent<UnitMovement>() != null && HasWeaponAndAmmo(unit)
-                        && UnitSuppression.GetPenalty(unit) <= 0; // sous suppression, il ne peut pas se déplacer (étape 42)
+                        && UnitSuppression.GetPenalty(unit) <= 0 // sous suppression, il ne peut pas se déplacer (étape 42)
+                        && ShotController.GetShotCost(unit) <= 1; // un fusil de précision ne tire pas en courant (étape 132)
                 case SkillKind.Suppression:
                 case SkillKind.AimedShot:
                     return HasWeaponAndAmmo(unit);
@@ -865,12 +866,23 @@ namespace DoorToHeaven.Skills
             return true;
         }
 
+        /// <summary>
+        /// Coût de la compétence pour ce soldat : une compétence de tir ne coûte jamais moins qu'un tir de son arme (2 points au fusil de
+        /// précision, étape 132).
+        /// </summary>
+        public static int GetActionCost(Unit unit, SkillData skill)
+        {
+            return skill.Kind == SkillKind.AimedShot || skill.Kind == SkillKind.Suppression
+                ? Mathf.Max(skill.ActionPointCost, ShotController.GetShotCost(unit)) : skill.ActionPointCost;
+        }
+
         /// <summary>Dépense le coût de la compétence et note son utilisation (début du repos).</summary>
         private void PaySkill(Unit user, SkillData skill, int slot)
         {
-            if (skill.ActionPointCost > 0 && user.TryGetComponent(out UnitActionPoints points))
+            int cost = GetActionCost(user, skill);
+            if (cost > 0 && user.TryGetComponent(out UnitActionPoints points))
             {
-                points.TrySpend(skill.ActionPointCost);
+                points.TrySpend(cost);
             }
             if (user.TryGetComponent(out UnitSkills skills))
             {

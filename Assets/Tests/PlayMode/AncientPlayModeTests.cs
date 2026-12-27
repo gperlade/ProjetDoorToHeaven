@@ -8,6 +8,7 @@ using DoorToHeaven.Maps;
 using DoorToHeaven.Skills;
 using DoorToHeaven.UI;
 using DoorToHeaven.Units;
+using DoorToHeaven.Vision;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -46,6 +47,7 @@ namespace DoorToHeaven.Tests
             SetType(enemy, "jaffa");
             Assert.IsTrue(enemy.PlaceAt(lane[6]));
             enemy.GetComponent<Health>().SetMaxHealth(20);
+            Object.FindAnyObjectByType<SquadVision>().Refresh(); // posé sans marcher
             yield return null;
             var skills = Object.FindAnyObjectByType<SkillController>();
             Unit carrier = Carrier;
@@ -96,6 +98,7 @@ namespace DoorToHeaven.Tests
             Assert.IsTrue(enemy.PlaceAt(lane[6]));
             Assert.IsTrue(carrier.PlaceAt(lane[0]));
             carrier.GetComponent<UnitActionPoints>().Refill();
+            Object.FindAnyObjectByType<SquadVision>().Refresh();
             selection.Select(carrier);
             yield return null;
             int health = enemy.GetComponent<Health>().Current;

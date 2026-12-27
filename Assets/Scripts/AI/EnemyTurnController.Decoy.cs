@@ -25,7 +25,7 @@ namespace DoorToHeaven.AI
         private FieldDevice FindDecoy(TacticalGrid grid, Unit enemy, Combatant combatant, int actionPoints)
         {
             FieldDevices field = FieldDevices.Active;
-            if (field == null || field.Devices.Count == 0 || actionPoints < ShotController.ShotActionCost || shots == null || !UnitAmmo.HasAmmo(enemy))
+            if (field == null || field.Devices.Count == 0 || actionPoints < ShotController.GetShotCost(enemy) || shots == null || !UnitAmmo.HasAmmo(enemy))
             {
                 return null;
             }

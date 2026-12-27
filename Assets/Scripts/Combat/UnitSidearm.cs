@@ -64,6 +64,17 @@ namespace DoorToHeaven.Combat
             carried.Changed?.Invoke(carried);
         }
 
+        /// <summary>
+        /// Cases de plus ou de moins par déplacement à cause de l'arme principale (étape 132), même rangée dans le dos : prendre son pistolet
+        /// n'allège pas une mitrailleuse.
+        /// </summary>
+        public static int GetMovementModifier(Component unit)
+        {
+            WeaponData main = unit.TryGetComponent(out UnitSidearm carried) && carried.mainWeapon != null ? carried.mainWeapon
+                : unit.TryGetComponent(out Combatant combatant) ? combatant.Weapon : null;
+            return main != null ? main.MovementModifier : 0;
+        }
+
         /// <summary>Range l'arme en main et prend l'autre, avec ses munitions. Retourne false si le soldat n'a qu'une arme.</summary>
         public bool TrySwap()
         {

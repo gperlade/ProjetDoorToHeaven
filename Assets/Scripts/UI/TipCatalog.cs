@@ -193,6 +193,10 @@ namespace DoorToHeaven.UI
             Base("base.squad", "PRÉPARER L'ÉQUIPE",
                 "Équipez chaque soldat avant le départ : arme, gilet et objet. Mélangez les classes : elles se complètent.\n\n"
                 + "Un soldat qui ne part pas peut se reposer, ou partir en expédition."),
+            Base("base.weapons", "UNE ARME PAR RÔLE",
+                "L'armurerie vend d'autres armes. Le P90 est léger : une case de plus par déplacement. Le fusil à pompe est terrible à quatre cases. "
+                + "La mitrailleuse use les armures, mais elle pèse.\n\nLe fusil de précision tire à 30 cases sur une cible en vue de l'escouade. "
+                + "Un tir prend tout le tour : postez-le en hauteur, et laissez-le là."),
             Base("base.teams", "ÉQUIPES SG",
                 "La base a maintenant assez de soldats pour deux équipes. ÉQUIPES SG, au-dessus de la liste, garde quatre compositions : ENREGISTRER une "
                 + "équipe, puis l'APPELER d'un clic avant un départ.\n\nPendant que SG-1 se repose, SG-2 peut partir."),

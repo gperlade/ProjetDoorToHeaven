@@ -138,6 +138,23 @@ namespace DoorToHeaven.EditorTools
                 asset.SetDestroysArmor(true);
                 asset.SetSuperSoldierBonus(5);
             });
+            // --- Armes vendues sur Terre, une par rôle, et leur version au naquadah (étape 132) ---
+            WeaponData p90 = Weapon("Weapon_P90", "P90", WeaponCategory.SubmachineGun, 3, 4, 16f, 6, 15, 2, 0, 10, 1, 1, 1f);
+            WeaponData sniper = Weapon("Weapon_SniperRifle", "Fusil de précision", WeaponCategory.SniperRifle, 6, 8, 30f, 3, 30, 3, 0, -20, 2, 0, 1.5f);
+            WeaponData shotgun = Weapon("Weapon_Shotgun", "Fusil à pompe", WeaponCategory.Shotgun, 5, 7, 10f, 4, 20, 2, 0, 15, 1, 0, 1f);
+            WeaponData machineGun = Weapon("Weapon_MachineGun", "Mitrailleuse M249", WeaponCategory.MachineGun, 3, 4, 18f, 8, 5, 2, -5, 0, 1, -1, 1f);
+            WeaponData naquadahP90 = Weapon("Weapon_NaquadahP90", "P90 au naquadah", WeaponCategory.SubmachineGun, 4, 5, 16f, 6, 20, 2, 0, 10, 1, 1, 1f);
+            WeaponData naquadahSniper = Weapon("Weapon_NaquadahSniperRifle", "Fusil de précision au naquadah", WeaponCategory.SniperRifle, 7, 10, 30f, 3, 35, 3, 0, -20, 2, 0, 1.5f);
+            WeaponData naquadahShotgun = Weapon("Weapon_NaquadahShotgun", "Fusil à pompe au naquadah", WeaponCategory.Shotgun, 6, 9, 10f, 4, 25, 2, 0, 15, 1, 0, 1f);
+            WeaponData naquadahMachineGun = Weapon("Weapon_NaquadahMachineGun", "M249 au naquadah", WeaponCategory.MachineGun, 4, 5, 18f, 8, 10, 2, -5, 0, 1, -1, 1f);
+            recipes.Add(Recipe("Recipe_NaquadahP90", naquadahP90, 1, "Un P90 modifié : aussi léger, mais chaque balle frappe comme celle d'un fusil d'assaut.",
+                20000, 4, 2, p90, 4, "Research_NaquadahWeapons"));
+            recipes.Add(Recipe("Recipe_NaquadahSniperRifle", naquadahSniper, 1, "Une micro-charge de naquadah derrière chaque balle : peu d'ennemis se relèvent d'un tir posé.",
+                30000, 6, 3, sniper, 5, "Research_NaquadahWeapons"));
+            recipes.Add(Recipe("Recipe_NaquadahShotgun", naquadahShotgun, 1, "La gerbe de plomb est accélérée au naquadah. À bout portant, il ne reste pas grand-chose de la cible.",
+                18000, 4, 2, shotgun, 4, "Research_NaquadahWeapons"));
+            recipes.Add(Recipe("Recipe_NaquadahMachineGun", naquadahMachineGun, 1, "Le canon est renforcé au trinium pour supporter des balles au naquadah en rafale.",
+                28000, 6, 4, machineGun, 5, "Research_NaquadahWeapons"));
             recipes.Add(Recipe("Recipe_Zat", zat, 1, "Une copie de l'arme de poing goa'uld : le premier tir assomme, le second neutralise.",
                 20000, 4, 1, null, 3, "Research_Zat"));
             recipes.Add(Recipe("Recipe_NaquadahAssaultRifle", assault, 1, "Les balles sont accélérées par une micro-charge de naquadah.",
@@ -169,10 +186,14 @@ namespace DoorToHeaven.EditorTools
 
             bool catalogChanged = catalog.AddArmorIfMissing(vest, 0, 0);
             catalogChanged |= catalog.AddArmorIfMissing(reinforced, 0, 0);
-            foreach (WeaponData weapon in new[] { assault, rifle, sidearm, eliteStaff, disruptor })
+            foreach (WeaponData weapon in new[] { assault, rifle, sidearm, eliteStaff, disruptor, naquadahP90, naquadahSniper, naquadahShotgun, naquadahMachineGun })
             {
                 catalogChanged |= catalog.AddWeaponIfMissing(weapon, 0, 0);
             }
+            catalogChanged |= catalog.AddWeaponIfMissing(p90, 35000, 1);
+            catalogChanged |= catalog.AddWeaponIfMissing(sniper, 60000, 0);
+            catalogChanged |= catalog.AddWeaponIfMissing(shotgun, 30000, 0);
+            catalogChanged |= catalog.AddWeaponIfMissing(machineGun, 50000, 0);
             catalogChanged |= catalog.AddItemIfMissing(sight, 35000, 0);
             catalogChanged |= catalog.AddItemIfMissing(magazine, 20000, 0);
             catalogChanged |= catalog.AddItemIfMissing(smoke, 4000, 2);
@@ -208,6 +229,20 @@ namespace DoorToHeaven.EditorTools
                 Debug.Log(LogPrefix + $"{known.Count - before} fabrication(s) ajoutée(s) aux réglages de campagne.");
             }
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Une arme de l'étape 132 (P90, précision, pompe, mitrailleuse). closeBonus : à 6 cases ou moins, 4 pour le fusil à pompe.</summary>
+        private static WeaponData Weapon(string fileName, string displayName, WeaponCategory category, int minDamage, int maxDamage, float range, int magazine,
+            int critical, int criticalBonus, int aim, int closeBonus, int shotCost, int movement, float sight)
+        {
+            return GetOrCreate<WeaponData>(WeaponsFolder, fileName, asset =>
+            {
+                asset.Configure(displayName, minDamage, maxDamage, range);
+                asset.ConfigureTraits(magazine, critical, false, aim, closeBonus, category == WeaponCategory.Shotgun ? 4f : 6f, criticalBonus);
+                asset.SetCategory(category);
+                asset.ConfigureHandling(shotCost, movement, sight);
+                asset.SetDestroysArmor(category == WeaponCategory.MachineGun);
+            });
         }
 
         private static WorkshopRecipe Recipe(string fileName, ScriptableObject product, int quantity, string description, long cost, int naquadah, int trinium,

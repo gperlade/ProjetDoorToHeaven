@@ -90,7 +90,7 @@ namespace DoorToHeaven.Combat
 
         /// <summary>
         /// Vrai si le soldat sélectionné peut se mettre en vigilance : tour du joueur, mode déplacement,
-        /// au moins 1 point d'action, une arme, au moins une munition, pas déjà en vigilance, et aucun soldat en train de se déplacer.
+        /// de quoi payer un tir, une arme, au moins une munition, pas déjà en vigilance, et aucun soldat en train de se déplacer.
         /// </summary>
         public bool CanStartOverwatch
         {
@@ -102,7 +102,7 @@ namespace DoorToHeaven.Combat
                     && modeState.Current == TacticalMode.Move
                     && unit != null && unit.Team == UnitTeam.Player && unit.IsPlacedOnGrid && !unit.IsCarrying
                     && unit.TryGetComponent(out Combatant combatant) && combatant.Weapon != null
-                    && unit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(1)
+                    && unit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(combatant.ShotCost)
                     && unit.TryGetComponent(out UnitOverwatch overwatch) && !overwatch.IsActive
                     && UnitAmmo.HasAmmo(unit)
                     && !IsAnySquadMemberMoving();
@@ -130,7 +130,7 @@ namespace DoorToHeaven.Combat
             }
 
             Watcher = selection.SelectedUnit;
-            RangeInCells = Watcher.GetComponent<Combatant>().ShotRangeInCells;
+            RangeInCells = Watcher.GetComponent<Combatant>().WatchRangeInCells;
             hasDirection = false;
             watchedEnemies.Clear();
 

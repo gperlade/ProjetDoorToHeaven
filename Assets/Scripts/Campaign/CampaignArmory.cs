@@ -597,7 +597,7 @@ namespace DoorToHeaven.Campaign
             return $"{offer.DisplayName} — {price} — en stock : {GetStock(state, offer.Id)}{stats}";
         }
 
-        /// <summary>« Armes autorisées : Fusil d'assaut, Fusil, Arme de poing ».</summary>
+        /// <summary>« Armes autorisées : Fusil d'assaut, Fusil, Arme de poing », ou « toutes, sauf Lance Jaffa » si c'est plus court (étape 132).</summary>
         public static string FormatAllowedCategories(ArmoryRules rules, string classId)
         {
             IReadOnlyList<WeaponCategory> allowed = rules.AllowedCategories(classId);
@@ -605,10 +605,21 @@ namespace DoorToHeaven.Campaign
             {
                 return "Armes autorisées : aucune";
             }
-            var builder = new StringBuilder("Armes autorisées : ");
+            var forbidden = new List<WeaponCategory>((WeaponCategory[])Enum.GetValues(typeof(WeaponCategory)));
             for (int i = 0; i < allowed.Count; i++)
             {
-                builder.Append(i > 0 ? ", " : string.Empty).Append(WeaponCategories.GetName(allowed[i]));
+                forbidden.Remove(allowed[i]);
+            }
+            if (forbidden.Count == 0)
+            {
+                return "Armes autorisées : toutes";
+            }
+            bool isShorter = forbidden.Count < allowed.Count;
+            var builder = new StringBuilder(isShorter ? "Armes autorisées : toutes, sauf " : "Armes autorisées : ");
+            IReadOnlyList<WeaponCategory> listed = isShorter ? forbidden : allowed;
+            for (int i = 0; i < listed.Count; i++)
+            {
+                builder.Append(i > 0 ? ", " : string.Empty).Append(WeaponCategories.GetName(listed[i]));
             }
             return builder.ToString();
         }

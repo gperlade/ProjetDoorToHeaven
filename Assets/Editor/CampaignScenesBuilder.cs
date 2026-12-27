@@ -380,10 +380,12 @@ namespace DoorToHeaven.EditorTools
             }
 
             // Armes autorisées par classe (validé le 2026-12-22 : catégories proposées).
-            SetAllowedCategories(classes, "Class_Soldat", WeaponCategory.AssaultRifle, WeaponCategory.Rifle, WeaponCategory.Sidearm);
-            SetAllowedCategories(classes, "Class_Scientifique", WeaponCategory.Rifle, WeaponCategory.Sidearm);
-            SetAllowedCategories(classes, "Class_Archeologue", WeaponCategory.Sidearm, WeaponCategory.Rifle);
-            SetAllowedCategories(classes, "Class_Jaffa", WeaponCategory.StaffWeapon, WeaponCategory.AssaultRifle, WeaponCategory.Rifle);
+            SetAllowedCategories(classes, "Class_Soldat", WeaponCategory.AssaultRifle, WeaponCategory.Rifle, WeaponCategory.Sidearm,
+                WeaponCategory.SubmachineGun, WeaponCategory.SniperRifle, WeaponCategory.Shotgun, WeaponCategory.MachineGun); // étape 132
+            SetAllowedCategories(classes, "Class_Scientifique", WeaponCategory.Rifle, WeaponCategory.Sidearm, WeaponCategory.SubmachineGun);
+            SetAllowedCategories(classes, "Class_Archeologue", WeaponCategory.Sidearm, WeaponCategory.Rifle, WeaponCategory.SubmachineGun);
+            SetAllowedCategories(classes, "Class_Jaffa", WeaponCategory.StaffWeapon, WeaponCategory.AssaultRifle, WeaponCategory.Rifle,
+                WeaponCategory.MachineGun);
             AssetDatabase.SaveAssets();
         }
 

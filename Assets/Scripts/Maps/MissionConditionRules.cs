@@ -225,6 +225,18 @@ namespace DoorToHeaven.Maps
             }
         }
 
+        /// <summary>Ce qui raccourcit la vue en ce moment, pour l'écrire après une distance : le temps qu'il fait, sinon la nuit.</summary>
+        public static string GetDarkness(MissionCondition condition)
+        {
+            switch (condition)
+            {
+                case MissionCondition.Fog: return "brouillard";
+                case MissionCondition.Sandstorm: return "tempête de sable";
+                case MissionCondition.Blizzard: return "blizzard";
+                default: return "nuit";
+            }
+        }
+
         /// <summary>Effet en une courte phrase, sans majuscule ni point.</summary>
         public static string GetEffect(MissionCondition condition)
         {

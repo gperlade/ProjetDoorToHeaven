@@ -204,7 +204,7 @@ namespace DoorToHeaven.UI
                 cone.Renderer.sharedMaterials = isEnemy
                     ? new[] { enemyMaterial, enemyMaterial }
                     : new[] { activeMaterial, activeHiddenMaterial != null ? activeHiddenMaterial : activeMaterial };
-                BuildCone(cone.Mesh, watcher.transform.position, watcher.Direction, combatant.ShotRangeInCells,
+                BuildCone(cone.Mesh, watcher.transform.position, watcher.Direction, combatant.WatchRangeInCells,
                     overwatch != null ? overwatch.GetConeAngle(watcher.Unit) : OverwatchSettings.Default.ConeAngleDegrees, !isEnemy);
                 cone.Root.SetActive(true);
                 used++;

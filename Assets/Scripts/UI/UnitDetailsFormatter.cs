@@ -144,7 +144,8 @@ namespace DoorToHeaven.UI
             }
             if (sheet.VisionRange > 0f)
             {
-                text.Append("Vue : ").Append(FormatCells(sheet.VisionRange)).Append(sheet.VisionReducedByNight ? " (nuit)\n" : "\n");
+                text.Append("Vue : ").Append(FormatCells(sheet.VisionRange))
+                    .Append(sheet.VisionReducedByNight ? $" ({MissionConditionRules.GetDarkness(MissionConditions.Current)})\n" : "\n");
             }
             return text.ToString().TrimEnd('\n');
         }
@@ -315,9 +316,11 @@ namespace DoorToHeaven.UI
                 text.Append(" à ").Append(weapon.MaxDamage);
             }
             text.Append(", portée ").Append(FormatCells(weapon.Range));
-            if (sightRange < weapon.Range)
+            if (sightRange * weapon.SightMultiplier < weapon.Range)
             {
-                text.Append(" (").Append(FormatCells(sightRange)).Append(" la nuit)"); // étape 40c : on ne tire pas au-delà de sa vue
+                // Étape 40c : on ne tire pas au-delà de sa vue.
+                text.Append(" (").Append(FormatCells(sightRange * weapon.SightMultiplier)).Append(" : ")
+                    .Append(MissionConditionRules.GetDarkness(MissionConditions.Current)).Append(')');
             }
             text.Append('\n');
 
@@ -340,6 +343,14 @@ namespace DoorToHeaven.UI
             {
                 text.Append(" · ").Append(FormatSigned(weapon.CloseRangeBonus)).Append(" à ")
                     .Append(FormatCells(weapon.CloseRangeCells)).Append(" ou moins");
+            }
+            if (weapon.ShotCost > 1)
+            {
+                text.Append(" · un tir prend ").Append(weapon.ShotCost).Append(" points d'action"); // étape 132
+            }
+            if (weapon.MovementModifier != 0)
+            {
+                text.Append(" · ").Append(FormatSigned(weapon.MovementModifier)).Append(" case par déplacement");
             }
             text.Append("</color>\n");
             if (!showMelee)

@@ -35,7 +35,9 @@ namespace DoorToHeaven.Audio
             }
             switch (weapon.Category)
             {
-                case WeaponCategory.AssaultRifle: return SoundId.AssaultRifleShot;
+                case WeaponCategory.AssaultRifle:
+                case WeaponCategory.SubmachineGun:
+                case WeaponCategory.MachineGun: return SoundId.AssaultRifleShot;
                 case WeaponCategory.Sidearm: return SoundId.SidearmShot;
                 case WeaponCategory.StaffWeapon: return SoundId.StaffShot;
                 default: return weapon.InfiniteAmmo ? SoundId.KullShot : SoundId.RifleShot; // arme de poignet des super-soldats

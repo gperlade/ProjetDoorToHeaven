@@ -62,7 +62,7 @@ namespace DoorToHeaven.Combat
         /// </param>
         /// <param name="weaponAimModifier">Bonus ou malus de précision propre à l'arme (lance Jaffa : −10).</param>
         /// <param name="weaponLabel">Nom affiché pour le modificateur de l'arme (son nom, par exemple « Lance Jaffa »).</param>
-        /// <param name="closeRangeBonus">Bonus de courte portée de l'arme (arme de poing : +10 à 6 cases ou moins), 0 sinon.</param>
+        /// <param name="closeRangeBonus">Bonus ou malus de courte portée de l'arme (arme de poing : +10 à 6 cases ou moins), 0 sinon.</param>
         /// <param name="suppressionPenalty">Malus du tireur sous suppression (Tir de suppression du Jaffa), 0 sinon.</param>
         /// <param name="extraModifiers">
         /// Autres bonus et malus nommés (étape 37 : Tir ajusté, Cri de guerre, Analyse tactique, défense des compétences), ou null.
@@ -81,7 +81,7 @@ namespace DoorToHeaven.Combat
                 modifiers?.Add(new HitModifier(string.IsNullOrEmpty(weaponLabel) ? WeaponLabel : weaponLabel, weaponAimModifier));
             }
 
-            if (closeRangeBonus > 0)
+            if (closeRangeBonus != 0) // négatif : fusil de précision, gêné de près (étape 132)
             {
                 chance += closeRangeBonus;
                 modifiers?.Add(new HitModifier(CloseRangeLabel, closeRangeBonus));

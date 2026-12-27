@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08d0c2e2616f00e44aa664a00ca94bc2, type: 3}
+  m_Name: Recipe_NaquadahSniperRifle
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.WorkshopRecipe
+  weapon: {fileID: 11400000, guid: 7f74765c527f4bf77450d14e6edf7278, type: 2}
+  armor: {fileID: 0}
+  item: {fileID: 0}
+  quantity: 1
+  description: "Une micro-charge de naquadah derri\xE8re chaque balle : peu d'ennemis se rel\xE8vent d'un tir pos\xE9."
+  cost: 30000
+  naquadah: 6
+  trinium: 3
+  usedWeapon: {fileID: 11400000, guid: 66a0b9786555baac346ae4d1cbbe307b, type: 2}
+  days: 5
+  requiredResearch:
+  - {fileID: 11400000, guid: e10e07ecf39108148a2375ce8c43f9c3, type: 2}

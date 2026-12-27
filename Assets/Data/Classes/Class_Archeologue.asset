@@ -20,7 +20,7 @@ MonoBehaviour:
   passive: {fileID: 11400000, guid: edeadc932a24d9e4a81bdd8f0f01d855, type: 2}
   armor: {fileID: 0}
   origin: 0
-  allowedWeaponCategories: 0200000000000000i
+  allowedWeaponCategories: 020000000000000004000000i
   promotions:
   - healthBonus: 0
     aimBonus: 5

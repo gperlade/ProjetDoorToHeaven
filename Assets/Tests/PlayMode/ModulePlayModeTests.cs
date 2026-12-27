@@ -89,7 +89,7 @@ namespace DoorToHeaven.Tests
             Assert.IsTrue(Shots(true).Fire(Aim(soldier, enemy)));
             Assert.AreEqual(points.Max, points.Current);
             Assert.IsTrue(Shots(false).Fire(Aim(soldier, enemy)));
-            Assert.AreEqual(points.Max - ShotController.ShotActionCost, points.Current, "sans chance, le tir coûte son prix");
+            Assert.AreEqual(points.Max - 1, points.Current, "sans chance, le tir coûte son prix");
 
             // Surcharge : jamais un super-soldat, mais un Jaffa tombe d'un coup.
             Mount(soldier, ModuleEffect.Execute, 8);

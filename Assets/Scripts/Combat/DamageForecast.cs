@@ -82,7 +82,7 @@ namespace DoorToHeaven.Combat
         /// <summary>« −2 PV », « −1 à −3 PV », « éliminé » (« à terre » pour l'un des nôtres).</summary>
         public string FormatLoss(bool isSoldier = false)
         {
-            return Kills ? (isSoldier ? "à terre" : "éliminé") : Min == Max ? $"−{Max} PV" : $"−{Min} à −{Max} PV";
+            return Kills ? (isSoldier ? "à terre" : "éliminé") : Min == Max ? $"−{Max} PV" : Min == 0 ? $"0 à −{Max} PV" : $"−{Min} à −{Max} PV";
         }
     }
 }

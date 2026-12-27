@@ -446,14 +446,15 @@ namespace DoorToHeaven.UI
             }
 
             ammoLabel.text = FormatAmmo(watchedAmmo != null, watchedAmmo != null ? watchedAmmo.Current : 0, watchedAmmo != null ? watchedAmmo.Max : 0,
-                watchedAmmo != null && watchedAmmo.IsInfinite, watchedAmmo == null || watchedAmmo.IsReloadable);
+                watchedAmmo != null && watchedAmmo.IsInfinite, watchedAmmo == null || watchedAmmo.IsReloadable,
+                watchedAmmo != null && watchedAmmo.TryGetComponent(out Combatant combatant) ? combatant.ShotCost : 1);
         }
 
         /// <summary>
         /// Texte de la ligne des munitions (public pour les tests). Munitions infinies : « Munitions : ∞ ». Une seconde arme ne se
-        /// recharge pas (étape 82) : vide, elle se range.
+        /// recharge pas (étape 82) : vide, elle se range. shotCost : points d'action d'un tir, écrits s'il en faut plus d'un (étape 132).
         /// </summary>
-        public static string FormatAmmo(bool hasAmmoCounter, int current, int max, bool infinite = false, bool reloadable = true)
+        public static string FormatAmmo(bool hasAmmoCounter, int current, int max, bool infinite = false, bool reloadable = true, int shotCost = 1)
         {
             if (!hasAmmoCounter)
             {
@@ -464,7 +465,8 @@ namespace DoorToHeaven.UI
                 return InfiniteAmmoText;
             }
             string text = "Munitions : " + current + "/" + max;
-            return current <= 0 ? text + ControlsCatalog.Format(reloadable ? EmptyMagazineWarning : EmptySidearmWarning) : text;
+            return current <= 0 ? text + ControlsCatalog.Format(reloadable ? EmptyMagazineWarning : EmptySidearmWarning)
+                : shotCost > 1 ? text + $"   ·   {shotCost} points par tir" : text;
         }
 
         private void ResolveInputActions()

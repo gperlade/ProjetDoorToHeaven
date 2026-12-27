@@ -209,7 +209,7 @@ namespace DoorToHeaven.Combat
                 && !UnitVeil.Hides(target, cell, overwatch.Unit.GridPosition) // étape 118
                 && !UnitEnemyType.AbsorbsWeapon(target, combatant.Weapon) // étape 85 : il garde sa vigilance pour une cible qu'il peut blesser
                 && OverwatchRules.IsCellWatched(grid, overwatch.Unit, overwatch.Direction,
-                    PassiveRules.GetOverwatchConeAngle(overwatch.Unit, Settings.ConeAngleDegrees), combatant.ShotRangeInCells,
+                    PassiveRules.GetOverwatchConeAngle(overwatch.Unit, Settings.ConeAngleDegrees), combatant.WatchRangeInCells,
                     cell, sightBlockingLayers);
         }
 

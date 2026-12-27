@@ -234,6 +234,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 154 | Escorte | Fait, à valider |
 | 155 | Simulation d'entraînement | Fait, à valider |
 | 156 | Statistiques de combat | Fait, à valider |
+| 157 | Objectif du mois : une demande du gouvernement avec chaque bilan, une prime dès qu'elle est remplie, rien à perdre | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -451,3 +452,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-27 | Étape 154 : mission d'escorte. Un émissaire allié est conduit jusqu'à des anneaux de transport ; points d'alliance ou traité en récompense. |
 | 2026-12-27 | Étape 155 : mission libre depuis le menu principal, avec exercice du jour ; rien n'est sauvegardé. |
 | 2026-12-27 | Étape 156 : distinctions à la fin des missions, précision et dégâts sur la fiche des soldats. |
+| 2026-12-27 | Étape 157 : objectif du mois (demandes du Conseil de XCOM), prime annoncée d'avance, sans pénalité ; bilan mensuel resserré |

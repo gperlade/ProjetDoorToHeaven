@@ -1859,6 +1859,15 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `Health.AnyDamaged` et `UnitMovement.AnyCellReached` : événements communs à tous les personnages, pour ne pas s'abonner à chacun.
 - Compteurs enregistrés dans `UnitSnapshot.record` pendant une mission, dans `SoldierRecord.combat` pour la carrière.
 
+### Étape 157 : objectif du mois
+
+- `Campaign/CampaignGoals.cs` : `GoalType`, `GoalReward`, `GoalProfile`, `GoalRules` (réglages, dans `CampaignSettings`), `GoalState` (sauvegardé dans `CampaignState.goal`) et `CampaignGoals`, logique pure.
+- `CampaignGoals.Progress` est appelé après le bilan mensuel (`CampaignRules.AdvanceHours`) : il vérifie l'objectif en cours, puis au changement de mois écrit le manqué et le nouveau dans le dernier `FundingReport` (`missedGoal`, `newGoal`, `newGoalReward`).
+- `CampaignGoals.ApplyMission` est appelé en dernier, avant que le temps passe : les objectifs de mission s'ajoutent dans `goal.progress`, et la ligne du rapport est dans `MissionReport.goalNews`. Recherche et mondes nouveaux se comptent depuis `goal.baseline`.
+- Atteint entre deux missions : nouvelle `StoryNewsType.GoalReached` (41).
+- `FundingReportHud` : le texte rapetisse (15 au minimum) au lieu de déborder ; l'entretien des salles est écrit à la suite.
+- Tests : `GoalTests` (EditMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -392,6 +392,9 @@ namespace DoorToHeaven.Campaign
         [Header("Directives du mois (étape 98) : une politique à choisir après chaque bilan")]
         [SerializeField] private DirectiveRules directives = new DirectiveRules();
 
+        [Header("Objectif du mois (étape 157) : ce que le gouvernement demande avec chaque bilan")]
+        [SerializeField] private GoalRules goals = new GoalRules();
+
         [Header("Alliances (étape 83) : Tok'ra, Jaffas libres, Asgard")]
         [SerializeField] private AllianceRules alliances = new AllianceRules();
 
@@ -1125,7 +1128,7 @@ namespace DoorToHeaven.Campaign
                     { Vehicle = CreateVehicleRules(), Staff = StaffRules, Sarcophagus = MedicalRules.Sarcophagus, AlphaSite = GetAlphaSiteRules(),
                         Airspace = CreateAirspaceRules(),
                         Medals = new MedalRules { PerMission = medalsPerMission, PerSoldier = medalsPerSoldier, MissionsForAir = medalAirMissions, KillsForStar = medalStarKills },
-                        Trust = CreateTrustRules(), Outpost = CreateOutpostRules(), Treaties = TreatyRules };
+                        Trust = CreateTrustRules(), Outpost = CreateOutpostRules(), Treaties = TreatyRules, Goals = goals };
             }
         }
 

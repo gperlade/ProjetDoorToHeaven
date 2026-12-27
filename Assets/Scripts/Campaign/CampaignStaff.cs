@@ -247,10 +247,13 @@ namespace DoorToHeaven.Campaign
             return check;
         }
 
+        /// <summary>Vrai si un spécialiste de plus peut rejoindre la base.</summary>
+        internal static bool HasPlace(CampaignState state, StaffRules rules) => rules != null && Ensure(state).count < rules.MaxCount;
+
         /// <summary>Un spécialiste arrive sans être payé (faux : la base est au complet).</summary>
-        private static bool Join(CampaignState state, StaffRules rules)
+        internal static bool Join(CampaignState state, StaffRules rules)
         {
-            if (Ensure(state).count >= rules.MaxCount)
+            if (!HasPlace(state, rules))
             {
                 return false;
             }

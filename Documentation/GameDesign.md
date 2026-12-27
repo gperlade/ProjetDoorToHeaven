@@ -3120,3 +3120,15 @@ Comme à la fin des missions de XCOM 2 : on voit qui s'est distingué, et chaque
 - **Bilan de campagne** : « Le plus précis », à partir de 15 tirs.
 - Ces chiffres ne changent aucune règle : ni l'expérience, ni les décorations.
 - Les soldats d'une campagne déjà commencée partent de zéro : leurs anciens tirs n'avaient pas été comptés.
+
+## Objectif du mois (étape 157, mis en place le 2026-12-27 ; à valider)
+
+Comme les demandes du Conseil dans XCOM : avec chaque bilan mensuel, le gouvernement demande une chose précise.
+
+- **Un seul objectif à la fois**, donné avec le premier bilan (1er février) puis avec chacun des suivants. Jamais deux fois de suite le même.
+- **Huit objectifs** : réussir 3 missions ; en réussir 2 sans perdre personne ; ramener 1 ennemi vivant ; envoyer une équipe sur 2 mondes nouveaux ; terminer 2 projets de recherche ou d'entraînement ; mettre 15 ennemis hors de combat ; vaincre 2 chefs ennemis ; rapporter 15 naquadah ou trinium de mission.
+- **La prime est annoncée d'avance** et versée dès que c'est fait : 80 000 $ (une fois sur deux), 8 naquadah et 12 trinium, ou un spécialiste civil s'il reste de la place. Toujours avec +3 de confiance.
+- **Ne pas y arriver ne coûte rien** : une ligne grise dans le bilan suivant, et un autre objectif.
+- Une mission compte dans le mois où elle a commencé, même si l'équipe rentre après le bilan.
+- Où le voir : dans le BILAN MENSUEL, dans la liste CHANTIERS (avec l'avancement), dans le rapport de mission quand il avance, et dans le bilan de campagne (« Objectifs du mois atteints : 3 sur 5 »).
+- Le bilan mensuel a été resserré au passage : son texte passait sous le bouton CONTINUER dès que la base était grande.

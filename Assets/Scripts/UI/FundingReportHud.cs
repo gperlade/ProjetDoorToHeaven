@@ -76,6 +76,15 @@ namespace DoorToHeaven.UI
         private void Awake()
         {
             panel?.SetActive(false);
+            if (bodyLabel != null)
+            {
+                // Étape 157 : un texte long rapetisse un peu au lieu de passer sous le bouton.
+                bodyLabel.resizeTextForBestFit = true;
+                bodyLabel.resizeTextMaxSize = bodyLabel.fontSize;
+                bodyLabel.resizeTextMinSize = 15;
+                bodyLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+                bodyLabel.verticalOverflow = VerticalWrapMode.Truncate;
+            }
         }
 
         private void OnEnable()

@@ -163,6 +163,7 @@ namespace DoorToHeaven.Campaign
             int reports = CampaignFunding.ProcessMonths(state, funding);
             CampaignStaff.OnMonthlyReports(state, reports, story?.Staff); // étape 108
             CampaignDirectives.Progress(state, story); // étape 98, après le bilan : la directive du mois écoulé y a compté
+            CampaignGoals.Progress(state, story); // étape 157, après le bilan : le nouvel objectif y est écrit
             CampaignTalents.Ensure(state); // étape 113 : recrues, prisonniers libérés, volontaires…
         }
 
@@ -311,6 +312,7 @@ namespace DoorToHeaven.Campaign
             CampaignAlliances.ApplyMission(state, report, story); // étape 83 : ce que nos alliés en pensent
             CampaignStory.ApplyMission(state, report, story); // étape 48, avant que le temps passe : la flotte peut être retenue au dernier moment
             CampaignTrails.ApplyMission(state, report, story, discovery); // étape 74, en dernier : une mission ordinaire peut donner un indice
+            CampaignGoals.ApplyMission(state, report, story); // étape 157, une fois tous les matériaux comptés
             report.confidenceAfter = state.confidence;
 
             // Les chantiers (et les soins des blessés restés à la base) continuent pendant la mission ;

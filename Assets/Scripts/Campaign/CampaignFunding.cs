@@ -83,6 +83,10 @@ namespace DoorToHeaven.Campaign
         public int treaties;
         public int treatyNaquadah;
         public int treatyTrinium;
+        /// <summary>Objectif du mois écoulé, s'il est manqué, puis le nouveau et sa prime (étape 157 ; vides : aucun).</summary>
+        public string missedGoal = string.Empty;
+        public string newGoal = string.Empty;
+        public string newGoalReward = string.Empty;
 
         public long UpkeepTotal
         {
@@ -316,10 +320,9 @@ namespace DoorToHeaven.Campaign
                 builder.Append($"    <color=#8CFF8C>dont +{report.directiveBonus} % : directive du mois</color>\n");
             }
             builder.Append($"Entretien des salles : −{CampaignRules.FormatBudget(report.UpkeepTotal)}\n");
-            foreach (UpkeepLine line in report.upkeep)
+            if (report.upkeep.Count > 0)
             {
-                string name = roomName != null ? roomName(line.roomType) : line.roomType.ToString();
-                builder.Append($"    {name} × {line.count} : −{CampaignRules.FormatBudget(line.cost)}\n");
+                builder.Append("<color=#B8B8B8>").Append(FormatUpkeep(report, roomName)).Append("</color>\n");
             }
             builder.Append($"Solde des soldats ({report.soldiers}) : −{CampaignRules.FormatBudget(report.pay)}\n\n");
             long balance = report.Balance;
@@ -331,6 +334,12 @@ namespace DoorToHeaven.Campaign
             if (allies.Length > 0)
             {
                 builder.Append("\n<color=#8CFF8C>").Append(allies).Append("</color>");
+            }
+
+            string goal = CampaignGoals.FormatMonth(report); // étape 157
+            if (goal.Length > 0)
+            {
+                builder.Append("\n\n").Append(goal);
             }
 
             if (report.campaignLost)
@@ -346,6 +355,19 @@ namespace DoorToHeaven.Campaign
                     : $"Encore {left} bilans négatifs d'affilée et la campagne sera perdue.</color>");
             }
             return builder.ToString();
+        }
+
+        /// <summary>« Caserne 10 000 $, Laboratoire ×2 40 000 $ » : à la suite, pour qu'une grande base tienne dans la fenêtre (étape 157).</summary>
+        private static string FormatUpkeep(FundingReport report, Func<RoomType, string> roomName)
+        {
+            var rooms = new List<string>(report.upkeep.Count);
+            foreach (UpkeepLine line in report.upkeep)
+            {
+                string name = roomName != null ? roomName(line.roomType) : line.roomType.ToString();
+                string count = line.count > 1 ? $" ×{line.count}" : string.Empty;
+                rooms.Add($"{name}{count} {CampaignRules.FormatBudget(line.cost)}".Replace(' ', '\u00A0')); // une salle n'est jamais coupée en deux lignes
+            }
+            return string.Join(", ", rooms);
         }
 
         private static string Plural(int count, string one, string many)

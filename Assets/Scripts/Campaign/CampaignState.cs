@@ -367,6 +367,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Directive du mois (étape 98).</summary>
         public DirectiveState directives = new DirectiveState();
 
+        /// <summary>Objectif du mois (étape 157).</summary>
+        public GoalState goal = new GoalState();
+
         /// <summary>Spécialistes civils (étape 108).</summary>
         public StaffState staff = new StaffState();
 
@@ -515,6 +518,8 @@ namespace DoorToHeaven.Campaign
         public string allianceNews = string.Empty;
         /// <summary>Traité signé, scellé ou rompu par cette mission (étape 150 ; vide : aucun changement).</summary>
         public string treatyNews = string.Empty;
+        /// <summary>Objectif du mois avancé ou atteint par cette mission (étape 157 ; vide : rien de neuf).</summary>
+        public string goalNews = string.Empty;
         /// <summary>Un vaisseau goa'uld a été abordé avec succès (étape 84) ; ses matériaux sont dans giftNaquadah et giftTrinium.</summary>
         public bool shipTaken;
         /// <summary>L'épave d'un al'kesh a été vidée (étape 138) ; ses matériaux sont dans giftNaquadah et giftTrinium.</summary>

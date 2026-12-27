@@ -236,6 +236,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **138** Interception d'un al'kesh | base, ESSAIS, « Al'kesh, et deux F-302 prêts » (Soldats) ; fermer ESSAIS, puis INTERCEPTER ; ou CampaignSettings : First Scout Days | 1 et 2 | une fenêtre de combat : quatre manœuvres avec leurs chances, puis le résultat ; si l'al'kesh est abattu, COMPOSER LA PORTE propose ÉPAVE D'AL'KESH |
 | **141** Salles voisines | base, étage 2 : creuser l'emplacement à droite du super-ordinateur, puis CONSTRUIRE, Laboratoire (il faut un second générateur) ; CampaignSettings : Neighbor Percent | 10 | un « + » vert sur cet emplacement ; sous la souris « +10 % de vitesse à côté d'un super-ordinateur » ; la fiche du super-ordinateur indique en vert « Salle voisine : générateur (+10 %) » |
 | **154** Récompense de l'escorte | `Escort Reward` (CampaignSettings) | 60000 | Dollars reçus quand l'émissaire est parti |
+| **157** Objectif du mois | Campaign Settings, « Objectif du mois » > Enabled, et les nombres de « Profiles » | Décoché : le gouvernement ne demande rien | Au premier bilan (1er février) : deux lignes jaunes, l'objectif et sa prime ; puis la même demande dans CHANTIERS |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 
@@ -319,6 +320,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | Treaty Healing / Research / Watch Percent | 8 / 5 / 5 |
 | Treaty Attack Chance | 60 |
 | `Escort Reward` | 60000 |
+| Objectif du mois > Money, Naquadah, Trinium, Confidence | 80 000 ; 8 ; 12 ; 3 |
 
 ## Si quelque chose ne va pas
 

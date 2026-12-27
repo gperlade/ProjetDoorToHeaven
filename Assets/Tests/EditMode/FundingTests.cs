@@ -258,7 +258,7 @@ namespace DoorToHeaven.Tests
             string text = CampaignFunding.FormatReport(report, type => type.ToString(), 2);
             StringAssert.Contains("Missions : 0 victoire, 0 défaite, 0 soldat perdu", text);
             StringAssert.Contains("Financement (60 % du financement de base) : +360 000 $", text);
-            StringAssert.Contains("GateRoom × 1 : −50 000 $", text);
+            StringAssert.Contains("GateRoom\u00A050\u00A0000\u00A0$", text);
             StringAssert.Contains("Solde des soldats (6) : −30 000 $", text);
             StringAssert.Contains("Bilan du mois : +185 000 $", text);
             StringAssert.Contains("Budget : 1 000 000 $ → 1 185 000 $", text);

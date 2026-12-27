@@ -79,7 +79,9 @@ namespace DoorToHeaven.Campaign
         /// abattu un al'kesh (detail : l'adresse de l'épave).</summary>
         OutpostFound = 38,
         OutpostTaken = 39,
-        DronesFired = 40
+        DronesFired = 40,
+        /// <summary>L'objectif du mois est atteint entre deux missions (étape 157 ; chapter : GoalType ; detail : la prime).</summary>
+        GoalReached = 41
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -117,6 +119,8 @@ namespace DoorToHeaven.Campaign
         public OutpostRules Outpost { get; set; }
         /// <summary>Traités avec les mondes sauvés (étape 150 ; null : aucun).</summary>
         public TreatyRules Treaties { get; set; }
+        /// <summary>Objectif du mois (étape 157 ; null : aucun).</summary>
+        public GoalRules Goals { get; set; }
 
         public StoryRules(IReadOnlyList<StoryChapterData> chapters, int daysPerSegment, int segmentCount, int countdownDays,
             int sabotageReduction, string epilogue = "", DistressRules distress = null, SupportRules support = null,

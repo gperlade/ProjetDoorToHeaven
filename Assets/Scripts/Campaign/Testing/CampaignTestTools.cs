@@ -50,6 +50,7 @@ namespace DoorToHeaven.Campaign.Testing
             new TestTool("M.A.L.P. armé", (state, settings) => { CampaignVehicles.Build(state); return "Le M.A.L.P. armé est au garage : il part avec l'équipe s'il reste une place."; }),
             new TestTool("Sarcophage chargé", GiveSarcophagus),
             new TestTool("+1 spécialiste civil", GiveSpecialist),
+            new TestTool("Percée scientifique", OfferBreakthrough),
             new TestTool("Toutes les recherches", FinishResearch, 1),
             new TestTool("Finir ce qui est en cours", FinishProjects, 1),
             new TestTool("Avancer de 5 jours", (state, settings) => "Le temps passe ; une nouvelle l'arrête.", 5 * BaseConstruction.HoursPerDay)
@@ -80,9 +81,9 @@ namespace DoorToHeaven.Campaign.Testing
             new TestTool("Opération ennemie", PrepareOperation),
             new TestTool("Décision du commandant", AskDecision, 1),
             new TestTool("Commencer une piste", BeginTrail),
-            new TestTool("Percée scientifique", OfferBreakthrough),
             new TestTool("Ouvrir le comptoir", OpenTrade),
             new TestTool("Attaque de la base", AttackBase, 1),
+            new TestTool("Réplicateurs dans la base", SendSwarm, 1),
             new TestTool("Base perdue (Site Alpha)", LoseBase, 1)
         };
 
@@ -458,7 +459,18 @@ namespace DoorToHeaven.Campaign.Testing
         {
             state.baseAttack ??= new BaseAttackState();
             state.baseAttack.hoursLeft = 1;
+            state.baseAttack.replicators = false;
             return "L'attaque commence dans une heure (il faut trois soldats disponibles et aucune expédition).";
+        }
+
+        /// <summary>L'essaim attaque la base (étape 129).</summary>
+        private static string SendSwarm(CampaignState state, CampaignSettings settings)
+        {
+            state.replicators ??= new ReplicatorThreat();
+            state.replicators.swarm = Math.Max(2, state.replicators.swarm);
+            string text = AttackBase(state, settings);
+            state.baseAttack.replicators = true;
+            return text;
         }
 
         /// <summary>Comme après une défense de la base perdue, sans la jouer (étape 123).</summary>
@@ -470,6 +482,7 @@ namespace DoorToHeaven.Campaign.Testing
             }
             state.alphaSite ??= new AlphaSiteState();
             state.baseAttack ??= new BaseAttackState();
+            state.baseAttack.replicators = false;
             state.alphaSite.built = true;
             state.alphaSite.hoursLeft = 0;
             return CampaignAlphaSite.TryEvacuate(state, settings.StoryRules) ? "La base est tombée ; le personnel est sur le Site Alpha." : "Site Alpha désactivé dans CampaignSettings.";

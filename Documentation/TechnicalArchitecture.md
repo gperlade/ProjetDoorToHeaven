@@ -1635,6 +1635,13 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Le titre d'un tour attend la première ligne (`BeginTurn`), pour ne pas aligner des titres vides. Une explosion s'écrit en une ligne par victime.
 - **`CombatLogHud`** (bouton, fenêtre, touche `Tactical/CombatLog`) est créé par `PauseMenuHud` au lancement ; le texte n'est refait qu'une fois par image, et seulement si la fenêtre est ouverte.
 
+### Étape 129 : les Réplicateurs attaquent la base
+
+- **Déclenchement** : `CampaignReplicators.Spread` met `ReplicatorThreat.seeksBase`. `CampaignBaseAttack.Progress` garde seul la main sur le calendrier : quand aucune attaque de Montu n'est due, il appelle `TryLeaveForBase` (vrai une seule fois) et marque l'attaque `BaseAttackState.replicators`. Alerte, attente du retour des équipes et arrêt du temps sont donc ceux de l'étape 56.
+- **Nouvelles** : mêmes types (`BaseWarning`, `BaseAttack`, `BaseFallen`), avec `StoryNews.detail = SwarmDetail` : le texte ne dépend pas de l'état au moment où on le lit.
+- **Plan** : `CampaignReplicators.PreparePlan` met `infested` pour une mission dans la base. `MissionMapBuilder` tire alors les vagues de `InfestationRules.CreateAssault` ; la reconquête (`Recapture`) passe par `InfestationRules.Apply`, comme un monde envahi.
+- `replicators` reste vrai tant que la base est perdue : il dit à qui la reprendre. Il est effacé par la victoire.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

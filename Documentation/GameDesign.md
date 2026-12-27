@@ -2711,3 +2711,14 @@ Pendant le tour ennemi, tout va vite : le journal permet de relire ce qui s'est 
 - **Seulement ce que vous avez vu** : un ennemi caché dans le brouillard n'y apparaît pas.
 - Il garde les 160 dernières lignes de la mission. Il n'est pas sauvegardé : après un chargement, il repart d'une page blanche.
 - Nouvelle astuce à partir du tour 3.
+
+## Les Réplicateurs attaquent la base (étape 129, mis en place le 2026-12-27 ; à valider)
+
+Abandonner un monde envahi avait peu de conséquences : l'essaim grandissait, sans jamais venir à nous. Comme dans la série, il finit par trouver la porte de la Terre.
+
+- **Quand** : au deuxième monde abandonné (essaim de taille 2). La nouvelle du monde envahi prévient avant : « l'essaim trouvera le chemin de la Terre ». Ensuite, une alerte est donnée 5 à 9 jours avant l'attaque.
+- **Le combat** : c'est une défense de la base, avec les deux gardes, le générateur et l'iris (poste de sécurité). Mais ce sont des Réplicateurs qui passent la porte : 4 à 6 par vague, au contact, sans grenade assommante. **La Mère vient avec la dernière vague.** Les armes à énergie sont sans effet, et détruire un petit Réplicateur d'un tir rend le point d'action.
+- **Repoussés** : l'essaim entier est détruit (taille 0), confiance +5, estime des Asgard, trinium tiré des blocs. L'invasion de Montu ne recule pas : ce n'étaient pas ses troupes.
+- **Base perdue** : comme pour une attaque de Montu, la campagne est terminée, sauf avec un Site Alpha. La base est alors à reprendre aux Réplicateurs, la Mère à l'intérieur.
+- Les attaques de Montu passent en premier et sont comptées à part.
+- **Réglage** : `Replicator Base Swarm` dans CampaignSettings (2 ; 0 : ils ne viennent jamais).

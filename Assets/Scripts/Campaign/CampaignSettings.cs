@@ -517,13 +517,16 @@ namespace DoorToHeaven.Campaign
         [SerializeField, Min(0)] private int replicatorTrinium = 10;
         [Tooltip("Chances sur 100 que l'essaim soit à bord d'un vaisseau à la dérive au lieu d'une planète.")]
         [SerializeField, Range(0, 100)] private int replicatorShipChance = 35;
+        [Tooltip("Étape 129 : taille de l'essaim (1 à 3) à partir de laquelle un monde abandonné envoie les Réplicateurs attaquer la base. 0 : jamais.")]
+        [SerializeField, Range(0, 3)] private int replicatorBaseSwarm = 2;
 
         private ReplicatorRules CreateReplicatorRules()
         {
             return !replicatorWorlds ? null : new ReplicatorRules
             {
                 FirstMinDays = firstReplicatorDays.x, FirstMaxDays = firstReplicatorDays.y, MinDays = replicatorDays.x, MaxDays = replicatorDays.y,
-                DaysPerSwarm = replicatorDaysPerSwarm, StayDays = replicatorStayDays, Trinium = replicatorTrinium, ShipChance = replicatorShipChance
+                DaysPerSwarm = replicatorDaysPerSwarm, StayDays = replicatorStayDays, Trinium = replicatorTrinium, ShipChance = replicatorShipChance,
+                BaseSwarm = replicatorBaseSwarm
             };
         }
 

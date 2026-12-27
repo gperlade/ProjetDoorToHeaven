@@ -19,6 +19,8 @@ namespace DoorToHeaven.Campaign
         public int swarm;
         /// <summary>Mondes nettoyés depuis le début de la campagne.</summary>
         public int cleansed;
+        /// <summary>Étape 129 : l'essaim a trouvé l'adresse de la Terre ; il attaquera la base dès qu'aucune autre attaque n'est prévue.</summary>
+        public bool seeksBase;
 
         /// <summary>JsonUtility recrée un objet vide à la place de null.</summary>
         public bool IsActive => hoursLeft > 0 && address != null && !string.IsNullOrEmpty(address.designation);
@@ -40,6 +42,8 @@ namespace DoorToHeaven.Campaign
         public int Trinium = 10;
         /// <summary>Chances sur 100 que l'essaim soit à bord d'un vaisseau à la dérive au lieu d'une planète.</summary>
         public int ShipChance = 35;
+        /// <summary>Étape 129 : taille à partir de laquelle un monde abandonné envoie l'essaim attaquer la base (0 : jamais).</summary>
+        public int BaseSwarm = 2;
     }
 
     /// <summary>
@@ -52,6 +56,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Le mot « Réplicateurs » annonce l'essaim (InfestationRules.IsInfested) ; la première phrase choisit la carte.</summary>
         public const string PlanetDetail = "Réplicateurs : ils démontent tout ce qui contient du métal.";
         public const string ShipDescription = "Vaisseau goa'uld à la dérive. Réplicateurs à bord : l'équipage ne répond plus.";
+
+        /// <summary>Détail d'une nouvelle d'attaque de la base : elle vient des Réplicateurs (étape 129).</summary>
+        public const string SwarmDetail = "essaim";
 
         private static readonly Random SharedRandom = new Random();
 
@@ -128,9 +135,23 @@ namespace DoorToHeaven.Campaign
             ReplicatorThreat threat = state.replicators;
             string designation = threat.address.designation;
             threat.swarm = Math.Min(InfestationRules.MaxSwarm, threat.swarm + 1);
+            threat.seeksBase |= rules.BaseSwarm > 0 && threat.swarm >= rules.BaseSwarm;
             Leave(state, rules, random);
             state.storyNews ??= new List<StoryNews>();
             state.storyNews.Add(new StoryNews { type = StoryNewsType.ReplicatorsSpread, chapter = threat.swarm, detail = designation });
+        }
+
+        /// <summary>
+        /// Étape 129 : vrai une seule fois quand l'essaim se met en route vers la base (CampaignBaseAttack.Progress l'annonce, puis le lance).
+        /// </summary>
+        public static bool TryLeaveForBase(CampaignState state)
+        {
+            if (state?.replicators == null || !state.replicators.seeksBase)
+            {
+                return false;
+            }
+            state.replicators.seeksBase = false;
+            return true;
         }
 
         /// <summary>L'adresse n'est plus proposée ; plus l'essaim est grand, plus le monde suivant est envahi tôt.</summary>
@@ -152,11 +173,17 @@ namespace DoorToHeaven.Campaign
         /// <summary>Départ de l'équipe : le nombre de Réplicateurs dépend de la taille de l'essaim.</summary>
         public static void PreparePlan(CampaignState state, IGateDestination destination, MissionPlan plan)
         {
-            if (plan == null || destination == null || !plan.infested)
+            if (plan == null || destination == null)
             {
                 return;
             }
-            plan.swarm = IsTarget(state, destination.Designation) ? InfestationRules.ClampSwarm(state.replicators.swarm) : 0;
+            bool atHome = plan.IsInsideBase && CampaignBaseAttack.IsSwarm(state); // étape 129 : chez nous, à repousser ou à déloger
+            plan.infested |= atHome;
+            if (!plan.infested)
+            {
+                return;
+            }
+            plan.swarm = atHome || IsTarget(state, destination.Designation) ? InfestationRules.ClampSwarm(state.replicators.swarm) : 0;
         }
 
         /// <summary>
@@ -165,7 +192,21 @@ namespace DoorToHeaven.Campaign
         /// </summary>
         public static void ApplyMission(CampaignState state, MissionReport report, StoryRules story, Random random = null)
         {
-            if (state == null || report == null || !IsTarget(state, report.destination))
+            if (state == null || report == null)
+            {
+                return;
+            }
+            if (CampaignBaseAttack.IsSwarm(state) && (report.missionType == MissionType.BaseDefense || report.missionType == MissionType.Recapture))
+            {
+                report.infested = true;
+                if (report.victory && state.replicators != null)
+                {
+                    state.replicators.swarm = 0; // étape 129 : l'essaim entier était venu
+                    state.replicators.seeksBase = false;
+                }
+                return;
+            }
+            if (!IsTarget(state, report.destination))
             {
                 return;
             }
@@ -201,9 +242,12 @@ namespace DoorToHeaven.Campaign
             ReplicatorRules rules = story?.Replicators ?? new ReplicatorRules();
             if (news.type == StoryNewsType.ReplicatorsSpread)
             {
+                bool found = rules.BaseSwarm > 0 && news.chapter >= rules.BaseSwarm; // étape 129
                 return $"Notre dernière sonde sur {news.detail} n'a filmé que de la terre nue. Plus une machine, plus un outil, plus un clou : les "
                     + "Réplicateurs ont tout démonté, puis ils sont partis.\n\n"
-                    + $"<b>Taille de l'essaim : {news.chapter} sur {InfestationRules.MaxSwarm}.</b> Il attaquera le prochain monde plus tôt, et plus nombreux. "
+                    + $"<b>Taille de l'essaim : {news.chapter} sur {InfestationRules.MaxSwarm}.</b> "
+                    + (found ? "La sonde n'est pas rentrée. Son émetteur contient l'adresse de la Terre et le code de l'iris : <b>ils sauront s'en servir</b>.\n\n" : string.Empty)
+                    + "Il attaquera le prochain monde plus tôt, et plus nombreux. "
                     + "Nettoyer un monde envahi le fera diminuer.";
             }
             bool ship = IsTarget(state, news.detail) && EnvironmentResolver.Resolve(state.replicators.address.description).EnvironmentId == EnvironmentChoice.Ship;
@@ -216,7 +260,26 @@ namespace DoorToHeaven.Campaign
                 + "sans fin, il faut la trouver.\n\n"
                 + $"<b>Temps pour intervenir : {time}</b> (bouton COMPOSER LA PORTE).\n\n"
                 + $"Monde nettoyé : l'estime des Asgard, et {CampaignMaterials.Format(0, rules.Trinium)} tiré des blocs.\n"
-                + "Sinon, l'essaim repartira plus grand.";
+                + "Sinon, l'essaim repartira plus grand" + (ThreatensBase(state, rules) ? ", <b>et il trouvera le chemin de la Terre</b>." : ".");
+        }
+
+        /// <summary>Vrai si l'abandon du monde envahi enverrait l'essaim jusqu'à la base (étape 129).</summary>
+        public static bool ThreatensBase(CampaignState state, ReplicatorRules rules)
+        {
+            return rules != null && rules.BaseSwarm > 0 && IsActive(state) && state.replicators.swarm + 1 >= rules.BaseSwarm;
+        }
+
+        public static bool IsSwarmNews(StoryNews news) => news != null && news.detail == SwarmDetail;
+
+        /// <summary>Début de l'alerte : l'essaim vient chez nous (étape 129).</summary>
+        public static string FormatBaseWarning()
+        {
+            return "Les Asgard suivent l'essaim depuis son dernier monde. Il ne cherche plus de métal au hasard : il a démonté notre sonde, lu l'adresse de "
+                + "la Terre, et recopié le code qui ouvre l'iris.\n\n"
+                + "<b>Les Réplicateurs seront là dans les dix prochains jours.</b> Aucune arme à énergie ne les arrête : préparez des armes à balles et des "
+                + "grenades. Leur Mère viendra avec la dernière vague.\n\n"
+                + "L'essaim entier fera le voyage. <b>Repoussé, il n'en restera rien.</b>\n\n"
+                + "L'attaque ne commencera pas pendant qu'une équipe est dehors, mais aucune expédition ne partira avant la fin de l'alerte.\n\n";
         }
 
         public static string FormatTimeLeft(CampaignState state)
@@ -241,6 +304,10 @@ namespace DoorToHeaven.Campaign
         /// <summary>Ligne du rapport de mission (vide si la mission n'était pas sur un monde envahi).</summary>
         public static string FormatReport(MissionReport report)
         {
+            if (report != null && report.infested && (report.missionType == MissionType.BaseDefense || report.missionType == MissionType.Recapture))
+            {
+                return report.victory ? "L'essaim entier est détruit : les Réplicateurs repartent de rien." : "Les Réplicateurs démontent la base.";
+            }
             return report == null || !report.infested ? string.Empty
                 : report.victory ? "Monde nettoyé : l'essaim des Réplicateurs diminue. Tiré des blocs : " + CampaignMaterials.Format(0, report.giftTrinium)
                 : "Les Réplicateurs sont toujours là : une autre équipe peut encore y aller avant qu'ils aient tout démonté.";

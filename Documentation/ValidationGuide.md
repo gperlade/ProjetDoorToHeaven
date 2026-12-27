@@ -56,6 +56,7 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **126** Équipes SG | (aucun) | PRÉPARATION DE L'ÉQUIPE, bouton ÉQUIPES SG : ENREGISTRER puis APPELER |
 | **127** Formats d'écran | (aucun) | fenêtre Game de Unity, menu du format : 16:10 puis 21:9 |
 | **128** Journal du combat | (aucun) | en mission, touche J |
+| **129** Réplicateurs dans la base | « Réplicateurs dans la base » | choisir l'équipe et défendre |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -121,6 +122,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **126** Équipes SG | PRÉPARATION DE L'ÉQUIPE, ÉQUIPES SG ; ENREGISTRER sur SG-2 avec quelques soldats, en choisir d'autres, puis APPELER SG-2 ; faire une mission | les soldats de SG-2 reviennent dans les emplacements ; « SG-2 » devant leur nom, dans le titre du rapport et dans l'HISTORIQUE ; le palmarès de l'équipe augmente |
 | **127** Formats d'écran | fenêtre Game de Unity : choisir 16:10, puis 21:9 (menu « Free Aspect ») ; ouvrir la base, la préparation et une mission | aucun panneau coupé, aucun bouton l'un sur l'autre |
 | **128** Journal du combat | en mission, tirer, finir le tour, puis J (ou JOURNAL à gauche de MENU) | un titre par tour, chaque tir avec les deux noms, la chance et le résultat ; J ou Échap ferme ; la fenêtre se ferme à la fin de la mission |
+| **129** Réplicateurs dans la base | ESSAIS, ÉVÉNEMENTS, « Réplicateurs dans la base » ; choisir l'équipe et défendre | la nouvelle parle des Réplicateurs ; ils passent la porte sans grenade assommante, la Mère vient en dernier ; après la victoire, « L'essaim entier est détruit » dans le rapport |
 
 ## 3. Événements à faire venir plus vite
 
@@ -219,6 +221,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | Alpha Site : Garrison, Threat Reduction | 4, 2 |
 | Grenade_Incendiary : Damage, Device Power, Device Turns | 2, 2, 2 |
 | CampaignSettings, partie Exploration : Money Per Slab, Lab Days Per Slab | 15000, 2 |
+| Replicator Base Swarm | 2 |
 
 ## Si quelque chose ne va pas
 

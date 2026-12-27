@@ -282,7 +282,7 @@ namespace DoorToHeaven.Campaign
             {
                 ReduceInvasion(state, rules, rules.Distress.InvasionReduction); // étape 49 : un monde allié sauvé
             }
-            else if ((report.missionType == MissionType.BaseDefense || report.missionType == MissionType.Recapture) && rules.BaseAttack != null)
+            else if ((report.missionType == MissionType.BaseDefense || report.missionType == MissionType.Recapture) && !report.infested && rules.BaseAttack != null)
             {
                 ReduceInvasion(state, rules, rules.BaseAttack.InvasionReduction); // étape 56 : ses troupes d'assaut sont perdues
             }

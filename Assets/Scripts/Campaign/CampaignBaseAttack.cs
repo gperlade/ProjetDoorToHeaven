@@ -17,6 +17,9 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Vrai quand l'ennemi arrive par la porte : le temps est arrêté jusqu'à la fin du combat.</summary>
         public bool underAttack;
+
+        /// <summary>Étape 129 : cette attaque (annoncée, en cours, ou base à reprendre) est celle des Réplicateurs, pas celle de Montu.</summary>
+        public bool replicators;
     }
 
     /// <summary>Réglages des attaques de la base (étape 56), créés par CampaignSettings.StoryRules.</summary>
@@ -75,6 +78,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Vrai entre l'alerte et l'attaque.</summary>
         public static bool IsExpected(CampaignState state) => state?.baseAttack != null && state.baseAttack.hoursLeft > 0 && !state.IsCampaignOver;
 
+        /// <summary>Vrai si l'attaque (annoncée, en cours, ou base à reprendre) est celle des Réplicateurs (étape 129).</summary>
+        public static bool IsSwarm(CampaignState state) => state?.baseAttack != null && state.baseAttack.replicators;
+
         /// <summary>
         /// Le temps passe : une attaque est annoncée quand l'invasion est assez avancée, puis elle a lieu. Elle attend le retour d'une
         /// équipe en mission ou en expédition, et elle est repoussée d'un jour tant qu'il n'y a pas assez de soldats disponibles.
@@ -92,13 +98,15 @@ namespace DoorToHeaven.Campaign
             {
                 if (attack.hoursLeft <= 0)
                 {
-                    if (!IsDue(state, story))
+                    bool swarm = !IsDue(state, story);
+                    if (swarm && !CampaignReplicators.TryLeaveForBase(state)) // étape 129 : après celles de Montu, l'essaim
                     {
                         return;
                     }
+                    attack.replicators = swarm;
                     int min = Math.Max(1, rules.MinDays) * BaseConstruction.HoursPerDay;
                     attack.hoursLeft = (random ?? SharedRandom).Next(min, Math.Max(min, rules.MaxDays * BaseConstruction.HoursPerDay) + 1);
-                    AddNews(state, StoryNewsType.BaseWarning);
+                    AddNews(state, StoryNewsType.BaseWarning, swarm);
                     continue;
                 }
                 attack.hoursLeft--;
@@ -117,8 +125,8 @@ namespace DoorToHeaven.Campaign
                 else
                 {
                     attack.underAttack = true;
-                    attack.attacks++;
-                    AddNews(state, StoryNewsType.BaseAttack);
+                    attack.attacks += attack.replicators ? 0 : 1; // compte les attaques de Montu : il choisit la suivante
+                    AddNews(state, StoryNewsType.BaseAttack, attack.replicators);
                 }
             }
         }
@@ -172,12 +180,16 @@ namespace DoorToHeaven.Campaign
                 state.campaignLost = true;
                 state.lossReason = CampaignLossReason.BaseLost;
             }
+            if (report.victory)
+            {
+                state.baseAttack.replicators = false; // sinon, il faut encore savoir qui tient la base
+            }
         }
 
-        private static void AddNews(CampaignState state, StoryNewsType type)
+        private static void AddNews(CampaignState state, StoryNewsType type, bool swarm)
         {
             state.storyNews ??= new List<StoryNews>();
-            state.storyNews.Add(new StoryNews { type = type });
+            state.storyNews.Add(new StoryNews { type = type, detail = swarm ? CampaignReplicators.SwarmDetail : string.Empty });
         }
 
         // ------------------------------------------------------------------
@@ -197,22 +209,29 @@ namespace DoorToHeaven.Campaign
         public static string FormatNewsBody(StoryNews news, StoryRules story, CampaignState state = null)
         {
             BaseAttackRules rules = story?.BaseAttack ?? new BaseAttackRules();
+            bool swarm = CampaignReplicators.IsSwarmNews(news); // étape 129
             if (news.type == StoryNewsType.BaseAttack)
             {
                 return "Les chevrons s'enclenchent, et personne n'est attendu. L'iris s'est ouvert tout seul : l'ennemi utilise un code volé. "
-                    + "Les Jaffas de Montu arrivent.\n\n"
+                    + (swarm ? "Ce ne sont pas des pas qu'on entend derrière l'anneau, mais un cliquetis. <b>Les Réplicateurs arrivent.</b>\n\n"
+                        + "Lances et zat'nik'tels sans effet : <b>il faut des balles et des grenades</b>.\n\n"
+                        : "Les Jaffas de Montu arrivent.\n\n")
                     + "Choisissez les soldats qui défendront la base.\n\n"
                     + (rules.LossEndsCampaign && CampaignAlphaSite.IsBuilt(state) ? "Si tous les défenseurs tombent, le personnel se repliera sur le <b>Site Alpha</b>, et il faudra reprendre la base.\n"
                         : rules.LossEndsCampaign ? "<b>Si tous les défenseurs tombent, la base et la campagne sont perdues.</b>\n"
                         : "Si tous les défenseurs tombent, la confiance du gouvernement s'effondre.\n")
                     + $"Si le générateur de la base est détruit, sa réparation coûtera {CampaignRules.FormatBudget(rules.GeneratorRepairCost)}.";
             }
+            string help = "Un <b>poste de sécurité</b> dans la base permet de connaître la date exacte, d'avoir deux gardes de plus et de fermer l'iris une fois.\n\n"
+                + $"Gardez au moins {rules.MinSoldiers} soldats en bonne santé et équipés : les blessés ne pourront pas défendre la base.";
+            if (swarm)
+            {
+                return CampaignReplicators.FormatBaseWarning() + help;
+            }
             return "Nos alliés ont intercepté un ordre de Montu. Ses troupes se rassemblent devant une porte des étoiles, avec un émetteur volé "
                 + "capable d'ouvrir notre iris. Cette fois, c'est la base qu'elles visent.\n\n"
                 + "L'attaque est attendue <b>dans les dix prochains jours</b>, sans date précise. Elle ne commencera pas pendant qu'une équipe est dehors, "
-                + "mais aucune expédition ne partira avant la fin de l'alerte.\n\n"
-                + "Un <b>poste de sécurité</b> dans la base permet de connaître la date exacte, d'avoir deux gardes de plus et de fermer l'iris une fois.\n\n"
-                + $"Gardez au moins {rules.MinSoldiers} soldats en bonne santé et équipés : les blessés ne pourront pas défendre la base.";
+                + "mais aucune expédition ne partira avant la fin de l'alerte.\n\n" + help;
         }
 
         /// <summary>Ligne de l'écran de la base : attaque attendue, ou en cours (vide sinon).</summary>
@@ -221,8 +240,8 @@ namespace DoorToHeaven.Campaign
             return CampaignAlphaSite.IsBaseLost(state) ? "LA BASE EST TOMBÉE — le temps est arrêté, il faut la reprendre"
                 : IsUnderAttack(state) ? "LA BASE EST ATTAQUÉE — le temps est arrêté"
                 : !IsExpected(state) ? string.Empty
-                : HasSecurityPost(state) ? $"Attaque de la base dans {GetDaysLeft(state)} j (poste de sécurité) : gardez des soldats prêts"
-                : "Attaque de la base attendue : gardez des soldats prêts";
+                : (IsSwarm(state) ? "Réplicateurs en route vers la base" : "Attaque de la base")
+                    + (HasSecurityPost(state) ? $" dans {GetDaysLeft(state)} j (poste de sécurité)" : IsSwarm(state) ? string.Empty : " attendue") + " : gardez des soldats prêts";
         }
 
         /// <summary>Un poste de sécurité est construit (étape 72) : la date de l'attaque est connue.</summary>
@@ -263,7 +282,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Texte de la fenêtre CAMPAGNE PERDUE quand la base est tombée.</summary>
         public static string FormatDefeat(CampaignState state)
         {
-            return "La base est tombée. Les Jaffas tiennent la salle de la porte, et de nouvelles troupes en sortent toutes les heures. "
+            return "La base est tombée. " + (IsSwarm(state) ? "Les Réplicateurs la démontent mur après mur, et chaque machine en fabrique d'autres. "
+                    : "Les Jaffas tiennent la salle de la porte, et de nouvelles troupes en sortent toutes les heures. ")
                 + $"La montagne est scellée, mais la Terre n'a plus de porte des étoiles pour se défendre.\n\n{StoryText.FormatStatistics(state)}";
         }
     }

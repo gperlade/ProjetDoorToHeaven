@@ -94,6 +94,24 @@ namespace DoorToHeaven.Maps
             return Math.Min(waves, MaxCopies / GetCopiesPerWave(level, swarm));
         }
 
+        /// <summary>Réplicateurs d'une vague au plus : les ennemis sont nommés par une lettre, et la base peut en voir passer quatre.</summary>
+        public const int MaxAssault = 6;
+
+        /// <summary>
+        /// Étape 129 : une vague de l'attaque de la base. L'essaim passe la porte, de plus en plus nombreux ; la Mère ferme la marche.
+        /// wave : numéro de la vague, à partir de 0.
+        /// </summary>
+        public static List<string> CreateAssault(int level, int swarm, int wave, int waveCount, int squadSize)
+        {
+            int size = 4 + (EnemyForceRules.ClampLevel(level) >= 5 ? 1 : 0) + (ClampSwarm(swarm) >= 3 ? 1 : 0) + (wave >= waveCount / 2 ? 1 : 0) - (squadSize <= 2 ? 1 : 0);
+            var keys = new List<string>();
+            for (int i = 0; i < Math.Min(MaxAssault, size); i++)
+            {
+                keys.Add(i == 0 && wave == waveCount - 1 ? MotherKey : ReplicatorKey);
+            }
+            return keys;
+        }
+
         /// <summary>Remplace les ennemis tirés d'après la menace par l'essaim. À appeler après MissionMapRules.CreateSettings.</summary>
         public static void Apply(MapGenerationSettings settings, int seed, int level, int swarm)
         {

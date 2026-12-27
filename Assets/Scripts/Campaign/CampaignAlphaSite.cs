@@ -63,7 +63,7 @@ namespace DoorToHeaven.Campaign
     public sealed class BaseRecaptureDestination : IGateDestination
     {
         public string Designation => BaseDefenseDestination.BaseDesignation;
-        public string Description => "Notre base, aux mains des Jaffas. L'équipe revient par la porte, depuis le Site Alpha.";
+        public string Description => "Notre base, aux mains de l'ennemi. L'équipe revient par la porte, depuis le Site Alpha.";
         public int[] Address => Array.Empty<int>();
         public string SceneName => string.Empty;
     }
@@ -162,7 +162,7 @@ namespace DoorToHeaven.Campaign
                 CampaignRecruitment.JoinNow(state, CampaignRecruitment.DrawCandidate(state, rules.Recruitment, random ?? SharedRandom),
                     story.Expedition?.VolunteerRank != null ? story.Expedition.VolunteerRank(state) : 0);
             }
-            AddNews(state, StoryNewsType.BaseFallen);
+            AddNews(state, StoryNewsType.BaseFallen, CampaignBaseAttack.IsSwarm(state));
             return true;
         }
 
@@ -181,6 +181,7 @@ namespace DoorToHeaven.Campaign
             {
                 state.alphaSite.baseLost = false;
                 state.baseAttack.underAttack = false;
+                state.baseAttack.replicators = false;
                 state.baseAttack.hoursLeft = 0;
                 state.confidence = Math.Clamp(state.confidence + rules.victoryConfidence, 0, 100);
                 report.repairCost = rules.repairCost;
@@ -214,10 +215,10 @@ namespace DoorToHeaven.Campaign
             return count;
         }
 
-        private static void AddNews(CampaignState state, StoryNewsType type)
+        private static void AddNews(CampaignState state, StoryNewsType type, bool swarm = false)
         {
             state.storyNews ??= new List<StoryNews>();
-            state.storyNews.Add(new StoryNews { type = type });
+            state.storyNews.Add(new StoryNews { type = type, detail = swarm ? CampaignReplicators.SwarmDetail : string.Empty });
         }
 
         // ------------------------------------------------------------------
@@ -237,8 +238,9 @@ namespace DoorToHeaven.Campaign
                     + "avec les soldats qui restent.";
             }
             return "Le dernier code envoyé par la salle de contrôle a été celui de l'évacuation. Le personnel est en sécurité sur le Site Alpha, "
-                + "mais les Jaffas tiennent la base, et la porte de la Terre avec elle.\n\n"
-                + "Ils ont perdu beaucoup de monde et n'attendent personne. <b>C'est maintenant qu'il faut la reprendre.</b> Le temps est arrêté "
+                + (CampaignReplicators.IsSwarmNews(news) ? "mais les Réplicateurs démontent la base, et la porte de la Terre y passera aussi.\n\n"
+                    : "mais les Jaffas tiennent la base, et la porte de la Terre avec elle.\n\n")
+                + "Ils ont perdu beaucoup des leurs et n'attendent personne. <b>C'est maintenant qu'il faut la reprendre.</b> Le temps est arrêté "
                 + $"jusqu'à l'assaut. Soldats disponibles, volontaires du site compris : <b>{CountAvailable(state)}</b>. "
                 + $"{Objectives.BaseDefenseRules.GuardCount} gardes de la base viendront avec l'équipe.\n\n"
                 + "Une équipe repoussée pourra recommencer, tant qu'il reste quelqu'un pour y aller.";
@@ -292,7 +294,7 @@ namespace DoorToHeaven.Campaign
         public static string FormatReport(MissionReport report)
         {
             return report == null || report.missionType != MissionType.Recapture ? string.Empty
-                : report.victory ? $"La base est reprise. Réparations : −{CampaignRules.FormatBudget(report.repairCost)}" : "Les Jaffas tiennent toujours la base.";
+                : report.victory ? $"La base est reprise. Réparations : −{CampaignRules.FormatBudget(report.repairCost)}" : report.infested ? "La base est toujours perdue." : "Les Jaffas tiennent toujours la base.";
         }
     }
 }

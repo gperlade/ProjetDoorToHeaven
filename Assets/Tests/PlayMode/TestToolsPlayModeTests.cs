@@ -41,10 +41,12 @@ namespace DoorToHeaven.Tests.PlayMode
                     Click($"TestTool_{column}_{row}");
                     Assert.IsNotEmpty(hud.Message);
                     yield return null;
-                    if (tools[column - 1][row - 1].Label == "Attaque de la base")
+                    string label = tools[column - 1][row - 1].Label;
+                    if (label == "Attaque de la base" || label == "Réplicateurs dans la base")
                     {
                         ContinueNews();
                         Assert.IsTrue(CampaignBaseAttack.IsUnderAttack(state));
+                        Assert.AreEqual(label != "Attaque de la base", CampaignBaseAttack.IsSwarm(state));
                         Assert.IsTrue(Object.FindAnyObjectByType<SquadPreparationHud>().IsOpen);
                         hud.Open();
                         Assert.IsFalse(hud.IsOpen, "base attaquée : plus d'essais");

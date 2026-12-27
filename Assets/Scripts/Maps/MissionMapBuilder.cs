@@ -550,6 +550,10 @@ namespace DoorToHeaven.Maps
                         {
                             Seed = seed;
                             UsesTestMap = false;
+                            if (Plan.infested)
+                            {
+                                InfestationRules.Apply(settings, seed, Plan.threatLevel, Plan.swarm); // étape 129
+                            }
                             return BaseMapPlanner.GenerateOccupied(seed, Mathf.Max(1, squadSize), settings.EnemyGroups, settings.GroupBehaviors); // étape 123
                         }
                         MissionMapRules.ApplyVariant(settings, Plan.terrain, Plan.liquid);
@@ -1280,7 +1284,8 @@ namespace DoorToHeaven.Maps
         private void CreateReserves(Transform staging, int squadSize)
         {
             EnemyAwareness awareness = enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>();
-            int waveCount = UsesTestMap || MissionConditionRules.CutsTransmissions(Plan.condition) ? 0 : Plan.infested ? InfestationRules.GetWaveCount(Plan.threatLevel, Plan.swarm)
+            bool isSwarmAssault = Plan.infested && Plan.type == MissionType.BaseDefense; // étape 129 : l'essaim passe notre porte
+            int waveCount = UsesTestMap || MissionConditionRules.CutsTransmissions(Plan.condition) ? 0 : Plan.infested && !isSwarmAssault ? InfestationRules.GetWaveCount(Plan.threatLevel, Plan.swarm)
                 : ReinforcementRules.GetWaveCount(Plan.type, Plan.threatLevel);
             if (waveCount == 0 || enemiesRoot == null || awareness == null || !awareness.TryGetComponent(out ReinforcementController reinforcements))
             {
@@ -1298,9 +1303,9 @@ namespace DoorToHeaven.Maps
             for (int wave = 0; wave < waveCount; wave++)
             {
                 var units = new List<Unit>();
-                List<string> keys = Plan.infested ? CreateCopies() : new List<string>(ReinforcementRules.DrawWave(table, Plan.threatLevel, squadSize, random,
+                List<string> keys = isSwarmAssault ? InfestationRules.CreateAssault(Plan.threatLevel, Plan.swarm, wave, waveCount, squadSize) : Plan.infested ? CreateCopies() : new List<string>(ReinforcementRules.DrawWave(table, Plan.threatLevel, squadSize, random,
                     ReinforcementRules.GetMaxWaveSize(Plan.type, Plan.threatLevel)));
-                for (int extra = Plan.type == MissionType.BaseDefense ? BaseDefenseRules.GetExtraEnemies(Plan.threatLevel, wave, squadSize) : 0; extra > 0; extra--)
+                for (int extra = Plan.type == MissionType.BaseDefense && !isSwarmAssault ? BaseDefenseRules.GetExtraEnemies(Plan.threatLevel, wave, squadSize) : 0; extra > 0; extra--)
                 {
                     keys.Add(MapLayout.DefaultEnemyType); // étape 56 : l'attaque de la base est plus massive
                 }
@@ -1326,6 +1331,9 @@ namespace DoorToHeaven.Maps
             if (Plan.infested)
             {
                 awareness.SetSharedMind(true);
+            }
+            if (Plan.infested && !isSwarmAssault)
+            {
                 // Étape 85 : la Mère fabrique une série tous les deux tours dès que l'alerte est donnée, tant qu'elle est debout.
                 reinforcements.SetWaves(waves, null, unchecked(Seed * 31 + 7), () => awareness.IsAlerted, InfestationRules.RestTurns);
                 Unit mother = FindMother();
@@ -1343,7 +1351,8 @@ namespace DoorToHeaven.Maps
                     // Étape 56 : toutes les vagues passent la porte, que le générateur tienne ou non.
                     reinforcements.SetWaves(waves, null, unchecked(Seed * 31 + 7), () => true, BaseDefenseRules.RestTurns, defended.Cell);
                     Vector2Int arrival = BaseMapPlanner.GetArrivalCell(Layout);
-                    reinforcements.SetGate(stargate, new GridPosition(arrival.x, arrival.y), explosives, BaseDefenseRules.ShockRadius);
+                    reinforcements.SetGate(stargate, new GridPosition(arrival.x, arrival.y), isSwarmAssault ? null : explosives,
+                        BaseDefenseRules.ShockRadius); // étape 129 : les Réplicateurs ne lancent pas de grenade assommante
                     CreateIrisConsole(reinforcements);
                 }
                 else

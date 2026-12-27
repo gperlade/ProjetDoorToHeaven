@@ -83,6 +83,14 @@ namespace DoorToHeaven.UI
             ["shaken"] = new[] { "On va tous y rester !", "Je… Je n'arrive plus à viser.", "Il faut partir d'ici !" },
             ["shaken#jaffa"] = new[] { "Le doute me gagne. Laissez-moi un instant." },
 
+            // Sommation (étape 139) : la réponse de l'ennemi, dite par celui qui a parlé.
+            ["surrender"] = new[] { "Il dépose son arme. On l'emmène.", "Bon choix. Les mains en l'air, et on rentre." },
+            ["surrender#scholar"] = new[] { "Il m'a écouté ! J'ai dû bien prononcer.", "Il se rend. Les mots servent aussi, vous voyez ?" },
+            ["surrender#jaffa"] = new[] { "Il a choisi la liberté. Traitez-le avec honneur.", "Son dieu l'a abandonné. Pas nous." },
+            ["refused"] = new[] { "Il ne veut rien entendre. Tant pis pour lui.", "C'est non. On continue à l'ancienne." },
+            ["refused#scholar"] = new[] { "Je crois qu'il a dit non. Et quelque chose sur ma mère." },
+            ["refused#jaffa"] = new[] { "Il croit encore à son faux dieu. Qu'il meure debout." },
+
             // Camarades.
             ["down"] = new[] { "{0} est à terre !", "{0} ne se relève pas ! Il faut y aller !", "Couvrez-moi, je vais chercher {0} !" },
             ["down#jaffa"] = new[] { "{0} est à terre. Nous ne partirons pas sans ramener tout le monde." },

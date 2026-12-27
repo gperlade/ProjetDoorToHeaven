@@ -145,6 +145,7 @@ namespace DoorToHeaven.UI
             {
                 VeilView.Create(objectiveMarker); // étape 118
                 NishtaView.Create(objectiveMarker); // étape 119
+                SurrenderLabel.Create(objectiveMarker, FindAnyObjectByType<InteractController>()); // étape 139
             }
             if (map != null && map.Rings != null && objectiveMarker != null)
             {

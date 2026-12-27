@@ -45,6 +45,12 @@ namespace DoorToHeaven.Units
             return unit != null && unit.TryGetComponent(out UnitClass soldier) && soldier.classData != null && soldier.classData.CanDecipher;
         }
 
+        /// <summary>Points ajoutés aux chances qu'un ennemi se rende à ce soldat (Jaffa, Archéologue : étape 139).</summary>
+        public static int GetPersuasion(Unit unit)
+        {
+            return unit != null && unit.TryGetComponent(out UnitClass soldier) && soldier.classData != null ? soldier.classData.Persuasion : 0;
+        }
+
         /// <summary>Change la classe et l'applique tout de suite (outils d'éditeur, tests).</summary>
         public void Configure(SoldierClassData data)
         {

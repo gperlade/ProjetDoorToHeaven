@@ -2847,3 +2847,26 @@ Réglage : `Sniper Chance` (CampaignSettings, 0 : jamais). Apparence provisoire 
 - Recharger une sauvegarde ne change pas la chance d'un combat : elle est tirée à l'arrivée de l'al'kesh.
 
 Réglages : partie « Espace aérien » de CampaignSettings (`Enemy Scouts` décoché : aucun al'kesh).
+
+## Sommation (étape 139, mis en place le 2026-12-27 ; à valider)
+
+Dans l'univers de Stargate, un Jaffa peut renier son dieu ; dans XCOM Chimera Squad, un ennemi peut se rendre.
+
+- **Quand** : l'ennemi est en alerte, en vue, à 8 cases ou moins, et il a une raison de céder. Touche 0, 1 point d'action. L'action n'est proposée que s'il n'y a rien d'autre à faire avec cette touche.
+- **Les chances** s'additionnent :
+
+| Raison ou circonstance | Points |
+|---|---|
+| Un officier, un Goa'uld ou un prêtre est tombé pendant la mission | +30 |
+| Il a la moitié de ses points de vie ou moins | +25 |
+| Aucun camarade visible à 8 cases ou moins de lui | +20 |
+| Il est secoué | +10 |
+| C'est un Jaffa qui lui parle | +20 |
+| C'est un Archéologue qui lui parle | +10 |
+| Garde d'élite ou officier | −20 |
+
+- Il faut au moins une des quatre premières raisons. En dessous de 20 %, rien n'est proposé ; 90 % au plus. Le pourcentage est écrit sur le bouton et au-dessus de l'ennemi désigné (celui qui a le plus de chances d'accepter).
+- **Il accepte** : il est capturé, comme un ennemi assommé (il compte pour le soldat, et on l'interroge à la base).
+- **Il refuse** : on ne peut plus le lui demander de toute la mission.
+- **Qui peut se rendre** : guerrier jaffa, garde au zat, tireur d'élite, garde d'élite, officier. Jamais les Goa'uld, prêtres, Unas, super-soldats, Ashraks, machines et Réplicateurs.
+- « Aucun camarade » ne compte que ceux que l'escouade voit : le pourcentage n'apprend rien sur les ennemis cachés.

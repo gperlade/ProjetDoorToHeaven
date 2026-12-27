@@ -29,6 +29,8 @@ MonoBehaviour:
   seeksCover: 1
   immuneToStun: 0
   takesAim: 1
+  canSurrender: 1
+  loyalty: 0
   auraAimBonus: 0
   auraRadius: 6
   energyShield: 0

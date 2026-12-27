@@ -263,6 +263,10 @@ namespace DoorToHeaven.Units
             {
                 text.Append("Insensible au zat'nik'tel et à la peur\n");
             }
+            if (type.CanSurrender)
+            {
+                text.Append("Peut se rendre s'il est blessé, isolé, secoué ou sans chef").Append(type.Loyalty > 0 ? " (rarement)" : string.Empty).Append('\n');
+            }
             if (type.IsSwarm)
             {
                 text.Append("Fragile : le détruire d'un tir rend le point d'action\n");

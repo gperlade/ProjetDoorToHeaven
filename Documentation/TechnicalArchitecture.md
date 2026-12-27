@@ -1709,6 +1709,15 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `SiteKind.CrashedShip` : la carte de l'épave, dessinée par `SitePlanner.BuildCrashedShip` avec les outils des autres sites (`RuinWalls`, `CarveAvenue`, `ScatterInSite`). Le décor (forêt, désert, neige) reste celui de l'adresse tirée.
 - Tests : `EditMode/AirspaceTests`, `PlayMode/InterceptionPlayModeTests`.
 
+### Étape 139 : sommation
+
+- `Combat/SurrenderRules.cs` : les chances, logique pure testée.
+- `Objectives/SurrenderInteraction.cs` : l'action de la touche 0, inscrite par `InteractController` avec la dernière priorité. Elle choisit l'ennemi (`Target`, `Chance`), tire au sort et prévient (`Answered`). Un accord passe par `CaptureInteraction.Take`, le même chemin qu'une capture.
+- Un refus est noté sur l'ennemi (`Unit.HasRefusedSurrender`) et sauvegardé avec la mission (`UnitSnapshot.refusedSurrender`).
+- Données : `EnemyTypeData.canSurrender` et `loyalty` ; `SoldierClassData.persuasion`.
+- `UI/SurrenderLabel.cs` : le repère au-dessus de l'ennemi désigné, créé par `ObjectiveHud`.
+- Tests : `EditMode/SurrenderTests`, `PlayMode/SurrenderPlayModeTests`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -113,6 +113,7 @@ namespace DoorToHeaven.UI
             EvacuationObjective.InfiltratorSensed += OnInfiltratorSensed;
             EnemyTurnController.Regenerated += OnRegenerated;
             CannonInteraction.HackAttempted += OnHackAttempted;
+            SurrenderInteraction.Answered += OnSurrenderAnswered;
             TacticalFeats.Earned += OnFeatEarned;
             UnitVeil.Switched += OnVeilSwitched;
             UnitNishta.Switched += OnNishtaSwitched;
@@ -164,6 +165,7 @@ namespace DoorToHeaven.UI
             EvacuationObjective.InfiltratorSensed -= OnInfiltratorSensed;
             EnemyTurnController.Regenerated -= OnRegenerated;
             CannonInteraction.HackAttempted -= OnHackAttempted;
+            SurrenderInteraction.Answered -= OnSurrenderAnswered;
             TacticalFeats.Earned -= OnFeatEarned;
             UnitVeil.Switched -= OnVeilSwitched;
             UnitNishta.Switched -= OnNishtaSwitched;
@@ -313,6 +315,15 @@ namespace DoorToHeaven.UI
         private void OnHackAttempted(Unit hacker, Unit cannon, bool success)
         {
             Show(success ? "PIRATÉ" : "PIRATAGE RATÉ", cannon, success ? skillColor : missColor);
+        }
+
+        /// <summary>Sommation (étape 139). S'il accepte, « CAPTURÉ » suit tout de suite : un seul texte suffit.</summary>
+        private void OnSurrenderAnswered(Unit speaker, Unit enemy, bool accepts)
+        {
+            if (!accepts)
+            {
+                Show("REFUSE DE SE RENDRE", enemy, missColor);
+            }
         }
 
         /// <summary>Effet d'une compétence au-dessus de la cible : « +3 PV », « +1 PA », « SUPPRESSION ».</summary>

@@ -153,6 +153,8 @@ namespace DoorToHeaven.Campaign
         public bool nishtaRecovered;
         /// <summary>Soldat que ce tireur d'élite vise (étape 137) : son tir partira au prochain tour ennemi.</summary>
         public string aimsAt = string.Empty;
+        /// <summary>Cet ennemi a refusé de se rendre (étape 139).</summary>
+        public bool refusedSurrender;
         public List<BuffSnapshot> buffs = new List<BuffSnapshot>();
 
         // Compétences

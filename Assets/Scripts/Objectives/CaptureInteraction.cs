@@ -37,10 +37,15 @@ namespace DoorToHeaven.Objectives
         public void Interact(Unit unit)
         {
             Unit target = FindTarget(unit);
-            if (target == null)
+            if (target != null)
             {
-                return;
+                Take(unit, target, mission);
             }
+        }
+
+        /// <summary>Cet ennemi est emmené par ce soldat : assommé, à bout de forces, ou parce qu'il se rend (étape 139).</summary>
+        internal static void Take(Unit unit, Unit target, MissionController mission)
+        {
             target.MarkDetained(unit);
             target.GetComponent<EliminationHandler>().Eliminate();
             Debug.Log($"[CaptureInteraction] {unit.DisplayName} capture {target.DisplayName}.", unit);

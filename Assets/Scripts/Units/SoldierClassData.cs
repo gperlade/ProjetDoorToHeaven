@@ -76,6 +76,10 @@ namespace DoorToHeaven.Units
         [Tooltip("Lit la langue des Anciens deux fois plus vite que les autres (exploration, étape 125) : l'Archéologue.")]
         [SerializeField] private bool canDecipher;
 
+        [Tooltip("Talent pour convaincre un ennemi de se rendre (étape 139), en points de chance : le Jaffa parle aux siens, l'Archéologue connaît leur langue.")]
+        [SerializeField, Range(0, 50)] private int persuasion;
+
+        public int Persuasion => persuasion;
         public bool CanHack => canHack;
         public bool CanDecipher => canDecipher;
         public string DisplayName => displayName;

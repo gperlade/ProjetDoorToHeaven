@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DoorToHeaven.AI;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
 using DoorToHeaven.Units;
@@ -11,7 +12,7 @@ namespace DoorToHeaven.Objectives
     /// <summary>
     /// Action « Interagir » (étape 40d), placée sur "Squad" : touche 0 (ou bouton). Le soldat sélectionné agit sur ce qui est à côté de
     /// lui : prendre l'artefact, libérer le prisonnier, poser la charge, composer la porte, passer la porte, porter ou poser un soldat à terre,
-    /// ouvrir une porte, capturer un ennemi assommé. Coûte 1 point d'action (sauf poser un blessé et ouvrir une porte).
+    /// ouvrir une porte, capturer un ennemi assommé, sommer un ennemi de se rendre. Coûte 1 point d'action (sauf poser un blessé et ouvrir une porte).
     /// Les objets de la mission s'inscrivent au lancement (Register) ; ce script ne connaît pas leur détail.
     /// </summary>
     [DisallowMultipleComponent]
@@ -105,7 +106,10 @@ namespace DoorToHeaven.Objectives
             modeState = GetComponent<TacticalModeState>();
             Register(new DoorInteraction()); // étape 50 : toutes les missions, ce n'est pas un objet de la carte
             Register(new CaptureInteraction(FindAnyObjectByType<MissionController>())); // étape 80 : ennemi assommé à côté
-            Register(new NishtaInteraction(selection.Units, LayerMask.GetMask("Ground", "Obstacle"))); // étape 119 : camarade sous contrôle
+            LayerMask sightBlockers = LayerMask.GetMask("Ground", "Obstacle");
+            Register(new NishtaInteraction(selection.Units, sightBlockers)); // étape 119 : camarade sous contrôle
+            Register(new SurrenderInteraction(FindAnyObjectByType<EnemyAwareness>(), FindAnyObjectByType<ShotController>(),
+                FindAnyObjectByType<MissionController>(), sightBlockers)); // étape 139 : à portée de voix, à défaut d'autre chose
             if (turnManager == null)
             {
                 turnManager = FindAnyObjectByType<TurnManager>();

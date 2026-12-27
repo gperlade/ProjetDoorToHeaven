@@ -69,6 +69,10 @@ namespace DoorToHeaven.Units
         [SerializeField] private bool stationary;
         [Tooltip("Tireur d'élite (étape 137) : de loin, il vise un soldat pendant un tour, et tire au suivant si le soldat est toujours en vue.")]
         [SerializeField] private bool takesAim;
+        [Tooltip("Peut déposer les armes quand un soldat l'y invite (étape 139) : les Jaffa.")]
+        [SerializeField] private bool canSurrender;
+        [Tooltip("Dévotion à son dieu : retirée des chances qu'il se rende (garde d'élite, officier).")]
+        [SerializeField, Range(0, 100)] private int loyalty;
         [Tooltip("Bonus de précision donné aux autres ennemis proches (officier). 0 : aucun.")]
         [SerializeField, Range(0, 50)] private int auraAimBonus;
         [Tooltip("Distance de ce bonus, en cases (diagonales comprises).")]
@@ -123,6 +127,10 @@ namespace DoorToHeaven.Units
         public bool IsStationary => stationary;
         /// <summary>Vise un tour entier avant de tirer de loin : tireur d'élite (étape 137, UnitPreparedShot).</summary>
         public bool TakesAim => takesAim;
+        /// <summary>Peut se rendre (étape 139, SurrenderRules).</summary>
+        public bool CanSurrender => canSurrender;
+        /// <summary>Points retirés de ses chances de se rendre.</summary>
+        public int Loyalty => loyalty;
         public int AuraAimBonus => auraAimBonus;
         public int AuraRadius => auraRadius;
         public int EnergyShield => energyShield;
@@ -217,6 +225,13 @@ namespace DoorToHeaven.Units
         public void SetTakesAim(bool aims)
         {
             takesAim = aims;
+        }
+
+        /// <summary>Reddition (étape 139) : outils d'éditeur, tests.</summary>
+        public void ConfigureSurrender(bool isPossible, int devotion)
+        {
+            canSurrender = isPossible;
+            loyalty = Mathf.Clamp(devotion, 0, 100);
         }
 
         /// <summary>Camouflage (étape 89) : outils d'éditeur, tests.</summary>

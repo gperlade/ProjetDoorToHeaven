@@ -60,6 +60,9 @@ namespace DoorToHeaven.UI
                 "Cet ennemi est assommé : il se réveille au prochain tour. Amenez un soldat à côté de lui et appuyez sur {Tactical/Interact} : "
                 + "il est capturé, pour 1 point d'action.\n"
                 + "À la base, un poste de sécurité permet de l'interroger."),
+            Mission("mission.surrender", "SOMMATION",
+                "Un Jaffa blessé, isolé, secoué ou privé de son chef peut se rendre. À 8 cases ou moins, {Tactical/Interact} : ses chances sont "
+                + "écrites au-dessus de lui. Il ne répond qu'une fois ; un Jaffa ou un Archéologue saura mieux lui parler."),
             Mission("mission.leader", "CHEF ENNEMI",
                 "La cible attend dans ce site et partira par les anneaux de transport. Assommez-la, ou blessez-la jusqu'à 2 points de vie, puis "
                 + "amenez un soldat à côté d'elle : {Tactical/Interact}.\nVivante, elle rapporte le double, et elle peut être interrogée."),

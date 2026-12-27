@@ -52,6 +52,7 @@ namespace DoorToHeaven.EditorTools
                 type.ConfigureMelee("Coup de lance", 2, 3);
                 type.ConfigureTraits(true, false, 0, 6, 0, soldierStaff);
                 type.SetMaterials(1, 1);
+                type.ConfigureSurrender(true, 0); // étape 139
             });
             Add(types, "Officier", "JaffaOfficer", type =>
             {
@@ -62,6 +63,7 @@ namespace DoorToHeaven.EditorTools
                 type.ConfigureMelee("Coup de lance", 2, 4);
                 type.ConfigureTraits(true, false, 10, 6, 0, soldierStaff);
                 type.SetMaterials(2, 1);
+                type.ConfigureSurrender(true, 20); // étape 139
             });
             Add(types, "Zat", "ZatGuard", type =>
             {
@@ -72,6 +74,7 @@ namespace DoorToHeaven.EditorTools
                 type.ConfigureMelee(string.Empty, 0, 0);
                 type.ConfigureTraits(true, false, 0, 6, 0, zat);
                 type.SetMaterials(2, 1);
+                type.ConfigureSurrender(true, 0); // étape 139
             });
             Add(types, "Unas", "Unas", type =>
             {
@@ -113,6 +116,7 @@ namespace DoorToHeaven.EditorTools
                 type.ConfigureMelee("Coup de lance", 2, 4);
                 type.ConfigureTraits(true, false, 0, 6, 0, soldierStaff);
                 type.SetMaterials(2, 2);
+                type.ConfigureSurrender(true, 20); // étape 139
             });
             // Étape 48 : l'adversaire de la campagne, dans la mission finale. Il n'est jamais tiré au hasard (absent d'EnemyForces).
             Add(types, "Montu", "Montu", type =>

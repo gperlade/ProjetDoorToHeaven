@@ -32,6 +32,7 @@ namespace DoorToHeaven.Campaign
                 inReserve = unit.IsInReserve,
                 incoming = unit.IsIncoming,
                 arrivalCancelled = unit.IsArrivalCancelled,
+                refusedSurrender = unit.HasRefusedSurrender,
                 carried = NameOf(unit.Carried)
             };
             if (unit.TryGetComponent(out Health health))
@@ -195,6 +196,10 @@ namespace DoorToHeaven.Campaign
                 return true;
             }
             unit.SetCaptive(saved.captive);
+            if (saved.refusedSurrender)
+            {
+                unit.RefuseSurrender(); // étape 139
+            }
             if (unit.TryGetComponent(out UnitVehicle vehicle))
             {
                 vehicle.RestoreState(saved.repairs);

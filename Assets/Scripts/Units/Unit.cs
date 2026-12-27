@@ -92,6 +92,9 @@ namespace DoorToHeaven.Units
         /// <summary>Chef à capturer dans cette mission (étape 81) : à bout de forces, il peut être pris sans être assommé.</summary>
         public bool IsPrimaryTarget { get; private set; }
 
+        /// <summary>Cet ennemi a refusé de se rendre (étape 139) : inutile de le lui redemander pendant cette mission.</summary>
+        public bool HasRefusedSurrender { get; private set; }
+
         /// <summary>Soldat qui a capturé cet ennemi (null : aucun).</summary>
         public Unit Captor { get; private set; }
 
@@ -214,6 +217,12 @@ namespace DoorToHeaven.Units
         {
             IsDetained = true;
             Captor = captor;
+        }
+
+        /// <summary>Il a refusé de se rendre (étape 139).</summary>
+        public void RefuseSurrender()
+        {
+            HasRefusedSurrender = true;
         }
 
         /// <summary>Machine piratée par ce soldat (étape 94) : elle ne sert plus l'ennemi, sans quitter sa case.</summary>

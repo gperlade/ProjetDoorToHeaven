@@ -29,6 +29,8 @@ MonoBehaviour:
   meleeMaxDamage: 4
   seeksCover: 1
   immuneToStun: 0
+  canSurrender: 1
+  loyalty: 20
   auraAimBonus: 0
   auraRadius: 6
   energyShield: 0

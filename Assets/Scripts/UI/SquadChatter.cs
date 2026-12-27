@@ -101,6 +101,7 @@ namespace DoorToHeaven.UI
             UnitMorale.Shaken += OnShaken;
             UnitNishta.Switched += OnNishtaSwitched;
             UnitPreparedShot.Changed += OnPreparedShotChanged;
+            SurrenderInteraction.Answered += OnSurrenderAnswered;
             foreach (Unit soldier in soldiers)
             {
                 Watch(soldier, true);
@@ -121,6 +122,7 @@ namespace DoorToHeaven.UI
             UnitMorale.Shaken -= OnShaken;
             UnitNishta.Switched -= OnNishtaSwitched;
             UnitPreparedShot.Changed -= OnPreparedShotChanged;
+            SurrenderInteraction.Answered -= OnSurrenderAnswered;
             foreach (Unit soldier in soldiers)
             {
                 if (soldier != null)
@@ -296,6 +298,8 @@ namespace DoorToHeaven.UI
                 Say("aimed", shot.Target, null, SpeechPriority.Urgent);
             }
         }
+
+        private void OnSurrenderAnswered(Unit speaker, Unit enemy, bool accepts) => Say(accepts ? "surrender" : "refused", speaker, null, SpeechPriority.Info);
 
         private void OnConcealmentBroken(bool isAmbush) => Say(isAmbush ? "ambush" : "spotted", Pick(soldiers), null, SpeechPriority.Info);
 

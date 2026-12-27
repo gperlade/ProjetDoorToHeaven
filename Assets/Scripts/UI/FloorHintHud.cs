@@ -15,6 +15,8 @@ namespace DoorToHeaven.UI
     {
         public const string RoofText = "TOIT\n<size=15>Alt gauche : intérieur</size>";
         public const string InteriorText = "INTÉRIEUR\n<size=15>Alt gauche : toit</size>";
+        public const string UpperFloorText = "ÉTAGE\n<size=15>Alt gauche : rez-de-chaussée</size>";
+        public const string GroundFloorText = "REZ-DE-CHAUSSÉE\n<size=15>Alt gauche : étage</size>";
         private const int FontSize = 18;
         private const float PointerGap = 46f;
 
@@ -39,8 +41,12 @@ namespace DoorToHeaven.UI
         }
 
         /// <summary>Texte à montrer : l'étage affiché, et l'autre tant qu'Alt gauche n'est pas déjà enfoncé.</summary>
-        public static string GetText(bool roofHidden, bool otherFloor)
+        public static string GetText(bool roofHidden, bool otherFloor, bool hasUpperFloor = false)
         {
+            if (hasUpperFloor) // étape 146
+            {
+                return otherFloor ? (roofHidden ? "REZ-DE-CHAUSSÉE" : "ÉTAGE") : roofHidden ? GroundFloorText : UpperFloorText;
+            }
             if (otherFloor)
             {
                 return roofHidden ? "INTÉRIEUR" : "TOIT";
@@ -60,7 +66,7 @@ namespace DoorToHeaven.UI
             {
                 return;
             }
-            string text = GetText(roofs.Hovered.IsHidden, roofs.ShowsOtherFloor);
+            string text = GetText(roofs.Hovered.IsHidden, roofs.ShowsOtherFloor, roofs.Hovered.Above != null);
             if (label.text != text)
             {
                 label.text = text;

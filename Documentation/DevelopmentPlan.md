@@ -223,6 +223,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 143 | Mine de naquadah, pyramide à degrés et forteresse : trois nouveaux lieux de mission | Fait, à valider |
 | 144 | Décorations : un exploit vaut une médaille, et un effet définitif au choix | Fait, à valider |
 | 145 | Le Trust | Fait, à valider |
+| 146 | Maisons à étage : fenêtres, trappe et échelle intérieure, vue étage par étage | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -429,3 +430,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-27 | Étape 143 : mine de naquadah, pyramide à degrés et forteresse goa'uld dans 40 % des missions où l'ennemi tient le terrain ; la sonde annonce le lieu, les soldats le commentent en approchant |
 | 2026-12-27 | Étape 144 : six décorations américaines, comme les médailles de XCOM : Enemy Within ; deux par mission au plus, trois par soldat, le commandant choisit l'effet parmi deux |
 | 2026-12-27 | Étape 145 : le Trust, une organisation humaine qui vole la base tous les 22 à 30 jours ; une enquête donne l'adresse de ses bases, trois missions suffisent à le faire disparaître |
+| 2026-12-27 | Étape 146 : une partie des maisons a un étage, avec des fenêtres, une trappe et un vrai toit ; la maison s'ouvre à l'étage du soldat choisi, Alt gauche montre l'autre |

@@ -103,6 +103,7 @@ namespace DoorToHeaven.Campaign.Testing
             }
             plan.cannons = CannonRules.Draw(plan, Cannon ? 100 : settings.CannonChance);
             plan.rings = RingPadRules.Draw(plan, Rings ? 100 : settings.RingChance);
+            plan.upperFloors = 100; // étape 146 : toutes les maisons possibles, pour les essayer
             plan.lookout = LookoutRules.Draw(plan, Lookout ? 100 : settings.LookoutChance);
             plan.infiltrators = InfiltrationRules.Draw(plan, Infiltrator ? 100 : settings.InfiltratorChance);
             plan.priest = PriestRules.Draw(plan, Priest ? 100 : settings.PriestChance);

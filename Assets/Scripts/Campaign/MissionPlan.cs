@@ -76,6 +76,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Un garde posté sur un toit, si le site en a un (étape 103, LookoutRules).</summary>
         public bool lookout;
 
+        /// <summary>Part des maisons possibles qui ont un étage, en % (étape 146, UpperFloorRules). 0 pour une mission commencée avant.</summary>
+        public int upperFloors;
+
         /// <summary>Goa'uld cachés parmi les villageois à évacuer (étape 112, InfiltrationRules).</summary>
         public int infiltrators;
 
@@ -148,6 +151,7 @@ namespace DoorToHeaven.Campaign
             plan.threatLevel = EnemyForceRules.ClampLevel(plan.threatLevel + effects.threatLevels);
             plan.securityPost = plan.type == MissionType.BaseDefense && settings != null
                 && CampaignResearch.CountActiveRooms(state, BaseManagement.RoomType.SecurityPost, settings.TechnologyRules) > 0;
+            plan.upperFloors = settings != null ? settings.UpperFloorShare : 0; // étape 146
             CampaignCaptivity.PreparePlan(state, destination, plan); // étape 63
             CampaignTrails.PreparePlan(state, destination, plan); // étape 74
             CampaignAirspace.PreparePlan(state, destination, plan); // étape 138

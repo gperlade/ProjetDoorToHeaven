@@ -33,7 +33,9 @@ namespace DoorToHeaven.Combat
             flatDirection.y = 0f;
             if (flatDirection.sqrMagnitude < 0.0001f)
             {
-                return true; // même case
+                // Même case ; ou l'un juste au-dessus de l'autre (étape 146) : le plancher les sépare.
+                return Mathf.Abs(targetFeet.y - shooterFeet.y) < TargetHeight || !Physics.Linecast(shooterFeet + Vector3.up * EyeHeight,
+                    targetFeet + Vector3.up * TargetHeight, blockingLayers, QueryTriggerInteraction.Ignore);
             }
 
             // Perpendiculaire horizontale à la direction du tir : la "gauche/droite" du tireur.

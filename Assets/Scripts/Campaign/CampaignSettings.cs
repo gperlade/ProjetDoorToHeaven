@@ -593,6 +593,12 @@ namespace DoorToHeaven.Campaign
 
         public int LookoutChance => lookoutChance;
 
+        [Header("Maisons à étage (étape 146)")]
+        [Tooltip("Part des maisons à toit plat, avec une échelle, qui reçoivent un étage (villages, dépendances des temples, donjons). 0 : aucune.")]
+        [SerializeField, Range(0, 100)] private int upperFloorShare = Maps.UpperFloorRules.DefaultShare;
+
+        public int UpperFloorShare => upperFloorShare;
+
         [Header("Infiltrés (étape 112) : un Goa'uld caché parmi les villageois à évacuer")]
         [Tooltip("Chances sur 100 qu'un villageois soit un Goa'uld, à partir du niveau de menace 3 (parfois deux à partir du niveau 6). 0 : jamais.")]
         [SerializeField, Range(0, 100)] private int infiltratorChance = 65;

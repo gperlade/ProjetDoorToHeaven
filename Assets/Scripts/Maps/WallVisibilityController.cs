@@ -29,6 +29,7 @@ namespace DoorToHeaven.Maps
         private MapLayout layout;
         private RoofSection[] roofs;   // un par bâtiment du plan (null : pas de toit)
         private bool[] openBuildings;
+        private bool[] openFloors;     // étape 146 : le toit au-dessus de l'étage est effacé
         private float nextRefresh;
 
         /// <summary>Nombre de morceaux abaissés en ce moment (poteaux compris).</summary>
@@ -52,13 +53,14 @@ namespace DoorToHeaven.Maps
             focus = new ViewFocus(squad, enemies, groundLayers);
             layout = map;
             openBuildings = new bool[map.Structures.Count];
+            openFloors = new bool[map.Structures.Count];
             roofs = new RoofSection[map.Structures.Count];
             for (int i = 0; i < roofs.Length; i++)
             {
                 foreach (RoofSection roof in RoofSection.ActiveRoofs)
                 {
                     RectInt area = map.Structures[i].Area;
-                    if (roof.Footprint.position == area.position && roof.Footprint.size == area.size)
+                    if (roof.Below == null && roof.Footprint.position == area.position && roof.Footprint.size == area.size)
                     {
                         roofs[i] = roof;
                     }
@@ -127,7 +129,7 @@ namespace DoorToHeaven.Maps
         private bool IsInTheWay(WallSection wall, Vector3 cameraPosition)
         {
             Vector3 center = wall.transform.position;
-            if (wall.Building >= 0 && openBuildings[wall.Building] && WallCutRules.FacesCamera(cameraPosition, center, wall.Outward, wall.IsInner))
+            if (wall.Building >= 0 && (wall.IsUpper ? openFloors : openBuildings)[wall.Building] && WallCutRules.FacesCamera(cameraPosition, center, wall.Outward, wall.IsInner))
             {
                 return true;
             }
@@ -150,6 +152,7 @@ namespace DoorToHeaven.Maps
                 MapStructure structure = layout.Structures[i];
                 openBuildings[i] = roofs[i] != null ? roofs[i].IsHidden
                     : structure.Roof == RoofKind.None && !structure.IsEnclosure && ContainsFocus(structure);
+                openFloors[i] = roofs[i] != null && roofs[i].Above != null && roofs[i].Above.IsHidden;
             }
         }
 

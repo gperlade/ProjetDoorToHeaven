@@ -73,6 +73,7 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **143** Trois nouveaux lieux | bouton « Décor » (colonne des missions) | choisir mine de naquadah, pyramide ou forteresse, puis partir |
 | **144** Décorations | « Une décoration à remettre » (Soldats) | choisir un effet, puis ouvrir la fiche du soldat |
 | **145** Le Trust | « Le Trust : étape suivante » (Événements) | premier clic : un vol ; clics suivants : une cellule, puis le quartier général |
+| **146** Maisons à étage | décor « Village » (mission personnalisée) | toutes les maisons possibles ont un étage |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -157,6 +158,8 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **145** Le Trust à la base | ESSAIS, colonne Événements : « Le Trust : étape suivante ». Choisir ENQUÊTER. Cliquer encore une fois sur le même bouton. | Fenêtre LE TRUST A FRAPPÉ avec deux boutons, puis UNE CELLULE DU TRUST. L'adresse est en tête de la liste de la porte, marquée LE TRUST. |
 | **145** Une cellule | Partir vers cette adresse. | Une base d'humains en préfabriqués. Agents, commandos et chef de cellule ; aucun Jaffa, même dans les renforts. |
 | **145** Le quartier général | Le bouton d'essai compte la cellule trouvée comme détruite : cliquer jusqu'à lire « Quartier général trouvé », puis partir. | Le directeur a un bouclier bleu. Mission gagnée : LE TRUST EST TOMBÉ au retour. |
+| **146** Maisons à étage | ESSAIS, décor « Village » et partir (dans ces missions, toutes les maisons possibles ont un étage). Monter par l'échelle du dehors, ou entrer et monter par la trappe. | La maison s'ouvre à l'étage du soldat choisi : le toit et les murs devant la caméra s'effacent. |
+| **146** Alt gauche | Souris sur la maison, soldat près de l'échelle. Maintenir Alt gauche. | L'autre étage s'affiche, et le texte sous la souris le nomme. |
 
 ## 3. Événements à faire venir plus vite
 
@@ -266,6 +269,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | New Site Chance (CampaignSettings) | 40 |
 | Medals Per Mission (CampaignSettings) | 2 |
 | Trust (CampaignSettings) | coché |
+| Upper Floor Share (CampaignSettings) | 50 |
 
 ## Si quelque chose ne va pas
 

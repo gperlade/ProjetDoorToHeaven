@@ -69,6 +69,8 @@ namespace DoorToHeaven.Maps
         [SerializeField] private bool offCampaignRings;
         [Tooltip("Hors campagne : un garde posté sur un toit (étape 103), si le site a un toit plat avec une échelle.")]
         [SerializeField] private bool offCampaignLookout;
+        [Tooltip("Hors campagne : part des maisons possibles qui ont un étage, en % (étape 146).")]
+        [SerializeField, Range(0, 100)] private int offCampaignUpperFloors = UpperFloorRules.DefaultShare;
         [Tooltip("Hors campagne : Goa'uld cachés parmi les villageois d'une évacuation (étape 112).")]
         [SerializeField, Range(0, 2)] private int offCampaignInfiltrators = 1;
         [Tooltip("Hors campagne : un prêtre goa'uld et son Nish'ta remplacent un garde (étape 119).")]
@@ -278,6 +280,7 @@ namespace DoorToHeaven.Maps
                 return;
             }
 
+            UpperFloorCount = UsesTestMap ? 0 : UpperFloorRules.Apply(Layout, Seed, Plan.upperFloors); // étape 146, avant le guetteur
             HasLookout = (Plan.lookout || Plan.sniper) && !UsesTestMap && LookoutRules.TryPlace(Layout, Seed); // étapes 103 et 137
             Terrain terrain = MapWorldBuilder.BuildTerrain(Layout, Environment, groundLayer);
             MapWorldBuilder.PaintPaths(terrain, Layout, Environment, structureKit);
@@ -338,6 +341,9 @@ namespace DoorToHeaven.Maps
                     + (Plan.infested ? $", Réplicateurs, essaim {Plan.swarm}" : string.Empty) + (Plan.ashrak ? ", Ashrak" : string.Empty) + ")")
                 + $" : {Layout.Width} × {Layout.Depth} cases, {soldiers.Count} soldats, {Layout.EnemyStarts.Count} ennemis.", this);
         }
+
+        /// <summary>Maisons à étage de la carte (étape 146).</summary>
+        public int UpperFloorCount { get; private set; }
 
         /// <summary>Vrai si un garde du site est posté sur un toit (étape 103).</summary>
         public bool HasLookout { get; private set; }
@@ -659,6 +665,7 @@ namespace DoorToHeaven.Maps
             offCampaignPlan.condition = MissionConditionRules.IsPossible(offCampaignPlan, offCampaignCondition) ? offCampaignCondition : MissionCondition.None;
             offCampaignPlan.cannons = CannonRules.IsPossible(offCampaignPlan) ? offCampaignCannons : 0;
             offCampaignPlan.rings = offCampaignRings && RingPadRules.IsPossible(offCampaignPlan);
+            offCampaignPlan.upperFloors = offCampaignUpperFloors;
             offCampaignPlan.lookout = offCampaignLookout && CannonRules.IsPossible(offCampaignPlan);
             offCampaignPlan.infiltrators = InfiltrationRules.IsPossible(offCampaignPlan) ? offCampaignInfiltrators : 0;
             offCampaignPlan.priest = offCampaignPriest && PriestRules.IsPossible(offCampaignPlan);

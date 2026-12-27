@@ -29,6 +29,8 @@ namespace DoorToHeaven.Maps
         private const float TentRise = 0.9f;
         private const float TentOverhang = 0.15f;
         private const float RoofOverhang = 0.06f;
+        private const float GableOverhang = 0.35f;
+        private const float GableRise = 1.3f;
         private const float DoorOpenAngle = 100f;
         private const float LadderWallGap = 0.35f;
         private const float LadderAboveRoof = 0.7f;
@@ -189,7 +191,11 @@ namespace DoorToHeaven.Maps
                     center + Vector3.up * (FloorThickness / 2f + 0.003f), materials.floor, context.ObstacleLayer, null);
             }
 
-            if (structure.Roof == RoofKind.Flat)
+            if (structure.HasUpperFloor)
+            {
+                BuildUpperFloor(context, index, structure, building, center, materials);
+            }
+            else if (structure.Roof == RoofKind.Flat)
             {
                 BuildFlatRoof(context, structure, building, center, materials);
             }
@@ -200,8 +206,161 @@ namespace DoorToHeaven.Maps
 
             if (structure.HasLadder)
             {
-                BuildLadder(context, structure, building, baseY, materials);
+                BuildLadder(context, structure, building, baseY, structure.LadderCell, structure.LadderSide, materials);
             }
+            if (structure.HasUpperFloor)
+            {
+                BuildLadder(context, structure, building, baseY, structure.HatchCell, structure.HatchSide, materials);
+            }
+        }
+
+        /// <summary>
+        /// Étage d'une maison (étape 146) : un plancher praticable percé d'une trappe, des murs et des fenêtres sur tout le pourtour, des caisses,
+        /// et un vrai toit au-dessus (calque des obstacles : on n'y monte pas). Tout est rangé sous le plancher, qui s'efface avec ce qu'il porte.
+        /// </summary>
+        private static void BuildUpperFloor(Context context, int index, MapStructure structure, Transform building, Vector3 center,
+            StructureKitData.StyleMaterials materials)
+        {
+            var floor = new GameObject("UpperFloor") { layer = context.GroundLayer };
+            floor.transform.SetParent(building, false);
+            var section = floor.AddComponent<RoofSection>();
+            section.Configure(structure.Area);
+            float top = center.y + structure.WallHeight;
+            Material wall = materials != null ? materials.wall : null;
+            Material boards = materials != null && materials.floor != null ? materials.floor : wall;
+            foreach (Rect part in GetSlabParts(structure))
+            {
+                var size = new Vector3(part.width, RoofThickness, part.height);
+                AddBox("Slab", floor.transform, size, new Vector3(part.center.x, top - RoofThickness / 2f, part.center.y), boards, context.GroundLayer, size);
+            }
+
+            var upperWalls = new Dictionary<CardinalDirection, List<WallSection>>();
+            foreach (CardinalDirection side in AllSides)
+            {
+                upperWalls[side] = new List<WallSection>();
+                foreach (Vector2Int cell in SideCellsOf(structure.Area, side))
+                {
+                    upperWalls[side].Add(BuildUpperWall(context, index, structure, floor.transform, cell, side, top, materials));
+                }
+            }
+            BuildUpperPosts(context, index, structure, floor.transform, top, upperWalls, materials);
+
+            foreach (Vector2Int cell in structure.UpperCrates)
+            {
+                GameObject prefab = context.Kit.GetProp(MapLayout.CrateSymbol, context.Layout.Site, cell.x, cell.y, index);
+                if (prefab != null)
+                {
+                    Object.Instantiate(prefab, new Vector3(cell.x + 0.5f, top, cell.y + 0.5f), Quaternion.Euler(0f, 90f * ((cell.x + cell.y) % 4), 0f),
+                        floor.transform).name = $"UpperCrate_{cell.x}_{cell.y}";
+                }
+            }
+
+            BuildTopRoof(context, structure, floor.transform, new Vector3(center.x, top, center.z), materials).PlaceOn(section);
+        }
+
+        /// <summary>Le plancher autour de la trappe : jusqu'à quatre rectangles, qui débordent un peu des murs comme un toit plat.</summary>
+        internal static List<Rect> GetSlabParts(MapStructure structure)
+        {
+            const float edge = WallThickness / 2f + RoofOverhang;
+            RectInt area = structure.Area;
+            float left = area.xMin - edge, right = area.xMax + edge, back = area.yMin - edge, front = area.yMax + edge;
+            // La trappe d'une case contre le mur s'arrête au nu du mur : le débord du plancher reste en place, sous le mur de l'étage.
+            float holeLeft = structure.HatchCell.x, holeBack = structure.HatchCell.y, holeRight = holeLeft + 1f, holeFront = holeBack + 1f;
+            var parts = new List<Rect>(4);
+            void Add(float xMin, float zMin, float xMax, float zMax)
+            {
+                if (xMax - xMin > 0.01f && zMax - zMin > 0.01f)
+                {
+                    parts.Add(Rect.MinMaxRect(xMin, zMin, xMax, zMax));
+                }
+            }
+            Add(left, back, right, holeBack);
+            Add(left, holeFront, right, front);
+            Add(left, holeBack, holeLeft, holeFront);
+            Add(holeRight, holeBack, right, holeFront);
+            return parts;
+        }
+
+        private static WallSection BuildUpperWall(Context context, int index, MapStructure structure, Transform floor, Vector2Int cell, CardinalDirection side,
+            float baseY, StructureKitData.StyleMaterials materials)
+        {
+            (Vector3 center, float yaw) = EdgePlacement(cell.x, cell.y, side, baseY);
+            const float height = MapStructure.UpperWallHeight;
+            Material wall = materials != null ? materials.wall : null;
+            Material trim = materials != null && materials.trim != null ? materials.trim : wall;
+            string name = $"Upper_{cell.x}_{cell.y}_{side}";
+            GameObject piece;
+            if (UpperFloorRules.IsLadderOpening(structure, cell, side))
+            {
+                piece = NewPiece(name + "_Opening", floor, center, yaw, context.ObstacleLayer); // pas de porte : l'échelle arrive là
+                AddOpeningFrame(piece.transform, height, wall, trim, context.ObstacleLayer);
+                piece.AddComponent<WallSection>();
+            }
+            else if (structure.UpperWindows.Contains((cell, side)))
+            {
+                piece = BuildWindow(context, floor, name + "_Window", center, yaw, height, materials);
+                AddStub(piece, piece.transform, WallThickness + 0.06f, trim);
+            }
+            else
+            {
+                piece = BuildWall(context, floor, name + "_Wall", center, yaw, height, structure.Style, materials);
+                AddStub(piece, piece.transform, WallThickness + 0.02f, wall);
+            }
+            (int dx, int dz) = MapLayout.GetOffset(side);
+            var section = piece.GetComponent<WallSection>();
+            section.Configure(index, false, new Vector3(dx, 0f, dz), height, isUpper: true);
+            return section;
+        }
+
+        /// <summary>Poteaux aux quatre coins de l'étage : ils cachent les jointures et s'abaissent avec leurs deux murs.</summary>
+        private static void BuildUpperPosts(Context context, int index, MapStructure structure, Transform floor, float baseY,
+            Dictionary<CardinalDirection, List<WallSection>> walls, StructureKitData.StyleMaterials materials)
+        {
+            bool framed = structure.Style == StructureStyle.Wood;
+            Material material = materials == null ? null : framed && materials.trim != null ? materials.trim : materials.wall;
+            const float height = MapStructure.UpperWallHeight;
+            foreach (CardinalDirection vertical in new[] { CardinalDirection.West, CardinalDirection.East })
+            {
+                foreach (CardinalDirection horizontal in new[] { CardinalDirection.South, CardinalDirection.North })
+                {
+                    // Les cases d'un côté sont rangées d'ouest en est, ou du sud au nord.
+                    List<WallSection> first = walls[vertical], second = walls[horizontal];
+                    var pair = new List<WallSection>
+                    {
+                        first[horizontal == CardinalDirection.South ? 0 : first.Count - 1], second[vertical == CardinalDirection.West ? 0 : second.Count - 1]
+                    };
+                    var position = new Vector3(vertical == CardinalDirection.West ? structure.Area.xMin : structure.Area.xMax, baseY + height / 2f,
+                        horizontal == CardinalDirection.South ? structure.Area.yMin : structure.Area.yMax);
+                    GameObject post = AddBox("UpperPost", floor, new Vector3(PostSize, height, PostSize), position, material, context.ObstacleLayer, null);
+                    var section = post.AddComponent<WallSection>();
+                    section.ConfigurePost(index, height, pair, isUpper: true);
+                    section.ConfigureStub(post.transform, new Vector3(PostSize, WallCutRules.StubHeight + 0.02f, PostSize),
+                        new Vector3(0f, (WallCutRules.StubHeight + 0.02f - height) / 2f, 0f), material);
+                }
+            }
+        }
+
+        /// <summary>Toit de l'étage : à deux pans sur les maisons de pierre et de bois, plat ailleurs.</summary>
+        private static RoofSection BuildTopRoof(Context context, MapStructure structure, Transform floor, Vector3 center, StructureKitData.StyleMaterials materials)
+        {
+            var roof = new GameObject("TopRoof") { layer = context.ObstacleLayer };
+            roof.transform.SetParent(floor, false);
+            roof.transform.position = center;
+            var section = roof.AddComponent<RoofSection>();
+            section.Configure(structure.Area, 2);
+            Material material = materials != null ? materials.roof : null;
+            if (structure.Style == StructureStyle.Stone || structure.Style == StructureStyle.Wood)
+            {
+                var footprint = new Vector2(structure.Area.width + 2f * GableOverhang, structure.Area.height + 2f * GableOverhang);
+                Mesh mesh = StructureMeshes.TentRoof(footprint, MapStructure.UpperWallHeight, GableRise, roof.transform.localToWorldMatrix);
+                roof.AddComponent<MeshFilter>().sharedMesh = mesh;
+                roof.AddComponent<MeshRenderer>().sharedMaterial = material;
+                roof.AddComponent<MeshCollider>().sharedMesh = mesh;
+                return section;
+            }
+            var size = new Vector3(structure.Area.width + 2f * GableOverhang, RoofThickness, structure.Area.height + 2f * GableOverhang);
+            AddBox("Slab", roof.transform, size, new Vector3(0f, MapStructure.UpperWallHeight + RoofThickness / 2f, 0f), material, context.ObstacleLayer, size);
+            return section;
         }
 
         /// <summary>Dalle de toit praticable (calque du sol), parapet sur le pourtour sauf au débouché de l'échelle.</summary>
@@ -259,12 +418,12 @@ namespace DoorToHeaven.Maps
         /// Échelle dehors, appuyée contre le bord du toit : relie la case au pied du mur (en bas) à la case du toit
         /// juste derrière (en haut). Les soldats y grimpent (GridLadder, lu par le scan de la grille).
         /// </summary>
-        private static void BuildLadder(Context context, MapStructure structure, Transform building, float baseY,
-            StructureKitData.StyleMaterials materials)
+        private static void BuildLadder(Context context, MapStructure structure, Transform building, float baseY, Vector2Int footCell,
+            CardinalDirection direction, StructureKitData.StyleMaterials materials)
         {
-            (int dx, int dz) = MapLayout.GetOffset(structure.LadderSide);
+            (int dx, int dz) = MapLayout.GetOffset(direction);
             var toward = new Vector3(dx, 0f, dz);
-            var foot = new Vector3(structure.LadderCell.x + 0.5f, baseY, structure.LadderCell.y + 0.5f);
+            var foot = new Vector3(footCell.x + 0.5f, baseY, footCell.y + 0.5f);
             Vector3 topCell = foot + toward + Vector3.up * structure.WallHeight;
             // Le haut de l'échelle touche le bord de la dalle (qui dépasse un peu du mur).
             float outerFace = WallThickness / 2f + (structure.Roof == RoofKind.Flat ? RoofOverhang : 0f);
@@ -488,13 +647,7 @@ namespace DoorToHeaven.Maps
 
             // Le linteau est plus haut que le rayon du scan : il ne compte pas comme un bord.
             GameObject frame = NewPiece(name + DoorFrameSuffix, parent, center, yaw, layer);
-            float lintelHeight = Mathf.Max(0.1f, height - DoorHeight);
-            AddBox("Lintel", frame.transform, new Vector3(1f, lintelHeight, WallThickness), new Vector3(0f, DoorHeight + lintelHeight / 2f, 0f), wall, layer,
-                new Vector3(1f + WallThickness, lintelHeight, WallThickness));
-            foreach (float side in new[] { -0.47f, 0.47f })
-            {
-                AddBox("Jamb", frame.transform, new Vector3(0.06f, DoorHeight, WallThickness + 0.03f), new Vector3(side, DoorHeight / 2f, 0f), trim, layer, null);
-            }
+            AddOpeningFrame(frame.transform, height, wall, trim, layer);
 
             GameObject door = NewPiece(name, context.Doors, center, yaw, layer);
             door.AddComponent<EdgeBarrier>().Configure(EdgeKind.Door, CoverLevel.Full);
@@ -509,6 +662,18 @@ namespace DoorToHeaven.Maps
             door.AddComponent<WallSection>().ConfigureStub(hinge.transform, new Vector3(0.88f, WallCutRules.StubHeight, 0.09f),
                 new Vector3(0.44f, WallCutRules.StubHeight / 2f, 0f), context.Kit.GetDoor(style));
             return frame;
+        }
+
+        /// <summary>Linteau et montants d'une ouverture : une porte, ou le débouché d'une échelle à l'étage.</summary>
+        private static void AddOpeningFrame(Transform frame, float height, Material wall, Material trim, int layer)
+        {
+            float lintelHeight = Mathf.Max(0.1f, height - DoorHeight);
+            AddBox("Lintel", frame, new Vector3(1f, lintelHeight, WallThickness), new Vector3(0f, DoorHeight + lintelHeight / 2f, 0f), wall, layer,
+                new Vector3(1f + WallThickness, lintelHeight, WallThickness));
+            foreach (float side in new[] { -0.47f, 0.47f })
+            {
+                AddBox("Jamb", frame, new Vector3(0.06f, DoorHeight, WallThickness + 0.03f), new Vector3(side, DoorHeight / 2f, 0f), trim, layer, null);
+            }
         }
 
         // ------------------------------------------------------------------

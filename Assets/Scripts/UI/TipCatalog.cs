@@ -52,6 +52,9 @@ namespace DoorToHeaven.UI
             Mission("mission.roof", "MONTER SUR UN TOIT",
                 "Cette échelle mène au toit. {Tactical/MoveOrder} sur l'échelle, ou sur une case du toit : le soldat grimpe.\n"
                 + "Quand la souris est sur le bâtiment, Alt gauche passe du toit à l'intérieur."),
+            Mission("mission.upper", "MAISONS À ÉTAGE",
+                "Cette maison a un étage. On y monte par l'échelle du dehors ou par celle du dedans. Des fenêtres, on voit et on tire loin.\n"
+                + "Quand la souris est sur la maison, Alt gauche passe de l'étage au rez-de-chaussée."),
             Mission("mission.concealed", "APPROCHE DISCRÈTE",
                 "L'ennemi ne sait pas que vous êtes là. Évitez les cases marquées d'un œil rouge, même au passage.\n"
                 + "Mettez des soldats en vigilance ({Tactical/Overwatch}), puis tirez. L'embuscade donne +10 de visée et +20 % de critique, "

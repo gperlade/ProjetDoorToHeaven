@@ -83,16 +83,20 @@ namespace DoorToHeaven.Maps
                 {
                     continue;
                 }
-                (int dx, int dz) = MapLayout.GetOffset(structure.LadderSide);
-                var ladderTop = new Vector2Int(structure.LadderCell.x + dx, structure.LadderCell.y + dz);
                 for (int z = structure.Area.yMin; z < structure.Area.yMax; z++)
                 {
                     for (int x = structure.Area.xMin; x < structure.Area.xMax; x++)
                     {
                         var cell = new Vector2Int(x, z);
+                        // À l'étage d'une maison (étape 146) : derrière une fenêtre, sinon il ne verrait rien.
+                        if (structure.HasUpperFloor && (!structure.HasUpperCell(x, z) || structure.UpperCrates.Contains(cell) || cell == structure.HatchTop
+                            || !UpperFloorRules.HasWindow(structure, cell)))
+                        {
+                            continue;
+                        }
                         float distance = GetArrivalDistance(layout.DeploymentCells, cell);
                         float score = random.NextFloat() - distance * DistanceWeight + (IsOnEdge(structure.Area, cell) ? EdgeBonus : 0f);
-                        if (cell != ladderTop && distance >= MinArrivalDistance && score > bestScore) // l'arrivée de l'échelle reste libre
+                        if (cell != structure.LadderTop && distance >= MinArrivalDistance && score > bestScore) // l'arrivée de l'échelle reste libre
                         {
                             bestScore = score;
                             best = cell;

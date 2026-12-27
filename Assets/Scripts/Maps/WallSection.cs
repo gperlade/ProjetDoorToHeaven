@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DoorToHeaven.Grid;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -10,7 +11,7 @@ namespace DoorToHeaven.Maps
     /// Posé par StructureBuilder ; WallVisibilityController décide.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class WallSection : MonoBehaviour
+    public sealed class WallSection : MonoBehaviour, IFloorPart
     {
         private static readonly List<WallSection> activeWalls = new List<WallSection>();
 
@@ -41,9 +42,16 @@ namespace DoorToHeaven.Maps
 
         public bool IsCut { get; private set; }
 
+        /// <summary>Mur de l'étage d'un bâtiment (étape 146).</summary>
+        public bool IsUpper { get; private set; }
+
+        /// <summary>Tout l'étage est effacé, ce mur avec : il ne reste même pas son pied.</summary>
+        public bool IsFloorHidden { get; private set; }
+
         /// <summary>Réglages d'un mur, posés par StructureBuilder.</summary>
-        public void Configure(int building, bool isInner, Vector3 outward, float height)
+        public void Configure(int building, bool isInner, Vector3 outward, float height, bool isUpper = false)
         {
+            IsUpper = isUpper;
             Building = building;
             IsInner = isInner;
             Outward = outward;
@@ -51,8 +59,9 @@ namespace DoorToHeaven.Maps
         }
 
         /// <summary>Réglages d'un poteau d'angle.</summary>
-        public void ConfigurePost(int building, float height, IReadOnlyList<WallSection> walls)
+        public void ConfigurePost(int building, float height, IReadOnlyList<WallSection> walls, bool isUpper = false)
         {
+            IsUpper = isUpper;
             Building = building;
             Height = height;
             Neighbours = walls;
@@ -75,6 +84,22 @@ namespace DoorToHeaven.Maps
                 return false;
             }
             IsCut = cut;
+            Apply();
+            return true;
+        }
+
+        /// <summary>Étape 146 : l'étage entier s'efface ou revient (RoofSection) ; ce mur retrouve alors l'état choisi par SetCut.</summary>
+        public void SetFloorHidden(bool hidden)
+        {
+            if (hidden != IsFloorHidden)
+            {
+                IsFloorHidden = hidden;
+                Apply();
+            }
+        }
+
+        private void Apply()
+        {
             if (renderers == null)
             {
                 renderers = GetComponentsInChildren<Renderer>(true);
@@ -83,18 +108,18 @@ namespace DoorToHeaven.Maps
             {
                 if (part != null)
                 {
-                    part.shadowCastingMode = cut ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
+                    part.shadowCastingMode = IsCut || IsFloorHidden ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
                 }
             }
-            if (cut && stub == null && stubParent != null)
+            bool showsStub = IsCut && !IsFloorHidden;
+            if (showsStub && stub == null && stubParent != null)
             {
                 CreateStub();
             }
             if (stub != null)
             {
-                stub.SetActive(cut);
+                stub.SetActive(showsStub);
             }
-            return true;
         }
 
         private void CreateStub()

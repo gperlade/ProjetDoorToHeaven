@@ -163,7 +163,7 @@ namespace DoorToHeaven.Tests
         /// Laisse seulement les derniers ennemis de la carte (les autres sont retirés sans fin de mission). Ceux qui restent attendent
         /// sur place : une patrouille finirait par trouver l'escouade pendant un test de plusieurs tours.
         /// </summary>
-        protected static void RemoveEnemies(int kept)
+        protected void RemoveEnemies(int kept)
         {
             var enemies = new List<Unit>();
             foreach (Unit unit in Object.FindObjectsByType<Unit>())
@@ -173,13 +173,35 @@ namespace DoorToHeaven.Tests
                     enemies.Add(unit);
                 }
             }
-            // Les ennemis présents d'abord : une réserve gardée à leur place ne serait jamais sur la carte.
-            enemies.Sort((first, second) => TargetFinder.IsInPlay(second).CompareTo(TargetFinder.IsInPlay(first)));
+            // Les ennemis présents d'abord : une réserve gardée à leur place ne serait jamais sur la carte. Puis les plus loin de l'escouade : l'ordre
+            // de FindObjectsByType change d'une fois à l'autre, et le même test garderait tantôt un ennemi du bout de la carte, tantôt un voisin.
+            List<Unit> soldiers = SquadUnits();
+            enemies.Sort((first, second) => CompareKept(first, second, soldiers));
             SetBehavior(enemies.GetRange(0, Mathf.Min(kept, enemies.Count)), EnemyGroupBehavior.Assault);
             for (int i = kept; i < enemies.Count; i++)
             {
                 enemies[i].MarkEliminated();
             }
+        }
+
+        private static int CompareKept(Unit first, Unit second, List<Unit> soldiers)
+        {
+            int byPresence = TargetFinder.IsInPlay(second).CompareTo(TargetFinder.IsInPlay(first));
+            int byDistance = byPresence != 0 ? byPresence : GetSquadDistance(second, soldiers).CompareTo(GetSquadDistance(first, soldiers));
+            int byColumn = byDistance != 0 ? byDistance : first.GridPosition.X.CompareTo(second.GridPosition.X);
+            return byColumn != 0 ? byColumn : first.GridPosition.Z.CompareTo(second.GridPosition.Z);
+        }
+
+        /// <summary>Cases entre cet ennemi et le soldat le plus proche.</summary>
+        private static int GetSquadDistance(Unit enemy, List<Unit> soldiers)
+        {
+            int nearest = int.MaxValue;
+            foreach (Unit soldier in soldiers)
+            {
+                nearest = Mathf.Min(nearest, Mathf.Max(Mathf.Abs(enemy.GridPosition.X - soldier.GridPosition.X),
+                    Mathf.Abs(enemy.GridPosition.Z - soldier.GridPosition.Z)));
+            }
+            return nearest;
         }
 
         /// <summary>Ennemis encore en jeu.</summary>

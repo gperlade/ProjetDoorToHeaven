@@ -2989,3 +2989,19 @@ Ils ont 1 point de vie de plus à partir de la menace 5, et 2 à partir de la me
 
 - **Prisonniers** : un homme du Trust interrogé donne de l'argent, de l'expérience ou de la confiance, et l'adresse d'une autre base sans payer d'enquête. Ils peuvent se rendre comme les Jaffas, mais ni le Jaffa ni l'archéologue ne les convainquent mieux.
 - **Alliés** : ces missions ne changent pas les alliances. C'est une affaire entre humains.
+
+## Maisons à étage (étape 146, mis en place le 2026-12-27 ; à valider)
+
+Dans XCOM, la hauteur se prend aussi dans les maisons : on tient une fenêtre de l'étage. Nos bâtiments n'avaient qu'un rez-de-chaussée et un toit plat.
+
+- **Où** : la moitié des maisons qui s'y prêtent (toit plat, échelle dehors, de 4 à 8 cases de côté), dans les villages, autour des temples et dans les forteresses. Au moins une par carte quand c'est possible, quatre au plus.
+- **Deux accès** : l'échelle du dehors, qui arrive dans une ouverture du mur, et une échelle intérieure sous une trappe.
+- **L'étage** : des murs, une ou deux fenêtres par façade, une ou deux caisses, et un vrai toit au-dessus. On ne monte pas sur ce toit.
+- **Règles** : les mêmes que partout. Une fenêtre donne une demi-couverture, le plancher arrête la vue, une charge de C4 ouvre un mur de l'étage. L'étage est à l'abri du planeur et de l'appui aérien, un toit plat ne l'est pas.
+- **Le guetteur** peut attendre à l'étage. Il se tient alors à une fenêtre.
+- **À l'écran** :
+  - la maison s'ouvre à l'étage du soldat choisi ;
+  - sous la souris, elle montre l'étage le plus proche de ce soldat ;
+  - **Alt gauche** montre l'autre étage ;
+  - si elle cache quelqu'un derrière elle, elle s'efface.
+- **Corrigé au passage** : un soldat sur un toit voyait à travers le toit l'ennemi placé juste au-dessous de lui, et l'inverse.

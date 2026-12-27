@@ -14,6 +14,8 @@ namespace DoorToHeaven.Maps
     /// Étape 77 : un toit survolé reste affiché quand c'est l'étage le plus proche du soldat sélectionné (FloorViewRules),
     /// ou quand la souris passe par l'échelle : on peut alors cliquer dessus pour y monter.
     /// Alt gauche maintenu : l'autre étage du bâtiment survolé, et tous les autres toits affichés.
+    /// Étape 146 : une maison à étage a trois vues, fermée, étage ouvert (le toit s'efface) ou rez-de-chaussée ouvert (tout s'efface au-dessus).
+    /// « Le toit » des règles ci-dessus veut alors dire l'étage.
     /// Ajouté par MissionMapBuilder quand la carte a des bâtiments ; RoofSection applique.
     /// </summary>
     [DisallowMultipleComponent]
@@ -72,6 +74,17 @@ namespace DoorToHeaven.Maps
             for (int i = 0; i < roofs.Count; i++)
             {
                 RoofSection roof = roofs[i];
+                if (roof.Below != null)
+                {
+                    continue; // le toit d'une maison à étage : réglé avec son plancher
+                }
+                if (roof.Above != null)
+                {
+                    FloorView view = roof == Hovered ? (showsRoof != ShowsOtherFloor ? FloorView.Upper : FloorView.Ground) : GetView(roof, shownUnits);
+                    changed |= roof.SetHidden(view == FloorView.Ground);
+                    changed |= roof.Above.SetHidden(view != FloorView.Closed);
+                    continue;
+                }
                 bool hidden = roof == Hovered
                     ? showsRoof == ShowsOtherFloor
                     : !ShowsOtherFloor && GetSelectedPlace(roof) != FloorPlace.OnRoof && (HasSoldierInside(roof) || HidesSomeone(roof, shownUnits));
@@ -81,6 +94,22 @@ namespace DoorToHeaven.Maps
             {
                 RoofSection.NotifyVisibilityChanged(); // une seule fois pour tous les toits
             }
+        }
+
+        /// <summary>Vue d'une maison à étage que la souris ne survole pas : FloorViewRules, d'après ceux qui s'y trouvent.</summary>
+        private FloorView GetView(RoofSection floor, IReadOnlyList<Unit> shownUnits)
+        {
+            if (ShowsOtherFloor)
+            {
+                return FloorView.Closed; // Alt gauche : tous les toits
+            }
+            bool hasSomeoneUpstairs = false;
+            for (int i = 0; shownUnits != null && i < shownUnits.Count; i++)
+            {
+                GridPosition cell = shownUnits[i].GridPosition;
+                hasSomeoneUpstairs |= cell.Level > 0 && floor.Covers(cell.X, cell.Z);
+            }
+            return FloorViewRules.GetView(GetSelectedPlace(floor), HasSoldierInside(floor), hasSomeoneUpstairs, HidesSomeone(floor, shownUnits));
         }
 
         /// <summary>Étage montré pour le bâtiment survolé, sans Alt gauche.</summary>
@@ -156,6 +185,7 @@ namespace DoorToHeaven.Maps
             {
                 RaycastHit hit = hits[nearest];
                 touched = hit.collider.GetComponentInParent<RoofSection>();
+                touched = touched != null && touched.Below != null ? touched.Below : touched; // le toit d'une maison à étage
                 pointsAtRoof = touched != null;
                 if (touched == null)
                 {
@@ -175,7 +205,7 @@ namespace DoorToHeaven.Maps
             int z = Mathf.FloorToInt(point.z);
             for (int i = 0; i < roofs.Count; i++)
             {
-                if (roofs[i].Covers(x, z))
+                if (roofs[i].Below == null && roofs[i].Covers(x, z))
                 {
                     return roofs[i];
                 }

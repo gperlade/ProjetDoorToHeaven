@@ -111,6 +111,42 @@ namespace DoorToHeaven.Maps
         /// <summary>Direction du pied de l'échelle vers le bâtiment.</summary>
         public CardinalDirection LadderSide;
 
+        // ------------------------------------------------------------------
+        // Étage (étape 146, UpperFloorRules)
+        // ------------------------------------------------------------------
+
+        /// <summary>Hauteur d'un étage, de son plancher au toit, en mètres.</summary>
+        public const float UpperWallHeight = 2.8f;
+
+        /// <summary>Le toit plat devient le plancher d'un étage : des murs, des fenêtres, et un vrai toit au-dessus, où l'on ne monte pas.</summary>
+        public bool HasUpperFloor;
+        /// <summary>Case du rez-de-chaussée au pied de l'échelle intérieure ; au-dessus d'elle, une trappe : pas de plancher.</summary>
+        public Vector2Int HatchCell;
+        /// <summary>Direction du pied de l'échelle intérieure vers la case où elle arrive, à l'étage.</summary>
+        public CardinalDirection HatchSide;
+        /// <summary>Fenêtres de l'étage : case, et côté du bâtiment. Partout ailleurs, un mur plein, sauf au débouché de l'échelle du dehors.</summary>
+        public readonly HashSet<(Vector2Int cell, CardinalDirection side)> UpperWindows = new HashSet<(Vector2Int, CardinalDirection)>();
+        /// <summary>Caisses posées à l'étage.</summary>
+        public readonly List<Vector2Int> UpperCrates = new List<Vector2Int>();
+
+        /// <summary>Vrai si on peut se tenir à l'étage (ou sur le toit plat) au-dessus de cette case.</summary>
+        public bool HasUpperCell(int x, int z)
+        {
+            return Roof == RoofKind.Flat && Contains(x, z) && !(HasUpperFloor && HatchCell.x == x && HatchCell.y == z);
+        }
+
+        /// <summary>Case du haut où arrive l'échelle du dehors.</summary>
+        public Vector2Int LadderTop => Offset(LadderCell, LadderSide);
+
+        /// <summary>Case de l'étage où arrive l'échelle intérieure.</summary>
+        public Vector2Int HatchTop => Offset(HatchCell, HatchSide);
+
+        private static Vector2Int Offset(Vector2Int cell, CardinalDirection side)
+        {
+            (int dx, int dz) = MapLayout.GetOffset(side);
+            return new Vector2Int(cell.x + dx, cell.y + dz);
+        }
+
         /// <summary>Vrai si la colonne (x, z) est dans le bâtiment.</summary>
         public bool Contains(int x, int z) => x >= Area.xMin && x < Area.xMax && z >= Area.yMin && z < Area.yMax;
     }

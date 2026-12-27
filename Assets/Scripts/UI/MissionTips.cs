@@ -89,7 +89,8 @@ namespace DoorToHeaven.UI
             Watch("mission.ambush", () => IsPlaying && Objective is AmbushObjective);
             Watch("mission.leave", () => IsPlaying && Objective != null && Objective.ShouldLeave && HasGate);
             Watch("mission.cover", () => IsPlaying && (turns.TurnNumber > 1 || HasSpentPoints()));
-            Watch("mission.roof", () => IsPlaying && turns.TurnNumber > 1 && CanClimb());
+            Watch("mission.roof", () => IsPlaying && turns.TurnNumber > 1 && CanClimb(false));
+            Watch("mission.upper", () => IsPlaying && turns.TurnNumber > 1 && CanClimb(true));
             Watch("mission.iris", () => IsPlaying && map != null && map.Iris != null && map.Iris.IsUsable);
             Watch("mission.cache", () => IsPlaying && turns.TurnNumber > 1 && map != null && map.Caches != null && map.Caches.Remaining > 0);
             Watch("mission.defense", () => IsPlaying && Objective is DefenseObjective defense && !defense.IsBase);
@@ -268,8 +269,8 @@ namespace DoorToHeaven.UI
             return unit != null && unit.TryGetComponent(out UnitAmmo ammo) && ammo.IsEmpty;
         }
 
-        /// <summary>Le soldat sélectionné peut monter à une échelle ce tour-ci (étape 77).</summary>
-        private bool CanClimb()
+        /// <summary>Le soldat sélectionné peut monter à une échelle ce tour-ci : vers un toit (étape 77), ou vers l'étage d'une maison (étape 146).</summary>
+        private bool CanClimb(bool toUpperFloor)
         {
             ReachableArea area = moves != null ? moves.CurrentArea : null;
             if (area == null)
@@ -279,7 +280,7 @@ namespace DoorToHeaven.UI
             foreach (GridLadder ladder in GridLadder.ActiveLadders)
             {
                 GridPosition top = area.Grid.WorldToGrid(ladder.TopPoint + Vector3.up * 0.1f);
-                if (area.Origin.Level == 0 && area.IsReachable(top))
+                if (area.Origin.Level == 0 && area.IsReachable(top) && RoofSection.IsSheltered(top) == toUpperFloor)
                 {
                     return true;
                 }

@@ -1775,6 +1775,16 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `FundingReportHud` montre les deux choix. Réglages : `CampaignSettings`, « Le Trust ».
 - Tests : `EditMode/TrustTests`, `PlayMode/TrustPlayModeTests`.
 
+### Étape 146 : maisons à étage
+
+- La grille avait déjà deux étages par colonne : le « toit » (étage 1) devient un plancher. Aucune règle de déplacement, de vue ou de couverture n'a changé.
+- `Maps/UpperFloorRules.cs` (logique pure) : appelé par `MissionMapBuilder.Awake` une fois la carte générée, avec sa propre suite de tirages. Il remplit `MapStructure` (trappe, fenêtres, caisses). `MissionPlan.upperFloors` garde la part choisie au départ : une mission commencée avant l'étape garde sa carte.
+- `StructureBuilder.BuildUpperFloor` : plancher en plusieurs morceaux autour de la trappe (calque du sol), murs et caisses rangés dessous, toit sur le calque des obstacles (la grille l'ignore).
+- `RoofSection` : un bâtiment à étage en a deux, reliés par `Above` et `Below`. `IFloorPart` prévient les murs de l'étage (`WallSection`), qui peuvent aussi être abaissés un par un.
+- `FloorViewRules.GetView` : maison fermée, étage ouvert, ou rez-de-chaussée ouvert. `RoofVisibilityController` et `WallVisibilityController` appliquent.
+- Réglages : `CampaignSettings`, « Maisons à étage », `Upper Floor Share`. Hors campagne : `Off Campaign Upper Floors` de `MissionMapBuilder`.
+- Tests : `EditMode/UpperFloorTests`, `PlayMode/UpperFloorPlayModeTests`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

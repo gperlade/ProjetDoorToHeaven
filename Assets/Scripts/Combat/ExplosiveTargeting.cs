@@ -106,7 +106,7 @@ namespace DoorToHeaven.Combat
         /// <summary>Couverture explosive de la liste touchée par ce rayon de la souris (null : aucune).</summary>
         internal ExplosiveCover Find(TacticalGrid grid, Ray ray, float maxDistance, LayerMask layers)
         {
-            if (targets.Count == 0 || !Physics.Raycast(ray, out RaycastHit hit, maxDistance, layers, QueryTriggerInteraction.Ignore))
+            if (targets.Count == 0 || !PointerRaycast.Raycast(ray, out RaycastHit hit, maxDistance, layers))
             {
                 return null;
             }

@@ -274,7 +274,8 @@ namespace DoorToHeaven.AI
                 return false;
             }
             GridPosition cell = soldier.GridPosition;
-            return (cell.Level > 0 || !IsCovered(grid, cell.X, cell.Z)) && GliderRules.GetDistance(Strip, cell.X, cell.Z) <= combatant.ShotRangeInCells;
+            bool isOutside = cell.Level > 0 ? !RoofSection.IsSheltered(cell) : !IsCovered(grid, cell.X, cell.Z); // étape 146 : l'étage d'une maison a un toit
+            return isOutside && GliderRules.GetDistance(Strip, cell.X, cell.Z) <= combatant.ShotRangeInCells;
         }
 
         /// <summary>Chance de ce soldat de toucher le planeur : la Discipline du Soldat y sert comme pour tout tir de réaction.</summary>

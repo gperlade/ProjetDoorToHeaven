@@ -1977,6 +1977,15 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `CampaignTrails.PreparePlan` tire l'émissaire sans les mondes alliés (l'adresse est provisoire).
 - `TextFitPlayModeTests.TheTrails_HoldTheirTexts` ouvre chaque étape de chaque piste dans les deux fenêtres qui l'affichent.
 
+### Étape 172 : bilan du tour ennemi
+
+- `UI/EnemyTurnRecap.cs` : classe simple (pas un composant). `Begin` note les points de vie et l'état de chacun au début du tour ennemi, `End`
+  compare et rend la ligne, `Format` (statique, testée en EditMode) l'écrit. Rien n'est sauvegardé : une partie chargée commence toujours à notre tour.
+- `UI/EnemyActionAnnouncer.cs` : appelle les deux au changement de phase. `Display` montre un texte pour une durée ; chaque annonce a un numéro,
+  pour qu'une ancienne n'efface pas une plus récente. Le bilan n'est pas recopié dans le journal du combat, qui a déjà chaque tir.
+- Tests : `EnemyTurnRecapTests`, `EnemyTurnRecapPlayModeTests`. `SaveWindowPlayModeTests` couvre en plus la fenêtre des sauvegardes (sauvegarder,
+  écraser, charger, supprimer, et textes à leur place), qui n'avait pas encore de test en jeu.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -3343,3 +3343,15 @@ Une piste (étape 74) est une suite de missions ouverte par un indice, avec une 
 - Les règles ne changent pas : une piste à la fois, sans limite de temps, et on peut réessayer après un échec.
 - L'adresse d'une piste est provisoire : son émissaire est toujours un agent de la Tok'ra ou un chef des Jaffas libres, jamais l'envoyé d'un monde avec qui signer un traité.
 - « La récolte noire » s'inspire d'un thème de la série : un maïs qui rend dépendant. L'histoire est inventée pour ce jeu.
+
+## Bilan du tour ennemi (étape 172, mis en place le 2026-12-27 ; à valider)
+
+Pendant le tour ennemi, les annonces se suivent vite, et il fallait ensuite passer chaque soldat en revue pour savoir qui avait été touché. Une
+ligne le dit maintenant au moment où l'on reprend la main : « TOUR ENNEMI : Moreau à terre, Sato −3 PV ; 1 ennemi éliminé ».
+
+- **Le plus grave d'abord** : mort, à terre, assommé, puis les blessures de la plus forte à la plus faible.
+- **Trois noms au plus**, les autres soldats touchés sont comptés : la ligne se lit d'un coup d'œil. Le détail reste dans le journal du combat (J).
+- **Un ennemi tombé hors de notre vue n'est pas annoncé** : la ligne n'en sait pas plus que le joueur.
+- **Rien après un tour calme.** La ligne s'efface seule après 7 secondes.
+- **Les annonces faites pendant notre tour** (butin repéré, cache ouverte…) s'effacent maintenant après 4 secondes. Avant, elles restaient
+  affichées jusqu'à la fin du tour.

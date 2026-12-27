@@ -35,6 +35,7 @@ namespace DoorToHeaven.UI
         private ReinforcementController reinforcements;
         private GliderController glider;
         private AirSupportController airSupport;
+        private readonly EnemyTurnRecap recap = new EnemyTurnRecap(); // étape 172
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(EnemyTurnController enemyTurnController, TurnManager turns, GameObject panelRoot, Text text,
@@ -144,6 +145,7 @@ namespace DoorToHeaven.UI
         private void OnDisable()
         {
             EvacuationObjective.InfiltratorUnmasked -= OnInfiltratorUnmasked;
+            recap.Clear();
             if (enemyTurn != null)
             {
                 enemyTurn.ShotAnnounced -= OnShotAnnounced;
@@ -498,18 +500,19 @@ namespace DoorToHeaven.UI
 
         public const string InfiltratorText = "UN GOA'ULD PARMI EUX !";
         /// <summary>Durée d'une annonce faite pendant le tour du joueur, où aucune autre ne la remplace.</summary>
-        private const float BriefDuration = 2.5f;
+        private const float BriefDuration = 4f;
+        /// <summary>Bilan du tour ennemi (étape 172) : le temps de le lire en reprenant la main.</summary>
+        internal float RecapDuration { get; set; } = 7f;
 
-        private void OnInfiltratorUnmasked(Unit enemy)
-        {
-            Show(InfiltratorText);
-            StartCoroutine(HideLater(InfiltratorText));
-        }
+        private void OnInfiltratorUnmasked(Unit enemy) => Show(InfiltratorText);
 
-        private IEnumerator HideLater(string text)
+        /// <summary>Numéro de l'annonce affichée : une ancienne ne doit pas effacer une plus récente, même quand les deux disent la même chose.</summary>
+        private int shown;
+
+        private IEnumerator HideLater(int number, float duration)
         {
-            yield return new WaitForSecondsRealtime(BriefDuration);
-            if (label != null && label.text == text)
+            yield return new WaitForSecondsRealtime(duration);
+            if (number == shown)
             {
                 Hide();
             }
@@ -518,20 +521,38 @@ namespace DoorToHeaven.UI
         private void Show(string text)
         {
             CombatLog.Add(text); // étape 128
+            Display(text, BriefDuration);
+        }
+
+        /// <summary>Pendant le tour ennemi, l'annonce reste jusqu'à la suivante ; pendant le nôtre, elle s'efface toute seule.</summary>
+        private void Display(string text, float duration)
+        {
             if (panel == null || label == null)
             {
                 return;
             }
 
+            shown++;
             label.text = text;
             panel.SetActive(true);
+            if (isActiveAndEnabled && (turnManager == null || turnManager.Phase != TurnPhase.Enemy))
+            {
+                StartCoroutine(HideLater(shown, duration));
+            }
         }
 
         private void OnPhaseChanged(TurnPhase phase)
         {
-            if (phase != TurnPhase.Enemy)
+            if (phase == TurnPhase.Enemy)
             {
-                Hide();
+                recap.Begin(FindObjectsByType<Unit>());
+                return;
+            }
+            Hide();
+            string text = phase == TurnPhase.Player ? recap.End() : string.Empty; // étape 172 ; le journal du combat a déjà le détail
+            if (text.Length > 0)
+            {
+                Display(text, RecapDuration);
             }
         }
 

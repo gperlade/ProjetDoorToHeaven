@@ -249,6 +249,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 169 | Conseils avant le départ | Fait, à valider |
 | 170 | Demandes d'armes | Fait, à valider |
 | 171 | Quatre nouvelles pistes | Fait, à valider |
+| 172 | Bilan du tour ennemi | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -481,3 +482,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-27 | Étape 169 : la préparation de l'équipe dit ce qui manque pour cette mission |
 | 2026-12-27 | Étape 170 : cinq décisions où l'on nous demande des armes prises à l'ennemi |
 | 2026-12-27 | Étape 171 : quatre pistes de plus, avec exploration, capture, escorte et vaisseau à la dérive |
+| 2026-12-27 | Étape 172 : une ligne résume le tour ennemi quand on reprend la main ; les annonces de notre tour s'effacent seules ; test permanent de la fenêtre des sauvegardes |

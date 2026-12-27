@@ -211,6 +211,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **169** Conseils avant le départ | Base → COMPOSER LA PORTE → PRÉPARER L'ÉQUIPE ; retirer un soldat, puis le Scientifique ; essayer une mission de capture ou d'exploration | une ligne bleue « Conseil : … » en bas, qui disparaît quand on suit le conseil |
 | **170** Demandes d'armes | partie avec au moins 4 lances jaffas et 2 zats en réserve ; laisser passer le temps à la base (une décision tous les 12 à 20 jours) | la fenêtre propose de donner des armes, avec le nombre et la récompense ; la réserve de l'armurerie baisse d'autant |
 | **171** Nouvelles pistes | gagner des missions ordinaires (4 chances sur 10 d'un indice, à partir du jour 8) ; suivre une piste nouvelle | la porte marque l'adresse PISTE, avec le type de mission, l'étape et la récompense au bout |
+| **172** Bilan du tour ennemi | En mission, laisser l'ennemi blesser un soldat pendant son tour | En reprenant la main, une ligne en haut dit qui a été touché, puis s'efface ; rien après un tour calme |
 
 ## 3. Événements à faire venir plus vite
 
@@ -260,6 +261,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | Le Prométhée | `CampaignSettings`, partie « Le Prométhée » ; prix et durées dans `Assets/Data/Workshop/Recipe_Prometheus1` à `3` | 360 000 $, 34 naquadah et 42 trinium en tout, 28 jours avec un atelier | Arrive-t-on à le finir avant l'invasion sans négliger l'équipe ? |
 | **165** Condition des aides | Palier d'alliance et nombre de traités | palier 2, 3 traités | Aides trop faciles ou trop rares à obtenir |
 | **167** Butin | `LootRules` : chances et contenu | 6 % à 100 %, 3 butins au plus | Trop fréquent ou trop rare |
+| Bilan du tour ennemi : durée | 7 secondes, trois noms au plus | Assez pour le lire sans gêner la suite ? |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 

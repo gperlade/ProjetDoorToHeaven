@@ -68,7 +68,7 @@ namespace DoorToHeaven.Maps
             cacheSpots.Add((cell, walkingDistance));
         }
 
-        /// <summary>Habitants à sauver (étape 105), sur leurs cases ; vide pour les autres missions.</summary>
+        /// <summary>Habitants à sauver (étape 105) ou cachés dans le site (étape 149), sur leurs cases ; vide pour les autres missions.</summary>
         public IReadOnlyList<Vector2Int> VillagerCells => villagerCells;
 
         private readonly List<Vector2Int> villagerCells = new List<Vector2Int>();

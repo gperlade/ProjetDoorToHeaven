@@ -109,6 +109,7 @@ namespace DoorToHeaven.UI
             UnitPreparedShot.Changed += OnPreparedShotChanged;
             SurrenderInteraction.Answered += OnSurrenderAnswered;
             GateVortex.Swept += OnVortexSwept;
+            InhabitantController.Found += OnInhabitantFound;
             foreach (Unit soldier in soldiers)
             {
                 Watch(soldier, true);
@@ -131,6 +132,7 @@ namespace DoorToHeaven.UI
             UnitPreparedShot.Changed -= OnPreparedShotChanged;
             SurrenderInteraction.Answered -= OnSurrenderAnswered;
             GateVortex.Swept -= OnVortexSwept;
+            InhabitantController.Found -= OnInhabitantFound;
             foreach (Unit soldier in soldiers)
             {
                 if (soldier != null)
@@ -342,6 +344,21 @@ namespace DoorToHeaven.UI
         }
 
         private void OnSurrenderAnswered(Unit speaker, Unit enemy, bool accepts) => Say(accepts ? "surrender" : "refused", speaker, null, SpeechPriority.Info);
+
+        /// <summary>Étape 149 : le premier qui voit un habitant caché prévient les autres.</summary>
+        private void OnInhabitantFound(Villager person)
+        {
+            Unit witness = null;
+            foreach (Unit soldier in soldiers)
+            {
+                if (soldier != null && CanSpeak(soldier) && (witness == null || (soldier.transform.position - person.transform.position).sqrMagnitude
+                    < (witness.transform.position - person.transform.position).sqrMagnitude))
+                {
+                    witness = soldier;
+                }
+            }
+            Say(InhabitantController.Active != null && InhabitantController.Active.AreMiners ? "miner" : "inhabitant", witness, null, SpeechPriority.Info);
+        }
 
         /// <summary>Seulement si c'est l'un des nôtres qui a ouvert la porte (étape 142).</summary>
         private void OnVortexSwept(IReadOnlyList<Unit> victims)

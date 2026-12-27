@@ -51,6 +51,7 @@ namespace DoorToHeaven.Campaign
         public List<CacheSnapshot> caches = new List<CacheSnapshot>();
         public List<DeviceSnapshot> devices = new List<DeviceSnapshot>();
         public RingSnapshot rings = new RingSnapshot();
+        public InhabitantSnapshot inhabitants = new InhabitantSnapshot(); // étape 149
         /// <summary>Faits d'armes déjà réussis (étape 114).</summary>
         public TacticalFeat feats;
 
@@ -289,6 +290,18 @@ namespace DoorToHeaven.Campaign
         public SavedCell first;
         public SavedCell second;
         public int readyTurn;
+    }
+
+    /// <summary>Habitants cachés (InhabitantController, étape 149) : leur état (VillagerState), s'ils sont trouvés, et l'aide déjà reçue.</summary>
+    [Serializable]
+    public sealed class InhabitantSnapshot
+    {
+        public List<int> states = new List<int>();
+        public List<bool> found = new List<bool>();
+        public Objectives.InhabitantHelp given;
+        public int naquadah;
+        public int trinium;
+        public int victims;
     }
 
     /// <summary>Planeur de la mort (GliderController, étape 68). random à 0 : non enregistré.</summary>

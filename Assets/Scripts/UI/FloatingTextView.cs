@@ -109,6 +109,8 @@ namespace DoorToHeaven.UI
             CacheController.Taken += OnCacheTaken;
             CaptureInteraction.Captured += OnEnemyCaptured;
             EvacuationObjective.VillagerLeft += OnVillagerLeft;
+            InhabitantController.Helped += OnInhabitantHelped;
+            InhabitantController.Killed += OnInhabitantKilled;
             StudyObjective.Studied += OnSlabStudied;
             EvacuationObjective.InfiltratorSensed += OnInfiltratorSensed;
             EnemyTurnController.Regenerated += OnRegenerated;
@@ -161,6 +163,8 @@ namespace DoorToHeaven.UI
             CacheController.Taken -= OnCacheTaken;
             CaptureInteraction.Captured -= OnEnemyCaptured;
             EvacuationObjective.VillagerLeft -= OnVillagerLeft;
+            InhabitantController.Helped -= OnInhabitantHelped;
+            InhabitantController.Killed -= OnInhabitantKilled;
             StudyObjective.Studied -= OnSlabStudied;
             EvacuationObjective.InfiltratorSensed -= OnInfiltratorSensed;
             EnemyTurnController.Regenerated -= OnRegenerated;
@@ -417,6 +421,19 @@ namespace DoorToHeaven.UI
         {
             CombatLog.Add(saved ? "Un villageois est sauvé" : "Un villageois est perdu");
             Show(saved ? "SAUVÉ" : "PERDU", position, saved ? skillColor : damageColor);
+        }
+
+        /// <summary>Un habitant vient d'aider l'équipe (étape 149) : « IL SOIGNE : +3 PV ».</summary>
+        private void OnInhabitantHelped(Unit speaker, string text)
+        {
+            CombatLog.AddEffect(speaker, text.Replace("\n", ", ")); // deux aides pour un Archéologue
+            Show(text, speaker.transform.position, skillColor);
+        }
+
+        private void OnInhabitantKilled(Vector3 position)
+        {
+            CombatLog.Add("Un habitant est tué par l'explosion");
+            Show("HABITANT TUÉ", position, damageColor);
         }
 
         /// <summary>Un Jaffa ou une balise repère un Goa'uld parmi les villageois (étape 112).</summary>

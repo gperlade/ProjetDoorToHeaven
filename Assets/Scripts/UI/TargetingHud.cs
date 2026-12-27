@@ -261,7 +261,8 @@ namespace DoorToHeaven.UI
         {
             SetText(titleLabel, explosives.Current.DisplayName.ToUpperInvariant());
             SetText(hitChanceLabel, "100 %");
-            string villagers = EvacuationObjective.FormatBlastWarning(FindAnyObjectByType<EvacuationObjective>(), explosives.BlastCells); // étape 109
+            string villagers = EvacuationObjective.FormatBlastWarning(FindAnyObjectByType<EvacuationObjective>(), explosives.BlastCells) // étape 109
+                + InhabitantController.FormatBlastWarning(explosives.BlastCells); // étape 149
             SetText(detailsLabel, FormatExplosion(explosives.Current, explosives.ExplosionCount, explosives.Victims) + (villagers.Length > 0 ? "\n" + villagers : string.Empty));
             SetText(hintLabel, ControlsCatalog.Format("Nouveau clic ou {Tactical/Confirm} : tirer   ·   Échap ou clic droit : annuler"));
         }

@@ -75,6 +75,7 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **145** Le Trust | « Le Trust : étape suivante » (Événements) | premier clic : un vol ; clics suivants : une cellule, puis le quartier général |
 | **146** Maisons à étage | décor « Village » (mission personnalisée) | toutes les maisons possibles ont un étage |
 | **147** L'avant-poste des Anciens | « Avant-poste des Anciens » (Ressources) | premier clic : l'adresse ; second clic : l'E2PZ et son choix |
+| **149** Les habitants | décor « village » ou « mine de naquadah » (mission personnalisée) | entrer dans les maisons, puis touche 0 à côté d'un habitant |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -167,6 +168,10 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **147** Les drones | Après ALIMENTER LE FAUTEUIL : ESSAIS, « Al'kesh, et deux F-302 prêts ». | Nouvelle LES DRONES : al'kesh abattu, et l'adresse de son épave. |
 | **148** Tri | PERSONNEL, bouton « TRI : ARRIVÉE » en haut à droite. Cliquer plusieurs fois. | L'ordre change : grade, classe, état, puis arrivée. PRÉPARATION DE L'ÉQUIPE suit le même ordre. |
 | **148** Réentraînement | Avec un centre d'entraînement : fiche d'un soldat promu dont toutes les compétences sont choisies. RÉENTRAÎNER, puis CONFIRMER. | 20 000 $ de moins. Toutes ses promotions sont à refaire, l'autre spécialisation est possible, et il est plus fatigué. |
+| **149** Les habitants | Partir dans un village (ESSAIS, décor « village »), entrer dans une maison, puis touche 0 à côté de l'habitant | Le repère HABITANT, le texte de son aide, et le compte dans le panneau de l'objectif |
+| **149** Avec un Archéologue | Le faire parler à un habitant | Deux aides d'un coup |
+| **149** Explosion | Viser avec une grenade la case d'un habitant déjà trouvé | « ATTENTION : 1 habitant serait tué » |
+| **149** Fin de mission | Éliminer tous les ennemis sans tuer d'habitant | « Village libéré : 3 habitants nous ont aidés… confiance +2 » dans le rapport |
 
 ## 3. Événements à faire venir plus vite
 
@@ -284,6 +289,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | Outpost Invasion Drop, Outpost Invasion Percent (CampaignSettings) | 3 et 25 |
 | Retrain Cost (CampaignSettings) | 20000 |
 | Retrain Rest Days (CampaignSettings) | 5 |
+| `Inhabitants` (CampaignSettings, « Habitants cachés ») | 3 ; 0 : aucun |
 
 ## Si quelque chose ne va pas
 

@@ -29,14 +29,8 @@ namespace DoorToHeaven.Objectives
         /// <summary>Un infiltré vient d'être repéré sans être démasqué, et sa position.</summary>
         public static event Action<Vector3> InfiltratorSensed;
 
-        /// <summary>Longueur du chemin montré quand un habitant s'enfuit, en cases : ensuite il disparaît.</summary>
-        private const int RunLength = 9;
-
         private readonly List<Villager> villagers = new List<Villager>();
         private readonly List<UnitMovement> squadMoves = new List<UnitMovement>();
-        private readonly GridPathfinder pathfinder = new GridPathfinder();
-        private readonly ReachableArea area = new ReachableArea();
-        private readonly List<GridPosition> path = new List<GridPosition>();
         private GrenadeThrower explosives;
         private FieldDevices devices;
         private GridPosition arrival;
@@ -154,7 +148,7 @@ namespace DoorToHeaven.Objectives
                     continue;
                 }
                 VillagerLeft?.Invoke(true, villager.transform.position);
-                villager.Leave(grid, VillagerState.Saved, FindWayOut(grid, villager.Cell));
+                villager.Leave(grid, VillagerState.Saved, VillagerEscape.FindWayOut(grid, villager.Cell, arrival));
                 Debug.Log(LogPrefix + $"Un villageois est sauvé en {villager.Cell} ({Saved} / {EvacuationRules.Needed}).", this);
             }
             if (changed)
@@ -243,33 +237,6 @@ namespace DoorToHeaven.Objectives
             NotifyChanged();
         }
 
-        /// <summary>Premières cases du chemin vers la zone d'arrivée.</summary>
-        private List<Vector3> FindWayOut(TacticalGrid grid, GridPosition from)
-        {
-            pathfinder.ComputeReachableArea(grid, from, 200, 1, area);
-            GridPosition best = from;
-            float nearest = float.MaxValue;
-            foreach (GridPosition cell in area.ReachableCells)
-            {
-                float distance = area.GetDistance(cell) <= RunLength ? Vector2.Distance(new Vector2(cell.X, cell.Z), new Vector2(arrival.X, arrival.Z)) : float.MaxValue;
-                if (distance < nearest)
-                {
-                    nearest = distance;
-                    best = cell;
-                }
-            }
-            if (nearest == float.MaxValue || !area.TryGetPath(best, path))
-            {
-                return null;
-            }
-            var points = new List<Vector3>();
-            foreach (GridPosition cell in path)
-            {
-                points.Add(grid.GridToWorld(cell));
-            }
-            return points;
-        }
-
         // Start : la grille connaît le terrain, et tous les personnages existent.
         private void Start()
         {
@@ -356,14 +323,7 @@ namespace DoorToHeaven.Objectives
             int count = 0;
             foreach (Villager villager in villagers)
             {
-                for (int i = 0; villager.LooksInnocent && i < cells.Count; i++)
-                {
-                    if (cells[i] == villager.Cell)
-                    {
-                        count++;
-                        break;
-                    }
-                }
+                count += villager.LooksInnocent && VillagerEscape.Contains(cells, villager.Cell) ? 1 : 0;
             }
             return count;
         }
@@ -371,17 +331,14 @@ namespace DoorToHeaven.Objectives
         /// <summary>« ATTENTION : 2 villageois seraient tués » en couleur, ou vide.</summary>
         public static string FormatBlastWarning(EvacuationObjective village, IReadOnlyList<GridPosition> cells)
         {
-            int count = village != null ? village.CountInBlast(cells) : 0;
-            return count == 0 ? string.Empty : $"<color=#FF8A70>ATTENTION : {(count == 1 ? "1 villageois serait tué" : count + " villageois seraient tués")}</color>";
+            return VillagerEscape.FormatBlastWarning(village != null ? village.CountInBlast(cells) : 0, "villageois", "villageois");
         }
 
         private void OnExploded(GrenadeExplosion explosion)
         {
             for (int i = 0; i < villagers.Count; i++)
             {
-                GridPosition cell = villagers[i].Cell;
-                if (villagers[i].State != VillagerState.Waiting || cell.Level != explosion.Center.Level
-                    || Mathf.Max(Mathf.Abs(cell.X - explosion.Center.X), Mathf.Abs(cell.Z - explosion.Center.Z)) > explosion.Radius)
+                if (villagers[i].State != VillagerState.Waiting || !VillagerEscape.IsHit(villagers[i].Cell, explosion))
                 {
                     continue;
                 }

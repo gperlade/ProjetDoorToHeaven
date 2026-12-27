@@ -476,6 +476,9 @@ namespace DoorToHeaven.Campaign
         public bool specialistJoined;
         public int villagersTotal;
 
+        /// <summary>Habitants cachés dans un village ou une mine (étape 149).</summary>
+        public InhabitantReport inhabitants = new InhabitantReport();
+
         /// <summary>Exploration (étape 125) : dalles déchiffrées et rapportées, prime comprise dans rewardMoney, et jours d'avance au laboratoire.</summary>
         public int slabsRead;
         public int studyDays;

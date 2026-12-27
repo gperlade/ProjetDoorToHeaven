@@ -1799,6 +1799,14 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `Campaign/SoldierSorting.cs` : tri stable d'une copie de la liste ; `CampaignState.soldiers` garde l'ordre d'arrivée. Le choix est dans `CampaignState.soldierSort`.
 - `UI/SoldierSheetHud.Retraining.cs` : le bouton et sa confirmation. `PersonnelHud` crée le bouton TRI ; `SquadPreparationHud` lit le même ordre. Aucune scène à reconstruire.
 
+### Étape 149 : les habitants
+
+- `Maps/InhabitantRules.cs` : missions et lieux possibles. `MapGenerator.PlaceInhabitants` choisit les cases à la fin de la génération, avec une suite de tirages à part (`MapLayout.VillagerCells`, déjà utilisé par l'évacuation) ; le reste de la carte ne change pas. Le nombre vient de `MissionPlan.inhabitants` (0 dans une mission commencée avant).
+- `Objectives/InhabitantHelpRules.cs` : choix de l'aide, logique pure. `Objectives/InhabitantController.cs` : une seule interaction (`IMissionInteraction`) pour tous ; il réutilise `Villager`, qui sait maintenant rester caché (`SetShown`).
+- `Objectives/VillagerEscape.cs` : fuite et effet d'une explosion, communs avec `EvacuationObjective`.
+- L'événement `EnemiesShown` est écouté par `EnemyGhostView`, qui pose les silhouettes : la logique ne connaît pas l'interface.
+- `Campaign/CampaignInhabitants.cs` : `InhabitantReport` (dans `MissionReport`), effets sur la campagne et texte du rapport. Sauvegarde en mission : `InhabitantSnapshot`. Aucune scène à reconstruire.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

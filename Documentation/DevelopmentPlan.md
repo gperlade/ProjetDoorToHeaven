@@ -226,6 +226,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 146 | Maisons à étage : fenêtres, trappe et échelle intérieure, vue étage par étage | Fait, à valider |
 | 147 | L'avant-poste des Anciens : les dalles lues donnent une adresse, un E2PZ à prendre, puis un choix définitif entre la base et le fauteuil | Fait, à valider |
 | 148 | Réentraînement d'un soldat (compétences à choisir de nouveau) et tri de la liste du personnel | Fait, à valider |
+| 149 | Habitants cachés dans les villages et les mines | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -435,3 +436,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-27 | Étape 146 : une partie des maisons a un étage, avec des fenêtres, une trappe et un vrai toit ; la maison s'ouvre à l'étage du soldat choisi, Alt gauche montre l'autre |
 | 2026-12-27 | Étape 147 : l'avant-poste des Anciens. Quatre dalles lues donnent son adresse pendant 14 jours ; l'E2PZ rapporté alimente la base (énergie, vitesse) ou le fauteuil (invasion ralentie, al'kesh abattus) |
 | 2026-12-27 | Étape 148 : au centre d'entraînement, un soldat oublie ses compétences et les choisit à nouveau (20 000 $, 5 jours de repos) ; la liste du personnel se trie par arrivée, grade, classe ou état |
+| 2026-12-27 | Étape 149 : habitants cachés dans les villages et mineurs captifs dans les mines, à qui parler (touche 0). Ils soignent, montrent l'ennemi, donnent une adresse ou des matériaux ; nos explosions peuvent les tuer. |

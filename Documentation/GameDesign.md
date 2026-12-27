@@ -3023,3 +3023,17 @@ Dans XCOM, la hauteur se prend aussi dans les maisons : on tient une fenêtre de
 - **Ce qui reste** : grade, expérience, décorations, pouvoir des Anciens, séquelles. Les points de tactique dépensés pour lui sont rendus à l'équipe.
 - **TRI** (fenêtre PERSONNEL) : arrivée, grade, classe ou état (les plus reposés d'abord). La préparation de l'équipe suit le même ordre.
 - **Pourquoi** : XCOM 2 permet aussi de réentraîner un soldat. Un mauvais choix de promotion ne gâche plus un vétéran, et avec un effectif nombreux, la liste devenait longue à lire.
+
+## Les habitants (étape 149, mis en place le 2026-12-27 ; à valider)
+
+- **Où** : quand une mission ordinaire se passe dans un village, trois habitants se cachent dans les maisons, un par maison. Dans une mine de naquadah, ce sont des mineurs captifs, au fond de la carrière. Ni à la première mission, ni en défense, en évacuation, à bord d'un vaisseau, chez le Trust ou sur un monde envahi.
+- **Les trouver** : ils se montrent quand un soldat voit leur case. Le panneau de l'objectif compte ceux à qui parler et ceux à trouver.
+- **Leur parler** : touche 0, à côté, 1 point d'action. Chacun donne ce qui manque le plus à l'équipe, sans tirage au sort :
+  - il **soigne** (+3 PV) celui qui lui parle et les soldats à côté, si l'un d'eux a perdu au moins 2 PV ;
+  - il **montre** par une silhouette tous les ennemis que l'équipe ne voit pas (sauf un Ashrak camouflé) ;
+  - il **connaît une adresse** de la porte, ajoutée au retour ;
+  - ces trois aides servent une fois par mission ; ensuite, il **donne** 3 trinium (2 naquadah pour un mineur).
+- **L'Archéologue** parle leur langue : deux aides au lieu d'une.
+- **Explosions** : elles tuent les habitants déjà trouvés. L'aperçu d'une grenade ou d'un fût prévient. Chaque habitant tué par nous coûte 2 de confiance ; tué par l'ennemi, il ne coûte rien.
+- **Zone sécurisée** : ceux qui restent sortent de leur cachette et aident aussi. Si personne n'a été tué par nous, le lieu est libéré : confiance +2.
+- **Pourquoi** : dans la série, l'équipe parle aux gens avant de tirer. Dans XCOM 2, un détour rapporte aussi quelque chose, au prix de quelques points d'action.

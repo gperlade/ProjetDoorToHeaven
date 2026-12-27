@@ -52,6 +52,7 @@ namespace DoorToHeaven.UI
         private ReinforcementController reinforcements;
         private GliderController glider;
         private CacheController caches; // étape 71
+        private InhabitantController inhabitants; // étape 149
         private IrisConsole iris; // étape 72
         private readonly List<Text> cacheMarkers = new List<Text>();
         private readonly List<string> cacheTexts = new List<string>();
@@ -130,6 +131,15 @@ namespace DoorToHeaven.UI
             {
                 caches.Changed += Refresh;
                 CreateCacheMarkers();
+            }
+            inhabitants = map != null ? map.Inhabitants : null;
+            if (inhabitants != null)
+            {
+                inhabitants.Changed += Refresh;
+                if (objectiveMarker != null)
+                {
+                    InhabitantLabels.Create(objectiveMarker, inhabitants, mission);
+                }
             }
             // Étape 77 : toit ou intérieur du bâtiment survolé.
             RoofVisibilityController roofs = FindAnyObjectByType<RoofVisibilityController>();
@@ -221,6 +231,10 @@ namespace DoorToHeaven.UI
             {
                 caches.Changed -= Refresh;
             }
+            if (inhabitants != null)
+            {
+                inhabitants.Changed -= Refresh;
+            }
             if (objective != null)
             {
                 objective.Changed -= Refresh;
@@ -289,6 +303,8 @@ namespace DoorToHeaven.UI
                 cacheTexts[i] = caches.Caches[i].GetMarkerText(turnManager != null ? turnManager.TurnNumber : 1);
             }
             string cacheText = caches != null ? CacheRules.FormatHud(caches.Remaining, caches.NextTurnsLeft) : string.Empty;
+            string people = inhabitants != null ? inhabitants.FormatHud() : string.Empty;
+            cacheText += people.Length > 0 ? (cacheText.Length > 0 ? "\n" : string.Empty) + people : string.Empty;
             string condition = MissionConditionRules.Format(MissionConditions.Current); // étape 93
             if (condition.Length > 0)
             {

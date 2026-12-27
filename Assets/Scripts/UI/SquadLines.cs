@@ -118,6 +118,14 @@ namespace DoorToHeaven.UI
             ["refused#scholar"] = new[] { "Je crois qu'il a dit non. Et quelque chose sur ma mère." },
             ["refused#jaffa"] = new[] { "Il croit encore à son faux dieu. Qu'il meure debout." },
 
+            // Habitants cachés (étape 149) : dit par le plus proche.
+            ["inhabitant"] = new[] { "Civil en vue. On baisse les armes, et on va lui parler.", "Il y a quelqu'un, là. Un habitant. Il se cache." },
+            ["inhabitant#scholar"] = new[] { "Un villageois ! Il a peur de nous. Laissez-moi lui parler.", "Doucement. Il connaît sûrement le coin mieux que nous." },
+            ["inhabitant#jaffa"] = new[] { "Il tremble en voyant ma marque. Que l'un de vous s'avance.", "Un homme libre qui se cache dans sa maison. Quelle honte." },
+            ["miner"] = new[] { "Un mineur, encore au travail. On ne le laisse pas ici.", "Des captifs. Ils les font creuser jusqu'à l'épuisement." },
+            ["miner#scholar"] = new[] { "Un esclave… Il creuse pour un dieu qui n'en est pas un.", "Regardez ses mains. Il est là depuis des années." },
+            ["miner#jaffa"] = new[] { "J'ai gardé une mine comme celle-ci. Aujourd'hui, je l'ouvre.", "Lève-toi, mineur. Tes chaînes tombent aujourd'hui." },
+
             // Vortex de la porte (étape 142) : dit par celui qui a composé l'adresse.
             ["vortex"] = new[] { "Porte ouverte. Et la place est nette.", "Le vortex a fait le ménage.", "Rappel : ne jamais se tenir devant l'anneau." },
             ["vortex#scholar"] = new[] { "Un vortex instable. Fascinant. Et définitif.", "Il ne reste rien. Pas même un bouton." },

@@ -7,7 +7,7 @@ using DoorToHeaven.Objectives;
 namespace DoorToHeaven.Campaign.Testing
 {
     /// <summary>Décor imposé à la prochaine mission d'essai.</summary>
-    public enum TestSetting { Address, Forest, Desert, Snow, Volcano, Ship, Replicators, Mine, Pyramid, Fortress }
+    public enum TestSetting { Address, Forest, Desert, Snow, Volcano, Ship, Replicators, Mine, Pyramid, Fortress, Village }
 
     /// <summary>
     /// OUTIL DE TEST (étape 117, à retirer avec le dossier Testing à la fin du développement) : ce que le Game Director veut voir dans la
@@ -108,6 +108,7 @@ namespace DoorToHeaven.Campaign.Testing
             plan.infiltrators = InfiltrationRules.Draw(plan, Infiltrator ? 100 : settings.InfiltratorChance);
             plan.priest = PriestRules.Draw(plan, Priest ? 100 : settings.PriestChance);
             plan.sniper = SniperRules.Draw(plan, Sniper ? 100 : settings.SniperChance);
+            plan.inhabitants = InhabitantRules.IsPossible(plan) ? InhabitantRules.DefaultCount : 0; // étape 149
             plan.site = SiteKind.None; // étape 143 : le lieu demandé, sinon le tirage habituel
             plan.site = !SiteVarietyRules.IsPossible(plan) ? SiteKind.None : GetSite() != SiteKind.None ? GetSite() : SiteVarietyRules.Draw(plan, settings.NewSiteChance);
             plan.ashrak = CampaignAshrak.CanCome(plan) && (Ashrak || old.ashrak);
@@ -152,6 +153,7 @@ namespace DoorToHeaven.Campaign.Testing
                 case TestSetting.Mine: return SiteKind.NaquadahMine;
                 case TestSetting.Pyramid: return SiteKind.Pyramid;
                 case TestSetting.Fortress: return SiteKind.Fortress;
+                case TestSetting.Village: return SiteKind.Village;
                 default: return SiteKind.None;
             }
         }
@@ -173,6 +175,7 @@ namespace DoorToHeaven.Campaign.Testing
                 case TestSetting.Mine: return "mine de naquadah";
                 case TestSetting.Pyramid: return "pyramide";
                 case TestSetting.Fortress: return "forteresse";
+                case TestSetting.Village: return "village";
                 default: return "celui de l'adresse";
             }
         }

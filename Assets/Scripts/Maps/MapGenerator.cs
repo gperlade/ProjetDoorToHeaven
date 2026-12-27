@@ -86,6 +86,7 @@ namespace DoorToHeaven.Maps
             generation.PlaceAmbush();
             generation.PlaceCaches();
             generation.PlaceVillagers();
+            generation.PlaceInhabitants();
 
             List<string> errors = generation.Layout.Validate();
             if (errors.Count > 0)
@@ -1750,6 +1751,70 @@ namespace DoorToHeaven.Maps
                         Layout.AddVillagerCell(cell);
                     }
                 }
+            }
+
+            /// <summary>
+            /// Habitants cachés (étape 149) : un par maison dans un village ; au fond de la carrière ou dans la baraque dans une mine. Toujours contre un
+            /// mur ou un obstacle, jamais en travers d'un passage, ni à côté de l'objectif, d'une cache ou d'un ennemi.
+            /// </summary>
+            public void PlaceInhabitants()
+            {
+                if (settings.Inhabitants <= 0 || settings.Mission == MissionType.Evacuation || !InhabitantRules.IsInhabited(Layout.Site))
+                {
+                    return;
+                }
+                ComputeDistances();
+                bool indoors = !InhabitantRules.AreMiners(Layout.Site);
+                var options = new List<Vector2Int>();
+                for (int z = Layout.SiteArea.yMin; z < Layout.SiteArea.yMax; z++)
+                {
+                    for (int x = Layout.SiteArea.xMin; x < Layout.SiteArea.xMax; x++)
+                    {
+                        var cell = new Vector2Int(x, z);
+                        if (x > 0 && z > 0 && x < width - 1 && z < depth - 1 && distances[x, z] > 0 && Layout.GetRamp(x, z) == RampDirection.None
+                            && !IsRampEnd(x, z) && !Layout.IsPath(x, z) && !Layout.IsDeploymentCell(x, z) && !IsAtDoorOrLadder(x, z)
+                            && CountOpenSides(x, z) == 3 && (!indoors || Layout.IsUnderRoof(x, z)) && !IsNearEnemy(cell) && !IsNearObject(cell))
+                        {
+                            options.Add(cell);
+                        }
+                    }
+                }
+                var inhabitantRandom = new MapRandom(unchecked(seed * 107 + 211)); // suite à part : rien d'autre ne change sur la carte
+                var houses = new HashSet<int>();
+                while (options.Count > 0 && Layout.VillagerCells.Count < settings.Inhabitants)
+                {
+                    int index = inhabitantRandom.Next(0, options.Count);
+                    Vector2Int cell = options[index];
+                    options.RemoveAt(index);
+                    int house = Layout.GetStructureAt(cell.x, cell.y);
+                    bool isFree = house < 0 || !houses.Contains(house);
+                    foreach (Vector2Int other in Layout.VillagerCells)
+                    {
+                        isFree &= Vector2Int.Distance(cell, other) >= InhabitantRules.MinGap;
+                    }
+                    if (isFree)
+                    {
+                        houses.Add(house);
+                        Layout.AddVillagerCell(cell);
+                    }
+                }
+            }
+
+            /// <summary>Vrai près de l'objectif ou d'une cache.</summary>
+            private bool IsNearObject(Vector2Int cell)
+            {
+                if (Layout.HasObjective && Vector2Int.Distance(cell, Layout.ObjectiveCell) < InhabitantRules.MinObjectGap)
+                {
+                    return true;
+                }
+                foreach ((Vector2Int cache, int _) in Layout.CacheSpots)
+                {
+                    if (Vector2Int.Distance(cell, cache) < InhabitantRules.MinObjectGap)
+                    {
+                        return true;
+                    }
+                }
+                return false;
             }
 
             private bool IsNearEnemy(Vector2Int cell)

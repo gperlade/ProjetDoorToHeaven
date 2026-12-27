@@ -36,6 +36,7 @@ namespace DoorToHeaven.Objectives
             { new Color(0.62f, 0.42f, 0.26f), new Color(0.82f, 0.70f, 0.48f), new Color(0.42f, 0.52f, 0.66f), new Color(0.52f, 0.56f, 0.34f) };
 
         private Animator animator;
+        private GameObject body;
 
         public GridPosition Cell { get; private set; }
         public VillagerState State { get; private set; }
@@ -46,6 +47,9 @@ namespace DoorToHeaven.Objectives
 
         /// <summary>Un porteur de symbiote ou une balise l'a repéré : le joueur sait qu'il ment.</summary>
         public bool IsSuspected { get; internal set; }
+
+        /// <summary>Faux tant qu'il reste caché (étape 149) : le joueur ne le voit pas.</summary>
+        public bool IsShown { get; private set; } = true;
 
         /// <summary>Encore là, et personne ne sait qu'il ment (ou il ne ment pas).</summary>
         public bool LooksInnocent => State == VillagerState.Waiting && !IsSuspected;
@@ -60,6 +64,16 @@ namespace DoorToHeaven.Objectives
             villager.Cell = cell;
             villager.CreateBody(model, ClothColors[index % ClothColors.Length]);
             return villager;
+        }
+
+        /// <summary>Le montre, ou le cache au joueur (étape 149).</summary>
+        public void SetShown(bool shown)
+        {
+            IsShown = shown;
+            if (body != null)
+            {
+                body.SetActive(shown);
+            }
         }
 
         /// <summary>Il prend sa place sur la grille (une fois qu'elle est prête).</summary>
@@ -112,12 +126,13 @@ namespace DoorToHeaven.Objectives
             if (model != null)
             {
                 animator = Instantiate(model, transform);
+                body = animator.gameObject;
                 animator.gameObject.SetActive(true);
                 animator.applyRootMotion = false;
             }
             else
             {
-                GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
                 DestroyImmediate(body.GetComponent<Collider>()); // sinon la grille y verrait un obstacle
                 body.transform.SetParent(transform, false);
                 body.transform.localPosition = Vector3.up * 0.85f;

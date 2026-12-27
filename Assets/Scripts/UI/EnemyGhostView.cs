@@ -103,6 +103,7 @@ namespace DoorToHeaven.UI
                 vision.SeenCellsChanged += OnSeenCellsChanged;
                 vision.VisionChanged += OnVisionChanged;
             }
+            Objectives.InhabitantController.EnemiesShown += OnEnemiesShown;
         }
 
         private void OnDestroy()
@@ -121,6 +122,7 @@ namespace DoorToHeaven.UI
                 vision.SeenCellsChanged -= OnSeenCellsChanged;
                 vision.VisionChanged -= OnVisionChanged;
             }
+            Objectives.InhabitantController.EnemiesShown -= OnEnemiesShown;
         }
 
         private TrackedGuard Find(UnitVisibility visibility)
@@ -285,6 +287,18 @@ namespace DoorToHeaven.UI
             if (ReportedCount > 0)
             {
                 GuardsReported?.Invoke(ReportedCount);
+            }
+        }
+
+        /// <summary>Un habitant montre où sont les ennemis en ce moment (étape 149), même à l'intérieur.</summary>
+        private void OnEnemiesShown()
+        {
+            for (int i = 0; ghostTemplate != null && i < guards.Count; i++)
+            {
+                if (Objectives.InhabitantController.CanBeShown(guards[i].Visibility))
+                {
+                    ShowGhost(guards[i]);
+                }
             }
         }
 

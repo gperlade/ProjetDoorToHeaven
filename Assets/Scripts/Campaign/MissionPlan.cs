@@ -79,6 +79,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Part des maisons possibles qui ont un étage, en % (étape 146, UpperFloorRules). 0 pour une mission commencée avant.</summary>
         public int upperFloors;
 
+        /// <summary>Habitants cachés, si le site est un village ou une mine (étape 149, InhabitantRules). 0 pour une mission commencée avant.</summary>
+        public int inhabitants;
+
         /// <summary>Goa'uld cachés parmi les villageois à évacuer (étape 112, InfiltrationRules).</summary>
         public int infiltrators;
 
@@ -172,6 +175,7 @@ namespace DoorToHeaven.Campaign
                 plan.infiltrators = Objectives.InfiltrationRules.Draw(plan, settings.InfiltratorChance); // étape 112
                 plan.priest = PriestRules.Draw(plan, settings.PriestChance); // étape 119
                 plan.sniper = SniperRules.Draw(plan, settings.SniperChance); // étape 137, après le prêtre
+                plan.inhabitants = InhabitantRules.IsPossible(plan) ? settings.Inhabitants : 0; // étape 149
                 plan.site = SiteVarietyRules.IsPossible(plan) ? SiteVarietyRules.Draw(plan, settings.NewSiteChance) : plan.site; // étape 143
             }
             return plan;

@@ -282,6 +282,11 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append('\n').Append(caches);
             }
+            string inhabitants = CampaignInhabitants.FormatReport(report); // étape 149
+            if (inhabitants.Length > 0)
+            {
+                builder.Append('\n').Append(inhabitants);
+            }
             string recovered = FormatRecovered(report);
             if (recovered.Length > 0)
             {

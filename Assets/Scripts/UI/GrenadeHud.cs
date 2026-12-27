@@ -295,7 +295,7 @@ namespace DoorToHeaven.UI
             }
         }
 
-        /// <summary>Évacuation (étape 109) : les villageois que la grenade tuerait.</summary>
+        /// <summary>Évacuation (étape 109), habitants cachés (étape 149) : ceux que la grenade tuerait.</summary>
         private void AppendVillagers(GrenadeData data)
         {
             if (!villageSearched)
@@ -303,7 +303,8 @@ namespace DoorToHeaven.UI
                 villageSearched = true;
                 village = FindAnyObjectByType<EvacuationObjective>();
             }
-            string warning = data.Damage > 0 ? EvacuationObjective.FormatBlastWarning(village, grenade.BlastCells) : string.Empty;
+            string warning = data.Damage <= 0 ? string.Empty
+                : EvacuationObjective.FormatBlastWarning(village, grenade.BlastCells) + InhabitantController.FormatBlastWarning(grenade.BlastCells); // jamais les deux
             if (warning.Length > 0)
             {
                 builder.Append('\n').Append(warning);

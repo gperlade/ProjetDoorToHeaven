@@ -561,6 +561,10 @@ namespace DoorToHeaven.Campaign
                 report.slabsRead = study.GetFinalRead(report.victory && mission.IsZoneSecured); // étape 125
             }
             CollectCaches(report);
+            if (InhabitantController.Active != null)
+            {
+                report.inhabitants = InhabitantController.Active.CreateReport(report.victory && mission.IsZoneSecured, report.endReason != MissionEndReason.SquadLost); // étape 149
+            }
             CollectModule(report);
             CollectCapturedEnemies(report);
             CollectAllies(report);

@@ -326,6 +326,7 @@ namespace DoorToHeaven.Maps
             PrepareAshrak();
             CreateLeaderObjective();
             CreateEvacuation();
+            CreateInhabitants();
             CreateAmbush();
             CreateInfiltrators(staging.transform);
             CreateReserves(staging.transform, squadSize + (Vehicle != null ? 1 : 0));
@@ -602,6 +603,7 @@ namespace DoorToHeaven.Maps
                         {
                             AshrakSpawn.Apply(settings); // étape 89
                         }
+                        settings.Inhabitants = Plan.inhabitants; // étape 149
                         if (SiteOverrideForTests.HasValue)
                         {
                             settings.Site = SiteOverrideForTests.Value;
@@ -630,6 +632,7 @@ namespace DoorToHeaven.Maps
             Plan.misty = false;
             Plan.condition = MissionCondition.None;
             Plan.rings = false;
+            Plan.inhabitants = 0;
             Plan.lookout = false;
             Plan.priest = false;
             Plan.sniper = false;
@@ -666,6 +669,7 @@ namespace DoorToHeaven.Maps
             offCampaignPlan.cannons = CannonRules.IsPossible(offCampaignPlan) ? offCampaignCannons : 0;
             offCampaignPlan.rings = offCampaignRings && RingPadRules.IsPossible(offCampaignPlan);
             offCampaignPlan.upperFloors = offCampaignUpperFloors;
+            offCampaignPlan.inhabitants = InhabitantRules.IsPossible(offCampaignPlan) ? InhabitantRules.DefaultCount : 0;
             offCampaignPlan.lookout = offCampaignLookout && CannonRules.IsPossible(offCampaignPlan);
             offCampaignPlan.infiltrators = InfiltrationRules.IsPossible(offCampaignPlan) ? offCampaignInfiltrators : 0;
             offCampaignPlan.priest = offCampaignPriest && PriestRules.IsPossible(offCampaignPlan);
@@ -1013,6 +1017,20 @@ namespace DoorToHeaven.Maps
                 return;
             }
             var evacuation = new GameObject("Objective_" + Plan.type).AddComponent<EvacuationObjective>();
+            List<Villager> villagers = CreateVillagers(evacuation.transform);
+            evacuation.Setup(villagers, explosives, GetArrivalCell());
+            evacuation.Initialize(mission, turnManager, gridManager, extraction, villagers[0].Cell, 0);
+            Objective = evacuation;
+            EnemyAwareness awareness = enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>();
+            if (awareness != null && awareness.TryGetComponent(out EnemyTurnController enemyTurn))
+            {
+                enemyTurn.SetRaid(evacuation, Plan.threatLevel);
+            }
+        }
+
+        /// <summary>Une silhouette par habitant de la carte (étapes 105 et 149).</summary>
+        private List<Villager> CreateVillagers(Transform parent)
+        {
             Animator model = soldierPrefab != null ? soldierPrefab.GetComponentInChildren<Animator>(true) : null;
             if (model != null && model.gameObject == soldierPrefab)
             {
@@ -1021,18 +1039,31 @@ namespace DoorToHeaven.Maps
             var villagers = new List<Villager>();
             foreach (Vector2Int cell in Layout.VillagerCells)
             {
-                villagers.Add(Villager.Create(evacuation.transform, villagers.Count, MapWorldBuilder.CellCenter(Layout, cell.x, cell.y),
-                    new GridPosition(cell.x, cell.y), model));
+                villagers.Add(Villager.Create(parent, villagers.Count, MapWorldBuilder.CellCenter(Layout, cell.x, cell.y), new GridPosition(cell.x, cell.y), model));
             }
+            return villagers;
+        }
+
+        private GridPosition GetArrivalCell()
+        {
             Vector2Int arrival = Layout.DeploymentCells[Layout.DeploymentCells.Count / 2];
-            evacuation.Setup(villagers, explosives, new GridPosition(arrival.x, arrival.y));
-            evacuation.Initialize(mission, turnManager, gridManager, extraction, villagers[0].Cell, 0);
-            Objective = evacuation;
-            EnemyAwareness awareness = enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>();
-            if (awareness != null && awareness.TryGetComponent(out EnemyTurnController enemyTurn))
+            return new GridPosition(arrival.x, arrival.y);
+        }
+
+        /// <summary>Habitants cachés de la mission (étape 149) ; null s'il n'y en a pas.</summary>
+        public InhabitantController Inhabitants { get; private set; }
+
+        private void CreateInhabitants()
+        {
+            if (Plan.type == MissionType.Evacuation || UsesTestMap || interactions == null || Layout.VillagerCells.Count == 0 || Layout.DeploymentCells.Count == 0)
             {
-                enemyTurn.SetRaid(evacuation, Plan.threatLevel);
+                return;
             }
+            Inhabitants = new GameObject("Inhabitants").AddComponent<InhabitantController>();
+            Inhabitants.Initialize(CreateVillagers(Inhabitants.transform), InhabitantRules.AreMiners(Layout.Site), turnManager, gridManager,
+                squadVision != null ? squadVision : FindAnyObjectByType<SquadVision>(), squadRoot != null ? squadRoot.GetComponent<UnitSelectionController>() : null,
+                explosives, GetArrivalCell());
+            interactions.Register(Inhabitants);
         }
 
         /// <summary>

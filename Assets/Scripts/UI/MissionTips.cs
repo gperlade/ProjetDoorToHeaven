@@ -93,6 +93,7 @@ namespace DoorToHeaven.UI
             Watch("mission.upper", () => IsPlaying && turns.TurnNumber > 1 && CanClimb(true));
             Watch("mission.iris", () => IsPlaying && map != null && map.Iris != null && map.Iris.IsUsable);
             Watch("mission.cache", () => IsPlaying && turns.TurnNumber > 1 && map != null && map.Caches != null && map.Caches.Remaining > 0);
+            Watch("mission.inhabitant", () => IsPlaying && InhabitantController.Active != null && InhabitantController.Active.Waiting > 0); // étape 149
             Watch("mission.defense", () => IsPlaying && Objective is DefenseObjective defense && !defense.IsBase);
             Watch("mission.evacuation", () => IsPlaying && Objective is EvacuationObjective evacuation && evacuation.Remaining > 0);
             Watch("mission.feat", () => IsPlaying && TacticalFeats.Active != null && TacticalFeats.Active.Done != TacticalFeat.None);

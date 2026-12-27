@@ -300,6 +300,10 @@ namespace DoorToHeaven.Campaign
             {
                 saved.rings = map.Rings.Capture(); // étape 97
             }
+            if (map != null && map.Inhabitants != null)
+            {
+                saved.inhabitants = map.Inhabitants.Capture(); // étape 149
+            }
             foreach (KeyValuePair<Vector3Int, DestructibleCover> cover in covers)
             {
                 if (cover.Value == null)
@@ -386,6 +390,10 @@ namespace DoorToHeaven.Campaign
             if (map != null && map.Caches != null)
             {
                 map.Caches.RestoreState(saved.caches);
+            }
+            if (map != null && map.Inhabitants != null)
+            {
+                map.Inhabitants.RestoreState(saved.inhabitants);
             }
             if (saved.gateOpen && extraction != null)
             {

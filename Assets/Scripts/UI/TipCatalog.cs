@@ -176,6 +176,9 @@ namespace DoorToHeaven.UI
             Mission("mission.cache", "CACHES ENNEMIES",
                 "Deux coffres de matériaux sont dans la zone, sous un repère qui tourne. Un soldat placé à côté peut en prendre un ({Tactical/Interact}). "
                 + "L'ennemi les évacue après quelques tours : à vous de voir si le détour vaut le risque."),
+            Mission("mission.inhabitant", "LES HABITANTS",
+                "Des gens se cachent ici. Placez un soldat à côté de l'un d'eux et parlez-lui ({Tactical/Interact}, 1 point) : il soigne, montre l'ennemi, "
+                + "donne une adresse ou des matériaux. Un Archéologue reçoit deux aides. Attention à vos explosions."),
             Mission("mission.explosive", "DANGER D'EXPLOSION",
                 "Un bouclier orange signale une couverture qui peut exploser. N'y restez pas : l'ennemi peut tirer dessus. "
                 + "S'il s'y cache, visez ({Tactical/AimMode}) puis cliquez sur le fût : le tir touche toujours."),

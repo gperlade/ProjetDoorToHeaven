@@ -78,6 +78,9 @@ namespace DoorToHeaven.Maps
         public float VillageAdobeShare = 0.40f;
         public float VillageWoodShare = 0.15f;
 
+        /// <summary>Habitants cachés dans le site (étape 149), si c'est un lieu où des gens vivent (InhabitantRules).</summary>
+        public int Inhabitants;
+
         // --- Eau et lave (étape 40c) ---
         /// <summary>Eau ou lave : mares, mer le long d'un bord, coulées de lave (None : rien).</summary>
         public LiquidKind Liquid = LiquidKind.None;

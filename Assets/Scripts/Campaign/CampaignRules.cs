@@ -281,6 +281,7 @@ namespace DoorToHeaven.Campaign
             bool withdrawn = !report.victory && (report.endReason == MissionEndReason.Withdrawn || report.endReason == MissionEndReason.ObjectiveFailed);
             CampaignFunding.RecordMission(state, report.victory, deaths, funding, withdrawn);
             MissionRewards.Apply(state, report, rewards, discovery);
+            CampaignInhabitants.Apply(state, report, discovery); // étape 149
             if (report.missionType == MissionType.BaseDefense || report.missionType == MissionType.Ambush || report.missionType == MissionType.Recapture)
             {
                 durationDays = 0; // étape 56 : le combat a lieu à la base, personne n'est parti ; étape 122 : l'expédition rentrait déjà

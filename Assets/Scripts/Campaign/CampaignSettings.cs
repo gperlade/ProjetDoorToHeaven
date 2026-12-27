@@ -599,6 +599,12 @@ namespace DoorToHeaven.Campaign
 
         public int UpperFloorShare => upperFloorShare;
 
+        [Header("Habitants cachés (étape 149)")]
+        [Tooltip("Habitants cachés dans un village, ou mineurs captifs dans une mine, que les soldats peuvent aider et à qui ils peuvent parler. 0 : aucun.")]
+        [SerializeField, Range(0, 6)] private int inhabitants = Maps.InhabitantRules.DefaultCount;
+
+        public int Inhabitants => inhabitants;
+
         [Header("Infiltrés (étape 112) : un Goa'uld caché parmi les villageois à évacuer")]
         [Tooltip("Chances sur 100 qu'un villageois soit un Goa'uld, à partir du niveau de menace 3 (parfois deux à partir du niveau 6). 0 : jamais.")]
         [SerializeField, Range(0, 100)] private int infiltratorChance = 65;

@@ -295,12 +295,12 @@ namespace DoorToHeaven.Objectives
             bool changed = false;
             foreach (Villager person in people)
             {
-                if (!IsWaiting(person) || !VillagerEscape.IsHit(person.Cell, explosion))
+                if (!IsWaiting(person) || !explosion.Reaches(person.Cell))
                 {
                     continue;
                 }
                 changed = true;
-                bool isOurFault = explosion.Thrower == null || explosion.Thrower.Team == UnitTeam.Player;
+                bool isOurFault = explosion.Thrower != null && explosion.Thrower.Team == UnitTeam.Player; // sans auteur : le planeur ennemi
                 Victims += isOurFault ? 1 : 0;
                 Killed?.Invoke(person.transform.position);
                 person.Leave(gridManager != null ? gridManager.Grid : null, VillagerState.Lost, null);

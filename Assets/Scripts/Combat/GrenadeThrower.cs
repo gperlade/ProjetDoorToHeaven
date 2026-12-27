@@ -12,8 +12,9 @@ namespace DoorToHeaven.Combat
     public sealed class GrenadeExplosion
     {
         public GrenadeExplosion(Unit thrower, GridPosition center, Vector3 worldCenter, int damage, List<Unit> victims, int destroyedCovers,
-            List<int> healthDamages = null, List<StunOutcome> stuns = null, int radius = 1)
+            List<int> healthDamages = null, List<StunOutcome> stuns = null, int radius = 1, Predicate<GridPosition> isCellHit = null)
         {
+            this.isCellHit = isCellHit;
             Radius = radius;
             Stuns = stuns;
             HealthDamages = healthDamages;
@@ -25,12 +26,22 @@ namespace DoorToHeaven.Combat
             DestroyedCovers = destroyedCovers;
         }
 
+        private readonly Predicate<GridPosition> isCellHit;
+
+        /// <summary>Celui qui a lancé, tiré ou désigné ; null pour le planeur ennemi.</summary>
         public Unit Thrower { get; }
         public GridPosition Center { get; }
         public Vector3 WorldCenter { get; }
 
         /// <summary>Rayon en cases (1 : 3 × 3 cases).</summary>
         public int Radius { get; }
+
+        /// <summary>Vrai si l'explosion atteint cette case. Un tir venu du ciel n'atteint pas ce qui est sous un toit.</summary>
+        public bool Reaches(GridPosition cell)
+        {
+            return cell.Level == Center.Level && Mathf.Max(Mathf.Abs(cell.X - Center.X), Mathf.Abs(cell.Z - Center.Z)) <= Radius
+                && (isCellHit == null || isCellHit(cell));
+        }
 
         /// <summary>Dégâts infligés à chaque victime.</summary>
         public int Damage { get; }
@@ -402,16 +413,16 @@ namespace DoorToHeaven.Combat
         /// Tir d'un planeur (étape 68) ou d'un F-302 (étape 140) : explosion au sol qui ne blesse que les personnages choisis par isHit, et détruit
         /// les couvertures. source : le soldat qui l'a demandé (ses victimes comptent pour lui).
         /// </summary>
-        public void Strafe(GridPosition center, int damage, int radius, Predicate<Unit> isHit, Unit source = null)
+        public void Strafe(GridPosition center, int damage, int radius, Predicate<GridPosition> isCellHit, UnitTeam? victimTeam = null, Unit source = null)
         {
             if (gridManager != null && gridManager.Grid != null && gridManager.Grid.IsInside(center))
             {
-                Explode(source, center, gridManager.Grid.GridToWorld(center), damage, radius, isHit: isHit);
+                Explode(source, center, gridManager.Grid.GridToWorld(center), damage, radius, victimTeam: victimTeam, isCellHit: isCellHit);
             }
         }
 
         private void Explode(Unit thrower, GridPosition target, Vector3 impact, int damage, int radius, bool stuns = false, bool destroysCovers = true,
-            UnitTeam? victimTeam = null, Predicate<Unit> isHit = null)
+            UnitTeam? victimTeam = null, Predicate<GridPosition> isCellHit = null)
         {
             // 1. Rochers, caisses et murets : retirés de la scène, puis leurs cases relues (couvertures et passages à jour).
             var covers = new List<DestructibleCover>();
@@ -445,9 +456,9 @@ namespace DoorToHeaven.Combat
             {
                 victims.RemoveAll(victim => victim.Team != victimTeam.Value);
             }
-            if (isHit != null)
+            if (isCellHit != null)
             {
-                victims.RemoveAll(victim => !isHit(victim));
+                victims.RemoveAll(victim => !isCellHit(victim.GridPosition));
             }
             // L'armure encaisse d'abord ; une grenade est destructrice d'armure (1 dégât absorbé = 1 point détruit).
             var healthDamages = new List<int>(victims.Count);
@@ -460,7 +471,7 @@ namespace DoorToHeaven.Combat
 
             Debug.Log(LogPrefix + $"Explosion en {target} : {victims.Count} personnage(s) touché(s) ({damage} dégâts), "
                 + $"{covers.Count} rocher(s) détruit(s).", this);
-            Exploded?.Invoke(new GrenadeExplosion(thrower, target, impact, damage, victims, covers.Count, healthDamages, outcomes, radius));
+            Exploded?.Invoke(new GrenadeExplosion(thrower, target, impact, damage, victims, covers.Count, healthDamages, outcomes, radius, isCellHit));
 
             for (int i = 0; chain != null && i < chain.Count; i++)
             {

@@ -107,6 +107,18 @@ namespace DoorToHeaven.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator KilledByTheGlider_IsNotOurFault()
+        {
+            yield return StartMission(MissionType.Elimination, Seed, 1, InVillage);
+            InhabitantController inhabitants = builder.Inhabitants;
+            Villager person = inhabitants.People[0];
+            yield return GoTo(SquadUnits()[0], person);
+            Object.FindAnyObjectByType<GrenadeThrower>().Strafe(person.Cell, 1, 0, _ => true, UnitTeam.Player);
+            Assert.AreEqual(VillagerState.Lost, person.State);
+            Assert.AreEqual(0, inhabitants.Victims);
+        }
+
+        [UnityTest]
         public IEnumerator InCampaign_AnExplosionKills_ASaveRemembers_AndTheOthersComeOut()
         {
             CampaignState state = BeginCampaign(MissionType.Elimination, Seed);
@@ -124,6 +136,8 @@ namespace DoorToHeaven.Tests.PlayMode
 
             yield return GoTo(soldier, victim);
             Assert.AreEqual("<color=#FF8A70>ATTENTION : 1 habitant serait tué</color>", InhabitantController.FormatBlastWarning(new[] { victim.Cell }));
+            thrower.Strafe(victim.Cell, 1, 1, _ => false, source: soldier);
+            Assert.AreEqual(VillagerState.Waiting, victim.State, "un tir venu du ciel n'atteint personne sous un toit");
             thrower.Detonate(soldier, victim.Cell, 1, 0);
             Assert.AreEqual(VillagerState.Lost, victim.State);
             Assert.AreEqual(1, inhabitants.Victims);

@@ -1,5 +1,6 @@
 using DoorToHeaven.AI;
 using DoorToHeaven.Core;
+using DoorToHeaven.Objectives;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -90,6 +91,14 @@ namespace DoorToHeaven.UI
             }
         }
 
+        /// <summary>Des villageois ou des mineurs dans la bande : le tir les tuerait.</summary>
+        private string FormatVillagers()
+        {
+            string warning = EvacuationObjective.FormatBlastWarning(FindAnyObjectByType<EvacuationObjective>(), support.TargetedCells)
+                + InhabitantController.FormatBlastWarning(support.TargetedCells); // jamais les deux
+            return warning.Length > 0 ? " " + warning : string.Empty;
+        }
+
         private void Refresh()
         {
             label.Configure(support.IsAiming ? AimingText : support.Phase == AirSupportPhase.Called ? CalledText
@@ -100,7 +109,7 @@ namespace DoorToHeaven.UI
             {
                 hintLabel.text = ControlsCatalog.Format(HintText) + (!support.HasTarget ? "Tous ceux qui s'y trouvent seront touchés, sauf sous un toit."
                     : !support.IsTargetSeen ? UnseenText
-                    : "Dans la bande : " + AirSupportRules.FormatVictims(support.EnemiesInZone, support.SoldiersInZone) + ".");
+                    : "Dans la bande : " + AirSupportRules.FormatVictims(support.EnemiesInZone, support.SoldiersInZone) + "." + FormatVillagers());
             }
         }
     }

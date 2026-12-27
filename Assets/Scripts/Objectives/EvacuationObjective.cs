@@ -338,7 +338,7 @@ namespace DoorToHeaven.Objectives
         {
             for (int i = 0; i < villagers.Count; i++)
             {
-                if (villagers[i].State != VillagerState.Waiting || !VillagerEscape.IsHit(villagers[i].Cell, explosion))
+                if (villagers[i].State != VillagerState.Waiting || !explosion.Reaches(villagers[i].Cell))
                 {
                     continue;
                 }

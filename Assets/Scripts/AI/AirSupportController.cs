@@ -40,6 +40,7 @@ namespace DoorToHeaven.AI
 
         private readonly HashSet<Vector2Int> zone = new HashSet<Vector2Int>();
         private List<Vector2Int> zoneCells = new List<Vector2Int>();
+        private readonly List<GridPosition> targetedCells = new List<GridPosition>();
         private GridManager gridManager;
         private TurnManager turnManager;
         private GrenadeThrower explosives;
@@ -154,6 +155,9 @@ namespace DoorToHeaven.AI
             Changed?.Invoke();
         }
 
+        /// <summary>Cases que les tirs atteindront, sans celles qu'un toit protège.</summary>
+        public IReadOnlyList<GridPosition> TargetedCells => targetedCells;
+
         /// <summary>Montre la bande autour de cette case.</summary>
         internal void AimAt(GridPosition cell)
         {
@@ -253,7 +257,7 @@ namespace DoorToHeaven.AI
             if (isExposed && explosives != null) // sinon, le tir s'écrase sur un toit
             {
                 explosives.Strafe(new GridPosition(square.xMin + 1, square.yMin + 1), damage, 1,
-                    unit => zone.Contains(new Vector2Int(unit.GridPosition.X, unit.GridPosition.Z)), caller);
+                    cell => zone.Contains(new Vector2Int(cell.X, cell.Z)), source: caller);
             }
         }
 
@@ -264,6 +268,11 @@ namespace DoorToHeaven.AI
             zoneCells = GliderRules.GetZone(strip, grid, (x, z) => GliderController.IsCovered(grid, x, z));
             zone.Clear();
             zone.UnionWith(zoneCells);
+            targetedCells.Clear();
+            foreach (Vector2Int column in zoneCells)
+            {
+                targetedCells.Add(new GridPosition(column.x, column.y));
+            }
             view?.ShowZone(grid, zoneCells);
         }
 
@@ -271,6 +280,7 @@ namespace DoorToHeaven.AI
         {
             zone.Clear();
             zoneCells.Clear();
+            targetedCells.Clear();
             hasCenter = false;
             view?.HideZone();
         }

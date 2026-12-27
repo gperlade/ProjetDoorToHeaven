@@ -44,10 +44,6 @@ namespace DoorToHeaven.Objectives
             return points;
         }
 
-        /// <summary>Vrai si cette explosion atteint cette case.</summary>
-        public static bool IsHit(GridPosition cell, GrenadeExplosion explosion) => cell.Level == explosion.Center.Level
-            && Mathf.Max(Mathf.Abs(cell.X - explosion.Center.X), Mathf.Abs(cell.Z - explosion.Center.Z)) <= explosion.Radius;
-
         public static bool Contains(IReadOnlyList<GridPosition> cells, GridPosition cell)
         {
             for (int i = 0; i < cells.Count; i++)

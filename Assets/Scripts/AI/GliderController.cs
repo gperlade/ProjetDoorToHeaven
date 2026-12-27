@@ -298,8 +298,8 @@ namespace DoorToHeaven.AI
             {
                 return; // le tir s'écrase sur un toit
             }
-            explosives.Strafe(new GridPosition(square.xMin + 1, square.yMin + 1), damage, 1, unit => unit.Team == UnitTeam.Player
-                && zone.Contains(new Vector2Int(unit.GridPosition.X, unit.GridPosition.Z)));
+            explosives.Strafe(new GridPosition(square.xMin + 1, square.yMin + 1), damage, 1,
+                cell => zone.Contains(new Vector2Int(cell.X, cell.Z)), UnitTeam.Player);
         }
 
         private bool HasExposedCell(RectInt square)

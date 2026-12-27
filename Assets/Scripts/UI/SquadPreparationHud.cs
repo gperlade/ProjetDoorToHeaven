@@ -394,7 +394,7 @@ namespace DoorToHeaven.UI
         private void RefreshSoldiers(CampaignState state)
         {
             UiList.Clear(soldierLines);
-            foreach (SoldierRecord soldier in state.soldiers)
+            foreach (SoldierRecord soldier in SoldierSorting.Sort(state.soldiers, state.soldierSort, GetClassName)) // étape 148 : le tri choisi dans PERSONNEL
             {
                 if (!soldier.IsAlive)
                 {

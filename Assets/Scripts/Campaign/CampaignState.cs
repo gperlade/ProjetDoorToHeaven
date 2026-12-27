@@ -126,6 +126,8 @@ namespace DoorToHeaven.Campaign
         public int missionsWon;
         public int missionsLost;
         public List<SoldierRecord> soldiers = new List<SoldierRecord>();
+        /// <summary>Ordre des soldats dans les listes, choisi par le joueur (étape 148).</summary>
+        public SoldierSort soldierSort;
 
         /// <summary>Heure du jour (0 à 23) : l'horloge de la base fait avancer le temps heure par heure.</summary>
         public int hour;

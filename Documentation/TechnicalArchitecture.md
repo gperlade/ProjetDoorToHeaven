@@ -1793,6 +1793,12 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **Fauteuil** : `CampaignStory.Progress` ralentit l'invasion. `CampaignOutpost.Progress` passe juste après l'espace aérien et appelle `CampaignAirspace.ShootDown`, la même fonction que le combat gagné.
 - **Choix** : `FundingReportHud` affiche les deux boutons tant que `IsDecision` est vrai.
 
+### Étape 148 : réentraînement et tri du personnel
+
+- `Campaign/CampaignRetraining.cs` : conditions (`Check`), effet (`TryRetrain`) et textes. Vider `SoldierRecord.skills` suffit : `GetPendingChoices` compte de nouveau une promotion en attente par grade.
+- `Campaign/SoldierSorting.cs` : tri stable d'une copie de la liste ; `CampaignState.soldiers` garde l'ordre d'arrivée. Le choix est dans `CampaignState.soldierSort`.
+- `UI/SoldierSheetHud.Retraining.cs` : le bouton et sa confirmation. `PersonnelHud` crée le bouton TRI ; `SquadPreparationHud` lit le même ordre. Aucune scène à reconstruire.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

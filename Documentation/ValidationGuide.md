@@ -165,6 +165,8 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **147** L'avant-poste | ESSAIS, colonne Ressources : « Avant-poste des Anciens ». Fermer la fenêtre, puis COMPOSER LA PORTE. | Une nouvelle annonce l'adresse et ses 14 jours. Elle est en tête de la liste, marquée AVANT-POSTE DES ANCIENS. Sur place : des ruines sous la neige, un Goa'uld, un officier et deux gardes. |
 | **147** L'E2PZ | Gagner la mission, ou cliquer une seconde fois sur le bouton d'essai. | Fenêtre UN E2PZ avec deux boutons. ALIMENTER LA BASE : l'énergie monte de 20 tout de suite. ALIMENTER LE FAUTEUIL : l'invasion recule de 3 crans. |
 | **147** Les drones | Après ALIMENTER LE FAUTEUIL : ESSAIS, « Al'kesh, et deux F-302 prêts ». | Nouvelle LES DRONES : al'kesh abattu, et l'adresse de son épave. |
+| **148** Tri | PERSONNEL, bouton « TRI : ARRIVÉE » en haut à droite. Cliquer plusieurs fois. | L'ordre change : grade, classe, état, puis arrivée. PRÉPARATION DE L'ÉQUIPE suit le même ordre. |
+| **148** Réentraînement | Avec un centre d'entraînement : fiche d'un soldat promu dont toutes les compétences sont choisies. RÉENTRAÎNER, puis CONFIRMER. | 20 000 $ de moins. Toutes ses promotions sont à refaire, l'autre spécialisation est possible, et il est plus fatigué. |
 
 ## 3. Événements à faire venir plus vite
 
@@ -280,6 +282,8 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | Outpost Stay Days (CampaignSettings) | 14 |
 | Outpost Energy, Outpost Speed Percent (CampaignSettings) | 20 et 15 |
 | Outpost Invasion Drop, Outpost Invasion Percent (CampaignSettings) | 3 et 25 |
+| Retrain Cost (CampaignSettings) | 20000 |
+| Retrain Rest Days (CampaignSettings) | 5 |
 
 ## Si quelque chose ne va pas
 

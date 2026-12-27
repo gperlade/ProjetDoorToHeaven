@@ -796,6 +796,14 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("Réentraînement (étape 148) : un soldat oublie ses compétences et les choisit à nouveau, au centre d'entraînement")]
+        [Tooltip("Prix d'un réentraînement, en dollars.")]
+        [SerializeField, Min(0)] private int retrainCost = 20000;
+        [Tooltip("Jours de repos à prendre ensuite, ajoutés à sa fatigue.")]
+        [SerializeField, Range(0, 30)] private int retrainRestDays = 5;
+
+        public RetrainRules RetrainRules => new RetrainRules { Cost = retrainCost, RestDays = retrainRestDays };
+
         [Header("Comptoir d'échange (étape 58) : vendre les surplus, acheter ce que la Terre ne vend pas")]
         [Tooltip("Le comptoir existe.")]
         [SerializeField] private bool tradePost = true;

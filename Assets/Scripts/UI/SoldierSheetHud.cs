@@ -121,6 +121,7 @@ namespace DoorToHeaven.UI
             selectedNodeId = null;
             selectedPower = null;
             showsAncients = false;
+            confirmsRetraining = false;
             panel.SetActive(true);
             panel.transform.SetAsLastSibling();
             Refresh();
@@ -516,6 +517,7 @@ namespace DoorToHeaven.UI
         private void SelectNode(string id)
         {
             selectedNodeId = id;
+            confirmsRetraining = false;
             Refresh();
         }
 
@@ -527,13 +529,13 @@ namespace DoorToHeaven.UI
             {
                 chooseButton.gameObject.SetActive(node != null && state == SkillNodeState.Available);
             }
-            string offer = RefreshLearning(soldier, node); // étape 114
+            string offer = RefreshLearning(soldier, node) + RefreshRetraining(soldier, node, state); // étapes 114 et 148
             if (node == null)
             {
                 SetText(detailsLabel, tree == null
                     ? string.Empty
                     : "Cliquez sur une compétence de l'arbre pour voir son effet.\n"
-                        + $"<color={NoteColor}>Or : acquise · Bleu : à choisir · Gris : grade pas encore atteint · Vert : à apprendre · Sombre : non retenue.</color>\n" + FormatPool());
+                        + $"<color={NoteColor}>Or : acquise · Bleu : à choisir · Gris : grade pas encore atteint · Vert : à apprendre · Sombre : non retenue.</color>\n" + FormatPool() + offer);
                 return;
             }
             SetText(detailsLabel, FormatNodeDetails(node, state, CampaignProgression.GetRankTitle(soldier, node.rank, rules).name) + offer);

@@ -3015,3 +3015,11 @@ Dans XCOM, la hauteur se prend aussi dans les maisons : on tient une fenêtre de
   - **ALIMENTER LA BASE** : +20 énergie, et 15 % de vitesse en plus au laboratoire, à l'atelier, à l'entraînement, aux super-ordinateurs et à l'infirmerie ;
   - **ALIMENTER LE FAUTEUIL** : l'invasion recule de 3 crans, puis se prépare 25 % moins vite. Les drones abattent chaque al'kesh sans combat : confiance, et une épave à fouiller.
 - **Pourquoi** : dans XCOM, une grande découverte change la fin de partie. Ici, les missions d'exploration gagnent un but à long terme, avec un vrai dilemme : une base plus forte, ou plus de temps.
+
+## Réentraînement et tri du personnel (étape 148, mis en place le 2026-12-27 ; à valider)
+
+- **RÉENTRAÎNER** (fiche d'un soldat, à la place de CHOISIR) : il oublie toutes les compétences choisies à ses promotions, et les choisit de nouveau, spécialisation comprise. Le bouton demande une confirmation.
+- **Le prix** : 20 000 $ et 5 jours de repos à prendre ensuite. Il faut un centre d'entraînement en service, et un soldat ni blessé ni en expédition.
+- **Ce qui reste** : grade, expérience, décorations, pouvoir des Anciens, séquelles. Les points de tactique dépensés pour lui sont rendus à l'équipe.
+- **TRI** (fenêtre PERSONNEL) : arrivée, grade, classe ou état (les plus reposés d'abord). La préparation de l'équipe suit le même ordre.
+- **Pourquoi** : XCOM 2 permet aussi de réentraîner un soldat. Un mauvais choix de promotion ne gâche plus un vétéran, et avec un effectif nombreux, la liste devenait longue à lire.

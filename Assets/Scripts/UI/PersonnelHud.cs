@@ -100,6 +100,7 @@ namespace DoorToHeaven.UI
         private readonly List<GameObject> candidateLines = new List<GameObject>();
         private readonly List<GameObject> historyLines = new List<GameObject>();
         private readonly List<BaseRoomRecord> disabledRooms = new List<BaseRoomRecord>();
+        private Button sortButton;
         private int resumeSpeed = -1;
         private Tab currentTab;
         private DialogMode dialogMode;
@@ -409,7 +410,8 @@ namespace DoorToHeaven.UI
             ProgressionRules progression = settings.ProgressionRules;
             MedicalRules medical = settings.MedicalRules;
             int infirmaryBeds = CampaignMedical.GetBeds(state, medical);
-            foreach (SoldierRecord soldier in state.soldiers)
+            RefreshSortButton(state); // étape 148
+            foreach (SoldierRecord soldier in SoldierSorting.Sort(state.soldiers, state.soldierSort, GetClassName))
             {
                 if (!soldier.IsAlive)
                 {
@@ -443,6 +445,34 @@ namespace DoorToHeaven.UI
                 {
                     UiList.AddLine(soldierLines, soldiersLineTemplate, soldiersContent, CampaignRecruitment.FormatIncoming(recruit, GetClassName));
                 }
+            }
+        }
+
+        /// <summary>Bouton TRI, à droite des lits et des soldes (étape 148) : chaque clic passe à l'ordre suivant. Créé à la première ouverture.</summary>
+        private void RefreshSortButton(CampaignState state)
+        {
+            if (sortButton == null && closeButton != null && soldiersPage != null)
+            {
+                sortButton = RuntimeUi.CloneButton(closeButton, soldiersPage.transform, "SoldierSortButton", string.Empty);
+                var rect = (RectTransform)sortButton.transform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
+                rect.anchoredPosition = Vector2.zero;
+                rect.sizeDelta = new Vector2(230f, 56f);
+                sortButton.onClick.AddListener(ChangeSort);
+            }
+            if (sortButton != null)
+            {
+                sortButton.GetComponentInChildren<Text>(true).text = "TRI : " + SoldierSorting.GetName(state.soldierSort);
+            }
+        }
+
+        private void ChangeSort()
+        {
+            CampaignState state = CampaignSession.Current;
+            if (state != null)
+            {
+                state.soldierSort = SoldierSorting.GetNext(state.soldierSort); // gardé avec la prochaine sauvegarde
+                Refresh();
             }
         }
 

@@ -12,6 +12,17 @@ namespace DoorToHeaven.UI
         /// <summary>Remplit le maillage avec les cases du sol (niveau 0) ; retourne le nombre de cases dessinées.</summary>
         public static int Build(Mesh mesh, TacticalGrid grid, IReadOnlyList<Vector2Int> cells, float cellDrawRatio)
         {
+            var ground = new List<GridPosition>();
+            for (int i = 0; cells != null && i < cells.Count; i++)
+            {
+                ground.Add(new GridPosition(cells[i].x, cells[i].y));
+            }
+            return Build(mesh, grid, ground, cellDrawRatio);
+        }
+
+        /// <summary>Même maillage, avec l'étage de chaque case (un toit plat).</summary>
+        public static int Build(Mesh mesh, TacticalGrid grid, IReadOnlyList<GridPosition> cells, float cellDrawRatio)
+        {
             mesh.Clear();
             if (grid == null || cells == null || cells.Count == 0)
             {
@@ -23,7 +34,7 @@ namespace DoorToHeaven.UI
             float half = grid.CellSize * cellDrawRatio / 2f;
             for (int i = 0; i < cells.Count; i++)
             {
-                Vector3 center = grid.GridToWorld(new GridPosition(cells[i].x, cells[i].y)) + Vector3.up * GroundOverlay.AreaHeight;
+                Vector3 center = grid.GridToWorld(cells[i]) + Vector3.up * GroundOverlay.AreaHeight;
                 int start = vertices.Count;
                 vertices.Add(center + new Vector3(-half, 0f, -half));
                 vertices.Add(center + new Vector3(-half, 0f, half));

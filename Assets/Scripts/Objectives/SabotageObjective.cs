@@ -70,7 +70,7 @@ namespace DoorToHeaven.Objectives
         private void OnExploded(GrenadeExplosion explosion)
         {
             // Un planeur (explosion sans auteur) ne détruit pas le matériel de son camp.
-            if (explosion.Thrower == null || explosion.IsStun || explosion.Damage <= 0 || !IsInBlast(explosion.Center, explosion.Radius))
+            if (explosion.Thrower == null || explosion.IsStun || explosion.Damage <= 0 || !CanBeBlasted || !explosion.Reaches(Cell))
             {
                 return;
             }

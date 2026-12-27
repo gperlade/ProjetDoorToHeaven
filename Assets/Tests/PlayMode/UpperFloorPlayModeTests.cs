@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using DoorToHeaven.CameraSystem;
+using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Maps;
@@ -97,6 +98,32 @@ namespace DoorToHeaven.Tests
             Assert.IsTrue(floor.Above.IsHidden);
             Assert.IsTrue(RoofSection.IsSheltered(soldier.GridPosition), "l'étage a un toit");
             Assert.IsFalse(RoofSection.IsCellHidden(soldier.GridPosition), "sans le toit, on voit l'étage");
+        }
+
+        [UnityTest]
+        public IEnumerator AnExplosion_StaysOnItsFloor()
+        {
+            yield return StartInVillage();
+            Health upstairs = Prepare(SquadUnits()[0]), downstairs = Prepare(SquadUnits()[1]);
+            GridPosition top = FreeUpperCell();
+            Assert.IsTrue(SquadUnits()[0].PlaceAt(top));
+            GridPosition below = Cell(house.HatchCell, 0);
+            Assert.IsTrue(SquadUnits()[1].PlaceAt(below));
+            var explosives = Object.FindAnyObjectByType<GrenadeThrower>();
+            explosives.Detonate(null, below, 8, 10); // assez large pour toute la maison, et assez fort pour une armure
+            Assert.Less(downstairs.Current, 30);
+            Assert.AreEqual(30, upstairs.Current, "le plancher arrête l'explosion");
+            int left = downstairs.Current;
+            explosives.Detonate(null, top, 8, 10);
+            Assert.Less(upstairs.Current, 30);
+            Assert.AreEqual(left, downstairs.Current, "dans l'autre sens aussi");
+        }
+
+        private static Health Prepare(Unit unit)
+        {
+            var health = unit.GetComponent<Health>();
+            health.SetMaxHealth(30);
+            return health;
         }
 
         [UnityTest]

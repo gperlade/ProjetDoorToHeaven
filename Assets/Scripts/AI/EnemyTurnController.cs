@@ -1159,13 +1159,9 @@ namespace DoorToHeaven.AI
                 {
                     for (int dx = -radius; dx <= radius; dx++)
                     {
-                        // Même étage que le soldat (un toit) si la case existe, sinon le sol.
+                        // Même étage que le soldat : ni un plancher ni un toit ne laissent passer l'explosion.
                         var cell = new GridPosition(soldierCell.X + dx, soldierCell.Z + dz, soldierCell.Level);
-                        if (!grid.IsInside(cell))
-                        {
-                            cell = cell.WithLevel(0);
-                        }
-                        if (ContainsOption(cell)
+                        if (!grid.IsInside(cell) || ContainsOption(cell)
                             || GrenadeRules.CheckTarget(grid, enemy.GridPosition, cell, data.ThrowRange, sightBlockingLayers) != GrenadeTargetStatus.Valid)
                         {
                             continue;

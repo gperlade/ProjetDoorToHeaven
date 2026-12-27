@@ -39,8 +39,7 @@ namespace DoorToHeaven.Combat
         /// <summary>Vrai si l'explosion atteint cette case. Un tir venu du ciel n'atteint pas ce qui est sous un toit.</summary>
         public bool Reaches(GridPosition cell)
         {
-            return cell.Level == Center.Level && Mathf.Max(Mathf.Abs(cell.X - Center.X), Mathf.Abs(cell.Z - Center.Z)) <= Radius
-                && (isCellHit == null || isCellHit(cell));
+            return isCellHit != null ? GrenadeRules.IsInSquare(Center, Radius, cell) && isCellHit(cell) : GrenadeRules.IsInBlast(Center, Radius, cell);
         }
 
         /// <summary>Dégâts infligés à chaque victime.</summary>
@@ -118,14 +117,15 @@ namespace DoorToHeaven.Combat
             turnManager = turns;
         }
 
-        /// <summary>Remplit results (vidée d'abord) avec les personnages en jeu dans la zone d'explosion.</summary>
-        public void CollectVictims(GridPosition center, int radius, List<Unit> results)
+        /// <summary>Remplit results (vidée d'abord) avec les personnages en jeu dans la zone d'explosion. isCellHit : voir GrenadeRules.GetBlastCells.</summary>
+        public void CollectVictims(GridPosition center, int radius, List<Unit> results, Predicate<GridPosition> isCellHit = null)
         {
             results.Clear();
             for (int i = 0; i < units.Count; i++)
             {
                 Unit unit = units[i];
-                if (TargetFinder.IsExposed(unit) && GrenadeRules.IsInBlast(center, radius, unit.GridPosition))
+                if (TargetFinder.IsExposed(unit) && (isCellHit != null ? GrenadeRules.IsInSquare(center, radius, unit.GridPosition) && isCellHit(unit.GridPosition)
+                    : GrenadeRules.IsInBlast(center, radius, unit.GridPosition)))
                 {
                     results.Add(unit);
                 }
@@ -136,7 +136,7 @@ namespace DoorToHeaven.Combat
         /// Remplit results (vidée d'abord) avec les obstacles qu'une explosion de ces dégâts détruit : rochers et caisses dans les cases, murets
         /// sur leurs bords (étape 40b), murs, portes et fenêtres dont les deux côtés sont dans la zone (étape 121).
         /// </summary>
-        public void CollectDestructibleCovers(GridPosition center, int radius, int damage, List<DestructibleCover> results)
+        public void CollectDestructibleCovers(GridPosition center, int radius, int damage, List<DestructibleCover> results, Predicate<GridPosition> isCellHit = null)
         {
             results.Clear();
             TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
@@ -145,7 +145,7 @@ namespace DoorToHeaven.Combat
                 return;
             }
 
-            GrenadeRules.GetBlastCells(grid, center, radius, blastCells);
+            GrenadeRules.GetBlastCells(grid, center, radius, blastCells, isCellHit);
             for (int c = 0; c < blastCells.Count; c++)
             {
                 GridCell cell = grid.GetCell(blastCells[c]);
@@ -219,8 +219,8 @@ namespace DoorToHeaven.Combat
             Transform piece = wall.transform;
             Vector3 middle = piece.position + Vector3.up * GridManager.EdgeCheckHeight;
             Vector3 across = piece.forward * (grid.CellSize / 2f);
-            return GrenadeRules.IsInBlast(center, radius, grid.WorldToGrid(middle + across))
-                && GrenadeRules.IsInBlast(center, radius, grid.WorldToGrid(middle - across));
+            return GrenadeRules.IsInSquare(center, radius, grid.WorldToGrid(middle + across))
+                && GrenadeRules.IsInSquare(center, radius, grid.WorldToGrid(middle - across));
         }
 
         private static void AddNew<T>(List<T> found, List<T> results)
@@ -428,7 +428,7 @@ namespace DoorToHeaven.Combat
             var covers = new List<DestructibleCover>();
             if (destroysCovers)
             {
-                CollectDestructibleCovers(target, radius, damage, covers);
+                CollectDestructibleCovers(target, radius, damage, covers, isCellHit);
             }
             // Étape 69 : les fûts et conteneurs touchés sauteront à leur tour, une fois cette explosion terminée.
             List<ExplosiveCover> chain = null;
@@ -451,14 +451,10 @@ namespace DoorToHeaven.Combat
 
             // 2. Dégâts : tout personnage de la zone, soldats compris (tir ami), sans tenir compte de la couverture.
             var victims = new List<Unit>();
-            CollectVictims(target, radius, victims);
+            CollectVictims(target, radius, victims, isCellHit);
             if (victimTeam.HasValue)
             {
                 victims.RemoveAll(victim => victim.Team != victimTeam.Value);
-            }
-            if (isCellHit != null)
-            {
-                victims.RemoveAll(victim => !isCellHit(victim.GridPosition));
             }
             // L'armure encaisse d'abord ; une grenade est destructrice d'armure (1 dégât absorbé = 1 point détruit).
             var healthDamages = new List<int>(victims.Count);

@@ -177,6 +177,8 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **150** Mondes alliés | ALLIANCES, puis MONDES ALLIÉS ; « +1 TRAITÉ (TEST) » plusieurs fois | La liste s'allonge jusqu'à 6, puis les alliances sont scellées (apport doublé) |
 | **150** Bilan du mois | Avec des mineurs ou des forgerons, avancer jusqu'au 1er du mois | Ligne verte « Mondes alliés » dans le bilan |
 | **150** Allié attaqué | Avec des traités, ESSAIS « Village à défendre » (six fois sur dix, c'est un allié) | La nouvelle prévient que ce monde est notre allié ; dans la liste, ATTAQUÉ en rouge |
+| **151** Étages | Décor « village » : une grenade au rez-de-chaussée d'une maison à étage, un soldat à l'étage | Les cases orange ne couvrent que le rez-de-chaussée, l'étage n'est pas touché |
+| **151** Toit et F-302 | ESSAIS « Sur un toit : tireur d'élite », avec un F-302 prêt : appui aérien sur lui | La bande dorée passe sur le toit plat, et il est touché |
 
 ## 3. Événements à faire venir plus vite
 

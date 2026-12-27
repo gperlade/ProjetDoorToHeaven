@@ -35,7 +35,7 @@ namespace DoorToHeaven.AI
         private GrenadeThrower explosives;
         private EnemyAwareness awareness;
         private CameraController cameraController;
-        private readonly HashSet<Vector2Int> zone = new HashSet<Vector2Int>();
+        private readonly HashSet<GridPosition> zone = new HashSet<GridPosition>();
 
         /// <summary>Prévient qu'une bande vient d'être marquée (vrai) ou que le planeur ouvre le feu (faux).</summary>
         public event Action<bool> Announced;
@@ -72,10 +72,10 @@ namespace DoorToHeaven.AI
         /// <summary>Passages pas encore faits.</summary>
         public int PassesLeft => IsShotDown ? 0 : schedule.WavesLeft;
 
-        /// <summary>Vrai si ce personnage serait touché : dans la bande, et pas dans un bâtiment ni sur son toit.</summary>
+        /// <summary>Vrai si ce personnage serait touché : dans la bande, au grand air (un toit plat ne protège pas).</summary>
         public bool IsExposed(Unit unit)
         {
-            return IsIncoming && unit != null && zone.Contains(new Vector2Int(unit.GridPosition.X, unit.GridPosition.Z));
+            return IsIncoming && unit != null && zone.Contains(unit.GridPosition);
         }
 
         /// <summary>Réglage appliqué par les outils d'éditeur (construction automatique des scènes).</summary>
@@ -163,7 +163,7 @@ namespace DoorToHeaven.AI
             var exposed = new List<Vector2Int>();
             foreach (Unit soldier in awareness.Soldiers)
             {
-                if (TargetFinder.IsInPlay(soldier) && !UnitVeil.IsVeiled(soldier) && !IsCovered(grid, soldier.GridPosition.X, soldier.GridPosition.Z))
+                if (TargetFinder.IsInPlay(soldier) && !UnitVeil.IsVeiled(soldier) && IsOutside(grid, soldier.GridPosition))
                 {
                     exposed.Add(new Vector2Int(soldier.GridPosition.X, soldier.GridPosition.Z));
                 }
@@ -193,7 +193,7 @@ namespace DoorToHeaven.AI
             }
             Strip = strip;
             zone.Clear();
-            List<Vector2Int> cells = GliderRules.GetZone(strip, grid, (x, z) => IsCovered(grid, x, z));
+            List<GridPosition> cells = GliderRules.GetZone(strip, grid, cell => IsOutside(grid, cell));
             zone.UnionWith(cells);
             view?.ShowZone(grid, cells);
         }
@@ -274,8 +274,7 @@ namespace DoorToHeaven.AI
                 return false;
             }
             GridPosition cell = soldier.GridPosition;
-            bool isOutside = cell.Level > 0 ? !RoofSection.IsSheltered(cell) : !IsCovered(grid, cell.X, cell.Z); // étape 146 : l'étage d'une maison a un toit
-            return isOutside && GliderRules.GetDistance(Strip, cell.X, cell.Z) <= combatant.ShotRangeInCells;
+            return IsOutside(grid, cell) && GliderRules.GetDistance(Strip, cell.X, cell.Z) <= combatant.ShotRangeInCells;
         }
 
         /// <summary>Chance de ce soldat de toucher le planeur : la Discipline du Soldat y sert comme pour tout tir de réaction.</summary>
@@ -294,19 +293,20 @@ namespace DoorToHeaven.AI
         {
             RectInt square = GliderRules.GetShot(Strip, shot);
             ShotLanded?.Invoke(position);
-            if (explosives == null || !HasExposedCell(square))
+            if (explosives == null || !HasExposedCell(zone, square))
             {
                 return; // le tir s'écrase sur un toit
             }
-            explosives.Strafe(new GridPosition(square.xMin + 1, square.yMin + 1), damage, 1,
-                cell => zone.Contains(new Vector2Int(cell.X, cell.Z)), UnitTeam.Player);
+            GridPosition center = GliderRules.GetTop(awareness.Grid, new GridPosition(square.xMin + 1, square.yMin + 1));
+            explosives.Strafe(center, damage, 1, zone.Contains, UnitTeam.Player);
         }
 
-        private bool HasExposedCell(RectInt square)
+        /// <summary>Vrai si ce tir atteint au moins une case au grand air ; sinon, il s'écrase sur un toit.</summary>
+        internal static bool HasExposedCell(IEnumerable<GridPosition> cells, RectInt square)
         {
-            foreach (Vector2Int cell in square.allPositionsWithin)
+            foreach (GridPosition cell in cells)
             {
-                if (zone.Contains(cell))
+                if (square.Contains(new Vector2Int(cell.X, cell.Z)))
                 {
                     return true;
                 }
@@ -314,27 +314,16 @@ namespace DoorToHeaven.AI
             return false;
         }
 
-        /// <summary>Vrai si un toit (praticable ou non) couvre cette colonne.</summary>
-        internal static bool IsCovered(TacticalGrid grid, int x, int z)
+        /// <summary>Vrai si rien ne protège cette case du ciel : ni toit, ni étage au-dessus. Un toit plat est au grand air.</summary>
+        internal static bool IsOutside(TacticalGrid grid, GridPosition cell)
         {
-            if (grid.HasUpperLevel(x, z))
-            {
-                return true;
-            }
-            for (int i = 0; i < RoofSection.ActiveRoofs.Count; i++)
-            {
-                if (RoofSection.ActiveRoofs[i].Covers(x, z))
-                {
-                    return true;
-                }
-            }
-            return false;
+            return !RoofSection.IsSheltered(cell) && (cell.Level > 0 || !grid.HasUpperLevel(cell.X, cell.Z));
         }
 
         internal static Vector3 GetCenter(TacticalGrid grid, RectInt area)
         {
             var cell = new GridPosition(area.xMin + area.width / 2, area.yMin + area.height / 2);
-            return grid.IsInside(cell) ? grid.GridToWorld(cell) : grid.GetFlatCellCenter(cell);
+            return grid.IsInside(cell) ? grid.GridToWorld(GliderRules.GetTop(grid, cell)) : grid.GetFlatCellCenter(cell);
         }
     }
 }

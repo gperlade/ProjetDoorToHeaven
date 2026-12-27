@@ -1307,7 +1307,7 @@ Choix du Game Director (2026-12-24) :
   - une porte reste ouverte une fois ouverte ;
   - une échelle compte pour une case ;
   - Alt gauche affiche tous les toits ;
-  - une grenade touche toutes les cases de sa zone, au sol comme sur un toit ;
+  - une grenade touche toutes les cases de sa zone, à l'étage où elle éclate (étape 151 : avant, elle touchait aussi le toit au-dessus) ;
   - le fût rouge de l'avant-poste n'explose pas (un fût explosif pourra venir plus tard) ;
   - les braseros et le foyer ne protègent pas ;
   - les murs en ruine gardent au moins 2,3 m de haut : ils cachent toujours un personnage debout.
@@ -1719,7 +1719,7 @@ Un planeur goa'uld patrouille au-dessus de certaines missions. Il oblige l'escou
   2. le joueur a tout son tour pour en sortir ;
   3. au tour ennemi suivant, le planeur la mitraille.
 - **Effet** : 3 dégâts à chaque soldat resté dans la bande (4 à partir du niveau de menace 6), et les couvertures touchées sont détruites. Le planeur épargne ses propres troupes.
-- **S'abriter** : les bâtiments protègent, dedans comme sur le toit. Si aucun soldat n'est à découvert, le planeur attend.
+- **S'abriter** : l'intérieur des bâtiments protège. Un toit plat ne protège pas (corrigé à l'étape 151). Si aucun soldat n'est à découvert, le planeur attend.
 - **Rythme** : 3 passages au plus, avec 2 tours de répit entre deux passages. Depuis l'étape 99, on peut l'abattre.
 - **Où le voir** : annonce au centre de l'écran, zone rouge au sol, avertissement sous l'objectif. Un conseil l'explique la première fois.
 - Le modèle du planeur est provisoire (formes simples), à remplacer par un vrai modèle 3D.
@@ -2878,7 +2878,7 @@ Second usage des F-302 de l'étape 138 : les envoyer en mission, au risque de ne
 - **Condition** : au départ de la mission, au moins un F-302 est prêt au hangar. L'appui sert une fois par mission.
 - **Commande** : touche B (modifiable) ou bouton APPUI F-302, à droite de VIGILANCE POUR TOUS. Une bande dorée de 12 × 3 cases suit la souris ; B la tourne ; clic gauche la désigne ; Échap ou clic droit annule sans rien dépenser.
 - **Désigner** coûte 1 point d'action au soldat sélectionné, qui doit voir le milieu de la bande (30 cases au plus).
-- **Le passage** a lieu à FIN DE TOUR, avant que l'ennemi ne joue : 4 dégâts à tous ceux qui se trouvent dans la bande, **les nôtres aussi**. L'armure en absorbe une partie. Les couvertures fragiles sont détruites et les conteneurs explosent. Un toit protège.
+- **Le passage** a lieu à FIN DE TOUR, avant que l'ennemi ne joue : 4 dégâts à tous ceux qui se trouvent dans la bande, **les nôtres aussi**. L'armure en absorbe une partie. Les couvertures fragiles sont détruites et les conteneurs explosent. Un toit protège ceux qui sont dessous, pas ceux qui sont dessus. Pendant la visée, un texte prévient si des villageois sont dans la bande.
 - Les victimes comptent pour le soldat qui a désigné la bande. Pendant la visée, un texte compte les ennemis en vue et les nôtres dans la bande.
 - **Après la mission**, l'appareil part en révision 6 jours : il ne peut ni intercepter un al'kesh, ni revenir en appui.
 - **Pas d'appui** à bord d'un vaisseau, dans la base, sous une tempête de sable ou un blizzard, ni pendant une éruption solaire (la radio ne passe plus).
@@ -3055,3 +3055,10 @@ Dans XCOM, la hauteur se prend aussi dans les maisons : on tient une fenêtre de
 - **Où le voir** : fenêtre ALLIANCES, bouton MONDES ALLIÉS. Les matériaux reçus sont dans le bilan mensuel, et le rapport de mission dit si un traité est signé, scellé ou rompu.
 - **Pourquoi** : c'est le rôle des régions dans XCOM (chacune rapporte, et l'ennemi peut la reprendre), avec les traités que l'équipe négocie dans la série.
 - **Provisoire** : le bouton violet « +1 TRAITÉ (TEST) ».
+
+## Explosions et étages (étape 151, mis en place le 2026-12-27 ; à valider)
+
+- **Une explosion reste à son étage** : ni un plancher ni un toit ne la laissent passer. Une grenade au rez-de-chaussée ne touche plus l'étage, et l'inverse non plus. Même règle pour la fumée et les flammes.
+- **La balise de détection** voit toujours à travers les planchers.
+- **Depuis le ciel** (planeur, F-302), un tir touche ce qui est au grand air : le sol dégagé et les toits plats. Un tireur posté sur un toit devient une bonne cible pour l'appui aérien, et un soldat sur un toit n'est plus à l'abri du planeur.
+- **Villageois et habitants** : un toit les protège des tirs venus du ciel. Ceux que tue le planeur ennemi ne nous sont pas reprochés.

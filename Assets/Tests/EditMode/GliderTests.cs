@@ -96,9 +96,18 @@ namespace DoorToHeaven.Tests
         {
             var grid = new TacticalGrid(20, 20, 1f, Vector3.zero, 0.6f);
             var strip = new RectInt(2, 5, GliderRules.StripLength, GliderRules.ShotSize);
-            List<Vector2Int> zone = GliderRules.GetZone(strip, grid, (x, _) => x == 4);
+            for (int z = strip.yMin; z < strip.yMax; z++)
+            {
+                for (int x = 0; x < grid.Width; x++)
+                {
+                    grid.SetCell(new GridCell(new GridPosition(x, z), true, 0f, false));
+                }
+                grid.SetCell(new GridCell(new GridPosition(6, z, 1), true, 3f, false)); // un toit plat
+            }
+            List<GridPosition> zone = GliderRules.GetZone(strip, grid, cell => cell.X != 4);
             Assert.AreEqual(GliderRules.StripLength * GliderRules.ShotSize - GliderRules.ShotSize, zone.Count);
-            Assert.IsFalse(zone.Exists(cell => cell.x == 4));
+            Assert.IsFalse(zone.Exists(cell => cell.X == 4));
+            Assert.IsTrue(zone.TrueForAll(cell => cell.Level == (cell.X == 6 ? 1 : 0)), "sur le toit plat, pas dessous");
 
             foreach (RectInt band in new[] { strip, new RectInt(5, 2, GliderRules.ShotSize, GliderRules.StripLength) })
             {

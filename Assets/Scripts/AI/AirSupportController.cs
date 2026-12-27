@@ -38,9 +38,8 @@ namespace DoorToHeaven.AI
         private const string ActionMapName = "Tactical";
         private const float MaxPointerDistance = 200f;
 
-        private readonly HashSet<Vector2Int> zone = new HashSet<Vector2Int>();
-        private List<Vector2Int> zoneCells = new List<Vector2Int>();
-        private readonly List<GridPosition> targetedCells = new List<GridPosition>();
+        private readonly HashSet<GridPosition> zone = new HashSet<GridPosition>();
+        private List<GridPosition> zoneCells = new List<GridPosition>();
         private GridManager gridManager;
         private TurnManager turnManager;
         private GrenadeThrower explosives;
@@ -156,7 +155,7 @@ namespace DoorToHeaven.AI
         }
 
         /// <summary>Cases que les tirs atteindront, sans celles qu'un toit protège.</summary>
-        public IReadOnlyList<GridPosition> TargetedCells => targetedCells;
+        public IReadOnlyList<GridPosition> TargetedCells => zoneCells;
 
         /// <summary>Montre la bande autour de cette case.</summary>
         internal void AimAt(GridPosition cell)
@@ -249,15 +248,9 @@ namespace DoorToHeaven.AI
         {
             RectInt square = GliderRules.GetShot(Strip, shot);
             ShotLanded?.Invoke(position);
-            bool isExposed = false;
-            foreach (Vector2Int cell in square.allPositionsWithin)
+            if (explosives != null && GliderController.HasExposedCell(zone, square))
             {
-                isExposed |= zone.Contains(cell);
-            }
-            if (isExposed && explosives != null) // sinon, le tir s'écrase sur un toit
-            {
-                explosives.Strafe(new GridPosition(square.xMin + 1, square.yMin + 1), damage, 1,
-                    cell => zone.Contains(new Vector2Int(cell.X, cell.Z)), source: caller);
+                explosives.Strafe(GliderRules.GetTop(Grid, new GridPosition(square.xMin + 1, square.yMin + 1)), damage, 1, zone.Contains, source: caller);
             }
         }
 
@@ -265,14 +258,9 @@ namespace DoorToHeaven.AI
         {
             TacticalGrid grid = Grid;
             Strip = strip;
-            zoneCells = GliderRules.GetZone(strip, grid, (x, z) => GliderController.IsCovered(grid, x, z));
+            zoneCells = GliderRules.GetZone(strip, grid, cell => GliderController.IsOutside(grid, cell));
             zone.Clear();
             zone.UnionWith(zoneCells);
-            targetedCells.Clear();
-            foreach (Vector2Int column in zoneCells)
-            {
-                targetedCells.Add(new GridPosition(column.x, column.y));
-            }
             view?.ShowZone(grid, zoneCells);
         }
 
@@ -280,7 +268,6 @@ namespace DoorToHeaven.AI
         {
             zone.Clear();
             zoneCells.Clear();
-            targetedCells.Clear();
             hasCenter = false;
             view?.HideZone();
         }
@@ -289,9 +276,9 @@ namespace DoorToHeaven.AI
         {
             EnemiesInZone = 0;
             SoldiersInZone = 0;
-            foreach (Vector2Int column in zoneCells)
+            foreach (GridPosition position in zoneCells)
             {
-                if (Grid.TryGetCell(new GridPosition(column.x, column.y), out GridCell cell) && cell.Occupant is Unit unit && TargetFinder.IsInPlay(unit))
+                if (Grid.TryGetCell(position, out GridCell cell) && cell.Occupant is Unit unit && TargetFinder.IsInPlay(unit))
                 {
                     if (unit.Team == UnitTeam.Player)
                     {

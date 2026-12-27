@@ -55,6 +55,8 @@ namespace DoorToHeaven.Tests
             Assert.IsTrue(GrenadeRules.IsInBlast(center, 1, new GridPosition(6, 5)), "Côté.");
             Assert.IsFalse(GrenadeRules.IsInBlast(center, 1, new GridPosition(7, 5)), "Deux cases plus loin.");
             Assert.IsFalse(GrenadeRules.IsInBlast(center, 1, new GridPosition(4, 7)));
+            Assert.IsFalse(GrenadeRules.IsInBlast(center, 1, new GridPosition(5, 5, 1)), "Le plancher arrête l'explosion.");
+            Assert.IsTrue(GrenadeRules.IsInSquare(center, 1, new GridPosition(4, 5, 1)), "Une balise voit à travers.");
         }
 
         [Test]
@@ -68,6 +70,15 @@ namespace DoorToHeaven.Tests
 
             GrenadeRules.GetBlastCells(grid, new GridPosition(0, 0), 1, cells);
             Assert.AreEqual(4, cells.Count, "Dans un coin : 4 cases seulement.");
+
+            var upstairs = new GridPosition(2, 2, 1);
+            grid.SetCell(new GridCell(upstairs, true, 3f, false));
+            GrenadeRules.GetBlastCells(grid, new GridPosition(2, 2), 1, cells);
+            CollectionAssert.DoesNotContain(cells, upstairs);
+            GrenadeRules.GetBlastCells(grid, upstairs, 1, cells);
+            CollectionAssert.AreEqual(new[] { upstairs }, cells);
+            GrenadeRules.GetBlastCells(grid, new GridPosition(2, 2), 1, cells, cell => cell.X == 2);
+            Assert.AreEqual(4, cells.Count, "Tir venu du ciel : tous les étages, mais seulement les cases exposées.");
         }
 
         [Test]

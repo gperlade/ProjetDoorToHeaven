@@ -57,7 +57,7 @@ namespace DoorToHeaven.AI
         }
 
         /// <summary>Marque les cases où il ne faut pas rester.</summary>
-        public void ShowZone(TacticalGrid grid, IReadOnlyList<Vector2Int> cells)
+        public void ShowZone(TacticalGrid grid, IReadOnlyList<GridPosition> cells)
         {
             EnsureZone();
             zoneRenderer.enabled = CellAreaMesh.Build(zoneMesh, grid, cells, 0.94f) > 0;

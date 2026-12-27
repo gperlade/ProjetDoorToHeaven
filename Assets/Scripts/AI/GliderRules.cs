@@ -126,19 +126,25 @@ namespace DoorToHeaven.AI
             }
         }
 
-        /// <summary>Cases de la bande où l'on est exposé : les bâtiments et leurs toits protègent. covered : vrai pour une colonne couverte.</summary>
-        public static List<Vector2Int> GetZone(RectInt strip, TacticalGrid grid, Func<int, int, bool> covered)
+        /// <summary>
+        /// Cases de la bande où l'on est exposé, toits plats compris : dans chaque colonne, la case la plus haute, si elle est au grand air.
+        /// </summary>
+        public static List<GridPosition> GetZone(RectInt strip, TacticalGrid grid, Predicate<GridPosition> isOutside)
         {
-            var cells = new List<Vector2Int>();
-            foreach (Vector2Int cell in strip.allPositionsWithin)
+            var cells = new List<GridPosition>();
+            foreach (Vector2Int column in strip.allPositionsWithin)
             {
-                if (grid.IsInsideColumn(cell.x, cell.y) && !covered(cell.x, cell.y))
+                GridPosition top = GetTop(grid, new GridPosition(column.x, column.y));
+                if (grid.IsInside(top) && isOutside(top))
                 {
-                    cells.Add(cell);
+                    cells.Add(top);
                 }
             }
             return cells;
         }
+
+        /// <summary>Case la plus haute de cette colonne : le toit plat ou l'étage, sinon le sol.</summary>
+        public static GridPosition GetTop(TacticalGrid grid, GridPosition cell) => cell.WithLevel(grid.HasUpperLevel(cell.X, cell.Z) ? 1 : 0);
 
         /// <summary>Carré de 3 × 3 cases touché par ce tir (0 à ShotCount − 1), dans le sens du vol.</summary>
         public static RectInt GetShot(RectInt strip, int shot)

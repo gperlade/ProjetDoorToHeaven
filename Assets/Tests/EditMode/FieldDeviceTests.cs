@@ -42,6 +42,8 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual(20, FieldDeviceRules.GetSmokePenalty(devices, new GridPosition(12, 12)), "coin : le nuage le plus épais");
             Assert.AreEqual(15, FieldDeviceRules.GetSmokePenalty(devices, new GridPosition(14, 10)), "seulement dans le second");
             Assert.AreEqual(0, FieldDeviceRules.GetSmokePenalty(devices, new GridPosition(10, 13)));
+            Assert.AreEqual(0, FieldDeviceRules.GetSmokePenalty(devices, new GridPosition(10, 10, 1)), "pas à l'étage du dessus");
+            Assert.IsTrue(devices[2].Covers(new GridPosition(10, 10, 1)), "la balise voit à travers le plancher");
             Assert.AreEqual(0, FieldDevices.GetSmokePenalty(Center), "hors mission : pas de fumée");
         }
 

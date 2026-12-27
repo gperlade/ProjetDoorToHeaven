@@ -1815,6 +1815,12 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Un allié attaqué garde son adresse : `CampaignSettings.GetGateDestinations` retire l'entrée ordinaire pendant l'appel, pour ne pas la montrer deux fois.
 - `UI/AllianceHud.cs` a une seconde page. Aucune scène à reconstruire.
 
+### Étape 151 : explosions et étages
+
+- `GrenadeRules.IsInBlast` et `GetBlastCells` ne prennent que l'étage du centre. `IsInSquare` garde l'ancienne règle, tous étages confondus, pour la balise.
+- Tir venu du ciel : `GrenadeThrower.Strafe` reçoit la liste des cases exposées (`Predicate<GridPosition>`), calculée par `GliderRules.GetZone` : la case la plus haute de chaque colonne, si `GliderController.IsOutside` l'accepte.
+- `GrenadeExplosion.Reaches(case)` : la seule question à poser pour savoir si une explosion touche quelque chose (villageois, habitants, générateur à saboter).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

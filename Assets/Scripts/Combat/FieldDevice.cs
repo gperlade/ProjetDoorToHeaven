@@ -57,8 +57,8 @@ namespace DoorToHeaven.Combat
         /// <summary>Nom de l'objet du soldat qui l'a lancé : le leurre lui ressemble.</summary>
         public string Owner { get; }
 
-        /// <summary>Vrai si la case est dans sa zone (tous les étages, comme une explosion).</summary>
-        public bool Covers(GridPosition cell) => GrenadeRules.IsInBlast(Cell, Radius, cell);
+        /// <summary>Vrai si la case est dans sa zone : au même étage, comme une explosion. Une balise voit aussi à travers les planchers.</summary>
+        public bool Covers(GridPosition cell) => Kind == FieldDeviceKind.Scanner ? GrenadeRules.IsInSquare(Cell, Radius, cell) : GrenadeRules.IsInBlast(Cell, Radius, cell);
 
         /// <summary>Leurre touché : un tir supporté de moins.</summary>
         internal void TakeHit() => Power = Mathf.Max(0, Power - 1);

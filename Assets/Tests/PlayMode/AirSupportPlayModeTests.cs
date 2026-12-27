@@ -122,6 +122,57 @@ namespace DoorToHeaven.Tests
         }
 
         [UnityTest]
+        public IEnumerator SomeoneOnAFlatRoof_IsHit_ButNotSomeoneUnderIt()
+        {
+            MissionMapBuilder.SiteOverrideForTests = SiteKind.Village;
+            yield return StartMission(MissionType.Elimination, 4263, 1, plan => { plan.airSupport = 4; plan.condition = MissionCondition.None; plan.upperFloors = 0; });
+            support = builder.AirSupport;
+            RemoveEnemies(1);
+            List<GridPosition> roof = FindFlatRoof();
+            Assert.GreaterOrEqual(roof.Count, 2, "un toit plat");
+            enemy = Enemies()[0];
+            soldier = SquadUnits()[0];
+            foreach (Unit unit in new[] { enemy, soldier })
+            {
+                unit.GetComponent<Health>().SetMaxHealth(30);
+            }
+            Assert.IsTrue(enemy.PlaceAt(roof[0]));
+            Assert.IsTrue(soldier.PlaceAt(roof[1]));
+            soldier.GetComponent<UnitActionPoints>().Refill();
+            selection.Select(soldier);
+            Object.FindAnyObjectByType<SquadVision>().Refresh();
+            yield return null;
+            Assert.IsTrue(support.TryStartAiming());
+            support.AimAt(roof[0]);
+            CollectionAssert.Contains(support.TargetedCells, roof[0]);
+            CollectionAssert.DoesNotContain(support.TargetedCells, roof[0].WithLevel(0), "dessous, on est à l'abri");
+            Assert.AreEqual(1, support.EnemiesInZone);
+            Assert.IsTrue(support.TryConfirm());
+            yield return EndTurn();
+            Assert.Less(enemy.GetComponent<Health>().Current, 30);
+        }
+
+        /// <summary>Deux cases voisines d'un même toit plat, au grand air.</summary>
+        private List<GridPosition> FindFlatRoof()
+        {
+            for (int z = 0; z < grid.Depth; z++)
+            {
+                for (int x = 0; x < grid.Width - 1; x++)
+                {
+                    var pair = new List<GridPosition> { new GridPosition(x, z, 1), new GridPosition(x + 1, z, 1) };
+                    if (pair.TrueForAll(cell => grid.TryGetCell(cell, out GridCell found) && found.IsWalkable && !found.IsOccupied && !RoofSection.IsSheltered(cell)))
+                    {
+                        return pair;
+                    }
+                }
+            }
+            return new List<GridPosition>();
+        }
+
+        [TearDown]
+        public void RestoreSite() => MissionMapBuilder.SiteOverrideForTests = null;
+
+        [UnityTest]
         public IEnumerator UnderABlizzard_NoSupport()
         {
             yield return StartMission(MissionType.Elimination, 4263, 1, plan => { plan.airSupport = 4; plan.condition = MissionCondition.Blizzard; });

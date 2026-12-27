@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DoorToHeaven.Grid;
 using DoorToHeaven.Maps;
+using System;
 using UnityEngine;
 
 namespace DoorToHeaven.Combat
@@ -26,21 +27,28 @@ namespace DoorToHeaven.Combat
 
     /// <summary>
     /// Règles de la grenade (logique pure, testée automatiquement). GameDesign, section « Arsenal » :
-    /// lancer sur une case visible à portée, explosion en carré autour du point d'impact, quel que soit le niveau des cases.
+    /// lancer sur une case visible à portée, explosion en carré autour du point d'impact, au même étage : ni un plancher
+    /// ni un toit ne la laissent passer.
     /// </summary>
     public static class GrenadeRules
     {
         /// <summary>Petite marge pour les arrondis : une case à exactement 10 cases est à portée.</summary>
         private const float RangeTolerance = 0.01f;
 
-        /// <summary>Vrai si la case fait partie du carré d'explosion (rayon 1 : 3 × 3 cases).</summary>
-        public static bool IsInBlast(GridPosition center, int radius, GridPosition cell)
+        /// <summary>Vrai si la case fait partie du carré d'explosion (rayon 1 : 3 × 3 cases), à l'étage où elle a lieu.</summary>
+        public static bool IsInBlast(GridPosition center, int radius, GridPosition cell) => cell.Level == center.Level && IsInSquare(center, radius, cell);
+
+        /// <summary>Même carré, à n'importe quel étage (balise de détection, tir venu du ciel).</summary>
+        public static bool IsInSquare(GridPosition center, int radius, GridPosition cell)
         {
             return Mathf.Abs(cell.X - center.X) <= radius && Mathf.Abs(cell.Z - center.Z) <= radius;
         }
 
-        /// <summary>Remplit results (vidée d'abord) avec les cases de la grille comprises dans l'explosion.</summary>
-        public static void GetBlastCells(TacticalGrid grid, GridPosition center, int radius, List<GridPosition> results)
+        /// <summary>
+        /// Remplit results (vidée d'abord) avec les cases de la grille comprises dans l'explosion. isCellHit (tir venu du ciel) : tous les étages, mais
+        /// seulement les cases qu'il accepte.
+        /// </summary>
+        public static void GetBlastCells(TacticalGrid grid, GridPosition center, int radius, List<GridPosition> results, Predicate<GridPosition> isCellHit = null)
         {
             results.Clear();
             radius = Mathf.Max(0, radius);
@@ -48,11 +56,10 @@ namespace DoorToHeaven.Combat
             {
                 for (int dx = -radius; dx <= radius; dx++)
                 {
-                    // Tous les étages de la colonne : le sol, et le toit au-dessus s'il y en a un (étape 40b).
                     for (int level = 0; level < TacticalGrid.LevelCount; level++)
                     {
                         var cell = new GridPosition(center.X + dx, center.Z + dz, level);
-                        if (grid.IsInside(cell))
+                        if (grid.IsInside(cell) && (isCellHit != null ? isCellHit(cell) : level == center.Level))
                         {
                             results.Add(cell);
                         }

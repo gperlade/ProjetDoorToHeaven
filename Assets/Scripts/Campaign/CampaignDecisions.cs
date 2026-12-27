@@ -128,7 +128,8 @@ namespace DoorToHeaven.Campaign
             {
                 if (decision != null && decision.Options.Length > 0 && state.day >= decision.MinDay && !state.decisions.seen.Contains(decision.name)
                     && (decision.AllianceLevel <= 0 || CampaignAlliances.GetLevel(state, decision.Ally) >= decision.AllianceLevel)
-                    && (decision.Subject == DecisionSubject.None || DecisionSubjects.Find(state, decision.Subject, random) != null))
+                    && (decision.Subject == DecisionSubject.None || DecisionSubjects.Find(state, decision.Subject, random) != null)
+                    && Array.TrueForAll(decision.Options, option => HasWeapons(state, option))) // étape 170 : on ne nous demande que ce que nous avons
                 {
                     possible.Add(decision);
                 }
@@ -143,7 +144,13 @@ namespace DoorToHeaven.Campaign
         public static bool CanAfford(CampaignState state, DecisionOption option)
         {
             return state != null && option != null && (option.costBudget == 0 || state.budget >= option.costBudget)
-                && state.naquadah >= option.costNaquadah && state.trinium >= option.costTrinium;
+                && state.naquadah >= option.costNaquadah && state.trinium >= option.costTrinium && HasWeapons(state, option);
+        }
+
+        /// <summary>Les armes demandées sont en réserve à l'armurerie ; celles que portent les soldats ne comptent pas (étape 170).</summary>
+        private static bool HasWeapons(CampaignState state, DecisionOption option)
+        {
+            return option.costWeapon == null || CampaignArmory.GetStock(state, ArmoryCatalog.GetId(option.costWeapon)) >= option.costWeaponCount;
         }
 
         /// <summary>
@@ -162,6 +169,10 @@ namespace DoorToHeaven.Campaign
             state.budget -= option.costBudget;
             state.naquadah -= option.costNaquadah;
             state.trinium -= option.costTrinium;
+            if (option.costWeapon != null && option.costWeaponCount > 0)
+            {
+                CampaignArmory.AddStock(state, ArmoryCatalog.GetId(option.costWeapon), -option.costWeaponCount);
+            }
             bool failed = option.riskPercent > 0 && random.Next(100) < option.riskPercent;
             SoldierRecord subject = state.FindSoldier(state.storyNews[0].soldierId);
             string text = DecisionSubjects.Fill(failed ? option.failureText : option.successText, subject, story.Decisions.Progression); // avant une promotion
@@ -183,6 +194,7 @@ namespace DoorToHeaven.Campaign
             state.confidence = Math.Clamp(state.confidence + effects.confidence, 0, 100);
             state.naquadah = Math.Max(0, state.naquadah + effects.naquadah);
             state.trinium = Math.Max(0, state.trinium + effects.trinium);
+            state.studyPoints += Math.Max(0, effects.labDays) * BaseConstruction.HoursPerDay * CampaignResearch.PointsPerHour; // étape 170
             CampaignStory.ReduceInvasion(state, story, -effects.invasion);
             CampaignStory.AdvanceInvasion(state, story, effects.invasion);
             string sums = FormatSums(effects);
@@ -282,6 +294,10 @@ namespace DoorToHeaven.Campaign
             var text = new StringBuilder($"<b><color=#FFD060>{option.label}</color></b> — ");
             string cost = option.costBudget > 0 ? CampaignMaterials.FormatPrice(option.costBudget, option.costNaquadah, option.costTrinium)
                 : CampaignMaterials.Format(option.costNaquadah, option.costTrinium);
+            if (option.costWeapon != null && option.costWeaponCount > 0)
+            {
+                cost += (cost.Length > 0 ? ", " : string.Empty) + $"{option.costWeapon.DisplayName} × {option.costWeaponCount}";
+            }
             if (cost.Length > 0)
             {
                 text.Append("coût : ").Append(cost).Append(CanAfford(state, option) ? ". " : " (moyens insuffisants). ");
@@ -361,6 +377,7 @@ namespace DoorToHeaven.Campaign
             AddSigned(parts, "confiance", effects.confidence, string.Empty);
             AddSigned(parts, "naquadah", effects.naquadah, string.Empty);
             AddSigned(parts, "trinium", effects.trinium, string.Empty);
+            AddSigned(parts, "travail de laboratoire", effects.labDays, " j");
             AddSigned(parts, "préparatifs de l'invasion", effects.invasion, Math.Abs(effects.invasion) > 1 ? " crans" : " cran");
             return Capitalize(string.Join(", ", parts));
         }

@@ -3328,3 +3328,18 @@ Dans XCOM, le Conseil réclame parfois des objets pris à l'ennemi. Ici, ce sont
 - La demande n'arrive que si la réserve en contient assez : on n'a jamais à regretter de ne pas pouvoir répondre.
 - Refuser est toujours possible, et gratuit (parfois un peu de confiance en moins).
 - Les armes récupérées ont donc un troisième usage, à côté de l'équipement des soldats et de la vente au comptoir.
+
+## Quatre nouvelles pistes (étape 171, mises en place le 2026-12-27 ; à valider)
+
+Une piste (étape 74) est une suite de missions ouverte par un indice, avec une grosse récompense au bout. Il y en avait six ; en voici quatre de plus, qui passent par les missions ajoutées depuis : exploration, capture, escorte, et un vaisseau à la dérive.
+
+| Piste | Étapes | Au bout |
+|---|---|---|
+| La bibliothèque engloutie (dès le jour 18) | exploration, capture, exploration (bien gardée) | 10 jours de laboratoire, Asgard +2, confiance +2 |
+| La récolte noire (14) | sauvetage, escorte, sabotage (bien gardé) | confiance +4, un volontaire, 8 naquadah, Jaffas libres +2 |
+| Le vaisseau muet (26) | récupération, élimination à bord d'un ha'tak (bien gardé) | 14 naquadah, 14 trinium, 2 zats, l'invasion recule d'un cran |
+| Le serviteur infidèle (22) | escorte, capture (bien gardée) | Tok'ra +3, l'invasion recule de deux crans, une adresse |
+
+- Les règles ne changent pas : une piste à la fois, sans limite de temps, et on peut réessayer après un échec.
+- L'adresse d'une piste est provisoire : son émissaire est toujours un agent de la Tok'ra ou un chef des Jaffas libres, jamais l'envoyé d'un monde avec qui signer un traité.
+- « La récolte noire » s'inspire d'un thème de la série : un maïs qui rend dépendant. L'histoire est inventée pour ce jeu.

@@ -105,6 +105,31 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
+        public void ARequestForWeapons_WaitsForTheArmory_AndTakesThemFromIt()
+        {
+            var zat = AssetDatabase.LoadAssetAtPath<DoorToHeaven.Combat.WeaponData>("Assets/Data/Weapons/Weapon_Zat.asset");
+            var give = new DecisionOption { label = "DONNER", costWeapon = zat, costWeaponCount = 2, successText = "Merci.",
+                success = new DecisionEffects { budget = 45000, labDays = 3 } };
+            StoryRules story = Story(Decision("A", 0, give, Free("NON")));
+            CampaignState state = NewState();
+            state.soldiers[0].sidearmId = "Weapon_Zat"; // celui d'un soldat ne compte pas
+            CampaignArmory.AddStock(state, "Weapon_Zat", 1);
+            state.decisions.hoursLeft = 1;
+            CampaignDecisions.Progress(state, 1, story, new Random(1));
+            Assert.IsFalse(state.storyNews.Exists(news => news.type == StoryNewsType.Decision), "un seul zat en réserve : personne ne demande rien");
+
+            CampaignArmory.AddStock(state, "Weapon_Zat", 2);
+            state.decisions.hoursLeft = 1;
+            CampaignDecisions.Progress(state, 1, story, new Random(1));
+            Assert.IsNotNull(CampaignDecisions.GetPending(state, story));
+            StringAssert.Contains("coût : Zat'nik'tel × 2. Budget +45 000 $, travail de laboratoire +3 j.", StoryText.FormatNewsBody(state.storyNews[0], state, story));
+            Assert.IsTrue(CampaignDecisions.Choose(state, 0, story, new Random(1)));
+            Assert.AreEqual(1, CampaignArmory.GetStock(state, "Weapon_Zat"));
+            Assert.AreEqual(145000, state.budget);
+            Assert.AreEqual(3 * 24 * CampaignResearch.PointsPerHour, state.studyPoints);
+        }
+
+        [Test]
         public void ARisk_IsShown_AndCanGoWrong()
         {
             var option = new DecisionOption { label = "TENTER", riskPercent = 40, success = new DecisionEffects { budget = 1000 }, failure = new DecisionEffects { confidence = -5 }, failureText = "Raté." };
@@ -234,7 +259,7 @@ namespace DoorToHeaven.Tests
         public void EveryDecisionOfTheProject_IsComplete_AndLeavesAFreeChoice()
         {
             var settings = AssetDatabase.LoadAssetAtPath<CampaignSettings>("Assets/Data/Campaign/CampaignSettings.asset");
-            Assert.GreaterOrEqual(settings.Decisions.Length, 25);
+            Assert.GreaterOrEqual(settings.Decisions.Length, 31);
             var poor = new CampaignState();
             foreach (CampaignDecisionData decision in settings.Decisions)
             {
@@ -247,6 +272,7 @@ namespace DoorToHeaven.Tests
                 Assert.AreEqual(personal, decision.Text.Contains(DecisionSubjects.Placeholder), decision.name);
                 foreach (DecisionOption option in decision.Options)
                 {
+                    Assert.AreEqual(option.costWeapon != null, option.costWeaponCount > 0, decision.name); // étape 170
                     foreach (DecisionEffects effects in new[] { option.success, option.failure })
                     {
                         Assert.IsTrue(personal || (effects.soldierRestDays == 0 && effects.soldierExperience == 0 && !effects.soldierHardened && !effects.soldierWounded), decision.name);

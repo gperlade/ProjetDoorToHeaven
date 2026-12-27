@@ -193,6 +193,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: afc30e7f8ae0a7b4a988ba475014d762, type: 2}
   - {fileID: 11400000, guid: 7e1fdec60ec5b784ead90a7d2a48b809, type: 2}
   - {fileID: 11400000, guid: 023d492198c20c24aa5b67ba783108ca, type: 2}
+  - {fileID: 11400000, guid: 4644afe1560410d4b98cda11ead34a05, type: 2}
+  - {fileID: 11400000, guid: d1245bf5946a596438bd528e5e0d8e27, type: 2}
+  - {fileID: 11400000, guid: 98d4bf28816f9384e9abdff3b20872cd, type: 2}
+  - {fileID: 11400000, guid: 870590b33bed0b1428d35221918bba27, type: 2}
+  - {fileID: 11400000, guid: eaa488da60ce1924baf3c088f06ae682, type: 2}
   decisionFirstDay: {x: 8, y: 12}
   decisionDelayDays: {x: 12, y: 20}
   decisionWound: 3

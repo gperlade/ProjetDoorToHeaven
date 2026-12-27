@@ -168,7 +168,7 @@ namespace DoorToHeaven.EditorTools
             return decision;
         }
 
-        private static CampaignDecisionData Create(string file, string title, int minDay, DecisionSubject subject, string text, params DecisionOption[] options)
+        internal static CampaignDecisionData Create(string file, string title, int minDay, DecisionSubject subject, string text, params DecisionOption[] options)
         {
             string path = $"{DecisionsBuilder.Folder}/{file}.asset";
             var asset = AssetDatabase.LoadAssetAtPath<CampaignDecisionData>(path);

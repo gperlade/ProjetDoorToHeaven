@@ -256,6 +256,7 @@ namespace DoorToHeaven.EditorTools
                     })
             };
             decisions.AddRange(SoldierDecisionsBuilder.CreateAll()); // étape 161
+            decisions.AddRange(RequestDecisionsBuilder.CreateAll()); // étape 170
             settings.SetDecisions(decisions.ToArray());
             EditorUtility.SetDirty(settings);
             AssetDatabase.SaveAssets();

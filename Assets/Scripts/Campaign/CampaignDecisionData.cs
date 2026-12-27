@@ -35,6 +35,8 @@ namespace DoorToHeaven.Campaign
         [Range(0, 6)] public int weaponCount;
         [Tooltip("Repos de chaque soldat disponible, en jours (étape 161) : négatif, du repos rattrapé ; positif, du repos en plus à prendre.")]
         [Range(-20, 20)] public int restDays;
+        [Tooltip("Jours de travail offerts au laboratoire (étape 170).")]
+        [Range(0, 10)] public int labDays;
         [Header("Le soldat dont parle la décision (étape 161)")]
         [Tooltip("Son repos, en jours : négatif, rattrapé ; positif, à prendre en plus.")]
         [Range(-20, 20)] public int soldierRestDays;
@@ -58,6 +60,9 @@ namespace DoorToHeaven.Campaign
         [Min(0)] public int costBudget;
         [Min(0)] public int costNaquadah;
         [Min(0)] public int costTrinium;
+        [Tooltip("Arme donnée, prise dans l'armurerie (étape 170). La décision n'arrive que si la base en a assez en réserve.")]
+        public WeaponData costWeapon;
+        [Range(0, 6)] public int costWeaponCount;
         [Header("Résultat")]
         [Tooltip("Chances que cela tourne mal, en %. 0 : le résultat est sûr.")]
         [Range(0, 100)] public int riskPercent;

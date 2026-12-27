@@ -1,0 +1,131 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 677fee7b6c02ef84c80506dd06105126, type: 3}
+  m_Name: Decision_Disguise
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Campaign.CampaignDecisionData
+  title: "Une panoplie compl\xE8te"
+  text: "Deux agents de la Tok'ra doivent se m\xEAler aux gardes d'un temple. Les armures, ils les ont. Les tatouages aussi. Il leur manque deux lances jaffas dont personne ne remarquera l'absence : les n\xF4tres, par exemple."
+  minDay: 20
+  subject: 0
+  allianceLevel: 0
+  ally: 0
+  options:
+  - label: "LES \xC9QUIPER"
+    costBudget: 0
+    costNaquadah: 0
+    costTrinium: 0
+    costWeapon: {fileID: 11400000, guid: a8a34a45ab535d244b4b941982350d9b, type: 2}
+    costWeaponCount: 2
+    riskPercent: 25
+    success:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: -1
+      tokra: 2
+      freeJaffa: 0
+      asgard: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+      restDays: 0
+      labDays: 0
+      soldierRestDays: 0
+      soldierExperience: 0
+      soldierHardened: 0
+      soldierWounded: 0
+      soldierHost: 0
+    successText: "Une cale enti\xE8re de pi\xE8ces de vaisseau a disparu pendant la rel\xE8ve. Les deux gardes aussi."
+    failure:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      tokra: 1
+      freeJaffa: 0
+      asgard: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+      restDays: 0
+      labDays: 0
+      soldierRestDays: 0
+      soldierExperience: 0
+      soldierHardened: 0
+      soldierWounded: 0
+      soldierHost: 0
+    failureText: "Ils sont revenus sans les lances, et sans avoir trouv\xE9 la cale. Au moins, ils sont revenus."
+  - label: "D\xC9CLINER"
+    costBudget: 0
+    costNaquadah: 0
+    costTrinium: 0
+    costWeapon: {fileID: 0}
+    costWeaponCount: 0
+    riskPercent: 0
+    success:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      tokra: 0
+      freeJaffa: 0
+      asgard: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+      restDays: 0
+      labDays: 0
+      soldierRestDays: 0
+      soldierExperience: 0
+      soldierHardened: 0
+      soldierWounded: 0
+      soldierHost: 0
+    successText: "\xAB Nous ferons autrement \xBB, dit la Tok'ra. Elle le dit toujours, et elle le fait toujours."
+    failure:
+      budget: 0
+      confidence: 0
+      naquadah: 0
+      trinium: 0
+      invasion: 0
+      tokra: 0
+      freeJaffa: 0
+      asgard: 0
+      volunteers: 0
+      volunteerClassId: 
+      addresses: 0
+      wounded: 0
+      experience: 0
+      weapon: {fileID: 0}
+      weaponCount: 0
+      restDays: 0
+      labDays: 0
+      soldierRestDays: 0
+      soldierExperience: 0
+      soldierHardened: 0
+      soldierWounded: 0
+      soldierHost: 0
+    failureText: 

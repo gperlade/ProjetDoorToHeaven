@@ -1971,6 +1971,12 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `DecisionEffects.labDays` : jours de travail offerts au laboratoire (`CampaignState.studyPoints`, comme une mission d'exploration).
 - `Assets/Editor/RequestDecisionsBuilder.cs` : contenu de départ des cinq fichiers `Decision_Area51`, `Decision_Village`, `Decision_Disguise`, `Decision_OtherTeam` et `Decision_Smith`.
 
+### Étape 171 : nouvelles pistes
+
+- `Assets/Editor/LateTrailsBuilder.cs` : contenu de départ des fichiers `Trail_Library`, `Trail_Harvest`, `Trail_Derelict` et `Trail_Servant`. Une étape de piste accepte maintenant l'exploration, la capture et l'escorte ; `TrailTests` refuse l'exploration et l'escorte à bord d'un vaisseau.
+- `CampaignTrails.PreparePlan` tire l'émissaire sans les mondes alliés (l'adresse est provisoire).
+- `TextFitPlayModeTests.TheTrails_HoldTheirTexts` ouvre chaque étape de chaque piste dans les deux fenêtres qui l'affichent.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

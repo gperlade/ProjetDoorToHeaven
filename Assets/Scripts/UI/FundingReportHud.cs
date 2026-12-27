@@ -9,7 +9,8 @@ namespace DoorToHeaven.UI
     /// <summary>
     /// Fenêtre du bilan mensuel (validé le 2026-12-22) : financement, entretien, solde, nouveau budget.
     /// Elle s'ouvre quand un bilan tombe (le temps est en pause) ou au retour de mission si un bilan est tombé pendant celle-ci.
-    /// CONTINUER marque le bilan comme lu. Une embuscade (étape 122) demande de choisir entre se battre et fuir. Elle montre ensuite, de la même façon, les nouvelles de l'histoire (étape 48).
+    /// CONTINUER marque le bilan comme lu. Une embuscade (étape 122) demande de choisir entre se battre et fuir, un al'kesh (étape 138) entre
+    /// l'intercepter et le laisser passer. Elle montre ensuite, de la même façon, les nouvelles de l'histoire (étape 48).
     /// Si la campagne est terminée, la fenêtre devient « CAMPAGNE GAGNÉE » ou « CAMPAGNE PERDUE » et ne propose plus que le retour
     /// au menu principal.
     /// </summary>
@@ -46,6 +47,7 @@ namespace DoorToHeaven.UI
         [SerializeField] private Button[] optionButtons = System.Array.Empty<Button>();
 
         private CampaignEpilogueHud epilogue;
+        private InterceptionHud interception; // étape 138
 
         private UnityEngine.Events.UnityAction[] optionActions = System.Array.Empty<UnityEngine.Events.UnityAction>();
 
@@ -61,7 +63,7 @@ namespace DoorToHeaven.UI
         /// <summary>Prévient que toutes les nouvelles ont été lues.</summary>
         public event System.Action Closed;
 
-        public bool IsOpen => panel != null && panel.activeSelf;
+        public bool IsOpen => (panel != null && panel.activeSelf) || (interception != null && interception.IsOpen);
 
         /// <summary>Texte de fin de campagne (budget).</summary>
         public static string FormatCampaignLost(CampaignState state, int negativeReports)
@@ -122,6 +124,10 @@ namespace DoorToHeaven.UI
         internal void Show()
         {
             CampaignState state = CampaignSession.Current;
+            if (interception != null && interception.IsOpen)
+            {
+                return; // la suite des nouvelles attend la fin du combat aérien
+            }
             if (state == null || settings == null || state.missionReportPending)
             {
                 panel?.SetActive(false); // le rapport de mission passe d'abord
@@ -173,17 +179,15 @@ namespace DoorToHeaven.UI
         private void RefreshOptions(CampaignState state)
         {
             bool isReport = state.pendingReports != null && state.pendingReports.Count > 0;
-            // Embuscade d'une expédition (étape 122) : se battre, ou fuir.
-            bool ambush = !isReport && optionButtons.Length > 1 && CampaignExpedition.IsAmbushDecision(state);
-            if (ambush)
+            // Embuscade d'une expédition (étape 122) : se battre, ou fuir. Al'kesh (étape 138) : intercepter, ou laisser passer.
+            if (!isReport && optionButtons.Length > 1 && CampaignExpedition.IsAmbushDecision(state))
             {
-                continueButton?.gameObject.SetActive(false);
-                for (int i = 0; i < optionButtons.Length; i++)
-                {
-                    optionButtons[i].gameObject.SetActive(i < 2);
-                    optionButtons[i].interactable = true;
-                    optionButtons[i].GetComponentInChildren<Text>(true).text = i == 0 ? CampaignExpedition.FightLabel : CampaignExpedition.AbandonLabel;
-                }
+                ShowTwoOptions(CampaignExpedition.FightLabel, CampaignExpedition.AbandonLabel);
+                return;
+            }
+            if (!isReport && optionButtons.Length > 1 && CampaignAirspace.IsDecision(state))
+            {
+                ShowTwoOptions(CampaignAirspace.InterceptLabel, CampaignAirspace.LetPassLabel);
                 return;
             }
             CampaignDecisionData decision = isReport || optionButtons.Length == 0 ? null : CampaignDecisions.GetPending(state, settings.StoryRules);
@@ -197,6 +201,41 @@ namespace DoorToHeaven.UI
                     optionButtons[i].interactable = CampaignDecisions.CanAfford(state, decision.Options[i]);
                     optionButtons[i].GetComponentInChildren<Text>(true).text = decision.Options[i].label;
                 }
+            }
+        }
+
+        private void ShowTwoOptions(string first, string second)
+        {
+            continueButton?.gameObject.SetActive(false);
+            for (int i = 0; i < optionButtons.Length; i++)
+            {
+                optionButtons[i].gameObject.SetActive(i < 2);
+                optionButtons[i].interactable = true;
+                optionButtons[i].GetComponentInChildren<Text>(true).text = i == 0 ? first : second;
+            }
+        }
+
+        /// <summary>INTERCEPTER : le combat aérien prend la place de la nouvelle ; les suivantes sont montrées ensuite.</summary>
+        private void OpenInterception()
+        {
+            if (interception == null)
+            {
+                interception = InterceptionHud.Create(settings, panel.transform.parent, continueButton);
+                interception.Closed += OnInterceptionClosed;
+            }
+            if (interception.Open())
+            {
+                panel.SetActive(false);
+            }
+        }
+
+        private void OnInterceptionClosed()
+        {
+            Show();
+            Changed?.Invoke();
+            if (!IsOpen)
+            {
+                Closed?.Invoke();
             }
         }
 
@@ -219,6 +258,17 @@ namespace DoorToHeaven.UI
                 }
                 CampaignExpedition.AbandonAmbush(state, settings.StoryRules);
             }
+            else if (CampaignAirspace.IsDecision(state))
+            {
+                if (index == 0)
+                {
+                    OpenInterception();
+                    return;
+                }
+                CampaignAirspace.LetPass(state, settings.StoryRules.Airspace);
+                AfterScout(state);
+                return;
+            }
             else if (!CampaignDecisions.Choose(state, index, settings.StoryRules))
             {
                 return;
@@ -231,11 +281,27 @@ namespace DoorToHeaven.UI
             Changed?.Invoke();
         }
 
+        /// <summary>L'al'kesh est reparti : sauvegarde, puis la nouvelle suivante.</summary>
+        private void AfterScout(CampaignState state)
+        {
+            if (!CampaignSession.Checkpoint(SaveTrigger.Change, settings))
+            {
+                Debug.LogWarning(LogPrefix + "La sauvegarde automatique a échoué.", this);
+            }
+            OnInterceptionClosed();
+        }
+
         private void OnContinue()
         {
             CampaignState state = CampaignSession.Current;
             if (state == null)
             {
+                return;
+            }
+            if ((state.pendingReports == null || state.pendingReports.Count == 0) && CampaignAirspace.IsScoutNews(state))
+            {
+                CampaignAirspace.LetPass(state, settings.StoryRules.Airspace); // aucun F-302 prêt (ou fenêtre sans boutons de choix)
+                AfterScout(state);
                 return;
             }
             if (optionButtons.Length > 0 && (state.pendingReports == null || state.pendingReports.Count == 0)

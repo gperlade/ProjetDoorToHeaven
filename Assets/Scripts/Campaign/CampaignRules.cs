@@ -143,6 +143,7 @@ namespace DoorToHeaven.Campaign
             CampaignOperations.Progress(state, hours, story, discovery); // étape 67
             CampaignInterrogation.Progress(state, hours, story, technology); // étape 80
             CampaignShips.Progress(state, hours, story, discovery); // étape 84
+            CampaignAirspace.Progress(state, hours, story); // étape 138
             CampaignReplicators.Progress(state, hours, story, discovery); // étape 85
             CampaignAshrak.Progress(state, hours, story); // étape 89
             CampaignAncients.Progress(state, story); // étape 91, après la recherche et l'arrivée des recrues
@@ -290,6 +291,7 @@ namespace DoorToHeaven.Campaign
             CampaignCaptivity.ApplyMission(state, report, story, medical); // étape 63 : le prisonnier est libre, mort ou emmené ailleurs
             CampaignOperations.ApplyMission(state, report, story); // étape 67 : l'opération n'aura pas lieu
             CampaignShips.ApplyMission(state, report, story); // étape 84 : les soutes du vaisseau
+            CampaignAirspace.ApplyMission(state, report, story); // étape 138 : l'épave est vidée
             CampaignReplicators.ApplyMission(state, report, story); // étape 85, avant les alliances : le monde est nettoyé ou non
             CampaignAshrak.ApplyMission(state, report, story); // étape 89 : vaincu, ou toujours là
             CampaignAncients.ApplyMission(state, report, story); // étape 91 : les pouvoirs grandissent

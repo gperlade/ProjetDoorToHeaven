@@ -91,6 +91,10 @@ namespace DoorToHeaven.Campaign
             {
                 AddDeadline("Ha'tak à aborder", state.ship.address, state.ship.hoursLeft, result);
             }
+            if (CampaignAirspace.HasWreck(state))
+            {
+                AddDeadline("Épave d'al'kesh", state.airspace.wreck, state.airspace.wreckHours, result); // étape 138
+            }
             if (CampaignReplicators.IsActive(state))
             {
                 AddDeadline("Réplicateurs", state.replicators.address, state.replicators.hoursLeft, result);

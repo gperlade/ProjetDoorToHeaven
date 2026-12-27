@@ -178,6 +178,14 @@ namespace DoorToHeaven.EditorTools
                     60000, 4, 10, null, 6, "Research_TriniumAlloys"));
             }
 
+            // --- Chasseur F-302 (étape 138) ---
+            ResearchData fighterResearch = Load<ResearchData>(ResearchFolder, "Research_F302");
+            recipes.Add(GetOrCreate<WorkshopRecipe>(RecipesFolder, "Recipe_F302", recipe =>
+            {
+                recipe.ConfigureFighter("Il attend au hangar et décolle quand un al'kesh approche de la Terre. Plusieurs chasseurs combattent ensemble et se partagent les coups.");
+                recipe.ConfigureCost(70000, 5, 12, null, 7, fighterResearch);
+            }));
+
             // --- Accessoires vendus sur Terre ---
             GearData sight = GetOrCreate<GearData>(ItemsFolder, "Gear_LaserSight", asset =>
                 asset.Configure("Viseur laser", new SkillModifier(PerkType.Aim, 8)));

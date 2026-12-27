@@ -1,0 +1,455 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using DoorToHeaven.BaseManagement;
+using DoorToHeaven.Maps;
+
+namespace DoorToHeaven.Campaign
+{
+    /// <summary>Un F-302 du hangar, sauvegardé dans la partie.</summary>
+    [Serializable]
+    public sealed class FighterRecord
+    {
+        public int number;
+        /// <summary>Heures de réparation restantes (0 : prêt à décoller).</summary>
+        public int repairHours;
+    }
+
+    /// <summary>Espace aérien de la Terre (étape 138) : nos F-302, le prochain éclaireur ennemi, l'épave du dernier abattu.</summary>
+    [Serializable]
+    public sealed class AirspaceState
+    {
+        public List<FighterRecord> fighters = new List<FighterRecord>();
+        public int nextNumber = 1;
+        /// <summary>Heures avant le prochain éclaireur (0 : pas encore tiré).</summary>
+        public int hoursToNext;
+        /// <summary>Un al'kesh est au-dessus de la Terre : le joueur doit décider.</summary>
+        public bool scoutPending;
+        /// <summary>Hasard de ce combat, tiré à l'arrivée : recharger la partie ne change pas la chance.</summary>
+        public int fightSeed;
+        public int scoutsSeen;
+        public int scoutsShotDown;
+        public DiscoveredAddress wreck = new DiscoveredAddress();
+        /// <summary>Heures avant que les Jaffas aient fini de vider l'épave.</summary>
+        public int wreckHours;
+
+        /// <summary>JsonUtility recrée un objet vide à la place de null.</summary>
+        public bool HasWreck => wreckHours > 0 && wreck != null && !string.IsNullOrEmpty(wreck.designation);
+    }
+
+    /// <summary>Réglages de l'espace aérien (étape 138), créés par CampaignSettings.StoryRules.</summary>
+    public sealed class AirspaceRules
+    {
+        /// <summary>Premier éclaireur, puis délai entre deux, en jours (tirés au hasard entre les deux).</summary>
+        public int FirstMinDays = 44;
+        public int FirstMaxDays = 54;
+        public int MinDays = 26;
+        public int MaxDays = 40;
+
+        public int MaxFighters = 3;
+        public int RepairDaysPerPoint = 2;
+        /// <summary>Confiance perdue si l'éclaireur repart avec ses images, gagnée s'il est abattu.</summary>
+        public int PassedConfidence = 4;
+        public int ShotDownConfidence = 3;
+
+        // Combat.
+        public int Rounds = 5;
+        public int FighterHull = 6;
+        public int FighterMinDamage = 2;
+        public int FighterMaxDamage = 3;
+        public int ScoutMinDamage = 2;
+        public int ScoutMaxDamage = 4;
+        /// <summary>Coque de l'al'kesh : menace 1 à 3, 4 à 6, 7 et plus.</summary>
+        public int[] ScoutHulls = { 10, 17, 23 };
+        /// <summary>Chances de toucher et risques, dans l'ordre d'AirManeuver (un missile accompagne une attaque normale).</summary>
+        public int[] HitChances = { 60, 85, 35 };
+        public int[] Risks = { 45, 70, 20 };
+        public int MissileChance = 90;
+        public int MissileDamage = 6;
+        public int MissileNaquadah = 2;
+
+        // Épave.
+        public int WreckDays = 9;
+        public int WreckNaquadah = 8;
+        public int WreckTrinium = 14;
+        /// <summary>Jours de travail offerts au laboratoire par les machines de l'épave.</summary>
+        public int WreckLabDays = 3;
+
+        /// <summary>Niveau de menace d'une partie (null : 1).</summary>
+        public Func<CampaignState, int> ThreatLevel;
+
+        public int GetScoutHull(int threatLevel) => ScoutHulls[Math.Min(ScoutHulls.Length - 1, threatLevel >= 7 ? 2 : threatLevel >= 4 ? 1 : 0)];
+        public int GetScoutShots(int threatLevel) => threatLevel >= 7 ? 2 : 1;
+        public int GetHitChance(AirManeuver maneuver) => HitChances[maneuver == AirManeuver.Missile ? 0 : (int)maneuver];
+        public int GetRisk(AirManeuver maneuver) => Risks[maneuver == AirManeuver.Missile ? 0 : (int)maneuver];
+        public int GetThreat(CampaignState state) => ThreatLevel != null ? ThreatLevel(state) : 1;
+    }
+
+    /// <summary>
+    /// Espace aérien (étape 138), logique pure et testable, sur le modèle des ovnis de XCOM : de temps en temps, un al'kesh vient photographier
+    /// nos défenses. Avec des F-302 prêts, le joueur peut l'intercepter (AirFight) ; abattu, il s'écrase sur un monde que nous pouvons fouiller.
+    /// S'il repart, le commandement perd un peu confiance.
+    /// </summary>
+    public static class CampaignAirspace
+    {
+        public const string FighterId = "F302";
+        public const string FighterName = "Chasseur F-302";
+        public const string InterceptLabel = "INTERCEPTER";
+        public const string LetPassLabel = "LAISSER PASSER";
+        private const string WreckText = " Un al'kesh abattu au-dessus de la Terre y a fini sa course.";
+
+        private static readonly Random SharedRandom = new Random();
+
+        /// <summary>État de l'espace aérien, créé s'il manque (sauvegarde d'avant l'étape 138).</summary>
+        public static AirspaceState Ensure(CampaignState state)
+        {
+            state.airspace ??= new AirspaceState();
+            state.airspace.fighters ??= new List<FighterRecord>();
+            return state.airspace;
+        }
+
+        // ------------------------------------------------------------------
+        // Hangar
+        // ------------------------------------------------------------------
+
+        public static int CountFighters(CampaignState state) => state == null ? 0 : Ensure(state).fighters.Count;
+
+        public static int CountReady(CampaignState state)
+        {
+            return state == null ? 0 : Ensure(state).fighters.FindAll(fighter => fighter.repairHours <= 0).Count;
+        }
+
+        /// <summary>F-302 au hangar ou commandés à l'atelier.</summary>
+        public static int CountOwnedOrOrdered(CampaignState state, TechnologyRules technology)
+        {
+            int count = CountFighters(state);
+            foreach (ProductionOrder order in state?.production ?? new List<ProductionOrder>())
+            {
+                WorkshopRecipe recipe = technology?.FindRecipe(order.recipeId);
+                count += recipe != null && recipe.IsFighter ? 1 : 0;
+            }
+            return count;
+        }
+
+        /// <summary>L'atelier vient d'en terminer un.</summary>
+        public static void AddFighter(CampaignState state)
+        {
+            AirspaceState airspace = Ensure(state);
+            airspace.fighters.Add(new FighterRecord { number = Math.Max(1, airspace.nextNumber) });
+            airspace.nextNumber = Math.Max(1, airspace.nextNumber) + 1;
+        }
+
+        // ------------------------------------------------------------------
+        // Le temps passe
+        // ------------------------------------------------------------------
+
+        public static void Progress(CampaignState state, int hours, StoryRules story, Random random = null)
+        {
+            AirspaceRules rules = story?.Airspace;
+            if (state == null || rules == null || hours <= 0 || !state.storyInitialized || state.IsCampaignOver)
+            {
+                return;
+            }
+            random ??= SharedRandom;
+            AirspaceState airspace = Ensure(state);
+            foreach (FighterRecord fighter in airspace.fighters)
+            {
+                fighter.repairHours = Math.Max(0, fighter.repairHours - hours);
+            }
+            airspace.wreckHours = Math.Max(0, airspace.wreckHours - hours);
+            if (airspace.scoutPending)
+            {
+                LetPass(state, rules, random); // la nouvelle a été fermée sans décision : il est reparti
+            }
+            if (airspace.hoursToNext <= 0)
+            {
+                // Première fois : compté depuis le début de la campagne (une partie plus ancienne attend au moins quelques jours).
+                int first = DrawHours(rules.FirstMinDays, rules.FirstMaxDays, random) - state.day * BaseConstruction.HoursPerDay;
+                airspace.hoursToNext = Math.Max(5 * BaseConstruction.HoursPerDay, first);
+            }
+            airspace.hoursToNext -= hours;
+            if (airspace.hoursToNext <= 0)
+            {
+                Sight(state, rules, random);
+            }
+        }
+
+        /// <summary>Un al'kesh sort de l'hyperespace : une nouvelle à lire, et une décision si un F-302 est prêt.</summary>
+        public static void Sight(CampaignState state, AirspaceRules rules, Random random = null)
+        {
+            random ??= SharedRandom;
+            AirspaceState airspace = Ensure(state);
+            airspace.scoutPending = true;
+            airspace.scoutsSeen++;
+            airspace.fightSeed = random.Next(1, int.MaxValue);
+            airspace.hoursToNext = DrawHours(rules.MinDays, rules.MaxDays, random);
+            state.storyNews ??= new List<StoryNews>();
+            state.storyNews.Add(new StoryNews { type = StoryNewsType.ScoutSighted, chapter = airspace.scoutsSeen });
+        }
+
+        /// <summary>Vrai si la première nouvelle à lire est un al'kesh, et qu'un F-302 peut décoller.</summary>
+        public static bool IsDecision(CampaignState state) => IsScoutNews(state) && CountReady(state) > 0;
+
+        /// <summary>Vrai si la première nouvelle à lire est un al'kesh qui attend une réponse.</summary>
+        public static bool IsScoutNews(CampaignState state)
+        {
+            return state?.storyNews != null && state.storyNews.Count > 0 && state.storyNews[0].type == StoryNewsType.ScoutSighted
+                && Ensure(state).scoutPending;
+        }
+
+        /// <summary>
+        /// Confiance perdue si celui-ci repart. Le tout premier ne coûte rien à une base sans F-302 : personne ne pouvait le prévoir.
+        /// </summary>
+        public static int GetPassedCost(CampaignState state, AirspaceRules rules)
+        {
+            return Ensure(state).scoutsSeen <= 1 && CountFighters(state) == 0 ? 0 : Math.Max(0, rules.PassedConfidence);
+        }
+
+        /// <summary>Il repart avec ses images.</summary>
+        public static bool LetPass(CampaignState state, AirspaceRules rules, Random random = null)
+        {
+            if (state == null || rules == null || !Ensure(state).scoutPending)
+            {
+                return false;
+            }
+            state.confidence = Math.Clamp(state.confidence - GetPassedCost(state, rules), 0, 100);
+            CloseScout(state);
+            return true;
+        }
+
+        private static void CloseScout(CampaignState state)
+        {
+            state.airspace.scoutPending = false;
+            state.storyNews?.RemoveAll(news => news.type == StoryNewsType.ScoutSighted);
+        }
+
+        // ------------------------------------------------------------------
+        // Combat
+        // ------------------------------------------------------------------
+
+        /// <summary>Le combat qui attend, avec tous les F-302 prêts (null : aucun al'kesh, ou personne pour décoller).</summary>
+        public static AirFight CreateFight(CampaignState state, AirspaceRules rules)
+        {
+            if (state == null || rules == null || !Ensure(state).scoutPending || CountReady(state) == 0)
+            {
+                return null;
+            }
+            var numbers = new List<int>();
+            foreach (FighterRecord fighter in state.airspace.fighters)
+            {
+                if (fighter.repairHours <= 0)
+                {
+                    numbers.Add(fighter.number);
+                }
+            }
+            return new AirFight(numbers, rules.GetThreat(state), rules, new Random(state.airspace.fightSeed));
+        }
+
+        /// <summary>
+        /// Fin du combat : missile payé, F-302 à réparer ou perdus, confiance, et l'épave à fouiller si l'al'kesh est abattu.
+        /// Retourne le compte rendu à afficher.
+        /// </summary>
+        public static string ApplyFight(CampaignState state, AirFight fight, AirspaceRules rules, DiscoveryRules discovery, Random random = null)
+        {
+            if (state == null || fight == null || rules == null || !fight.IsOver || !Ensure(state).scoutPending)
+            {
+                return string.Empty;
+            }
+            var text = new StringBuilder();
+            if (fight.MissileUsed)
+            {
+                state.naquadah = Math.Max(0, state.naquadah - rules.MissileNaquadah);
+            }
+            if (fight.Result == AirFightResult.ShotDown)
+            {
+                state.airspace.scoutsShotDown++;
+                state.confidence = Math.Clamp(state.confidence + rules.ShotDownConfidence, 0, 100);
+                CloseScout(state);
+                DiscoveredAddress address = CampaignDiscovery.CreateAddress(state, discovery, random ?? SharedRandom);
+                address.description = CreateWreckDescription(address.description);
+                state.airspace.wreck = address;
+                state.airspace.wreckHours = Math.Max(1, rules.WreckDays) * BaseConstruction.HoursPerDay;
+                text.Append("<b>Al'kesh abattu.</b> Il a sauté en hyperespace une dernière fois, en flammes, et s'est écrasé sur ")
+                    .Append(address.designation).Append(", un monde qui a une porte des étoiles.\n\nSon épave est à fouiller pendant ")
+                    .Append(rules.WreckDays).Append(" jours (COMPOSER LA PORTE).");
+                if (rules.ShotDownConfidence > 0)
+                {
+                    text.Append(" Confiance +").Append(rules.ShotDownConfidence).Append('.');
+                }
+            }
+            else
+            {
+                int before = state.confidence;
+                LetPass(state, rules);
+                text.Append(fight.Result == AirFightResult.Escaped ? "<b>Il s'est échappé.</b> L'al'kesh a sauté en hyperespace avec ses images."
+                    : fight.Result == AirFightResult.Defeated ? "<b>Escadrille perdue.</b> L'al'kesh est reparti avec ses images."
+                    : "<b>Combat rompu.</b> Les F-302 rentrent, l'al'kesh repart avec ses images.");
+                if (before != state.confidence)
+                {
+                    text.Append(" Confiance −").Append(before - state.confidence).Append('.');
+                }
+            }
+            AppendFighters(state, fight, rules, text);
+            return text.ToString();
+        }
+
+        private static void AppendFighters(CampaignState state, AirFight fight, AirspaceRules rules, StringBuilder text)
+        {
+            text.Append('\n');
+            foreach (AirFighter fighter in fight.Fighters)
+            {
+                FighterRecord record = state.airspace.fighters.Find(known => known.number == fighter.Number);
+                if (record == null || fighter.Damage == 0)
+                {
+                    continue;
+                }
+                if (!fighter.IsFlying)
+                {
+                    state.airspace.fighters.Remove(record);
+                    text.Append('\n').Append(fighter.Name).Append(" : détruit, pilote récupéré.");
+                    continue;
+                }
+                record.repairHours = fighter.Damage * Math.Max(0, rules.RepairDaysPerPoint) * BaseConstruction.HoursPerDay;
+                if (record.repairHours > 0)
+                {
+                    text.Append('\n').Append(fighter.Name).Append(" : ").Append(CampaignMedical.FormatDuration(record.repairHours)).Append(" de réparation.");
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Épave
+        // ------------------------------------------------------------------
+
+        public static bool HasWreck(CampaignState state) => state?.airspace != null && state.airspace.HasWreck;
+
+        public static bool IsWreck(CampaignState state, string designation)
+        {
+            return HasWreck(state) && !string.IsNullOrEmpty(designation) && state.airspace.wreck.designation == designation;
+        }
+
+        /// <summary>Le décor de l'adresse tirée (première phrase), et l'épave à la place du reste.</summary>
+        public static string CreateWreckDescription(string description)
+        {
+            string land = string.IsNullOrWhiteSpace(description) ? "Forêt tempérée" : description;
+            int end = land.IndexOfAny(new[] { '.', ';', '\n' });
+            return (end >= 0 ? land.Substring(0, end) : land).Trim() + "." + WreckText;
+        }
+
+        public static void AddDestinations(CampaignState state, List<IGateDestination> result)
+        {
+            if (HasWreck(state))
+            {
+                result.Insert(0, state.airspace.wreck);
+            }
+        }
+
+        /// <summary>Au départ : la carte a l'épave pour site.</summary>
+        public static void PreparePlan(CampaignState state, IGateDestination destination, MissionPlan plan)
+        {
+            if (plan != null && destination != null && IsWreck(state, destination.Designation))
+            {
+                plan.site = SiteKind.CrashedShip;
+            }
+        }
+
+        /// <summary>Retour de mission : réussie, l'épave est vidée. Dans tous les cas, il n'en reste rien ensuite.</summary>
+        public static void ApplyMission(CampaignState state, MissionReport report, StoryRules story)
+        {
+            if (state == null || report == null || !IsWreck(state, report.destination))
+            {
+                return;
+            }
+            AirspaceRules rules = story?.Airspace ?? new AirspaceRules();
+            if (report.victory)
+            {
+                report.wreckSearched = true;
+                report.giftNaquadah = rules.WreckNaquadah;
+                report.giftTrinium = rules.WreckTrinium;
+                report.studyDays += rules.WreckLabDays;
+                state.naquadah += rules.WreckNaquadah;
+                state.trinium += rules.WreckTrinium;
+                state.studyPoints += rules.WreckLabDays * BaseConstruction.HoursPerDay * CampaignResearch.PointsPerHour;
+            }
+            state.airspace.wreck = new DiscoveredAddress();
+            state.airspace.wreckHours = 0;
+        }
+
+        private static int DrawHours(int minDays, int maxDays, Random random)
+        {
+            int min = Math.Max(1, minDays) * BaseConstruction.HoursPerDay;
+            return random.Next(min, Math.Max(min, maxDays * BaseConstruction.HoursPerDay) + 1);
+        }
+
+        // ------------------------------------------------------------------
+        // Textes
+        // ------------------------------------------------------------------
+
+        public static bool IsNews(StoryNews news) => news.type == StoryNewsType.ScoutSighted;
+
+        public static string FormatNewsTitle() => "AL'KESH AU-DESSUS DE LA TERRE";
+
+        public static string FormatNewsBody(CampaignState state, StoryRules story)
+        {
+            AirspaceRules rules = story?.Airspace ?? new AirspaceRules();
+            int owned = CountFighters(state), ready = CountReady(state), cost = GetPassedCost(state, rules);
+            string text = "Un al'kesh, un bombardier goa'uld, vient de sortir de l'hyperespace. Il ne tire pas : il photographie nos défenses pour la "
+                + "flotte de Montu, puis il repartira.\n\n";
+            if (ready > 0)
+            {
+                return text + $"<b>{FormatCount(ready)} prêt{Plural(ready)} à décoller.</b> S'il tient {rules.Rounds} passes, il s'échappe ; abattu, il laisse une "
+                    + $"épave à fouiller.\n\n{InterceptLabel} : tous nos F-302 prêts l'attaquent, vous choisissez leurs manœuvres.\n"
+                    + $"{LetPassLabel} : confiance −{cost}.";
+            }
+            text += owned > 0 ? "Aucun F-302 n'est prêt : ils sont tous en réparation.\n\n"
+                : "Rien, sur Terre, ne peut le rejoindre à cette altitude.\n\n";
+            text += cost > 0 ? $"Il repart avec ses images : <b>confiance −{cost}</b>."
+                : "Cette fois, personne d'autre que nous ne l'a vu. Il en viendra d'autres, et le commandement comptera sur nous.";
+            return owned > 0 ? text : text + "\n\nPour l'intercepter : rechercher le « Chasseur F-302 » au laboratoire, puis en construire à l'atelier.";
+        }
+
+        private static string FormatCount(int count) => count == 1 ? "1 F-302" : $"{count} F-302";
+        private static string Plural(int count) => count > 1 ? "s" : string.Empty;
+
+        public static string FormatTimeLeft(CampaignState state) => HasWreck(state) ? CampaignMedical.FormatDuration(state.airspace.wreckHours) : string.Empty;
+
+        /// <summary>Lignes de la liste des chantiers : l'épave à fouiller, et les F-302 en réparation.</summary>
+        public static string FormatProgressLines(CampaignState state)
+        {
+            if (state?.airspace == null)
+            {
+                return string.Empty;
+            }
+            var text = new StringBuilder();
+            if (HasWreck(state))
+            {
+                text.Append("Épave d'al'kesh : ").Append(state.airspace.wreck.designation).Append(" — ").Append(FormatTimeLeft(state));
+            }
+            foreach (FighterRecord fighter in Ensure(state).fighters)
+            {
+                if (fighter.repairHours > 0)
+                {
+                    text.Append(text.Length > 0 ? "\n" : string.Empty).Append("F-302 n°\u00A0").Append(fighter.number).Append(" : réparé dans ")
+                        .Append(CampaignMedical.FormatDuration(fighter.repairHours));
+                }
+            }
+            return text.ToString();
+        }
+
+        /// <summary>Fiche de l'atelier : ce que vaut un F-302, et combien il y en a.</summary>
+        public static string FormatStats(CampaignState state, AirspaceRules rules)
+        {
+            rules ??= new AirspaceRules();
+            return $"coque {rules.FighterHull}, {rules.FighterMinDamage} à {rules.FighterMaxDamage} dégâts. Hangar : {CountFighters(state)} sur {rules.MaxFighters}";
+        }
+
+        /// <summary>Ligne du rapport de mission (vide si la mission n'était pas une épave fouillée).</summary>
+        public static string FormatReport(MissionReport report)
+        {
+            return report != null && report.wreckSearched
+                ? "Épave de l'al'kesh vidée : " + CampaignMaterials.Format(report.giftNaquadah, report.giftTrinium)
+                    + (report.studyDays > 0 ? $", et {report.studyDays} jours de travail pour le laboratoire" : string.Empty)
+                : string.Empty;
+        }
+    }
+}

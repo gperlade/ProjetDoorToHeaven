@@ -15,7 +15,9 @@ namespace DoorToHeaven.Campaign
         MissingWeapon = 5,
         NotEnoughBudget = 6,
         NotEnoughMaterials = 7,
-        AlreadyOwned = 8
+        AlreadyOwned = 8,
+        /// <summary>Tous les F-302 que le hangar peut accueillir sont construits ou commandés (étape 138).</summary>
+        HangarFull = 9
     }
 
     /// <summary>Une fabrication commandée (payée), telle qu'elle est sauvegardée.</summary>
@@ -68,6 +70,10 @@ namespace DoorToHeaven.Campaign
             if (recipe.IsVehicle && CampaignVehicles.IsOwnedOrOrdered(state, rules))
             {
                 return ProductionCheck.AlreadyOwned; // étape 106
+            }
+            if (recipe.IsFighter && CampaignAirspace.CountOwnedOrOrdered(state, rules) >= rules.MaxFighters)
+            {
+                return ProductionCheck.HangarFull; // étape 138
             }
             if (GetRate(state, rules) <= 0)
             {
@@ -182,6 +188,10 @@ namespace DoorToHeaven.Campaign
                 if (recipe.IsVehicle)
                 {
                     CampaignVehicles.Build(state); // étape 106
+                }
+                else if (recipe.IsFighter)
+                {
+                    CampaignAirspace.AddFighter(state); // étape 138
                 }
                 else
                 {

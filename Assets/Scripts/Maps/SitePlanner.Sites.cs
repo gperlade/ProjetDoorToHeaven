@@ -424,6 +424,67 @@ namespace DoorToHeaven.Maps
         }
 
         // ------------------------------------------------------------------
+        // f) Épave d'un al'kesh (étape 138)
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// La coque s'est brisée en deux : la grande soute, murs crevés mais debout, et la poupe, plus abîmée, un peu plus loin. Autour, des
+        /// feux, des caisses tombées des soutes et des morceaux de coque ; un sillon mène à l'ouverture principale.
+        /// </summary>
+        private void BuildCrashedShip()
+        {
+            CardinalDirection front = SideFacing(site, gate);
+            bool frontAlongX = front == CardinalDirection.North || front == CardinalDirection.South;
+            int across = Mathf.Min(random.Next(7, 9), (frontAlongX ? site.width : site.height) - 4);
+            int deep = Mathf.Min(random.Next(9, 11), (frontAlongX ? site.height : site.width) - 4);
+            int hullWidth = frontAlongX ? across : deep, hullDepth = frontAlongX ? deep : across;
+            (int fx, int fz) = MapLayout.GetOffset(front);
+            // Un peu sur le côté : la poupe trouve sa place de l'autre.
+            int aside = random.Chance(0.5f) ? 3 : -3;
+            var hull = new RectInt((int)site.center.x - hullWidth / 2 - fx + fz * aside, (int)site.center.y - hullDepth / 2 - fz + fx * aside, hullWidth, hullDepth);
+            if (!site.Contains(hull.min) || !site.Contains(hull.max - Vector2Int.one) || !IsFlatFreeArea(hull, 1))
+            {
+                return;
+            }
+            int index = AddBuilding(hull, StructureStyle.Metal, RoofKind.None, 3f, parapet: false);
+            Vector2Int breach = PlaceOpening(index, front, EdgeKind.None, 3);
+            if (breach.x < 0)
+            {
+                breach = PlaceOpeningOnAnySide(index, EdgeKind.None);
+            }
+            entrance = breach.x >= 0 ? Step(breach, front) : entrance;
+            PlaceOpening(index, AllSides[((int)front + 1 + 2 * random.Next(0, 2)) % 4], EdgeKind.None, 2);
+            RuinWalls(index);
+
+            // La soute : ce qui reste de son chargement, contre les murs du fond.
+            int depthCount = frontAlongX ? hull.height : hull.width, acrossCount = frontAlongX ? hull.width : hull.height;
+            foreach ((int along, int side) in new[] { (depthCount - 2, 1), (depthCount - 2, acrossCount - 2), (depthCount - 4, 1), (depthCount - 5, acrossCount - 2), (3, acrossCount - 2) })
+            {
+                TryPlaceProp(Local(hull, front, along, side), MapLayout.CrateSymbol, allowInsideBuildings: true);
+            }
+            TryPlaceProp(Local(hull, front, depthCount / 2, acrossCount / 2), MapLayout.ColumnSymbol, allowInsideBuildings: true);
+            CarveAvenue(entrance, front, ruined: true);
+
+            // La poupe, arrachée.
+            for (int attempt = 0; attempt < 300; attempt++)
+            {
+                if (TryPickArea(random.Next(3, 5), random.Next(3, 6), 0, out RectInt stern))
+                {
+                    int sternIndex = AddBuilding(stern, StructureStyle.Metal, RoofKind.None, 3f, parapet: false);
+                    PlaceOpening(sternIndex, SideFacing(stern, hull.center), EdgeKind.None, 2);
+                    RuinWalls(sternIndex);
+                    TryPlaceProp(new Vector2Int((int)stern.center.x, (int)stern.center.y), MapLayout.CrateSymbol, allowInsideBuildings: true);
+                    break;
+                }
+            }
+
+            ScatterInSite(MapLayout.FirePitSymbol, random.Next(2, 4));
+            ScatterInSite(MapLayout.CrateSymbol, random.Next(4, 7));
+            ScatterInSite(MapLayout.RockSymbol, random.Next(2, 4));
+            PlaceLowWallsInSite(random.Next(3, 5), StructureStyle.Metal);
+        }
+
+        // ------------------------------------------------------------------
         // Outils communs aux sites
         // ------------------------------------------------------------------
 

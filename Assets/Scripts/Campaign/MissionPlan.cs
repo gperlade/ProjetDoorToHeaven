@@ -145,6 +145,7 @@ namespace DoorToHeaven.Campaign
                 && CampaignResearch.CountActiveRooms(state, BaseManagement.RoomType.SecurityPost, settings.TechnologyRules) > 0;
             CampaignCaptivity.PreparePlan(state, destination, plan); // étape 63
             CampaignTrails.PreparePlan(state, destination, plan); // étape 74
+            CampaignAirspace.PreparePlan(state, destination, plan); // étape 138
             CampaignStory.PreparePlan(state, settings != null ? settings.StoryRules : null, destination, plan);
             CampaignReplicators.PreparePlan(state, destination, plan); // étape 85
             CampaignAlliances.PreparePlan(state, settings != null ? settings.StoryRules : null, plan); // étape 83

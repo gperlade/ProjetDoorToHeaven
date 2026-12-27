@@ -2824,3 +2824,26 @@ Aucune règle ne change : mêmes coûts, mêmes tirs de réaction, même approch
 
 Réglage : `Sniper Chance` (CampaignSettings, 0 : jamais). Apparence provisoire : garde teinté de rouge sombre.
 
+## Interception d'un al'kesh (étape 138, mis en place le 2026-12-27 ; à valider)
+
+Équivalent des ovnis de XCOM, avec les F-302 de l'univers Stargate.
+
+- **L'événement** : entre le 44e et le 54e jour, puis tous les 26 à 40 jours, un al'kesh vient photographier nos défenses. Le temps s'arrête.
+- **INTERCEPTER** (au moins un F-302 prêt) : tous les F-302 prêts l'attaquent. **LAISSER PASSER** : confiance −4. Le tout premier ne coûte rien à une base sans F-302.
+- **Le combat** : 5 passes au plus, puis l'al'kesh saute en hyperespace. À chaque passe, une manœuvre pour toute l'escadrille :
+
+| Manœuvre | Chacun de nos tirs | Tir de l'al'kesh |
+|---|---|---|
+| À distance | 35 % | 20 % |
+| Attaque | 60 % | 45 % |
+| Passe serrée | 85 % | 70 % |
+| Missile (une fois, 2 naquadah) | 90 %, 6 dégâts, puis une attaque normale | 45 % |
+
+- **Les appareils** : F-302 coque 6, 2 à 3 dégâts. Al'kesh coque 10, 17 ou 23 selon la menace (1 à 3, 4 à 6, 7 et plus), 2 à 4 dégâts, deux tirs par passe à partir de 7.
+- **ROMPRE LE COMBAT** ramène les F-302 ; l'al'kesh repart avec ses images.
+- **Obtenir des F-302** : recherche « Chasseur F-302 » (45 000 $, 6 naquadah, 6 trinium, 8 jours, après les Alliages de trinium), puis l'atelier (70 000 $, 5 naquadah, 12 trinium, 7 jours). Trois au plus.
+- **Dégâts** : 2 jours de réparation par point de coque. Un F-302 détruit est perdu, son pilote est toujours récupéré.
+- **Al'kesh abattu** : confiance +3, et il s'écrase sur un monde qui a une porte. Son épave est à fouiller pendant 9 jours : mission de récupération sur une nouvelle carte (coque brisée en deux, feux, caisses de naquadah). Réussie : 8 naquadah, 14 trinium et 3 jours de travail pour le laboratoire, en plus du reste.
+- Recharger une sauvegarde ne change pas la chance d'un combat : elle est tirée à l'arrivée de l'al'kesh.
+
+Réglages : partie « Espace aérien » de CampaignSettings (`Enemy Scouts` décoché : aucun al'kesh).

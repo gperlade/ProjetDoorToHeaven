@@ -65,7 +65,9 @@ namespace DoorToHeaven.Campaign
         ExpeditionAmbush = 30,
         /// <summary>Site Alpha (étape 123) : la base de repli est prête, puis la base est tombée et il faut la reprendre.</summary>
         AlphaSite = 31,
-        BaseFallen = 32
+        BaseFallen = 32,
+        /// <summary>Un al'kesh photographie nos défenses (étape 138 ; chapter : combien sont déjà venus, celui-ci compris).</summary>
+        ScoutSighted = 33
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -187,6 +189,8 @@ namespace DoorToHeaven.Campaign
         public string Epilogue { get; }
         /// <summary>M.A.L.P. armé (étape 106 ; null : valeurs d'origine).</summary>
         public VehicleRules Vehicle { get; set; }
+        /// <summary>Espace aérien (étape 138 ; null : aucun éclaireur).</summary>
+        public AirspaceRules Airspace { get; set; }
         /// <summary>Site Alpha (étape 123 ; null : la chute de la base termine la campagne).</summary>
         public AlphaSiteRules AlphaSite { get; set; }
     }

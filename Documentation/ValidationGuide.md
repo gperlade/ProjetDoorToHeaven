@@ -65,6 +65,7 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **135** Répliques des soldats | (aucun) | attendre trois secondes au début de la mission, puis se battre : les phrases sont à droite des vignettes |
 | **136** Ordres de groupe | (aucun) | G puis clic droit au début de la mission ; V deux fois pour la vigilance |
 | **137** Tireur d'élite | Sur un toit : tireur d'élite | rester en vue un tour : trait rouge et VISÉ ; survoler une case cachée : HORS DE VUE DU TIREUR |
+| **138** Interception | « Al'kesh, et deux F-302 prêts » (Soldats) | choisir INTERCEPTER ; abattu, son épave est proposée par la porte |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -171,12 +172,13 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **106** M.A.L.P. armé | Recipe_Malp.asset : Cost, Naquadah, Trinium, Days, Required Research | 0 ; 0 ; 0 ; 1 ; liste vide | il se construit en un jour dès qu'un atelier fonctionne |
 | **107** Percées et inspirations | Breakthrough Chance ; Inspiration Chance | 100 ; 0 | à la fin de la 2e recherche du laboratoire, une fenêtre PERCÉE SCIENTIFIQUE s'ouvre ; le projet est en haut de la liste |
 | **108** Spécialiste envoyé par le gouvernement | Staff Report Confidence | 0 | au bilan du mois suivant, fenêtre UN SPÉCIALISTE EN RENFORT |
-| **111** Bilan de campagne | finir une campagne (ou charger une partie gagnée ou perdue), BILAN COMPLET | trois colonnes : chiffres, distinctions, mémorial ; RETOUR ou Échap y met fin |
-| **113** Options avancées | menu principal, NOUVELLE CAMPAGNE, OPTIONS AVANCÉES : en cocher une ou deux, puis COMMENCER | le bouton affiche leur nombre ; la liste des sauvegardes et le menu pause aussi ; avec Soldats inégaux, la fiche d'un soldat donne sa ligne « De nature » |
-| **114** Points de tactique | base, PERSONNEL, FICHE d'un soldat promu, « +5 TACTIQUE (TEST) » deux fois, cliquer une case verte | bouton APPRENDRE ; la case devient dorée et les points baissent ; sans centre d'entraînement, le bouton est grisé et dit pourquoi |
-| **115** Sarcophage goa'uld | aborder un ha'tak, ou vaincre un seigneur goa'uld et sécuriser la zone (pour le voir vite : `Sarcophagus Lord Chance` à 100) ; puis PERSONNEL, FICHE d'un blessé | nouvelle « LE SARCOPHAGE » ; bouton doré : le soldat est disponible aussitôt, puis la machine se recharge 10 jours |
-| **116** Fiches des ennemis | gagner une mission en sécurisant la zone, puis bouton JOURNAL (n) du bandeau | onglet ENNEMIS : une fiche avec CONSEIL par type vaincu, « inconnus » pour les autres ; onglet BILAN |
-| **123** Site Alpha | fenêtre EXPÉDITIONS (à partir du 8e jour), ligne « Site Alpha », FONDER LE SITE ; puis fenêtre ESSAIS, « Finir ce qui est en cours » | 120 000 $ et des matériaux en moins, « Site Alpha : prêt dans 10 j » dans CHANTIERS, puis la nouvelle LE SITE ALPHA EST PRÊT |
+| **111** Bilan de campagne | finir une campagne (ou charger une partie gagnée ou perdue), BILAN COMPLET | — | trois colonnes : chiffres, distinctions, mémorial ; RETOUR ou Échap y met fin |
+| **113** Options avancées | menu principal, NOUVELLE CAMPAGNE, OPTIONS AVANCÉES : en cocher une ou deux, puis COMMENCER | — | le bouton affiche leur nombre ; la liste des sauvegardes et le menu pause aussi ; avec Soldats inégaux, la fiche d'un soldat donne sa ligne « De nature » |
+| **114** Points de tactique | base, PERSONNEL, FICHE d'un soldat promu, « +5 TACTIQUE (TEST) » deux fois, cliquer une case verte | — | bouton APPRENDRE ; la case devient dorée et les points baissent ; sans centre d'entraînement, le bouton est grisé et dit pourquoi |
+| **115** Sarcophage goa'uld | aborder un ha'tak, ou vaincre un seigneur goa'uld et sécuriser la zone (pour le voir vite : `Sarcophagus Lord Chance` à 100) ; puis PERSONNEL, FICHE d'un blessé | — | nouvelle « LE SARCOPHAGE » ; bouton doré : le soldat est disponible aussitôt, puis la machine se recharge 10 jours |
+| **116** Fiches des ennemis | gagner une mission en sécurisant la zone, puis bouton JOURNAL (n) du bandeau | — | onglet ENNEMIS : une fiche avec CONSEIL par type vaincu, « inconnus » pour les autres ; onglet BILAN |
+| **123** Site Alpha | fenêtre EXPÉDITIONS (à partir du 8e jour), ligne « Site Alpha », FONDER LE SITE ; puis fenêtre ESSAIS, « Finir ce qui est en cours » | — | 120 000 $ et des matériaux en moins, « Site Alpha : prêt dans 10 j » dans CHANTIERS, puis la nouvelle LE SITE ALPHA EST PRÊT |
+| **138** Interception d'un al'kesh | base, ESSAIS, « Al'kesh, et deux F-302 prêts » (Soldats) ; fermer ESSAIS, puis INTERCEPTER ; ou CampaignSettings : First Scout Days | 1 et 2 | une fenêtre de combat : quatre manœuvres avec leurs chances, puis le résultat ; si l'al'kesh est abattu, COMPOSER LA PORTE propose ÉPAVE D'AL'KESH |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 
@@ -186,12 +188,12 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 
 ## 4. Décisions que j'ai prises et que vous devez trancher
 
-1. **Difficulté générale.** Le robot de test gagne environ 6 missions sur 10 mais presque aucune campagne. Il joue moins bien qu'un humain. Faut-il adoucir la deuxième moitié de la campagne ?
-2. **Perdre la base fait perdre la campagne** (étape 56). Réglage : « Base Loss Ends Campaign ».
+1. **Difficulté générale.** En niveau Vétéran, le robot de test gagne environ 6 missions sur 10, et 5 de ses 6 dernières campagnes. Il joue moins bien qu'un humain : la deuxième moitié de la campagne est-elle assez difficile pour vous ?
+2. **Perdre la base fait perdre la campagne** (étape 56), sauf si un Site Alpha a été fondé avant (étape 123). Réglages : « Base Loss Ends Campaign » et « Site Alpha ».
 3. **Un soldat laissé à terre est capturé, pas tué** (étape 63). Réglage : « Captivity ».
-4. **Moral sans perte de contrôle** (étape 66). XCOM peut faire paniquer un soldat ; ici il perd seulement un point d'action et de la visée.
+4. **Moral sans perte de contrôle** (étape 66). XCOM peut faire paniquer un soldat ; ici il perd seulement un point d'action et de la visée. Seul le Nish'ta d'un prêtre goa'uld (étape 119) prend le contrôle d'un soldat, pour deux tours.
 5. **Le planeur peut être abattu** par des soldats en vigilance à ciel ouvert (étape 99 ; avant, on ne pouvait que le fuir).
-6. **Un tir volontaire sur un conteneur explosif touche toujours** (étape 87). Les ennemis, eux, ne le font pas exprès.
+6. **Un tir volontaire sur un conteneur explosif touche toujours** (étape 87). Les ennemis peuvent en faire autant, une fois par tour et si cela vaut mieux qu'un tir ordinaire (étape 102).
 7. **Aucune affectation à la main** des soldats aux salles (étape 75).
 8. **L'histoire** : le Goa'uld Montu, les sept chapitres, les six pistes et les quatorze décisions sont inventés. Tous les textes se modifient dans `Assets/Data`.
 
@@ -238,7 +240,8 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | Grenade_Incendiary : Damage, Device Power, Device Turns | 2, 2, 2 |
 | CampaignSettings, partie Exploration : Money Per Slab, Lab Days Per Slab | 15000, 2 |
 | Replicator Base Swarm | 2 |
-| **137** Tireur d'élite | CampaignSettings : Sniper Chance | 100 | à partir du niveau de menace 3, chaque mission ordinaire en terrain ouvert a un tireur d'élite, sur un toit s'il y en a un |
+| Sniper Chance | 35 |
+| First Scout Days ; Scout Days | 44 et 54 ; 26 et 40 |
 
 ## Si quelque chose ne va pas
 

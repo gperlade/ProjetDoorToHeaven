@@ -34,6 +34,9 @@ namespace DoorToHeaven.Campaign
         public InsightRules Insights { get; set; }
         /// <summary>Spécialistes civils (étape 108 ; null : aucun effet).</summary>
         public StaffRules Staff { get; set; }
+        /// <summary>Espace aérien (étape 138) : places du hangar et valeurs des F-302 (null : valeurs d'origine).</summary>
+        public AirspaceRules Airspace { get; set; }
+        public int MaxFighters => Airspace != null ? Airspace.MaxFighters : new AirspaceRules().MaxFighters;
 
         public TechnologyRules(IReadOnlyList<ResearchData> projects, Func<RoomType, RoomData> findRoom, string researcherClassId = "",
             int researcherBonusPercent = 10, int maxResearchers = 5, ProgressionRules progression = null,

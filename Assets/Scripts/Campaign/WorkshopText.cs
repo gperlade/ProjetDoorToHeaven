@@ -25,6 +25,11 @@ namespace DoorToHeaven.Campaign
             {
                 return CampaignVehicles.GetStatus(state) != VehicleStatus.None ? recipe.DisplayName + " (construit)" : recipe.DisplayName; // étape 106
             }
+            if (recipe.IsFighter)
+            {
+                int hangar = CampaignAirspace.CountFighters(state); // étape 138
+                return hangar > 0 ? $"{recipe.DisplayName} (hangar : {hangar})" : recipe.DisplayName;
+            }
             int stock = CampaignArmory.GetStock(state, recipe.ProductId);
             return stock > 0 ? $"{recipe.DisplayName} (stock : {stock})" : recipe.DisplayName;
         }
@@ -54,6 +59,10 @@ namespace DoorToHeaven.Campaign
             if (recipe.IsVehicle)
             {
                 builder.Append("\n\n<b>Caractéristiques :</b> ").Append(CampaignVehicles.FormatStats(recipe.Vehicle));
+            }
+            if (recipe.IsFighter)
+            {
+                builder.Append("\n\n<b>Caractéristiques :</b> ").Append(CampaignAirspace.FormatStats(state, rules?.Airspace));
             }
             if (!string.IsNullOrEmpty(users))
             {
@@ -119,6 +128,7 @@ namespace DoorToHeaven.Campaign
                 case ProductionCheck.NotEnoughBudget: return "Budget insuffisant.";
                 case ProductionCheck.NotEnoughMaterials: return "Matériaux insuffisants : ils se récupèrent sur les ennemis éliminés, zone sécurisée.";
                 case ProductionCheck.AlreadyOwned: return "Un seul à la fois : il est déjà construit, ou commandé.";
+                case ProductionCheck.HangarFull: return "Hangar plein : tous ses F-302 sont construits, ou commandés.";
                 default: return "Fabrication inconnue.";
             }
         }

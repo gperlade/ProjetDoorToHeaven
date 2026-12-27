@@ -144,6 +144,14 @@ namespace DoorToHeaven.EditorTools
                 project.ConfigureConditions(0, null, naquadah);
                 project.ConfigureEffects(new[] { new ResearchEffect(ResearchEffectType.GeneratorEnergy, 7) });
             });
+            // Étape 138 : intercepter les al'kesh.
+            ResearchData fighter = GetOrCreate("Research_F302", project =>
+            {
+                project.Configure(ResearchBranch.Laboratory, "Chasseur F-302",
+                    "Un appareil terrien, un moteur de planeur de la mort et une coque en trinium. Le premier chasseur humain capable de rejoindre un vaisseau goa'uld en orbite.",
+                    45000, 6, 6, 8);
+                project.ConfigureConditions(0, null, alloys);
+            });
             ResearchData superSoldier = GetOrCreate("Research_SuperSoldier", project =>
             {
                 project.Configure(ResearchBranch.Laboratory, "Étude du super-soldat",
@@ -160,7 +168,7 @@ namespace DoorToHeaven.EditorTools
                 project.ConfigureConditions(0, null, medicine);
                 project.ConfigureEffects(new[] { new ResearchEffect(ResearchEffectType.AncientGene, 1) });
             });
-            projects.AddRange(new[] { staff, zat, alloys, explosives, weapons, generator, superSoldier, gene });
+            projects.AddRange(new[] { staff, zat, alloys, explosives, weapons, generator, fighter, superSoldier, gene });
         }
 
         private static void CreateTrainingPrograms(List<ResearchData> projects)

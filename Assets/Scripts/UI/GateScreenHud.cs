@@ -258,6 +258,10 @@ namespace DoorToHeaven.UI
                 {
                     text += $"\n<size=16><color={HighlightColor}>HA'TAK EN ORBITE</color></size>"; // étape 84
                 }
+                else if (CampaignAirspace.IsWreck(state, destination.Designation))
+                {
+                    text += $"\n<size=16><color={HighlightColor}>ÉPAVE D'AL'KESH</color></size>"; // étape 138
+                }
                 else if (CampaignReplicators.IsTarget(state, destination.Designation))
                 {
                     text += $"\n<size=16><color={ErrorColor}>RÉPLICATEURS</color></size>"; // étape 85
@@ -319,6 +323,10 @@ namespace DoorToHeaven.UI
                 else if (CampaignShips.IsShip(state, chosen.Designation))
                 {
                     message = $"<color={HighlightColor}><b>HA'TAK À ABORDER</b> — il repart dans {CampaignShips.FormatTimeLeft(state)}</color>\n" + message;
+                }
+                else if (CampaignAirspace.IsWreck(state, chosen.Designation))
+                {
+                    message = $"<color={HighlightColor}><b>ÉPAVE À FOUILLER</b> — il n'en restera rien dans {CampaignAirspace.FormatTimeLeft(state)}</color>\n" + message;
                 }
                 else if (CampaignReplicators.IsTarget(state, chosen.Designation))
                 {

@@ -336,7 +336,7 @@ namespace DoorToHeaven.Tests
         {
             var settings = AssetDatabase.LoadAssetAtPath<CampaignSettings>("Assets/Data/Campaign/CampaignSettings.asset");
             TechnologyRules rules = settings.TechnologyRules;
-            Assert.AreEqual(14, new List<ResearchData>(rules.Projects).FindAll(project => project.Branch == ResearchBranch.Laboratory && !project.IsBreakthrough).Count);
+            Assert.AreEqual(15, new List<ResearchData>(rules.Projects).FindAll(project => project.Branch == ResearchBranch.Laboratory && !project.IsBreakthrough).Count);
             Assert.AreEqual(6, new List<ResearchData>(rules.Projects).FindAll(project => project.Branch == ResearchBranch.Training).Count);
             Assert.AreEqual("Class_Scientifique", rules.ResearcherClassId);
             Assert.AreEqual(6, rules.GetMaxSquadSize(settings.MissionSquadSize));

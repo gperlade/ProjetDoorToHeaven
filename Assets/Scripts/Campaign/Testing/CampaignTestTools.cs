@@ -68,7 +68,8 @@ namespace DoorToHeaven.Campaign.Testing
             new TestTool("Faire capturer un soldat", CaptureSoldier, 1),
             new TestTool("Un prisonnier à interroger", GivePrisoner, 1),
             new TestTool("Toutes les fiches d'ennemis", DefeatAll, 1),
-            new TestTool("Embuscade d'expédition", AmbushExpedition, 1)
+            new TestTool("Embuscade d'expédition", AmbushExpedition, 1),
+            new TestTool("Al'kesh, et deux F-302 prêts", SightScout)
         };
 
         public static readonly TestTool[] Events =
@@ -350,6 +351,26 @@ namespace DoorToHeaven.Campaign.Testing
             }
             CampaignShips.Sight(state, settings.StoryRules.Ships, settings.DiscoveryRules);
             return "Un ha'tak s'est arrêté.";
+        }
+
+        private static string SightScout(CampaignState state, CampaignSettings settings)
+        {
+            if (settings.StoryRules.Airspace == null)
+            {
+                return "Les éclaireurs sont désactivés (Campaign Settings : Enemy Scouts).";
+            }
+            AirspaceState airspace = CampaignAirspace.Ensure(state);
+            if (airspace.scoutPending)
+            {
+                return "Un al'kesh est déjà là.";
+            }
+            while (airspace.fighters.Count < 2)
+            {
+                CampaignAirspace.AddFighter(state);
+            }
+            airspace.fighters.ForEach(fighter => fighter.repairHours = 0);
+            CampaignAirspace.Sight(state, settings.StoryRules.Airspace);
+            return "Un al'kesh arrive, et les F-302 sont prêts.";
         }
 
         private static string InvadeWorld(CampaignState state, CampaignSettings settings)

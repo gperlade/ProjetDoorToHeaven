@@ -99,6 +99,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 568a8da78bb7f234c87e01d8b502e457, type: 2}
   - {fileID: 11400000, guid: e10e07ecf39108148a2375ce8c43f9c3, type: 2}
   - {fileID: 11400000, guid: 5bd394a9497533a4fb6ad5155526a9e3, type: 2}
+  - {fileID: 11400000, guid: 70cf45776e26b7be0170f4c902f2ab0c, type: 2}
   - {fileID: 11400000, guid: 94907b0910b706a47a7cf862142499eb, type: 2}
   - {fileID: 11400000, guid: 1d698a1eea83c0152bff3c3a6d383e44, type: 2}
   - {fileID: 11400000, guid: 23248a6c5c8950111f7b3dab618fb7b5, type: 2}
@@ -465,6 +466,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 91ac8128636d7d0e37fca6922c31e164, type: 2}
   - {fileID: 11400000, guid: a6c1798eacac9ef338238a4e7830d915, type: 2}
   - {fileID: 11400000, guid: 7e2b66084d5beae6c01aac68980d84eb, type: 2}
+  - {fileID: 11400000, guid: 82d1d35a6cfe7c7c1d3717b403eb2b84, type: 2}
   ancientPowers:
   - {fileID: 11400000, guid: 6e5ba7bd9a3c41ae0866770c9eed57e1, type: 2}
   - {fileID: 11400000, guid: d28175fde71ffb14344962e76c1ee2f0, type: 2}

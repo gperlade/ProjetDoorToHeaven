@@ -371,6 +371,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>M.A.L.P. armé (étape 106).</summary>
         public VehicleState vehicle = new VehicleState();
 
+        /// <summary>F-302, éclaireurs ennemis et épave à fouiller (étape 138).</summary>
+        public AirspaceState airspace = new AirspaceState();
+
         /// <summary>Points et paliers des alliances (étape 83).</summary>
         public AllianceState alliances = new AllianceState();
 
@@ -491,6 +494,8 @@ namespace DoorToHeaven.Campaign
         public string allianceNews = string.Empty;
         /// <summary>Un vaisseau goa'uld a été abordé avec succès (étape 84) ; ses matériaux sont dans giftNaquadah et giftTrinium.</summary>
         public bool shipTaken;
+        /// <summary>L'épave d'un al'kesh a été vidée (étape 138) ; ses matériaux sont dans giftNaquadah et giftTrinium.</summary>
+        public bool wreckSearched;
         /// <summary>Mission sur un monde envahi par les Réplicateurs (étape 85).</summary>
         public bool infested;
         /// <summary>Ce que l'Ashrak est devenu pendant cette mission (étape 89), et la confiance gagnée s'il est vaincu.</summary>

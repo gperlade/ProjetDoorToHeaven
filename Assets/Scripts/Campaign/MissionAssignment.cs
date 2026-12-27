@@ -64,6 +64,10 @@ namespace DoorToHeaven.Campaign
             {
                 return state.replicators.mission; // étape 85
             }
+            if (CampaignAirspace.IsWreck(state, destination.Designation))
+            {
+                return MissionType.Recovery; // étape 138 : l'ordinateur de vol de l'épave
+            }
             int visits = GetVisits(state, destination.Designation);
             if (destination is GateDestination fixedDestination && (visits == 0 || fixedDestination.IsStoryMission))
             {

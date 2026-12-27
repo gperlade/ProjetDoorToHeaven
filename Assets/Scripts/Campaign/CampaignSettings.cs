@@ -659,6 +659,50 @@ namespace DoorToHeaven.Campaign
             }
         }
 
+        [Header("Espace aérien (étape 138) : des al'kesh à intercepter avec des F-302")]
+        [Tooltip("De temps en temps, un al'kesh vient photographier nos défenses.")]
+        [SerializeField] private bool enemyScouts = true;
+        [Tooltip("Premier éclaireur : entre X et Y jours après le début de la campagne.")]
+        [SerializeField] private Vector2Int firstScoutDays = new Vector2Int(44, 54);
+        [Tooltip("Éclaireurs suivants : entre X et Y jours après le précédent.")]
+        [SerializeField] private Vector2Int scoutDays = new Vector2Int(26, 40);
+        [Tooltip("Confiance perdue quand il repart avec ses images (rien pour le tout premier, si la base n'a pas de F-302).")]
+        [SerializeField, Range(0, 30)] private int scoutPassedConfidence = 4;
+        [Tooltip("Confiance gagnée quand il est abattu.")]
+        [SerializeField, Range(0, 30)] private int scoutShotDownConfidence = 3;
+        [Tooltip("Places du hangar : F-302 au plus.")]
+        [SerializeField, Range(1, 3)] private int maxFighters = 3;
+        [Tooltip("Coque d'un F-302.")]
+        [SerializeField, Range(1, 20)] private int fighterHull = 6;
+        [Tooltip("Jours de réparation par point de coque perdu.")]
+        [SerializeField, Range(0, 10)] private int fighterRepairDays = 2;
+        [Tooltip("Coque de l'al'kesh : menace 1 à 3, 4 à 6, 7 et 8.")]
+        [SerializeField] private Vector3Int scoutHulls = new Vector3Int(10, 17, 23);
+        [Tooltip("Passes avant qu'il saute en hyperespace.")]
+        [SerializeField, Range(1, 10)] private int interceptionRounds = 5;
+        [Tooltip("Naquadah dépensé par un missile.")]
+        [SerializeField, Range(0, 20)] private int missileNaquadah = 2;
+        [Tooltip("Jours pour fouiller l'épave d'un al'kesh abattu.")]
+        [SerializeField, Range(1, 30)] private int wreckDays = 9;
+        [Tooltip("Épave fouillée : naquadah (X) et trinium (Y) récupérés, en plus du reste.")]
+        [SerializeField] private Vector2Int wreckMaterials = new Vector2Int(8, 14);
+        [Tooltip("Épave fouillée : jours de travail offerts au laboratoire.")]
+        [SerializeField, Range(0, 20)] private int wreckLabDays = 3;
+
+        /// <summary>Règles de l'espace aérien (null : aucun éclaireur).</summary>
+        private AirspaceRules CreateAirspaceRules()
+        {
+            return !enemyScouts ? null : new AirspaceRules
+            {
+                FirstMinDays = firstScoutDays.x, FirstMaxDays = firstScoutDays.y, MinDays = scoutDays.x, MaxDays = scoutDays.y,
+                PassedConfidence = scoutPassedConfidence, ShotDownConfidence = scoutShotDownConfidence, MaxFighters = maxFighters,
+                FighterHull = fighterHull, RepairDaysPerPoint = fighterRepairDays, Rounds = interceptionRounds, MissileNaquadah = missileNaquadah,
+                ScoutHulls = new[] { Mathf.Max(1, scoutHulls.x), Mathf.Max(1, scoutHulls.y), Mathf.Max(1, scoutHulls.z) },
+                WreckDays = wreckDays, WreckNaquadah = wreckMaterials.x, WreckTrinium = wreckMaterials.y, WreckLabDays = wreckLabDays,
+                ThreatLevel = state => CampaignThreat.GetLevel(state, this)
+            };
+        }
+
         [Header("Comptoir d'échange (étape 58) : vendre les surplus, acheter ce que la Terre ne vend pas")]
         [Tooltip("Le comptoir existe.")]
         [SerializeField] private bool tradePost = true;
@@ -944,7 +988,8 @@ namespace DoorToHeaven.Campaign
                     CreateExpeditionRules(), CreateCaptivityRules(), CreateBondRules(), CreateDecisionRules(),
                     CreateOperationRules(), CreateTrailRules(), CreateInterrogationRules(), GetAllianceRules(), CreateShipRules(), CreateReplicatorRules(),
                     new RespiteRules(respiteLossPercent, respiteLevelsPerDisaster, difficulty.respiteLevels, respiteDays), CreateAshrakRules(), CreateAncientRules(), directives)
-                    { Vehicle = CreateVehicleRules(), Staff = StaffRules, Sarcophagus = MedicalRules.Sarcophagus, AlphaSite = GetAlphaSiteRules() };
+                    { Vehicle = CreateVehicleRules(), Staff = StaffRules, Sarcophagus = MedicalRules.Sarcophagus, AlphaSite = GetAlphaSiteRules(),
+                        Airspace = CreateAirspaceRules() };
             }
         }
 
@@ -1007,6 +1052,7 @@ namespace DoorToHeaven.Campaign
         {
             Alliances = alliances, // étape 83 : leurs bonus permanents
             Staff = StaffRules, // étape 108
+            Airspace = CreateAirspaceRules(), // étape 138
             Insights = new InsightRules { BreakthroughChance = breakthroughChance, InspirationChance = inspirationChance, Days = insightDays } // étape 107
         };
 
@@ -1161,6 +1207,7 @@ namespace DoorToHeaven.Campaign
                 result.Insert(0, story);
             }
             CampaignShips.AddDestinations(state, result); // étape 84
+            CampaignAirspace.AddDestinations(state, result); // étape 138
             CampaignReplicators.AddDestinations(state, result); // étape 85
             CampaignOperations.AddDestinations(state, result); // étape 67
             CampaignCaptivity.AddDestinations(state, result); // étape 63

@@ -187,6 +187,7 @@ namespace DoorToHeaven.Maps
                 case SiteKind.Temple: BuildTemple(ruined: false); break;
                 case SiteKind.JaffaCamp: BuildJaffaCamp(); break;
                 case SiteKind.EarthOutpost: BuildEarthOutpost(); break;
+                case SiteKind.CrashedShip: BuildCrashedShip(); break;
             }
         }
 
@@ -581,6 +582,8 @@ namespace DoorToHeaven.Maps
                 case SiteKind.RuinedTemple:
                 case SiteKind.Temple:
                     return StructureStyle.Sandstone;
+                case SiteKind.CrashedShip:
+                    return StructureStyle.Metal; // des morceaux de coque
                 case SiteKind.EarthOutpost:
                     return StructureStyle.Sandbags;
                 default:
@@ -596,6 +599,7 @@ namespace DoorToHeaven.Maps
                 case SiteKind.Temple:
                     return MapLayout.ColumnSymbol;
                 case SiteKind.JaffaCamp:
+                case SiteKind.CrashedShip:
                     return MapLayout.CrateSymbol;
                 default:
                     return MapLayout.BarrelSymbol;

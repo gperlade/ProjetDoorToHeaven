@@ -183,6 +183,11 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append('\n').Append(ship);
             }
+            string wreck = CampaignAirspace.FormatReport(report); // étape 138
+            if (wreck.Length > 0)
+            {
+                builder.Append('\n').Append(wreck);
+            }
             string replicators = CampaignReplicators.FormatReport(report); // étape 85
             if (replicators.Length > 0)
             {

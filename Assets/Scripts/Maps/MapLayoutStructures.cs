@@ -21,7 +21,9 @@ namespace DoorToHeaven.Maps
         /// <summary>L'intérieur de la base, attaquée par la porte (étape 56) : voir BaseMapPlanner.</summary>
         StargateBase,
         /// <summary>L'intérieur d'un vaisseau goa'uld (étape 84) : voir ShipPlanner.</summary>
-        GoauldShip
+        GoauldShip,
+        /// <summary>L'épave d'un al'kesh abattu (étape 138) : coque brisée en deux, caisses éparpillées, feux.</summary>
+        CrashedShip
     }
 
     /// <summary>Noms des sites en français (message de la Console au lancement de la mission).</summary>
@@ -38,6 +40,7 @@ namespace DoorToHeaven.Maps
                 case SiteKind.EarthOutpost: return "avant-poste terrien";
                 case SiteKind.StargateBase: return "base";
                 case SiteKind.GoauldShip: return "vaisseau goa'uld";
+                case SiteKind.CrashedShip: return "épave d'al'kesh";
                 default: return "aucun";
             }
         }

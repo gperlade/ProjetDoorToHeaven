@@ -167,7 +167,7 @@ namespace DoorToHeaven.Maps
         /// <summary>Murs du temple en ruine : sans toit, ils sont restés debout à des hauteurs différentes.</summary>
         private static bool IsRuin(MapLayout layout, MapStructure structure)
         {
-            return layout.Site == SiteKind.RuinedTemple && structure.Roof == RoofKind.None && !structure.IsEnclosure;
+            return (layout.Site == SiteKind.RuinedTemple || layout.Site == SiteKind.CrashedShip) && structure.Roof == RoofKind.None && !structure.IsEnclosure;
         }
 
         // ------------------------------------------------------------------

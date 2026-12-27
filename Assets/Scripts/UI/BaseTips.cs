@@ -104,6 +104,7 @@ namespace DoorToHeaven.UI
             Watch("base.agenda", () => IsAtRest && State.missionsWon + State.missionsLost > 0 && (agenda != null || TryGetComponent(out agenda)) && agenda.IsShown
                 && agenda.Items.Count > 0);
             Watch("base.staff", () => IsAtRest && State.missionsWon + State.missionsLost > 0 && CampaignStaff.CountFree(State) > 0);
+            Watch("base.hangar", () => IsAtRest && CampaignAirspace.CountFighters(State) > 0); // étape 138
             Watch("base.weapons", () => IsAtRest && State.missionsWon + State.missionsLost > 1);
             Watch("base.save", () => IsAtRest && !State.ironman && State.missionsWon + State.missionsLost > 0);
         }

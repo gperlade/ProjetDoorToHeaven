@@ -1700,6 +1700,15 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Sauvegarde : `UnitSnapshot.aimsAt`. Tests : `SniperTests`, `SniperPlayModeTests`, `CombatSavePlayModeTests`.
 
 
+### Étape 138 : interception d'un al'kesh
+
+- `Campaign/AirFight.cs` : le combat seul, logique pure (manœuvres, tirs, résultat). Il ne touche pas à la campagne et reçoit son hasard de l'extérieur : les tests le jouent des milliers de fois.
+- `Campaign/CampaignAirspace.cs` : `AirspaceState` (sauvegardé : F-302, prochain éclaireur, graine du combat, épave), `AirspaceRules` (réglages), et les règles : `Progress`, `Sight`, `LetPass`, `CreateFight`, `ApplyFight` (tout ce que le combat change, d'un seul coup), `ApplyMission` (épave), textes.
+- `UI/InterceptionHud.cs` : la fenêtre du combat, créée au lancement par `FundingReportHud`, qui montre d'abord la nouvelle et ses deux boutons. Si la nouvelle est retirée sans décision, `Progress` considère que l'al'kesh est passé.
+- `WorkshopRecipe.fighter` : troisième sorte de produit, après l'équipement et le véhicule ; il va au hangar (`CampaignAirspace.AddFighter`). `ProductionCheck.HangarFull`.
+- `SiteKind.CrashedShip` : la carte de l'épave, dessinée par `SitePlanner.BuildCrashedShip` avec les outils des autres sites (`RuinWalls`, `CarveAvenue`, `ScatterInSite`). Le décor (forêt, désert, neige) reste celui de l'adresse tirée.
+- Tests : `EditMode/AirspaceTests`, `PlayMode/InterceptionPlayModeTests`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

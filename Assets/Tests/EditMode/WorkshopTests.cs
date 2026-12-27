@@ -244,10 +244,10 @@ namespace DoorToHeaven.Tests
         {
             var settings = AssetDatabase.LoadAssetAtPath<CampaignSettings>("Assets/Data/Campaign/CampaignSettings.asset");
             TechnologyRules rules = settings.TechnologyRules;
-            Assert.AreEqual(21, rules.Recipes.Count);
+            Assert.AreEqual(22, rules.Recipes.Count);
             foreach (WorkshopRecipe recipe in rules.Recipes)
             {
-                if (!recipe.IsVehicle) // étape 106 : le M.A.L.P. va au garage, pas à l'armurerie
+                if (!recipe.IsVehicle && !recipe.IsFighter) // étapes 106 et 138 : au garage ou au hangar, pas à l'armurerie
                 {
                     ArmoryOffer offer = settings.ArmoryRules.Find(recipe.ProductId);
                     Assert.IsNotNull(offer, recipe.Id);

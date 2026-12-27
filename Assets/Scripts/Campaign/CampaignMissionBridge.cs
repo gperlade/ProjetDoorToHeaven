@@ -479,6 +479,12 @@ namespace DoorToHeaven.Campaign
             {
                 return;
             }
+            if (CampaignSession.IsSimulation)
+            {
+                CampaignSession.End(); // étape 155 : pas de base, le menu principal montre le résultat
+                SceneManager.LoadScene(settings.MainMenuScene);
+                return;
+            }
             SceneManager.LoadScene(settings.BaseScene);
         }
 
@@ -525,10 +531,34 @@ namespace DoorToHeaven.Campaign
             }
         }
 
+        /// <summary>Étape 155 : aucune campagne ne reçoit de bilan ; le résultat tient en une phrase, lue au menu principal.</summary>
+        private void FinishSimulation(bool victory)
+        {
+            int enemies = 0, beaten = 0, lost = 0;
+            foreach (Unit unit in FindObjectsByType<Unit>(FindObjectsInactive.Include))
+            {
+                if (unit.Team == UnitTeam.Enemy && !excludedUnits.Contains(unit))
+                {
+                    enemies++;
+                    beaten += IsDefeated(unit, out _) || unit.IsDetained ? 1 : 0;
+                }
+            }
+            foreach (Unit soldier in soldierIds.Keys)
+            {
+                lost += soldier == null || soldier.IsEliminated ? 1 : 0;
+            }
+            TrainingSimulation.Finish(victory, turnManager != null ? turnManager.TurnNumber : 0, beaten, enemies, lost);
+        }
+
         private void OnMissionEnded(MissionOutcome outcome)
         {
             if (!IsCampaignMission)
             {
+                return;
+            }
+            if (CampaignSession.IsSimulation)
+            {
+                FinishSimulation(outcome == MissionOutcome.Victory);
                 return;
             }
 

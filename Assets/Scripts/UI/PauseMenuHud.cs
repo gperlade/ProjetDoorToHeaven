@@ -239,7 +239,7 @@ namespace DoorToHeaven.UI
             CampaignState state = CampaignSession.Current;
             bool ironman = state != null && state.ironman;
 
-            SetActive(saveButton, !ironman);
+            SetActive(saveButton, !ironman && !CampaignSession.IsSimulation);
             SetActive(loadButton, !ironman);
             SetActive(restartButton, missionContext);
             SetInteractable(saveButton, CampaignSession.CanSaveNow);
@@ -258,6 +258,10 @@ namespace DoorToHeaven.UI
             if (state == null)
             {
                 return inMission ? "Mission d'essai, hors campagne : rien n'est sauvegardé." : "Aucune partie en cours.";
+            }
+            if (state.simulation)
+            {
+                return "Simulation d'entraînement : rien n'est sauvegardé."; // étape 155
             }
             string campaign = state.campaignId > 0 ? $"Campagne {state.campaignId}" : "Partie d'essai";
             if (state.options != CampaignOption.None)
@@ -365,6 +369,11 @@ namespace DoorToHeaven.UI
                 leave();
                 return;
             }
+            if (state != null && state.simulation)
+            {
+                Ask(question + "\nLa simulation sera abandonnée.", leave); // étape 155
+                return;
+            }
             if (state != null && (CampaignSession.HasUnsavedChanges || state.missionInProgress))
             {
                 Ask(question + (state.missionInProgress
@@ -388,7 +397,7 @@ namespace DoorToHeaven.UI
             }
             if (!CampaignSession.CanSaveNow)
             {
-                ShowToast(state.ironman ? "Ironman : la partie se sauvegarde toute seule."
+                ShowToast(state.simulation ? "Simulation : rien n'est sauvegardé." : state.ironman ? "Ironman : la partie se sauvegarde toute seule."
                     : state.missionInProgress ? "Sauvegarde rapide : attendre son tour et la fin de l'action en cours." : "Sauvegarde rapide impossible maintenant.");
                 return;
             }
@@ -401,6 +410,11 @@ namespace DoorToHeaven.UI
             CampaignState state = CampaignSession.Current;
             if (state == null || settings == null)
             {
+                return;
+            }
+            if (state.simulation)
+            {
+                ShowToast("Simulation : rien n'est sauvegardé.");
                 return;
             }
             if (!SavePolicy.CanLoadInGame(state))

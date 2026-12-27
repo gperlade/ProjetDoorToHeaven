@@ -50,6 +50,8 @@ namespace DoorToHeaven.UI
         // Étape 113 : options avancées, créées au démarrage.
         private CampaignOptionsWindow advanced;
         private Text advancedLabel;
+        // Étape 155 : mission libre, créée au démarrage.
+        private SimulationWindow simulation;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(CampaignSettings campaignSettings, Button continueGame, Text continueText, Button newGame, Button load,
@@ -140,6 +142,7 @@ namespace DoorToHeaven.UI
                 difficultyButtons[i]?.onClick.AddListener(() => ChooseDifficulty(choice)); // le bouton disparaît avec la scène
             }
             CreateAdvancedOptions();
+            CreateSimulation();
             SetText(messageLabel, string.Empty);
             RefreshContinue();
         }
@@ -169,6 +172,47 @@ namespace DoorToHeaven.UI
             button.onClick.AddListener(advanced.Open);
             advancedLabel.transform.parent.GetComponent<Button>().interactable = true;
             RefreshAdvanced();
+        }
+
+        /// <summary>Bouton SIMULATION sous CHARGER, et sa fenêtre (étape 155). Au retour d'une simulation, elle s'ouvre sur son résultat.</summary>
+        private void CreateSimulation()
+        {
+            if (loadButton == null || optionsButton == null || quitButton == null)
+            {
+                return;
+            }
+            var load = (RectTransform)loadButton.transform;
+            var optionsRect = (RectTransform)optionsButton.transform;
+            Vector2 step = optionsRect.anchoredPosition - load.anchoredPosition;
+            Button button = RuntimeUi.CloneButton(loadButton, load.parent, "SimulationButton", "SIMULATION");
+            button.transform.SetSiblingIndex(load.GetSiblingIndex() + 1);
+            ((RectTransform)button.transform).anchoredPosition = optionsRect.anchoredPosition;
+            optionsRect.anchoredPosition += step;
+            ((RectTransform)quitButton.transform).anchoredPosition += step;
+            if (messageLabel != null)
+            {
+                messageLabel.rectTransform.anchoredPosition += step;
+            }
+            simulation = SimulationWindow.Create(load.parent, loadButton);
+            simulation.Launched += StartSimulation;
+            button.interactable = true;
+            button.onClick.AddListener(() =>
+            {
+                SetText(messageLabel, string.Empty);
+                simulation.Open();
+            });
+            if (TrainingSimulation.LastResult.Length > 0)
+            {
+                simulation.Open();
+            }
+        }
+
+        private void StartSimulation()
+        {
+            TrainingSimulation.Last = simulation.Setup.Clone();
+            TrainingSimulation.Begin(simulation.Setup, settings, simulation.Seed);
+            Debug.Log(LogPrefix + $"Simulation : {CampaignSession.PendingMissionPlan.type}, carte {simulation.Seed}.", this);
+            SceneManager.LoadScene(settings.MissionScene);
         }
 
         private void RefreshAdvanced()

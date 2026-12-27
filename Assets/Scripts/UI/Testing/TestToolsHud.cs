@@ -165,8 +165,8 @@ namespace DoorToHeaven.UI.Testing
             AddCycle(window, model, "Threat", () => "Menace : " + (Current.Threat > 0 ? Current.Threat.ToString() : "celle de la campagne"),
                 () => Current.Threat > 0, () => Mission.Threat = (Mission.Threat + 1) % (EnemyForceRules.MaxLevel + 1));
             AddCycle(window, model, "Setting", () => "Décor : " + TestMission.GetSettingName(Current.Setting),
-                () => Current.Setting != TestSetting.Address,
-                () => Mission.Setting = (TestSetting)(((int)Mission.Setting + 1) % Enum.GetValues(typeof(TestSetting)).Length));
+                () => Current.Setting != MissionSetting.Address,
+                () => Mission.Setting = (MissionSetting)(((int)Mission.Setting + 1) % Enum.GetValues(typeof(MissionSetting)).Length));
             AddCycle(window, model, "Time", () => "Moment : " + TestMission.GetTimeName(Current.Time),
                 () => Current.Time.HasValue, () => Mission.Time = Next(Mission.Time, (TimeOfDay[])Enum.GetValues(typeof(TimeOfDay))));
             AddCycle(window, model, "Condition", () => "Condition : " + (!Current.Condition.HasValue ? "au hasard"

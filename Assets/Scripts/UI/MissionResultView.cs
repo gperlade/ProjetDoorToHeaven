@@ -16,6 +16,7 @@ namespace DoorToHeaven.UI
     public sealed class MissionResultView : MonoBehaviour
     {
         private const string LogPrefix = "[MissionResultView] ";
+        private const float ButtonGap = 30f;
 
         [Tooltip("Gestion de la mission. Si vide, elle est recherchée.")]
         [SerializeField] private MissionController mission;
@@ -116,15 +117,41 @@ namespace DoorToHeaven.UI
             bool campaign = campaignBridge != null && campaignBridge.IsCampaignMission;
             if (restartButton != null)
             {
-                restartButton.gameObject.SetActive(!campaign);
+                restartButton.gameObject.SetActive(!campaign || CampaignSession.IsSimulation);
             }
             if (returnToBaseButton != null)
             {
                 returnToBaseButton.gameObject.SetActive(campaign);
             }
+            if (CampaignSession.IsSimulation)
+            {
+                ShowSimulation();
+            }
             if (panel != null)
             {
                 panel.SetActive(true);
+            }
+        }
+
+        /// <summary>Simulation (étape 155) : recommencer la même mission, ou revenir au menu principal.</summary>
+        private void ShowSimulation()
+        {
+            if (subtitleLabel != null)
+            {
+                subtitleLabel.text += "\n" + TrainingSimulation.LastToll;
+            }
+            if (restartButton == null || returnToBaseButton == null)
+            {
+                return;
+            }
+            var restart = (RectTransform)restartButton.transform;
+            var back = (RectTransform)returnToBaseButton.transform;
+            restart.anchoredPosition = new Vector2(-(back.sizeDelta.x + ButtonGap) / 2f, restart.anchoredPosition.y);
+            back.anchoredPosition = new Vector2((restart.sizeDelta.x + ButtonGap) / 2f, back.anchoredPosition.y);
+            Text label = returnToBaseButton.GetComponentInChildren<Text>(true);
+            if (label != null)
+            {
+                label.text = "MENU PRINCIPAL";
             }
         }
 
@@ -139,6 +166,11 @@ namespace DoorToHeaven.UI
         /// <summary>Recharge la scène en cours : la mission recommence depuis le début.</summary>
         private void Restart()
         {
+            if (CampaignSession.IsSimulation && CampaignSession.TryRestartMission(out string mission))
+            {
+                SceneManager.LoadScene(mission);
+                return;
+            }
             Scene scene = SceneManager.GetActiveScene();
             if (scene.buildIndex < 0)
             {

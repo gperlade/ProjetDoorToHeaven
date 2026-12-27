@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using DoorToHeaven.Campaign;
+using DoorToHeaven.Campaign;
 using DoorToHeaven.Campaign.Testing;
 using DoorToHeaven.Maps;
 using NUnit.Framework;
@@ -74,7 +75,7 @@ namespace DoorToHeaven.Tests
             var squad = new List<int> { state.soldiers[1].id };
             TestMission.Next = new TestMission
             {
-                Type = MissionType.Recovery, Threat = 5, Setting = TestSetting.Desert, Time = TimeOfDay.Night, Condition = MissionCondition.Sandstorm,
+                Type = MissionType.Recovery, Threat = 5, Setting = MissionSetting.Desert, Time = TimeOfDay.Night, Condition = MissionCondition.Sandstorm,
                 Cannon = true, Rings = true, Lookout = true, Glider = true, Ashrak = true
             };
             StringAssert.Contains("désert", TestMission.Next.Format());
@@ -98,7 +99,7 @@ namespace DoorToHeaven.Tests
         public void ImpossibleOptions_AreLeftOut()
         {
             MissionPlan plan = MissionPlanner.CreateCampaignPlan(state, settings, ordinary);
-            TestMission.Next = new TestMission { Setting = TestSetting.Ship, Cannon = true, Ashrak = true, Time = TimeOfDay.Night, Condition = MissionCondition.Blizzard };
+            TestMission.Next = new TestMission { Setting = MissionSetting.Ship, Cannon = true, Ashrak = true, Time = TimeOfDay.Night, Condition = MissionCondition.Blizzard };
             MissionPlan ship = TestMission.Apply(state, settings, ordinary, null, plan);
             Assert.IsTrue(ship.IsInsideShip);
             Assert.AreEqual(0, ship.cannons);
@@ -106,7 +107,7 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual(TimeOfDay.Day, ship.timeOfDay);
             Assert.AreNotEqual(MissionCondition.Blizzard, ship.condition);
 
-            TestMission.Next = new TestMission { Setting = TestSetting.Replicators, Type = MissionType.Rescue };
+            TestMission.Next = new TestMission { Setting = MissionSetting.Replicators, Type = MissionType.Rescue };
             MissionPlan swarm = TestMission.Apply(state, settings, ordinary, null, plan);
             Assert.IsTrue(swarm.infested);
             Assert.AreNotEqual(MissionType.Rescue, swarm.type, "pas de prisonnier chez les Réplicateurs");

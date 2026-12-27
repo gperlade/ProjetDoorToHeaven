@@ -189,6 +189,10 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **154** Départ d'une escorte | Fenêtre ESSAIS, colonne mission : « Type : Escorte », puis partir en mission | Un cinquième personnage, l'émissaire, a sa vignette ; l'objectif annonce les tours restants ; une plateforme bleue attend au loin |
 | **154** Prendre les anneaux | Mener l'émissaire sur la plateforme, puis touche 0 | Il disparaît dans les anneaux ; l'objectif devient « Rentrer par les anneaux, ou par la porte » |
 | **154** Porter l'émissaire | S'il est à terre, le porter jusqu'à la plateforme, puis touche 0 | Le porteur et lui partent ensemble, l'objectif est réussi |
+| **155** Simulation | Menu principal > SIMULATION, changer quelques lignes avec les flèches, puis LANCER | La mission demandée se charge avec une équipe toute prête |
+| **155** Recommencer | Finir la mission (victoire ou défaite), puis RECOMMENCER | La même carte et la même équipe |
+| **155** Retour au menu | À la fin de la mission, MENU PRINCIPAL | La fenêtre SIMULATION s'ouvre avec le résultat en jaune ; aucune sauvegarde n'a été ajoutée dans CHARGER |
+| **155** Exercice du jour | Cliquer deux fois sur EXERCICE DU JOUR | Les mêmes choix à chaque fois, et la date à droite |
 
 ## 3. Événements à faire venir plus vite
 

@@ -351,6 +351,29 @@ namespace DoorToHeaven.Campaign
             CampaignInsights.OnCompleted(state, project, rules); // étape 107
         }
 
+        /// <summary>Termine toutes les recherches et tous les entraînements, sauf les percées (simulation et fenêtre d'essais).</summary>
+        public static void CompleteAll(CampaignState state, IReadOnlyList<ResearchData> projects, TechnologyRules rules)
+        {
+            state.research ??= new List<ResearchProgress>();
+            foreach (ResearchData project in projects)
+            {
+                if (project != null && !project.IsBreakthrough && !IsCompleted(state, project))
+                {
+                    ResearchProgress progress = FindProgress(state, project.Id);
+                    if (progress == null)
+                    {
+                        progress = new ResearchProgress { id = project.Id };
+                        state.research.Add(progress);
+                    }
+                    progress.points = GetRequiredPoints(project);
+                    progress.completed = true;
+                    progress.completedDay = state.day;
+                }
+            }
+            state.activeResearch = state.activeTraining = string.Empty;
+            RefreshBonuses(state, rules);
+        }
+
         // ------------------------------------------------------------------
         // Effets
         // ------------------------------------------------------------------

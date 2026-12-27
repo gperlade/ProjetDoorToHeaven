@@ -1844,6 +1844,14 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `ExtractionController.LeaveByRings` : départ par les anneaux ; suit les mêmes règles que le départ par la porte.
 - `MissionPlan.envoy`, `MissionReport.envoy` et `envoyName` : qui était escorté. `CampaignTreaties` signe le traité, `CampaignAlliances` donne les points.
 
+### Étape 155 : simulation d'entraînement
+
+- `Campaign/TrainingSimulation.cs` : règles. Crée une partie temporaire (`CampaignState.simulation`, numéro de campagne 0), son équipe et le plan de mission, puis la confie à `CampaignSession` comme un départ ordinaire.
+- `Campaign/CustomMission.cs` : mission sur mesure (type, décor, moment, ennemis rares) et plan qui en découle. Partagée avec la fenêtre ESSAIS, dont `TestMission` hérite.
+- `UI/SimulationWindow.cs` : fenêtre du menu principal, créée par `MainMenuView`.
+- `SavePolicy.CanSaveManually` refuse une simulation ; `CampaignMissionBridge.FinishSimulation` remplace le bilan de campagne par une phrase.
+- `CampaignResearch.CompleteAll` : termine toutes les recherches (élite, fenêtre ESSAIS).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

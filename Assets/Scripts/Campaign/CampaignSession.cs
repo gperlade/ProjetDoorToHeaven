@@ -27,6 +27,9 @@ namespace DoorToHeaven.Campaign
 
         public static bool IsIronman => Current != null && Current.ironman;
 
+        /// <summary>Vrai pendant une simulation d'entraînement (étape 155) : ni sauvegarde, ni retour à la base.</summary>
+        public static bool IsSimulation => Current != null && Current.simulation;
+
         /// <summary>Vrai entre le départ en mission et le bilan.</summary>
         public static bool IsMissionInProgress => Current != null && Current.missionInProgress;
 

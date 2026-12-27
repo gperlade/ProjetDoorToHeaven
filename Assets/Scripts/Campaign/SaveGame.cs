@@ -116,7 +116,7 @@ namespace DoorToHeaven.Campaign
         /// </summary>
         public static bool CanSaveManually(CampaignState state, bool canRecordCombat = false)
         {
-            return state != null && !state.ironman && (!state.missionInProgress || canRecordCombat) && !state.IsCampaignOver;
+            return state != null && !state.simulation && !state.ironman && (!state.missionInProgress || canRecordCombat) && !state.IsCampaignOver;
         }
 
         /// <summary>Chargement depuis une partie en cours : pas en Ironman.</summary>

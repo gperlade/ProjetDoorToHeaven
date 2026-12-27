@@ -229,6 +229,8 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Mode Ironman : une seule sauvegarde, écrite automatiquement à chaque action ; pas de chargement en cours de partie.</summary>
         public bool ironman;
+        /// <summary>Simulation d'entraînement (étape 155) : partie temporaire, jamais sauvegardée.</summary>
+        public bool simulation;
 
         /// <summary>Vrai entre le départ en mission et le bilan : une sauvegarde faite à ce moment recharge directement la mission.</summary>
         public bool missionInProgress;

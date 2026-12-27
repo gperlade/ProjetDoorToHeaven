@@ -151,24 +151,7 @@ namespace DoorToHeaven.Campaign.Testing
 
         private static string FinishResearch(CampaignState state, CampaignSettings settings)
         {
-            state.research ??= new List<ResearchProgress>();
-            foreach (ResearchData project in settings.ResearchProjects)
-            {
-                if (project != null && !project.IsBreakthrough && !CampaignResearch.IsCompleted(state, project))
-                {
-                    ResearchProgress progress = CampaignResearch.FindProgress(state, project.Id);
-                    if (progress == null)
-                    {
-                        progress = new ResearchProgress { id = project.Id };
-                        state.research.Add(progress);
-                    }
-                    progress.points = CampaignResearch.GetRequiredPoints(project);
-                    progress.completed = true;
-                    progress.completedDay = state.day;
-                }
-            }
-            state.activeResearch = state.activeTraining = string.Empty;
-            CampaignResearch.RefreshBonuses(state, settings.TechnologyRules);
+            CampaignResearch.CompleteAll(state, settings.ResearchProjects, settings.TechnologyRules);
             return "Toutes les recherches et tous les entraînements sont faits.";
         }
 

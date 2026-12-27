@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using DoorToHeaven.Campaign;
+using DoorToHeaven.Campaign;
 using DoorToHeaven.Campaign.Testing;
 using DoorToHeaven.Maps;
 using DoorToHeaven.Objectives;
@@ -145,8 +146,8 @@ namespace DoorToHeaven.Tests
         {
             var settings = AssetDatabase.LoadAssetAtPath<CampaignSettings>("Assets/Data/Campaign/CampaignSettings.asset");
             Assert.AreEqual(InhabitantRules.DefaultCount, settings.Inhabitants);
-            Assert.AreEqual("village", TestMission.GetSettingName(TestSetting.Village));
-            Assert.AreEqual("village", new TestMission { Setting = TestSetting.Village }.Format());
+            Assert.AreEqual("village", TestMission.GetSettingName(MissionSetting.Village));
+            Assert.AreEqual("village", new TestMission { Setting = MissionSetting.Village }.Format());
         }
     }
 }

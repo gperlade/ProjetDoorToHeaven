@@ -361,7 +361,7 @@ namespace DoorToHeaven.Maps
         {
             CacheSettings settings = enemyForces != null ? enemyForces.Caches : new CacheSettings();
             GameObject chest = structureKit != null ? structureKit.CacheChest : null;
-            if (UsesTestMap || Plan.infested || interactions == null || chest == null || Layout.CacheSpots.Count == 0 || !CacheRules.HasCaches(settings, Plan.type))
+            if (UsesTestMap || Plan.infested || CampaignSession.IsSimulation || interactions == null || chest == null || Layout.CacheSpots.Count == 0 || !CacheRules.HasCaches(settings, Plan.type))
             {
                 return;
             }

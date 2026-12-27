@@ -3097,3 +3097,16 @@ L'équivalent des missions d'escorte de XCOM, avec les anneaux de transport de S
 - **Fréquence** : environ une mission ordinaire sur dix, prise sur les éliminations, récupérations, sauvetages et sabotages. Jamais à bord d'un vaisseau, ni sur un monde infesté par les Réplicateurs.
 - L'émissaire ne compte ni parmi nos soldats, ni parmi nos pertes.
 - **Réglage** : `Escort Reward` dans CampaignSettings.
+
+## Simulation d'entraînement (étape 155, mis en place le 2026-12-27 ; à valider)
+
+L'équivalent du mode Escarmouche de XCOM 2 : une mission libre, lancée du menu principal, sans campagne à gérer.
+
+- **Bouton SIMULATION** au menu principal, sous CHARGER. Neuf choix : mission, décor, moment, conditions, niveau de l'ennemi (1 à 8), ennemis rares, places dans l'équipe (2 à 6), expérience et appui.
+- **Missions** : toutes les missions ordinaires, plus la défense d'un village, son évacuation et la défense de la base. Le décor limite le choix : pas d'escorte à bord d'un vaisseau, par exemple.
+- **Équipe** créée pour l'occasion : Soldat, Scientifique, Archéologue, Jaffa, puis un second Soldat (tireur de précision dès le niveau « aguerris ») et un second Jaffa.
+- **Expérience** : recrues (équipement de départ), aguerris (deux promotions, gilets en trinium), vétérans (quatre promotions, armes au naquadah), élite (dernier grade, toutes les recherches). Les compétences sont tirées au sort.
+- **Appui** : le M.A.L.P. armé prend une place ; le F-302 vient une fois.
+- **EXERCICE DU JOUR** : une mission choisie d'après la date, la même toute la journée. **TOUT AU HASARD** en propose une autre à chaque clic.
+- **Fin** : RECOMMENCER relance exactement la même mission ; MENU PRINCIPAL rouvre la fenêtre avec le résultat.
+- **Rien n'est sauvegardé**, ni la mission, ni les soldats, et aucune campagne n'est touchée. Pas de caches ennemies : elles ne rapporteraient rien.

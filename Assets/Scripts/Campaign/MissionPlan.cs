@@ -53,6 +53,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>À bord d'un vaisseau ennemi, le Prométhée armé l'occupe : aucun renfort (étape 164, CampaignPrometheus.PreparePlan).</summary>
         public bool shipCover;
 
+        /// <summary>Aides de nos alliés dans la mission finale (étape 165, CampaignFinale.PreparePlan).</summary>
+        public FinaleHelp finaleHelp;
+
         /// <summary>Le M.A.L.P. armé accompagne l'équipe (étape 106, CampaignVehicles.PreparePlan).</summary>
         public bool vehicle;
 
@@ -174,6 +177,7 @@ namespace DoorToHeaven.Campaign
             CampaignAlliances.PreparePlan(state, settings != null ? settings.StoryRules : null, plan); // étape 83
             CampaignVehicles.PreparePlan(state, plan); // étape 106
             CampaignPrometheus.PreparePlan(state, plan); // étape 164
+            CampaignFinale.PreparePlan(state, settings != null ? settings.StoryRules : null, destination, plan); // étape 165
             CampaignAlphaSite.PreparePlan(plan, settings != null ? settings.StoryRules : null); // étape 123
             if (settings != null && state != null && state.missionsWon + state.missionsLost > 0)
             {

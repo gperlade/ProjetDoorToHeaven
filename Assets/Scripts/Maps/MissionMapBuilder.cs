@@ -596,6 +596,7 @@ namespace DoorToHeaven.Maps
                         }
                         MissionMapRules.ApplyVariant(settings, Plan.terrain, Plan.liquid);
                         MissionMapRules.ApplyStory(settings, Plan.ImposedSite, Plan.siteGuards);
+                        CampaignFinale.Apply(settings, Plan); // étape 165
                         MissionConditionRules.Apply(settings, Plan, CreateForceTable()); // étape 93
                         CannonRules.Apply(settings, Plan); // étape 94
                         PriestRules.Apply(settings, Plan); // étape 119
@@ -1389,6 +1390,7 @@ namespace DoorToHeaven.Maps
             enemy.GetComponent<Unit>().Configure(entry.type.IsUnique ? entry.type.DisplayName : entry.type.DisplayName + " " + letter, enemyColor, gridManager, UnitTeam.Enemy);
             enemy.GetComponent<UnitEnemyType>().Configure(entry.type, Plan.enemyAimBonus,
                 Plan.enemyHealthBonus + (entry.type.IsCloaked ? AshrakSpawn.GetHealthBonus(Plan.threatLevel) : 0));
+            CampaignFinale.WeakenShield(enemy, entry.type.IsUnique, Plan); // étape 165
             GetOrAdd<EnemyGroupMember>(enemy).Configure(group, behavior, new GridPosition(start.X, start.Z, start.Level));
             return enemy;
         }

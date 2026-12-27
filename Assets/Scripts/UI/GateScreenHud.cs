@@ -318,7 +318,11 @@ namespace DoorToHeaven.UI
             if (chosen != null)
             {
                 message = MissionAssignment.FormatBriefing(state, chosen) + "\n\n" + message; // étape 40d : type de mission et environnement
-                if (CampaignStory.IsStoryDestination(state, settings.StoryRules, chosen.Designation))
+                if (CampaignFinale.IsFinale(state, settings.StoryRules, chosen.Designation))
+                {
+                    message = $"<color={HighlightColor}>{CampaignFinale.FormatDestination(state, settings.StoryRules)}</color>\n" + message; // étape 165
+                }
+                else if (CampaignStory.IsStoryDestination(state, settings.StoryRules, chosen.Designation))
                 {
                     message = $"<color={HighlightColor}><b>MISSION DE L'HISTOIRE</b></color>\n" + message; // étape 48
                 }

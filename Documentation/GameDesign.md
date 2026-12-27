@@ -3209,9 +3209,9 @@ Le grand projet de la fin de campagne : le premier vaisseau terrien. Il se const
 
 | Étape | Prix | Durée (un atelier) | Il faut | Ce qu'elle change |
 |---|---|---|---|---|
-| La coque | 120 000 $, 20 trinium | 10 j | recherches F-302 et alliages de trinium | confiance +5 |
-| Les moteurs | 100 000 $, 20 naquadah, 8 trinium | 8 j | réacteur au naquadah, et **l'hyperpropulsion d'un ha'tak abordé** | confiance +5 ; expéditions 25 % plus courtes ; 4 jours de plus pour aborder un ha'tak |
-| L'armement | 140 000 $, 14 naquadah, 14 trinium | 10 j | explosifs au naquadah | confiance +5 ; aucun renfort à bord des vaisseaux que nous abordons, celui du dernier chapitre compris ; **il peut repousser la flotte d'invasion** |
+| La coque | 80 000 $, 24 trinium | 8 j | recherches F-302 et alliages de trinium | confiance +5 |
+| Les moteurs | 70 000 $, 24 naquadah, 8 trinium | 7 j | réacteur au naquadah, et **l'hyperpropulsion d'un ha'tak abordé** | confiance +5 ; expéditions 25 % plus courtes ; 4 jours de plus pour aborder un ha'tak |
+| L'armement | 90 000 $, 18 naquadah, 16 trinium | 8 j | explosifs au naquadah | confiance +5 ; aucun renfort à bord des vaisseaux que nous abordons, celui du dernier chapitre compris ; **il peut repousser la flotte d'invasion** |
 
 - L'atelier ne montre que l'étape à faire. Une seule est commandée à la fois.
 - L'hyperpropulsion est récupérée au premier abordage réussi d'un ha'tak (étape 84), même si la coque n'est pas commencée.
@@ -3220,3 +3220,21 @@ Le grand projet de la fin de campagne : le premier vaisseau terrien. Il se const
   recommencer.
 - La porte annonce « Le Prométhée tient ce vaisseau sous son feu : aucun renfort n'arrivera » avant un abordage. Le bilan complet de la campagne en parle.
 - Les prix sont faits pour deux à trois mois de campagne : c'est un choix face aux armes et aux armures, pas un passage obligé.
+
+## Le dernier assaut (étape 165, mis en place le 2026-12-27 ; à valider)
+
+La mission finale ne dépendait que de l'escouade. Elle dépend maintenant aussi de tout ce que le commandant a construit pendant la campagne, comme la dernière bataille des grands récits de Stargate où tous les alliés répondent à l'appel.
+
+| Allié | Condition | Aide pendant la mission finale |
+|---|---|---|
+| Tok'ra | alliance au palier 2 | le bouclier personnel de Montu commence à moitié vide |
+| Jaffas libres | alliance au palier 2 | un groupe d'ennemis en moins |
+| Asgard | alliance au palier 2 | +1 point d'armure pour chaque soldat |
+| Mondes alliés | 3 traités signés | +1 grenade pour chaque soldat |
+| Prométhée | armement terminé | aucun renfort à bord (étape 164) |
+
+- **Prix du Prométhée revus (étape 165)** : 240 000 $ au total au lieu de 360 000 $, mais plus de naquadah et de trinium (42 et 48). Pendant six campagnes automatiques, aucun robot n'a eu le temps ni l'argent de le commencer, alors que les minerais s'entassaient sans servir.
+- Aucune aide n'est obligatoire : la mission reste possible sans allié, elle est seulement plus dure.
+- Quand l'avant-dernier chapitre est accompli, la nouvelle **LE DERNIER ASSAUT** montre la liste : en vert ce qui est acquis, en gris ce qui manque et combien il en faut. La liste reste visible dans le JOURNAL et dans la préparation de l'équipe.
+- La porte prévient : « DERNIÈRE MISSION — réussie, elle termine la campagne ». Le joueur ne finit plus sa campagne par surprise.
+- Les aides sont comptées au départ de la mission : une alliance qui progresse la veille compte.

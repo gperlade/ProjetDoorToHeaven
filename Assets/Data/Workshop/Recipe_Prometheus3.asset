@@ -20,10 +20,10 @@ MonoBehaviour:
   shipStage: 3
   quantity: 1
   description: "Canons \xE9lectromagn\xE9tiques, missiles au naquadah et boucliers. \xC0 refaire apr\xE8s chaque bataille."
-  cost: 140000
-  naquadah: 14
-  trinium: 14
+  cost: 90000
+  naquadah: 18
+  trinium: 16
   usedWeapon: {fileID: 0}
-  days: 10
+  days: 8
   requiredResearch:
   - {fileID: 11400000, guid: 568a8da78bb7f234c87e01d8b502e457, type: 2}

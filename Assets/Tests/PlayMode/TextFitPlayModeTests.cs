@@ -175,10 +175,12 @@ namespace DoorToHeaven.Tests
             yield return LoadBase();
             CampaignState state = CampaignSession.Current;
             var hud = Object.FindAnyObjectByType<FundingReportHud>();
+            state.storyChapter = Resources.FindObjectsOfTypeAll<CampaignSettings>()[0].StoryRules.Chapters.Count - 1;
             foreach (StoryNews news in new[]
             {
                 new StoryNews { type = StoryNewsType.Prometheus, chapter = CampaignPrometheus.Hull }, new StoryNews { type = StoryNewsType.Prometheus, chapter = CampaignPrometheus.Engines },
-                new StoryNews { type = StoryNewsType.Prometheus, chapter = CampaignPrometheus.Weapons }, new StoryNews { type = StoryNewsType.PrometheusBattle, chapter = 6 }
+                new StoryNews { type = StoryNewsType.Prometheus, chapter = CampaignPrometheus.Weapons }, new StoryNews { type = StoryNewsType.PrometheusBattle, chapter = 6 },
+                new StoryNews { type = StoryNewsType.Finale }
             })
             {
                 state.storyNews.Clear();
@@ -188,6 +190,12 @@ namespace DoorToHeaven.Tests
                 ContinueNews();
                 yield return null;
             }
+            // Dernier chapitre (étape 165) : l'objectif du bandeau, puis la liste des alliés sous le texte du journal.
+            yield return Check("BASE, DERNIER CHAPITRE");
+            var journal = Object.FindAnyObjectByType<StoryHud>();
+            journal.Open();
+            yield return Check("JOURNAL, DERNIER CHAPITRE");
+            journal.Close();
             CampaignSession.End();
             Assert.IsEmpty(defects, string.Join("\n", defects));
         }

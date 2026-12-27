@@ -159,7 +159,7 @@ namespace DoorToHeaven.Tests
             state.research.Add(new ResearchProgress { id = research.Id, completed = true });
             CampaignStory.ApplyMission(state, Report("G1A-100", true, MissionType.Rescue), rules);
             Assert.AreEqual(2, state.storyChapter);
-            Assert.AreEqual(3, state.storyNews.Count, "chaque chapitre est raconté");
+            Assert.AreEqual(4, state.storyNews.Count, "chaque chapitre est raconté, et le dernier assaut (étape 165)");
         }
 
         [Test]

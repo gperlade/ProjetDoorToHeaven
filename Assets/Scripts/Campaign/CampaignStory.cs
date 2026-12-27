@@ -84,7 +84,9 @@ namespace DoorToHeaven.Campaign
         GoalReached = 41,
         /// <summary>Le Prométhée (étape 164) : une étape est terminée (chapter : laquelle), puis il a repoussé la flotte (chapter : crans restants).</summary>
         Prometheus = 42,
-        PrometheusBattle = 43
+        PrometheusBattle = 43,
+        /// <summary>Le dernier chapitre commence (étape 165) : les alliés qui répondent à l'appel.</summary>
+        Finale = 44
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -340,6 +342,10 @@ namespace DoorToHeaven.Campaign
             }
             state.storyNews ??= new List<StoryNews>();
             state.storyNews.Add(new StoryNews { type = StoryNewsType.Chapter, chapter = state.storyChapter });
+            if (CampaignFinale.IsLastChapter(state, rules))
+            {
+                state.storyNews.Add(new StoryNews { type = StoryNewsType.Finale }); // étape 165
+            }
         }
 
         /// <summary>Termine les chapitres de recherche dont le projet est fini (il a pu l'être avant que le chapitre commence).</summary>

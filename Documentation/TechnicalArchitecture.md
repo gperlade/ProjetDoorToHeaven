@@ -1930,6 +1930,13 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Nouvelles : `StoryNewsType.Prometheus` (42) et `PrometheusBattle` (43). Tests : `PrometheusTests`, `ShipPlayModeTests`, `TextFitPlayModeTests` (chaque fiche de
   l'atelier est maintenant ouverte).
 
+### Étape 165 : le dernier assaut
+
+- `Campaign/CampaignFinale.cs` contient toutes les règles : `GetHelp` (qui répond à l'appel), `PreparePlan` (écrit `MissionPlan.finaleHelp` au départ), `Apply` (un groupe d'ennemis en moins), `WeakenShield`, `CollectModifiers` (armure et grenade des soldats) et les textes. Les drapeaux `FinaleHelp` sont enregistrés avec le plan : une mission rechargée garde ses aides.
+- `UnitEnemyType.WeakenShield(percent)` : la part de bouclier est gardée dans le type, car `Apply` est rappelé quand le personnage est activé sur la carte et remettrait le bouclier plein.
+- `StoryNewsType.Finale = 44` : la nouvelle est ajoutée par `CampaignStory.CompleteChapter` juste après celle du dernier chapitre.
+- Le contrôle des textes qui débordent (étape 158) couvre maintenant aussi les menus et la mission : `TextFitMenusPlayModeTests` ouvre le menu principal, les options, la simulation, la nouvelle campagne et ses options avancées, puis en mission la fiche d'un personnage, le journal de combat et la pause.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

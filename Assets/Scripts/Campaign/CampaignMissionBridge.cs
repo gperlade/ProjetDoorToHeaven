@@ -257,6 +257,7 @@ namespace DoorToHeaven.Campaign
             {
                 modifiers.AddRange(armor.Modifiers); // tenue spéciale (étape 163)
             }
+            CampaignFinale.CollectModifiers(CampaignSession.Current?.missionPlan, modifiers); // étape 165
             AncientRules ancients = settings.StoryRules?.Ancients; // étape 91
             SkillData ancientPower = CampaignAncients.GetPower(record, ancients);
             CampaignAncients.CollectModifiers(ancientPower, CampaignAncients.GetLevel(record, ancients), modifiers);

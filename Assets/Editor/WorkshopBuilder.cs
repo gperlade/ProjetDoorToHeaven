@@ -211,11 +211,11 @@ namespace DoorToHeaven.EditorTools
 
             // --- Le Prométhée (étape 164), en trois étapes : seule la suivante est montrée ---
             recipes.Add(ShipStage(CampaignPrometheus.Hull, "Cent mètres de trinium, assemblés dans un hangar souterrain. La première coque terrienne faite pour les étoiles.",
-                120000, 0, 20, 10, "Research_F302", "Research_TriniumAlloys"));
+                80000, 0, 24, 8, "Research_F302", "Research_TriniumAlloys"));
             recipes.Add(ShipStage(CampaignPrometheus.Engines, "Une hyperpropulsion copiée sur celle d'un ha'tak, et un réacteur au naquadah pour la nourrir.",
-                100000, 20, 8, 8, "Research_NaquadahGenerator"));
+                70000, 24, 8, 7, "Research_NaquadahGenerator"));
             recipes.Add(ShipStage(CampaignPrometheus.Weapons, "Canons électromagnétiques, missiles au naquadah et boucliers. À refaire après chaque bataille.",
-                140000, 14, 14, 10, "Research_NaquadahExplosives"));
+                90000, 18, 16, 8, "Research_NaquadahExplosives"));
 
             // --- Accessoires vendus sur Terre ---
             GearData sight = GetOrCreate<GearData>(ItemsFolder, "Gear_LaserSight", asset =>

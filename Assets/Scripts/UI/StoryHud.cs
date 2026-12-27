@@ -97,6 +97,7 @@ namespace DoorToHeaven.UI
         {
             panel?.SetActive(false);
             rowTemplate?.gameObject.SetActive(false);
+            RuntimeUi.ShrinkToFit(goalLabel, 14); // l'objectif du dernier chapitre est plus long que le bandeau
         }
 
         private void OnEnable()
@@ -269,7 +270,8 @@ namespace DoorToHeaven.UI
             StoryChapterData chapter = rules.Chapters[Mathf.Clamp(selected, 0, rules.Chapters.Count - 1)];
             bool current = selected == state.storyChapter;
             SetText(titleLabel, chapter.Title);
-            SetText(detailsLabel, chapter.Briefing);
+            SetText(detailsLabel, current && CampaignFinale.IsLastChapter(state, rules)
+                ? chapter.Briefing + "\n\n<b>Qui répond à notre appel :</b>\n" + CampaignFinale.FormatSupports(state, rules) : chapter.Briefing); // étape 165
             SetText(messageLabel, current ? $"<color={HighlightColor}>Objectif : {chapter.Goal}</color>" : $"<color={SuccessColor}>Chapitre accompli.</color>");
             SetText(infoLabel, StoryText.FormatInvasion(state, rules));
             if (actionButton != null)

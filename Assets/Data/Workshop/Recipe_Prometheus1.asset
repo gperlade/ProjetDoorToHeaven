@@ -20,11 +20,11 @@ MonoBehaviour:
   shipStage: 1
   quantity: 1
   description: "Cent m\xE8tres de trinium, assembl\xE9s dans un hangar souterrain. La premi\xE8re coque terrienne faite pour les \xE9toiles."
-  cost: 120000
+  cost: 80000
   naquadah: 0
-  trinium: 20
+  trinium: 24
   usedWeapon: {fileID: 0}
-  days: 10
+  days: 8
   requiredResearch:
   - {fileID: 11400000, guid: 70cf45776e26b7be0170f4c902f2ab0c, type: 2}
   - {fileID: 11400000, guid: 41c139ec797055842b0d6aa2dbc423cc, type: 2}

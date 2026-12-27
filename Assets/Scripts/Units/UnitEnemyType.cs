@@ -26,6 +26,7 @@ namespace DoorToHeaven.Units
 
         private int aimBonus;
         private int healthBonus;
+        private int shieldPercent = 100;
         private Unit unit;
         private MaterialPropertyBlock propertyBlock;
 
@@ -38,6 +39,16 @@ namespace DoorToHeaven.Units
             data = typeData;
             aimBonus = aim;
             healthBonus = health;
+            Apply();
+        }
+
+        /// <summary>
+        /// Étape 165 : le bouclier personnel ne démarre qu'avec cette part de ses points. Gardé ici et non dans le bouclier :
+        /// le type est appliqué une deuxième fois quand le personnage est activé sur la carte.
+        /// </summary>
+        public void WeakenShield(int percent)
+        {
+            shieldPercent = Mathf.Clamp(percent, 0, 100);
             Apply();
         }
 
@@ -71,7 +82,7 @@ namespace DoorToHeaven.Units
             }
             if (TryGetComponent(out UnitEnergyShield shield))
             {
-                shield.Configure(data.EnergyShield);
+                shield.Configure((data.EnergyShield * shieldPercent + 99) / 100);
             }
             if (data.IsCloaked && !TryGetComponent(out UnitCloak _))
             {

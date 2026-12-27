@@ -20,10 +20,10 @@ MonoBehaviour:
   shipStage: 2
   quantity: 1
   description: "Une hyperpropulsion copi\xE9e sur celle d'un ha'tak, et un r\xE9acteur au naquadah pour la nourrir."
-  cost: 100000
-  naquadah: 20
+  cost: 70000
+  naquadah: 24
   trinium: 8
   usedWeapon: {fileID: 0}
-  days: 8
+  days: 7
   requiredResearch:
   - {fileID: 11400000, guid: 5bd394a9497533a4fb6ad5155526a9e3, type: 2}

@@ -45,6 +45,9 @@ namespace DoorToHeaven.Vision
         /// <summary>Prévient que les cases vues par l'escouade ont changé (sol assombri, silhouettes).</summary>
         public event Action SeenCellsChanged;
 
+        /// <summary>Tous les ennemis de la mission, vus ou non (UnitVisibility.IsVisible), et ceux des renforts.</summary>
+        public IReadOnlyList<UnitVisibility> Enemies => enemies;
+
         /// <summary>Grille de la scène (null si absente).</summary>
         public TacticalGrid Grid => gridManager != null ? gridManager.Grid : null;
 

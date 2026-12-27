@@ -62,6 +62,7 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **132** Une arme par rôle | « Armes, armures : 2 de chaque » (Ressources) | ou les acheter à l'armurerie |
 | **133** Chances de tir au survol | (aucun) | survoler une case d'où l'on voit un ennemi |
 | **134** Vignettes complètes | (aucun) | tirer, passer en vigilance, et regarder la colonne de gauche |
+| **135** Répliques des soldats | (aucun) | attendre trois secondes au début de la mission, puis se battre : les phrases sont à droite des vignettes |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -133,6 +134,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **132** Une arme par rôle | ESSAIS, « Armes, armures : 2 de chaque » ; donner un fusil de précision et un P90 à deux Soldats, partir en mission | le porteur du P90 va une case plus loin ; le fusil de précision vise jusqu'à 30 cases ce que l'escouade voit, un tir prend les 2 points ; après un déplacement, TIRER est grisé mais X prend le pistolet |
 | **133** Chances de tir au survol | survoler des cases d'où l'on voit un ennemi, dans la zone bleue puis la zone jaune | un pourcentage au-dessus de l'ennemi, gris dans la zone jaune ; « flanc » en jaune quand sa couverture ne le protège plus ; après le déplacement, le panneau de visée donne le même chiffre |
 | **134** Vignettes complètes | jouer un tour : tirer avec l'un, mettre l'autre en vigilance, recharger le troisième | chaque vignette de gauche suit son soldat : carrés dorés (points d'action), munitions, vie, et VIGILANCE à la place du nom |
+| **135** Répliques des soldats | jouer deux ou trois tours, se faire repérer, éliminer un ennemi | une phrase apparaît à droite de la vignette du soldat qui parle, jamais deux à la fois ; OPTIONS, onglet JEU, « Répliques des soldats » les coupe |
 
 ## 3. Événements à faire venir plus vite
 

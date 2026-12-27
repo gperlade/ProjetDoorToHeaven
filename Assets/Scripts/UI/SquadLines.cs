@@ -1,0 +1,120 @@
+using System.Collections.Generic;
+
+namespace DoorToHeaven.UI
+{
+    /// <summary>Façon de parler d'un soldat : militaire terrien, savant (Scientifique, Archéologue) ou Jaffa.</summary>
+    public enum SquadVoice { Military, Scholar, Jaffa }
+
+    /// <summary>
+    /// Répliques des soldats en mission (étape 135). Chaque moment a sa clé et plusieurs phrases ; « clé#scholar » et « clé#jaffa » remplacent
+    /// les phrases communes pour ces voix. {0} : nom du camarade concerné. Aucune phrase n'accorde un mot avec celui qui parle ou celui dont on
+    /// parle : le jeu ne connaît pas leur genre.
+    /// </summary>
+    public static class SquadLines
+    {
+        /// <summary>Longueur la plus grande d'une phrase, nom compris : deux lignes dans la bulle.</summary>
+        public const int MaxLength = 78;
+
+        private static readonly Dictionary<string, string[]> Lines = new Dictionary<string, string[]>
+        {
+            // Arrivée : la fin de la clé est le nom de l'environnement (Environment_Forest).
+            ["arrival.Forest"] = new[] { "Encore des arbres. Toujours des arbres.", "De la forêt. Quelle surprise.", "On avance, et on garde un œil sur les sous-bois." },
+            ["arrival.Forest#scholar"] = new[] { "Des arbres, comme chez nous. Quelqu'un les a peut-être plantés.", "Air respirable, végétation familière. J'aime cette planète." },
+            ["arrival.Forest#jaffa"] = new[] { "Ces bois peuvent cacher une patrouille. Restons sur nos gardes." },
+            ["arrival.Desert"] = new[] { "Du sable. J'en aurai plein les bottes pendant un mois.", "Quelle chaleur… On ne traîne pas ici." },
+            ["arrival.Desert#scholar"] = new[] { "Un désert, des ruines… Il y a forcément un temple quelque part.", "Le sable efface tout. Dépêchons-nous de regarder." },
+            ["arrival.Desert#jaffa"] = new[] { "Le sable garde nos traces. Ne perdons pas de temps." },
+            ["arrival.Snow"] = new[] { "Qui a choisi cette adresse ? On gèle !", "De la neige. Vérifiez vos armes, le froid les bloque." },
+            ["arrival.Snow#scholar"] = new[] { "Moins vingt. Mes instruments n'aiment pas ça, et moi non plus." },
+            ["arrival.Snow#jaffa"] = new[] { "Le froid ne m'atteint pas. L'ennemi non plus n'en souffrira pas." },
+            ["arrival.Ship"] = new[] { "Nous sommes à bord. Couloir par couloir, sans bruit.", "Un ha'tak. Ils auraient pu mettre moins d'or." },
+            ["arrival.Ship#scholar"] = new[] { "Ces parois sont couvertes de textes. Si on avait une heure…" },
+            ["arrival.Ship#jaffa"] = new[] { "J'ai servi sur un vaisseau pareil. Je connais ces couloirs." },
+            ["arrival.Base"] = new[] { "C'est chez nous ici. Personne ne passe.", "Tenez la salle ! Ils n'iront pas plus loin." },
+            ["arrival.Base#jaffa"] = new[] { "Cette base est aussi la mienne. Qu'ils viennent." },
+
+            // Rencontres : une fois par type d'ennemi et par mission. Certaines donnent un conseil.
+            ["contact"] = new[] { "Contact ! Ennemis en vue.", "Je les vois. À couvert.", "On a de la compagnie." },
+            ["contact#scholar"] = new[] { "Euh… il y a du monde, là-bas.", "Je les vois. Ils sont armés, évidemment." },
+            ["contact#jaffa"] = new[] { "Des Jaffa. Je reconnais leur armure.", "L'ennemi est devant nous." },
+            ["contact.hidden"] = new[] { "Contact. Personne ne tire, ils ne nous ont pas vus.", "Je les vois. Eux, non. Doucement…" },
+            ["contact.hidden#jaffa"] = new[] { "Ils sont là, et ils ne savent rien. Choisissons le moment." },
+            ["contact.elite"] = new[] { "Garde d'élite. Ceux-là ne ratent pas souvent." },
+            ["contact.officier"] = new[] { "Celui-là donne les ordres. Sans lui, ils tireront moins bien." },
+            ["contact.kull"] = new[] { "Un super-soldat ! Nos balles glissent sur son armure.", "Super-soldat ! Gardez vos distances et vos explosifs." },
+            ["contact.unas"] = new[] { "Un Unas ! Ne le laissez pas approcher.", "C'est un Unas. Au corps à corps, on n'a aucune chance." },
+            ["contact.goauld"] = new[] { "Un Goa'uld. Il faut d'abord user son bouclier." },
+            ["contact.goauld#jaffa"] = new[] { "Un faux dieu. Il saigne comme les autres." },
+            ["contact.montu"] = new[] { "C'est lui. C'est Montu. On le termine ici." },
+            ["contact.montu#jaffa"] = new[] { "Montu. J'attends ce jour depuis longtemps." },
+            ["contact.pretre"] = new[] { "Un prêtre… Ne le regardez pas dans les yeux.", "S'il prend l'un de nous, il faudra abattre ce prêtre." },
+            ["contact.ashrak"] = new[] { "Un Ashrak ! Il était là depuis le début !", "Assassin ! Touchez-le, il ne pourra plus disparaître." },
+            ["contact.infiltre"] = new[] { "C'était un piège ! Il a un symbiote !", "Un Goa'uld parmi les villageois. J'aurais dû m'en douter." },
+            ["contact.canon"] = new[] { "Un canon de défense. On passe hors de sa vue, ou on le pirate." },
+            ["contact.canon#scholar"] = new[] { "Un canon ! Amenez-moi à côté, et il tirera pour nous." },
+            ["contact.replicateur"] = new[] { "Des Réplicateurs ! Des balles, seulement des balles !", "Réplicateurs ! L'énergie ne leur fait rien." },
+            ["contact.replicateur#jaffa"] = new[] { "Ma lance ne peut rien contre ces machines." },
+            ["contact.mere"] = new[] { "La grosse en fabrique d'autres. C'est elle qu'il faut détruire." },
+
+            // L'approche discrète se termine.
+            ["spotted"] = new[] { "On est repérés !", "Ils nous ont vus ! À couvert !", "Fini la discrétion." },
+            ["spotted#jaffa"] = new[] { "Ils savent que nous sommes là. Au combat !" },
+            ["ambush"] = new[] { "Maintenant ! Feu !", "On les tient. Allez-y !" },
+            ["ambush#jaffa"] = new[] { "Jaffa, kree !" },
+
+            // Tirs.
+            ["kill"] = new[] { "Cible neutralisée.", "Un de moins.", "C'est réglé.", "Au suivant.", "Cible à terre, je couvre." },
+            ["kill#scholar"] = new[] { "Je l'ai eu ? Je l'ai eu !", "Et dire que je voulais enseigner.", "Il ne se relèvera pas. Je crois." },
+            ["kill#jaffa"] = new[] { "Il est tombé en guerrier.", "Il servait un faux dieu.", "Un ennemi de moins sur notre route." },
+            ["miss"] = new[] { "Impossible ! Je l'avais dans le viseur !", "Comment j'ai pu rater ça ?", "Ne dites rien. Pas un mot." },
+            ["miss#scholar"] = new[] { "Statistiquement, ça ne devait pas arriver.", "Le calcul était pourtant bon !" },
+            ["miss#jaffa"] = new[] { "Mon bras a failli. Cela n'arrivera plus." },
+            ["lucky"] = new[] { "Je n'y croyais pas moi-même !", "Un tir pareil, ça se raconte." },
+            ["lucky#jaffa"] = new[] { "La chance n'y est pour rien." },
+            ["empty"] = new[] { "Chargeur vide ! Couvrez-moi.", "Plus de munitions, je recharge dès que possible." },
+
+            // Coups reçus.
+            ["hurt"] = new[] { "Ça va ! Rien de cassé.", "J'ai pris un tir, je tiens debout.", "Il en faut plus que ça." },
+            ["hurt#scholar"] = new[] { "Aïe ! Ça n'était pas dans le contrat !", "Ça brûle… Non, ça va. Continuez." },
+            ["hurt#jaffa"] = new[] { "Une égratignure.", "Mon symbiote en a vu d'autres." },
+            ["hurt.badly"] = new[] { "Je ne tiendrai pas un tir de plus…", "Il me faut des soins, et vite !" },
+            ["hurt.badly#jaffa"] = new[] { "Si je tombe, continuez sans moi." },
+            ["shaken"] = new[] { "On va tous y rester !", "Je… Je n'arrive plus à viser.", "Il faut partir d'ici !" },
+            ["shaken#jaffa"] = new[] { "Le doute me gagne. Laissez-moi un instant." },
+
+            // Camarades.
+            ["down"] = new[] { "{0} est à terre !", "{0} ne se relève pas ! Il faut y aller !", "Couvrez-moi, je vais chercher {0} !" },
+            ["down#jaffa"] = new[] { "{0} est à terre. Nous ne partirons pas sans ramener tout le monde." },
+            ["dead"] = new[] { "{0}… Non !", "On a perdu {0}.", "{0} ne répond plus. C'est fini." },
+            ["dead#jaffa"] = new[] { "Repose en paix, {0}. Nous finirons ce combat." },
+            ["dead.vehicle"] = new[] { "Le M.A.L.P. est détruit. Ça va coûter cher.", "On a perdu l'engin !" },
+            ["rescued"] = new[] { "Merci. Je te revaudrai ça.", "J'ai cru que c'était la fin. Merci.", "Toujours là. Où est mon arme ?" },
+            ["rescued#jaffa"] = new[] { "Je te dois la vie. Je ne l'oublierai pas." },
+            ["freed"] = new[] { "Vous en avez mis du temps !", "Je savais que vous viendriez.", "Donnez-moi une arme, et rentrons." },
+            ["nishta"] = new[] { "{0} nous tire dessus ! C'est le Nish'ta !", "{0} est sous leur emprise. Ne tirez pas, il faut un choc !" },
+
+            // Le combat change.
+            ["rings"] = new[] { "Les anneaux s'activent ! Ils envoient du renfort.", "Du renfort arrive par les anneaux !" },
+            ["gate"] = new[] { "La porte s'ouvre ! Éloignez-vous de l'anneau !" },
+            ["glider"] = new[] { "Planeur ! Sortez de la zone rouge !", "Un planeur de la mort ! Dispersez-vous !" },
+            ["leave"] = new[] { "On n'a plus rien à faire ici. À la porte !", "On décroche. Tout le monde à la porte." },
+            ["leave#jaffa"] = new[] { "Notre tâche est finie. Regagnons la porte." },
+        };
+
+        internal static IEnumerable<KeyValuePair<string, string[]>> All => Lines;
+
+        public static bool Has(string key) => key != null && Lines.ContainsKey(key);
+
+        /// <summary>Phrases de ce moment pour cette voix (celles de tous si la voix n'a pas les siennes) ; null si le moment n'existe pas.</summary>
+        public static string[] Get(string key, SquadVoice voice)
+        {
+            if (key == null)
+            {
+                return null;
+            }
+            string suffix = voice == SquadVoice.Scholar ? "#scholar" : voice == SquadVoice.Jaffa ? "#jaffa" : null;
+            return suffix != null && Lines.TryGetValue(key + suffix, out string[] own) ? own
+                : Lines.TryGetValue(key, out string[] common) ? common : null;
+        }
+    }
+}

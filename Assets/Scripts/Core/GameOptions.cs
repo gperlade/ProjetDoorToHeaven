@@ -26,6 +26,8 @@ namespace DoorToHeaven.Core
         public bool warnIdleSoldier = true;
         /// <summary>Combat : le tour se termine seul quand plus personne ne peut agir.</summary>
         public bool autoEndTurn;
+        /// <summary>Combat (étape 135) : les soldats commentent ce qui arrive, à côté de leur vignette.</summary>
+        public bool squadLines = true;
         /// <summary>Base : pause quand un chantier se termine ou qu'une recrue arrive.</summary>
         public bool pauseOnProjectDone = true;
         /// <summary>Base : pause quand un soldat est guéri.</summary>

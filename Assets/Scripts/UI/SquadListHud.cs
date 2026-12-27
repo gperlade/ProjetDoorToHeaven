@@ -104,6 +104,14 @@ namespace DoorToHeaven.UI
 
             selection.SelectionChanged += OnSelectionChanged;
             OnSelectionChanged(selection.SelectedUnit);
+            SquadChatter.Create(this, tileUnits); // étape 135
+        }
+
+        /// <summary>Vignette de ce soldat (null s'il n'en a pas).</summary>
+        internal RectTransform FindTile(Unit unit)
+        {
+            int index = tileUnits.IndexOf(unit);
+            return index >= 0 ? (RectTransform)tiles[index].transform : null;
         }
 
         private void OnDestroy()

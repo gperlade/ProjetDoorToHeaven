@@ -80,6 +80,8 @@ namespace DoorToHeaven.UI
                     options => options.warnIdleSoldier, (options, value) => options.warnIdleSoldier = value),
                 Toggle(OptionTab.Game, "Fin de tour automatique", "Le tour se termine seul quand plus personne ne peut agir.",
                     options => options.autoEndTurn, (options, value) => options.autoEndTurn = value),
+                Toggle(OptionTab.Game, "Répliques des soldats", "En mission, ils commentent ce qui arrive, à côté de leur vignette.",
+                    options => options.squadLines, (options, value) => options.squadLines = value),
                 Toggle(OptionTab.Game, "Pause : chantier terminé ou recrue arrivée", "Le temps de la base s'arrête pour laisser le temps de réagir.",
                     options => options.pauseOnProjectDone, (options, value) => options.pauseOnProjectDone = value),
                 Toggle(OptionTab.Game, "Pause : soldat guéri", "Sinon, un simple message s'affiche.",

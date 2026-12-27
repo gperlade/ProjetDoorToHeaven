@@ -22,6 +22,8 @@ namespace DoorToHeaven.UI
         [Tooltip("Insigne de grade, dans le coin de la vignette (étape 34).")]
         [SerializeField] private RankInsignia rankInsignia;
 
+        private const float OverlayTextTop = -42f;
+
         private Text overlayLabel;
         private string eliminatedText;
 
@@ -62,6 +64,10 @@ namespace DoorToHeaven.UI
             if (eliminatedOverlay != null)
             {
                 status.SetSiblingIndex(eliminatedOverlay.transform.GetSiblingIndex());
+                foreach (Text label in eliminatedOverlay.GetComponentsInChildren<Text>(true))
+                {
+                    label.rectTransform.offsetMax = new Vector2(0f, OverlayTextTop); // sous l'initiale : on voit encore de qui il s'agit
+                }
             }
             if (initialLabel != null)
             {

@@ -2782,3 +2782,15 @@ La colonne de gauche dit maintenant l'état de toute l'escouade, sans sélection
 - au milieu, le **nom** du soldat, remplacé par ce qui lui arrive. Du plus urgent au moins urgent : ASSOMMÉ, SECOUÉ, SOUS LE FEU, ARME VIDE, INVISIBLE, VIGILANCE, À L'ABRI.
 
 Le voile « ÉLIMINÉ », « À TERRE », « PRISONNIER », « RENTRÉ » ou « NISH'TA » prend toujours toute la vignette. Quand les portraits existeront, ils prendront la place de l'initiale.
+
+## Répliques des soldats (étape 135, mis en place le 2026-12-27 ; à valider)
+
+Pendant une mission, les soldats commentent ce qui arrive. La phrase s'affiche environ trois secondes à droite de la vignette de celui qui parle, sans voix enregistrée pour l'instant.
+
+- **Quand** : à l'arrivée (selon le paysage : « Encore des arbres. Toujours des arbres. »), devant un type d'ennemi pour la première fois de la mission, à la fin de l'approche discrète, après un tir réussi, raté alors qu'il était facile, ou réussi alors qu'il était presque impossible, chargeur vide, blessure, peur, camarade à terre, mort ou relevé, prisonnier libéré, emprise du Nish'ta, renforts, planeur, et quand il faut repartir.
+- **Trois façons de parler** : militaire terrien, savant (Scientifique et Archéologue), Jaffa. Environ cent vingt phrases en tout.
+- **Utile aussi** : la première rencontre d'un ennemi rare donne souvent un conseil (« Réplicateurs ! L'énergie ne leur fait rien. »).
+- **Jamais gênant** : une seule phrase à la fois, un silence entre deux ; un camarade qui tombe coupe la parole aux autres. Les soldats ne disent rien que le joueur ne voie déjà. Un soldat assommé, à terre ou sous l'emprise de l'ennemi se tait, le M.A.L.P. aussi.
+- **Réglage** : OPTIONS, onglet JEU, « Répliques des soldats » (activé au départ).
+
+Des voix pourront être ajoutées plus tard : chaque moment a déjà son nom.

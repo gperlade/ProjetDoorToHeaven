@@ -1676,6 +1676,13 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `GetState(unit)` : ordre des états. Pour en ajouter un : une valeur dans `State`, son mot dans `FormatState` (12 caractères au plus, un test le vérifie) et sa condition au bon rang.
 - `SquadListTile.PlaceUnderOverlay` range l'état sous le voile et remonte l'initiale ; `HasOverlay` cache l'état quand le voile est là.
 
+### Étape 135 : répliques des soldats
+
+- `UI/SquadLines.cs` : le catalogue. Une clé par moment (`kill`, `contact.kull`, `arrival.Forest`), `#scholar` ou `#jaffa` pour une voix. **Pour ajouter une phrase, il suffit de l'écrire dans son tableau** : les tests vérifient la longueur (78 caractères, nom compris), les doublons, et que chaque environnement et chaque type d'ennemi cité existe. Ne jamais accorder un mot avec celui qui parle : le jeu ne connaît pas son genre.
+- `UI/SquadSpeechQueue.cs` : la file de parole, sans scène. Trois importances (`Ambience` seulement si personne ne parle, `Info` attend son tour, `Urgent` coupe la parole) ; une réplique qui a attendu plus de quatre secondes est oubliée.
+- `UI/SquadChatter.cs` : créé par `SquadListHud`, il écoute les événements du combat, choisit celui qui parle (le plus proche, ou un soldat au hasard) et place la bulle. Il a son propre tirage au sort (`System.Random`) : celui du combat n'est pas décalé.
+- `SquadVision.Enemies` et `SquadListHud.FindTile` : les deux seules ouvertures faites dans l'existant. Réglage : `GameOptions.squadLines`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

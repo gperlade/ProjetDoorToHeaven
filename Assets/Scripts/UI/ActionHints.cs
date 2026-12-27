@@ -204,6 +204,69 @@ namespace DoorToHeaven.UI
         // Vignettes de l'escouade
         // ------------------------------------------------------------------
 
+        // ------------------------------------------------------------------
+        // Ennemis en vue (étape 153)
+        // ------------------------------------------------------------------
+
+        /// <summary>Un ennemi en quelques lignes : son type, sa vie, ce que le soldat sélectionné peut contre lui, son état, et ce que fait le clic.</summary>
+        internal static string FormatEnemy(EnemiesInViewHud.Entry entry)
+        {
+            Unit enemy = entry.Enemy;
+            EnemyTypeData type = UnitEnemyType.GetData(enemy);
+            bool hasOwnName = type == null || enemy.DisplayName.Contains(type.DisplayName);
+            var lines = new List<string> { $"<b>{enemy.DisplayName}{(hasOwnName ? string.Empty : " — " + type.DisplayName)}</b>" };
+            string health = FormatHealth(enemy);
+            if (health.Length > 0)
+            {
+                lines.Add(health);
+            }
+            lines.Add(FormatReach(entry));
+            string state = FormatEnemyState(SquadTileStatus.GetState(enemy));
+            if (state.Length > 0)
+            {
+                lines.Add("<color=#FFD88A>" + state + "</color>");
+            }
+            lines.Add("<size=14><color=#A8B4C0>" + (entry.Reach == EnemiesInViewHud.Reach.Shootable ? "Clic : le viser" : "Clic : le montrer") + "</color></size>");
+            return string.Join("\n", lines);
+        }
+
+        internal static string FormatReach(EnemiesInViewHud.Entry entry)
+        {
+            string distance = entry.Distance == 1 ? "à 1 case" : $"à {entry.Distance} cases";
+            switch (entry.Reach)
+            {
+                case EnemiesInViewHud.Reach.Shootable:
+                    return $"{entry.HitChance} % de le toucher, {distance}" + (entry.IsFlanked ? "\n<color=#FFD24A>Pris de flanc : sa couverture ne le protège pas.</color>" : string.Empty);
+                case EnemiesInViewHud.Reach.Useless: return $"Arme sans effet sur lui, {distance}";
+                case EnemiesInViewHud.Reach.TooFar: return $"Hors de portée, {distance}";
+                default: return "Ce soldat ne le voit pas" + (entry.Distance > 0 ? ", " + distance : string.Empty);
+            }
+        }
+
+        private static string FormatEnemyState(SquadTileStatus.State state)
+        {
+            switch (state)
+            {
+                case SquadTileStatus.State.Stunned: return "Assommé : il ne peut rien faire, et peut être capturé.";
+                case SquadTileStatus.State.Shaken: return "Secoué.";
+                case SquadTileStatus.State.Suppressed: return "Sous votre feu : il vise mal et ne bouge pas.";
+                case SquadTileStatus.State.Overwatch: return "En vigilance : il tirera sur le premier qui bouge devant lui.";
+                case SquadTileStatus.State.Hunkered: return "À l'abri : sa couverture le protège mieux.";
+                default: return string.Empty;
+            }
+        }
+
+        private static string FormatHealth(Unit unit)
+        {
+            if (!unit.TryGetComponent(out Health health))
+            {
+                return string.Empty;
+            }
+            string line = $"Vie {health.Current}/{health.Max}";
+            line += unit.TryGetComponent(out UnitArmor armor) && armor.Current > 0 ? $"   Armure {armor.Current}" : string.Empty;
+            return line + (unit.TryGetComponent(out UnitEnergyShield shield) && shield.Current > 0 ? $"   Bouclier {shield.Current}" : string.Empty);
+        }
+
         /// <summary>Ce que veut dire l'état écrit sur la vignette (vide : rien de particulier).</summary>
         internal static string FormatState(SquadTileStatus.State state)
         {
@@ -230,12 +293,9 @@ namespace DoorToHeaven.UI
             }
             string name = UnitRank.GetRankedName(unit) + (unit.TryGetComponent(out UnitClass unitClass) && !string.IsNullOrEmpty(unitClass.DisplayName) ? " — " + unitClass.DisplayName : string.Empty);
             var lines = new List<string> { $"<b>{name}</b>" };
-            if (unit.TryGetComponent(out Health health) && !unit.IsDowned && !unit.IsEliminated)
+            if (unit.TryGetComponent(out Health _) && !unit.IsDowned && !unit.IsEliminated)
             {
-                string line = $"Vie {health.Current}/{health.Max}";
-                line += unit.TryGetComponent(out UnitArmor armor) && armor.Current > 0 ? $"   Armure {armor.Current}" : string.Empty;
-                line += unit.TryGetComponent(out UnitEnergyShield shield) && shield.Current > 0 ? $"   Bouclier {shield.Current}" : string.Empty;
-                lines.Add(line);
+                lines.Add(FormatHealth(unit));
                 if (unit.TryGetComponent(out Combatant combatant) && combatant.Weapon != null)
                 {
                     lines.Add(combatant.Weapon.DisplayName + (unit.TryGetComponent(out UnitAmmo ammo) && !ammo.IsInfinite && ammo.Max > 0 ? $" {ammo.Current}/{ammo.Max}" : string.Empty));

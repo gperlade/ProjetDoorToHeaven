@@ -3072,3 +3072,14 @@ La souris s'arrête une demi-seconde sur un bouton : une petite bulle l'explique
 - **À la base** : à quoi sert chaque bouton du bas, la porte, le menu et les vitesses du temps.
 - **Budget** : le prochain bilan comme s'il tombait aujourd'hui (financement, entretien, solde des soldats, total).
 - **Énergie, lits, matériaux, confiance** : une ligne chacun, avec ce que vaut un point de confiance.
+
+## Ennemis en vue (étape 153, mis en place le 2026-12-27 ; à valider)
+
+Comme dans XCOM, on sait d'un coup d'œil qui est là et ce que le soldat choisi peut faire, sans ouvrir la visée.
+
+- **Rangée d'icônes** au-dessus de la barre d'actions, pendant le tour du joueur : une par ennemi que voit l'escouade (10 au plus). Sous chaque icône, la chance de toucher **depuis la case du soldat**, en jaune si l'ennemi est pris de flanc. Les ennemis hors d'atteinte sont estompés : « caché » (ce soldat ne le voit pas), « loin » (hors de portée), « 0 dégât » (arme sans effet).
+- **Ordre** : d'abord les meilleurs tirs, puis les autres, du plus proche au plus loin.
+- **Clic** : ouvre la visée sur cet ennemi (le tir reste à confirmer). S'il est hors d'atteinte, ou si le soldat n'a plus de point d'action, la caméra va simplement le montrer.
+- **Survol** : une bulle donne sa vie, son armure, son bouclier, sa distance et son état ; une flèche jaune le désigne sur le terrain.
+- **Flèches au bord de l'écran** : rouges vers les ennemis vus qui sont hors de l'image, orange vers un camarade à terre.
+- Rien de nouveau n'est révélé : seuls les ennemis déjà visibles apparaissent.

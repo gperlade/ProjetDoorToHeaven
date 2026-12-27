@@ -230,6 +230,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 150 | Traités avec les mondes sauvés | Fait, à valider |
 | 151 | Explosions et étages | Fait, à valider |
 | 152 | Info-bulles | Fait, à valider |
+| 153 | Ennemis en vue | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -443,3 +444,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-27 | Étape 150 : les mondes que l'on sauve signent un traité (six au plus) et apportent chaque mois du naquadah, du trinium, des soins, des recherches ou un ralentissement de l'invasion ; l'ennemi s'en prend à eux de préférence : les défendre double leur apport, les abandonner rompt le traité |
 | 2026-12-27 | Étape 151 : une explosion, une fumée ou un feu restent à leur étage ; le planeur et le F-302 touchent les toits plats ; les villageois sous un toit sont à l'abri du ciel |
 | 2026-12-27 | Étape 152 : au survol, une bulle explique chaque bouton, son coût et pourquoi il est grisé, décrit un soldat depuis sa vignette, et annonce le prochain bilan |
+| 2026-12-27 | Étape 153 : une rangée d'icônes montre tous les ennemis vus et la chance de toucher de chacun, un clic les vise, et des flèches indiquent ceux qui sont hors de l'image |

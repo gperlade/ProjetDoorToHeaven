@@ -18,6 +18,9 @@ namespace DoorToHeaven.UI
         /// <summary>Bulle à droite de l'élément, et non au-dessus : une colonne reste lisible.</summary>
         internal bool IsBeside { get; private set; }
 
+        /// <summary>Vrai tant que la souris est dessus, même avant que la bulle n'apparaisse.</summary>
+        internal bool IsHovered { get; private set; }
+
         /// <summary>Texte à montrer maintenant (vide : pas d'info-bulle).</summary>
         internal string Text => getText != null ? getText() ?? string.Empty : string.Empty;
 
@@ -40,11 +43,21 @@ namespace DoorToHeaven.UI
             return tip;
         }
 
-        public void OnPointerEnter(PointerEventData eventData) => HoverTipBubble.For(this)?.Follow(this);
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            IsHovered = true;
+            HoverTipBubble.For(this)?.Follow(this);
+        }
 
-        public void OnPointerExit(PointerEventData eventData) => HoverTipBubble.Leave(this);
+        public void OnPointerExit(PointerEventData eventData) => Leave();
 
-        private void OnDisable() => HoverTipBubble.Leave(this);
+        private void OnDisable() => Leave();
+
+        private void Leave()
+        {
+            IsHovered = false;
+            HoverTipBubble.Leave(this);
+        }
     }
 
     /// <summary>La bulle elle-même : une seule par Canvas, au-dessus de tout le reste, et transparente aux clics.</summary>

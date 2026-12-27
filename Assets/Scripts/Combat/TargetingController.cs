@@ -568,6 +568,29 @@ namespace DoorToHeaven.Combat
             SortByHitChance(visibleTargets, targetHitChances);
         }
 
+        /// <summary>
+        /// Hors visée (étape 153) : tous les ennemis que voit l'escouade, et parmi eux ceux que ce soldat pourrait viser d'où il est.
+        /// soldier null : seulement les premiers. Retourne la grille, dont l'appelant a besoin pour ses calculs.
+        /// </summary>
+        internal TacticalGrid CollectTargets(Unit soldier, List<Unit> seen, List<Unit> shootable)
+        {
+            seen.Clear();
+            shootable.Clear();
+            foreach (Unit enemy in enemies)
+            {
+                if (TargetFinder.IsExposed(enemy) && !enemy.IsHacked && UnitVisibility.IsVisibleToPlayer(enemy))
+                {
+                    seen.Add(enemy);
+                }
+            }
+            TacticalGrid grid = gridManager != null ? gridManager.Grid : null;
+            if (grid != null && soldier != null && soldier.IsPlacedOnGrid && soldier.TryGetComponent(out Combatant combatant) && combatant.Weapon != null)
+            {
+                TargetFinder.FindVisibleTargets(grid, soldier, seen, combatant.ShotRangeInCells, sightBlockingLayers, shootable);
+            }
+            return grid;
+        }
+
         private static readonly System.Predicate<Unit> IsHiddenFromPlayer = target => !UnitVisibility.IsVisibleToPlayer(target);
 
         private bool IsAnySquadMemberMoving()

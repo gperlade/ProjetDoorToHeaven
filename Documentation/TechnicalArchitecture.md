@@ -1828,6 +1828,13 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `UI/MissionHints.cs` (créé par TacticalHud) et `UI/BaseHints.cs` (appelé par BaseScreenView) les accrochent aux boutons, par leur nom.
 - `CampaignFunding.CreateForecast` : le calcul du bilan, sorti de `ApplyMonth`, sans rien changer à la partie.
 
+### Étape 153 : ennemis en vue
+
+- `UI/EnemiesInViewHud.cs` (créé par ObjectiveHud) : relit trois fois par seconde les ennemis vus, calcule la prévision de tir de chacun et remplit la rangée. Elle copie le modèle d'icône de TargetIconsHud et vit dans la même rangée : l'une s'efface quand l'autre s'affiche.
+- `TargetingController.CollectTargets` : ennemis vus par l'escouade et, parmi eux, ceux que le soldat pourrait viser, avec les mêmes règles que la visée.
+- `EnemiesInViewHud.TryPlaceAtEdge` : place d'une flèche au bord de l'écran (logique pure, testée).
+- `ActionHints.FormatEnemy` : texte de la bulle.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -24,6 +24,9 @@ namespace DoorToHeaven.UI
         private readonly List<TargetIcon> icons = new List<TargetIcon>();
         private readonly List<Unit> iconTargets = new List<Unit>();
 
+        /// <summary>Modèle d'icône, repris par la rangée des ennemis en vue (étape 153).</summary>
+        internal TargetIcon Template => iconTemplate;
+
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
         public void Configure(TargetingController targetingController, TargetIcon template)
         {

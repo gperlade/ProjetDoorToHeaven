@@ -182,6 +182,9 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **152** Info-bulles en mission | Laisser la souris une demi-seconde sur RECHARGER, chargeur plein, puis sur les boutons voisins | Une bulle dit ce que fait le bouton, son coût et pourquoi il est grisé |
 | **152** Vignettes | Souris sur la vignette d'un soldat | Vie, arme, objet et sens de son état, à droite de la vignette |
 | **152** Budget | À la base, souris sur la ligne « Budget » | Le prochain bilan : financement, entretien, solde, total |
+| **153** Ennemis en vue | En mission, approcher un ennemi, puis changer de soldat avec Tab | Une icône par ennemi au-dessus des boutons ; la chance change avec le soldat ; « caché » ou « loin » s'il ne peut pas l'atteindre |
+| **153** Clic sur une icône | Cliquer sur l'icône d'un ennemi | La visée s'ouvre sur lui ; le tir reste à confirmer |
+| **153** Flèches | Déplacer la caméra jusqu'à ne plus voir l'ennemi | Une flèche rouge au bord de l'écran montre de quel côté il est |
 
 ## 3. Événements à faire venir plus vite
 

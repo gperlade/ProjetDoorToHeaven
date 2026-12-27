@@ -196,6 +196,12 @@ namespace DoorToHeaven.UI
             {
                 MoveShotPreviewHud.Create(objectiveMarker, sightPreview, moves);
             }
+            // Étape 153 : ennemis en vue, et flèches vers ceux qui sont hors de l'image.
+            var targeting = FindAnyObjectByType<TargetingController>();
+            if (targeting != null && unitSelection != null && objectiveMarker != null)
+            {
+                EnemiesInViewHud.Create(objectiveMarker, targeting, unitSelection, turnManager, mission);
+            }
             // Étape 79 : approche discrète.
             if (SquadConcealment.Active != null && SquadConcealment.Active.IsConcealed && objectiveMarker != null)
             {

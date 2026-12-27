@@ -19,6 +19,8 @@ namespace DoorToHeaven.UI
         [Tooltip("Contour lumineux de la cible choisie.")]
         [SerializeField] private Outline selectedOutline;
 
+        private CanvasGroup group;
+
         public Button Button => button;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
@@ -47,6 +49,16 @@ namespace DoorToHeaven.UI
                     hitChanceLabel.enabled = hasHitChance;
                 }
             }
+        }
+
+        /// <summary>Icône estompée : ennemi que le soldat ne peut pas toucher d'où il est (étape 153).</summary>
+        internal void SetAlpha(float alpha)
+        {
+            if (group == null && !TryGetComponent(out group))
+            {
+                group = gameObject.AddComponent<CanvasGroup>();
+            }
+            group.alpha = alpha;
         }
 
         public void SetSelected(bool selected)

@@ -91,6 +91,11 @@ namespace DoorToHeaven.UI
             ["refused#scholar"] = new[] { "Je crois qu'il a dit non. Et quelque chose sur ma mère." },
             ["refused#jaffa"] = new[] { "Il croit encore à son faux dieu. Qu'il meure debout." },
 
+            // Vortex de la porte (étape 142) : dit par celui qui a composé l'adresse.
+            ["vortex"] = new[] { "Porte ouverte. Et la place est nette.", "Le vortex a fait le ménage.", "Rappel : ne jamais se tenir devant l'anneau." },
+            ["vortex#scholar"] = new[] { "Un vortex instable. Fascinant. Et définitif.", "Il ne reste rien. Pas même un bouton." },
+            ["vortex#jaffa"] = new[] { "Le chappa'ai l'a pris. Il connaissait pourtant le danger.", "Même un Jaffa novice sait où ne pas se tenir." },
+
             // Camarades.
             ["down"] = new[] { "{0} est à terre !", "{0} ne se relève pas ! Il faut y aller !", "Couvrez-moi, je vais chercher {0} !" },
             ["down#jaffa"] = new[] { "{0} est à terre. Nous ne partirons pas sans ramener tout le monde." },

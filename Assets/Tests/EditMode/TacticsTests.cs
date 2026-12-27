@@ -35,7 +35,7 @@ namespace DoorToHeaven.Tests
         [Test]
         public void EachFeat_IsWorthOnePoint()
         {
-            Assert.AreEqual(127, FeatRules.All.Sum(feat => (int)feat), "aucun oublié");
+            Assert.AreEqual(255, FeatRules.All.Sum(feat => (int)feat), "aucun oublié");
             Assert.IsTrue(FeatRules.All.All(feat => FeatRules.GetName(feat).Length > 0));
             TacticalFeat feats = TacticalFeat.Flank | TacticalFeat.Ambush;
             Assert.AreEqual(2, FeatRules.Count(feats));

@@ -54,6 +54,7 @@ namespace DoorToHeaven.AI
         private GrenadeThrower shockGrenade;
         private GridPosition gateSite;
         private int shockRadius;
+        private Objectives.GateVortex vortex; // étape 142
 
         /// <summary>Vrai si les vagues entrent par la porte des étoiles (défense de la base).</summary>
         public bool UsesGate => gate != null;
@@ -130,6 +131,12 @@ namespace DoorToHeaven.AI
             gateSite = site;
             shockGrenade = thrower;
             shockRadius = radius;
+        }
+
+        /// <summary>Vortex de la porte (étape 142) : il emporte ceux qui restent devant quand elle s'ouvre.</summary>
+        internal void SetVortex(Objectives.GateVortex gateVortex)
+        {
+            vortex = gateVortex;
         }
 
         /// <summary>Réplicateurs (étape 85) : les vagues sont fabriquées par cet ennemi, là où il se trouve.</summary>
@@ -325,10 +332,14 @@ namespace DoorToHeaven.AI
             return ReinforcementRules.TryChooseSite(grid, soldiers, arrivalZone, random, out site, attackedCell);
         }
 
-        /// <summary>Étape 56 : le vortex s'ouvre, la grenade incapacitante passe d'abord.</summary>
+        /// <summary>Étape 56 : le vortex s'ouvre (et emporte ceux qui sont devant, étape 142), puis la grenade incapacitante passe d'abord.</summary>
         private IEnumerator OpenGate(EnemyBehaviorData behavior)
         {
             gate.SetOpen(true);
+            if (vortex != null)
+            {
+                vortex.Burst(null, false);
+            }
             yield return new WaitForSeconds(behavior.DelayAfterMove);
             if (shockGrenade != null)
             {

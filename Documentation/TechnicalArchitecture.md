@@ -1738,6 +1738,17 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Rien n'est sauvegardé : tout se déduit du plan de la base.
 - Tests : `EditMode/RoomNeighborsTests`, `PlayMode/RoomNeighborsPlayModeTests`.
 
+### Étape 142 : vortex de la porte
+
+- `Maps/VortexRules.cs` : les cases touchées, d'après la case et l'orientation de la porte ; logique pure testée.
+- `Objectives/GateVortex.cs` : ajouté à la porte par `MissionMapBuilder` ; dit qui se tient devant et emporte tout le monde à l'ouverture (`Burst`, événement `Swept`).
+- `ExtractionController.OpenGate` (nous) et `ReinforcementController.OpenGate` (l'ennemi) le déclenchent.
+- `IMissionInteraction.IsBlocked` : une action peut être proposée mais empêchée ; bouton grisé, son texte dit pourquoi.
+- `StargateView.PlayVortex` : l'effet visuel, trois copies étirées du disque bleu (provisoire).
+- `UI/GateVortexView.cs` : cases orange et texte au-dessus. `TurnFlowHud` prévient avant la fin du tour.
+- `UnitDowned.DieAtOnce` : perte sans secours. Rien de nouveau à sauvegarder.
+- Tests : `EditMode/VortexTests`, `PlayMode/VortexPlayModeTests`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -208,6 +208,9 @@ namespace DoorToHeaven.Combat
             return mission != null && mission.Outcome != MissionOutcome.InProgress && !mission.IsDownedSoldierSaved(unit);
         }
 
+        /// <summary>Emporté par le vortex de la porte (étape 142) : personne à secourir.</summary>
+        internal void DieAtOnce() => Die();
+
         private void Die()
         {
             timer.Stop();

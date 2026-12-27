@@ -2906,3 +2906,22 @@ Comme dans XCOM, l'emplacement d'une salle compte : à côté de la salle qui lu
 - La fiche d'une salle montre sa voisine utile, en vert si elle est là.
 
 Réglages : `Neighbor Percent` et `Neighbor Energy` (0 : aucun avantage), partie « Salles voisines » de CampaignSettings.
+
+## Le vortex de la porte (étape 142, mis en place le 2026-12-27 ; à valider)
+
+Dans la série, une porte qui s'ouvre crache un vortex instable qui détruit tout devant elle. C'est maintenant une règle du jeu.
+
+- **Zone** : les 3 × 3 cases devant l'anneau, montrées en orange quand le soldat sélectionné peut composer l'adresse, et quand l'ennemi compose la nôtre.
+- **Effet** : tout personnage qui s'y trouve est emporté, quels que soient sa vie, son armure ou son bouclier.
+- **Quand nous ouvrons la porte** (DHD) :
+  - impossible tant qu'un des nôtres, debout ou à terre, est devant. Le bouton devient DÉGAGEZ LA PORTE et rien n'est dépensé ;
+  - les ennemis emportés comptent pour le soldat qui compose, et le premier rapporte un fait d'armes (« Par le vortex », 1 point de tactique) ;
+  - une fois la porte ouverte, il n'y a plus de danger.
+- **Quand l'ennemi ouvre notre porte** (défense de la base) :
+  - les chevrons s'allument un tour avant, et la zone orange apparaît ;
+  - un soldat resté devant est perdu, sans secours possible. FIN DE TOUR prévient d'abord : « BRAVO : VORTEX ! » ;
+  - l'iris fermé (étape 72) empêche le vortex, comme le passage de la vague ;
+  - un ennemi d'une vague précédente resté devant est emporté aussi.
+- La porte ouverte pendant le déploiement ne fait de mal à personne.
+
+Réglage : `Gate Vortex` sur MissionMapBuilder (décoché : la règle disparaît).

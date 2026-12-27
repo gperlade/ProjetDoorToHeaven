@@ -185,7 +185,14 @@ namespace DoorToHeaven.Maps
         /// <summary>Gardes de la base qui se battent avec l'équipe (étape 56 ; vide pour les autres missions).</summary>
         public IReadOnlyList<Unit> Guards => guards;
         private readonly List<Unit> guards = new List<Unit>();
+        [Tooltip("Vortex instable à l'ouverture de la porte (étape 142) : il emporte tout ce qui se tient sur les 3 × 3 cases devant l'anneau.")]
+        [SerializeField] private bool gateVortex = true;
+
         private StargateView stargate;
+
+        /// <summary>Vortex de la porte (null : pas de porte, ou règle désactivée).</summary>
+        public GateVortex Vortex { get; private set; }
+
         /// <summary>Objectif posé sur la carte (null pour une élimination, étape 40d).</summary>
         public MissionObjective Objective { get; private set; }
         public TimeOfDay TimeOfDay => Plan != null ? Plan.timeOfDay : TimeOfDay.Day;
@@ -797,6 +804,11 @@ namespace DoorToHeaven.Maps
                 }
                 extraction.Setup(stargate, dial, dialPosition, interactions);
             }
+            if (stargate != null && gateVortex)
+            {
+                Vortex = GateVortex.Create(stargate, Layout); // étape 142
+                extraction.SetVortex(Vortex);
+            }
             if (Plan.type == MissionType.Recapture && !UsesTestMap)
             {
                 CreateBaseGenerator();
@@ -1375,6 +1387,7 @@ namespace DoorToHeaven.Maps
                     Vector2Int arrival = BaseMapPlanner.GetArrivalCell(Layout);
                     reinforcements.SetGate(stargate, new GridPosition(arrival.x, arrival.y), isSwarmAssault ? null : explosives,
                         BaseDefenseRules.ShockRadius); // étape 129 : les Réplicateurs ne lancent pas de grenade assommante
+                    reinforcements.SetVortex(Vortex);
                     CreateIrisConsole(reinforcements);
                 }
                 else

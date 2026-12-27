@@ -102,6 +102,7 @@ namespace DoorToHeaven.UI
             UnitNishta.Switched += OnNishtaSwitched;
             UnitPreparedShot.Changed += OnPreparedShotChanged;
             SurrenderInteraction.Answered += OnSurrenderAnswered;
+            GateVortex.Swept += OnVortexSwept;
             foreach (Unit soldier in soldiers)
             {
                 Watch(soldier, true);
@@ -123,6 +124,7 @@ namespace DoorToHeaven.UI
             UnitNishta.Switched -= OnNishtaSwitched;
             UnitPreparedShot.Changed -= OnPreparedShotChanged;
             SurrenderInteraction.Answered -= OnSurrenderAnswered;
+            GateVortex.Swept -= OnVortexSwept;
             foreach (Unit soldier in soldiers)
             {
                 if (soldier != null)
@@ -300,6 +302,16 @@ namespace DoorToHeaven.UI
         }
 
         private void OnSurrenderAnswered(Unit speaker, Unit enemy, bool accepts) => Say(accepts ? "surrender" : "refused", speaker, null, SpeechPriority.Info);
+
+        /// <summary>Seulement si c'est l'un des nôtres qui a ouvert la porte (étape 142).</summary>
+        private void OnVortexSwept(IReadOnlyList<Unit> victims)
+        {
+            Unit dialer = victims[0].TryGetComponent(out Health health) ? health.LastAttacker : null;
+            if (dialer != null && dialer.Team == UnitTeam.Player)
+            {
+                Say("vortex", dialer, null, SpeechPriority.Info);
+            }
+        }
 
         private void OnConcealmentBroken(bool isAmbush) => Say(isAmbush ? "ambush" : "spotted", Pick(soldiers), null, SpeechPriority.Info);
 

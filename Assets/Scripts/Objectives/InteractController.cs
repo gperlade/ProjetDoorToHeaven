@@ -59,14 +59,20 @@ namespace DoorToHeaven.Objectives
                 {
                     return null;
                 }
+                IMissionInteraction blocked = null;
                 for (int i = 0; i < interactions.Count; i++)
                 {
-                    if ((!unit.IsVehicle || interactions[i].AllowsVehicle) && interactions[i].CanInteract(unit))
+                    if ((unit.IsVehicle && !interactions[i].AllowsVehicle) || !interactions[i].CanInteract(unit))
+                    {
+                        continue;
+                    }
+                    if (!interactions[i].IsBlocked)
                     {
                         return interactions[i];
                     }
+                    blocked ??= interactions[i];
                 }
-                return null;
+                return blocked;
             }
         }
 
@@ -75,7 +81,7 @@ namespace DoorToHeaven.Objectives
 
         private bool CanDo(IMissionInteraction interaction)
         {
-            return interaction != null && modeState.Current == TacticalMode.Move
+            return interaction != null && !interaction.IsBlocked && modeState.Current == TacticalMode.Move
                 && (interaction.ActionCost <= 0
                     || (selection.SelectedUnit.TryGetComponent(out UnitActionPoints points) && points.CanSpend(interaction.ActionCost)))
                 && !IsAnySquadMemberMoving();

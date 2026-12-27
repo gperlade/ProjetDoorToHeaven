@@ -247,7 +247,8 @@ namespace DoorToHeaven.Tests
             foreach (Vector2Int cell in builder.Layout.DeploymentCells)
             {
                 var position = new GridPosition(cell.x, cell.y);
-                if (!grid.IsOccupied(position))
+                bool inVortex = builder.Vortex != null && !extraction.IsGateOpen && System.Linq.Enumerable.Contains(builder.Vortex.Cells, cell); // étape 142
+                if (!grid.IsOccupied(position) && !inVortex)
                 {
                     return position;
                 }
@@ -259,6 +260,13 @@ namespace DoorToHeaven.Tests
         protected IEnumerator OpenGate(Unit dialer)
         {
             PlaceNextTo(dialer, new GridPosition(builder.Layout.DialDeviceCell.x, builder.Layout.DialDeviceCell.y));
+            foreach (Unit soldier in SquadUnits())
+            {
+                if (builder.Vortex != null && builder.Vortex.Contains(soldier))
+                {
+                    Assert.IsTrue(soldier.PlaceAt(FreeArrivalCell())); // étape 142 : personne devant le vortex
+                }
+            }
             dialer.GetComponent<UnitActionPoints>().Refill();
             selection.Select(dialer);
             Assert.AreEqual("COMPOSER LA PORTE", interact.Available?.Label);

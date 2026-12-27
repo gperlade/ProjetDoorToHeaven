@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
+using DoorToHeaven.Objectives;
 using DoorToHeaven.Units;
 using UnityEngine;
 using UnityEngine.UI;
@@ -39,6 +40,8 @@ namespace DoorToHeaven.UI
         private bool hasPlayed;
         private float readySince;
         private float warningEnd;
+        private GateVortex vortex; // étape 142 (facultatif)
+        private bool shownVortex;
 
         public static TurnFlowHud Create(TacticalHud hud, TurnManager turnManager, UnitSelectionController unitSelection, Button endTurn)
         {
@@ -52,11 +55,13 @@ namespace DoorToHeaven.UI
             unitSelection.SelectionChanged += flow.OnSelectionChanged;
             turnManager.TurnStarted += flow.OnTurnStarted;
             flow.OnSelectionChanged(unitSelection.SelectedUnit);
+            flow.vortex = FindAnyObjectByType<GateVortex>();
             return flow;
         }
 
         /// <summary>
-        /// Le joueur demande la fin du tour. Si un soldat n'a rien fait, la première demande prévient seulement (vrai : le tour est fini).
+        /// Le joueur demande la fin du tour. Si un soldat n'a rien fait, ou va être emporté par le vortex de la porte (étape 142), la première
+        /// demande prévient seulement (vrai : le tour est fini).
         /// </summary>
         public bool RequestEndTurn()
         {
@@ -64,13 +69,21 @@ namespace DoorToHeaven.UI
             {
                 return false;
             }
-            if (GameOptionsStore.Current.warnIdleSoldier && Time.unscaledTime >= warningEnd && FindIdleSoldier(selection.Units) != null)
+            if (Time.unscaledTime >= warningEnd && FindWarned(out _) != null)
             {
                 warningEnd = Time.unscaledTime + WarningDuration;
                 return false;
             }
             warningEnd = 0f;
             return turns.EndTurn();
+        }
+
+        /// <summary>Soldat dont il faut prévenir avant de finir le tour (null : aucun). byVortex : il se tient devant la porte que l'ennemi va ouvrir.</summary>
+        private Unit FindWarned(out bool byVortex)
+        {
+            Unit threatened = vortex != null && vortex.IsThreatening ? vortex.FindFriend() : null;
+            byVortex = threatened != null;
+            return byVortex ? threatened : GameOptionsStore.Current.warnIdleSoldier ? FindIdleSoldier(selection.Units) : null;
         }
 
         /// <summary>Un soldat en état d'agir qui a encore tous ses points (null : tous ont joué).</summary>
@@ -165,17 +178,19 @@ namespace DoorToHeaven.UI
         private void RefreshButton(bool someoneCanAct)
         {
             bool warns = Time.unscaledTime < warningEnd;
-            Unit idle = warns ? FindIdleSoldier(selection.Units) : null;
+            bool byVortex = false;
+            Unit idle = warns ? FindWarned(out byVortex) : null;
             int state = idle != null ? 2 : turns.IsPlayerTurn && !someoneCanAct ? 1 : 0;
-            if (state == shownState && idle == shownIdle)
+            if (state == shownState && idle == shownIdle && byVortex == shownVortex)
             {
                 return;
             }
             shownState = state;
             shownIdle = idle;
+            shownVortex = byVortex;
             if (label != null)
             {
-                label.Configure(state == 2 ? FormatWarning(idle.DisplayName) : NormalFormat);
+                label.Configure(state == 2 ? FormatWarning(idle.DisplayName, byVortex) : NormalFormat);
             }
             if (endTurnButton.targetGraphic != null)
             {
@@ -183,10 +198,10 @@ namespace DoorToHeaven.UI
             }
         }
 
-        /// <summary>Texte du bouton quand un soldat n'a rien fait : « BRAVO N'A PAS JOUÉ », et la touche pour finir quand même.</summary>
-        public static string FormatWarning(string soldierName)
+        /// <summary>Texte du bouton quand un soldat n'a rien fait : « BRAVO N'A PAS JOUÉ » ou « BRAVO : VORTEX ! », et la touche pour finir quand même.</summary>
+        public static string FormatWarning(string soldierName, bool byVortex = false)
         {
-            return $"<size=20>{soldierName.ToUpperInvariant()} N'A PAS JOUÉ</size>\n<size=17>({{Tactical/EndTurn}}) : finir quand même</size>";
+            return $"<size=20>{soldierName.ToUpperInvariant()}{(byVortex ? " : VORTEX !" : " N'A PAS JOUÉ")}</size>\n<size=17>({{Tactical/EndTurn}}) : finir quand même</size>";
         }
     }
 }

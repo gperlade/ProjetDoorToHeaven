@@ -63,6 +63,9 @@ namespace DoorToHeaven.UI
             Mission("mission.surrender", "SOMMATION",
                 "Un Jaffa blessé, isolé, secoué ou privé de son chef peut se rendre. À 8 cases ou moins, {Tactical/Interact} : ses chances sont "
                 + "écrites au-dessus de lui. Il ne répond qu'une fois ; un Jaffa ou un Archéologue saura mieux lui parler."),
+            Mission("mission.vortex", "LE VORTEX",
+                "Une porte qui s'ouvre crache un vortex qui détruit tout devant elle : ce sont les cases orange. Gardez vos soldats à l'écart. Un ennemi qui "
+                + "s'y tient est emporté, quelles que soient son armure et sa vie."),
             Mission("mission.leader", "CHEF ENNEMI",
                 "La cible attend dans ce site et partira par les anneaux de transport. Assommez-la, ou blessez-la jusqu'à 2 points de vie, puis "
                 + "amenez un soldat à côté d'elle : {Tactical/Interact}.\nVivante, elle rapporte le double, et elle peut être interrogée."),

@@ -167,6 +167,13 @@ namespace DoorToHeaven.UI
             {
                 ReactionWarningHud.Create(objectiveMarker, reactions, moves, unitSelection);
             }
+            // Étape 142 : cases balayées par le vortex de la porte.
+            if (map != null && map.Vortex != null && extraction != null && unitSelection != null && objectiveMarker != null)
+            {
+                var returnZone = FindAnyObjectByType<ExtractionZoneView>();
+                GateVortexView.Create(objectiveMarker, map.Vortex, extraction, extraction.ArrivalZone, unitSelection,
+                    returnZone != null ? returnZone.GetComponent<MeshRenderer>().sharedMaterial : null);
+            }
             // Étape 137 : soldat visé par un tireur d'élite.
             var enemyTurn = FindAnyObjectByType<EnemyTurnController>();
             if (enemyTurn != null && moves != null && unitSelection != null && objectiveMarker != null)

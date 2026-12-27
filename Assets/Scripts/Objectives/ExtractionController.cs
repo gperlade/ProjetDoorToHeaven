@@ -25,6 +25,7 @@ namespace DoorToHeaven.Objectives
         [SerializeField] private GridManager gridManager;
 
         private StargateView gate;
+        private GateVortex vortex; // étape 142 (facultatif)
         private bool hasDialDevice;
         private GridPosition dialCell;
 
@@ -62,6 +63,12 @@ namespace DoorToHeaven.Objectives
             }
         }
 
+        /// <summary>Vortex instable de la porte (étape 142).</summary>
+        internal void SetVortex(GateVortex gateVortex)
+        {
+            vortex = gateVortex;
+        }
+
         /// <summary>Vrai si le personnage est dans la zone d'arrivée, devant la porte.</summary>
         public bool IsInArrivalZone(Unit unit)
         {
@@ -78,6 +85,10 @@ namespace DoorToHeaven.Objectives
             IsGateOpen = true;
             gate.SetOpen(true);
             Debug.Log(LogPrefix + $"{(dialer != null ? dialer.DisplayName : "?")} compose l'adresse de la base : la porte est ouverte.", this);
+            if (vortex != null)
+            {
+                vortex.Burst(dialer, true);
+            }
             GateOpened?.Invoke();
         }
 
@@ -121,7 +132,8 @@ namespace DoorToHeaven.Objectives
             }
         }
 
-        private bool CanDial(Unit unit)
+        /// <summary>Vrai si ce soldat est à portée du DHD, porte fermée (il peut manquer un point d'action, ou l'un des nôtres gêner le vortex).</summary>
+        public bool CanDial(Unit unit)
         {
             if (gate == null || IsGateOpen || unit == null || !unit.IsPlacedOnGrid)
             {
@@ -142,8 +154,9 @@ namespace DoorToHeaven.Objectives
                 owner = controller;
             }
 
-            public string Label => "COMPOSER LA PORTE";
+            public string Label => IsBlocked ? "DÉGAGEZ LA PORTE" : "COMPOSER LA PORTE";
             public int Priority => 10;
+            public bool IsBlocked => owner.vortex != null && owner.vortex.FindFriend() != null; // étape 142
             public bool CanInteract(Unit unit) => owner.CanDial(unit);
             public void Interact(Unit unit) => owner.OpenGate(unit);
         }

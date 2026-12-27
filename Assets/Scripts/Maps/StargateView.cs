@@ -1,4 +1,5 @@
 using DoorToHeaven.Core;
+using System.Collections;
 using UnityEngine;
 
 namespace DoorToHeaven.Maps
@@ -17,6 +18,9 @@ namespace DoorToHeaven.Maps
         [SerializeField] private Material chevronLit;
 
         private static readonly Color IrisColor = new Color(0.52f, 0.55f, 0.60f); // métal clair (étape 72)
+
+        private const int VortexParts = 3;
+        private const float VortexDuration = 1.1f;
 
         private GameObject iris;
         private TurnManager turnManager;
@@ -49,6 +53,48 @@ namespace DoorToHeaven.Maps
             IsOpen = open;
             IsDialing = false;
             Refresh();
+        }
+
+        /// <summary>
+        /// Vortex instable (étape 142) : il jaillit de l'anneau sur cette longueur (mètres), puis se retire. Trois cylindres de plus en plus fins,
+        /// de la matière du disque (provisoire).
+        /// </summary>
+        public void PlayVortex(float length)
+        {
+            if (eventHorizon != null && isActiveAndEnabled)
+            {
+                StartCoroutine(Burst(length));
+            }
+        }
+
+        private IEnumerator Burst(float length)
+        {
+            var parts = new Transform[VortexParts];
+            for (int i = 0; i < parts.Length; i++)
+            {
+                parts[i] = Instantiate(eventHorizon, eventHorizon.transform.parent).transform;
+                parts[i].name = "Vortex_" + i;
+                parts[i].gameObject.SetActive(true);
+            }
+            Vector3 disc = eventHorizon.transform.localScale;
+            for (float time = 0f; time < VortexDuration; time += Time.deltaTime)
+            {
+                float progress = Mathf.Sin(Mathf.PI * Mathf.Sqrt(time / VortexDuration)); // jaillit vite, se retire plus lentement
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    float share = (i + 1f) / parts.Length;
+                    float reach = Mathf.Max(0.02f, length * share * progress);
+                    float width = 1f - 0.24f * (i + 1);
+                    // Le cylindre est couché : son axe Y suit l'avant de la porte, et il mesure 2 unités.
+                    parts[i].localScale = new Vector3(disc.x * width, reach / 2f, disc.z * width);
+                    parts[i].position = eventHorizon.transform.position + transform.forward * (reach / 2f);
+                }
+                yield return null;
+            }
+            foreach (Transform part in parts)
+            {
+                Destroy(part.gameObject);
+            }
         }
 
         /// <summary>Iris fermé (étape 72) : un disque de métal bouche l'anneau jusqu'à la prochaine composition.</summary>

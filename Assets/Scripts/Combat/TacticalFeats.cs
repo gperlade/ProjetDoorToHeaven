@@ -16,7 +16,9 @@ namespace DoorToHeaven.Combat
         Reaction = 8,
         Melee = 16,
         Capture = 32,
-        Untouched = 64
+        Untouched = 64,
+        /// <summary>Un ennemi emporté par le vortex de la porte (étape 142).</summary>
+        Vortex = 128
     }
 
     /// <summary>Règles des faits d'armes, logique pure : chacun ne compte qu'une fois par mission et vaut un point de tactique.</summary>
@@ -28,7 +30,7 @@ namespace DoorToHeaven.Combat
         public static readonly TacticalFeat[] All =
         {
             TacticalFeat.Ambush, TacticalFeat.Flank, TacticalFeat.HighGround, TacticalFeat.Reaction, TacticalFeat.Melee, TacticalFeat.Capture,
-            TacticalFeat.Untouched
+            TacticalFeat.Untouched, TacticalFeat.Vortex
         };
 
         public static bool Has(TacticalFeat feats, TacticalFeat feat) => (feats & feat) != 0;
@@ -44,6 +46,7 @@ namespace DoorToHeaven.Combat
                 case TacticalFeat.Melee: return "Corps à corps";
                 case TacticalFeat.Capture: return "Capture";
                 case TacticalFeat.Untouched: return "Sans une égratignure";
+                case TacticalFeat.Vortex: return "Par le vortex";
                 default: return string.Empty;
             }
         }
@@ -124,6 +127,7 @@ namespace DoorToHeaven.Combat
             {
                 melee.Struck += OnStruck;
             }
+            Objectives.GateVortex.Swept += OnSwept;
         }
 
         private void OnDisable()
@@ -140,6 +144,7 @@ namespace DoorToHeaven.Combat
             {
                 melee.Struck -= OnStruck;
             }
+            Objectives.GateVortex.Swept -= OnSwept;
         }
 
         private void OnTargetEliminated(ShotPrediction prediction)
@@ -155,6 +160,20 @@ namespace DoorToHeaven.Combat
             if (Counts(attacker, target) && target.IsEliminated)
             {
                 Earn(attacker, TacticalFeat.Melee);
+            }
+        }
+
+        /// <summary>Étape 142 : la porte ouverte sur un ennemi, au bon moment.</summary>
+        private void OnSwept(System.Collections.Generic.IReadOnlyList<Unit> victims)
+        {
+            foreach (Unit victim in victims)
+            {
+                Unit dialer = victim.TryGetComponent(out Health health) ? health.LastAttacker : null;
+                if (Counts(dialer, victim))
+                {
+                    Earn(dialer, TacticalFeat.Vortex);
+                    return;
+                }
             }
         }
 

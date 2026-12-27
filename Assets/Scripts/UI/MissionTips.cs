@@ -69,6 +69,8 @@ namespace DoorToHeaven.UI
             Watch("mission.capture", () => IsPlaying && HasStunnedEnemy());
             Watch("mission.airsupport", () => IsPlaying && airSupport != null && airSupport.CanCall && visibleEnemies > 1); // étape 140
             Watch("mission.surrender", () => IsPlaying && interactions != null && interactions.Available is SurrenderInteraction); // étape 139
+            Watch("mission.vortex", () => IsPlaying && map != null && map.Vortex != null && extraction != null && !extraction.IsGateOpen
+                && (map.Vortex.IsThreatening || extraction.CanDial(selection != null ? selection.SelectedUnit : null))); // étape 142
             Watch("mission.morale", () => IsPlaying && (HasShaken(awareness.Soldiers) || HasShaken(awareness.Enemies)));
             Watch("mission.explosive", () => IsPlaying && HasSoldierNearExplosive());
             Watch("mission.retreat", () => IsPlaying && IsLosing());

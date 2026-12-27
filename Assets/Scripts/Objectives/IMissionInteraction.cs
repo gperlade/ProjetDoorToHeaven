@@ -20,6 +20,9 @@ namespace DoorToHeaven.Objectives
         /// <summary>Vrai si un véhicule peut aussi la faire (étape 106) : il n'a pas de mains.</summary>
         bool AllowsVehicle => false;
 
+        /// <summary>Vrai si quelque chose l'empêche pour l'instant (étape 142) : proposée après les autres, bouton grisé, Label dit pourquoi.</summary>
+        bool IsBlocked => false;
+
         /// <summary>Vrai si ce soldat est bien placé et si l'action a un sens (les points d'action sont vérifiés ailleurs).</summary>
         bool CanInteract(Unit unit);
 

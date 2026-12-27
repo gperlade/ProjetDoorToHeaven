@@ -25,8 +25,11 @@ namespace DoorToHeaven.Tests
             MissionMapBuilder.SiteOverrideForTests = null;
         }
 
-        /// <summary>Le mur plein d'une maison, avec une case libre de chaque côté.</summary>
-        private void FindWall(int strength)
+        /// <summary>
+        /// Le mur plein d'une maison, avec une case libre de chaque côté. needsThrower : il faut aussi la place d'un lanceur, à deux cases
+        /// en face (Unity ne donne pas toujours les murs dans le même ordre : le premier venu ne convient pas forcément).
+        /// </summary>
+        private void FindWall(int strength, bool needsThrower = false)
         {
             wall = null;
             foreach (DestructibleCover piece in Object.FindObjectsByType<DestructibleCover>())
@@ -39,13 +42,22 @@ namespace DoorToHeaven.Tests
                 inside = grid.WorldToGrid(middle + piece.transform.forward * 0.5f);
                 outside = grid.WorldToGrid(middle - piece.transform.forward * 0.5f);
                 if (IsFree(inside) && IsFree(outside) && inside.Level == 0 && outside.Level == 0
-                    && Mathf.Abs(grid.GetCell(inside).SurfaceHeight - grid.GetCell(outside).SurfaceHeight) < 0.1f)
+                    && Mathf.Abs(grid.GetCell(inside).SurfaceHeight - grid.GetCell(outside).SurfaceHeight) < 0.1f
+                    && (!needsThrower || TryFindThrower(out _)))
                 {
                     wall = piece;
                     return;
                 }
             }
             Assert.Fail("aucun mur ne convient");
+        }
+
+        /// <summary>Case libre à deux cases du pied du mur, juste en face, sans rien entre les deux.</summary>
+        private bool TryFindThrower(out GridPosition start)
+        {
+            var step = new GridPosition(outside.X - inside.X, outside.Z - inside.Z);
+            start = new GridPosition(outside.X + 2 * step.X, outside.Z + 2 * step.Z);
+            return IsFree(new GridPosition(outside.X + step.X, outside.Z + step.Z)) && IsFree(start);
         }
 
         private bool IsFree(GridPosition cell) => grid.IsInside(cell) && grid.GetCell(cell).IsWalkable && !grid.IsOccupied(cell);
@@ -121,20 +133,13 @@ namespace DoorToHeaven.Tests
         public IEnumerator C4_IsThrownFromClose_AndOpensAWall()
         {
             yield return OpenVillage();
-            FindWall(DestructibleCover.WallStrength);
+            FindWall(DestructibleCover.WallStrength, needsThrower: true);
             var charge = Resources.FindObjectsOfTypeAll<CampaignSettings>()[0].ArmoryCatalog.FindItem("Grenade_C4") as GrenadeData;
             Assert.IsNotNull(charge);
             Assert.GreaterOrEqual(charge.Damage, DestructibleCover.WallStrength);
             Assert.AreEqual(4f, charge.ThrowRange);
             Unit soldier = SquadUnits()[0];
-            GridPosition start = default;
-            bool found = false;
-            for (int step = 2; step <= 4 && !found; step++)
-            {
-                start = new GridPosition(outside.X + step * (outside.X - inside.X), outside.Z + step * (outside.Z - inside.Z));
-                found = IsFree(start);
-            }
-            Assert.IsTrue(found, "pas de recul");
+            Assert.IsTrue(TryFindThrower(out GridPosition start), "pas de recul");
             Assert.IsTrue(soldier.PlaceAt(start));
             soldier.GetComponent<UnitGrenades>().SetLoadout(charge);
             soldier.GetComponent<UnitActionPoints>().Refill();

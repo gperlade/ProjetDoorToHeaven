@@ -116,6 +116,7 @@ namespace DoorToHeaven.UI
             }
             CacheController.Evacuated += OnCacheEvacuated;
             IrisConsole.Closed += OnIrisClosed;
+            GateVortex.Swept += OnVortexSwept;
             EmergencyBeam.Used += OnBeamUsed;
             if (reactionFire != null)
             {
@@ -176,6 +177,7 @@ namespace DoorToHeaven.UI
             }
             CacheController.Evacuated -= OnCacheEvacuated;
             IrisConsole.Closed -= OnIrisClosed;
+            GateVortex.Swept -= OnVortexSwept;
             EmergencyBeam.Used -= OnBeamUsed;
             if (reactionFire != null)
             {
@@ -291,6 +293,9 @@ namespace DoorToHeaven.UI
         public static string FormatVillagerTaken(string enemyName) => $"{enemyName} emmène un villageois";
 
         private void OnVillagerTakenAnnounced(Unit enemy) => Show(FormatVillagerTaken(enemy.DisplayName));
+
+        /// <summary>Vortex de la porte (étape 142) : « LE VORTEX EMPORTE Jaffa A et Jaffa B ».</summary>
+        private void OnVortexSwept(System.Collections.Generic.IReadOnlyList<Unit> victims) => Show("LE VORTEX EMPORTE " + GateVortex.FormatNames(victims));
 
         /// <summary>Texte de l'annonce d'un rechargement : « Garde A recharge ».</summary>
         public static string FormatReload(string unitName)

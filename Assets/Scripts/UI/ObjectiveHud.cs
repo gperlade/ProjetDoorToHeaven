@@ -161,6 +161,10 @@ namespace DoorToHeaven.UI
             {
                 RingPadLabels.Create(objectiveMarker, map.Rings); // étape 97
             }
+            if (map != null && map.Loot != null && objectiveMarker != null)
+            {
+                LootLabels.Create(objectiveMarker, map.Loot, mission); // étape 167
+            }
             if (objective is EvacuationObjective evacuation && objectiveMarker != null)
             {
                 VillagerLabels.Create(objectiveMarker, evacuation); // étape 105

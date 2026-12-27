@@ -179,6 +179,9 @@ namespace DoorToHeaven.UI
             Mission("mission.cache", "CACHES ENNEMIES",
                 "Deux coffres de matériaux sont dans la zone, sous un repère qui tourne. Un soldat placé à côté peut en prendre un ({Tactical/Interact}). "
                 + "L'ennemi les évacue après quelques tours : à vous de voir si le détour vaut le risque."),
+            Mission("mission.loot", "BUTIN AU SOL",
+                "Un ennemi important laisse parfois quelque chose derrière lui. Passez dessus ou juste à côté : c'est ramassé, sans point d'action. "
+                + "Au bout de trois tours il est perdu, sauf si tous les ennemis sont éliminés avant."),
             Mission("mission.inhabitant", "LES HABITANTS",
                 "Des gens se cachent ici. Placez un soldat à côté de l'un d'eux et parlez-lui ({Tactical/Interact}, 1 point) : il soigne, montre l'ennemi, "
                 + "donne une adresse ou des matériaux. Un Archéologue reçoit deux aides. Attention à vos explosions."),

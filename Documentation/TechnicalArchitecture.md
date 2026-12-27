@@ -1945,6 +1945,13 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `UI/SoldierStoryWindow.cs` : la fenêtre, créée au premier usage par `PersonnelHud.Story.cs`. Le bouton de la fiche est dans `SoldierSheetHud.Story.cs`, qui prévient par l'événement `StoryAsked`.
 - `SoldierEventType` est enregistré par numéro : prochain numéro libre 17.
 
+### Étape 167 : le butin des ennemis
+
+- `Objectives/LootRules.cs` : chances, contenu, durée et textes, sans Unity (testé en EditMode). Un nouveau type d'ennemi ne laisse rien tant que sa clé n'est pas ajoutée à `Chances`.
+- `Objectives/LootController.cs`, créé par `MissionMapBuilder.CreateLoot` : écoute `Unit.Eliminated` (la liste des ennemis est complétée à chaque changement de tour, pour les renforts) et `UnitMovement.AnyCellReached` pour le ramassage. Il reprend le modèle du coffre des caches, réduit (`MissionCache.ShowAs` change sa couleur).
+- `UI/LootLabels.cs` : repères à l'écran, créés par `ObjectiveHud`. Annonces dans `EnemyActionAnnouncer` et `FloatingTextView`.
+- `MissionSnapshot.loot` : cases, contenu et tours sont enregistrés. `MissionReport.loot…` : quantités rapportées, ajoutées à la campagne par `CampaignMaterials.Collect`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

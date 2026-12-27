@@ -318,6 +318,7 @@ namespace DoorToHeaven.Maps
             RegisterCannonActions();
             CreateRings();
             CreateCaches();
+            CreateLoot();
             CreateGuards(staging.transform); // les gardes non plus
             CreateEnvoy(staging.transform, soldiers.Count);
             CreateAlly(staging.transform, soldiers.Count);
@@ -379,7 +380,20 @@ namespace DoorToHeaven.Maps
         }
 
         /// <summary>Contenu d'une cache, doublé par un convoi de ravitaillement (étape 93).</summary>
-        private (int naquadah, int trinium) GetCacheContent(CacheSettings settings, int index)
+                /// <summary>Butin laissé par les ennemis éliminés (étape 167) ; null en simulation, où rien n'est rapporté.</summary>
+        public LootController Loot { get; private set; }
+
+        private void CreateLoot()
+        {
+            if (CampaignSession.IsSimulation)
+            {
+                return;
+            }
+            Loot = new GameObject("Loot").AddComponent<LootController>();
+            Loot.Initialize(turnManager, gridManager, structureKit != null ? structureKit.CacheChest : null, Plan);
+        }
+
+private (int naquadah, int trinium) GetCacheContent(CacheSettings settings, int index)
         {
             (int naquadah, int trinium) = CacheRules.GetContent(settings, index, Plan.threatLevel);
             int factor = MissionConditionRules.GetCacheFactor(Plan.condition);

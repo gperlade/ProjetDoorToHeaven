@@ -87,6 +87,10 @@ namespace DoorToHeaven.Tests.PlayMode
                 Click("TestRefillButton");
                 Assert.AreEqual(soldier.GetComponent<Health>().Max, soldier.GetComponent<Health>().Current);
                 pause.Open();
+                int drops = builder.Loot.Drops.Count;
+                Click("TestLootButton");
+                Assert.AreEqual(Mathf.Min(drops + 1, DoorToHeaven.Objectives.LootRules.MaxDrops), builder.Loot.Drops.Count);
+                pause.Open();
                 Click(wins ? "TestWinButton" : "TestLoseButton");
                 Assert.AreEqual(wins ? MissionOutcome.Victory : MissionOutcome.Defeat, mission.Outcome);
             }

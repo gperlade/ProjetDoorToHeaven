@@ -58,8 +58,14 @@ namespace DoorToHeaven.Objectives
             TurnLimit = turnLimit;
             Naquadah = content.naquadah;
             Trinium = content.trinium;
+            ShowAs(Naquadah > 0 ? naquadahColor : triniumColor);
+        }
+
+        /// <summary>Couleur de la partie lumineuse. Sert aussi au butin (étape 167), qui reprend le modèle du coffre.</summary>
+        internal void ShowAs(Color color)
+        {
             var properties = new MaterialPropertyBlock();
-            properties.SetColor("_BaseColor", Naquadah > 0 ? naquadahColor : triniumColor);
+            properties.SetColor("_BaseColor", color);
             foreach (Renderer part in glow)
             {
                 part.SetPropertyBlock(properties);

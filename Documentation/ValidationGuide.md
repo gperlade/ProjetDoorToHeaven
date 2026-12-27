@@ -204,6 +204,8 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **165** Aides en mission | Avec ESSAIS, monter une alliance au palier 2 avant de partir pour la mission finale | L'aide choisie se voit : bouclier de Montu à moitié vide, un groupe en moins, une armure ou une grenade de plus |
 | **166** Parcours d'un soldat | À la base : PERSONNEL, FICHE, puis BIOGRAPHIE ET PARCOURS. Jouer une mission et rouvrir la fenêtre | Une biographie à gauche, des lignes datées à droite ; la première mission, une blessure ou une promotion s'ajoutent toutes seules avec le nom de la planète |
 | **166** Mémorial | PERSONNEL, onglet HISTORIQUE, bouton PARCOURS à côté d'un soldat tombé ; appuyer sur Échap | Son histoire s'ouvre et finit par « Mort au combat » ; Échap ferme seulement cette fenêtre |
+| **167** Butin au sol | En mission, éliminer un officier jaffa, un garde d'élite ou un Goa'uld (une fois sur deux à une fois sur quatre) | « BUTIN AU SOL » est annoncé, un petit coffre apparaît avec son contenu et « 3 tours » |
+| **167** Ramasser | Faire passer un soldat sur le coffre ou juste à côté ; laisser un autre butin trois tours | Le premier est ramassé sans point d'action et le gain s'affiche ; l'autre disparaît avec une annonce ; le rapport de mission écrit « Butin ramassé » |
 
 ## 3. Événements à faire venir plus vite
 
@@ -252,6 +254,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | Lance-roquettes | `Assets/Data/Items/Grenade_Rocket.asset`, prix dans `Assets/Data/Campaign/ArmoryCatalog.asset` | 5 dégâts, portée 18, 18 000 $ | Assez cher pour ne pas remplacer toutes les grenades ? |
 | Le Prométhée | `CampaignSettings`, partie « Le Prométhée » ; prix et durées dans `Assets/Data/Workshop/Recipe_Prometheus1` à `3` | 360 000 $, 34 naquadah et 42 trinium en tout, 28 jours avec un atelier | Arrive-t-on à le finir avant l'invasion sans négliger l'équipe ? |
 | **165** Condition des aides | Palier d'alliance et nombre de traités | palier 2, 3 traités | Aides trop faciles ou trop rares à obtenir |
+| **167** Butin | `LootRules` : chances et contenu | 6 % à 100 %, 3 butins au plus | Trop fréquent ou trop rare |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 

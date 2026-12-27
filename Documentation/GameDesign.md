@@ -3248,3 +3248,22 @@ Comme dans XCOM, perdre un soldat doit compter. Chaque soldat a maintenant une h
 - **Où le lire** : bouton **BIOGRAPHIE ET PARCOURS** en bas à gauche de la fiche d'un soldat ; bouton **PARCOURS** à côté de chaque nom du mémorial (PERSONNEL, onglet HISTORIQUE).
 - Une partie commencée avant cette étape n'invente rien : le parcours s'écrit à partir du chargement.
 - Aucun effet sur les règles du jeu.
+
+## Le butin des ennemis (étape 167, mis en place le 2026-12-27 ; à valider)
+
+Reprise d'une idée de XCOM 2 : un ennemi important peut laisser quelque chose derrière lui, et il faut aller le chercher vite.
+
+- **Qui** : plus l'ennemi est important, plus il a de chances. Guerrier jaffa 6 %, garde au zat et agent du Trust 10 %, garde d'élite, tireur d'élite et commando 25 %, super-soldat et prêtre 40 %, officier jaffa et chef de cellule 50 %, Goa'uld 60 %, Ashrak et directeur du Trust 100 %. Jamais les Réplicateurs, les canons, les Unas ni Montu. Trois butins au plus par mission.
+- **Quoi**, au hasard :
+
+| Butin | Contenu |
+|---|---|
+| Minerais | 3 naquadah et 2 trinium, plus 1 de chaque tous les 2 niveaux de menace |
+| Plans | 3 points de tactique |
+| Objet de valeur | 15 000 $, plus 3 000 $ par niveau de menace |
+
+- **Comment** : un soldat qui passe dessus ou juste à côté le ramasse, **sans point d'action**, même au milieu d'un déplacement. Un petit coffre et un repère à l'écran montrent le contenu et les tours restants.
+- **Combien de temps** : trois tours, puis il est perdu. Si tous les ennemis sont éliminés avant, tout ce qui reste au sol est ramassé.
+- Ce qui est ramassé rentre même après un repli, sauf si l'escouade entière est perdue. Le rapport de mission l'écrit.
+- Un ennemi capturé vivant ne laisse rien. Le tirage dépend de la mission : recharger une sauvegarde ne le change pas.
+- Pas de butin en simulation : rien n'y est rapporté.

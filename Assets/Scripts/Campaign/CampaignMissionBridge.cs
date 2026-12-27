@@ -613,6 +613,10 @@ namespace DoorToHeaven.Campaign
                 report.envoyName = escort.Envoy.DisplayName;
             }
             CollectCaches(report);
+            if (report.endReason != MissionEndReason.SquadLost && FindAnyObjectByType<LootController>() is LootController loot)
+            {
+                loot.Report(report, report.victory && mission.IsZoneSecured); // étape 167
+            }
             if (InhabitantController.Active != null)
             {
                 report.inhabitants = InhabitantController.Active.CreateReport(report.victory && mission.IsZoneSecured, report.endReason != MissionEndReason.SquadLost); // étape 149

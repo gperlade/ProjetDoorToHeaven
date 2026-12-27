@@ -49,6 +49,7 @@ namespace DoorToHeaven.Campaign
         public GliderSnapshot glider = new GliderSnapshot();
         public AirSupportSnapshot airSupport = new AirSupportSnapshot(); // étape 140
         public List<CacheSnapshot> caches = new List<CacheSnapshot>();
+        public List<LootSnapshot> loot = new List<LootSnapshot>();
         public List<DeviceSnapshot> devices = new List<DeviceSnapshot>();
         public RingSnapshot rings = new RingSnapshot();
         public InhabitantSnapshot inhabitants = new InhabitantSnapshot(); // étape 149
@@ -268,6 +269,21 @@ namespace DoorToHeaven.Campaign
     [Serializable]
     public sealed class CacheSnapshot
     {
+        public bool taken;
+        public bool lost;
+    }
+
+    /// <summary>Un butin laissé par un ennemi (LootController, étape 167).</summary>
+    [Serializable]
+    public sealed class LootSnapshot
+    {
+        public int kind;
+        public int naquadah;
+        public int trinium;
+        public int tactics;
+        public int money;
+        public SavedCell cell;
+        public int lastTurn;
         public bool taken;
         public bool lost;
     }

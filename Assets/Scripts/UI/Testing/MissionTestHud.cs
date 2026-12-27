@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using DoorToHeaven.Combat;
+using DoorToHeaven.Grid;
+using DoorToHeaven.Objectives;
 using DoorToHeaven.Units;
 using UnityEngine;
 using UnityEngine.UI;
@@ -31,6 +33,7 @@ namespace DoorToHeaven.UI.Testing
             hud.Add(model, "TestLoseButton", "PERDRE (TEST)", close, Lose);
             hud.Add(model, "TestLastEnemyButton", "UN SEUL ENNEMI (TEST)", close, () => Eliminate(1));
             hud.Add(model, "TestRefillButton", "ÉQUIPE À NEUF (TEST)", close, Refill);
+            hud.Add(model, "TestLootButton", "UN BUTIN AU SOL (TEST)", close, DropLoot);
         }
 
         private void Add(Button model, string buttonName, string text, Action close, Action act)
@@ -113,7 +116,36 @@ namespace DoorToHeaven.UI.Testing
             }
         }
 
-        private static List<Unit> Collect(UnitTeam team)
+                /// <summary>Un butin au hasard à trois cases ou plus d'un soldat (étape 167).</summary>
+        public static void DropLoot()
+        {
+            var loot = FindAnyObjectByType<LootController>();
+            TacticalGrid grid = FindAnyObjectByType<GridManager>()?.Grid;
+            List<Unit> soldiers = Collect(UnitTeam.Player);
+            if (loot == null || grid == null || soldiers.Count == 0 || loot.Drops.Count >= LootRules.MaxDrops)
+            {
+                return;
+            }
+            GridPosition from = soldiers[0].GridPosition;
+            var free = new List<GridPosition>();
+            for (int dz = -5; dz <= 5; dz++)
+            {
+                for (int dx = -5; dx <= 5; dx++)
+                {
+                    var cell = new GridPosition(from.X + dx, from.Z + dz);
+                    if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dz)) >= 3 && grid.TryGetCell(cell, out GridCell found) && found.IsWalkable && !found.IsOccupied)
+                    {
+                        free.Add(cell);
+                    }
+                }
+            }
+            if (free.Count > 0)
+            {
+                loot.Drop(free[UnityEngine.Random.Range(0, free.Count)], LootRules.Create((LootKind)UnityEngine.Random.Range(1, 4), 1));
+            }
+        }
+
+private static List<Unit> Collect(UnitTeam team)
         {
             var units = new List<Unit>();
             foreach (Unit unit in FindObjectsByType<Unit>(FindObjectsInactive.Include))

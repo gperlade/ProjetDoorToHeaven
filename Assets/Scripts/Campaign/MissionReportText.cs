@@ -290,6 +290,11 @@ namespace DoorToHeaven.Campaign
             {
                 builder.Append('\n').Append(caches);
             }
+            string loot = Objectives.LootRules.FormatContent(report.lootNaquadah, report.lootTrinium, report.lootTactics, report.lootMoney); // étape 167
+            if (loot.Length > 0)
+            {
+                builder.Append("\nButin ramassé : ").Append(loot);
+            }
             string inhabitants = CampaignInhabitants.FormatReport(report); // étape 149
             if (inhabitants.Length > 0)
             {

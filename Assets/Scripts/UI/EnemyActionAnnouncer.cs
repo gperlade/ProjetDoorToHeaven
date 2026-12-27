@@ -120,6 +120,8 @@ namespace DoorToHeaven.UI
                 airSupport.Announced += OnAirSupportAnnounced; // étape 140
             }
             CacheController.Evacuated += OnCacheEvacuated;
+            LootController.Dropped += OnLootDropped;
+            LootController.Lost += OnLootLost;
             IrisConsole.Closed += OnIrisClosed;
             GateVortex.Swept += OnVortexSwept;
             EmergencyBeam.Used += OnBeamUsed;
@@ -181,6 +183,8 @@ namespace DoorToHeaven.UI
                 airSupport.Announced -= OnAirSupportAnnounced;
             }
             CacheController.Evacuated -= OnCacheEvacuated;
+            LootController.Dropped -= OnLootDropped;
+            LootController.Lost -= OnLootLost;
             IrisConsole.Closed -= OnIrisClosed;
             GateVortex.Swept -= OnVortexSwept;
             EmergencyBeam.Used -= OnBeamUsed;
@@ -424,6 +428,11 @@ namespace DoorToHeaven.UI
         public const string CacheLostText = "L'ennemi évacue une de ses caches";
 
         private void OnCacheEvacuated(MissionCache cache) => Show(CacheLostText);
+
+        /// <summary>Butin d'un ennemi (étape 167).</summary>
+        private void OnLootDropped(LootDrop drop, int turns) => Show(LootRules.FormatDropped(drop.Loot.Kind, turns));
+
+        private void OnLootLost(LootDrop drop) => Show(LootRules.LostText);
 
         /// <summary>Tirs des soldats en vigilance sur le planeur (étape 99).</summary>
         public static string FormatGliderVolley(int damage, int hull)

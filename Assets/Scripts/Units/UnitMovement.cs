@@ -45,6 +45,9 @@ namespace DoorToHeaven.Units
         private int waypointIndex;
         private int startedStepIndex = -1;
         private GridPosition lastCell;
+
+        /// <summary>Dernière case atteinte : pendant un déplacement, celle que le personnage vient de traverser.</summary>
+        public GridPosition LastCell => lastCell;
         private Unit unit;
 
         /// <summary>Prévient qu'un déplacement commence.</summary>

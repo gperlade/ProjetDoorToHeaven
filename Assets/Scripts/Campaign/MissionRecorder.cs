@@ -282,6 +282,10 @@ namespace DoorToHeaven.Campaign
             {
                 map.Caches.Capture(saved.caches);
             }
+            if (map != null && map.Loot != null)
+            {
+                map.Loot.Capture(saved.loot); // étape 167
+            }
             if (reinforcements != null)
             {
                 saved.reinforcements = reinforcements.Capture();
@@ -390,6 +394,10 @@ namespace DoorToHeaven.Campaign
             if (map != null && map.Caches != null)
             {
                 map.Caches.RestoreState(saved.caches);
+            }
+            if (map != null && map.Loot != null)
+            {
+                map.Loot.RestoreState(saved.loot); // étape 167
             }
             if (map != null && map.Inhabitants != null)
             {

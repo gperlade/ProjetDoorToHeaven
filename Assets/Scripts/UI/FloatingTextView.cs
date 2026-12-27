@@ -107,6 +107,7 @@ namespace DoorToHeaven.UI
             UnitBond.PartnerFell += OnPartnerFell;
             UnitMorale.Shaken += OnShaken;
             CacheController.Taken += OnCacheTaken;
+            LootController.Taken += OnLootTaken;
             CaptureInteraction.Captured += OnEnemyCaptured;
             EvacuationObjective.VillagerLeft += OnVillagerLeft;
             InhabitantController.Helped += OnInhabitantHelped;
@@ -161,6 +162,7 @@ namespace DoorToHeaven.UI
             UnitBond.PartnerFell -= OnPartnerFell;
             UnitMorale.Shaken -= OnShaken;
             CacheController.Taken -= OnCacheTaken;
+            LootController.Taken -= OnLootTaken;
             CaptureInteraction.Captured -= OnEnemyCaptured;
             EvacuationObjective.VillagerLeft -= OnVillagerLeft;
             InhabitantController.Helped -= OnInhabitantHelped;
@@ -309,6 +311,8 @@ namespace DoorToHeaven.UI
         {
             Show(CacheRules.FormatTaken(cache.Naquadah, cache.Trinium), unit, skillColor); // étape 71
         }
+
+        private void OnLootTaken(LootDrop drop, Unit unit) => Show(LootRules.FormatTaken(drop.Loot), unit, skillColor); // étape 167
 
         private void OnEnemyCaptured(Unit captor, Unit prisoner)
         {

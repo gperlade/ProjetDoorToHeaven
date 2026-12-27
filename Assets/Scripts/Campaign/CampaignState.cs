@@ -474,6 +474,11 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Caches ennemies rapportées (étape 71), même après une mission ratée.</summary>
         public int cacheNaquadah;
+        /// <summary>Butin ramassé sur les ennemis (étape 167).</summary>
+        public int lootNaquadah;
+        public int lootTrinium;
+        public int lootTactics;
+        public int lootMoney;
         public int cacheTrinium;
 
         /// <summary>Ennemis éliminés par type, si la zone est sécurisée (étape 47).</summary>

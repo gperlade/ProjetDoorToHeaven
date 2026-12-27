@@ -283,7 +283,7 @@ namespace DoorToHeaven.Campaign
                     }
                     return leaders;
                 case GoalType.Materials:
-                    return report.naquadah + report.trinium + report.cacheNaquadah + report.cacheTrinium + report.giftNaquadah + report.giftTrinium;
+                    return report.naquadah + report.trinium + report.cacheNaquadah + report.cacheTrinium + report.lootNaquadah + report.lootTrinium + report.giftNaquadah + report.giftTrinium;
                 default:
                     return 0;
             }

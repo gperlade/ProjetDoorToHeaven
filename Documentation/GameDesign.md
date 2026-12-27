@@ -2722,3 +2722,23 @@ Abandonner un monde envahi avait peu de conséquences : l'essaim grandissait, sa
 - **Base perdue** : comme pour une attaque de Montu, la campagne est terminée, sauf avec un Site Alpha. La base est alors à reprendre aux Réplicateurs, la Mère à l'intérieur.
 - Les attaques de Montu passent en premier et sont comptées à part.
 - **Réglage** : `Replicator Base Swarm` dans CampaignSettings (2 ; 0 : ils ne viennent jamais).
+
+## Points de passage (étape 130, mis en place le 2026-12-27 ; à valider)
+
+Un soldat prend toujours le chemin le plus court, même s'il passe devant un ennemi en vigilance. Comme dans XCOM 2, le joueur peut maintenant choisir le trajet.
+
+- **Maj + clic droit** sur une case accessible : un point de passage est posé (6 au plus). Le soldat ne bouge pas encore.
+- La zone bleue et jaune repart du dernier point, avec les pas qui restent : on voit tout de suite ce que coûte le détour.
+- **Clic droit** seul : le soldat part et passe par tous les points. On peut aussi s'arrêter sur le dernier point.
+- **Maj + clic droit sur le dernier point**, ou **Échap** : le point, ou tout le trajet, est retiré.
+- Les avertissements (tir de réaction, approche remarquée) suivent le trajet choisi : on peut chercher un passage sûr avant de partir.
+- La touche est modifiable dans OPTIONS. Nouvelle astuce à partir du tour 4.
+
+## Dégâts prévus (étape 131, mis en place le 2026-12-27 ; à valider)
+
+L'armure et le bouclier obligeaient à calculer de tête ce qu'un tir ferait vraiment. Comme dans XCOM 2, la barre de vie de la cible le montre.
+
+- **Pendant la visée**, les points de vie que l'attaque ferait perdre clignotent en jaune sur la barre de la cible. En jaune sombre : seulement avec les meilleurs dégâts.
+- **Panneau de visée**, après « Dégâts : 3 à 5 » : **MORTEL**, « peut suffire », « −1 à −3 PV » quand l'armure en arrête une partie, ou « arrêtés, sauf critique ».
+- **Grenades et conteneurs** : chaque personnage touché est annoncé avec sa perte (« −2 PV », « éliminé », « à terre » pour un soldat).
+- Le bouclier, l'armure déjà usée, les munitions perforantes et le second tir de zat sont comptés. Le coup critique et les pièces d'arme ne le sont pas.

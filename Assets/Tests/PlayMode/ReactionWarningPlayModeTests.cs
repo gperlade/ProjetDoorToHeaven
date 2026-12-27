@@ -37,6 +37,14 @@ namespace DoorToHeaven.Tests
             Object.FindAnyObjectByType<SquadVision>().Refresh();
             soldier.GetComponent<UnitActionPoints>().Refill();
             soldier.GetComponent<Health>().SetMaxHealth(30);
+            // Un garde au zat assommerait le soldat en route : le test ne doit pas dépendre du tirage.
+            WeaponData weapon = guard.GetComponent<Combatant>().Weapon;
+            if (weapon.StunsTarget)
+            {
+                weapon = Object.Instantiate(weapon);
+                weapon.SetStunsTarget(false);
+                guard.GetComponent<Combatant>().SetWeapon(weapon);
+            }
 
             // Un garde au repos ne menace rien.
             yield return RefreshArea(soldier);

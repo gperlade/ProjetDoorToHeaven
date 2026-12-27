@@ -8,7 +8,7 @@ namespace DoorToHeaven.UI
     /// Barre de vie au-dessus d'un personnage, placée sur le personnage (à côté de Health).
     /// Un segment par point de vie : plein (couleur du camp) ou vide (gris foncé).
     /// La barre est toujours tournée vers la caméra. Elle est mise à jour seulement quand
-    /// le personnage subit des dégâts.
+    /// le personnage subit des dégâts, ou pendant qu'une attaque prévue la fait clignoter (étape 131).
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Health))]
@@ -37,6 +37,13 @@ namespace DoorToHeaven.UI
         private MaterialPropertyBlock propertyBlock;
         private Color filledColor;
         private Transform cameraTransform;
+
+        // Étape 131 : points de vie que l'attaque visée ferait perdre, à coup sûr et peut-être.
+        private const float ForecastPulse = 5f;
+        private static readonly Color SureColor = new Color(1f, 0.88f, 0.25f);
+        private static readonly Color PossibleColor = new Color(0.72f, 0.52f, 0.12f);
+        private int sureLoss;
+        private int possibleLoss;
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des prefabs).</summary>
         public void Configure(Material material)
@@ -106,12 +113,27 @@ namespace DoorToHeaven.UI
 
             // Même orientation que la caméra : la barre lui fait toujours face.
             barRoot.SetPositionAndRotation(transform.position + Vector3.up * height, cameraTransform.rotation);
+            if (possibleLoss > 0)
+            {
+                Refresh(); // clignote tant que l'attaque est visée
+            }
         }
 
         private void OnDamaged(Health damaged, int amount)
         {
             Refresh();
         }
+
+        /// <summary>Dégâts prévus : de sure à possible points de vie en moins si l'attaque touche (0 et 0 : plus rien n'est visé).</summary>
+        public void ShowForecast(int sure, int possible)
+        {
+            sureLoss = Mathf.Max(0, sure);
+            possibleLoss = Mathf.Max(sureLoss, possible);
+            Refresh();
+        }
+
+        /// <summary>Points annoncés comme perdus en ce moment, à coup sûr et au plus (pour les tests).</summary>
+        internal Vector2Int Forecast => new Vector2Int(sureLoss, possibleLoss);
 
         /// <summary>Soldat à terre secouru (étape 33) : la barre réapparaît.</summary>
         private void OnRevived(Health revived)
@@ -158,9 +180,13 @@ namespace DoorToHeaven.UI
             }
 
             propertyBlock ??= new MaterialPropertyBlock();
+            float pulse = possibleLoss > 0 ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * ForecastPulse) : 0f;
             for (int i = 0; i < segments.Length; i++)
             {
-                propertyBlock.SetColor(BaseColorId, i < health.Current ? filledColor : emptyColor);
+                Color color = i >= health.Current ? emptyColor
+                    : i >= health.Current - sureLoss ? Color.Lerp(SureColor, filledColor, 0.6f * pulse)
+                    : i >= health.Current - possibleLoss ? Color.Lerp(PossibleColor, filledColor, 0.6f * pulse) : filledColor;
+                propertyBlock.SetColor(BaseColorId, color);
                 segments[i].SetPropertyBlock(propertyBlock);
             }
             barRoot.gameObject.SetActive(!health.IsDead);

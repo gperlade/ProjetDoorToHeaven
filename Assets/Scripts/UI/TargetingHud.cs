@@ -92,6 +92,11 @@ namespace DoorToHeaven.UI
             }
         }
 
+        private void Start()
+        {
+            DamageForecastView.Create(this, targeting); // étape 131
+        }
+
         private void Update()
         {
             // Simple lecture d'un booléen : le bouton n'est modifié que si son état doit changer.
@@ -224,7 +229,9 @@ namespace DoorToHeaven.UI
             }
             else
             {
-                builder.Append("Dégâts : ").Append(prediction.MinDamage).Append(" à ").Append(prediction.MaxDamage);
+                builder.Append("Dégâts : ").Append(prediction.MinDamage).Append(" à ").Append(prediction.MaxDamage)
+                    .Append(DamageForecast.ForShot(prediction).FormatShot(prediction.MinDamage, prediction.MaxDamage,
+                        prediction.CriticalChance > 0 && !UnitEnergyShield.IsUp(prediction.Target))); // étape 131
             }
             if (!prediction.IsAbsorbed && prediction.CriticalChance > 0)
             {

@@ -35,6 +35,11 @@ namespace DoorToHeaven.Tests.PlayMode
             }
             Assert.IsNotNull(archaeologist, "un Archéologue dans l'escouade");
             Assert.IsNotNull(soldier);
+            // Les ennemis tirent pendant leur tour : personne ne doit tomber, quel que soit le tirage.
+            foreach (Unit unit in SquadUnits())
+            {
+                unit.GetComponent<Health>().SetMaxHealth(100);
+            }
         }
 
         [UnityTest]

@@ -69,6 +69,10 @@ namespace DoorToHeaven.UI
 
         private void Awake()
         {
+            if (detailsLabel != null)
+            {
+                detailsLabel.horizontalOverflow = HorizontalWrapMode.Wrap; // étape 131 : la liste des touchés est plus longue
+            }
             if (grenade == null)
             {
                 grenade = FindAnyObjectByType<GrenadeController>();
@@ -211,6 +215,10 @@ namespace DoorToHeaven.UI
                         else
                         {
                             builder.Append(victim.DisplayName);
+                        }
+                        if (data.Damage > 0)
+                        {
+                            builder.Append(" (").Append(DamageForecast.ForDamage(victim, data.Damage, true, false).FormatLoss(victim.Team == UnitTeam.Player)).Append(')'); // étape 131
                         }
                     }
                 }

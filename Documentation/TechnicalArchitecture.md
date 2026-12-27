@@ -1642,6 +1642,17 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - **Plan** : `CampaignReplicators.PreparePlan` met `infested` pour une mission dans la base. `MissionMapBuilder` tire alors les vagues de `InfestationRules.CreateAssault` ; la reconquête (`Recapture`) passe par `InfestationRules.Apply`, comme un monde envahi.
 - `replicators` reste vrai tant que la base est perdue : il dit à qui la reprendre. Il est effacé par la victoire.
 
+### Étape 130 : les points de passage
+
+- **`MovementRoute`** (logique pure, `Grid`) garde les points et le trajet jusqu'au dernier. `GridPathfinder.ComputeReachableArea` reçoit `stepsBefore` : la recherche part du dernier point, mais les distances comptent les pas déjà faits. Coûts, couleurs de la zone et chemins restent donc calculés par le même code.
+- **`UnitMoveController`** : `ToggleWaypoint` (action `Tactical/Waypoint` tenue pendant `MoveOrder`), `ComputeArea` (depuis le soldat ou le dernier point). `RefreshArea`, appelé quand le soldat, ses points ou le terrain changent, efface le trajet. `PreviewPath` contient toujours le trajet entier : `ReactionWarningHud`, `ConcealmentHud` et `PathPreview` n'ont rien eu à apprendre.
+- `hasDestination` empêche un clic hors de la zone d'envoyer le soldat au dernier point.
+
+### Étape 131 : les dégâts prévus
+
+- **`DamageForecast`** (logique pure) refait le calcul de `DamageRules` sans toucher à la cible : bouclier, puis `ArmorRules.Apply`, puis points de vie. Un test en mode Play compare la prévision aux vrais dégâts pour toutes les combinaisons : si une règle change d'un seul côté, il échoue.
+- **`DamageForecastView`** (créé par `TargetingHud`) écoute la visée, les conteneurs et les grenades, et appelle `HealthBar.ShowForecast`. La barre ne se redessine à chaque image que pendant qu'elle clignote.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -207,6 +207,8 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 127 | Formats d'écran : l'interface tient entière en 21:9, 16:10 et 4:3 | Fait, à valider |
 | 128 | Journal du combat : bouton JOURNAL et touche J, tout ce que le joueur a vu, tour par tour | Fait, à valider |
 | 129 | Les Réplicateurs attaquent la base quand l'essaim a trouvé l'adresse de la Terre | Fait, à valider |
+| 130 | Points de passage : Maj + clic droit pour choisir le trajet d'un soldat | Fait, à valider |
+| 131 | Dégâts prévus : la barre de vie de la cible montre ce que l'attaque lui ferait perdre | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -397,3 +399,5 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-27 | Formats d'écran (étape 127) : le cadre de l'interface tient entier dans l'écran quel que soit son format ; inchangé en 16:9 |
 | 2026-12-27 | Journal du combat (étape 128) : chaque tir avec ses noms, sa chance et son résultat, un titre par tour, 160 lignes |
 | 2026-12-27 | Réplicateurs dans la base (étape 129) : au deuxième monde abandonné, l'essaim passe notre porte ; repoussé, il est détruit en entier |
+| 2026-12-27 | Points de passage (étape 130) : le joueur choisit le trajet, case par case, avec le coût et les avertissements à jour |
+| 2026-12-27 | Dégâts prévus (étape 131) : segments qui clignotent sur la barre de vie, MORTEL ou peut suffire dans le panneau de visée |

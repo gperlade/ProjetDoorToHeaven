@@ -57,6 +57,8 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **127** Formats d'écran | (aucun) | fenêtre Game de Unity, menu du format : 16:10 puis 21:9 |
 | **128** Journal du combat | (aucun) | en mission, touche J |
 | **129** Réplicateurs dans la base | « Réplicateurs dans la base » | choisir l'équipe et défendre |
+| **130** Points de passage | (aucun) | en mission, Maj + clic droit sur une case, puis clic droit sur la destination |
+| **131** Dégâts prévus | (aucun) | viser un ennemi en armure |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -123,6 +125,8 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **127** Formats d'écran | fenêtre Game de Unity : choisir 16:10, puis 21:9 (menu « Free Aspect ») ; ouvrir la base, la préparation et une mission | aucun panneau coupé, aucun bouton l'un sur l'autre |
 | **128** Journal du combat | en mission, tirer, finir le tour, puis J (ou JOURNAL à gauche de MENU) | un titre par tour, chaque tir avec les deux noms, la chance et le résultat ; J ou Échap ferme ; la fenêtre se ferme à la fin de la mission |
 | **129** Réplicateurs dans la base | ESSAIS, ÉVÉNEMENTS, « Réplicateurs dans la base » ; choisir l'équipe et défendre | la nouvelle parle des Réplicateurs ; ils passent la porte sans grenade assommante, la Mère vient en dernier ; après la victoire, « L'essaim entier est détruit » dans le rapport |
+| **130** Points de passage | en mission, tenir Maj et faire un clic droit sur une case, déplacer la souris, puis clic droit seul | un petit repère sur le point, la zone repart de lui ; le soldat passe par le point ; Échap annule sans ouvrir le menu |
+| **131** Dégâts prévus | viser un ennemi en armure, puis viser avec une grenade | des segments jaunes clignotent sur sa barre de vie ; le panneau dit « peut suffire », « MORTEL » ou « arrêtés, sauf critique » ; la perte annoncée est celle du tir (hors critique) |
 
 ## 3. Événements à faire venir plus vite
 

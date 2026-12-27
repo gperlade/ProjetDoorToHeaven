@@ -101,7 +101,7 @@ namespace DoorToHeaven.Campaign
         /// <summary>Missions où il peut venir : dehors, contre des Goa'uld, sans garde imposée par l'histoire.</summary>
         public static bool CanCome(MissionPlan plan)
         {
-            return plan != null && !plan.testMap && !plan.infested && !plan.IsInsideShip && (plan.siteGuards == null || plan.siteGuards.Length == 0)
+            return plan != null && !plan.testMap && !plan.infested && !plan.trust && !plan.IsInsideShip && (plan.siteGuards == null || plan.siteGuards.Length == 0)
                 && !MissionTypeRules.IsEnemyAttack(plan.type);
         }
 

@@ -57,6 +57,9 @@ namespace DoorToHeaven.Campaign
         public bool infested;
         public int swarm;
 
+        /// <summary>Base du Trust (étape 145) : des humains armés comme nous à la place des Goa'uld (TrustForceRules).</summary>
+        public bool trust;
+
         // Étape 89 : un Ashrak suit l'équipe, et le soldat qu'il vient tuer (CampaignAshrak.PreparePlan).
         public bool ashrak;
         public int ashrakTargetId;
@@ -151,6 +154,7 @@ namespace DoorToHeaven.Campaign
             CampaignAirspace.PrepareSupport(state, settings != null ? settings.StoryRules : null, plan); // étape 140
             CampaignStory.PreparePlan(state, settings != null ? settings.StoryRules : null, destination, plan);
             CampaignReplicators.PreparePlan(state, destination, plan); // étape 85
+            CampaignTrust.PreparePlan(state, destination, settings != null ? settings.StoryRules : null, plan); // étape 145
             CampaignAlliances.PreparePlan(state, settings != null ? settings.StoryRules : null, plan); // étape 83
             CampaignVehicles.PreparePlan(state, plan); // étape 106
             CampaignAlphaSite.PreparePlan(plan, settings != null ? settings.StoryRules : null); // étape 123

@@ -73,6 +73,8 @@ namespace DoorToHeaven.Units
         [SerializeField] private bool canSurrender;
         [Tooltip("Dévotion à son dieu : retirée des chances qu'il se rende (garde d'élite, officier).")]
         [SerializeField, Range(0, 100)] private int loyalty;
+        [Tooltip("Humain de la Terre (Trust, étape 145) : un Jaffa ou un archéologue ne sait pas mieux qu'un autre lui parler.")]
+        [SerializeField] private bool human;
         [Tooltip("Bonus de précision donné aux autres ennemis proches (officier). 0 : aucun.")]
         [SerializeField, Range(0, 50)] private int auraAimBonus;
         [Tooltip("Distance de ce bonus, en cases (diagonales comprises).")]
@@ -131,6 +133,8 @@ namespace DoorToHeaven.Units
         public bool CanSurrender => canSurrender;
         /// <summary>Points retirés de ses chances de se rendre.</summary>
         public int Loyalty => loyalty;
+        /// <summary>Humain de la Terre, avec nos armes (étape 145).</summary>
+        public bool IsHuman => human;
         public int AuraAimBonus => auraAimBonus;
         public int AuraRadius => auraRadius;
         public int EnergyShield => energyShield;

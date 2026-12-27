@@ -186,7 +186,7 @@ namespace DoorToHeaven.UI
             }
             nextSiteCheck = Time.unscaledTime + SiteCheckDelay;
             Unit scout = FindSoldierNearSite();
-            siteSeen = scout != null && Say("site." + map.Layout.Site, scout, null, SpeechPriority.Ambience); // un autre parlait : plus tard
+            siteSeen = scout != null && Say("site." + (map.Plan != null && map.Plan.trust ? "Trust" : map.Layout.Site.ToString()), scout, null, SpeechPriority.Ambience); // un autre parlait : plus tard
         }
 
         private Unit FindSoldierNearSite()
@@ -260,7 +260,7 @@ namespace DoorToHeaven.UI
             }
             else if (target.IsEliminated && Roll(KillChance))
             {
-                Say("kill", shooter, null, SpeechPriority.Ambience);
+                Say(UnitEnemyType.GetData(target)?.IsHuman == true ? "kill.human" : "kill", shooter, null, SpeechPriority.Ambience);
             }
         }
 

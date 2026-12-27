@@ -195,6 +195,12 @@ namespace DoorToHeaven.UI
                 ShowTwoOptions(CampaignMedals.GetButton(state, 0), CampaignMedals.GetButton(state, 1));
                 return;
             }
+            if (!isReport && optionButtons.Length > 1 && CampaignTrust.IsDecision(state)) // étape 145 : enquêter sur le Trust, ou non
+            {
+                ShowTwoOptions(CampaignTrust.GetInvestigateLabel(settings.StoryRules.Trust), CampaignTrust.IgnoreLabel);
+                optionButtons[0].interactable = CampaignTrust.CanInvestigate(state, settings.StoryRules.Trust);
+                return;
+            }
             CampaignDecisionData decision = isReport || optionButtons.Length == 0 ? null : CampaignDecisions.GetPending(state, settings.StoryRules);
             continueButton?.gameObject.SetActive(decision == null);
             for (int i = 0; i < optionButtons.Length; i++)
@@ -278,6 +284,13 @@ namespace DoorToHeaven.UI
             {
                 CampaignMedals.Decide(state, index);
             }
+            else if (CampaignTrust.IsDecision(state))
+            {
+                if (!CampaignTrust.Decide(state, index, settings.StoryRules, settings.TechnologyRules))
+                {
+                    return;
+                }
+            }
             else if (!CampaignDecisions.Choose(state, index, settings.StoryRules))
             {
                 return;
@@ -338,6 +351,10 @@ namespace DoorToHeaven.UI
                 CampaignMedals.Decide(state, 0); // fenêtre d'avant l'étape 65, sans boutons de choix
                 Show();
                 return;
+            }
+            if (!isReport && optionButtons.Length > 1 && CampaignTrust.IsDecision(state))
+            {
+                return; // il faut choisir
             }
             if (isReport || (state.storyNews != null && state.storyNews.Count > 0))
             {

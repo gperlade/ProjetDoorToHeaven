@@ -369,7 +369,7 @@ namespace DoorToHeaven.Campaign
             {
                 return; // l'ennemi vient à nous : la base a ses propres gardes, et personne n'accompagnait l'expédition
             }
-            plan.guardsReported = GetAbility(state, rules, AllianceAbility.EnemyIntel) > 0 && !plan.infested; // pas d'agent chez les Réplicateurs
+            plan.guardsReported = GetAbility(state, rules, AllianceAbility.EnemyIntel) > 0 && !plan.infested && !plan.trust; // pas d'agent chez les Réplicateurs, ni chez le Trust
             plan.allyName = IsWarriorReady(state, rules) ? DrawWarriorName(state, plan.seed) : string.Empty;
         }
 
@@ -403,7 +403,7 @@ namespace DoorToHeaven.Campaign
             {
                 gains[(int)AllyFaction.Asgard] += rules.worldCleansed; // étape 85 : ni sabotage ni objectif goa'uld
             }
-            else if (report.victory)
+            else if (report.victory && !report.trust) // étape 145 : une affaire entre humains
             {
                 switch (report.missionType)
                 {

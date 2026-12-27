@@ -1766,6 +1766,15 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `FundingReportHud` montre les deux choix, comme pour une décision. Réglages : `CampaignSettings`, « Décorations ».
 - Tests : `EditMode/MedalTests`, `PlayMode/MedalPlayModeTests`.
 
+### Étape 145 : le Trust
+
+- `Campaign/CampaignTrust.cs` : état (`TrustState`, sauvegardé), réglages (`TrustRules`) et logique pure testée : vols (`Strike`, `Apply`), enquête (`Decide`, `Find`, `AddLead`), retour de mission, textes. Même forme que `CampaignShips` et `CampaignAirspace`.
+- `Maps/TrustForceRules.cs` : ce que devient le plan de mission (`MissionPlan.trust`, site « avant-poste terrien », gardes du quartier général).
+- `EnemyForceData` : `Trust Groups` et `Trust Director`. `MissionMapBuilder.CreateForceTable` choisit entre les groupes des Goa'uld et ceux du Trust ; la sonde fait de même.
+- Fichiers : `EnemyType_Agent`, `_Commando`, `_Cellule`, `_Directeur`, `Weapon_TrustSubmachineGun`, `Weapon_TrustRifle`. Nouvelle case `Human` dans `EnemyTypeData`.
+- `FundingReportHud` montre les deux choix. Réglages : `CampaignSettings`, « Le Trust ».
+- Tests : `EditMode/TrustTests`, `PlayMode/TrustPlayModeTests`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

@@ -80,7 +80,7 @@ namespace DoorToHeaven.Objectives
                 return 0;
             }
             int chance = SurrenderRules.GetChance(IsLeaderFallen(), health.Current * 2 <= health.Max, IsAlone(target),
-                target.TryGetComponent(out UnitMorale morale) && morale.IsActive, type.Loyalty, UnitClass.GetPersuasion(unit));
+                target.TryGetComponent(out UnitMorale morale) && morale.IsActive, type.Loyalty, type.IsHuman ? 0 : UnitClass.GetPersuasion(unit));
             return chance > 0 && TargetFinder.CanSee(unit.Grid, unit, target, SurrenderRules.Range * 2f, sightBlockingLayers) ? chance : 0;
         }
 

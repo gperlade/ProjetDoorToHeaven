@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d463ad3df49bed1458d6cc9a4bfa7bf3, type: 3}
+  m_Name: EnemyType_Agent
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.EnemyTypeData
+  key: agent
+  displayName: "Agent du Trust"
+  description: "Un humain entra\xEEn\xE9, avec un P90 et une grenade. Le Trust recrute parmi d'anciens soldats, et il paie mieux que l'arm\xE9e."
+  unique: 0
+  model: {fileID: 0}
+  tint: {r: 0.26, g: 0.29, b: 0.34, a: 1}
+  modelScale: 1
+  maxHealth: 5
+  aim: 60
+  weapon: {fileID: 11400000, guid: 94ea943f4077f18c33e7221573e15fed, type: 2}
+  armor: {fileID: 11400000, guid: ec65aac7f18c6fd4abfe7769be38d11e, type: 2}
+  carriesGrenade: 1
+  movementRange: 8
+  meleeName: 
+  meleeMinDamage: 0
+  meleeMaxDamage: 0
+  seeksCover: 1
+  immuneToStun: 0
+  canSurrender: 1
+  loyalty: 0
+  human: 1
+  auraAimBonus: 0
+  auraRadius: 6
+  energyShield: 0
+  skills:  []
+  recoveredWeapon: {fileID: 0}
+  naquadah: 0
+  trinium: 1

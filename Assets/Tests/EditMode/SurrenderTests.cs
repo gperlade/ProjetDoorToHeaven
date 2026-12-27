@@ -35,7 +35,7 @@ namespace DoorToHeaven.Tests
         }
 
         [Test]
-        public void OnlyJaffasSurrender_AndTheirChiefsAreKnown()
+        public void OnlyJaffasAndHumansSurrender_AndTheirChiefsAreKnown()
         {
             var canSurrender = new List<string>();
             var leaders = new List<string>();
@@ -53,8 +53,8 @@ namespace DoorToHeaven.Tests
                     leaders.Add(type.Key);
                 }
             }
-            CollectionAssert.AreEquivalent(new[] { "jaffa", "zat", "tireur", "elite", "officier" }, canSurrender);
-            CollectionAssert.AreEquivalent(new[] { "officier", "goauld", "montu", "pretre" }, leaders);
+            CollectionAssert.AreEquivalent(new[] { "jaffa", "zat", "tireur", "elite", "officier", "agent", "commando", "cellule" }, canSurrender);
+            CollectionAssert.AreEquivalent(new[] { "officier", "goauld", "montu", "pretre", "cellule", "directeur" }, leaders);
         }
 
         [Test]

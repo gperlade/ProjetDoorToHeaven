@@ -95,6 +95,10 @@ namespace DoorToHeaven.Campaign
             {
                 AddDeadline("Épave d'al'kesh", state.airspace.wreck, state.airspace.wreckHours, result); // étape 138
             }
+            if (CampaignTrust.IsFound(state))
+            {
+                AddDeadline("Base du Trust", state.trust.address, state.trust.hoursLeft, result); // étape 145
+            }
             if (CampaignReplicators.IsActive(state))
             {
                 AddDeadline("Réplicateurs", state.replicators.address, state.replicators.hoursLeft, result);

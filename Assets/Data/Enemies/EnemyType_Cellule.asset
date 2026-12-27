@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d463ad3df49bed1458d6cc9a4bfa7bf3, type: 3}
+  m_Name: EnemyType_Cellule
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.EnemyTypeData
+  key: cellule
+  displayName: "Chef de cellule"
+  description: "Il dirige une base du Trust. Ses ordres rendent ses hommes plus pr\xE9cis, et il leur d\xE9signe une cible."
+  unique: 0
+  model: {fileID: 0}
+  tint: {r: 0.46, g: 0.4, b: 0.3, a: 1}
+  modelScale: 1
+  maxHealth: 7
+  aim: 65
+  weapon: {fileID: 11400000, guid: 3c3dce41bc01ae622b509e1decc913b7, type: 2}
+  armor: {fileID: 11400000, guid: ec65aac7f18c6fd4abfe7769be38d11e, type: 2}
+  carriesGrenade: 0
+  movementRange: 7
+  meleeName: 
+  meleeMinDamage: 0
+  meleeMaxDamage: 0
+  seeksCover: 1
+  immuneToStun: 0
+  canSurrender: 1
+  loyalty: 20
+  human: 1
+  auraAimBonus: 10
+  auraRadius: 6
+  energyShield: 0
+  skills:
+  - {fileID: 11400000, guid: 7f8bc76337db2304d9d26339a7d904b0, type: 2}
+  recoveredWeapon: {fileID: 0}
+  naquadah: 1
+  trinium: 1

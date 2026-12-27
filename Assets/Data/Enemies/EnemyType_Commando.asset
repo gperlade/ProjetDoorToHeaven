@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d463ad3df49bed1458d6cc9a4bfa7bf3, type: 3}
+  m_Name: EnemyType_Commando
+  m_EditorClassIdentifier: DoorToHeaven::DoorToHeaven.Units.EnemyTypeData
+  key: commando
+  displayName: "Commando du Trust"
+  description: "Ancien des forces sp\xE9ciales, en armure lourde. Ses tirs de couverture emp\xEAchent un soldat de bouger et de bien viser."
+  unique: 0
+  model: {fileID: 0}
+  tint: {r: 0.15, g: 0.16, b: 0.18, a: 1}
+  modelScale: 1.05
+  maxHealth: 7
+  aim: 65
+  weapon: {fileID: 11400000, guid: 3c3dce41bc01ae622b509e1decc913b7, type: 2}
+  armor: {fileID: 11400000, guid: 07f7c3cf3f8379447ba1aedfc531b35f, type: 2}
+  carriesGrenade: 1
+  movementRange: 7
+  meleeName: 
+  meleeMinDamage: 0
+  meleeMaxDamage: 0
+  seeksCover: 1
+  immuneToStun: 0
+  canSurrender: 1
+  loyalty: 20
+  human: 1
+  auraAimBonus: 0
+  auraRadius: 6
+  energyShield: 0
+  skills:
+  - {fileID: 11400000, guid: f95d76d253efe5f4994070ece74f2cdd, type: 2}
+  recoveredWeapon: {fileID: 0}
+  naquadah: 0
+  trinium: 2

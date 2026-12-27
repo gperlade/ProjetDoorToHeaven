@@ -69,7 +69,12 @@ namespace DoorToHeaven.Campaign
         /// <summary>Un al'kesh photographie nos défenses (étape 138 ; chapter : combien sont déjà venus, celui-ci compris).</summary>
         ScoutSighted = 33,
         /// <summary>Un soldat reçoit une décoration, au commandant d'en choisir l'effet (étape 144 ; chapter : MedalType ; detail : son numéro).</summary>
-        MedalEarned = 34
+        MedalEarned = 34,
+        /// <summary>Le Trust (étape 145) : il a frappé (chapter : TrustStrikeKind ; detail : la perte), une base est trouvée (chapter : 1 pour le quartier
+        /// général ; detail : son adresse), il est tombé.</summary>
+        TrustStrike = 35,
+        TrustFound = 36,
+        TrustFallen = 37
     }
 
     /// <summary>Nouvelle pas encore lue, sauvegardée dans la partie.</summary>
@@ -101,6 +106,8 @@ namespace DoorToHeaven.Campaign
         public SarcophagusRules Sarcophagus { get; set; }
         /// <summary>Décorations (étape 144 ; null : aucune).</summary>
         public MedalRules Medals { get; set; }
+        /// <summary>Le Trust (étape 145 ; null : il n'existe pas).</summary>
+        public TrustRules Trust { get; set; }
 
         public StoryRules(IReadOnlyList<StoryChapterData> chapters, int daysPerSegment, int segmentCount, int countdownDays,
             int sabotageReduction, string epilogue = "", DistressRules distress = null, SupportRules support = null,

@@ -411,7 +411,7 @@ namespace DoorToHeaven.Maps
         private void PrepareGlider()
         {
             EnemyAwareness awareness = enemyAwareness != null ? enemyAwareness : FindAnyObjectByType<EnemyAwareness>();
-            if (UsesTestMap || Plan.IsInsideShip || Plan.infested || MissionConditionRules.CutsTransmissions(Plan.condition) || awareness == null
+            if (UsesTestMap || Plan.IsInsideShip || Plan.infested || Plan.trust || MissionConditionRules.CutsTransmissions(Plan.condition) || awareness == null
                 || !awareness.TryGetComponent(out GliderController glider))
             {
                 return;
@@ -571,7 +571,7 @@ namespace DoorToHeaven.Maps
                             return BaseMapPlanner.Generate(seed, Mathf.Max(1, squadSize)); // étape 56 : le plan de notre base
                         }
                         MapGenerationSettings settings = MissionMapRules.CreateSettings(Environment.CreateGenerationSettings(), Plan.type, seed,
-                            Mathf.Max(1, squadSize), Plan.threatLevel, enemyForces != null ? enemyForces.CreateTable() : null);
+                            Mathf.Max(1, squadSize), Plan.threatLevel, CreateForceTable());
                         if (Plan.type == MissionType.Recapture)
                         {
                             Seed = seed;
@@ -584,7 +584,7 @@ namespace DoorToHeaven.Maps
                         }
                         MissionMapRules.ApplyVariant(settings, Plan.terrain, Plan.liquid);
                         MissionMapRules.ApplyStory(settings, Plan.ImposedSite, Plan.siteGuards);
-                        MissionConditionRules.Apply(settings, Plan, enemyForces != null ? enemyForces.CreateTable() : null); // étape 93
+                        MissionConditionRules.Apply(settings, Plan, CreateForceTable()); // étape 93
                         CannonRules.Apply(settings, Plan); // étape 94
                         PriestRules.Apply(settings, Plan); // étape 119
                         SniperRules.Apply(settings, Plan); // étape 137
@@ -1331,7 +1331,7 @@ namespace DoorToHeaven.Maps
                 letter = (char)Mathf.Max(letter, start.Letter + 1);
             }
             var random = new MapRandom(unchecked(Seed * 29 + 17));
-            EnemyForceTable table = enemyForces != null ? enemyForces.CreateTable() : null;
+            EnemyForceTable table = CreateForceTable();
             var waves = new List<List<Unit>>();
             var assaulters = new List<Unit>();
             for (int wave = 0; wave < waveCount; wave++)
@@ -1462,6 +1462,12 @@ namespace DoorToHeaven.Maps
             Iris = console.GetComponent<IrisConsole>();
             Iris.Initialize(reinforcements, gridManager, mission, new GridPosition(cell.x, cell.y));
             interactions.Register(Iris);
+        }
+
+        /// <summary>Groupes d'ennemis de cette mission : ceux des Goa'uld, ou ceux du Trust (étape 145). null : valeurs de départ.</summary>
+        private EnemyForceTable CreateForceTable()
+        {
+            return enemyForces == null ? null : Plan.trust ? enemyForces.CreateTrustTable() : enemyForces.CreateTable();
         }
 
         private EnemyTypeEntry FindEnemyType(string key)

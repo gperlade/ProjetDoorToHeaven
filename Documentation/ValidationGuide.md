@@ -72,6 +72,7 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **142** Vortex de la porte | mission « Défense de la base » (colonne des missions) | laisser un soldat devant la porte quand les chevrons s'allument, puis FIN DE TOUR |
 | **143** Trois nouveaux lieux | bouton « Décor » (colonne des missions) | choisir mine de naquadah, pyramide ou forteresse, puis partir |
 | **144** Décorations | « Une décoration à remettre » (Soldats) | choisir un effet, puis ouvrir la fiche du soldat |
+| **145** Le Trust | « Le Trust : étape suivante » (Événements) | premier clic : un vol ; clics suivants : une cellule, puis le quartier général |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -153,6 +154,9 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **143** Trois nouveaux lieux | ESSAIS, bouton « Décor » : mine de naquadah, pyramide, puis forteresse. Une mission chaque fois. | Mine : terrasses autour d'un fond en terre, beaucoup de caisses qui explosent. Pyramide : deux étages de pierre et un sanctuaire en haut. Forteresse : enceinte, tours avec échelles, donjon ; une charge de C4 au pied du mur ouvre une brèche. |
 | **144** Une décoration | ESSAIS, colonne Soldats : « Une décoration à remettre ». Choisir un effet, puis ouvrir la fiche du soldat. | Fenêtre DÉCORATION avec deux boutons, sans CONTINUER. L'effet choisi est écrit en doré sur la fiche ; la liste du personnel dit « 1 décoration ». |
 | **144** Un exploit en mission | Avec un seul soldat, vaincre trois ennemis, ou relever un camarade à terre, puis gagner la mission. | Le rapport de mission nomme la décoration ; la remise s'ouvre au retour à la base. |
+| **145** Le Trust à la base | ESSAIS, colonne Événements : « Le Trust : étape suivante ». Choisir ENQUÊTER. Cliquer encore une fois sur le même bouton. | Fenêtre LE TRUST A FRAPPÉ avec deux boutons, puis UNE CELLULE DU TRUST. L'adresse est en tête de la liste de la porte, marquée LE TRUST. |
+| **145** Une cellule | Partir vers cette adresse. | Une base d'humains en préfabriqués. Agents, commandos et chef de cellule ; aucun Jaffa, même dans les renforts. |
+| **145** Le quartier général | Le bouton d'essai compte la cellule trouvée comme détruite : cliquer jusqu'à lire « Quartier général trouvé », puis partir. | Le directeur a un bouclier bleu. Mission gagnée : LE TRUST EST TOMBÉ au retour. |
 
 ## 3. Événements à faire venir plus vite
 
@@ -261,6 +265,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | Gate Vortex (MissionMapBuilder, scène de mission) | coché |
 | New Site Chance (CampaignSettings) | 40 |
 | Medals Per Mission (CampaignSettings) | 2 |
+| Trust (CampaignSettings) | coché |
 
 ## Si quelque chose ne va pas
 

@@ -64,6 +64,14 @@ namespace DoorToHeaven.Campaign
             {
                 typeKey = "officier";
             }
+            else if (typeKey == CampaignTrust.DirectorKey)
+            {
+                typeKey = "goauld"; // étape 145 : sous le costume, un symbiote
+            }
+            else if (typeKey == CampaignTrust.CommandoKey)
+            {
+                typeKey = CampaignTrust.AgentKey;
+            }
             foreach (InterrogationProfile profile in Profiles)
             {
                 if (profile != null && profile.typeKey == typeKey)
@@ -123,7 +131,19 @@ namespace DoorToHeaven.Campaign
                     Outcome(30, "Il a échangé ses caches contre une cellule avec une fenêtre. Trois mondes, trois réserves, aucune surveillée.",
                         new DecisionEffects { naquadah = 12, trinium = 10, addresses = 1 }),
                     Outcome(25, "Il a montré à nos équipes, une fois, comment il entre dans une pièce gardée. Personne ici ne dormira plus de la même façon.",
-                        new DecisionEffects { experience = 15 }))
+                        new DecisionEffects { experience = 15 })),
+                Profile(CampaignTrust.AgentKey, 3,
+                    Outcome(45, "Il travaillait pour l'argent. Il a donné le numéro du compte où on le payait, et le mot de passe.",
+                        new DecisionEffects { budget = 60000 }),
+                    Outcome(30, "Il a servi dans nos rangs, autrefois. Il a montré comment ses équipes s'entraînent, et nous avons pris des notes.",
+                        new DecisionEffects { experience = 10 }),
+                    Outcome(25, "Il a donné trois noms. Trois bureaux se sont vidés à Washington le lendemain matin.",
+                        new DecisionEffects { confidence = 5 })),
+                Profile(CampaignTrust.ChiefKey, 5,
+                    Outcome(50, "Un homme habitué à négocier. Contre une cellule avec une fenêtre, il a rendu la caisse de son réseau.",
+                        new DecisionEffects { budget = 100000 }),
+                    Outcome(50, "Son carnet contenait des noms, des dates et des sommes. Le commandement ne nous a jamais autant aimés.",
+                        new DecisionEffects { confidence = 8 }))
             };
         }
 
@@ -241,7 +261,9 @@ namespace DoorToHeaven.Campaign
             var news = new StoryNews { type = StoryNewsType.Interrogation };
             state.storyNews.Add(news); // avant les alliances : un palier atteint est annoncé après
             string allies = AddAlliancePoints(state, outcome, story, random);
-            news.detail = $"{prisoner.typeName}\n{outcome.text}\n\n{changes}" + (allies.Length > 0 ? "\n" + allies : string.Empty);
+            string lead = CampaignTrust.IsTrustKey(prisoner.typeKey) ? CampaignTrust.AddLead(state) : string.Empty; // étape 145
+            news.detail = $"{prisoner.typeName}\n{outcome.text}\n\n{changes}" + (allies.Length > 0 ? "\n" + allies : string.Empty)
+                + (lead.Length > 0 ? "\n\n" + lead : string.Empty);
         }
 
         /// <summary>Étape 83 : les Tok'ra apprécient nos renseignements, les Jaffas libres un guerrier qui change de camp.</summary>

@@ -262,6 +262,10 @@ namespace DoorToHeaven.UI
                 {
                     text += $"\n<size=16><color={HighlightColor}>ÉPAVE D'AL'KESH</color></size>"; // étape 138
                 }
+                else if (CampaignTrust.IsTarget(state, destination.Designation))
+                {
+                    text += $"\n<size=16><color={HighlightColor}>LE TRUST</color></size>"; // étape 145
+                }
                 else if (CampaignReplicators.IsTarget(state, destination.Designation))
                 {
                     text += $"\n<size=16><color={ErrorColor}>RÉPLICATEURS</color></size>"; // étape 85
@@ -327,6 +331,10 @@ namespace DoorToHeaven.UI
                 else if (CampaignAirspace.IsWreck(state, chosen.Designation))
                 {
                     message = $"<color={HighlightColor}><b>ÉPAVE À FOUILLER</b> — il n'en restera rien dans {CampaignAirspace.FormatTimeLeft(state)}</color>\n" + message;
+                }
+                else if (CampaignTrust.IsTarget(state, chosen.Designation))
+                {
+                    message = $"<color={HighlightColor}>{CampaignTrust.FormatDestination(state, settings.StoryRules)}</color>\n" + message;
                 }
                 else if (CampaignReplicators.IsTarget(state, chosen.Designation))
                 {

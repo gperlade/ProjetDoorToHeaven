@@ -176,7 +176,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Vrai pour les ennemis d'exception de la Croix de l'Air Force, par leur clé (EnemyTypeData.Key).</summary>
         public static bool IsChampion(string enemyKey)
         {
-            return enemyKey == "goauld" || enemyKey == "ashrak" || enemyKey == "mere" || enemyKey == "montu" || enemyKey == "kull";
+            return enemyKey == "goauld" || enemyKey == "ashrak" || enemyKey == "mere" || enemyKey == "montu" || enemyKey == "kull"
+                || enemyKey == CampaignTrust.DirectorKey;
         }
 
         private static bool IsHalfOfSquadFallen(MissionReport report, MedalRules rules)

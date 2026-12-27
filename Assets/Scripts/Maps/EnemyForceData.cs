@@ -59,6 +59,12 @@ namespace DoorToHeaven.Maps
         [Tooltip("Tireur d'élite (étape 137), mis à la place d'un garde du site dans certaines missions par SniperRules. Il ne figure dans aucun groupe.")]
         [SerializeField] private EnemyTypeData sniper;
 
+        [Header("Le Trust (étape 145) : des humains, dans ses bases seulement")]
+        [Tooltip("Groupes du Trust, réglés comme ceux du haut. Ils remplacent les Goa'uld quand la mission mène à une de ses bases.")]
+        [SerializeField] private Group[] trustGroups = Array.Empty<Group>();
+        [Tooltip("Directeur du Trust : il garde son quartier général. Il ne figure dans aucun groupe.")]
+        [SerializeField] private EnemyTypeData trustDirector;
+
         public EnemyTypeData Ashrak => ashrak;
 
         /// <summary>Outils d'éditeur.</summary>
@@ -67,12 +73,25 @@ namespace DoorToHeaven.Maps
             ashrak = type;
         }
 
-        /// <summary>Fiche d'un ennemi que la scène de mission ne connaît pas elle-même : Réplicateur, Ashrak, canon, infiltré, prêtre ou tireur d'élite (null : inconnu).</summary>
+        /// <summary>Fiche d'un ennemi que la scène de mission ne connaît pas elle-même : Réplicateur, Ashrak, canon, infiltré, prêtre, tireur d'élite ou homme du Trust (null : inconnu).</summary>
         public EnemyTypeData FindSpecial(string key)
         {
             return ashrak != null && ashrak.Key == key ? ashrak : cannon != null && cannon.Key == key ? cannon
                 : infiltrator != null && infiltrator.Key == key ? infiltrator : priest != null && priest.Key == key ? priest
-                : sniper != null && sniper.Key == key ? sniper : infestation.Find(key);
+                : sniper != null && sniper.Key == key ? sniper : infestation.Find(key) ?? FindTrust(key);
+        }
+
+        private EnemyTypeData FindTrust(string key)
+        {
+            foreach (Group group in trustGroups ?? Array.Empty<Group>())
+            {
+                EnemyTypeData found = group?.members != null ? Array.Find(group.members, member => member != null && member.Key == key) : null;
+                if (found != null)
+                {
+                    return found;
+                }
+            }
+            return trustDirector != null && trustDirector.Key == key ? trustDirector : null;
         }
 
         /// <summary>Fiche d'un ennemi, spécial ou membre d'un groupe (null : inconnu, par exemple Montu, que le plan de sa mission apporte).</summary>
@@ -112,6 +131,14 @@ namespace DoorToHeaven.Maps
             AddType(types, infiltrator);
             AddType(types, infestation.replicator);
             AddType(types, infestation.mother);
+            foreach (Group group in trustGroups ?? Array.Empty<Group>())
+            {
+                for (int i = (group?.members?.Length ?? 0) - 1; i >= 0; i--)
+                {
+                    AddType(types, group.members[i]);
+                }
+            }
+            AddType(types, trustDirector);
             return types;
         }
 
@@ -132,10 +159,15 @@ namespace DoorToHeaven.Maps
         }
 
         /// <summary>Liste utilisée par le tirage (les cases vides sont ignorées).</summary>
-        public EnemyForceTable CreateTable()
+        public EnemyForceTable CreateTable() => CreateTable(groups);
+
+        /// <summary>Groupes du Trust (étape 145).</summary>
+        public EnemyForceTable CreateTrustTable() => CreateTable(trustGroups ?? Array.Empty<Group>());
+
+        private static EnemyForceTable CreateTable(Group[] source)
         {
-            var result = new List<EnemyForceGroup>(groups.Length);
-            foreach (Group group in groups)
+            var result = new List<EnemyForceGroup>(source.Length);
+            foreach (Group group in source)
             {
                 if (group?.members == null)
                 {

@@ -81,6 +81,7 @@ namespace DoorToHeaven.Campaign.Testing
             new TestTool("Monde des Réplicateurs", InvadeWorld),
             new TestTool("Ashrak à nos trousses", SendAshrak, 1),
             new TestTool("Opération ennemie", PrepareOperation),
+            new TestTool("Le Trust : étape suivante", AdvanceTrust, 1),
             new TestTool("Décision du commandant", AskDecision, 1),
             new TestTool("Commencer une piste", BeginTrail),
             new TestTool("Ouvrir le comptoir", OpenTrade),
@@ -252,6 +253,28 @@ namespace DoorToHeaven.Campaign.Testing
             }
             soldier.trauma = (SoldierTrauma)SharedRandom.Next(1, TraumaEffects.Count + 1);
             return $"{soldier.FullName} garde une séquelle : voir sa fiche.";
+        }
+
+        /// <summary>Un vol, puis l'enquête terminée, puis la base suivante : quatre clics mènent au quartier général.</summary>
+        private static string AdvanceTrust(CampaignState state, CampaignSettings settings)
+        {
+            TrustRules rules = settings.StoryRules.Trust;
+            TrustState trust = CampaignTrust.Ensure(state);
+            if (rules == null || trust.defeated)
+            {
+                return "Le Trust n'existe plus.";
+            }
+            if (trust.strikes == 0)
+            {
+                CampaignTrust.Strike(state, rules, settings.TechnologyRules);
+                return "Le Trust a frappé.";
+            }
+            if (trust.IsFound)
+            {
+                trust.cellsDestroyed++; // comme si cette cellule était tombée
+            }
+            CampaignTrust.Find(state, rules, settings.DiscoveryRules);
+            return (CampaignTrust.IsHeadquarters(state, rules) ? "Quartier général trouvé : " : "Cellule trouvée : ") + trust.address.designation;
         }
 
         private static string AwardMedal(CampaignState state, CampaignSettings settings)

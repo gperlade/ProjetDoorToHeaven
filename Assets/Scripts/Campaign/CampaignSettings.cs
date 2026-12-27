@@ -724,6 +724,43 @@ namespace DoorToHeaven.Campaign
             };
         }
 
+        [Header("Le Trust (étape 145) : des hommes de la Terre volent la base ; une enquête mène à leurs cellules")]
+        [Tooltip("Le Trust existe.")]
+        [SerializeField] private bool trust = true;
+        [Tooltip("Premier vol : entre X et Y jours après le début de la campagne.")]
+        [SerializeField] private Vector2Int firstTrustDays = new Vector2Int(24, 30);
+        [Tooltip("Vols suivants : entre X et Y jours après le précédent, ou après une cellule détruite.")]
+        [SerializeField] private Vector2Int trustDays = new Vector2Int(22, 30);
+        [Tooltip("Part du budget volée, en % (de 20 000 $ à 120 000 $).")]
+        [SerializeField, Range(0, 50)] private int trustMoneyPercent = 8;
+        [Tooltip("Part du naquadah et du trinium volée, en %.")]
+        [SerializeField, Range(0, 100)] private int trustMaterialsPercent = 25;
+        [Tooltip("Jours de travail effacés au laboratoire.")]
+        [SerializeField, Range(0, 20)] private int trustLaboratoryDays = 3;
+        [Tooltip("Confiance perdue quand la presse reçoit un dossier.")]
+        [SerializeField, Range(0, 30)] private int trustPressConfidence = 5;
+        [Tooltip("Prix d'une enquête.")]
+        [SerializeField, Min(0)] private long trustInvestigationCost = 30000;
+        [Tooltip("Jours d'enquête : X d'ordinaire, Y avec un poste de sécurité actif.")]
+        [SerializeField] private Vector2Int trustInvestigationDays = new Vector2Int(5, 3);
+        [Tooltip("Jours pour attaquer une base trouvée.")]
+        [SerializeField, Range(1, 30)] private int trustStayDays = 10;
+        [Tooltip("Cellules à détruire avant de trouver le quartier général.")]
+        [SerializeField, Range(0, 6)] private int trustCells = 2;
+
+        /// <summary>Règles du Trust (null : il n'existe pas).</summary>
+        private TrustRules CreateTrustRules()
+        {
+            return !trust ? null : new TrustRules
+            {
+                FirstMinDays = firstTrustDays.x, FirstMaxDays = firstTrustDays.y, MinDays = trustDays.x, MaxDays = trustDays.y,
+                MoneyPercent = trustMoneyPercent, MaterialsPercent = trustMaterialsPercent, LaboratoryDays = trustLaboratoryDays,
+                PressConfidence = trustPressConfidence, InvestigationCost = trustInvestigationCost,
+                InvestigationDays = Mathf.Max(1, trustInvestigationDays.x), SecurityPostDays = Mathf.Max(1, trustInvestigationDays.y),
+                StayDays = trustStayDays, CellsBeforeHeadquarters = trustCells
+            };
+        }
+
         [Header("Comptoir d'échange (étape 58) : vendre les surplus, acheter ce que la Terre ne vend pas")]
         [Tooltip("Le comptoir existe.")]
         [SerializeField] private bool tradePost = true;
@@ -852,7 +889,7 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Règles de la sonde (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>
         public ProbeRules ProbeRules => probeRules ??= new ProbeRules(probeCost, probeValidDays, enemyForces != null ? enemyForces.CreateTable() : null,
-            GetEnemyName);
+            GetEnemyName) { TrustForces = enemyForces != null ? enemyForces.CreateTrustTable() : null };
 
         public Maps.EnemyForceData EnemyForces => enemyForces;
 
@@ -1011,7 +1048,8 @@ namespace DoorToHeaven.Campaign
                     new RespiteRules(respiteLossPercent, respiteLevelsPerDisaster, difficulty.respiteLevels, respiteDays), CreateAshrakRules(), CreateAncientRules(), directives)
                     { Vehicle = CreateVehicleRules(), Staff = StaffRules, Sarcophagus = MedicalRules.Sarcophagus, AlphaSite = GetAlphaSiteRules(),
                         Airspace = CreateAirspaceRules(),
-                        Medals = new MedalRules { PerMission = medalsPerMission, PerSoldier = medalsPerSoldier, MissionsForAir = medalAirMissions, KillsForStar = medalStarKills } };
+                        Medals = new MedalRules { PerMission = medalsPerMission, PerSoldier = medalsPerSoldier, MissionsForAir = medalAirMissions, KillsForStar = medalStarKills },
+                        Trust = CreateTrustRules() };
             }
         }
 
@@ -1237,6 +1275,7 @@ namespace DoorToHeaven.Campaign
             }
             CampaignShips.AddDestinations(state, result); // étape 84
             CampaignAirspace.AddDestinations(state, result); // étape 138
+            CampaignTrust.AddDestinations(state, result); // étape 145
             CampaignReplicators.AddDestinations(state, result); // étape 85
             CampaignOperations.AddDestinations(state, result); // étape 67
             CampaignCaptivity.AddDestinations(state, result); // étape 63

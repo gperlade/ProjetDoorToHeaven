@@ -26,6 +26,10 @@ namespace DoorToHeaven.Units
                 + "Un Jaffa y est insensible, et l'antidote en protège.",
             ["tireur"] = "Il vise un tour, puis tire : mettez le soldat visé hors de sa vue, ou blessez le tireur. À moins de 7 cases, il ne vise plus. Un "
                 + "tir de suppression ou un zat l'arrêtent aussi.",
+            ["agent"] = "Il se bat comme nous : à couvert, une grenade en poche. Ne restez pas groupés et contournez-le. Blessé et seul, il se rend vite.",
+            ["commando"] = "Ses tirs de couverture clouent un soldat sur place. Délogez-le à la grenade, ou prenez-le par le côté qu'il ne surveille pas.",
+            ["cellule"] = "Il désigne une cible à ses hommes et les rend plus précis : visez-le d'abord. Pris vivant, il mènera à une autre base du Trust.",
+            ["directeur"] = "Ses yeux brillent : un symbiote. Écartez ses gardes, puis videz son bouclier à plusieurs ou frappez-le au contact.",
             ["replicateur"] = "Prenez des armes à balles, à fragmentation si possible. Chaque tir qui en détruit un rend le point d'action : commencez par eux, rechargez à temps.",
             ["mere"] = "Tant qu'elle est debout, l'essaim grandit. Foncez sur elle avant de nettoyer le reste : balles et grenades, pas d'armes à énergie."
         };

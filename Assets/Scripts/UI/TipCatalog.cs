@@ -233,6 +233,10 @@ namespace DoorToHeaven.UI
             Base("base.trauma", "SÉQUELLE",
                 "Un soldat revenu gravement blessé peut garder une séquelle : un petit malus, écrit sur sa fiche, avec lequel il peut toujours partir.\n\n"
                 + "Le bouton SOIGNER de sa fiche l'envoie à l'infirmerie. Il en revient endurci : il n'en aura plus."),
+            Base("base.trust", "LE TRUST",
+                "Des hommes de la Terre volent la base : argent, minerai, travaux du laboratoire. Une enquête trouve une de leurs cellules, et une "
+                + "équipe peut la prendre par la porte.\n\nAprès deux cellules, l'enquête mène à leur quartier général. Un de leurs hommes, capturé et "
+                + "interrogé, fait gagner une enquête."),
             Base("base.medal", "LES DÉCORATIONS",
                 "Un exploit en mission vaut une décoration : trois ennemis vaincus d'un coup, un camarade relevé, un ennemi d'exception battu…\n\n"
                 + "Vous choisissez son effet parmi deux, et il est définitif. Un soldat en porte trois au plus ; sa fiche les rappelle."),

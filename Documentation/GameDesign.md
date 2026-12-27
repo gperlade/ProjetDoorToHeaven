@@ -2960,3 +2960,32 @@ Comme les médailles de XCOM : Enemy Within, avec de vraies décorations améric
 - **À titre posthume** : un mort reçoit la sienne sans choix ; elle est écrite au mémorial.
 - **Où les voir** : fiche du soldat, liste du personnel, rapport de mission, bilan de campagne (« Le plus décoré »).
 - **Parties en cours** : les exploits passés ne comptent pas, sauf les 10 missions de la Médaille de l'Air.
+
+## Le Trust (étape 145, mis en place le 2026-12-27 ; à valider)
+
+Dans la série, des hommes puissants volent en secret la technologie rapportée par la porte, avec une seconde porte et des bases hors de la Terre. C'est aussi le rôle d'EXALT dans XCOM : Enemy Within : un ennemi humain, qui frappe la base pendant qu'on regarde ailleurs.
+
+- **Il frappe** une première fois entre le 24e et le 30e jour, puis tous les 22 à 30 jours. Un vol au hasard :
+  - de l'argent : 8 % du budget, de 20 000 $ à 120 000 $ (toujours le premier vol) ;
+  - un quart du naquadah et du trinium ;
+  - trois jours de travail du laboratoire ;
+  - 5 points de confiance, quand la presse reçoit un dossier.
+- **L'enquête** : la nouvelle propose ENQUÊTER (30 000 $) ou NE RIEN FAIRE. La réponse arrive en 5 jours, 3 avec un poste de sécurité. Elle donne l'adresse d'une base du Trust, pendant 10 jours.
+- **Trois missions en tout** :
+  1. première cellule : une récupération ;
+  2. deuxième cellule : la capture de son chef ;
+  3. quartier général : éliminer tout le monde, dont le directeur. Le Trust n'existe plus ensuite.
+- **Ce qu'on y gagne** : par cellule, l'argent volé, 40 000 $ et 3 points de confiance. Au quartier général, 150 000 $ et 8 points. Une mission perdue fait partir la cellule ; il faudra une autre enquête.
+- **Ses hommes** sont des humains, avec nos armes. Ni canon, ni prêtre, ni planeur, ni Ashrak chez eux. Leurs renforts arrivent par des anneaux volés.
+
+| Ennemi | PV | Armure | Particularité |
+| --- | --- | --- | --- |
+| Agent | 5 | 1 | P90 (2 à 3 dégâts, +10 de près), une grenade, 8 cases par déplacement |
+| Commando | 7 | 2 | fusil d'assaut (2 à 4), tir de suppression, dès la menace 3 |
+| Chef de cellule | 7 | 1 | rend ses hommes plus précis, désigne une cible |
+| Directeur | 9 | — | un Goa'uld : bouclier de 8 points, onde de choc |
+
+Ils ont 1 point de vie de plus à partir de la menace 5, et 2 à partir de la menace 7.
+
+- **Prisonniers** : un homme du Trust interrogé donne de l'argent, de l'expérience ou de la confiance, et l'adresse d'une autre base sans payer d'enquête. Ils peuvent se rendre comme les Jaffas, mais ni le Jaffa ni l'archéologue ne les convainquent mieux.
+- **Alliés** : ces missions ne changent pas les alliances. C'est une affaire entre humains.

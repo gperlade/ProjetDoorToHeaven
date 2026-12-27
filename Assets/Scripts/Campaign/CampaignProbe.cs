@@ -51,6 +51,8 @@ namespace DoorToHeaven.Campaign
         public int ValidHours { get; }
         /// <summary>Groupes d'ennemis possibles, les mêmes que dans la scène de mission (null : valeurs de départ).</summary>
         public EnemyForceTable Forces { get; }
+        /// <summary>Groupes du Trust (étape 145 ; null : valeurs de départ).</summary>
+        public EnemyForceTable TrustForces { get; set; }
         /// <summary>Nom affiché d'un type d'ennemi (« jaffa » → « Guerrier jaffa »).</summary>
         public Func<string, string> EnemyName { get; }
     }
@@ -173,7 +175,7 @@ namespace DoorToHeaven.Campaign
         /// <summary>« 8 ennemis : officier jaffa, guerrier jaffa, garde au zat » : chaque type une fois.</summary>
         public static string FormatEnemies(ProbeData probe, ProbeRules rules, out int width, out int depth)
         {
-            List<string> enemies = GetEnemies(probe.plan, rules.Forces, out width, out depth);
+            List<string> enemies = GetEnemies(probe.plan, probe.plan.trust ? rules.TrustForces ?? TrustForceRules.CreateDefault() : rules.Forces, out width, out depth);
             var names = new List<string>();
             foreach (string key in enemies)
             {

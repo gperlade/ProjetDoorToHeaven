@@ -373,6 +373,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>M.A.L.P. armé (étape 106).</summary>
         public VehicleState vehicle = new VehicleState();
 
+        /// <summary>Le Trust : ses vols, notre enquête, et sa base si elle est trouvée (étape 145).</summary>
+        public TrustState trust = new TrustState();
         /// <summary>F-302, éclaireurs ennemis et épave à fouiller (étape 138).</summary>
         public AirspaceState airspace = new AirspaceState();
 
@@ -504,6 +506,10 @@ namespace DoorToHeaven.Campaign
         public int airSupportRestDays;
         /// <summary>Mission sur un monde envahi par les Réplicateurs (étape 85).</summary>
         public bool infested;
+        /// <summary>Mission contre le Trust (étape 145), son quartier général pris, et l'argent saisi.</summary>
+        public bool trust;
+        public bool trustHeadquarters;
+        public long trustMoney;
         /// <summary>Ce que l'Ashrak est devenu pendant cette mission (étape 89), et la confiance gagnée s'il est vaincu.</summary>
         public AshrakOutcome ashrak;
         public int ashrakConfidence;

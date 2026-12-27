@@ -41,6 +41,7 @@ namespace DoorToHeaven.Campaign
             AppendLine(text, "Ashraks vaincus", state.ashrak != null ? state.ashrak.beaten : 0);
             AppendLine(text, "Mondes repris aux Réplicateurs", state.replicators != null ? state.replicators.cleansed : 0);
             AppendLine(text, "Al'kesh abattus", state.airspace != null ? state.airspace.scoutsShotDown : 0);
+            AppendLine(text, "Cellules du Trust détruites", state.trust != null ? state.trust.cellsDestroyed : 0);
             AppendEnemies(text, state, getEnemyName);
             return text.ToString().TrimEnd('\n');
         }

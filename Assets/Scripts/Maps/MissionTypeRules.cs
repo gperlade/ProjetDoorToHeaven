@@ -26,7 +26,9 @@ namespace DoorToHeaven.Maps
         /// <summary>La base est tombée : une équipe revient par la porte pour la reprendre (étape 123).</summary>
         [UnityEngine.InspectorName("Reconquête de la base")] Recapture = 9,
         /// <summary>Déchiffrer des dalles gravées par les Anciens, dispersées sur la carte, puis rentrer (étape 125).</summary>
-        [UnityEngine.InspectorName("Exploration")] Study = 10
+        [UnityEngine.InspectorName("Exploration")] Study = 10,
+        /// <summary>Conduire un émissaire allié jusqu'à des anneaux de transport, de l'autre côté de la zone (étape 154).</summary>
+        [UnityEngine.InspectorName("Escorte")] Escort = 11
     }
 
     /// <summary>
@@ -42,13 +44,15 @@ namespace DoorToHeaven.Maps
         /// <summary>Bornes de la limite de tours.</summary>
         public const int MinTurns = 11;
         public const int MaxTurns = 19;
+        /// <summary>Tours de plus pour une escorte (étape 154) : toute l'équipe avance au pas de l'émissaire.</summary>
+        public const int EscortExtraTurns = 3;
 
         /// <summary>
         /// Types proposés par les adresses ordinaires. La défense et l'évacuation n'en font pas partie : elles ne viennent que d'un appel à l'aide.
         /// La défense de la base et l'embuscade non plus : c'est l'ennemi qui vient.
         /// </summary>
         public static readonly MissionType[] All =
-            { MissionType.Elimination, MissionType.Recovery, MissionType.Rescue, MissionType.Sabotage, MissionType.Capture, MissionType.Study };
+            { MissionType.Elimination, MissionType.Recovery, MissionType.Rescue, MissionType.Sabotage, MissionType.Capture, MissionType.Study, MissionType.Escort };
 
         /// <summary>Mission proposée par un appel à l'aide : le village d'un monde allié est attaqué (étapes 49 et 105).</summary>
         public static bool IsVillageCall(MissionType type) => type == MissionType.Defense || type == MissionType.Evacuation;
@@ -78,6 +82,7 @@ namespace DoorToHeaven.Maps
                 case MissionType.Ambush: return "Embuscade";
                 case MissionType.Recapture: return "Reconquête de la base";
                 case MissionType.Study: return "Exploration";
+                case MissionType.Escort: return "Escorte";
                 default: return "Élimination";
             }
         }
@@ -105,6 +110,8 @@ namespace DoorToHeaven.Maps
                     return "Reprendre la base : éliminer tous les ennemis qui l'occupent.";
                 case MissionType.Study:
                     return $"Déchiffrer au moins {Objectives.StudyRules.Needed} des {Objectives.StudyRules.SlabCount} dalles des Anciens et rentrer par la porte. Un Archéologue va deux fois plus vite.";
+                case MissionType.Escort:
+                    return "Conduire un émissaire allié jusqu'à des anneaux de transport, de l'autre côté de la zone, avant qu'ils ne s'éteignent.";
                 case MissionType.Capture:
                     return "Capturer un chef ennemi avant son départ (assommé ou à bout de forces), ou à défaut l'éliminer.";
                 default:
@@ -129,15 +136,15 @@ namespace DoorToHeaven.Maps
 
         public static bool HasObjectiveObject(MissionType type) => GetObjectiveSymbol(type) != MapLayout.EmptySymbol;
 
-        /// <summary>Vrai si l'objectif doit être atteint avant un certain tour (sauvetage, sabotage et capture, comme dans XCOM).</summary>
+        /// <summary>Vrai si l'objectif doit être atteint avant un certain tour (sauvetage, sabotage, capture et escorte, comme dans XCOM).</summary>
         public static bool HasTurnLimit(MissionType type)
         {
-            return type == MissionType.Rescue || type == MissionType.Sabotage || type == MissionType.Capture;
+            return type == MissionType.Rescue || type == MissionType.Sabotage || type == MissionType.Capture || type == MissionType.Escort;
         }
 
         /// <summary>
         /// Dernier tour pour libérer le prisonnier ou poser la charge (0 : pas de limite) : d'après la distance de marche
-        /// entre la zone d'arrivée et l'objectif, de 11 à 19 tours.
+        /// entre la zone d'arrivée et l'objectif, de 11 à 19 tours (trois de plus pour une escorte).
         /// </summary>
         public static int GetTurnLimit(MissionType type, int walkingDistance)
         {
@@ -146,7 +153,8 @@ namespace DoorToHeaven.Maps
                 return 0;
             }
             int travel = (Math.Max(0, walkingDistance) + CellsPerTurn - 1) / CellsPerTurn;
-            return Math.Max(MinTurns, Math.Min(MaxTurns, BaseTurns + travel));
+            int limit = Math.Max(MinTurns, Math.Min(MaxTurns, BaseTurns + travel));
+            return type == MissionType.Escort ? limit + EscortExtraTurns : limit; // l'émissaire attend que la voie soit libre
         }
 
         /// <summary>

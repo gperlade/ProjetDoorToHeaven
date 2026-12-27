@@ -32,6 +32,8 @@ namespace DoorToHeaven.Campaign
         public int CaptureConfidence { get; }
         /// <summary>Prime en plus pour une victoire contre une garnison renforcée (étape 93).</summary>
         public long GarrisonMoney { get; }
+        /// <summary>Prime pour un émissaire conduit aux anneaux (étape 154), en plus des points d'alliance ou du traité.</summary>
+        public long EscortMoney { get; set; } = 60000;
         /// <summary>Ce que rapporte chaque dalle des Anciens déchiffrée (étape 125).</summary>
         public StudySettings Study { get; set; } = new StudySettings();
     }
@@ -105,6 +107,10 @@ namespace DoorToHeaven.Campaign
                     }
                     break;
             }
+            if (report.missionType == MissionType.Escort)
+            {
+                report.rewardMoney = rules.EscortMoney;
+            }
             report.conditionMoney = report.condition == MissionCondition.Garrison ? rules.GarrisonMoney : 0;
             state.budget += report.conditionMoney + (report.missionType == MissionType.Study ? 0 : report.rewardMoney);
         }
@@ -155,6 +161,8 @@ namespace DoorToHeaven.Campaign
                     return money.Length > 0 ? "Générateur détruit : " + money : string.Empty;
                 case MissionType.Capture:
                     return money.Length == 0 ? string.Empty : (report.leaderCaptured ? "Chef ennemi capturé : " : "Chef ennemi éliminé : ") + money;
+                case MissionType.Escort:
+                    return (string.IsNullOrEmpty(report.envoyName) ? "Émissaire" : report.envoyName) + " en sûreté" + (money.Length > 0 ? " : " + money : string.Empty);
                 default:
                     return string.Empty;
             }

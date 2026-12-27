@@ -93,6 +93,9 @@ namespace DoorToHeaven.Campaign
         /// <summary>Un tireur d'élite remplace un garde du site (étape 137, SniperRules).</summary>
         public bool sniper;
 
+        /// <summary>Personne à conduire aux anneaux, dans une mission d'escorte (étape 154, EscortRules).</summary>
+        public Objectives.EnvoyKind envoy;
+
         /// <summary>Options avancées de la campagne (étape 113), lues en combat par MissionConditions.</summary>
         public CampaignOption options;
 
@@ -155,6 +158,8 @@ namespace DoorToHeaven.Campaign
             plan.securityPost = plan.type == MissionType.BaseDefense && settings != null
                 && CampaignResearch.CountActiveRooms(state, BaseManagement.RoomType.SecurityPost, settings.TechnologyRules) > 0;
             plan.upperFloors = settings != null ? settings.UpperFloorShare : 0; // étape 146
+            // Étape 154 : l'émissaire de ce monde ne vient que s'il peut encore signer un traité.
+            plan.envoy = Objectives.EscortRules.Draw(plan.seed, settings != null && CampaignTreaties.CanSign(state, destination, settings.StoryRules.Treaties));
             CampaignCaptivity.PreparePlan(state, destination, plan); // étape 63
             CampaignTrails.PreparePlan(state, destination, plan); // étape 74
             CampaignAirspace.PreparePlan(state, destination, plan); // étape 138
@@ -194,6 +199,7 @@ namespace DoorToHeaven.Campaign
             {
                 seed = planSeed,
                 infested = infested,
+                envoy = Objectives.EscortRules.Draw(planSeed, true),
                 type = testMap ? MissionType.Elimination : infested ? InfestationRules.GetMission(type) : type, // la carte de test n'a ni porte ni objectif
                 environmentId = choice.EnvironmentId,
                 testMap = testMap,

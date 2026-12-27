@@ -250,6 +250,51 @@ namespace DoorToHeaven.Tests
             Assert.AreEqual(1, UnitPreparedShot.Active.Count);
         }
 
+        /// <summary>Escorte (étape 154) : l'émissaire garde sa place, son état et son nom ; une fois en sûreté, il l'est encore.</summary>
+        [UnityTest]
+        public IEnumerator TheEnvoy_IsStillThere_AfterALoad_AndStaysSafeOnceGone()
+        {
+            CampaignState state = BeginCampaign(MissionType.Escort, Seed);
+            yield return OpenCampaignMission(true);
+            CampaignSaveSystem saves = CampaignSaveSystem.CreateDefault();
+            var escort = (EscortObjective)builder.Objective;
+            RemoveEnemies(1);
+            string envoyName = escort.Envoy.DisplayName;
+            Assert.IsTrue(escort.Envoy.PlaceAt(new GridPosition(escort.Cell.X - 1, escort.Cell.Z)));
+            escort.Envoy.GetComponent<Health>().TakeDamage(2, null);
+            int health = escort.Envoy.GetComponent<Health>().Current, squad = SquadUnits().Count;
+            yield return null;
+            SaveHeader header = CampaignSession.QuickSave(saves);
+            Assert.IsNotNull(header);
+            Assert.IsTrue(CampaignSession.Load(saves, header.id));
+            yield return OpenCampaignMission(false);
+            yield return null;
+
+            escort = (EscortObjective)builder.Objective;
+            Assert.IsTrue(escort.Envoy.IsGuest);
+            Assert.AreEqual(envoyName, escort.Envoy.DisplayName);
+            Assert.AreEqual(health, escort.Envoy.GetComponent<Health>().Current);
+            Assert.AreEqual(squad, SquadUnits().Count);
+            Assert.IsTrue(escort.IsOnPad(escort.Envoy));
+            Assert.IsFalse(escort.IsSafe);
+
+            // Il part ; la partie rechargée ne le ramène pas.
+            selection.Select(escort.Envoy);
+            yield return null;
+            Assert.IsTrue(interact.TryInteract());
+            yield return WaitUntil(() => turns.CanEndTurn, "départ sans fin");
+            Assert.IsTrue(escort.IsSafe);
+            header = CampaignSession.QuickSave(saves);
+            Assert.IsNotNull(header);
+            Assert.IsTrue(CampaignSession.Load(saves, header.id));
+            yield return OpenCampaignMission(false);
+            yield return null;
+            escort = (EscortObjective)builder.Objective;
+            Assert.IsTrue(escort.IsSafe);
+            Assert.IsTrue(mission.IsObjectiveDone);
+            Assert.IsFalse(TargetFinder.IsInPlay(escort.Envoy));
+        }
+
         [UnityTest]
         public IEnumerator Combat_CannotBeSavedDuringAnAction()
         {

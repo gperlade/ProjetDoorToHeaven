@@ -152,7 +152,10 @@ namespace DoorToHeaven.Maps
             [InspectorName("Défense de la base")] BaseDefense = 6,
             [InspectorName("Capture")] Capture = 7,
             [InspectorName("Évacuation")] Evacuation = 8,
-            [InspectorName("Embuscade")] Ambush = 9
+            [InspectorName("Embuscade")] Ambush = 9,
+            [InspectorName("Reconquête de la base")] Recapture = 10,
+            [InspectorName("Exploration")] Study = 11,
+            [InspectorName("Escorte")] Escort = 12
         }
 
         /// <summary>Moment de la journée hors campagne (réglage de l'Inspector).</summary>
@@ -316,6 +319,7 @@ namespace DoorToHeaven.Maps
             CreateRings();
             CreateCaches();
             CreateGuards(staging.transform); // les gardes non plus
+            CreateEnvoy(staging.transform, soldiers.Count);
             CreateAlly(staging.transform, soldiers.Count);
             CreateVehicle(staging.transform, soldiers.Count);
             PrepareEmergencyBeam();
@@ -791,7 +795,7 @@ namespace DoorToHeaven.Maps
                 }
                 return;
             }
-            mission.SetMission(Plan.type, extraction.IsInArrivalZone);
+            mission.SetMission(Plan.type, unit => extraction.IsInArrivalZone(unit) || (Objective is EscortObjective escort && escort.IsSafe && escort.IsOnPad(unit)));
             stargate = gate != null ? gate.GetComponent<StargateView>() : null;
             if (Plan.type == MissionType.BaseDefense)
             {
@@ -831,7 +835,7 @@ namespace DoorToHeaven.Maps
 
             Vector2Int cell = Layout.ObjectiveCell;
             Vector3 position = MapWorldBuilder.CellCenter(Layout, cell.x, cell.y);
-            GameObject prefab = Plan.type == MissionType.Study ? null // dalles faites par le code (étape 125)
+            GameObject prefab = Plan.type == MissionType.Study || Plan.type == MissionType.Escort ? null // faits par le code (étapes 125 et 154)
                 : Plan.type == MissionType.Recovery ? artifactPrefab
                 : MissionTypeRules.GetObjectiveSymbol(Plan.type) == MapLayout.DeviceSymbol ? devicePrefab : cagePrefab;
             GameObject instance = prefab != null ? Instantiate(prefab, position, Quaternion.identity) : new GameObject();
@@ -866,6 +870,9 @@ namespace DoorToHeaven.Maps
                     break;
                 case MissionType.Study:
                     Objective = CreateSlabs(instance);
+                    break;
+                case MissionType.Escort:
+                    Objective = GetOrAdd<EscortObjective>(instance); // l'émissaire arrive avec l'escouade : CreateEnvoy
                     break;
                 default:
                     var rescue = GetOrAdd<CaptiveObjective>(instance);
@@ -1148,6 +1155,42 @@ namespace DoorToHeaven.Maps
                 guards.Add(unit);
                 guard.SetActive(true);
             }
+        }
+
+        /// <summary>
+        /// Étape 154 : l'émissaire à escorter, joué par le joueur à la fin de l'escouade. Il n'est pas dans l'effectif de la base ; il porte l'arme légère
+        /// des prisonniers libérés, de quoi se défendre.
+        /// </summary>
+        private void CreateEnvoy(Transform staging, int squadSize)
+        {
+            if (!(Objective is EscortObjective escort) || soldierPrefab == null || squadRoot == null || !TryFindFreeStart(squadSize, out Vector2Int cell))
+            {
+                return;
+            }
+            var taken = new List<string>();
+            foreach (SoldierRecord soldier in CampaignSession.Current != null ? CampaignSession.Current.soldiers : new List<SoldierRecord>())
+            {
+                taken.Add(soldier.name);
+            }
+            GameObject instance = Spawn(soldierPrefab, staging, squadRoot, "Envoy", cell.x, cell.y);
+            var unit = instance.GetComponent<Unit>();
+            unit.Configure(EscortRules.CreateName(Plan.envoy, Seed, taken), captiveColor, gridManager);
+            SoldierClassData envoyClass = CaptivePlanner.ChooseClass(defaultClasses, Seed, EscortRules.GetClassId(Plan.envoy));
+            if (envoyClass != null)
+            {
+                instance.GetComponent<UnitClass>().Configure(envoyClass);
+                instance.GetComponent<Combatant>().Configure(envoyClass.Weapon, soldierAim);
+            }
+            if (captiveWeapon != null)
+            {
+                instance.GetComponent<UnitClass>().SetEquipment(captiveWeapon, envoyClass != null ? envoyClass.Armor : null);
+            }
+            if (instance.TryGetComponent(out UnitGrenades grenades))
+            {
+                grenades.SetLoadout(null);
+            }
+            escort.SetEnvoy(unit, Plan.envoy);
+            instance.SetActive(true);
         }
 
         /// <summary>Guerrier des Jaffas libres qui accompagne l'équipe (étape 83) ; null s'il n'y en a pas.</summary>

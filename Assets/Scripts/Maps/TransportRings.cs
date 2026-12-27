@@ -40,6 +40,9 @@ namespace DoorToHeaven.Maps
         /// <summary>Des personnages viennent d'être transportés, vers ce point du monde.</summary>
         public static event Action<Vector3> Activated;
 
+        /// <summary>D'autres anneaux viennent de servir (escorte, étape 154) : même son.</summary>
+        internal static void NotifyActivated(Vector3 position) => Activated?.Invoke(position);
+
         /// <summary>Vrai une fois les deux plateformes placées.</summary>
         public bool IsSet { get; private set; }
         public GridPosition First { get; private set; }

@@ -481,6 +481,10 @@ namespace DoorToHeaven.Campaign
         /// <summary>Habitants cachés dans un village ou une mine (étape 149).</summary>
         public InhabitantReport inhabitants = new InhabitantReport();
 
+        /// <summary>Escorte (étape 154) : qui était l'émissaire, et son nom.</summary>
+        public Objectives.EnvoyKind envoy;
+        public string envoyName = string.Empty;
+
         /// <summary>Exploration (étape 125) : dalles déchiffrées et rapportées, prime comprise dans rewardMoney, et jours d'avance au laboratoire.</summary>
         public int slabsRead;
         public int studyDays;

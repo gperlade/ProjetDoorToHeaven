@@ -1035,6 +1035,8 @@ namespace DoorToHeaven.Campaign
         [Tooltip("Mission de capture (étape 81) : prime pour un chef ramené vivant (la moitié s'il est éliminé), et confiance s'il est vivant.")]
         [SerializeField, Min(0)] private int captureReward = 60000;
         [SerializeField, Range(0, 20)] private int captureConfidence = 3;
+        [Tooltip("Mission d'escorte (étape 154) : prime, en dollars, en plus des points d'alliance ou du traité.")]
+        [SerializeField, Min(0)] private int escortReward = 60000;
 
         [Header("Scènes (elles doivent être dans la liste de build)")]
         [SerializeField] private string mainMenuScene = "MainMenu";
@@ -1072,7 +1074,8 @@ namespace DoorToHeaven.Campaign
         /// <summary>Récompenses d'objectif (étape 40d).</summary>
         public MissionRewardRules RewardRules => new MissionRewardRules(recoveryReward, sabotageReward, sabotageConfidence, captureReward, captureConfidence, garrisonReward)
         {
-            Study = study ?? new StudySettings()
+            Study = study ?? new StudySettings(),
+            EscortMoney = escortReward
         };
 
         /// <summary>Règles du budget (créées une fois ; recréées si les réglages changent dans l'Inspector).</summary>

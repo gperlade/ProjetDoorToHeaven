@@ -560,6 +560,11 @@ namespace DoorToHeaven.Campaign
             {
                 report.slabsRead = study.GetFinalRead(report.victory && mission.IsZoneSecured); // étape 125
             }
+            if (FindAnyObjectByType<EscortObjective>() is EscortObjective escort && escort.Envoy != null)
+            {
+                report.envoy = escort.Kind; // étape 154
+                report.envoyName = escort.Envoy.DisplayName;
+            }
             CollectCaches(report);
             if (InhabitantController.Active != null)
             {

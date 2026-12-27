@@ -107,7 +107,15 @@ namespace DoorToHeaven.Objectives
         /// <summary>Le personnage passe la porte : il rentre à la base. Retourne false si c'est impossible.</summary>
         public bool Leave(Unit unit)
         {
-            if (!IsGateOpen || !IsInArrivalZone(unit) || !TargetFinder.IsInPlay(unit))
+            return IsGateOpen && IsInArrivalZone(unit) && LeaveMap(unit, "passe la porte");
+        }
+
+        /// <summary>Départ par les anneaux d'une mission d'escorte (étape 154) : compté comme un retour par la porte.</summary>
+        internal bool LeaveByRings(Unit unit) => LeaveMap(unit, "part par les anneaux");
+
+        private bool LeaveMap(Unit unit, string how)
+        {
+            if (!TargetFinder.IsInPlay(unit))
             {
                 return false;
             }
@@ -116,7 +124,7 @@ namespace DoorToHeaven.Objectives
                 UnitLeaving?.Invoke(unit.Carried); // étape 45 : le blessé (peut-être le prisonnier) rentre avec son porteur
             }
             UnitLeaving?.Invoke(unit); // l'objectif sait que l'artefact (ou le prisonnier) rentre, avant le décompte de fin de mission
-            Debug.Log(LogPrefix + $"{unit.DisplayName} passe la porte.", this);
+            Debug.Log(LogPrefix + $"{unit.DisplayName} {how}.", this);
             return unit.Evacuate();
         }
 

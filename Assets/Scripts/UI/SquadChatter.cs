@@ -393,7 +393,7 @@ namespace DoorToHeaven.UI
             bool isLeaving = objective.ShouldLeave;
             if (isLeaving && !wasLeaving)
             {
-                Say("leave", Pick(soldiers), null, SpeechPriority.Info);
+                Say(objective is EscortObjective escort && escort.IsSafe ? "leave.rings" : "leave", Pick(soldiers), null, SpeechPriority.Info);
             }
             wasLeaving = isLeaving;
         }

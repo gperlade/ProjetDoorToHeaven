@@ -3083,3 +3083,17 @@ Comme dans XCOM, on sait d'un coup d'œil qui est là et ce que le soldat choisi
 - **Survol** : une bulle donne sa vie, son armure, son bouclier, sa distance et son état ; une flèche jaune le désigne sur le terrain.
 - **Flèches au bord de l'écran** : rouges vers les ennemis vus qui sont hors de l'image, orange vers un camarade à terre.
 - Rien de nouveau n'est révélé : seuls les ennemis déjà visibles apparaissent.
+
+## Escorte (étape 154, mis en place le 2026-12-27 ; à valider)
+
+L'équivalent des missions d'escorte de XCOM, avec les anneaux de transport de Stargate.
+
+- **La mission** : un émissaire allié traverse la porte avec l'escouade. Il faut le conduire à une plateforme d'anneaux, de l'autre côté de la carte, avant qu'elle ne s'éteigne (14 à 22 tours selon la distance, trois de plus que pour un sauvetage).
+- **L'émissaire** est un cinquième personnage que l'on dirige comme un soldat, avec une arme légère, l'armure de sa tenue et sans grenade. C'est un agent de la Tok'ra, un chef des Jaffas libres, ou l'émissaire du monde visité.
+- **Prendre les anneaux** : sur la plateforme, touche 0, 1 point d'action. S'il est à terre, un camarade peut le porter jusque-là et partir avec lui.
+- **Ensuite** : l'escouade rentre par les mêmes anneaux, un soldat à la fois, ou par la porte.
+- **Échec** si l'émissaire meurt, si les anneaux s'éteignent, ou s'il repart par la porte. L'escouade doit toujours rentrer.
+- **Récompense** : 60 000 $, et 3 points d'alliance avec la Tok'ra ou les Jaffas libres. L'émissaire d'un monde nous apporte à la place le traité de son monde, s'il n'en a pas déjà un avec nous.
+- **Fréquence** : environ une mission ordinaire sur dix, prise sur les éliminations, récupérations, sauvetages et sabotages. Jamais à bord d'un vaisseau, ni sur un monde infesté par les Réplicateurs.
+- L'émissaire ne compte ni parmi nos soldats, ni parmi nos pertes.
+- **Réglage** : `Escort Reward` dans CampaignSettings.

@@ -30,7 +30,8 @@ namespace DoorToHeaven.Maps
         public static bool IsPossible(MissionPlan plan)
         {
             return plan != null && plan.IsSet && !plan.testMap && !plan.infested && plan.type != MissionType.Defense && !plan.IsInsideBase
-                && plan.type != MissionType.Ambush; // étape 122 : elles mèneraient trop près de la porte
+                && plan.type != MissionType.Ambush // étape 122 : elles mèneraient trop près de la porte
+                && plan.type != MissionType.Escort; // étape 154 : un raccourci, et on les prendrait pour ceux de l'émissaire
         }
 
         /// <summary>Des anneaux dans cette mission ? D'après sa graine ; deux fois plus souvent à bord d'un vaisseau goa'uld.</summary>

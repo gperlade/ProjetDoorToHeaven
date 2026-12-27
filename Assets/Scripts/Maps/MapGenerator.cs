@@ -1599,6 +1599,11 @@ namespace DoorToHeaven.Maps
             /// </summary>
             public void PlaceObjective()
             {
+                if (settings.Mission == MissionType.Escort)
+                {
+                    PlaceEscortRings(); // étape 154 : au bout de la carte, et non dans le site
+                    return;
+                }
                 char symbol = MissionTypeRules.GetObjectiveSymbol(settings.Mission);
                 if (symbol == MapLayout.EmptySymbol)
                 {

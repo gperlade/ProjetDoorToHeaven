@@ -124,6 +124,13 @@ namespace DoorToHeaven.Campaign
             return TreatyChange.Signed;
         }
 
+        /// <summary>Vrai si ce monde n'a pas encore de traité avec nous, et s'il nous reste des diplomates (étape 154).</summary>
+        internal static bool CanSign(CampaignState state, IGateDestination world, TreatyRules rules)
+        {
+            return state != null && rules != null && world != null && !string.IsNullOrEmpty(world.Designation) && Count(state) < rules.MaxWorlds
+                && Find(state, world.Designation) == null;
+        }
+
         /// <summary>
         /// Ce que ce monde sait faire : d'après sa désignation, en commençant par ce qu'aucun autre allié n'apporte encore. Recharger la partie ne
         /// change rien.
@@ -199,6 +206,10 @@ namespace DoorToHeaven.Campaign
             {
                 world = FindWorld(state, report.destination, discovery);
                 isMine = report.inhabitants.miners;
+            }
+            else if (report.victory && report.missionType == MissionType.Escort && report.envoy == Objectives.EnvoyKind.World)
+            {
+                world = FindWorld(state, report.destination, discovery); // étape 154
             }
             TreatyChange change = Sign(state, world, isMine, rules, isCall);
             report.treatyNews = FormatChange(Find(state, report.destination), change, rules);

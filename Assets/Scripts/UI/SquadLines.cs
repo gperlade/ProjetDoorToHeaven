@@ -149,6 +149,7 @@ namespace DoorToHeaven.UI
             ["rings"] = new[] { "Les anneaux s'activent ! Ils envoient du renfort.", "Du renfort arrive par les anneaux !" },
             ["gate"] = new[] { "La porte s'ouvre ! Éloignez-vous de l'anneau !" },
             ["glider"] = new[] { "Planeur ! Sortez de la zone rouge !", "Un planeur de la mort ! Dispersez-vous !" },
+            ["leave.rings"] = new[] { "Il est passé. À notre tour de prendre les anneaux.", "Colis livré. On prend les anneaux, nous aussi." },
             ["leave"] = new[] { "On n'a plus rien à faire ici. À la porte !", "On décroche. Tout le monde à la porte." },
             ["leave#jaffa"] = new[] { "Notre tâche est finie. Regagnons la porte." },
         };

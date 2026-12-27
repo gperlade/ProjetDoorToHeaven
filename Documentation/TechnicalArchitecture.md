@@ -1835,6 +1835,15 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `EnemiesInViewHud.TryPlaceAtEdge` : place d'une flèche au bord de l'écran (logique pure, testée).
 - `ActionHints.FormatEnemy` : texte de la bulle.
 
+### Étape 154 : escorte
+
+- `Objectives/EscortRules.cs` : logique pure. Tire au sort qui est l'émissaire, son nom, sa tenue et les textes qui le désignent.
+- `Objectives/EscortObjective.cs` : objectif de mission et interaction (touche 0) sur la plateforme ; échec si l'émissaire meurt, repart par la porte ou si le temps est écoulé ; état sauvegardé.
+- `Maps/MapGenerator.Escort.cs` : place la plateforme dans le dernier cinquième des distances de marche, sur 3 × 3 cases plates et libres, loin des ennemis postés.
+- `Unit.IsGuest` : invité de l'escouade, ignoré par le compte des survivants et des pertes. `MissionMapBuilder.CreateEnvoy` le place avec l'escouade.
+- `ExtractionController.LeaveByRings` : départ par les anneaux ; suit les mêmes règles que le départ par la porte.
+- `MissionPlan.envoy`, `MissionReport.envoy` et `envoyName` : qui était escorté. `CampaignTreaties` signe le traité, `CampaignAlliances` donne les points.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

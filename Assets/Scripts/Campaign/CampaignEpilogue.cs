@@ -17,7 +17,7 @@ namespace DoorToHeaven.Campaign
 
         private static readonly MissionType[] Types =
         {
-            MissionType.Elimination, MissionType.Recovery, MissionType.Rescue, MissionType.Sabotage, MissionType.Capture, MissionType.Study,
+            MissionType.Elimination, MissionType.Recovery, MissionType.Rescue, MissionType.Sabotage, MissionType.Capture, MissionType.Study, MissionType.Escort,
             MissionType.Defense, MissionType.Evacuation, MissionType.BaseDefense, MissionType.Ambush, MissionType.Recapture
         };
 

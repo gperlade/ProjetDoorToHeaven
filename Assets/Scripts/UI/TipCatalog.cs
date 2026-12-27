@@ -135,6 +135,9 @@ namespace DoorToHeaven.UI
             Mission("mission.objective", "L'OBJECTIF",
                 "Le repère doré montre l'objectif, même hors de l'écran. Un soldat placé à côté peut interagir ({Tactical/Interact}). "
                 + "Les tours restants sont affichés en haut à droite."),
+            Mission("mission.escort", "L'ESCORTE",
+                "L'émissaire se dirige comme un soldat, mais il est fragile : gardez-le derrière les autres. Amenez-le sur la plateforme (repère ANNEAUX) avant la "
+                + "fin des tours ({Tactical/Interact}). L'escouade peut ensuite partir par là, elle aussi."),
             Mission("mission.study", "LANGUE DES ANCIENS",
                 "Trois dalles gravées, deux suffisent. Placez un soldat à côté ({Tactical/Interact}) : un Archéologue en déchiffre une en une action, un "
                 + "autre soldat en deux. Chaque dalle de plus fait avancer le laboratoire : la troisième vaut le détour."),

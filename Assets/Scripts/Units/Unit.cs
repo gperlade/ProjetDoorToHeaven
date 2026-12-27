@@ -372,6 +372,11 @@ namespace DoorToHeaven.Units
         /// <summary>Ramené à la base par le rayon des Asgard (étape 83), sans passer par la porte.</summary>
         public bool IsBeamedHome { get; private set; }
 
+        /// <summary>Personne escortée (étape 154) : son départ ne sauve pas l'escouade, qui doit encore rentrer.</summary>
+        public bool IsGuest { get; private set; }
+
+        internal void SetGuest() => IsGuest = true;
+
         /// <summary>Rayon des Asgard : ce soldat à terre, au sol ou porté, quitte la carte vivant. Retourne false s'il n'est pas à terre.</summary>
         public bool BeamHome()
         {

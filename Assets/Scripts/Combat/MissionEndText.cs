@@ -30,6 +30,7 @@ namespace DoorToHeaven.Combat
                     return type == MissionType.Rescue ? "Le prisonnier n'a pas pu être sauvé"
                         : type == MissionType.Sabotage ? "Le générateur n'a pas été détruit à temps"
                         : type == MissionType.Capture ? "Le chef ennemi s'est échappé"
+                        : type == MissionType.Escort ? "L'émissaire n'a pas atteint les anneaux"
                         : type == MissionType.Defense ? "Le générateur du village a été détruit"
                         : type == MissionType.Evacuation ? "Trop d'habitants du village ont été emmenés"
                         : type == MissionType.BaseDefense ? "Le générateur de la base a été détruit"
@@ -42,6 +43,7 @@ namespace DoorToHeaven.Combat
                         : type == MissionType.Defense ? "Le bouclier du village est levé"
                         : type == MissionType.Evacuation ? "Le village est évacué et l'escouade est rentrée"
                         : type == MissionType.Ambush ? "L'équipe a franchi la porte"
+                        : type == MissionType.Escort ? "L'émissaire est en sûreté et l'escouade est rentrée"
                         : type == MissionType.Study ? "Les dalles des Anciens sont déchiffrées et l'escouade est rentrée"
                         : "L'objectif est atteint";
                 case MissionEndReason.ZoneSecured:
@@ -54,6 +56,7 @@ namespace DoorToHeaven.Combat
                         : type == MissionType.BaseDefense ? "L'attaque de la base est repoussée"
                         : type == MissionType.Ambush ? "L'embuscade est brisée : tous les ennemis ont été éliminés"
                         : type == MissionType.Recapture ? "La base est reprise"
+                        : type == MissionType.Escort ? "Zone sécurisée : l'émissaire peut partir"
                         : type == MissionType.Study ? "Zone sécurisée : toutes les dalles des Anciens sont déchiffrées"
                         : "Tous les ennemis ont été éliminés";
                 default:

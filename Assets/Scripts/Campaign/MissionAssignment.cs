@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DoorToHeaven.Maps;
+using DoorToHeaven.Objectives;
 
 namespace DoorToHeaven.Campaign
 {
@@ -17,6 +18,7 @@ namespace DoorToHeaven.Campaign
     /// nombre de missions déjà faites là-bas : elle est donc connue avant le départ, ne change pas si l'on recharge la partie,
     /// et une nouvelle est proposée après chaque mission. La première mission d'une destination fixe est écrite dans son fichier.
     /// Répartition : 2 éliminations sur 10, 2 récupérations, 2 sauvetages, 2 sabotages, 1 capture (étape 81), 1 exploration (étape 125).
+    /// Une escorte (étape 154) prend ensuite la place d'une mission sur huit parmi les quatre premières sortes, soit une sur dix en tout.
     /// </summary>
     public static class MissionAssignment
     {
@@ -82,6 +84,12 @@ namespace DoorToHeaven.Campaign
                 return fixedDestination.FirstMission;
             }
             MissionType drawn = Draw[Hash(destination.Designation, visits) % (uint)Draw.Length];
+            // Étape 154 : une adresse ordinaire sur dix demande plutôt une escorte. Tirage à part : les autres gardent leur mission.
+            if (drawn != MissionType.Study && drawn != MissionType.Capture && Hash(destination.Designation, visits + 977) % EscortRules.OneAddressIn == 0
+                && !CampaignShips.IsShip(state, destination.Designation))
+            {
+                return MissionType.Escort;
+            }
             // Étape 125 : pas de dalles des Anciens à bord d'un vaisseau goa'uld, mais un artefact volé.
             return drawn == MissionType.Study && CampaignShips.IsShip(state, destination.Designation) ? MissionType.Recovery : drawn;
         }

@@ -77,6 +77,7 @@ Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton v
 | **147** L'avant-poste des Anciens | « Avant-poste des Anciens » (Ressources) | premier clic : l'adresse ; second clic : l'E2PZ et son choix |
 | **149** Les habitants | décor « village » ou « mine de naquadah » (mission personnalisée) | entrer dans les maisons, puis touche 0 à côté d'un habitant |
 | **150** Les mondes alliés | « Village à défendre » (Événements) ; bouton « +1 TRAITÉ (TEST) » dans ALLIANCES > MONDES ALLIÉS | la liste des traités s'allonge, puis les alliances sont scellées |
+| **154** Escorte | « Type : Escorte » (colonne mission) | la prochaine mission ordinaire est une escorte |
 
 Les réglages à la main, plus bas, restent utiles pour voir un événement arriver au fil d'une vraie campagne.
 
@@ -185,6 +186,9 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **153** Ennemis en vue | En mission, approcher un ennemi, puis changer de soldat avec Tab | Une icône par ennemi au-dessus des boutons ; la chance change avec le soldat ; « caché » ou « loin » s'il ne peut pas l'atteindre |
 | **153** Clic sur une icône | Cliquer sur l'icône d'un ennemi | La visée s'ouvre sur lui ; le tir reste à confirmer |
 | **153** Flèches | Déplacer la caméra jusqu'à ne plus voir l'ennemi | Une flèche rouge au bord de l'écran montre de quel côté il est |
+| **154** Départ d'une escorte | Fenêtre ESSAIS, colonne mission : « Type : Escorte », puis partir en mission | Un cinquième personnage, l'émissaire, a sa vignette ; l'objectif annonce les tours restants ; une plateforme bleue attend au loin |
+| **154** Prendre les anneaux | Mener l'émissaire sur la plateforme, puis touche 0 | Il disparaît dans les anneaux ; l'objectif devient « Rentrer par les anneaux, ou par la porte » |
+| **154** Porter l'émissaire | S'il est à terre, le porter jusqu'à la plateforme, puis touche 0 | Le porteur et lui partent ensemble, l'objectif est réussi |
 
 ## 3. Événements à faire venir plus vite
 
@@ -225,6 +229,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **123** Site Alpha | fenêtre EXPÉDITIONS (à partir du 8e jour), ligne « Site Alpha », FONDER LE SITE ; puis fenêtre ESSAIS, « Finir ce qui est en cours » | — | 120 000 $ et des matériaux en moins, « Site Alpha : prêt dans 10 j » dans CHANTIERS, puis la nouvelle LE SITE ALPHA EST PRÊT |
 | **138** Interception d'un al'kesh | base, ESSAIS, « Al'kesh, et deux F-302 prêts » (Soldats) ; fermer ESSAIS, puis INTERCEPTER ; ou CampaignSettings : First Scout Days | 1 et 2 | une fenêtre de combat : quatre manœuvres avec leurs chances, puis le résultat ; si l'al'kesh est abattu, COMPOSER LA PORTE propose ÉPAVE D'AL'KESH |
 | **141** Salles voisines | base, étage 2 : creuser l'emplacement à droite du super-ordinateur, puis CONSTRUIRE, Laboratoire (il faut un second générateur) ; CampaignSettings : Neighbor Percent | 10 | un « + » vert sur cet emplacement ; sous la souris « +10 % de vitesse à côté d'un super-ordinateur » ; la fiche du super-ordinateur indique en vert « Salle voisine : générateur (+10 %) » |
+| **154** Récompense de l'escorte | `Escort Reward` (CampaignSettings) | 60000 | Dollars reçus quand l'émissaire est parti |
 
 **80** Interrogatoire : construire un poste de sécurité, capturer un ennemi en mission, puis laisser passer 3 à 8 jours. Sans poste, le prisonnier est échangé contre 20 000 $ et 1 point de confiance.
 
@@ -307,6 +312,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | Treaty Materials | 3 naquadah, 5 trinium |
 | Treaty Healing / Research / Watch Percent | 8 / 5 / 5 |
 | Treaty Attack Chance | 60 |
+| `Escort Reward` | 60000 |
 
 ## Si quelque chose ne va pas
 

@@ -76,6 +76,8 @@ namespace DoorToHeaven.Campaign
         public int interrogation = 1;
         [Header("Jaffas libres : points gagnés ou perdus")]
         public int rescue = 2;
+        [Tooltip("Agent de la Tok'ra ou chef des Jaffas libres conduit aux anneaux (étape 154).")]
+        public int escort = 3;
         public int villageSaved = 3;
         public int villageLost = -2;
         public int prisonerJoined = 1;
@@ -119,7 +121,7 @@ namespace DoorToHeaven.Campaign
                     faction = AllyFaction.Tokra,
                     description = "Des Goa'ulds qui ont renoncé à régner. Ils partagent un corps avec un hôte consentant, et ils espionnent les Grands Maîtres "
                         + "depuis deux mille ans.",
-                    earnedBy = "sabotages, chefs capturés, prisonniers interrogés",
+                    earnedBy = "sabotages, chefs capturés, prisonniers interrogés, agents escortés",
                     levels = new[]
                     {
                         new AllianceLevel
@@ -410,6 +412,12 @@ namespace DoorToHeaven.Campaign
                     case MissionType.Sabotage: gains[(int)AllyFaction.Tokra] += rules.sabotage; break;
                     case MissionType.Capture: gains[(int)AllyFaction.Tokra] += report.leaderCaptured ? rules.leaderCaptured : rules.leaderKilled; break;
                     case MissionType.Rescue: gains[(int)AllyFaction.FreeJaffa] += rules.rescue; break;
+                    case MissionType.Escort:
+                        if (Objectives.EscortRules.GetFaction(report.envoy) is AllyFaction escorted)
+                        {
+                            gains[(int)escorted] += rules.escort;
+                        }
+                        break;
                     case MissionType.Defense:
                     case MissionType.Evacuation: gains[(int)AllyFaction.FreeJaffa] += rules.villageSaved; break;
                     case MissionType.Study: // étape 125 : ce que disent les Anciens intéresse aussi les Asgards

@@ -231,6 +231,7 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 151 | Explosions et étages | Fait, à valider |
 | 152 | Info-bulles | Fait, à valider |
 | 153 | Ennemis en vue | Fait, à valider |
+| 154 | Escorte | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -445,3 +446,4 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-27 | Étape 151 : une explosion, une fumée ou un feu restent à leur étage ; le planeur et le F-302 touchent les toits plats ; les villageois sous un toit sont à l'abri du ciel |
 | 2026-12-27 | Étape 152 : au survol, une bulle explique chaque bouton, son coût et pourquoi il est grisé, décrit un soldat depuis sa vignette, et annonce le prochain bilan |
 | 2026-12-27 | Étape 153 : une rangée d'icônes montre tous les ennemis vus et la chance de toucher de chacun, un clic les vise, et des flèches indiquent ceux qui sont hors de l'image |
+| 2026-12-27 | Étape 154 : mission d'escorte. Un émissaire allié est conduit jusqu'à des anneaux de transport ; points d'alliance ou traité en récompense. |

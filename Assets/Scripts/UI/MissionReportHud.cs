@@ -36,6 +36,7 @@ namespace DoorToHeaven.UI
 
         private void Awake()
         {
+            RuntimeUi.ShrinkToFit(bodyLabel, 15); // étape 158 : une mission riche en nouvelles
             if (panel != null)
             {
                 panel.SetActive(false);

@@ -199,10 +199,14 @@ namespace DoorToHeaven.UI
             }
         }
 
+        private const int LongWarning = 25;
+
         /// <summary>Texte du bouton quand un soldat n'a rien fait : « BRAVO N'A PAS JOUÉ » ou « BRAVO : VORTEX ! », et la touche pour finir quand même.</summary>
         public static string FormatWarning(string soldierName, bool byVortex = false)
         {
-            return $"<size=20>{soldierName.ToUpperInvariant()}{(byVortex ? " : VORTEX !" : " N'A PAS JOUÉ")}</size>\n<size=17>({{Tactical/EndTurn}}) : finir quand même</size>";
+            string warning = soldierName.ToUpperInvariant() + (byVortex ? " : VORTEX !" : " N'A PAS JOUÉ");
+            int size = warning.Length > LongWarning ? 16 : 20; // étape 158 : un nom long sortait du bouton
+            return $"<size={size}>{warning}</size>\n<size=17>({{Tactical/EndTurn}}) : finir quand même</size>";
         }
     }
 }

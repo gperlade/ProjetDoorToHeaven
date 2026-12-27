@@ -91,6 +91,23 @@ namespace DoorToHeaven.UI
             }
         }
 
+        /// <summary>
+        /// Un texte trop long pour son cadre rapetisse, jusqu'à minSize, au lieu de passer sous un bouton ou de sortir de la fenêtre (étape 158).
+        /// Les trois réglages vont ensemble : sans « Truncate », Unity laisse déborder et ne réduit rien.
+        /// </summary>
+        public static void ShrinkToFit(Text text, int minSize)
+        {
+            if (text == null)
+            {
+                return;
+            }
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextMaxSize = text.fontSize;
+            text.resizeTextMinSize = Mathf.Min(minSize, text.fontSize);
+            text.resizeTextForBestFit = true;
+        }
+
         private static readonly Vector2 MinWindowSize = new Vector2(700f, 400f);
 
         public static void Stretch(RectTransform rect, Vector2 min, Vector2 max)

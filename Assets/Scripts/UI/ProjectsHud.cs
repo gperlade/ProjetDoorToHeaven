@@ -169,6 +169,7 @@ namespace DoorToHeaven.UI
 
         private void Start()
         {
+            RuntimeUi.ShrinkToFit(projectsLabel, 14); // étape 158 : les dernières lignes d'une longue liste étaient coupées
             SetMessage(string.Empty);
             Refresh();
         }

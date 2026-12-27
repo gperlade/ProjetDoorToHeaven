@@ -123,10 +123,7 @@ namespace DoorToHeaven.UI
             equipmentLineTemplate?.gameObject.SetActive(false);
             foreach (Text label in slotLabels)
             {
-                // Soldat épuisé avec une séquelle : une ligne de plus, qui dépassait de la carte.
-                label.resizeTextMaxSize = label.fontSize;
-                label.resizeTextMinSize = 13;
-                label.resizeTextForBestFit = true;
+                RuntimeUi.ShrinkToFit(label, 13); // soldat épuisé avec une séquelle : une ligne de plus, qui dépassait de la carte
             }
         }
 
@@ -378,7 +375,7 @@ namespace DoorToHeaven.UI
                 string tired = CampaignFatigue.FormatPenalty(soldier, settings.MedicalRules.Fatigue); // étape 86
                 string trauma = CampaignTrauma.FormatMark(soldier); // étape 96
                 string text = soldier != null
-                    ? $"<b>{i + 1}. {CampaignProgression.WithRank(CampaignProgression.GetRankAbbreviation(soldier, settings.ProgressionRules), CampaignRecruitment.FormatName(soldier.FullName, soldier.nationality, soldier.formerGod))}</b>\n{GetClassName(soldier.classId)}{(tired.Length > 0 ? " — " + tired : string.Empty)}{(trauma.Length > 0 ? " — " + trauma : string.Empty)}\n{CampaignArmory.FormatEquipment(soldier, rules)}"
+                    ? $"<b>{i + 1}. {CampaignProgression.WithRank(CampaignProgression.GetRankAbbreviation(soldier, settings.ProgressionRules), soldier.FullName)}</b>\n{GetClassName(soldier.classId)}{(tired.Length > 0 ? " — " + tired : string.Empty)}{(trauma.Length > 0 ? " — " + trauma : string.Empty)}\n{CampaignArmory.FormatEquipment(soldier, rules)}"
                     : $"<b>{i + 1}. Emplacement libre</b>\n<color={MutedColor}>Choisissez un soldat dans la liste.</color>";
                 if (i < slotLabels.Length)
                 {
@@ -490,6 +487,21 @@ namespace DoorToHeaven.UI
             row?.SetButtonTexts("CHANGER", null);
         }
 
+        private const float ComparedRowHeight = 92f;
+
+        /// <summary>Ce que cet équipement change par rapport à celui que le soldat porte (étape 159) ; vide pour un objet ou une pièce d'arme.</summary>
+        private string FormatComparison(string currentId, string offeredId)
+        {
+            ArmoryCatalog catalog = settings.ArmoryCatalog;
+            if (catalog == null || string.IsNullOrEmpty(currentId))
+            {
+                return string.Empty;
+            }
+            return choosingSlot == EquipmentSlot.Armor ? EquipmentComparison.FormatArmor(catalog.FindArmor(currentId), catalog.FindArmor(offeredId))
+                : choosingSlot == EquipmentSlot.Weapon || choosingSlot == EquipmentSlot.Sidearm
+                    ? EquipmentComparison.FormatWeapon(catalog.FindWeapon(currentId), catalog.FindWeapon(offeredId)) : string.Empty;
+        }
+
         private void AddChoices(CampaignState state, SoldierRecord soldier, ArmoryRules rules, bool armoryActive)
         {
             string current = CampaignArmory.GetEquipped(soldier, choosingSlot);
@@ -515,13 +527,23 @@ namespace DoorToHeaven.UI
                 shown++;
                 string itemId = offer.Id;
                 string text = CampaignArmory.FormatOffer(state, offer);
+                string comparison = string.Empty;
                 if (itemId == current)
                 {
                     text = $"<color={HighlightColor}>{text} — équipé</color>";
                 }
+                else
+                {
+                    comparison = FormatComparison(current, itemId); // étape 159
+                    text += comparison.Length > 0 ? "\n" + comparison : string.Empty;
+                }
                 PersonnelRow row = UiList.AddRow(equipmentLines, equipmentTemplate, equipmentContent, text,
                     () => Equip(id, itemId), offer.ForSale ? () => Buy(itemId) : (UnityEngine.Events.UnityAction)null);
                 row?.SetButtonTexts("ÉQUIPER", "ACHETER");
+                if (comparison.Length > 0 && row != null && row.TryGetComponent(out LayoutElement layout))
+                {
+                    layout.preferredHeight = ComparedRowHeight; // une ligne de texte de plus
+                }
                 SetInteractable(row?.PrimaryButton, CampaignArmory.CheckEquip(state, id, choosingSlot, itemId, rules, armoryActive) == EquipCheck.Ok);
                 SetInteractable(row?.SecondaryButton, CampaignArmory.CheckBuy(state, itemId, rules, armoryActive) == BuyCheck.Ok);
             }

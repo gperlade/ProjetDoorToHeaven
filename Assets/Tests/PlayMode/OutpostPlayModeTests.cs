@@ -30,7 +30,7 @@ namespace DoorToHeaven.Tests
             yield return LoadBase();
             Object.FindAnyObjectByType<GateScreenHud>().Open();
             yield return null;
-            Assert.IsTrue(Object.FindObjectsByType<Text>(FindObjectsInactive.Exclude).Any(text => text.text.Contains("AVANT-POSTE DES ANCIENS")), "l'adresse est marquée");
+            Assert.IsTrue(Object.FindObjectsByType<Text>(FindObjectsInactive.Exclude).Any(text => text.text.Contains("AVANT-POSTE ANCIEN")), "l'adresse est marquée");
 
             state.storyNews.Clear();
             CampaignOutpost.Recover(state, rules);

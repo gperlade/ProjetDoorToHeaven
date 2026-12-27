@@ -70,6 +70,11 @@ namespace DoorToHeaven.UI
             {
                 turnManager = FindAnyObjectByType<TurnManager>();
             }
+            if (label != null)
+            {
+                RuntimeUi.Stretch(label.rectTransform, new Vector2(14f, 2f), new Vector2(-14f, -2f));
+                RuntimeUi.ShrinkToFit(label, 18); // étape 158 : « LA PORTE S'ACTIVE : intrusion au prochain tour… » sortait du bandeau
+            }
             Hide();
         }
 

@@ -50,6 +50,8 @@ namespace DoorToHeaven.UI
             hud.label = copy.GetComponentInChildren<Text>(true);
             hud.label.fontSize = FontSize;
             hud.label.fontStyle = FontStyle.Bold;
+            RuntimeUi.Stretch(hud.label.rectTransform, new Vector2(8f, 2f), new Vector2(-8f, -2f));
+            RuntimeUi.ShrinkToFit(hud.label, 14); // étape 158 : « FUSIL DE PRÉCISION AU NAQUADAH » sortait du bouton
             hud.selection = unitSelection;
             copy.onClick.AddListener(hud.OnClicked);
             copy.gameObject.SetActive(false);

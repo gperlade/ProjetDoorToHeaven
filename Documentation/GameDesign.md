@@ -3132,3 +3132,24 @@ Comme les demandes du Conseil dans XCOM : avec chaque bilan mensuel, le gouverne
 - Une mission compte dans le mois où elle a commencé, même si l'équipe rentre après le bilan.
 - Où le voir : dans le BILAN MENSUEL, dans la liste CHANTIERS (avec l'avancement), dans le rapport de mission quand il avance, et dans le bilan de campagne (« Objectifs du mois atteints : 3 sur 5 »).
 - Le bilan mensuel a été resserré au passage : son texte passait sous le bouton CONTINUER dès que la base était grande.
+
+## Textes qui débordent (étape 158, mis en place le 2026-12-27 ; à valider)
+
+Dans une campagne avancée, certains textes devenaient trop longs pour leur place.
+
+- **Bilan mensuel et rapport de mission** : le texte rapetisse un peu au lieu de passer sous le bouton CONTINUER.
+- **Préparation de l'équipe** : la case d'un soldat épuisé avec une séquelle ne déborde plus. La nationalité n'y est plus écrite (elle reste dans la liste de gauche).
+- **Porte des étoiles** : « OPÉRATION ENNEMIE » ou « HA'TAK EN ORBITE » tient sur une ligne ; le bouton CHOISIR est plus étroit.
+- **Chantiers** : une longue liste rapetisse ; avant, ses dernières lignes disparaissaient.
+- **Toutes les listes** : une ligne à trois étages de texte reste dans son cadre.
+- **En mission** : les annonces longues (« LA PORTE S'ACTIVE… ») tiennent dans leur bandeau, comme le nom d'une arme longue sur PRENDRE et celui d'un soldat sur FIN DE TOUR.
+- **Sauvegarder / charger** : fenêtre tout à fait opaque ; les textes de la base se lisaient au travers.
+
+## Comparer l'équipement (étape 159, mis en place le 2026-12-27 ; à valider)
+
+Dans PRÉPARATION DE L'ÉQUIPE, en choisissant une arme ou une armure, une ligne de plus dit ce qu'elle change par rapport à celle que le soldat porte.
+
+- « Différence : +3 dégâts, portée +10, critique +10 %, chargeur −1, un seul tir par tour ».
+- **En vert** ce que le soldat gagne, **en rouge** ce qu'il perd.
+- Les dégâts sont comparés en moyenne (3–4 contre 2–4 : +0,5 dégât).
+- Valable pour l'arme principale, la seconde arme et l'armure. Les grenades, accessoires et pièces d'arme ne se comparent pas en chiffres.

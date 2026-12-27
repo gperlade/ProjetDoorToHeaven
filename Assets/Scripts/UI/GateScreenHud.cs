@@ -89,10 +89,20 @@ namespace DoorToHeaven.UI
             probeLabel = label;
         }
 
+        private const float ChooseButtonWidth = 130f;
+
         private void Awake()
         {
             panel?.SetActive(false);
             destinationTemplate?.gameObject.SetActive(false);
+            if (destinationTemplate != null && destinationTemplate.PrimaryButton != null && destinationTemplate.Label != null)
+            {
+                // Étape 158 : « OPÉRATION ENNEMIE » ou « HA'TAK EN ORBITE » tient sur une ligne ; le bouton cède un peu de place.
+                var button = (RectTransform)destinationTemplate.PrimaryButton.transform;
+                float freed = button.sizeDelta.x - ChooseButtonWidth;
+                button.sizeDelta = new Vector2(ChooseButtonWidth, button.sizeDelta.y);
+                destinationTemplate.Label.rectTransform.offsetMax += new Vector2(freed, 0f);
+            }
         }
 
         private void OnEnable()
@@ -264,7 +274,7 @@ namespace DoorToHeaven.UI
                 }
                 else if (CampaignOutpost.IsTarget(state, destination.Designation))
                 {
-                    text += $"\n<size=16><color={HighlightColor}>AVANT-POSTE DES ANCIENS</color></size>"; // étape 147
+                    text += $"\n<size=16><color={HighlightColor}>AVANT-POSTE ANCIEN</color></size>"; // étape 147
                 }
                 else if (CampaignTrust.IsTarget(state, destination.Designation))
                 {

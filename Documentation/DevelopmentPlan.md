@@ -235,6 +235,8 @@ Porte des étoiles (recherches du 2026-12-22) :
 | 155 | Simulation d'entraînement | Fait, à valider |
 | 156 | Statistiques de combat | Fait, à valider |
 | 157 | Objectif du mois : une demande du gouvernement avec chaque bilan, une prime dès qu'elle est remplie, rien à perdre | Fait, à valider |
+| 158 | Textes qui débordent : bilans, cases de l'équipe, adresses et listes tiennent dans leur cadre ; un test ouvre toutes les fenêtres | Fait, à valider |
+| 159 | Comparer l'équipement : ce qu'une arme ou une armure change, en vert et en rouge, avant de la choisir | Fait, à valider |
 
 Questions de game design à trancher au fil des étapes :
 - Le temps : jours qui passent (construction, soins, financement mensuel) ou rythme par mission ?
@@ -453,3 +455,5 @@ Elles ne seront pas commencées sans validation du Game Director :
 | 2026-12-27 | Étape 155 : mission libre depuis le menu principal, avec exercice du jour ; rien n'est sauvegardé. |
 | 2026-12-27 | Étape 156 : distinctions à la fin des missions, précision et dégâts sur la fiche des soldats. |
 | 2026-12-27 | Étape 157 : objectif du mois (demandes du Conseil de XCOM), prime annoncée d'avance, sans pénalité ; bilan mensuel resserré |
+| 2026-12-27 | Étape 158 : textes trop longs corrigés dans les fenêtres de la base, test permanent TextFitPlayModeTests |
+| 2026-12-27 | Étape 159 : comparaison avec l'équipement porté dans la préparation de l'équipe |

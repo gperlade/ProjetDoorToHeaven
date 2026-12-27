@@ -189,6 +189,12 @@ namespace DoorToHeaven.UI
             CloseConfirmation();
             if (panel != null)
             {
+                if (panel.TryGetComponent(out Image background))
+                {
+                    Color color = background.color;
+                    color.a = 1f; // étape 158 : les textes de la base se lisaient au travers
+                    background.color = color;
+                }
                 panel.SetActive(true);
                 panel.transform.SetAsLastSibling();
             }

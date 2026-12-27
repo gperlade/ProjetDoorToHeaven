@@ -23,6 +23,7 @@ namespace DoorToHeaven.UI
             row.gameObject.SetActive(true);
             if (row.Label != null)
             {
+                RuntimeUi.ShrinkToFit(row.Label, 14); // trois lignes de texte dans une ligne de la liste (étape 158)
                 row.Label.text = text;
             }
             SetupButton(row.PrimaryButton, primary);

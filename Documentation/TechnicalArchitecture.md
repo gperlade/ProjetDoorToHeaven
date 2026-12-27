@@ -1868,6 +1868,20 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - `FundingReportHud` : le texte rapetisse (15 au minimum) au lieu de déborder ; l'entretien des salles est écrit à la suite.
 - Tests : `GoalTests` (EditMode).
 
+### Étape 158 : textes qui débordent
+
+- `RuntimeUi.ShrinkToFit(text, minSize)` : les réglages d'un texte qui rapetisse. Sans `VerticalWrapMode.Truncate`, Unity laisse déborder et ne réduit rien : c'était l'erreur des cases de l'équipe.
+- Appliqué à `UiList.AddRow` (toutes les listes), `FundingReportHud`, `MissionReportHud`, `ProjectsHud` et `SquadPreparationHud`.
+- `Tests/PlayMode/TextFitChecker.cs` : mesure la place vraiment occupée par les lettres et la compare à la fenêtre et aux boutons.
+- `Tests/PlayMode/TextFitPlayModeTests.cs` : ouvre toutes les fenêtres de la base avec une campagne très chargée, puis un bilan et un rapport de mission remplis au maximum. **Nouvelle fenêtre : l'ajouter à ce test.**
+
+### Étape 159 : comparer l'équipement
+
+- `Campaign/EquipmentComparison.cs` : `FormatWeapon(portée, proposée)` et `FormatArmor`, logique pure sans accès à la partie.
+- `SquadPreparationHud.FormatComparison` l'ajoute sous chaque offre de l'armurerie.
+- Une nouvelle caractéristique d'arme doit y être ajoutée, comme dans `ArmoryCatalog.FormatWeaponStats`.
+- Tests : `EquipmentComparisonTests` (EditMode).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

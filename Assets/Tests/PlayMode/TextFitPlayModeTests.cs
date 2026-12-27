@@ -1,0 +1,214 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using DoorToHeaven.BaseManagement;
+using DoorToHeaven.Campaign;
+using DoorToHeaven.Campaign.Testing;
+using DoorToHeaven.Core;
+using DoorToHeaven.Maps;
+using DoorToHeaven.UI;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+namespace DoorToHeaven.Tests
+{
+    /// <summary>
+    /// Fenêtres de la base avec une campagne très chargée (étape 158) : aucun texte ne sort de sa fenêtre ni ne passe sous un bouton.
+    /// </summary>
+    public sealed class TextFitPlayModeTests : MissionPlayModeTestBase
+    {
+        /// <summary>Outils de la fenêtre ESSAIS qui remplissent la campagne (début de leur nom).</summary>
+        private static readonly string[] Fillers =
+        {
+            "+500", "+30 naquadah", "+10 points", "Objets", "Armes, armures", "M.A.L.P.", "Sarcophage", "+1 spécialiste", "Avant-poste", "Toutes les recherches",
+            "Blesser", "Épuiser", "Donner une séquelle", "Un grade", "Un grade", "Un grade", "Former", "Tous porteurs", "Un prisonnier", "Toutes les fiches",
+            "Village à défendre", "Ha'tak", "Monde des", "Opération", "Commencer une piste", "Ouvrir le comptoir"
+        };
+
+        private readonly List<string> defects = new List<string>();
+
+        private IEnumerator Check(string where)
+        {
+            yield return null; // la mise en page se fait en fin d'image
+            Canvas.ForceUpdateCanvases();
+            TextFitChecker.Collect(where, defects);
+        }
+
+        private static void Press(string button)
+        {
+            GameObject found = GameObject.Find(button);
+            if (found != null)
+            {
+                found.GetComponent<Button>().onClick.Invoke();
+            }
+        }
+
+        private static CampaignState FillCampaign(CampaignSettings settings)
+        {
+            CampaignState state = CampaignSession.Current;
+            state.day = 40;
+            foreach (string label in Fillers)
+            {
+                foreach (IReadOnlyList<TestTool> column in new IReadOnlyList<TestTool>[] { CampaignTestTools.Resources, CampaignTestTools.Soldiers, CampaignTestTools.Events })
+                {
+                    foreach (TestTool tool in column)
+                    {
+                        if (tool.Label.StartsWith(label, StringComparison.Ordinal))
+                        {
+                            tool.Run(state, settings);
+                        }
+                    }
+                }
+            }
+            foreach (RoomType type in Enum.GetValues(typeof(RoomType)))
+            {
+                if (settings.FundingRules.RoomData(type) != null && !state.facility.rooms.Exists(room => room.type == type))
+                {
+                    state.facility.rooms.Add(new BaseRoomRecord(type, 2, 3, 1));
+                }
+            }
+            CampaignExpedition.Progress(state, 1, settings.StoryRules); // la liste des expéditions s'ouvre
+            state.lastFundedMonthIndex = CampaignFunding.GetMonthIndex(state.CurrentDate);
+            CampaignGoals.Set(state, settings.StoryRules.Goals.Find(GoalType.Research), GoalReward.Specialist);
+            state.pendingReports.Clear();
+            state.storyNews.Clear();
+            return state;
+        }
+
+        [UnityTest]
+        public IEnumerator TheWindowsOfTheBase_HoldTheirTexts()
+        {
+            defects.Clear();
+            GameOptionsStore.UseForTests(new GameOptions { showTips = false });
+            CampaignSession.End();
+            yield return LoadBase();
+            var settings = Resources.FindObjectsOfTypeAll<CampaignSettings>()[0];
+            CampaignState state = FillCampaign(settings);
+            yield return LoadBase();
+            yield return Check("BASE");
+
+            var personnel = Object.FindAnyObjectByType<PersonnelHud>();
+            personnel.Open();
+            Assert.IsTrue(personnel.IsOpen, "personnel");
+            yield return Check("PERSONNEL");
+            Press("RecruitTab");
+            yield return Check("RECRUTEMENT");
+            Press("HistoryTab");
+            yield return Check("HISTORIQUE");
+            Press("SoldiersTab");
+            var sheet = Object.FindAnyObjectByType<SoldierSheetHud>();
+            for (int i = 0; i < 4; i++)
+            {
+                sheet.Open(state.soldiers[i].id);
+                yield return Check("FICHE " + (i + 1));
+            }
+            sheet.Close();
+            personnel.Close();
+
+            var technology = Object.FindAnyObjectByType<TechnologyHud>();
+            technology.Open();
+            Assert.IsTrue(technology.IsOpen, "technology");
+            yield return Check("RECHERCHE");
+            Press("TechnologyTab1");
+            yield return Check("ENTRAÎNEMENT");
+            technology.Close();
+            var workshop = Object.FindAnyObjectByType<WorkshopHud>();
+            workshop.Open();
+            Assert.IsTrue(workshop.IsOpen, "workshop");
+            yield return Check("ATELIER");
+            workshop.Close();
+            var trade = Object.FindAnyObjectByType<TradeHud>();
+            trade.Open();
+            Assert.IsTrue(trade.IsOpen, "trade");
+            yield return Check("COMPTOIR");
+            trade.Close();
+            var expedition = Object.FindAnyObjectByType<ExpeditionHud>();
+            expedition.Open();
+            Assert.IsTrue(expedition.IsOpen, "expedition");
+            yield return Check("EXPÉDITIONS");
+            expedition.Close();
+            var alliances = Object.FindAnyObjectByType<AllianceHud>();
+            alliances.Open();
+            Assert.IsTrue(alliances.IsOpen, "alliances");
+            yield return Check("ALLIANCES");
+            Press("AlliancePageButton");
+            yield return Check("MONDES ALLIÉS");
+            alliances.Close();
+
+            var journal = Object.FindAnyObjectByType<StoryHud>();
+            journal.Open();
+            Assert.IsTrue(journal.IsOpen, "journal");
+            yield return Check("JOURNAL");
+            Press("StoryTab_Enemies");
+            yield return Check("ENNEMIS");
+            journal.Close();
+            var gate = Object.FindAnyObjectByType<GateScreenHud>();
+            gate.Open();
+            Assert.IsTrue(gate.IsOpen, "gate");
+            yield return Check("PORTE");
+            gate.Close();
+            var preparation = Object.FindAnyObjectByType<SquadPreparationHud>();
+            preparation.Open();
+            Assert.IsTrue(preparation.IsOpen, "preparation");
+            yield return Check("PRÉPARATION");
+            Press("SquadSlot2");
+            yield return Check("ÉQUIPEMENT");
+            preparation.Close();
+            CampaignSession.End();
+            Assert.IsEmpty(defects, string.Join("\n", defects));
+        }
+
+        [UnityTest]
+        public IEnumerator TheReports_HoldTheirTexts()
+        {
+            defects.Clear();
+            GameOptionsStore.UseForTests(new GameOptions { showTips = false });
+            CampaignSession.End();
+            yield return LoadBase();
+            var settings = Resources.FindObjectsOfTypeAll<CampaignSettings>()[0];
+            CampaignState state = CampaignSession.Current;
+            var month = new FundingReport
+            {
+                year = 2027, month = 5, victories = 3, defeats = 2, deaths = 1, confidence = 20, funding = 300000, guaranteedPercent = 40, operation = "Guerre des nerfs",
+                operationLoss = 20, directiveBonus = 15, soldiers = 14, pay = 70000, negativeReports = 1, treaties = 4, treatyNaquadah = 6, treatyTrinium = 5,
+                missedGoal = "envoyer une équipe sur 2 mondes nouveaux (1/2)", newGoal = "terminer 2 projets de recherche ou d'entraînement",
+                newGoalReward = "un spécialiste civil, confiance +3"
+            };
+            foreach (RoomType type in Enum.GetValues(typeof(RoomType)))
+            {
+                if (settings.FundingRules.RoomData(type) != null)
+                {
+                    month.upkeep.Add(new UpkeepLine { roomType = type, count = 2, cost = 40000 });
+                }
+            }
+            state.pendingReports.Add(month);
+            Object.FindAnyObjectByType<FundingReportHud>().Show();
+            yield return Check("BILAN MENSUEL");
+            ContinueNews();
+
+            var report = new MissionReport
+            {
+                victory = true, turns = 14, destination = "P3X-158", missionType = MissionType.Study, naquadah = 5, trinium = 7, cacheNaquadah = 3, cacheTrinium = 2,
+                giftNaquadah = 12, giftTrinium = 12, slabsRead = 3, studyDays = 6, shipTaken = true, gliderWreck = true, sarcophagusFound = true,
+                treatyNews = "Traité signé : les Mineurs de ce monde enverront 3 naquadah par mois.", allianceNews = "Tok'ra : +2 points. Jaffas libres : +1 point.",
+                prisonerNews = "Prisonniers : Officier jaffa, Prêtre goa'uld (cellules du poste de sécurité)", operationStopped = "Guerre des nerfs",
+                goalNews = "Objectif du mois : réussir 3 missions (2/3)"
+            };
+            foreach (SoldierRecord soldier in state.soldiers)
+            {
+                report.sentSoldierIds.Add(soldier.id);
+                report.soldierResults.Add(new SoldierMissionResult { soldierId = soldier.id, kills = 2, missingHealth = 3, downed = true });
+            }
+            state.lastMission = report;
+            state.missionReportPending = true;
+            yield return LoadBase(false);
+            Assert.IsTrue(GameObject.Find("MissionReportContinueButton") != null, "le rapport est ouvert");
+            yield return Check("RAPPORT DE MISSION");
+            CampaignSession.End();
+            Assert.IsEmpty(defects, string.Join("\n", defects));
+        }
+    }
+}

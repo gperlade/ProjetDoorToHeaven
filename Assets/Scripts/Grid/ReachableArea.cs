@@ -94,7 +94,8 @@ namespace DoorToHeaven.Grid
 
         // --- Utilisé par GridPathfinder pendant le calcul ---
 
-        internal void Reset(TacticalGrid grid, GridPosition origin, int stepsPerAction, int actions)
+        /// <summary>stepsBefore : pas déjà faits avant origin (étape 130) ; origin est alors un point de passage, où l'on peut s'arrêter.</summary>
+        internal void Reset(TacticalGrid grid, GridPosition origin, int stepsPerAction, int actions, int stepsBefore = 0)
         {
             Grid = grid;
             Origin = origin;
@@ -119,8 +120,12 @@ namespace DoorToHeaven.Grid
                 }
             }
 
-            distances[origin.X, origin.Z, origin.Level] = 0;
+            distances[origin.X, origin.Z, origin.Level] = stepsBefore;
             previous[origin.X, origin.Z, origin.Level] = origin;
+            if (stepsBefore > 0)
+            {
+                reachableCells.Add(origin);
+            }
         }
 
         internal bool IsVisited(GridPosition position) => distances[position.X, position.Z, position.Level] != Unreachable;

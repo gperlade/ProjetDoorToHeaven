@@ -1316,6 +1316,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Waypoint",
+                    "type": "Button",
+                    "id": "b5a0d2e6-7c41-4f8d-93ab-1e6f40c7d958",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "CombatLog",
                     "type": "Button",
                     "id": "7d3f51c8-2a96-4be0-9c47-51e8a0b6d2f4",
@@ -1589,6 +1598,17 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "SwapWeapon",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e1974c3b-60da-4b27-b5f8-2a7d9c08e613",
+                    "path": "<Keyboard>/leftShift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "Waypoint",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

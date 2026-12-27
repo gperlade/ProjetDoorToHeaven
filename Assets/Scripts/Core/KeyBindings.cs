@@ -78,6 +78,7 @@ namespace DoorToHeaven.Core
             Key("Confirmer, fin de tour", null, "Tactical/EndTurn", "Tactical/Confirm"),
             Fixed("Choisir un soldat", "Tactical/Select"),
             Fixed("Se déplacer", "Tactical/MoveOrder"),
+            Key("Point de passage (avec clic droit)", null, "Tactical/Waypoint"),
             Fixed("Faire glisser la caméra", "Camera/Pan"),
             Fixed("Zoomer", "Camera/Zoom"),
             Key("Viser, tirer", null, "Tactical/AimMode"),

@@ -99,6 +99,9 @@ namespace DoorToHeaven.UI
             Mission("mission.watched", "ENNEMI EN VIGILANCE",
                 "Le signe au-dessus de sa tête l'annonce : il tirera sur le premier soldat qui passe devant lui, une seule fois. "
                 + "Un losange rouge sur votre trajet marque la case où il tirerait. Contournez-le, ou envoyez d'abord un soldat en bonne santé."),
+            Mission("mission.waypoint", "CHOISIR SON TRAJET",
+                "Le soldat prend toujours le chemin le plus court. Pour l'obliger à faire un détour, maintenez {Tactical/Waypoint} et faites "
+                + "{Tactical/MoveOrder} sur une case : il passera par là. Répétez au besoin, puis {Tactical/MoveOrder} seul sur la destination."),
             Mission("mission.evacuation", "VILLAGEOIS EN DANGER",
                 "Presque à chaque tour, un ennemi va prendre l'habitant le plus proche. Un soldat qui passe à côté d'un villageois le sauve, sans dépenser de "
                 + "point. Écartez-vous les uns des autres pour en atteindre plusieurs, et pas d'explosion à côté d'eux."),

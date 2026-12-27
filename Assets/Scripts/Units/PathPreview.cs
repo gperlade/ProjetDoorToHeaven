@@ -22,6 +22,10 @@ namespace DoorToHeaven.Units
         [Tooltip("Hauteur du repère au-dessus de la case visée.")]
         [SerializeField, Min(0f)] private float markerHeight = 0.06f;
 
+        // Points de passage (étape 130) : le même repère que la case visée, plus petit.
+        private const float WaypointScale = 0.55f;
+        private readonly List<Transform> waypointMarkers = new List<Transform>();
+
         private Vector3[] points = new Vector3[16];
 
         /// <summary>Réglages appliqués par les outils d'éditeur (construction automatique des scènes).</summary>
@@ -90,6 +94,27 @@ namespace DoorToHeaven.Units
                 destinationMarker.position = grid.GridToWorld(path[path.Count - 1]) + Vector3.up * markerHeight;
                 destinationMarker.gameObject.SetActive(true);
             }
+            ShowWaypoints(grid, moveController.Waypoints);
+        }
+
+        private void ShowWaypoints(TacticalGrid grid, IReadOnlyList<GridPosition> waypoints)
+        {
+            for (int i = waypointMarkers.Count; destinationMarker != null && i < waypoints.Count; i++)
+            {
+                Transform marker = Instantiate(destinationMarker, destinationMarker.parent);
+                marker.name = "Waypoint_" + (i + 1);
+                marker.localScale = destinationMarker.localScale * WaypointScale;
+                waypointMarkers.Add(marker);
+            }
+            for (int i = 0; i < waypointMarkers.Count; i++)
+            {
+                bool shown = i < waypoints.Count;
+                waypointMarkers[i].gameObject.SetActive(shown);
+                if (shown)
+                {
+                    waypointMarkers[i].position = grid.GridToWorld(waypoints[i]) + Vector3.up * markerHeight;
+                }
+            }
         }
 
         private void Hide()
@@ -101,6 +126,10 @@ namespace DoorToHeaven.Units
             if (destinationMarker != null)
             {
                 destinationMarker.gameObject.SetActive(false);
+            }
+            foreach (Transform marker in waypointMarkers)
+            {
+                marker.gameObject.SetActive(false);
             }
         }
     }

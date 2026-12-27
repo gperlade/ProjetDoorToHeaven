@@ -26,7 +26,9 @@ namespace DoorToHeaven.Grid
         /// </summary>
         /// <param name="result">Résultat à réutiliser ; si null, un nouveau est créé.</param>
         /// <param name="groundOnly">Vrai : sans emprunter les échelles (véhicule, étape 106).</param>
-        public ReachableArea ComputeReachableArea(TacticalGrid grid, GridPosition origin, int stepsPerAction, int actions, ReachableArea result = null, bool groundOnly = false)
+        /// <param name="stepsBefore">Pas déjà utilisés pour arriver à origin, un point de passage (étape 130) : ils comptent dans les distances.</param>
+        public ReachableArea ComputeReachableArea(TacticalGrid grid, GridPosition origin, int stepsPerAction, int actions, ReachableArea result = null, bool groundOnly = false,
+            int stepsBefore = 0)
         {
             if (grid == null) throw new ArgumentNullException(nameof(grid));
             if (!grid.IsInside(origin)) throw new ArgumentOutOfRangeException(nameof(origin), $"La case de départ {origin} est hors de la grille.");
@@ -34,7 +36,7 @@ namespace DoorToHeaven.Grid
             if (actions < 0) throw new ArgumentOutOfRangeException(nameof(actions), "Le nombre d'actions ne peut pas être négatif.");
 
             result ??= new ReachableArea();
-            result.Reset(grid, origin, stepsPerAction, actions);
+            result.Reset(grid, origin, stepsPerAction, actions, Math.Max(0, stepsBefore));
 
             int maxSteps = stepsPerAction * actions;
             frontier.Clear();

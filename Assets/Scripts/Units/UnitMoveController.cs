@@ -12,6 +12,7 @@ namespace DoorToHeaven.Units
     /// - Calcule la zone accessible du soldat sélectionné selon ses points d'action restants
     ///   (2 points : bleu et jaune ; 1 point : bleu seulement ; 0 point : aucune zone).
     /// - Suit la case sous la souris et prépare l'aperçu du trajet.
+    /// - Maj + clic droit : pose un point de passage (étape 130), le trajet passera par là ; Échap les retire.
     /// - Au clic droit sur une case accessible, ordonne le déplacement (UnitMovement)
     ///   puis dépense les points correspondants (1 pour le bleu, 2 pour le jaune).
     /// - Empêche la fin du tour tant qu'un soldat se déplace.
@@ -48,6 +49,7 @@ namespace DoorToHeaven.Units
 
         private readonly GridPathfinder pathfinder = new GridPathfinder();
         private readonly ReachableArea area = new ReachableArea();
+        private readonly MovementRoute route = new MovementRoute();
         private readonly List<GridPosition> previewPath = new List<GridPosition>();
         private readonly List<UnitMovement> movements = new List<UnitMovement>();
         private readonly List<UnitActionPoints> actionPoints = new List<UnitActionPoints>();
@@ -57,6 +59,10 @@ namespace DoorToHeaven.Units
         private TacticalModeState modeState;
         private InputAction pointerPositionAction;
         private InputAction moveOrderAction;
+        private InputAction waypointAction;
+        private int movementActions;
+        private bool hasDestination;
+        private bool hoverDirty;
         private bool hasArea;
         private bool areaDirty;
         private bool hasHoveredCell;
@@ -83,8 +89,14 @@ namespace DoorToHeaven.Units
         /// <summary>Zone accessible du soldat sélectionné, ou null si elle n'est pas affichée.</summary>
         public ReachableArea CurrentArea => hasArea ? area : null;
 
-        /// <summary>Trajet vers la case survolée, départ inclus ; vide s'il n'y a pas d'aperçu.</summary>
+        /// <summary>
+        /// Trajet vers la case survolée, départ inclus ; vide s'il n'y a pas d'aperçu. Avec des points de passage et la souris ailleurs :
+        /// le trajet déjà choisi.
+        /// </summary>
         public IReadOnlyList<GridPosition> PreviewPath => previewPath;
+
+        /// <summary>Points de passage posés par le joueur (étape 130).</summary>
+        public IReadOnlyList<GridPosition> Waypoints => route.Points;
 
         public TacticalGrid Grid => gridManager != null ? gridManager.Grid : null;
 
@@ -269,7 +281,37 @@ namespace DoorToHeaven.Units
             bool modeJustChanged = modeState != null && modeState.ChangedThisFrame;
             if (moveOrderAction.WasPressedThisFrame() && !modeJustChanged && !UiPointerGuard.IsPointerOverUi())
             {
-                TryOrderMove();
+                if (waypointAction != null && waypointAction.IsPressed())
+                {
+                    ToggleWaypoint();
+                }
+                else
+                {
+                    TryOrderMove();
+                }
+            }
+            else if (!route.IsEmpty && !UiEscape.ConsumedThisFrame && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                UiEscape.Consume();
+                route.Clear();
+                ComputeArea(selection.SelectedUnit);
+            }
+        }
+
+        /// <summary>
+        /// Pose un point de passage sur la case survolée, ou retire le dernier s'il est déjà là. La zone accessible repart alors de ce point,
+        /// avec les pas qui restent.
+        /// </summary>
+        private void ToggleWaypoint()
+        {
+            if (!hasHoveredCell || IsAnyUnitMoving)
+            {
+                return;
+            }
+            bool changed = !route.IsEmpty && route.End == hoveredCell ? route.RemoveLast() : route.TryAdd(area, hoveredCell);
+            if (changed)
+            {
+                ComputeArea(selection.SelectedUnit);
             }
         }
 
@@ -342,14 +384,27 @@ namespace DoorToHeaven.Units
                 && (modeState == null || modeState.Current == TacticalMode.Move || IsAssaultMove || IsSkillMove);
             // Étape 42 : un soldat sous suppression (garde d'élite) ne peut pas se déplacer, comme un garde.
             canGiveOrders &= Combat.UnitSuppression.GetPenalty(unit) <= 0;
-            int movementActions = canGiveOrders ? (IsAssaultMove || IsSkillMove ? 1 : GetAvailableMovementActions(unit)) : 0;
-            if (movementActions <= 0 || !unit.TryGetComponent(out UnitMovement movement))
+            movementActions = canGiveOrders ? (IsAssaultMove || IsSkillMove ? 1 : GetAvailableMovementActions(unit)) : 0;
+            if (movementActions <= 0 || !unit.TryGetComponent(out UnitMovement _))
             {
                 HideArea(); // plus de points : le soldat reste sélectionnable, mais ne peut plus bouger
                 return;
             }
 
-            pathfinder.ComputeReachableArea(grid, unit.GridPosition, movement.MovementRange, movementActions, area, unit.IsVehicle); // étape 106 : pas d'échelle pour un véhicule
+            route.Clear(); // le soldat, ses points ou le terrain ont changé : le trajet est à refaire
+            ComputeArea(unit);
+        }
+
+        /// <summary>Zone accessible depuis le soldat, ou depuis le dernier point de passage avec les pas qui restent.</summary>
+        private void ComputeArea(Unit unit)
+        {
+            if (unit == null || Grid == null || !unit.TryGetComponent(out UnitMovement movement))
+            {
+                return;
+            }
+            pathfinder.ComputeReachableArea(Grid, route.IsEmpty ? unit.GridPosition : route.End, movement.MovementRange, movementActions, area,
+                unit.IsVehicle, route.Steps); // étape 106 : pas d'échelle pour un véhicule
+            hoverDirty = true; // l'aperçu est à refaire, même si la souris n'a pas bougé
             hasArea = true;
             hasHoveredCell = false;
             ClearPreview();
@@ -374,6 +429,7 @@ namespace DoorToHeaven.Units
             }
 
             hasArea = false;
+            route.Clear();
             hasHoveredCell = false;
             ClearPreview();
             AreaChanged?.Invoke();
@@ -384,28 +440,23 @@ namespace DoorToHeaven.Units
         {
             // Souris sur l'interface : pas d'aperçu de trajet.
             bool hasCell = TryGetCellUnderPointer(out GridPosition cell) && !UiPointerGuard.IsPointerOverUi();
-            if (hasCell == hasHoveredCell && (!hasCell || cell == hoveredCell))
+            if (!hoverDirty && hasCell == hasHoveredCell && (!hasCell || cell == hoveredCell))
             {
                 return; // même case qu'à l'image précédente : rien à recalculer
             }
 
+            hoverDirty = false;
             hasHoveredCell = hasCell;
             hoveredCell = cell;
 
-            if (hasCell && area.TryGetPath(cell, previewPath))
-            {
-                PreviewChanged?.Invoke();
-            }
-            else
-            {
-                ClearPreview();
-            }
+            hasDestination = route.TryGetPath(area, hasCell ? cell : new GridPosition(-1, -1), previewPath);
+            PreviewChanged?.Invoke();
         }
 
         private void TryOrderMove()
         {
             Unit unit = selection.SelectedUnit;
-            if (unit == null || previewPath.Count < 2 || IsAnyUnitMoving
+            if (unit == null || !hasDestination || previewPath.Count < 2 || IsAnyUnitMoving
                 || !unit.TryGetComponent(out UnitMovement movement)
                 || !unit.TryGetComponent(out UnitActionPoints points))
             {
@@ -445,6 +496,7 @@ namespace DoorToHeaven.Units
 
         private void ClearPreview()
         {
+            hasDestination = false;
             if (previewPath.Count == 0)
             {
                 return;
@@ -506,6 +558,7 @@ namespace DoorToHeaven.Units
 
             pointerPositionAction = map.FindAction("PointerPosition", true);
             moveOrderAction = map.FindAction("MoveOrder", true);
+            waypointAction = map.FindAction("Waypoint");
             return true;
         }
     }

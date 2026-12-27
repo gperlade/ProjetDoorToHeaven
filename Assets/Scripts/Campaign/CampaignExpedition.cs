@@ -534,6 +534,13 @@ namespace DoorToHeaven.Campaign
             return template == null ? offer.world : $"<b>{template.title}</b>\n{offer.world} — {FormatDays(CampaignPrometheus.GetExpeditionDays(state, template.days, rules.FlightPercent))} — {FormatReward(template)}";
         }
 
+        /// <summary>L'expédition en cours, sur deux lignes courtes : la troisième dit quand l'équipe rentre (étape 173).</summary>
+        public static string FormatActive(ExpeditionOffer offer, ExpeditionRules rules)
+        {
+            ExpeditionTemplate template = rules.Find(offer.type);
+            return template == null ? offer.world : $"<b>{template.title}</b> — {offer.world}\n{FormatReward(template)}";
+        }
+
         private static string FormatDays(int days) => $"{days} jour{(days > 1 ? "s" : string.Empty)}";
 
         /// <summary>Fiche d'une expédition : description, durée, récompense, risque avec l'équipe choisie.</summary>

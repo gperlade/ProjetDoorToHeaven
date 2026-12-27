@@ -16,7 +16,7 @@ namespace DoorToHeaven.UI
     public sealed class SquadTileStatus : MonoBehaviour
     {
         /// <summary>Ce que la vignette écrit à la place du nom ; du plus urgent au moins urgent.</summary>
-        internal enum State { None, Stunned, Aimed, Shaken, Suppressed, EmptyWeapon, Veiled, Overwatch, Hunkered }
+        internal enum State { None, Stunned, Aimed, Shaken, Suppressed, EmptyWeapon, Veiled, Overwatch, Hunkered, Exposed }
 
         /// <summary>Valeurs affichées : la vignette n'est redessinée que si l'une d'elles change.</summary>
         internal readonly struct Summary : IEquatable<Summary>
@@ -117,6 +117,7 @@ namespace DoorToHeaven.UI
                 case State.Veiled: return "INVISIBLE";
                 case State.Overwatch: return "VIGILANCE";
                 case State.Hunkered: return "À L'ABRI";
+                case State.Exposed: return "À DÉCOUVERT"; // étape 173
                 default: return string.Empty;
             }
         }
@@ -152,12 +153,16 @@ namespace DoorToHeaven.UI
             {
                 return State.Overwatch;
             }
-            return unit.TryGetComponent(out UnitHunker hunker) && hunker.IsActive ? State.Hunkered : State.None;
+            if (unit.TryGetComponent(out UnitHunker hunker) && hunker.IsActive)
+            {
+                return State.Hunkered;
+            }
+            return SquadExposure.IsExposed(unit) ? State.Exposed : State.None; // en dernier : la case survolée a déjà prévenu
         }
 
         private static Color GetStateColor(State state)
         {
-            return state == State.None ? NameColor : state >= State.Veiled ? ReadyColor : DangerColor;
+            return state == State.None ? NameColor : state >= State.Veiled && state != State.Exposed ? ReadyColor : DangerColor;
         }
 
         private void Update()

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using DoorToHeaven.AI;
 using DoorToHeaven.Combat;
 using DoorToHeaven.Core;
+using DoorToHeaven.Grid;
 using DoorToHeaven.Maps;
 using DoorToHeaven.Objectives;
 using DoorToHeaven.Units;
@@ -199,6 +200,12 @@ namespace DoorToHeaven.UI
             if (sightPreview != null && moves != null && objectiveMarker != null)
             {
                 MoveShotPreviewHud.Create(objectiveMarker, sightPreview, moves);
+                // Étape 173 : soldats à découvert, sur leurs vignettes.
+                var gridManager = FindAnyObjectByType<GridManager>();
+                if (gridManager != null)
+                {
+                    SquadExposure.Create(gridManager, sightPreview.Enemies, sightPreview.SightBlockingLayers);
+                }
             }
             // Étape 153 : ennemis en vue, et flèches vers ceux qui sont hors de l'image.
             var targeting = FindAnyObjectByType<TargetingController>();

@@ -3355,3 +3355,18 @@ ligne le dit maintenant au moment où l'on reprend la main : « TOUR ENNEMI : Mo
 - **Rien après un tour calme.** La ligne s'efface seule après 7 secondes.
 - **Les annonces faites pendant notre tour** (butin repéré, cache ouverte…) s'effacent maintenant après 4 secondes. Avant, elles restaient
   affichées jusqu'à la fin du tour.
+
+## À découvert (étape 173, mis en place le 2026-12-27 ; à valider)
+
+Les boucliers montrent de quels côtés une case protège, mais il fallait vérifier soi-même où se trouvait chaque ennemi. Le jeu le fait maintenant
+et prévient avant l'erreur.
+
+- **En survolant une case de destination**, « À DÉCOUVERT » s'affiche au-dessus d'elle si un ennemi repéré pourrait y tirer sur le soldat sans
+  qu'aucune couverture le protège de ce côté ; « À DÉCOUVERT : 3 ennemis » s'ils sont plusieurs.
+- **Sur la vignette du soldat**, les mêmes mots prennent la place de son nom tant qu'il reste exposé et n'a rien de plus urgent à signaler. Survoler
+  la vignette l'explique en une phrase.
+- **Avant de finir le tour**, survoler FIN DE TOUR dit combien de soldats sont encore à découvert.
+- **Mêmes règles que le vrai tir** : ligne de vue, portée de l'arme ennemie, couverture de face et de flanc.
+- **L'aide ne trahit personne** : seuls les ennemis que l'on voit comptent. Un ennemi caché peut toujours surprendre.
+- **Rien pendant l'approche discrète**, sauf si le trajet ferait repérer l'équipe. Ennemis assommés, canons piratés et soldats voilés ne comptent pas.
+- Au passage, à la base : la ligne de l'expédition en cours est plus courte (elle débordait de quelques pixels).

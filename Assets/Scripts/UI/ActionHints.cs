@@ -197,8 +197,10 @@ namespace DoorToHeaven.UI
             FormatCost(AirSupportRules.ActionCost) + " Une fois par mission.",
             phase == AirSupportPhase.Called ? "il est déjà en route." : phase == AirSupportPhase.Done ? "il est rentré à la base." : reason);
 
-        internal static string FormatEndTurn(int stillActive) => Compose("FIN DE TOUR ({Tactical/EndTurn})", "L'ennemi joue ensuite, puis vos soldats retrouvent leurs points d'action.",
-            stillActive == 0 ? "Plus personne ne peut agir." : stillActive == 1 ? "1 soldat peut encore agir." : $"{stillActive} soldats peuvent encore agir.", string.Empty);
+        /// <param name="exposed">Soldats à découvert en ce moment (étape 173) : dernier moment pour les déplacer.</param>
+        internal static string FormatEndTurn(int stillActive, int exposed = 0) => Compose("FIN DE TOUR ({Tactical/EndTurn})", "L'ennemi joue ensuite, puis vos soldats retrouvent leurs points d'action.",
+            (stillActive == 0 ? "Plus personne ne peut agir." : stillActive == 1 ? "1 soldat peut encore agir." : $"{stillActive} soldats peuvent encore agir.")
+            + (exposed == 0 ? string.Empty : exposed == 1 ? "\n1 soldat est à découvert." : $"\n{exposed} soldats sont à découvert."), string.Empty);
 
         // ------------------------------------------------------------------
         // Vignettes de l'escouade
@@ -280,6 +282,7 @@ namespace DoorToHeaven.UI
                 case SquadTileStatus.State.Veiled: return "Invisible : personne ne le voit à plus de 4 cases, tant qu'il n'attaque pas.";
                 case SquadTileStatus.State.Overwatch: return "En vigilance : il tirera sur le premier ennemi qui bouge devant lui.";
                 case SquadTileStatus.State.Hunkered: return "À l'abri : sa couverture le protège mieux jusqu'à votre prochain tour.";
+                case SquadTileStatus.State.Exposed: return "À découvert : un ennemi en vue peut tirer sur lui, et aucune couverture ne le protège de ce côté.";
                 default: return string.Empty;
             }
         }

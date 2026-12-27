@@ -11,6 +11,7 @@ namespace DoorToHeaven.UI
     /// <summary>
     /// Chances de tir depuis la case survolée (étape 133) : avant de se déplacer, chaque ennemi que le soldat pourrait viser de là-bas porte sa
     /// chance d'être touché, en jaune s'il serait pris de flanc, en gris si le soldat n'aurait plus de quoi tirer en arrivant.
+    /// Au-dessus de la case, « À DÉCOUVERT » prévient quand un ennemi repéré pourrait y tirer sur lui sans couverture entre eux (étape 173).
     /// Suit les traits de LineOfSightPreviewView. Créé par ObjectiveHud.
     /// </summary>
     [DisallowMultipleComponent]
@@ -38,10 +39,14 @@ namespace DoorToHeaven.UI
         private const float LabelHeight = 2.75f; // au-dessus de la barre de vie
         private const string FlankColor = "#FFD24A";
         private const string MutedColor = "#9AA3AC";
+        private const float ExposedLabelHeight = 2.1f; // au-dessus de la tête du soldat, une fois arrivé
+        private static readonly Color ExposedColor = new Color(1f, 0.62f, 0.42f);
 
         private readonly List<Entry> entries = new List<Entry>();
         private readonly List<Text> labels = new List<Text>();
         private readonly ShotPrediction prediction = new ShotPrediction();
+        private readonly List<Unit> threats = new List<Unit>();
+        private Text exposedLabel;
         private Text model;
         private LineOfSightPreviewView sight;
         private UnitMoveController moves;
@@ -50,6 +55,9 @@ namespace DoorToHeaven.UI
 
         internal IReadOnlyList<Entry> Entries => entries;
         internal IReadOnlyList<Text> Labels => labels;
+        /// <summary>Ennemis repérés qui auraient le soldat à découvert sur la case survolée.</summary>
+        internal IReadOnlyList<Unit> Threats => threats;
+        internal Text ExposedLabel => exposedLabel;
         /// <summary>Vrai si le soldat pourrait encore tirer en arrivant sur la case.</summary>
         internal bool CanShootThere { get; private set; }
 
@@ -87,6 +95,7 @@ namespace DoorToHeaven.UI
             entries.Clear();
             Unit soldier = sight.ShownUnit;
             TacticalGrid grid = moves.Grid;
+            RefreshThreats(grid, soldier);
             if (sight.VisibleEnemies.Count > 0 && soldier != null && grid != null && soldier.TryGetComponent(out Combatant combatant))
             {
                 CanShootThere = CanShootAfterMove(soldier, combatant, sight.ShownCell);
@@ -107,6 +116,26 @@ namespace DoorToHeaven.UI
                 }
             }
             Place();
+        }
+
+        /// <summary>« À DÉCOUVERT », ou « À DÉCOUVERT : 3 ennemis ».</summary>
+        internal static string FormatExposed(int threatCount) => threatCount > 1 ? $"À DÉCOUVERT : {threatCount} ennemis" : "À DÉCOUVERT";
+
+        private void RefreshThreats(TacticalGrid grid, Unit soldier)
+        {
+            threats.Clear();
+            bool staysHidden = SquadConcealment.Active != null && SquadConcealment.Active.IsConcealed && !WouldBeNoticed();
+            if (sight.HasShownCell && soldier != null && grid != null && !staysHidden)
+            {
+                ExposureCheck.Collect(grid, soldier, sight.ShownCell, sight.Enemies, sight.SightBlockingLayers, threats);
+            }
+            if (exposedLabel == null)
+            {
+                exposedLabel = CreateLabel("ExposedLabel");
+                exposedLabel.color = ExposedColor;
+            }
+            exposedLabel.enabled = threats.Count > 0;
+            exposedLabel.text = FormatExposed(threats.Count);
         }
 
         /// <summary>Vrai si le trajet passe sur une case remarquée (l'œil rouge) : l'approche discrète finit avant le tir.</summary>
@@ -142,20 +171,25 @@ namespace DoorToHeaven.UI
         {
             while (labels.Count <= index)
             {
-                Text label = Instantiate(model, transform);
-                label.name = "MoveShotLabel_" + (labels.Count + 1);
-                label.gameObject.SetActive(true);
-                label.fontSize = FontSize;
-                label.color = Color.white;
-                label.raycastTarget = false;
-                labels.Add(label);
+                labels.Add(CreateLabel("MoveShotLabel_" + (labels.Count + 1)));
             }
             return labels[index];
         }
 
+        private Text CreateLabel(string labelName)
+        {
+            Text label = Instantiate(model, transform);
+            label.name = labelName;
+            label.gameObject.SetActive(true);
+            label.fontSize = FontSize;
+            label.color = Color.white;
+            label.raycastTarget = false;
+            return label;
+        }
+
         private void LateUpdate()
         {
-            if (entries.Count > 0)
+            if (entries.Count > 0 || threats.Count > 0)
             {
                 Place();
             }
@@ -166,6 +200,12 @@ namespace DoorToHeaven.UI
             if (mainCamera == null)
             {
                 mainCamera = Camera.main;
+            }
+            if (mainCamera != null && threats.Count > 0 && moves.Grid != null)
+            {
+                Vector3 screen = mainCamera.WorldToScreenPoint(moves.Grid.GridToWorld(sight.ShownCell) + Vector3.up * ExposedLabelHeight);
+                exposedLabel.enabled = screen.z > 0f;
+                exposedLabel.rectTransform.position = new Vector3(screen.x, screen.y, 0f);
             }
             for (int i = 0; mainCamera != null && i < entries.Count; i++)
             {

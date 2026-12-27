@@ -145,6 +145,15 @@ namespace DoorToHeaven.Tests
             Assert.IsTrue(expedition.IsOpen, "expedition");
             yield return Check("EXPÉDITIONS");
             expedition.Close();
+            foreach (ExpeditionType type in System.Enum.GetValues(typeof(ExpeditionType)))
+            {
+                state.expedition.active = new ExpeditionOffer { type = type, world = "G9N-638" };
+                state.expedition.hoursLeft = 26; // l'équipe est partie : « retour dans 1 j 2 h » (étape 173)
+                expedition.Open();
+                yield return Check("EXPÉDITION EN COURS " + type);
+                expedition.Close();
+            }
+            state.expedition.hoursLeft = 0;
             var alliances = Object.FindAnyObjectByType<AllianceHud>();
             alliances.Open();
             Assert.IsTrue(alliances.IsOpen, "alliances");

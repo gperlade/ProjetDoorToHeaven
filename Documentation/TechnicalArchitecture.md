@@ -1986,6 +1986,16 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Tests : `EnemyTurnRecapTests`, `EnemyTurnRecapPlayModeTests`. `SaveWindowPlayModeTests` couvre en plus la fenêtre des sauvegardes (sauvegarder,
   écraser, charger, supprimer, et textes à leur place), qui n'avait pas encore de test en jeu.
 
+### Étape 173 : à découvert
+
+- `Combat/ExposureCheck.cs` : la règle, sans état. `Collect` donne les ennemis repérés qui auraient un soldat à découvert sur une case ; mêmes
+  briques que le tir (`TargetFinder.CanSeeFrom`, `CoverEvaluator.GetCover`, `Combatant.ShotRangeInCells`).
+- `Combat/SquadExposure.cs` : créé au lancement par `ObjectiveHud`. Garde la liste des soldats exposés en ce moment. Le calcul lance des rayons ;
+  un nombre résume donc la situation (places, ennemis repérés) et rien n'est refait tant qu'il ne change pas.
+- `UI/MoveShotPreviewHud.cs` : étiquette au-dessus de la case survolée. `UI/SquadTileStatus.cs` : nouvel état `Exposed`, le moins prioritaire.
+- `Campaign/CampaignExpedition.FormatActive` : texte court de l'expédition en cours, vérifié par `TextFitPlayModeTests`.
+- Rien de nouveau dans les sauvegardes. Tests : `ExposurePlayModeTests`.
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

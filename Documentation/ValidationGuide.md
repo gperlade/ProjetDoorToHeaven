@@ -4,6 +4,21 @@ Ces étapes ont été faites pendant les sessions autonomes des 25, 26 et 27 dé
 
 Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numéros à revoir.
 
+## Par où commencer : trois séances d'essai
+
+Le tableau plus bas est complet, donc long. Ces trois séances suffisent pour juger l'essentiel ; le reste peut attendre.
+
+1. **Le combat (environ 30 minutes).** Menu principal, SIMULATION, Décor « Village », LANCER. À regarder :
+   - vos deux demandes : les murs et les arbres s'effacent devant la caméra, et les soldats montent à l'étage par l'échelle (étapes 77 et 78) ;
+   - l'approche discrète et l'embuscade du premier tir (79) ;
+   - les aides à la décision : chances de tir et « À DÉCOUVERT » sur la case survolée (133, 173), dégâts prévus (131), bilan du tour ennemi (172).
+2. **La base (environ 45 minutes).** NOUVELLE CAMPAGNE, puis un ou deux mois de jeu normal. À regarder : la liste À FAIRE (95), la porte qui annonce la récompense (168),
+   les conseils avant le départ (169), les décisions du commandant (161, 170), les alliances (83), l'atelier et la comparaison de l'équipement (159).
+3. **Les grands moments (avec la fenêtre ESSAIS).** Ha'tak en orbite (84), attaque de la base (56), puis les chapitres de l'histoire jusqu'au dernier assaut (165)
+   et le BILAN COMPLET (111).
+
+Pour chaque point, une réponse courte suffit : « garder », « retirer », ou ce qui est à changer, avec le numéro de l'étape.
+
 ## Avant de commencer
 
 - **Pour jouer une vraie partie** : ouvrir `Assets/Scenes/MainMenu/MainMenu.unity`, puis Lecture. Une partie lancée depuis la scène `Base` n'est pas sauvegardée.
@@ -15,7 +30,7 @@ Cochez une case en remplaçant `[ ]` par `[x]`, ou envoyez simplement les numér
 
 Dans une partie (nouvelle campagne, ou scène `Base` lancée seule), le bouton violet **ESSAIS (TEST)**, en bas à gauche de la base, remplace presque tous les réglages à changer à la main.
 
-- **Colonne PROCHAINE MISSION** : chaque clic passe au choix suivant. Ensuite, OUVRIR LA PORTE, choisir une adresse ordinaire, et partir. Les choix servent une seule fois. Une option impossible pour ce type de mission est ignorée.
+- **Colonne PROCHAINE MISSION** : chaque clic passe au choix suivant. Ensuite, COMPOSER LA PORTE, choisir une adresse ordinaire, et partir. Les choix servent une seule fois. Une option impossible pour ce type de mission est ignorée.
 - **Les autres colonnes** agissent tout de suite.
 - **En mission, menu pause (Échap)** : quatre boutons violets pour gagner, perdre, ne laisser qu'un ennemi, ou remettre l'équipe à neuf.
 
@@ -212,6 +227,7 @@ Les réglages à la main, plus bas, restent utiles pour voir un événement arri
 | **170** Demandes d'armes | partie avec au moins 4 lances jaffas et 2 zats en réserve ; laisser passer le temps à la base (une décision tous les 12 à 20 jours) | la fenêtre propose de donner des armes, avec le nombre et la récompense ; la réserve de l'armurerie baisse d'autant |
 | **171** Nouvelles pistes | gagner des missions ordinaires (4 chances sur 10 d'un indice, à partir du jour 8) ; suivre une piste nouvelle | la porte marque l'adresse PISTE, avec le type de mission, l'étape et la récompense au bout |
 | **172** Bilan du tour ennemi | En mission, laisser l'ennemi blesser un soldat pendant son tour | En reprenant la main, une ligne en haut dit qui a été touché, puis s'efface ; rien après un tour calme |
+| **173** À découvert | En mission, survoler une case face à un ennemi en vue, puis une case derrière un muret | « À DÉCOUVERT » au-dessus de la première, rien au-dessus de la seconde ; la vignette du soldat le dit aussi une fois sur place |
 
 ## 3. Événements à faire venir plus vite
 

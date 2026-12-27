@@ -310,11 +310,12 @@ namespace DoorToHeaven.UI
             UiList.Clear(lines);
             if (isAway)
             {
-                AddOffer(state.expedition.active, rules, $"\n<color={SuccessColor}>En cours — retour dans {CampaignMedical.FormatDuration(state.expedition.hoursLeft)}</color>");
+                AddOffer(state.expedition.active, CampaignExpedition.FormatActive(state.expedition.active, rules)
+                    + $"\n<color={SuccessColor}>En cours — retour dans {CampaignMedical.FormatDuration(state.expedition.hoursLeft)}</color>");
             }
             foreach (ExpeditionOffer offer in state.expedition.offers)
             {
-                AddOffer(offer, rules, string.Empty);
+                AddOffer(offer, CampaignExpedition.FormatOffer(state, offer, rules));
             }
             if (lines.Count == 0)
             {
@@ -329,9 +330,8 @@ namespace DoorToHeaven.UI
             }
         }
 
-        private void AddOffer(ExpeditionOffer offer, ExpeditionRules rules, string suffix)
+        private void AddOffer(ExpeditionOffer offer, string text)
         {
-            string text = CampaignExpedition.FormatOffer(CampaignSession.Current, offer, rules) + suffix;
             bool isSelected = offer == selected && !showsAlphaSite;
             PersonnelRow row = UiList.AddRow(lines, rowTemplate, listContent, isSelected ? $"<color={HighlightColor}>{text}</color>" : text,
                 isSelected ? null : () => Select(offer), null);

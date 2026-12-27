@@ -40,6 +40,11 @@ namespace DoorToHeaven.UI
         /// <summary>Case d'où partent les traits, et soldat concerné (étape 133).</summary>
         public GridPosition ShownCell => shownCell;
         public Unit ShownUnit => shownUnit;
+        /// <summary>Une case de destination est survolée.</summary>
+        public bool HasShownCell => hasShownCell;
+        /// <summary>Tous les ennemis de la mission, repérés ou non (étape 173) : à filtrer avant d'en montrer un.</summary>
+        internal IReadOnlyList<Unit> Enemies => enemies;
+        internal LayerMask SightBlockingLayers => sightBlockingLayers;
 
         /// <summary>Les traits viennent d'être recalculés.</summary>
         public event System.Action Changed;
@@ -112,6 +117,7 @@ namespace DoorToHeaven.UI
             }
             HideLines(0);
             visibleEnemies.Clear();
+            hasShownCell = false; // plus rien n'est survolé : l'avertissement « à découvert » s'éteint aussi
             Changed?.Invoke();
         }
 

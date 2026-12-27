@@ -99,7 +99,7 @@ namespace DoorToHeaven.UI
                     : turns.IsPlayerTurn ? "aucun soldat n'a de quoi tirer." : ActionHints.NotYourTurn);
                 case "AirSupportButton": return () => support == null ? string.Empty
                     : ActionHints.FormatAirSupport(support.Phase, Reason(button, unit => ActionHints.GetPointsReason(unit, AirSupportRules.ActionCost)));
-                case "EndTurnButton": return () => ActionHints.FormatEndTurn(TurnFlowHud.CountActive(selection.Units));
+                case "EndTurnButton": return () => ActionHints.FormatEndTurn(TurnFlowHud.CountActive(selection.Units), SquadExposure.Count);
                 default: return null;
             }
         }

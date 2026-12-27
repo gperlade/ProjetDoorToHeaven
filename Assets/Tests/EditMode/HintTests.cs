@@ -80,12 +80,14 @@ namespace DoorToHeaven.Tests
                 text, ActionHints.FormatOverwatch(string.Empty), ActionHints.FormatHunker(string.Empty), ActionHints.FormatReload(0, string.Empty),
                 ActionHints.FormatGrenade(GrenadeData.Default, string.Empty), ActionHints.FormatMelee(string.Empty), ActionHints.FormatStabilize(string.Empty),
                 ActionHints.FormatSwap("Beretta", string.Empty), ActionHints.FormatGroup(string.Empty), ActionHints.FormatWatchAll(string.Empty),
-                ActionHints.FormatAirSupport(AirSupportPhase.Ready, string.Empty), ActionHints.FormatEndTurn(3)
+                ActionHints.FormatAirSupport(AirSupportPhase.Ready, string.Empty), ActionHints.FormatEndTurn(3), ActionHints.FormatEndTurn(0, 2)
             })
             {
                 StringAssert.DoesNotContain("{", sample);
                 StringAssert.DoesNotContain("..", sample);
             }
+            StringAssert.Contains("1 soldat est à découvert.", ActionHints.FormatEndTurn(0, 1));
+            StringAssert.DoesNotContain("découvert", ActionHints.FormatEndTurn(2));
             StringAssert.Contains("Gratuit.", ActionHints.FormatReload(0, string.Empty));
             StringAssert.Contains("déjà en route", ActionHints.FormatAirSupport(AirSupportPhase.Called, string.Empty));
             foreach (SquadTileStatus.State state in Enum.GetValues(typeof(SquadTileStatus.State)))

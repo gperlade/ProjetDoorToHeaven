@@ -74,7 +74,7 @@ namespace DoorToHeaven.UI
             lines.Clear();
         }
 
-                /// <summary>Le texte va jusqu'au premier bouton visible : la place d'un bouton caché ne reste pas vide.</summary>
+        /// <summary>Le texte va jusqu'au premier bouton visible : la place d'un bouton caché ne reste pas vide.</summary>
         private static void UseFreePlace(PersonnelRow row)
         {
             if (row.Label == null)

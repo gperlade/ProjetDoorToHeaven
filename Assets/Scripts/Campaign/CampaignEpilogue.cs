@@ -101,7 +101,7 @@ namespace DoorToHeaven.Campaign
         public static string FormatHonours(CampaignState state, ProgressionRules progression)
         {
             var text = new StringBuilder();
-            SoldierRecord shooter = FindBest(state, soldier => soldier.kills);
+            SoldierRecord shooter = FindBestShooter(state);
             AppendHonour(text, "Meilleur tireur", shooter, shooter != null ? MissionReportText.FormatKills(shooter.kills) : null, progression);
             SoldierRecord precise = FindBest(state, soldier => soldier.combat != null && soldier.combat.shots >= CareerShots ? soldier.combat.Accuracy : 0); // étape 156
             AppendHonour(text, "Le plus précis", precise, precise != null ? $"{precise.combat.Accuracy} % sur {precise.combat.shots} tirs" : null, progression);
@@ -130,6 +130,9 @@ namespace DoorToHeaven.Campaign
             AppendMission(text, "Le jour le plus sombre", state, FindMission(state, entry => entry.deadIds.Count + entry.capturedIds.Count), FormatLosses);
             return text.Length == 0 ? "Aucune mission : personne n'a eu le temps de se distinguer." : text.ToString().Trim('\n');
         }
+
+        /// <summary>Le plus grand nombre d'ennemis vaincus ; null si personne n'en a.</summary>
+        internal static SoldierRecord FindBestShooter(CampaignState state) => FindBest(state, soldier => soldier.kills);
 
         private static void AppendHonour(StringBuilder text, string title, SoldierRecord soldier, string detail, ProgressionRules progression)
         {

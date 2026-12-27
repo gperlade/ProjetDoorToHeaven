@@ -223,6 +223,8 @@ namespace DoorToHeaven.Campaign
 
         /// <summary>Numéro de la campagne (1, 2, 3…) : regroupe ses sauvegardes. 0 : partie d'essai jamais sauvegardée.</summary>
         public int campaignId;
+        /// <summary>Clé unique de la campagne (étape 160 ; vide pour une sauvegarde plus ancienne) : son numéro peut resservir si ses sauvegardes sont effacées.</summary>
+        public string campaignKey = string.Empty;
 
         /// <summary>Difficulté choisie au début (étape 52) ; Vétéran pour une sauvegarde plus ancienne.</summary>
         public CampaignDifficulty difficulty;

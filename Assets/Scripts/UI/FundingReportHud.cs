@@ -166,6 +166,7 @@ namespace DoorToHeaven.UI
             if (epilogue == null && state.IsCampaignOver && !HasNews(state) && panel != null && continueButton != null)
             {
                 epilogue = CampaignEpilogueHud.Create(settings, panel, continueButton);
+                HallOfFame.Record(state, settings.GetEnemyName, settings.ProgressionRules); // étape 160
             }
             panel?.SetActive(true);
             panel?.transform.SetAsLastSibling(); // par-dessus les autres panneaux

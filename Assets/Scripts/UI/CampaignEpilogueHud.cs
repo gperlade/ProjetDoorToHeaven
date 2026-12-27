@@ -109,9 +109,16 @@ namespace DoorToHeaven.UI
             {
                 return;
             }
-            columns[0].text = CampaignEpilogue.FormatCampaign(state, settings.GetEnemyName);
-            columns[1].text = CampaignEpilogue.FormatHonours(state, settings.ProgressionRules);
-            columns[2].text = CampaignEpilogue.FormatMemorial(state, settings.ProgressionRules);
+            Open(CampaignEpilogue.FormatCampaign(state, settings.GetEnemyName), CampaignEpilogue.FormatHonours(state, settings.ProgressionRules),
+                CampaignEpilogue.FormatMemorial(state, settings.ProgressionRules));
+        }
+
+        /// <summary>Bilan déjà écrit : une campagne du tableau d'honneur (étape 160).</summary>
+        internal void Open(string campaign, string honours, string memorial)
+        {
+            columns[0].text = campaign;
+            columns[1].text = honours;
+            columns[2].text = memorial;
             panel.SetActive(true);
             panel.transform.SetAsLastSibling();
         }

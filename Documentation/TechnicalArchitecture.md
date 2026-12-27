@@ -1882,6 +1882,14 @@ Les conseils lus sont dans `options.json` (`GameOptions.seenTips`), pas dans les
 - Une nouvelle caractéristique d'arme doit y être ajoutée, comme dans `ArmoryCatalog.FormatWeaponStats`.
 - Tests : `EquipmentComparisonTests` (EditMode).
 
+### Étape 160 : tableau d'honneur
+
+- `Campaign/HallOfFame.cs` : `HallEntry` (une campagne terminée, avec les trois textes du bilan complet déjà écrits) et `HallOfFame` (liste, lecture et écriture de `hall_of_fame.json`, textes des lignes). Le fichier est à côté du dossier `Saves`, pas dedans ; un fichier abîmé est copié en `.bak` avant d'être remplacé.
+- `HallOfFame.Record` est appelé par `FundingReportHud` quand la fenêtre CAMPAGNE GAGNÉE ou PERDUE s'ouvre. Sans effet pour une partie sans numéro de campagne (essais dans l'éditeur) ou une simulation.
+- `CampaignState.campaignKey` : clé unique donnée par `CampaignSession.StartNewCampaign`, parce qu'un numéro de campagne resservirait si toutes ses sauvegardes étaient effacées. Une sauvegarde plus ancienne est reconnue par son numéro et son premier soldat.
+- `UI/HallOfFameWindow.cs` : sept lignes par page, créée par `MainMenuView`. Le bilan s'ouvre avec `CampaignEpilogueHud.Open(campaign, honours, memorial)`, la même fenêtre qu'à la base.
+- Pendant les tests, le fichier va dans le dossier de sauvegarde des tests (`CampaignSaveSystem.DefaultFolderForTests`).
+
 ### Assemblies et tests automatiques
 
 - `Assets/Scripts/DoorToHeaven.asmdef` : tout le code du jeu forme l'assembly **DoorToHeaven** (références : `Unity.InputSystem`, `UnityEngine.UI`). `AssemblyInfo.cs` rend les fonctions `internal` visibles aux tests.

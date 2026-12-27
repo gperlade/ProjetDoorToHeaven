@@ -143,6 +143,7 @@ namespace DoorToHeaven.UI
             }
             CreateAdvancedOptions();
             CreateSimulation();
+            CreateHallOfFame();
             SetText(messageLabel, string.Empty);
             RefreshContinue();
         }
@@ -205,6 +206,29 @@ namespace DoorToHeaven.UI
             {
                 simulation.Open();
             }
+        }
+
+        /// <summary>Bouton TABLEAU D'HONNEUR en bas à gauche de l'écran, et sa fenêtre (étape 160).</summary>
+        private void CreateHallOfFame()
+        {
+            if (loadButton == null)
+            {
+                return;
+            }
+            Transform root = loadButton.transform.parent;
+            Button button = RuntimeUi.CloneButton(loadButton, root, "HallOfFameButton", "TABLEAU D'HONNEUR");
+            var rect = (RectTransform)button.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.zero;
+            rect.anchoredPosition = new Vector2(48f, 48f);
+            rect.sizeDelta = new Vector2(380f, 72f);
+            button.transform.SetSiblingIndex(loadButton.transform.GetSiblingIndex()); // sous les fenêtres du menu
+            button.interactable = true;
+            HallOfFameWindow hall = HallOfFameWindow.Create(root, loadButton, settings);
+            button.onClick.AddListener(() =>
+            {
+                SetText(messageLabel, string.Empty);
+                hall.Open();
+            });
         }
 
         private void StartSimulation()

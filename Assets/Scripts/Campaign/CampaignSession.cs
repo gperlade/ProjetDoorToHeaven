@@ -265,6 +265,7 @@ namespace DoorToHeaven.Campaign
                 return false;
             }
             state.campaignId = saves.GetNextCampaignId();
+            state.campaignKey = System.Guid.NewGuid().ToString("N"); // tableau d'honneur (étape 160)
             state.ironman = ironman;
             Begin(state);
             return Checkpoint(SaveTrigger.CampaignStart, saves, maxAutosaves);

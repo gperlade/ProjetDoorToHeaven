@@ -3153,3 +3153,12 @@ Dans PRÉPARATION DE L'ÉQUIPE, en choisissant une arme ou une armure, une ligne
 - **En vert** ce que le soldat gagne, **en rouge** ce qu'il perd.
 - Les dégâts sont comparés en moyenne (3–4 contre 2–4 : +0,5 dégât).
 - Valable pour l'arme principale, la seconde arme et l'armure. Les grenades, accessoires et pièces d'arme ne se comparent pas en chiffres.
+
+## Tableau d'honneur (étape 160, mis en place le 2026-12-27 ; à valider)
+
+- Le menu principal a un bouton **TABLEAU D'HONNEUR**, en bas à gauche : toutes les campagnes terminées, gagnées ou perdues, la plus récente d'abord.
+- Chaque ligne donne l'issue (et la cause d'une défaite), la date et la durée, la difficulté, le mode Ironman, le nombre d'options avancées, les missions, les morts et le meilleur tireur.
+- Un clic sur une ligne rouvre le **bilan complet** de cette campagne : chiffres, distinctions et mémorial. Il reste lisible même si les sauvegardes de la campagne ont été effacées.
+- En haut, le nombre de campagnes gagnées et la victoire la plus rapide.
+- Une campagne n'a qu'une ligne : la finir une seconde fois depuis une ancienne sauvegarde remplace la première fin. Les simulations ne comptent pas. Les cinquante dernières campagnes sont gardées.
+- Aucun avantage dans les campagnes suivantes : c'est un souvenir, pas un bonus.
